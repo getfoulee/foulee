@@ -1,6 +1,6 @@
 # ADR 0002 — Détection automatique marche / course
 
-- **Statut** : acceptée (2026-08)
+- **Statut** : acceptée (2026-08). La question « Marche ou course ? » et le sport deviné par l'iPhone (D4, D6) sont remplacés par le sélecteur de sport de l'[ADR 0020](0020-selecteur-de-sport.md) ; la coupure en marche et course sur la montre (D7) reste en vigueur.
 - **Issues** : [#244](https://github.com/getfoulee/foulee/issues/244) (épic), #248, #249, #250, #246, #247, #256, #265, #266, #267, #331
 
 ## Contexte

@@ -1,6 +1,6 @@
 # ADR 0013 — Raccourcis, Siri et bouton Action : des App Intents qui appellent l'existant
 
-- **Statut** : acceptée (2026-10)
+- **Statut** : acceptée (2026-10). « Automatique » devient « Dernier sport » et chaque sport s'ajoute au paramètre (D2, D5) : voir l'[ADR 0020](0020-selecteur-de-sport.md), D5.
 - **Issues** : [#603](https://github.com/getfoulee/foulee/issues/603), [#604](https://github.com/getfoulee/foulee/issues/604), [#605](https://github.com/getfoulee/foulee/issues/605), [#606](https://github.com/getfoulee/foulee/issues/606), [#607](https://github.com/getfoulee/foulee/issues/607), [#608](https://github.com/getfoulee/foulee/issues/608)
 
 ## Contexte
