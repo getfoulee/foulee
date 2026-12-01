@@ -1583,6 +1583,16 @@
         }
       }
     },
+    "Pause automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-pause"
+          }
+        }
+      }
+    },
     "Quel sport ?" : {
       "localizations" : {
         "en" : {
@@ -1789,6 +1799,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yoga session"
+          }
+        }
+      }
+    },
+    "Ta sortie à vélo se met en pause à l'arrêt et repart avec toi, sur ta montre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your bike ride pauses when you stop and starts again with you, on your watch."
           }
         }
       }

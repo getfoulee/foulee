@@ -32,4 +32,9 @@ struct SportLiveMetricsTests {
         #expect(SportID.indoorCycling.descriptor.liveMetrics == [.calories])
         #expect(SportID.indoorCycling.descriptor.showsElevation == false)
     }
+
+    @Test("Only a ride outdoors pauses at a stop (#843)", arguments: SportID.allCases)
+    func pausesAtStops(sport: SportID) {
+        #expect(sport.descriptor.pausesAtStops == (sport == .cycling))
+    }
 }

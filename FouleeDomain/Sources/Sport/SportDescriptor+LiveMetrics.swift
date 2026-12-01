@@ -37,6 +37,10 @@ nonisolated public extension SportDescriptor {
     /// asked before it starts (#751): a swim indoors.
     var countsPoolLengths: Bool { family == .swimming && location == .indoor }
 
+    /// Whether the watch pauses a session of this sport at a stop and resumes
+    /// it on the move (#843).
+    var pausesAtStops: Bool { capabilities.contains(.autoPause) }
+
     /// Whether the phone sums the distance along the route rather than taking
     /// the pedometer's (#750): a ride has a distance and no steps.
     var measuresDistanceAlongRoute: Bool { tracksRoute && measuresDistance && !capabilities.contains(.steps) }

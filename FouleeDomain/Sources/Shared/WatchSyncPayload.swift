@@ -34,6 +34,10 @@ nonisolated public struct WatchSyncPayload: Codable, Sendable {
     /// Whether the watch records each outing's sensors for the detection
     /// tests (#727): a hidden switch on the iPhone, off for everyone else.
     public var recordsDetectionTraces: Bool
+    /// Whether a ride on the watch pauses at a stop and resumes on the move
+    /// (#843). On unless turned off in Réglages, and on for a payload from an
+    /// iPhone older than the switch.
+    public var pausesRidesAtStops: Bool
 
     public init(
         streak: Int,
@@ -45,7 +49,8 @@ nonisolated public struct WatchSyncPayload: Codable, Sendable {
         activityMode: ActivityMode = .walking,
         favoriteSports: Set<SportID>? = nil,
         lastSport: LastSport? = nil,
-        recordsDetectionTraces: Bool = false
+        recordsDetectionTraces: Bool = false,
+        pausesRidesAtStops: Bool = true
     ) {
         self.streak = streak
         self.minutesGoal = minutesGoal
@@ -57,6 +62,7 @@ nonisolated public struct WatchSyncPayload: Codable, Sendable {
         self.favoriteSports = favoriteSports
         self.lastSport = lastSport
         self.recordsDetectionTraces = recordsDetectionTraces
+        self.pausesRidesAtStops = pausesRidesAtStops
     }
 
     // Tolerant decoding: payloads written before hydration (or before the
@@ -80,6 +86,7 @@ nonisolated public struct WatchSyncPayload: Codable, Sendable {
         // A sport only a newer build of the iPhone knows reads as none.
         lastSport = try? container.decodeIfPresent(LastSport.self, forKey: .lastSport)
         recordsDetectionTraces = try container.decodeIfPresent(Bool.self, forKey: .recordsDetectionTraces) ?? false
+        pausesRidesAtStops = try container.decodeIfPresent(Bool.self, forKey: .pausesRidesAtStops) ?? true
     }
 }
 

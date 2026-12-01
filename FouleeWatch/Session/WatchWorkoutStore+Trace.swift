@@ -20,16 +20,12 @@ extension WatchWorkoutStore {
         )
         detection.onReading = { [weak self] event in self?.trace?.record(event) }
         climb.onRecord = { [weak self] elevation, date in self?.trace?.record(.altitude(at: date, elevation)) }
-        route.onFix = { [weak self] fix in
-            self?.trace?.record(.location(at: fix.timestamp, horizontalAccuracy: fix.horizontalAccuracy))
-        }
     }
 
     /// Send what was recorded, if anything, and stop listening. Idempotent.
     func finishTrace() {
         detection.onReading = nil
         climb.onRecord = nil
-        route.onFix = nil
         guard let trace else { return }
         self.trace = nil
         sendTrace(trace)

@@ -64,23 +64,27 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
 
     func send(_ payload: WatchSyncPayload) {
         var stamped = payload
-        // Stamped here rather than by each producer: whatever sends the
-        // payload, the watch must keep hearing the hidden recorder's setting
-        // (#727), which lives in this iPhone's defaults alone.
-        stamped.recordsDetectionTraces = Self.recordsDetectionTraces
+        Self.stampLocalSettings(on: &stamped)
         let sent = stamped
         update { $0.payload = sent }
     }
 
-    /// The hidden recorder was switched (#727): the last payload goes again,
+    /// A setting the watch reads was switched: the last payload goes again,
     /// carrying it, rather than waiting for the next refresh.
-    func resendRecordingSetting() {
-        let isOn = Self.recordsDetectionTraces
-        update { $0.payload?.recordsDetectionTraces = isOn }
+    func resendLocalSettings() {
+        update { context in
+            guard var payload = context.payload else { return }
+            Self.stampLocalSettings(on: &payload)
+            context.payload = payload
+        }
     }
 
-    private static var recordsDetectionTraces: Bool {
-        UserDefaults.standard.bool(forKey: DetectionTrace.recordingSettingKey)
+    /// Stamped here rather than by each producer: whatever sends the payload,
+    /// the watch must keep hearing the settings neither producer reads — the
+    /// hidden recorder (#727) and the auto-pause switch (#843).
+    private static func stampLocalSettings(on payload: inout WatchSyncPayload) {
+        payload.recordsDetectionTraces = UserDefaults.standard.bool(forKey: DetectionTrace.recordingSettingKey)
+        payload.pausesRidesAtStops = UserPreferences.pausesRidesAtStops(in: .standard)
     }
 
     /// The phone's session in flight, or `nil` once there is none (#342).

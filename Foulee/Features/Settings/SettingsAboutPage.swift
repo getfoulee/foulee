@@ -75,7 +75,7 @@ struct SettingsAboutPage: View {
             detectionTraces
         }
         // To the watch at once, not at the next refresh.
-        EmptyView().onChange(of: preferences.recordsDetectionTraces) { PhoneWatchSync.shared.resendRecordingSetting() }
+        EmptyView().onChange(of: preferences.recordsDetectionTraces) { PhoneWatchSync.shared.resendLocalSettings() }
     }
 
     /// Seven taps on the version show it (#727). The watch keeps the sensors

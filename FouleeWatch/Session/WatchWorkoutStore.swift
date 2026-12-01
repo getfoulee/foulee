@@ -56,9 +56,9 @@ final class WatchWorkoutStore: NSObject {
     /// A change of sport ends the running leg and opens another — the way Forme
     /// does it, and the only way Santé ends up with a walk *and* a run.
     /// HealthKit refuses to segment a single session (#256).
-    @ObservationIgnored private var finishedLegs: [WatchWorkoutSegment] = []
+    @ObservationIgnored var finishedLegs: [WatchWorkoutSegment] = []
     /// When the leg in flight began. Its own builder counts from here.
-    @ObservationIgnored private var legStartedAt: Date
+    @ObservationIgnored var legStartedAt: Date
     /// The sport the leg in flight is **recorded** as.
     ///
     /// Not always what the screen says: the display follows detection at once,
@@ -67,11 +67,11 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var legActivity: SessionActivity = .walking
     /// Distinguishes the leg in flight from the finished ones when they are
     /// folded into one list.
-    @ObservationIgnored private var legIdentity = UUID()
+    @ObservationIgnored var legIdentity = UUID()
     /// Ties every leg of this outing together in Santé (issue #316).
     @ObservationIgnored private var outingID = UUID()
     /// What the leg in flight has measured so far, as of the last batch.
-    @ObservationIgnored private var currentLeg = WatchActivityTotals.zero
+    @ObservationIgnored var currentLeg = WatchActivityTotals.zero
     /// A confirmed change waiting to become a leg (issue #265).
     ///
     /// The screen follows detection immediately; the **recording** waits. A leg
@@ -84,6 +84,12 @@ final class WatchWorkoutStore: NSObject {
     /// progress — both left out of its clock (issue #384).
     @ObservationIgnored var legPausedDuration: TimeInterval = 0
     @ObservationIgnored var pausedSince: Date?
+    /// Pauses a ride at a stop (#843); nil for any other sport, or with the
+    /// switch off on the iPhone.
+    @ObservationIgnored var autoPause: AutoPauseRule?
+    /// Whether the iPhone's switch lets a ride pause itself, read as each
+    /// outing starts.
+    @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
     /// When a snapshot last went to the phone; nil until the first (issue #278).
     @ObservationIgnored var lastMirrorSendAt: Date?
     /// The wearer's recent speed, smoothed (issue #300).
@@ -131,6 +137,7 @@ final class WatchWorkoutStore: NSObject {
         self.clock = clock
         legStartedAt = clock()
         super.init()
+        route.onFix = { [weak self] fix in self?.hear(fix) }
     }
 
     /// Begin a fresh session of `activity`. Idempotent: no-op when already
@@ -242,6 +249,7 @@ final class WatchWorkoutStore: NSObject {
         finishedLegs = []
         pendingSplit = nil
         resetPause()
+        autoPause = nil
         endedOnLowBattery = false
         state = .idle
         lastError = nil
@@ -296,6 +304,7 @@ final class WatchWorkoutStore: NSObject {
         currentLeg = .zero
         pendingSplit = nil
         resetPause()
+        startAutoPause(for: activity, at: start)
         state = .active(.empty(for: activity, pool: pool))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
@@ -332,6 +341,7 @@ final class WatchWorkoutStore: NSObject {
         metrics.strokes = Int(builder.sum(of: .swimmingStrokeCount, in: .count()))
         state = .active(metrics)
         recordMovement(distanceMeters: metrics.distanceMeters, at: now)
+        checkAutoPause(at: now)
         Task {
             await self.splitIfDue(at: now)
             await self.mirrorIfDue(at: now)
@@ -431,28 +441,6 @@ extension WatchWorkoutStore {
         guard case .active(var metrics) = state else { return }
         applyOutingTotals(to: &metrics, at: now)
         state = .active(metrics)
-    }
-
-    /// Every leg of the outing: those already saved, plus the one in flight —
-    /// which alone carries the pedometer's live cadence (issue #331).
-    private func allLegs(at now: Date) -> [WatchWorkoutSegment] {
-        var inFlight = legInFlight(endingAt: nil)
-        inFlight.liveCadence = detection.cadence(at: now)
-        return finishedLegs + [inFlight]
-    }
-
-    private func legInFlight(endingAt end: Date?) -> WatchWorkoutSegment {
-        WatchWorkoutSegment(
-            id: legIdentity,
-            activity: legActivity,
-            start: legStartedAt,
-            end: end,
-            steps: currentLeg.steps,
-            distanceMeters: currentLeg.distanceMeters,
-            activeCalories: currentLeg.activeCalories,
-            pausedDuration: legPausedDuration,
-            pausedSince: pausedSince
-        )
     }
 
     /// Change the outing's sport at `boundary`: the engine saves the leg in
