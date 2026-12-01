@@ -191,6 +191,9 @@ nonisolated public struct SportDescriptor: Sendable {
         public static let cyclingSensors = Capabilities(rawValue: 1 << 4)
         /// Lengths and arm strokes, counted by the watch in a pool (#751).
         public static let swimStrokes = Capabilities(rawValue: 1 << 5)
+        /// A pause at each stop and a resume on the move, from the GPS speed
+        /// (#843): traffic lights interrupt a ride.
+        public static let autoPause = Capabilities(rawValue: 1 << 6)
         /// Steps and cadence, from the pedometer.
         public static let steps = Capabilities(rawValue: 1 << 1)
         /// Climb and descent, from the altimeter.

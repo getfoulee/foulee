@@ -104,6 +104,12 @@ final class UserPreferences {
         didSet { save(sessionNotificationsEnabled, forKey: Keys.sessionNotificationsEnabled) }
     }
 
+    /// Whether a ride on the watch pauses at a stop (#843). On unless turned
+    /// off; carried to the watch by `PhoneWatchSync`.
+    var pausesRidesAtStops: Bool {
+        didSet { save(pausesRidesAtStops, forKey: Keys.pausesRidesAtStops) }
+    }
+
     /// The hidden recorder of #727: seven taps on the version, in À propos.
     /// This iPhone's alone, never synced — a trace is wanted from one wrist.
     var recordsDetectionTraces: Bool {
@@ -177,7 +183,18 @@ final class UserPreferences {
         self.lastSport = LastSportPreference.read(from: defaults)
         self.recapNotificationsEnabled = (defaults.object(forKey: Keys.recapNotificationsEnabled) as? Bool) ?? true
         self.sessionNotificationsEnabled = SessionNotifier.isEnabled(defaults)
+        self.pausesRidesAtStops = Self.pausesRidesAtStops(in: defaults)
         self.recordsDetectionTraces = defaults.bool(forKey: DetectionTrace.recordingSettingKey)
+    }
+}
+
+nonisolated extension UserPreferences {
+    static let pausesRidesAtStopsKey = "preferences.pausesRidesAtStops"
+
+    /// The auto-pause switch as stored, on when never set (#843). Read by
+    /// `PhoneWatchSync` too, off the main actor.
+    static func pausesRidesAtStops(in defaults: UserDefaults) -> Bool {
+        (defaults.object(forKey: pausesRidesAtStopsKey) as? Bool) ?? true
     }
 }
 
@@ -254,6 +271,7 @@ extension UserPreferences {
         favoriteSports = fresh.favoriteSports
         recapNotificationsEnabled = fresh.recapNotificationsEnabled
         sessionNotificationsEnabled = fresh.sessionNotificationsEnabled
+        pausesRidesAtStops = fresh.pausesRidesAtStops
     }
 
     /// A stored window end, corrected when it falls before its start (#395) —
@@ -294,6 +312,7 @@ private enum Keys {
     static let schemaVersion = FavoriteSportsPreference.schemaVersionKey
     static let recapNotificationsEnabled = "preferences.recapNotificationsEnabled"
     static let sessionNotificationsEnabled = SessionNotifier.enabledKey
+    static let pausesRidesAtStops = UserPreferences.pausesRidesAtStopsKey
 
     /// Everything iCloud carries: all but the onboarding flag, which says
     /// what this iPhone has been through, not what its owner chose.
@@ -303,6 +322,6 @@ private enum Keys {
         hydrationGlassML, hydrationRemindersEnabled, hydrationWindowStart,
         hydrationWindowEnd, hydrationIntervalMinutes, hydrationSnoozeMinutes,
         activityMode, favoriteSports, schemaVersion, recapNotificationsEnabled,
-        sessionNotificationsEnabled,
+        sessionNotificationsEnabled, pausesRidesAtStops,
     ]
 }

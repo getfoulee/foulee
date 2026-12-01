@@ -84,4 +84,23 @@ struct WatchSyncStoreTests {
             #expect(read.hydrationGlassML == 250)
         }
     }
+
+    @Test("A payload from an iPhone older than the switch pauses rides at stops (#843)")
+    func autoPauseDefaultsOn() throws {
+        try withDefaults { defaults in
+            let old = Data(#"{"streak":5,"minutesGoal":20,"stepsGoal":6000}"#.utf8)
+            defaults.set(old, forKey: "watch.sync.payload")
+            let read = try #require(WatchSyncStore.read(from: defaults))
+            #expect(read.pausesRidesAtStops)
+        }
+    }
+
+    @Test("The auto-pause switch round-trips off (#843)")
+    func autoPauseRoundTrips() throws {
+        try withDefaults { defaults in
+            WatchSyncStore.write(WatchSyncPayload(streak: 1, minutesGoal: 20, stepsGoal: 6_000, pausesRidesAtStops: false), to: defaults)
+            let read = try #require(WatchSyncStore.read(from: defaults))
+            #expect(read.pausesRidesAtStops == false)
+        }
+    }
 }

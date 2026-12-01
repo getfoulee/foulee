@@ -10,7 +10,7 @@ nonisolated extension SportDescriptor {
         id: .cycling,
         family: .cycling,
         location: .outdoor,
-        capabilities: [.route, .distance, .elevation, .cyclingSensors],
+        capabilities: [.route, .distance, .elevation, .cyclingSensors, .autoPause],
         speedDisplay: .speed,
         gait: nil,
         followsGaitChanges: false,

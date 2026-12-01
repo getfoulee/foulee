@@ -13,8 +13,21 @@ import Foundation
 extension WatchWorkoutStore {
     var isPaused: Bool { pausedSince != nil }
 
-    /// Pause the outing in flight. No-op when it is not running.
+    /// Pause the outing in flight, by hand: the ride's auto-pause keeps out
+    /// of it until the wearer resumes (#843). No-op when it is not running.
     func pause() {
+        applyPause()
+        if isPaused { autoPause?.suspend() }
+    }
+
+    /// Resume by hand: a ride's auto-pause waits afresh from now (#843).
+    func resume() {
+        guard isPaused else { return }
+        applyResume()
+        if !isPaused { autoPause?.restart(at: clock()) }
+    }
+
+    func applyPause() {
         // Not while saving: the outing is already over (issue #380).
         guard case .active = state, pausedSince == nil, !isSaving else { return }
         let now = clock()
@@ -28,7 +41,7 @@ extension WatchWorkoutStore {
     }
 
     /// Resume where the outing stopped. No-op when it is not paused.
-    func resume() {
+    func applyResume() {
         guard case .active = state, let since = pausedSince else { return }
         let now = clock()
         legPausedDuration += max(0, now.timeIntervalSince(since))

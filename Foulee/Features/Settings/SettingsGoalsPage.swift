@@ -25,6 +25,15 @@ struct SettingsGoalsPage: View {
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // A ride's stops on the watch (#843), beside the sports it concerns.
+        GlassSection("Vélo") {
+            SettingsToggle(
+                "Pause automatique",
+                detail: "Ta sortie à vélo se met en pause à l'arrêt et repart avec toi, sur ta montre.",
+                isOn: $preferences.pausesRidesAtStops
+            )
+        }
+        .onChange(of: preferences.pausesRidesAtStops) { PhoneWatchSync.shared.resendLocalSettings() }
         // The session duration that drives the ring and the « démarrer ta
         // sortie » flow.
         GlassSection("Objectif d'activité") {

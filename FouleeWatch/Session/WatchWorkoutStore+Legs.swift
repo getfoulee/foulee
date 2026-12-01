@@ -114,4 +114,26 @@ extension WatchWorkoutStore {
         }
         await splitLeg(to: pending.activity, at: pending.date)
     }
+
+    /// Every leg of the outing: those already saved, plus the one in flight —
+    /// which alone carries the pedometer's live cadence (issue #331).
+    func allLegs(at now: Date) -> [WatchWorkoutSegment] {
+        var inFlight = legInFlight(endingAt: nil)
+        inFlight.liveCadence = detection.cadence(at: now)
+        return finishedLegs + [inFlight]
+    }
+
+    func legInFlight(endingAt end: Date?) -> WatchWorkoutSegment {
+        WatchWorkoutSegment(
+            id: legIdentity,
+            activity: legActivity,
+            start: legStartedAt,
+            end: end,
+            steps: currentLeg.steps,
+            distanceMeters: currentLeg.distanceMeters,
+            activeCalories: currentLeg.activeCalories,
+            pausedDuration: legPausedDuration,
+            pausedSince: pausedSince
+        )
+    }
 }
