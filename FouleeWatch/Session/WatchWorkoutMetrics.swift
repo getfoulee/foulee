@@ -27,6 +27,8 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     var climbMeters: Double = 0
     /// Its descent, measured the same way (issue #565).
     var descentMeters: Double = 0
+    /// The runs down the slope (#755); `nil` for a sport without them.
+    var runs: Int?
 
     /// Both, as one value (issue #535).
     var elevation: Elevation { Elevation(ascent: climbMeters, descent: descentMeters) }

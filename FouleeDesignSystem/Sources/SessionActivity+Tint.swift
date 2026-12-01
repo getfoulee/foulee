@@ -16,6 +16,7 @@ nonisolated extension SessionActivity {
         case .cycling, .indoorCycling, .triathlon: ActivityPalette.ride
         case .poolSwimming, .openWaterSwimming: ActivityPalette.swim
         case .strength, .hiit, .yoga, .rowing, .elliptical: ActivityPalette.training
+        case .downhillSkiing, .crossCountrySkiing, .snowboarding: ActivityPalette.snow
         }
     }
 }

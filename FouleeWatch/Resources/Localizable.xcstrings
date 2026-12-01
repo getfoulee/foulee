@@ -96,6 +96,16 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "%lld descentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld runs"
+          }
+        }
+      }
+    },
     "%lld longueurs" : {
       "localizations" : {
         "en" : {
@@ -122,6 +132,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld meters"
+          }
+        }
+      }
+    },
+    "%lld mètres de descente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld metres of descent"
           }
         }
       }
@@ -326,6 +346,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last sport"
+          }
+        }
+      }
+    },
+    "descentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "runs"
           }
         }
       }
@@ -882,6 +912,46 @@
         }
       }
     },
+    "ski" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ski"
+          }
+        }
+      }
+    },
+    "Ski alpin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downhill skiing"
+          }
+        }
+      }
+    },
+    "Ski de fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cross-country skiing"
+          }
+        }
+      }
+    },
+    "Snowboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowboarding"
+          }
+        }
+      }
+    },
     "Sortie" : {
       "localizations" : {
         "en" : {
@@ -892,12 +962,42 @@
         }
       }
     },
+    "sortie en ski de fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cross-country ski session"
+          }
+        }
+      }
+    },
+    "sortie en snowboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snowboard session"
+          }
+        }
+      }
+    },
     "Sortie non enregistrée dans Santé" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workout not saved in Health"
+          }
+        }
+      }
+    },
+    "sortie à ski" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ski session"
           }
         }
       }

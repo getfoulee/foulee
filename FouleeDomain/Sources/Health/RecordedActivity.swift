@@ -33,6 +33,9 @@ nonisolated public enum RecordedActivity: String, Equatable, Hashable, Sendable,
     case poolSwimming
     case openWaterSwimming
     case triathlon
+    case downhillSkiing
+    case crossCountrySkiing
+    case snowboarding
     /// A type Foulée cannot name.
     ///
     /// Unreachable through today's filter, which accepts exactly the three

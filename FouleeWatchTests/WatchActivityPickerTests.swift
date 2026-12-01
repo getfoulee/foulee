@@ -151,6 +151,7 @@ struct WatchActivityPickerTests {
         #expect(picker.sections.others == [
             .walking, .hiking, .trailRunning, .strength, .hiit, .yoga, .rowing, .elliptical, .indoorRunning,
             .cycling, .indoorCycling, .poolSwimming, .openWaterSwimming, .triathlon,
+            .downhillSkiing, .crossCountrySkiing, .snowboarding,
         ])
         #expect(try #require(button(.running, picker)).isCurrent)
         #expect(try #require(button(.running, picker)).activity.label == "Course")

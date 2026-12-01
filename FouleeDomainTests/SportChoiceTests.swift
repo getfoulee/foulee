@@ -41,6 +41,7 @@ struct SportChoiceTests {
         #expect(sections.others == [
             .walking, .trailRunning, .strength, .hiit, .yoga, .rowing, .elliptical, .indoorRunning,
             .cycling, .indoorCycling, .poolSwimming, .openWaterSwimming, .triathlon,
+            .downhillSkiing, .crossCountrySkiing, .snowboarding,
         ])
         let all = SportChoice.sections(favorites: Set(SportID.allCases))
         #expect(all.favorites == SessionActivity.allCases)

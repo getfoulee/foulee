@@ -24,11 +24,12 @@ nonisolated extension HealthKitClient {
         // workoutDetail query fails with "Authorization not determined".
         // Water is read+write for the hydration tracker. Routes are read for
         // the detail map (#319) — refusing them costs the map and nothing else.
-        // Cycling and swimming distances are read for the rides and swims in
-        // the résumé (#749, #751).
+        // Cycling, swimming and snow distances are read for the rides, swims
+        // and days on the slopes in the résumé (#749, #751, #755).
         let readTypes = Set<HKObjectType>(dayTypes).union([
             heartRateType, workoutType, waterType, HKSeriesType.workoutRoute(),
-            HKQuantityType(.distanceCycling), HKQuantityType(.distanceSwimming)
+            HKQuantityType(.distanceCycling), HKQuantityType(.distanceSwimming),
+            HKQuantityType(.distanceDownhillSnowSports), HKQuantityType(.distanceCrossCountrySkiing)
         ])
         let writeTypes: Set<HKSampleType> = [workoutType, waterType]
 

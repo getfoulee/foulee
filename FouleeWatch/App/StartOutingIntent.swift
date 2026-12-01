@@ -87,6 +87,9 @@ enum WatchOutingActivity: String, AppEnum, CaseIterable {
     case poolSwimming
     case openWaterSwimming
     case triathlon
+    case downhillSkiing
+    case crossCountrySkiing
+    case snowboarding
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "Sport" }
 
@@ -139,6 +142,17 @@ enum WatchOutingActivity: String, AppEnum, CaseIterable {
             ),
             .triathlon: DisplayRepresentation(
                 title: "Triathlon", image: .init(systemName: "medal"), synonyms: ["séance de triathlon"]
+            ),
+            .downhillSkiing: DisplayRepresentation(
+                title: "Ski alpin", image: .init(systemName: "figure.skiing.downhill"), synonyms: ["sortie à ski", "ski"]
+            ),
+            .crossCountrySkiing: DisplayRepresentation(
+                title: "Ski de fond",
+                image: .init(systemName: "figure.skiing.crosscountry"),
+                synonyms: ["sortie en ski de fond"]
+            ),
+            .snowboarding: DisplayRepresentation(
+                title: "Snowboard", image: .init(systemName: "figure.snowboarding"), synonyms: ["sortie en snowboard"]
             )
         ]
     }

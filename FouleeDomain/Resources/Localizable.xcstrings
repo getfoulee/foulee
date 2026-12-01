@@ -563,6 +563,66 @@
         }
       }
     },
+    "Ski alpin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downhill skiing"
+          }
+        }
+      }
+    },
+    "Ski de fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cross-country skiing"
+          }
+        }
+      }
+    },
+    "Snowboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowboarding"
+          }
+        }
+      }
+    },
+    "sortie en ski de fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cross-country ski session"
+          }
+        }
+      }
+    },
+    "sortie en snowboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snowboard session"
+          }
+        }
+      }
+    },
+    "sortie à ski" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ski session"
+          }
+        }
+      }
+    },
     "sortie à vélo" : {
       "localizations" : {
         "en" : {
@@ -649,6 +709,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your hike"
+          }
+        }
+      }
+    },
+    "Ta sortie en ski de fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cross-country ski session"
+          }
+        }
+      }
+    },
+    "Ta sortie en snowboard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your snowboard session"
+          }
+        }
+      }
+    },
+    "Ta sortie à ski" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ski session"
           }
         }
       }
@@ -813,6 +903,16 @@
         }
       }
     },
+    "tu glisses" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you ride"
+          }
+        }
+      }
+    },
     "tu nages" : {
       "localizations" : {
         "en" : {
@@ -839,6 +939,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "you ride"
+          }
+        }
+      }
+    },
+    "tu skies" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you ski"
           }
         }
       }

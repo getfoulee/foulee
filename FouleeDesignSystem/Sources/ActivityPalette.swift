@@ -23,6 +23,9 @@ nonisolated public enum ActivityPalette {
     /// Strength, HIIT, yoga, rower, elliptical (#745, #746): one colour, they
     /// never share an outing.
     public static let training = ReadablePalette.indigoText
+    /// Skiing and snowboarding (#755): the walk's cyan, a walk never sharing
+    /// an outing with the slopes.
+    public static let snow = ReadablePalette.cyan
     /// A sport Foulée cannot name.
     public static let neutral = Color.gray
 }
