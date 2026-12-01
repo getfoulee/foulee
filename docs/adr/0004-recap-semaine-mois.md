@@ -149,7 +149,7 @@ L'hydratation (D7 et ADR 0005, D3) suit la même semaine : la moyenne et les jou
 - **L'année le ferme** : « Sur 12 mois » (objectifs tenus, temps d'activité, réussite) et « Tes jours les plus réguliers » (`RecapYear`). Ses 12 mois sont ceux que le Bilan feuillette (`RecapPeriod.historyMonths` vaut `StreakCalculator.historyMonths`).
 - **Le badge de série de l'accueil ouvre le Bilan sur le mois en cours.**
 - **Un seul langage d'anneaux**, celui du Bilan : les minutes vers l'objectif. Les pas restent dans la comparaison et le détail du jour.
-- **Le calcul est pur et testé** (`StreakSummary.make`, FouleeKit) et lit la même histoire que l'accueil : avec l'historique, `RecapStore` lit au moins `StreakCalculator.historyWindowDays`, sinon le record du Bilan serait le meilleur des jours lus (#176).
+- **Le calcul est pur et testé** (`StreakSummary.make`, FouleeDomain) et lit la même histoire que l'accueil : avec l'historique, `RecapStore` lit au moins `StreakCalculator.historyWindowDays`, sinon le record du Bilan serait le meilleur des jours lus (#176).
 
 ### D13 — Une comparaison qui dit à quoi elle compare (#454)
 

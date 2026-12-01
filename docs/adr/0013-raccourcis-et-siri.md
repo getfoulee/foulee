@@ -38,7 +38,7 @@ Un intent ne fait qu'appeler ce qui existe déjà :
 - « Où j'en suis aujourd'hui » lit les mêmes chiffres que les widgets (`WidgetLiveMetrics`) et les dit avec les textes VoiceOver de l'app.
 - « J'ai bu un verre » écrit dans Santé comme le bouton du widget sur l'iPhone, comme la bannière d'hydratation sur la montre (`WatchWaterLog`), puis rafraîchit le seul widget d'hydratation.
 
-Une règle métier qui manquerait à un intent va dans le store ou dans `FouleeKit` (ADR 0007), jamais dans l'intent.
+Une règle métier qui manquerait à un intent va dans le store ou dans `FouleeDomain` (ADR 0007), jamais dans l'intent.
 
 ### D4 — Les chiffres de santé ne se lisent pas téléphone verrouillé
 

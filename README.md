@@ -158,9 +158,13 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ├── Tuist.swift            # Tuist global config
 ├── FouleeDomain/          # Shared models and pure logic (iOS, watchOS, macOS)
 ├── FouleeDomainTests/     # Their tests, on macOS — no simulator
+├── FouleeHealth/          # HealthKit, CoreMotion and location clients, WorkoutEngine (iOS, watchOS)
+├── FouleeDesignSystem/    # Colors, fonts, icons, palettes, MetricTile (iOS, watchOS)
+├── FouleeIntents/         # App Intents shared by the app and the widget
+├── FouleeLiveActivityModel/ # Live Activity attributes (app + extension)
 ├── Foulee/                # iPhone app sources
 │   ├── App/               # Entry point + root view
-│   ├── DesignSystem/      # Colors, typography, glass material, icons
+│   ├── DesignSystem/      # iPhone-only components, glass material, gallery
 │   ├── Features/          # Today, Active, Stats, Onboarding, Settings
 │   └── Resources/         # Assets, Info.plist
 ├── FouleeTests/           # Unit tests that need the app
@@ -332,6 +336,7 @@ secrets the workflows need.
 - **Style** — SwiftLint + `swift-format` (CI-enforced)
 - **Errors** — no `try`/`catch` blocks; use `throws` + propagation, `Result`, or `do { try await … }` at the highest sensible boundary only
 - **Shared code** — models and pure logic go in `FouleeDomain`, tested on macOS; what other targets use is `public` ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md))
+- **Sports and metrics** — a sport is a `SportDescriptor`, a day metric a `MetricID`, both in `FouleeDomain`; adding one never adds a `switch` to a view. System clients go in `FouleeHealth` (one `WorkoutEngine` for the iPhone and the watch), shared UI in `FouleeDesignSystem` ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md))
 - **Concurrency** — the iPhone and watch apps are main-actor by default: data types, pure logic and system clients are `nonisolated`, heavy async work is `@concurrent` ([ADR 0006](docs/adr/0006-isolation-main-actor-par-defaut.md))
 - **Watch screens** — one main action per screen, pinned at the bottom; a choice closes with the system's close button; session pages follow the Exercice app's order ([ADR 0008](docs/adr/0008-interface-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it (`@Dependency(\.date)` on the phone, `clock:` on the watch's workout store); a precondition is `try #require(…)`, not a `guard` that records an issue and returns
