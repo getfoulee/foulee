@@ -36,7 +36,7 @@ extension WatchWorkoutSegment {
             start: workout.startDate,
             end: workout.endDate,
             steps: Int(sum(.stepCount, in: .count())),
-            distanceMeters: sum(activity.sport.distanceTypeIdentifier, in: .meter()),
+            distanceMeters: workout.distanceMeters(of: activity.sport) ?? 0,
             activeCalories: Int(sum(.activeEnergyBurned, in: .kilocalorie())),
             pausedDuration: max(0, workout.endDate.timeIntervalSince(workout.startDate) - workout.duration)
         )

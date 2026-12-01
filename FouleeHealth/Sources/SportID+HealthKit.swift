@@ -17,14 +17,36 @@ nonisolated extension SportID {
         self.init(healthKitActivityRawValue: hkActivityType.rawValue)
     }
 
-    /// The quantity a workout of this sport sums its distance under: the
+    /// The quantities a workout of this sport sums its distance under: the
     /// cycling one for a ride (#749), the swimming one for a swim (#751),
-    /// walking and running otherwise.
-    public var distanceTypeIdentifier: HKQuantityTypeIdentifier {
+    /// all three for a triathlon (#754), walking and running otherwise.
+    public var distanceTypeIdentifiers: [HKQuantityTypeIdentifier] {
         switch descriptor.family {
-        case .cycling: .distanceCycling
-        case .swimming: .distanceSwimming
-        case .onFoot, .training: .distanceWalkingRunning
+        case .cycling: [.distanceCycling]
+        case .swimming: [.distanceSwimming]
+        case .onFoot, .training: [.distanceWalkingRunning]
+        case .multisport: [.distanceSwimming, .distanceCycling, .distanceWalkingRunning]
         }
+    }
+}
+
+nonisolated extension HKWorkoutBuilder {
+    /// The distance the builder has summed so far for `sport`, every type it
+    /// counts under added, in metres.
+    public func distanceMeters(of sport: SportID) -> Double {
+        sport.distanceTypeIdentifiers.reduce(0) { total, identifier in
+            total + (statistics(for: HKQuantityType(identifier))?.sumQuantity()?.doubleValue(for: .meter()) ?? 0)
+        }
+    }
+}
+
+nonisolated extension HKWorkout {
+    /// The distance a saved workout of `sport` covered, every type it counts
+    /// under added, in metres; `nil` when it carries none.
+    public func distanceMeters(of sport: SportID) -> Double? {
+        let sums = sport.distanceTypeIdentifiers.compactMap {
+            statistics(for: HKQuantityType($0))?.sumQuantity()?.doubleValue(for: .meter())
+        }
+        return sums.isEmpty ? nil : sums.reduce(0, +)
     }
 }

@@ -56,7 +56,7 @@ struct WorkoutActivityFilterTests {
         // since #746.
         #expect(WorkoutActivityFilter.summarizedActivityTypes == [
             .walking, .running, .hiking, .traditionalStrengthTraining, .highIntensityIntervalTraining, .yoga,
-            .rowing, .elliptical, .cycling, .swimming,
+            .rowing, .elliptical, .cycling, .swimming, .swimBikeRun,
         ])
         #expect(!WorkoutActivityFilter.summarizedActivityTypes.contains(.climbing))
     }
@@ -75,7 +75,7 @@ struct WorkoutActivityFilterTests {
         #expect(clauses.contains(HKQuery.predicateForWorkouts(with: .yoga).predicateFormat))
         // ORed, not ANDed: an AND over several activity types matches no
         // workout. One clause each, no more — a stray type shows up here.
-        #expect(clauses.count == 10)
+        #expect(clauses.count == 11)
     }
 
     @Test("The date clause spans daysBack days back through end of today")

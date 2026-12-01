@@ -21,12 +21,29 @@ struct WatchSessionMetricsPage: View {
     /// stretch. The reason existed in `lastError` and reached nobody, which is
     /// exactly what issue #256 cost two versions to learn.
     var errorMessage: String?
+    /// « Suivant » in a triathlon's transition (#754).
+    var onNextStage: () -> Void = {}
 
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
                 WatchSessionClock(metrics: metrics, size: 34)
 
+                if let triathlon = metrics.triathlon, triathlon.stage.isTransition {
+                    // A transition measures nothing worth a tile (#754).
+                    WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
+                } else {
+                    figures
+                }
+            }
+            .padding(.horizontal, 6)
+        }
+        // Named for VoiceOver rather than drawn on screen — see the pager's own
+        // documentation for why no page here carries a visible header.
+        .sessionPage("Séance")
+    }
+
+    @ViewBuilder private var figures: some View {
                 if let errorMessage {
                     warning(errorMessage)
                 } else if metrics.isPaused {
@@ -76,12 +93,6 @@ struct WatchSessionMetricsPage: View {
                 if metrics.power != nil || metrics.cadence != nil {
                     sensorFigures
                 }
-            }
-            .padding(.horizontal, 6)
-        }
-        // Named for VoiceOver rather than drawn on screen — see the pager's own
-        // documentation for why no page here carries a visible header.
-        .sessionPage("Séance")
     }
 
     /// The first tile of a sport with a distance: the climb for a hike or a

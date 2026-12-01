@@ -922,6 +922,16 @@
         }
       }
     },
+    "Suivant : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@"
+          }
+        }
+      }
+    },
     "SWOLF %lld" : {
       "localizations" : {
         "en" : {
@@ -1008,6 +1018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "strength session"
+          }
+        }
+      }
+    },
+    "séance de triathlon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "triathlon"
           }
         }
       }
@@ -1118,6 +1138,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trail"
+          }
+        }
+      }
+    },
+    "Triathlon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triathlon"
           }
         }
       }

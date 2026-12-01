@@ -29,6 +29,7 @@ nonisolated public enum SessionActivity: String, Codable, Sendable, CaseIterable
     case indoorCycling
     case poolSwimming
     case openWaterSwimming
+    case triathlon
 
     /// The sport this session records. Same raw value, so the two stay
     /// interchangeable on disk and on the wire (#720).
@@ -48,6 +49,7 @@ nonisolated public enum SessionActivity: String, Codable, Sendable, CaseIterable
         case .indoorCycling: .indoorCycling
         case .poolSwimming: .poolSwimming
         case .openWaterSwimming: .openWaterSwimming
+        case .triathlon: .triathlon
         }
     }
 

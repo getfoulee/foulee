@@ -40,6 +40,9 @@ nonisolated public enum ActivityGlyph {
     public static let poolSwim = "figure.pool.swim"
     /// A swim in open water (#752).
     public static let openWaterSwim = "figure.open.water.swim"
+    /// Swim, bike and run (#754): no figure does all three, so the medal a
+    /// finish line gives.
+    public static let triathlon = "medal"
     /// Walk *and* run — also the neutral stand-in wherever the surface knows a
     /// session is running but not which activity it is (the Live Activity, see
     /// issue #225).

@@ -78,6 +78,8 @@ final class WorkoutHealthKitStub {
     private(set) var climbs: [Elevation] = []
     /// The sport each session was stamped with when it opened (#744).
     private(set) var sportTags: [String] = []
+    /// The activities begun inside a multisport session, with their dates (#754).
+    private(set) var begunActivities: [(type: HKWorkoutActivityType, date: Date)] = []
     /// The time the store reads (issue #406). It stands still until a test
     /// moves it, so every date the store writes is one the test can name.
     let clock = ManualClock()
@@ -123,7 +125,8 @@ final class WorkoutHealthKitStub {
                     startedAt: session.startedAt,
                     leg: session.leg,
                     elapsed: session.elapsed,
-                    isPaused: session.isPaused
+                    isPaused: session.isPaused,
+                    activitiesBegun: session.activitiesBegun
                 )
             }
         ), savedLegs: { outingID in
@@ -181,6 +184,9 @@ final class WorkoutHealthKitStub {
                 } else {
                     self.climbs.append(Elevation(metadata: metadata))
                 }
+            },
+            beginActivity: { configuration, date in
+                self.begunActivities.append((configuration.activityType, date))
             }
         )
     }
@@ -194,6 +200,7 @@ struct RecoverableSession {
     var leg: OutingLeg?
     var elapsed: TimeInterval
     var isPaused = false
+    var activitiesBegun = 0
 }
 
 @Suite("WatchWorkoutStore state machine")

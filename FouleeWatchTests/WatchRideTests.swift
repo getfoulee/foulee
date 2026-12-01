@@ -35,8 +35,8 @@ struct WatchRideTests {
 
     @Test("A ride sums its distance under the cycling type")
     func cyclingDistance() {
-        #expect(SportID.cycling.distanceTypeIdentifier == .distanceCycling)
-        #expect(SportID.indoorCycling.distanceTypeIdentifier == .distanceCycling)
-        #expect(SportID.running.distanceTypeIdentifier == .distanceWalkingRunning)
+        #expect(SportID.cycling.distanceTypeIdentifiers == [.distanceCycling])
+        #expect(SportID.indoorCycling.distanceTypeIdentifiers == [.distanceCycling])
+        #expect(SportID.running.distanceTypeIdentifiers == [.distanceWalkingRunning])
     }
 }

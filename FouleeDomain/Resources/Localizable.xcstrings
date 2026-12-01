@@ -503,6 +503,16 @@
         }
       }
     },
+    "Natation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swim"
+          }
+        }
+      }
+    },
     "Ouvre d'abord Foulée pour autoriser l'accès à Santé." : {
       "localizations" : {
         "en" : {
@@ -589,6 +599,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "rowing session"
+          }
+        }
+      }
+    },
+    "séance de triathlon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "triathlon"
           }
         }
       }
@@ -733,12 +753,62 @@
         }
       }
     },
+    "Ton triathlon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your triathlon"
+          }
+        }
+      }
+    },
     "Trail" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trail"
+          }
+        }
+      }
+    },
+    "Transition 1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition 1"
+          }
+        }
+      }
+    },
+    "Transition 2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition 2"
+          }
+        }
+      }
+    },
+    "Triathlon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triathlon"
+          }
+        }
+      }
+    },
+    "tu enchaînes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you race"
           }
         }
       }
