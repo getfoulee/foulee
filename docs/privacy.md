@@ -1,9 +1,9 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 29 octobre 2026_
+_Dernière mise à jour : 1er décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à entretenir une série de
-sorties — marche ou course — à partir de tes données d'activité. **Aucune
+sorties, quel que soit le sport, à partir de tes données d'activité. **Aucune
 donnée n'est envoyée vers un serveur qui nous appartiendrait, et il n'y a aucun
 compte à créer.** Tout reste sur tes appareils : ton iPhone, ton Apple Watch, et ta
 montre Garmin si tu y installes l'app Connect IQ de Foulée. Seuls tes réglages
@@ -214,7 +214,7 @@ compte iCloud les reçoivent.
 **Ce qui passe par iCloud** :
 
 - tes **réglages** : jours actifs, créneau de sortie, objectifs de pas et de
-  minutes, marche ou course, thème, notifications (rappels, bilan, séance) et
+  minutes, sports favoris, thème, notifications (rappels, bilan, séance) et
   hydratation (activée ou non, objectif, taille d'un verre, rappels et leur
   créneau) ;
 - tes **fusions de sorties** : les identifiants des séances de Santé qui n'en

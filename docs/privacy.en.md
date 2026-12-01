@@ -1,9 +1,9 @@
 # Privacy Policy — Foulée
 
-_Last updated: October 29, 2026_
+_Last updated: December 1, 2026_
 
-Foulée is a **local** app. It helps you keep up a streak of outings — walks or
-runs — from your activity data. **No data is sent to any server of ours, and
+Foulée is a **local** app. It helps you keep up a streak of outings, whatever the
+sport, from your activity data. **No data is sent to any server of ours, and
 there is no account to create.** Everything stays on your devices: your iPhone,
 your Apple Watch, and your Garmin watch if you install Foulée's Connect IQ app
 on it. Only your settings and your outing merges also go through **your
@@ -196,8 +196,8 @@ them.
 
 **What goes through iCloud**:
 
-- your **settings**: active days, outing window, step and minute goals, walk or
-  run, theme, notifications (reminders, summary, session) and hydration (on or
+- your **settings**: active days, outing window, step and minute goals, favourite
+  sports, theme, notifications (reminders, summary, session) and hydration (on or
   off, goal, glass size, reminders and their window);
 - your **outing merges**: the identifiers of the Health workouts that make up
   one, and the outing's start time, used to forget the merge once it is too

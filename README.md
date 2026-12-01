@@ -8,10 +8,19 @@ Since the walk/run epic it also **recognises which of the two you are doing** an
 records each stretch under its own sport: on the Watch a change of activity ends
 one workout and opens the next — the way Apple's own Workouts app does when you
 add an activity by hand — so Health ends up with a walk *and* a run rather than
-one mislabelled outing. On the iPhone the session's motion history is read when
-you stop, so a « both » user is never asked. The design, and the HealthKit limit
-that cost two releases to find, are written up in
+one mislabelled outing. The design, and the HealthKit limit that cost two
+releases to find, are written up in
 [ADR 0002](docs/adr/0002-detection-marche-course.md) (French).
+
+**« Démarrer » starts the last sport** in one tap on the iPhone and the Watch;
+« Autre sport » opens « Quel sport ? », favourites first. On Garmin, START opens
+the sport menu with the last sport on top. The sport
+started is the sport recorded: only a walk or a run on the Watch follows the
+gait, and a hike never turns into a run. Favourites are ticked in Réglages ›
+Activité and change nothing about the streak, which counts every activity in
+Health. Shortcuts start the last sport or any sport by name, and the ones made
+for « Automatique » keep working: see
+[ADR 0020](docs/adr/0020-selecteur-de-sport.md) (French).
 
 An outing recorded on the Watch is **mirrored to the iPhone** — figures and,
 when there is a GPS fix, the route on a map, coloured by sport. The phone shows
@@ -262,7 +271,7 @@ Each one only calls the existing stores ([ADR 0013](docs/adr/0013-raccourcis-et-
 
 | Intent | Does | Appears in | Code |
 |---|---|---|---|
-| « Commencer une sortie » | Opens Foulée and starts an outing (walking, running or automatic) | Siri, Raccourcis, Spotlight, Control Center, Lock Screen, Action button (iPhone and Apple Watch Ultra), Siri on the watch | `Foulee/Shared/StartOutingIntent.swift`, `FouleeWatch/App/StartOutingIntent.swift` |
+| « Commencer une sortie » | Opens Foulée and starts an outing: the last sport, or any sport by name | Siri, Raccourcis, Spotlight, Control Center, Lock Screen, Action button (iPhone and Apple Watch Ultra), Siri on the watch | `Foulee/Shared/StartOutingIntent.swift`, `FouleeWatch/App/StartOutingIntent.swift` |
 | « Où j'en suis aujourd'hui » | Answers with the streak, minutes and steps, without opening the app; unlocked iPhone only | Siri, Raccourcis, Spotlight | `Foulee/App/TodayStatusIntent.swift` |
 | « J'ai bu un verre » | Logs a glass of water to Santé, without opening the app | Siri, Raccourcis, Spotlight, hydration widget, Control Center, Action button, Siri on the watch | `Foulee/Shared/LogWaterIntent.swift`, `FouleeWatch/Health/LogWaterIntent.swift` |
 
