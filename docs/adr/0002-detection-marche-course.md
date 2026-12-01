@@ -115,7 +115,7 @@ Chaque observation (source, verdict, début, réception) et chaque bascule s'éc
 
 ### Traces rejouées (#727)
 
-La logique de détection (`MovementClassifier`, `ActivitySwitchDetector`, et `ActivityDetectionCore` qui les enchaîne comme le fait la montre) vit dans FouleeKit. Une sortie enregistrée (`DetectionTrace` : lectures du podomètre, estimations CoreMotion, altitude, pauses, GPS, dans l'ordre d'arrivée) se rejoue par `DetectionReplay` sur macOS, sans montre. Les traces réelles vivent dans `FouleeKitTests/Traces/` avec les bascules que le marcheur a réellement faites ; un réglage qui en perd une échoue au test. Le veto « course écartée : allure de marche » reste dans `WatchWorkoutStore` et n'est pas rejoué.
+La logique de détection (`MovementClassifier`, `ActivitySwitchDetector`, et `ActivityDetectionCore` qui les enchaîne comme le fait la montre) vit dans FouleeDomain. Une sortie enregistrée (`DetectionTrace` : lectures du podomètre, estimations CoreMotion, altitude, pauses, GPS, dans l'ordre d'arrivée) se rejoue par `DetectionReplay` sur macOS, sans montre. Les traces réelles vivent dans `FouleeDomainTests/Traces/` avec les bascules que le marcheur a réellement faites ; un réglage qui en perd une échoue au test. Le veto « course écartée : allure de marche » reste dans `WatchWorkoutStore` et n'est pas rejoué.
 
 ## Ce qui s'est révélé impossible
 

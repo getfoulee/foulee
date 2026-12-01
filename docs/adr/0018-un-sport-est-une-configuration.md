@@ -11,7 +11,7 @@ Foulée ne connaissait que la marche et la course, et chaque fait sur un sport v
 
 ### D1 — `SportID` nomme le sport, `SportDescriptor` dit tout ce qu'on en sait
 
-- `SportID` (FouleeKit) est une énumération aux valeurs brutes **stables** : `walking`, `running`, `hiking`. Ce sont les chaînes que `SessionActivity` et `RecordedActivity` enregistraient déjà, dans les préférences, entre la montre et l'iPhone et dans les messages Connect IQ : aucune migration.
+- `SportID` (FouleeDomain) est une énumération aux valeurs brutes **stables** : `walking`, `running`, `hiking`. Ce sont les chaînes que `SessionActivity` et `RecordedActivity` enregistraient déjà, dans les préférences, entre la montre et l'iPhone et dans les messages Connect IQ : aucune migration.
 - `SportDescriptor` porte : la famille (à pied…), le lieu (dehors…), les capteurs utilisés (tracé, pas, dénivelé), l'affichage de la vitesse (allure en min/km), si Foulée enregistre ce sport ou se contente de le lire, le libellé, le titre de séance, le symbole SF, le type HealthKit, le nom Garmin et les calories par pas.
 - Ajouter un sport, c'est ajouter un cas et son descripteur. Les tests parcourent `SportID.allCases` et exigent pour chaque sport un type HealthKit réel, un libellé et un symbole distincts, et, s'il est enregistrable, un titre de séance, des calories et un nom Garmin.
 
