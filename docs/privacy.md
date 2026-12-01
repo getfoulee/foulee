@@ -1,6 +1,6 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 1er décembre 2026_
+_Dernière mise à jour : 2 décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à entretenir une série de
 sorties, quel que soit le sport, à partir de tes données d'activité. **Aucune
@@ -13,7 +13,7 @@ suivre tes autres iPhone (voir « iCloud »).
 ## Données de santé (HealthKit)
 
 Avec ton autorisation, Foulée **lit** depuis l'app Santé : tes pas, ta distance
-(à pied, à vélo et à la nage), tes minutes d'exercice, tes calories actives, ta fréquence
+(à pied, à vélo, à la nage et sur les pistes), tes minutes d'exercice, tes calories actives, ta fréquence
 cardiaque, l'eau que tu as bue, tes séances et leur parcours. Pendant une sortie
 à vélo sur l'Apple Watch, elle enregistre aussi la vitesse, la cadence et la
 puissance qu'envoie un capteur Bluetooth, si tu en as un ; pendant une séance
@@ -32,6 +32,14 @@ de supprimer les données écrites par une autre.
 Ces données de santé **ne quittent jamais ton appareil** : elles ne sont ni
 transmises à un tiers, ni stockées ailleurs que dans l'app Santé d'Apple, que tu
 contrôles entièrement.
+
+### Défis planifiés
+
+Quand tu planifies un défi depuis le Bilan, Foulée demande, la première fois,
+l'autorisation de planifier des entraînements. Elle confie alors à **WorkoutKit**,
+sur ton iPhone, le sport, la durée et l'heure du défi, pour qu'il apparaisse dans
+l'app Exercice de ton Apple Watch. Rien d'autre n'est transmis, et rien ne
+quitte tes appareils. Tu peux supprimer un défi à venir depuis le Bilan.
 
 ## Montres Garmin
 
