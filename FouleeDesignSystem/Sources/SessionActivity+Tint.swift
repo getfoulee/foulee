@@ -12,7 +12,8 @@ nonisolated extension SessionActivity {
         // run in one outing.
         case .running, .trailRunning, .indoorRunning: ActivityPalette.run
         case .hiking: ActivityPalette.hike
-        case .cycling, .indoorCycling: ActivityPalette.ride
+        // A triathlon is mostly ridden (#754).
+        case .cycling, .indoorCycling, .triathlon: ActivityPalette.ride
         case .poolSwimming, .openWaterSwimming: ActivityPalette.swim
         case .strength, .hiit, .yoga, .rowing, .elliptical: ActivityPalette.training
         }

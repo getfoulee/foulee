@@ -54,6 +54,8 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// Everything measured while doing `activity`, since the session started —
     /// not since the last switch. See `WatchActivityTotals`.
     var activityTotals: WatchActivityTotals = .zero
+    /// A triathlon's stage and when it began (#754).
+    var triathlon: TriathlonProgress?
     /// The live pace in seconds a kilometre, already quantised, or `nil` when
     /// there is nothing honest to say (issue #300).
     ///

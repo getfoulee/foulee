@@ -86,6 +86,7 @@ enum WatchOutingActivity: String, AppEnum, CaseIterable {
     case indoorCycling
     case poolSwimming
     case openWaterSwimming
+    case triathlon
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "Sport" }
 
@@ -135,6 +136,9 @@ enum WatchOutingActivity: String, AppEnum, CaseIterable {
             ),
             .openWaterSwimming: DisplayRepresentation(
                 title: "Eau libre", image: .init(systemName: "figure.open.water.swim"), synonyms: ["nage en eau libre"]
+            ),
+            .triathlon: DisplayRepresentation(
+                title: "Triathlon", image: .init(systemName: "medal"), synonyms: ["séance de triathlon"]
             )
         ]
     }

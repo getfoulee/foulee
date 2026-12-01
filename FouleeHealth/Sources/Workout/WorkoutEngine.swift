@@ -86,6 +86,8 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
     /// The builder's own clock, paused stretches left out.
     public var elapsed: TimeInterval
     public var isPaused: Bool
+    /// How many activities had begun inside it: a triathlon's stage (#754).
+    public var activitiesBegun: Int
 
     public init(
         handle: WorkoutSessionHandle,
@@ -93,7 +95,8 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         startedAt: Date,
         leg: OutingLeg?,
         elapsed: TimeInterval,
-        isPaused: Bool
+        isPaused: Bool,
+        activitiesBegun: Int = 0
     ) {
         self.handle = handle
         self.activity = activity
@@ -101,6 +104,7 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         self.leg = leg
         self.elapsed = elapsed
         self.isPaused = isPaused
+        self.activitiesBegun = activitiesBegun
     }
 }
 
@@ -138,6 +142,10 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
     public var resume: @MainActor () -> Void
     /// Stamp the workout, before `finishWorkout` seals it.
     public var addMetadata: @MainActor (_ metadata: [String: Any]) async throws -> Void
+    /// End the activity in flight inside a multisport session at the date,
+    /// and begin one of the configuration from it (#754): a triathlon's next
+    /// stage. The first call only begins.
+    public var beginActivity: @MainActor (_ configuration: HKWorkoutConfiguration, _ at: Date) -> Void
     /// Drop the workout without saving it.
     public var discard: @MainActor () -> Void
 
@@ -153,6 +161,7 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         pause: @escaping @MainActor () -> Void = {},
         resume: @escaping @MainActor () -> Void = {},
         addMetadata: @escaping @MainActor ([String: Any]) async throws -> Void = { _ in },
+        beginActivity: @escaping @MainActor (HKWorkoutConfiguration, Date) -> Void = { _, _ in },
         discard: @escaping @MainActor () -> Void = {}
     ) {
         self.sessionID = sessionID
@@ -166,6 +175,7 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         self.pause = pause
         self.resume = resume
         self.addMetadata = addMetadata
+        self.beginActivity = beginActivity
         self.discard = discard
     }
 
@@ -176,56 +186,6 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         self.end()
         try await endCollection(end)
         try await finishWorkout(route)
-    }
-}
-
-// MARK: - Changing sport
-
-nonisolated public extension WorkoutEngine {
-    /// How a change of sport went.
-    enum SportChange: Sendable {
-        /// The leg before is saved, and `next` records the new sport from the
-        /// boundary on.
-        case changed(next: WorkoutSessionHandle)
-        /// The leg before could not be saved. Its builder is still alive, so
-        /// finishing the outing can try again; nothing was opened.
-        case notClosed(any Error)
-        /// The leg before is saved, but the next one could not open: nothing
-        /// more is recorded until the outing ends.
-        case notOpened(any Error)
-    }
-
-    /// Change the sport of an outing at `boundary` (#730).
-    ///
-    /// HealthKit records one sport per session and refuses a sub-activity of
-    /// another one (« Cannot add subactivity of type
-    /// HKWorkoutActivityTypeRunning », #256). So a change of sport saves the
-    /// leg in flight up to the boundary and opens a session of the new sport
-    /// from it, the way Forme does (ADR 0002, D7): Santé gets a walk and a
-    /// run, each typed right, with no gap between them.
-    ///
-    /// **A failure never costs what came before**: the leg in flight is saved
-    /// before the next one is tried.
-    /// - Parameter next: the sport from `boundary` on, and the leg it is
-    ///   stamped as (#316).
-    @MainActor func changeSport(
-        of handle: WorkoutSessionHandle,
-        at boundary: Date,
-        route: [CLLocation],
-        to next: (activity: SessionActivity, leg: OutingLeg),
-        delegate: (any WorkoutSessionDelegate)?
-    ) async -> SportChange {
-        do {
-            try await handle.finish(at: boundary, route: route)
-        } catch {
-            return .notClosed(error)
-        }
-        do {
-            let next = try await startSession(of: next.activity, at: boundary, leg: next.leg, delegate: delegate)
-            return .changed(next: next)
-        } catch {
-            return .notOpened(error)
-        }
     }
 }
 
@@ -292,7 +252,7 @@ nonisolated public extension WorkoutEngine {
         if capabilities.contains(.steps) { types.append(HKQuantityType(.stepCount)) }
         // A bike sensor brings the distance indoors as well (#749).
         if capabilities.contains(.distance) || capabilities.contains(.cyclingSensors) {
-            types.append(HKQuantityType(sport.distanceTypeIdentifier))
+            types += sport.distanceTypeIdentifiers.map { HKQuantityType($0) }
         }
         types.append(HKQuantityType(.activeEnergyBurned))
         types.append(HKQuantityType(.heartRate))
@@ -332,6 +292,16 @@ nonisolated public extension WorkoutEngine {
             }
         }
         return source
+    }
+
+    /// The configuration of a triathlon's stage (#754): its discipline's, the
+    /// swim in open water, or a transition.
+    static func configuration(for stage: TriathlonStage) -> HKWorkoutConfiguration {
+        if let activity = stage.activity { return configuration(for: activity) }
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = .transition
+        configuration.locationType = .outdoor
+        return configuration
     }
 
     /// The fixes that belong to a workout spanning `start...end`.
@@ -408,6 +378,12 @@ nonisolated public extension WorkoutEngine {
             pause: { session.pause() },
             resume: { session.resume() },
             addMetadata: { try await builder.addMetadata($0) },
+            beginActivity: { configuration, date in
+                if session.currentActivity.workoutConfiguration.activityType != session.workoutConfiguration.activityType {
+                    session.endCurrentActivity(on: date)
+                }
+                session.beginNewActivity(configuration: configuration, date: date, metadata: nil)
+            },
             discard: { builder.discardWorkout() }
         )
     }
@@ -486,7 +462,8 @@ nonisolated public extension WorkoutEngine {
             startedAt: startedAt,
             leg: OutingLeg(metadata: builder.metadata),
             elapsed: builder.elapsedTime(at: .now),
-            isPaused: session.state == .paused
+            isPaused: session.state == .paused,
+            activitiesBegun: builder.workoutActivities.count
         )
     }
 }

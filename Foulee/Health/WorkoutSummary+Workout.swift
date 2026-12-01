@@ -13,13 +13,10 @@ nonisolated extension WorkoutSummary {
     /// metadata (0 when not recorded).
     init(workout: HKWorkout) {
         let metadata = workout.metadata
-        // A ride sums its distance under its own type (#749).
-        let distanceType = SportID(workout.workoutActivityType)?.distanceTypeIdentifier ?? .distanceWalkingRunning
+        // A ride sums its distance under its own type (#749), a triathlon
+        // under three (#754).
         let distanceMeters = (metadata?[FouleeWorkoutMetadata.distanceMeters] as? Double)
-            ?? workout
-                .statistics(for: HKQuantityType(distanceType))?
-                .sumQuantity()?
-                .doubleValue(for: .meter())
+            ?? workout.distanceMeters(of: SportID(workout.workoutActivityType) ?? .walking)
             ?? 0
         // Energy is the one field where the order is measurement first,
         // metadata second — the reverse of distance above (issue #223).

@@ -15,6 +15,8 @@ struct WatchSessionControlsPage: View {
     let metrics: WatchWorkoutMetrics
     var isSaving = false
     var onTogglePause: () -> Void = {}
+    /// « Suivant » of a triathlon (#754).
+    var onNextStage: () -> Void = {}
     var onStop: () -> Void
 
     var body: some View {
@@ -41,6 +43,18 @@ struct WatchSessionControlsPage: View {
                 // A second tap while the outing saves would read as « it did
                 // not work » (issue #380): the store ignores it, and so does this.
                 .disabled(isSaving)
+
+                // A triathlon's next stage (#754), named: « Transition 1 »,
+                // « Vélo »… Under the two, the Exercice app's « Suivant ».
+                if let next = metrics.triathlon?.stage.next {
+                    WatchControlButton(
+                        title: "Suivant : \(next.label)",
+                        systemImage: "forward.end.fill",
+                        tint: .blue,
+                        action: onNextStage
+                    )
+                    .disabled(isSaving)
+                }
             }
             .padding(.horizontal, 6)
             .padding(.top, 8)

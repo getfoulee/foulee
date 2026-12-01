@@ -87,6 +87,8 @@ final class WatchWorkoutStore: NSObject {
     /// Pauses a ride at a stop (#843); nil for any other sport, or with the
     /// switch off on the iPhone.
     @ObservationIgnored var autoPause: AutoPauseRule?
+    /// A triathlon's stage and when it began (#754); nil for any other sport.
+    @ObservationIgnored var triathlon: TriathlonProgress?
     /// Whether the iPhone's switch lets a ride pause itself, read as each
     /// outing starts.
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
@@ -279,6 +281,7 @@ final class WatchWorkoutStore: NSObject {
         }
         guard let handle else { return }
         await adopt(handle, activity: activity, legStartedAt: now, after: [])
+        if activity == .triathlon { enter(.swim, at: now) }
     }
 
     /// Make `handle` the leg in flight of an outing whose earlier legs are
@@ -305,6 +308,7 @@ final class WatchWorkoutStore: NSObject {
         pendingSplit = nil
         resetPause()
         startAutoPause(for: activity, at: start)
+        triathlon = nil
         state = .active(.empty(for: activity, pool: pool))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
@@ -330,7 +334,9 @@ final class WatchWorkoutStore: NSObject {
         currentLeg = WatchActivityTotals(
             elapsed: builder.elapsedTime(at: now),
             steps: Int(builder.sum(of: .stepCount, in: .count())),
-            distanceMeters: builder.sum(of: currentActivity.sport.distanceTypeIdentifier, in: .meter()),
+            // The sport the builder records: a triathlon's three distances
+            // added, whatever its stage (#754).
+            distanceMeters: builder.distanceMeters(of: legActivity.sport),
             activeCalories: Int(builder.sum(of: .activeEnergyBurned, in: .kilocalorie()))
         )
         applyOutingTotals(to: &metrics, at: now)
@@ -428,6 +434,7 @@ extension WatchWorkoutStore {
         // None while paused: the clock stands still on `elapsed` (issue #384).
         metrics.timerBasis = pausedSince == nil ? now.addingTimeInterval(-outing.elapsed) : nil
         metrics.isPaused = pausedSince != nil
+        metrics.triathlon = triathlon
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
         metrics.recentPaceSecondsPerKm = recentPace(at: now)
         splitRecorder.record(distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity)

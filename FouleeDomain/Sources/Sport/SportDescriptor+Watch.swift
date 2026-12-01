@@ -103,4 +103,30 @@ nonisolated extension SportDescriptor {
         nounResource: "nage en eau libre",
         verbResource: "tu nages"
     )
+
+    /// Swim, bike and run in one session (#754): an open-water swim, a ride
+    /// and a run, with a timed transition between each. One workout in Santé,
+    /// `swimBikeRun`, the disciplines inside it. The watch's only.
+    static let triathlon = SportDescriptor(
+        id: .triathlon,
+        family: .multisport,
+        location: .outdoor,
+        capabilities: [.route, .distance, .steps, .elevation, .cyclingSensors, .swimStrokes],
+        // Each discipline shows its own speed: see `TriathlonStage`.
+        speedDisplay: .none,
+        gait: nil,
+        followsGaitChanges: false,
+        isRecordable: true,
+        devices: .watchOnly,
+        labelResource: "Triathlon",
+        sessionTitleResource: "Ton triathlon",
+        glyph: ActivityGlyph.triathlon,
+        healthKitActivityRawValue: 82,
+        garmin: nil,
+        kcalPerStep: nil,
+        kcalPerMinute: 6,
+        benchmarks: .ridden,
+        nounResource: "séance de triathlon",
+        verbResource: "tu enchaînes"
+    )
 }

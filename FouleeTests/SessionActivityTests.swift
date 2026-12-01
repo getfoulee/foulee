@@ -43,7 +43,9 @@ struct SessionActivityTests {
         // A pool is a swim in Santé (#751).
         #expect(SessionActivity.poolSwimming.hkActivityType == .swimming)
         #expect(SessionActivity.openWaterSwimming.hkActivityType == .swimming)
-        #expect(SessionActivity.allCases.count == 14)
+        // A triathlon is one multisport workout (#754).
+        #expect(SessionActivity.triathlon.hkActivityType == .swimBikeRun)
+        #expect(SessionActivity.allCases.count == 15)
     }
 
     @Test("The two activities are named the way the rest of the app names them")

@@ -46,6 +46,15 @@ extension WatchWorkoutStore {
             pausedSince = now
             detection.stop()
         }
+        if recovered.activity == .triathlon {
+            // The stage it was at, from the activities begun; dated now, the
+            // stage's own start being lost with the app.
+            if let stage = TriathlonStage(activitiesBegun: recovered.activitiesBegun) {
+                enter(stage, at: now, beginning: false)
+            } else {
+                enter(.swim, at: now)
+            }
+        }
         refreshActivityTotals(at: now)
         FouleeLog.session.notice("séance reprise, \(earlier.count, privacy: .public) jambe(s) avant")
     }

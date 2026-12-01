@@ -39,6 +39,7 @@ struct WatchRootView: View {
                     errorMessage: store.lastError,
                     isSaving: store.isSaving,
                     onTogglePause: { store.isPaused ? store.resume() : store.pause() },
+                    onNextStage: { store.advanceTriathlon() },
                     onStop: { Task { await store.stop() } }
                 )
             case .ended(let metrics, let saveFailed):

@@ -113,6 +113,8 @@ struct WatchWorkoutCollectionTests {
             case .training: measured
             case .cycling: ride
             case .swimming: swim
+            // A triathlon's three disciplines (#754).
+            case .multisport: onFoot.union(ride).union(swim)
             }
             #expect(Set(WorkoutEngine.collectedTypes(for: activity.sport)) == expected)
         }

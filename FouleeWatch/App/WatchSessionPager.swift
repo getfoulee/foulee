@@ -86,15 +86,19 @@ struct WatchSessionPager: View {
     /// The outing is being saved after « Arrêter » (issue #380).
     var isSaving = false
     var onTogglePause: () -> Void = {}
+    /// « Suivant » of a triathlon (#754).
+    var onNextStage: () -> Void = {}
     var onStop: () -> Void
 
     @State private var page: WatchSessionPage = .session
 
     var body: some View {
         TabView(selection: $page) {
-            WatchSessionControlsPage(metrics: metrics, isSaving: isSaving, onTogglePause: onTogglePause, onStop: onStop)
-                .tag(WatchSessionPage.controls)
-            WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage)
+            WatchSessionControlsPage(
+                metrics: metrics, isSaving: isSaving, onTogglePause: onTogglePause, onNextStage: onNextStage, onStop: onStop
+            )
+            .tag(WatchSessionPage.controls)
+            WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage, onNextStage: onNextStage)
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
@@ -121,6 +125,9 @@ struct WatchSessionPager: View {
         .animation(.easeOut(duration: 0.2), value: isSaving)
         .sensoryFeedback(.stop, trigger: isSaving) { _, saving in saving }
         .sensoryFeedback(trigger: metrics.isPaused) { _, paused in paused ? .stop : .start }
+        // A triathlon's new stage (#754): back to its figures, with a tap.
+        .onChange(of: metrics.triathlon?.stage) { page = .session }
+        .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)
         // Only while « Journée » is the page on screen (issue #280). Attached
         // to the pager rather than to the page, and keyed on the selection, so
         // arriving starts the loop and leaving cancels it: nothing guarantees a

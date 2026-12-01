@@ -24,6 +24,8 @@ struct SportIDHealthKitTests {
         #expect(SportID.walking.hkActivityType == .walking)
         #expect(SportID.running.hkActivityType == .running)
         #expect(SportID.hiking.hkActivityType == .hiking)
+        // One multisport workout, its disciplines inside (#754).
+        #expect(SportID.triathlon.hkActivityType == .swimBikeRun)
     }
 
     @Test("A type Foulée cannot name is no sport")

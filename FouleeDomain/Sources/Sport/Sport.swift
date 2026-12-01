@@ -40,6 +40,9 @@ nonisolated public enum SportID: String, CaseIterable, Codable, Sendable {
     /// A swim in a lake or the sea (#752): its route from the GPS, a pace per
     /// 100 m. A swim in Santé, told apart from the pool by Foulée's tag.
     case openWaterSwimming
+    /// Swim, bike and run in one session (#754), on the watch: one workout in
+    /// Santé, with a swim, a ride, a run and the two transitions inside it.
+    case triathlon
 
     /// Everything Foulée knows about this sport.
     public var descriptor: SportDescriptor {
@@ -58,6 +61,7 @@ nonisolated public enum SportID: String, CaseIterable, Codable, Sendable {
         case .indoorCycling: .indoorCycling
         case .poolSwimming: .poolSwimming
         case .openWaterSwimming: .openWaterSwimming
+        case .triathlon: .triathlon
         }
     }
 
@@ -113,6 +117,8 @@ nonisolated public struct SportDescriptor: Sendable {
         case cycling
         /// Swimming (#751): lengths and strokes, under water.
         case swimming
+        /// Several sports in one session (#754): its distance is theirs, added.
+        case multisport
     }
 
     /// The devices that record a sport.
