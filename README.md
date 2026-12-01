@@ -17,10 +17,20 @@ releases to find, are written up in
 the sport menu with the last sport on top. The sport
 started is the sport recorded: only a walk or a run on the Watch follows the
 gait, and a hike never turns into a run. Favourites are ticked in Réglages ›
-Activité and change nothing about the streak, which counts every activity in
+Objectifs and change nothing about the streak, which counts every activity in
 Health. Shortcuts start the last sport or any sport by name, and the ones made
 for « Automatique » keep working: see
 [ADR 0020](docs/adr/0020-selecteur-de-sport.md) (French).
+
+**Rides and swims** are measured where the sensors are. The Watch records
+rides outdoors and indoors, reading the speed, cadence and power a Bluetooth
+bike sensor sends, and pauses an outdoor ride by itself at each stop, from the
+GPS speed (Réglages › Objectifs › « Pause automatique » turns it off). The
+iPhone records an outdoor ride with the GPS alone and says the Watch brings
+the rest. Rides read in km/h. Pool and open-water swims are the Watch's only:
+it asks for the pool's length first, turns the water lock on, and counts
+lengths, strokes and SWOLF; open water draws the route and a pace per 100 m.
+See [ADR 0021](docs/adr/0021-velo-et-natation.md) (French).
 
 An outing recorded on the Watch is **mirrored to the iPhone** — figures and,
 when there is a GPS fix, the route on a map, coloured by sport. The phone shows
