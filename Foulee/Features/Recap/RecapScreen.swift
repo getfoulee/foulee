@@ -97,16 +97,9 @@ struct RecapScreen: View {
                             .transition(.opacity)
                         // A challenge for the days to come, under the streak
                         // it feeds (#756).
-                        Button { isPlanningChallenge = true } label: {
-                            // Readable violet and a full-width 44 pt target:
-                            // the accessibility audit's two rules.
-                            Label("Planifier un défi", systemImage: "calendar.badge.plus")
-                                .font(FouleeFont.callout.weight(.semibold))
-                                .foregroundStyle(ReadablePalette.purpleText)
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .contentShape(Rectangle())
+                        SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
+                            isPlanningChallenge = true
                         }
-                        .buttonStyle(.pressable)
                     }
                     Picker("Période", selection: $kind.animation(.snappy)) {
                         ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
