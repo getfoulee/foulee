@@ -1,0 +1,124 @@
+import Dependencies
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+
+/// « Planifier un défi » (#756): a sport, a duration, a day and a time, sent
+/// to the watch's Exercice app by WorkoutKit — and the challenges still to
+/// come, each removable.
+struct ChallengeSheet: View {
+    let store: ChallengeStore
+    /// Favourites first, only those the Exercice app takes.
+    let sports: [SportID]
+    var onClose: () -> Void
+
+    @State private var sport: SportID
+    @State private var minutes = StreakChallenge.defaultMinutes
+    @State private var when: Date
+    @State private var scheduledCount = 0
+    @Dependency(\.date) private var date
+
+    init(store: ChallengeStore, sports: [SportID], onClose: @escaping () -> Void) {
+        @Dependency(\.date) var date
+        self.store = store
+        self.sports = sports
+        self.onClose = onClose
+        _sport = State(initialValue: sports.first ?? .walking)
+        _when = State(initialValue: StreakChallenge.defaultDate(after: date.now, calendar: .current))
+    }
+
+    private var challenge: StreakChallenge {
+        StreakChallenge(sport: sport, minutes: minutes, date: when)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SheetHeader(eyebrow: "Défi", title: "Planifier un défi")
+                if store.isSupported {
+                    form
+                    if !store.upcoming.isEmpty { upcoming }
+                } else {
+                    Label("Il faut une Apple Watch jumelée pour planifier un défi.", systemImage: "applewatch.slash")
+                        .font(FouleeFont.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .screenColumn()
+            .padding(.top, 28)
+            .padding(.bottom, 40)
+        }
+        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
+        .presentationBackground { SheetBackground() }
+        .sensoryFeedback(.success, trigger: scheduledCount)
+        .task { await store.load() }
+    }
+
+    @ViewBuilder private var form: some View {
+        GlassSection("Sport") {
+            Picker("Sport", selection: $sport) {
+                ForEach(sports, id: \.self) { sport in
+                    Label(sport.descriptor.label, systemImage: sport.descriptor.glyph).tag(sport)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(FouleeColor.accentMid)
+        }
+        GlassSection("Durée") {
+            SettingsSlider(
+                title: "Durée",
+                value: $minutes,
+                range: StreakChallenge.minutesRange,
+                step: StreakChallenge.minutesStep,
+                tint: FouleeColor.accentMid
+            ) { "\($0) min" }
+        }
+        GlassSection("Quand", footer: "Ton défi t'attend dans l'app Exercice de ta montre, à l'heure choisie.") {
+            DatePicker("Quand", selection: $when, in: date.now..., displayedComponents: [.date, .hourAndMinute])
+                .tint(FouleeColor.accentMid)
+        }
+        if store.isDenied {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("La planification est refusée : autorise-la dans les réglages de Foulée.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(.secondary)
+                RemedyButton(remedy: .openSettings)
+            }
+        }
+        PrimaryButton(title: "Planifier", systemIcon: "calendar.badge.plus") {
+            Task {
+                if await store.schedule(challenge) { scheduledCount += 1 }
+            }
+        }
+        .disabled(!challenge.isSchedulable(at: date.now))
+    }
+
+    private var upcoming: some View {
+        GlassSection("À venir") {
+            ForEach(store.upcoming) { scheduled in
+                HStack(spacing: 12) {
+                    Image(systemName: scheduled.glyph)
+                        .foregroundStyle(FouleeColor.accentMid)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: scheduled.title)
+                            .font(FouleeFont.headline)
+                        Text(scheduled.date, format: .dateTime.weekday(.wide).day().month().hour().minute())
+                            .font(FouleeFont.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    Spacer()
+                    Button {
+                        Task { await store.remove(scheduled) }
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityLabel(Text("Supprimer \(scheduled.title)"))
+                }
+            }
+        }
+    }
+}

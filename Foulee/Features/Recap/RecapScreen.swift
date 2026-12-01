@@ -30,6 +30,9 @@ struct RecapScreen: View {
     @State private var arrival: Edge = .trailing
     @State private var store = RecapStore()
     @State private var isSharing = false
+    /// « Planifier un défi » is open (#756).
+    @State private var isPlanningChallenge = false
+    @State private var challenges = ChallengeStore()
     /// The outings pushed: the one a session notification opened (#530).
     @State private var path: [WorkoutSummary] = []
     /// That outing, until the period's outings are read.
@@ -92,6 +95,14 @@ struct RecapScreen: View {
                     if let streak = store.streak {
                         RecapStreakHeader(streak: streak)
                             .transition(.opacity)
+                        // A challenge for the days to come, under the streak
+                        // it feeds (#756).
+                        Button { isPlanningChallenge = true } label: {
+                            Label("Planifier un défi", systemImage: "calendar.badge.plus")
+                                .font(FouleeFont.callout.weight(.semibold))
+                                .foregroundStyle(FouleeColor.accentMid)
+                        }
+                        .buttonStyle(.pressable)
                     }
                     Picker("Période", selection: $kind.animation(.snappy)) {
                         ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
@@ -154,6 +165,14 @@ struct RecapScreen: View {
                 RecapShareSheet(recap: shareable) { isSharing = false }
                     .preferredColorScheme(colorScheme)
             }
+        }
+        .sheet(isPresented: $isPlanningChallenge) {
+            ChallengeSheet(
+                store: challenges,
+                sports: StreakChallenge.sports(favorites: FavoriteSportsPreference.favoriteSports(in: UserDefaults.standard))
+                    .filter { StreakChallenge(sport: $0, date: .now).isSupportedByWorkoutKit }
+            ) { isPlanningChallenge = false }
+            .preferredColorScheme(colorScheme)
         }
     }
 

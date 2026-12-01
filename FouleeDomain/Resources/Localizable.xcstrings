@@ -183,6 +183,16 @@
         }
       }
     },
+    "%@ · %lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld min"
+          }
+        }
+      }
+    },
     "%@, contre %@ en moyenne ces 6 derniers mois." : {
       "localizations" : {
         "en" : {

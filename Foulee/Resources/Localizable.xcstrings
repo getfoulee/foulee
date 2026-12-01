@@ -1393,6 +1393,16 @@
         }
       }
     },
+    "Défi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Challenge"
+          }
+        }
+      }
+    },
     "Démarrer" : {
       "localizations" : {
         "en" : {
@@ -1463,6 +1473,16 @@
         }
       }
     },
+    "Il faut une Apple Watch jumelée pour planifier un défi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduling a challenge needs a paired Apple Watch."
+          }
+        }
+      }
+    },
     "Il te faut au moins un sport favori" : {
       "localizations" : {
         "en" : {
@@ -1499,6 +1519,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AVG KM/H"
+          }
+        }
+      }
+    },
+    "La planification est refusée : autorise-la dans les réglages de Foulée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduling is turned off: allow it in Foulée's settings."
           }
         }
       }
@@ -1589,6 +1619,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto-pause"
+          }
+        }
+      }
+    },
+    "Planifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule"
+          }
+        }
+      }
+    },
+    "Planifier un défi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule a challenge"
+          }
+        }
+      }
+    },
+    "Quand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
           }
         }
       }
@@ -1753,6 +1813,16 @@
         }
       }
     },
+    "Supprimer %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@"
+          }
+        }
+      }
+    },
     "séance d'elliptique" : {
       "localizations" : {
         "en" : {
@@ -1839,6 +1909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your settings go back to their defaults and your merged outings are split again, on this iPhone and your other devices. Your Health data stays as it is."
+          }
+        }
+      }
+    },
+    "Ton défi t'attend dans l'app Exercice de ta montre, à l'heure choisie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your challenge waits in your watch's Workout app at the time you chose."
           }
         }
       }
@@ -5545,6 +5625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About"
+          }
+        }
+      }
+    },
+    "À venir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming up"
           }
         }
       }
