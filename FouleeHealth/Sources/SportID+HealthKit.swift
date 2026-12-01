@@ -26,6 +26,8 @@ nonisolated extension SportID {
         case .swimming: [.distanceSwimming]
         case .onFoot, .training: [.distanceWalkingRunning]
         case .multisport: [.distanceSwimming, .distanceCycling, .distanceWalkingRunning]
+        // Cross-country skiing has its own (#755); the slopes share one.
+        case .snow: [self == .crossCountrySkiing ? .distanceCrossCountrySkiing : .distanceDownhillSnowSports]
         }
     }
 }

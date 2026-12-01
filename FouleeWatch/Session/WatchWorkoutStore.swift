@@ -429,6 +429,7 @@ extension WatchWorkoutStore {
         metrics.activeCalories = outing.activeCalories
         metrics.climbMeters = climb.trail.total.ascent
         metrics.descentMeters = climb.trail.total.descent
+        metrics.runs = currentActivity.sport.descriptor.capabilities.contains(.runs) ? climb.runs.runs : nil
         // The instant the clock would have read zero, so the screen can run it
         // on its own between batches (issue #266).
         // None while paused: the clock stands still on `elapsed` (issue #384).

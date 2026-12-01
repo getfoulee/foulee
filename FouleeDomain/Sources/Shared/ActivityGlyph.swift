@@ -43,6 +43,10 @@ nonisolated public enum ActivityGlyph {
     /// Swim, bike and run (#754): no figure does all three, so the medal a
     /// finish line gives.
     public static let triathlon = "medal"
+    /// Snow sports (#755), HealthKit's own figures.
+    public static let downhillSkiing = "figure.skiing.downhill"
+    public static let crossCountrySkiing = "figure.skiing.crosscountry"
+    public static let snowboarding = "figure.snowboarding"
     /// Walk *and* run — also the neutral stand-in wherever the surface knows a
     /// session is running but not which activity it is (the Live Activity, see
     /// issue #225).

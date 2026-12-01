@@ -115,6 +115,8 @@ struct WatchWorkoutCollectionTests {
             case .swimming: swim
             // A triathlon's three disciplines (#754).
             case .multisport: onFoot.union(ride).union(swim)
+            // A day on the slopes, its distance of its own (#755).
+            case .snow: measured.union([HKQuantityType(activity.sport.distanceTypeIdentifiers[0])])
             }
             #expect(Set(WorkoutEngine.collectedTypes(for: activity.sport)) == expected)
         }

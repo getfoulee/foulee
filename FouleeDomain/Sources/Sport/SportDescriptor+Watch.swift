@@ -129,4 +129,74 @@ nonisolated extension SportDescriptor {
         nounResource: "séance de triathlon",
         verbResource: "tu enchaînes"
     )
+
+    // The slopes (#755), on the watch alone (owner's choice): a speed in
+    // km/h, the route, and the descent the barometer counts. A run down the
+    // slope is counted by `SkiRunCounter`; cross-country skiing has none.
+
+    static let downhillSkiing = SportDescriptor(
+        id: .downhillSkiing,
+        family: .snow,
+        location: .outdoor,
+        capabilities: [.route, .distance, .elevation, .runs],
+        speedDisplay: .speed,
+        gait: nil,
+        followsGaitChanges: false,
+        isRecordable: true,
+        devices: .watchOnly,
+        labelResource: "Ski alpin",
+        sessionTitleResource: "Ta sortie à ski",
+        glyph: ActivityGlyph.downhillSkiing,
+        healthKitActivityRawValue: 61,
+        garmin: nil,
+        kcalPerStep: nil,
+        kcalPerMinute: 6,
+        benchmarks: .ridden,
+        nounResource: "sortie à ski",
+        verbResource: "tu skies"
+    )
+
+    static let crossCountrySkiing = SportDescriptor(
+        id: .crossCountrySkiing,
+        family: .snow,
+        location: .outdoor,
+        capabilities: [.route, .distance, .elevation],
+        speedDisplay: .speed,
+        gait: nil,
+        followsGaitChanges: false,
+        isRecordable: true,
+        devices: .watchOnly,
+        labelResource: "Ski de fond",
+        sessionTitleResource: "Ta sortie en ski de fond",
+        glyph: ActivityGlyph.crossCountrySkiing,
+        healthKitActivityRawValue: 60,
+        garmin: nil,
+        kcalPerStep: nil,
+        kcalPerMinute: 6,
+        benchmarks: .ridden,
+        nounResource: "sortie en ski de fond",
+        verbResource: "tu skies"
+    )
+
+    static let snowboarding = SportDescriptor(
+        id: .snowboarding,
+        family: .snow,
+        location: .outdoor,
+        capabilities: [.route, .distance, .elevation, .runs],
+        speedDisplay: .speed,
+        gait: nil,
+        followsGaitChanges: false,
+        isRecordable: true,
+        devices: .watchOnly,
+        labelResource: "Snowboard",
+        sessionTitleResource: "Ta sortie en snowboard",
+        glyph: ActivityGlyph.snowboarding,
+        healthKitActivityRawValue: 67,
+        garmin: nil,
+        kcalPerStep: nil,
+        kcalPerMinute: 6,
+        benchmarks: .ridden,
+        nounResource: "sortie en snowboard",
+        verbResource: "tu glisses"
+    )
 }

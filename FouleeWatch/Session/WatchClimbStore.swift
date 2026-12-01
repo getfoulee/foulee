@@ -11,6 +11,8 @@ import Foundation
 /// goes on.
 final class WatchClimbStore {
     private(set) var trail = ClimbTrail()
+    /// The runs down the slope so far, for a sport that counts them (#755).
+    private(set) var runs = SkiRunCounter()
     /// Hears each reading, for a trace (#727).
     var onRecord: ((Elevation, Date) -> Void)?
 
@@ -25,6 +27,7 @@ final class WatchClimbStore {
     func start(clock: @escaping @MainActor () -> Date) {
         stop()
         trail = ClimbTrail()
+        runs = SkiRunCounter()
         recording = Task { [weak self, source] in
             for await elevation in source.updates() {
                 self?.record(elevation, at: clock())
@@ -35,6 +38,7 @@ final class WatchClimbStore {
     /// The outing's climb and descent as of `date`.
     func record(_ elevation: Elevation, at date: Date) {
         trail.record(elevation, at: date)
+        runs.record(trail.total)
         onRecord?(elevation, date)
     }
 

@@ -93,6 +93,25 @@ struct WatchSessionMetricsPage: View {
                 if metrics.power != nil || metrics.cadence != nil {
                     sensorFigures
                 }
+                // The slopes (#755): the runs, and the descent they add up to.
+                if let runs = metrics.runs {
+                    HStack(spacing: 10) {
+                        metric(
+                            value: "\(runs)",
+                            label: String(localized: "descentes"),
+                            spoken: String(localized: "\(runs) descentes"),
+                            icon: FouleeIcon.descent,
+                            tint: FouleeColor.success
+                        )
+                        metric(
+                            value: "\(Int(metrics.descentMeters.rounded()))",
+                            label: "D− m",
+                            spoken: String(localized: "\(Int(metrics.descentMeters.rounded())) mètres de descente"),
+                            icon: FouleeIcon.climb,
+                            tint: FouleeColor.success
+                        )
+                    }
+                }
     }
 
     /// The first tile of a sport with a distance: the climb for a hike or a

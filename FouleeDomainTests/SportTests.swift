@@ -14,6 +14,7 @@ struct SportTests {
             .rowing: "rowing", .elliptical: "elliptical", .indoorRunning: "indoorRunning",
             .cycling: "cycling", .indoorCycling: "indoorCycling", .poolSwimming: "poolSwimming",
             .openWaterSwimming: "openWaterSwimming", .triathlon: "triathlon",
+            .downhillSkiing: "downhillSkiing", .crossCountrySkiing: "crossCountrySkiing", .snowboarding: "snowboarding",
         ]
         #expect(sport.rawValue == expected[sport])
         #expect(sport.descriptor.id == sport)

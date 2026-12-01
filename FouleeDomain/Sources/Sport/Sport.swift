@@ -43,6 +43,11 @@ nonisolated public enum SportID: String, CaseIterable, Codable, Sendable {
     /// Swim, bike and run in one session (#754), on the watch: one workout in
     /// Santé, with a swim, a ride, a run and the two transitions inside it.
     case triathlon
+    /// Snow sports (#755), on the watch: a speed, the route, and the runs
+    /// counted from the barometer on the slopes.
+    case downhillSkiing
+    case crossCountrySkiing
+    case snowboarding
 
     /// Everything Foulée knows about this sport.
     public var descriptor: SportDescriptor {
@@ -62,6 +67,9 @@ nonisolated public enum SportID: String, CaseIterable, Codable, Sendable {
         case .poolSwimming: .poolSwimming
         case .openWaterSwimming: .openWaterSwimming
         case .triathlon: .triathlon
+        case .downhillSkiing: .downhillSkiing
+        case .crossCountrySkiing: .crossCountrySkiing
+        case .snowboarding: .snowboarding
         }
     }
 
@@ -119,6 +127,8 @@ nonisolated public struct SportDescriptor: Sendable {
         case swimming
         /// Several sports in one session (#754): its distance is theirs, added.
         case multisport
+        /// Skiing and snowboarding (#755): a speed, and a distance of their own.
+        case snow
     }
 
     /// The devices that record a sport.
@@ -200,6 +210,8 @@ nonisolated public struct SportDescriptor: Sendable {
         /// A pause at each stop and a resume on the move, from the GPS speed
         /// (#843): traffic lights interrupt a ride.
         public static let autoPause = Capabilities(rawValue: 1 << 6)
+        /// Runs down the slope, counted from the barometer (#755).
+        public static let runs = Capabilities(rawValue: 1 << 7)
         /// Steps and cadence, from the pedometer.
         public static let steps = Capabilities(rawValue: 1 << 1)
         /// Climb and descent, from the altimeter.

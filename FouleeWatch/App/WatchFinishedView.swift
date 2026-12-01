@@ -115,6 +115,7 @@ struct WatchFinishedView: View {
             return swim.compactMap { $0 }.joined(separator: " · ")
         }
         var parts: [String] = []
+        if let runs = metrics.runs { parts.append(String(localized: "\(runs) descentes")) }
         if descriptor.capabilities.contains(.steps) { parts.append(String(localized: "\(metrics.steps.groupedText()) pas")) }
         if descriptor.measuresDistance { parts.append(metrics.distanceKm.kmText()) }
         if let elevation = Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).text {
@@ -140,6 +141,7 @@ struct WatchFinishedView: View {
         }
         return [
             spokenDurationText(seconds: metrics.elapsed),
+            metrics.runs.map { String(localized: "\($0) descentes") },
             descriptor.capabilities.contains(.steps) ? MetricID.steps.spokenText(Double(metrics.steps)) : nil,
             descriptor.measuresDistance ? MetricID.distance.spokenText(metrics.distanceKm) : nil,
             Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).spokenText

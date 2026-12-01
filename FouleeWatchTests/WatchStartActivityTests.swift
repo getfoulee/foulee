@@ -88,6 +88,7 @@ struct WatchStartActivityTests {
             #expect(choice.sections.others == [
                 .walking, .hiking, .trailRunning, .strength, .hiit, .yoga, .rowing, .elliptical, .indoorRunning,
                 .cycling, .indoorCycling, .poolSwimming, .openWaterSwimming, .triathlon,
+            .downhillSkiing, .crossCountrySkiing, .snowboarding,
             ])
         }
     }
