@@ -1,6 +1,6 @@
 # Privacy Policy — Foulée
 
-_Last updated: December 1, 2026_
+_Last updated: December 2, 2026_
 
 Foulée is a **local** app. It helps you keep up a streak of outings, whatever the
 sport, from your activity data. **No data is sent to any server of ours, and
@@ -27,6 +27,14 @@ does not let an app delete data written by another.
 This health data **never leaves your device**: it is neither passed on to a
 third party nor stored anywhere other than Apple's Health app, which you fully
 control.
+
+### Scheduled challenges
+
+When you schedule a challenge from the Bilan, Foulée asks, the first time, for
+permission to schedule workouts. It then hands **WorkoutKit**, on your iPhone,
+the challenge's sport, duration and time, so that it shows up in your Apple
+Watch's Workout app. Nothing else is passed on, and nothing leaves your devices.
+You can delete an upcoming challenge from the Bilan.
 
 ## Garmin watches
 

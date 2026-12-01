@@ -2,7 +2,7 @@
 
 > Bouge un peu, chaque jour.
 
-iOS 26 app that helps you keep a daily activity streak going, whatever the sport: every workout in Health counts, and Foulée records walks, runs, hikes, trails, rides, swims, strength, HIIT, yoga and indoor machines itself ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md), French). Reads from HealthKit, reminds you just before your window, runs a Live Activity during the session, and ships an Apple Watch companion.
+iOS 26 app that helps you keep a daily activity streak going, whatever the sport: every workout in Health counts, and Foulée records walks, runs, hikes, trails, rides, swims, triathlons, days on the slopes, strength, HIIT, yoga and indoor machines itself ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md), French). Reads from HealthKit, reminds you just before your window, runs a Live Activity during the session, and ships an Apple Watch companion.
 
 Since the walk/run epic it also **recognises which of the two you are doing** and
 records each stretch under its own sport: on the Watch a change of activity ends
@@ -31,6 +31,15 @@ the rest. Rides read in km/h. Pool and open-water swims are the Watch's only:
 it asks for the pool's length first, turns the water lock on, and counts
 lengths, strokes and SWOLF; open water draws the route and a pace per 100 m.
 See [ADR 0021](docs/adr/0021-velo-et-natation.md) (French).
+
+A **triathlon** on the Watch is one Health workout, `swimBikeRun`: an
+open-water swim, a timed transition, a ride, a second transition and a run,
+moved through with « Suivant », each discipline measured as itself. **Downhill
+skiing, cross-country skiing and snowboarding** are the Watch's too, and a day
+on the slopes counts its runs from the barometer. The Bilan offers
+« Planifier un défi »: a sport, 10 to 60 minutes and a time, handed to
+WorkoutKit for the Watch's Workout app, with no training engine of Foulée's
+own: see [ADR 0022](docs/adr/0022-seances-avancees.md) (French).
 
 An outing recorded on the Watch is **mirrored to the iPhone** — figures and,
 when there is a GPS fix, the route on a map, coloured by sport. The phone shows
