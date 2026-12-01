@@ -45,7 +45,9 @@ nonisolated public extension SportID {
     init?(garmin: GarminSport) {
         let named = Self.allCases.filter { $0.descriptor.garmin != nil }
         let exact = named.first { $0.descriptor.garmin == garmin }
-        let plain = named.first { $0.descriptor.garmin == GarminSport(sport: garmin.sport) }
+        let plain = named.first {
+            $0.descriptor.garmin?.sport == garmin.sport && $0.descriptor.garmin?.subSport == GarminSport.genericSubSport
+        }
         guard let sport = exact ?? plain else { return nil }
         self = sport
     }
