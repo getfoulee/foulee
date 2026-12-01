@@ -37,7 +37,8 @@ WHAT IT DOES
   in the glance, on devices that support glances.
 • Puts your streak on your watch face: a "Foulee streak" complication for
   Face It and the watch faces that show complications.
-• Starts a walk or a run from the wrist: clock, distance, pace, heart rate,
+• Starts a session from the wrist: walk, run, hike, trail, strength, HIIT,
+  yoga, rower, elliptical or treadmill. Clock, distance, pace, heart rate,
   a vibration at every kilometre, pause, then Save or Discard. The watch
   records it itself and it lands in Garmin Connect like your other
   activities.
@@ -46,8 +47,8 @@ WHAT IT DOES
   calories — plus the time of the reading, the time your day started on the
   watch and three technical markers (message type, payload version, send
   counter). During a session, every ten seconds, where it stands for the
-  iPhone's screen: walk or run, time, duration, distance, steps, heart rate,
-  paused, ended. At the end of a session, its summary: walk or run, start,
+  iPhone's screen: the sport, time, duration, distance, steps, heart rate,
+  paused, ended. At the end of a session, its summary: the sport, start,
   end, duration, distance, steps, a thinned route (64 points at most). For each glass logged, its time, volume and
   identifier. Nothing else leaves the watch. Out of range it simply
   waits for the next pass — no error message, no battery drain.
@@ -98,9 +99,12 @@ transmits the glass ("t" = "water": identifier, time, volume), which the
 iPhone writes to Apple Health. Nothing else is read or transmitted, and it
 contacts no server.
 
-It also records walks and runs with ActivityRecording (permissions Fit,
-Positioning, Sensor): GPS and the heart-rate sensor are only on during the
-session, and the activity is saved to Garmin Connect as a native one.
+It also records sessions (walk, run, hike, trail, strength, HIIT, yoga,
+rower, elliptical, treadmill) with ActivityRecording (permissions Fit,
+Positioning, Sensor): the heart-rate sensor is only on during the session,
+GPS only for an outdoor sport. With FitContributor, it writes Foulée's sport
+into a developer field of the session, "foulee_sport", and the activity is
+saved to Garmin Connect as a native one.
 Position reaches the phone only in the summary's thinned route; the current
 heart rate only in the session state, for the iPhone's screen.
 

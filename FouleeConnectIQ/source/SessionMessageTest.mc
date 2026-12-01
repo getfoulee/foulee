@@ -11,11 +11,13 @@ function sessionMessageCarriesTheWholeSummary(logger as Logger) as Boolean {
         :meters => 2400,
         :ascent => 120,
         :descent => 115,
-        :steps => 3100
-    }, false, [4884000, 235000, 4884100, 235000] as Array<Number>);
+        :steps => 3100,
+        :sport => SportCatalog.WALKING
+    }, [4884000, 235000, 4884100, 235000] as Array<Number>);
     Test.assertEqual(message["t"] as Object, "summary");
-    Test.assertEqual(message["v"] as Object, 1);
-    Test.assertEqual(message["sport"] as Object, "walking");
+    Test.assertEqual(message["v"] as Object, 2);
+    Test.assertEqual(message["sport"] as Object, 11);
+    Test.assertEqual(message["subSport"] as Object, 0);
     Test.assertEqual(message["start"] as Object, 1760961600);
     Test.assertEqual(message["end"] as Object, 1760963700);
     Test.assertEqual(message["duration"] as Object, 1800);
@@ -29,12 +31,21 @@ function sessionMessageCarriesTheWholeSummary(logger as Logger) as Boolean {
     return true;
 }
 
+//! The pairs are `SportDescriptor.garmin` on the phone, number for number.
 (:test)
-function sessionMessageNamesTheRun(logger as Logger) as Boolean {
-    var message = SessionMessage.summary({
-        :startedAt => 0, :endedAt => 0, :seconds => 0, :meters => 0, :ascent => 0, :descent => 0, :steps => 0
-    }, true, [] as Array<Number>);
-    Test.assertEqual(message["sport"] as Object, "running");
+function sessionMessageNamesEachSportWithGarminsNumbers(logger as Logger) as Boolean {
+    var expected = [
+        [11, 0], [1, 0], [17, 0], [1, 3], [10, 20], [62, 0], [10, 43], [15, 14], [4, 15], [1, 1]
+    ] as Array<Array<Number>>;
+    Test.assertEqual(expected.size(), SportCatalog.COUNT);
+    for (var sport = 0; sport < SportCatalog.COUNT; sport += 1) {
+        var message = SessionMessage.summary({
+            :startedAt => 0, :endedAt => 0, :seconds => 0, :meters => 0, :ascent => 0, :descent => 0, :steps => 0,
+            :sport => sport
+        }, [] as Array<Number>);
+        Test.assertEqual(message["sport"] as Object, expected[sport][0]);
+        Test.assertEqual(message["subSport"] as Object, expected[sport][1]);
+    }
     return true;
 }
 
@@ -46,11 +57,13 @@ function sessionStateCarriesTheWholeSession(logger as Logger) as Boolean {
         :seconds => 540,
         :meters => 900,
         :steps => 1200,
-        :heartRate => 112
-    }, true, true, false);
+        :heartRate => 112,
+        :sport => SportCatalog.RUNNING
+    }, true, false);
     Test.assertEqual(message["t"] as Object, "session");
-    Test.assertEqual(message["v"] as Object, 1);
-    Test.assertEqual(message["sport"] as Object, "running");
+    Test.assertEqual(message["v"] as Object, 2);
+    Test.assertEqual(message["sport"] as Object, 1);
+    Test.assertEqual(message["subSport"] as Object, 0);
     Test.assertEqual(message["sent"] as Object, 1760962200);
     Test.assertEqual(message["elapsed"] as Object, 540);
     Test.assertEqual(message["distanceM"] as Object, 900);

@@ -79,17 +79,6 @@ struct SportTests {
         #expect(SessionActivity(sport: sport)?.sport == sport)
     }
 
-    @Test("Garmin names read back as their sport, and only recorded sports have one")
-    func garminMapping() {
-        #expect(SportID(garminSport: "walking") == .walking)
-        #expect(SportID(garminSport: "running") == .running)
-        // The Garmin app records walks and runs only (#748).
-        #expect(SportID(garminSport: "hiking") == nil)
-        #expect(SportID.hiking.descriptor.garminSport == nil)
-        #expect(SportID.trailRunning.descriptor.garminSport == nil)
-        #expect(SportID(garminSport: "cycling") == nil)
-    }
-
     @Test("Walk and run keep the figures the app used before the descriptors")
     func walkAndRunUnchanged() {
         #expect(SessionActivity.walking.label == kitText("Marche"))

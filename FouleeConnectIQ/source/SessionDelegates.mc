@@ -4,7 +4,7 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 //! The home's main action: START on button watches, a tap on touch screens
-//! (ADR 0009, D4). In « Les deux » mode the sport is asked first (D3).
+//! (ADR 0009, D4). It asks for the sport, the last one first (#748).
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class HomeDelegate extends WatchUi.BehaviorDelegate {
 
@@ -13,16 +13,13 @@ class HomeDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() as Boolean {
-        var sync = PhoneSync.load();
-        var mode = sync != null ? sync["mode"] as String : PhoneSync.MODE_WALKING;
-        if ("both".equals(mode)) {
-            var menu = new WatchUi.Menu2({:title => WatchUi.loadResource($.Rez.Strings.ChooseSport) as String});
-            menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource($.Rez.Strings.SportWalk) as String, null, :walk, null));
-            menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource($.Rez.Strings.SportRun) as String, null, :run, null));
-            WatchUi.pushView(menu, new SportMenuDelegate(), WatchUi.SLIDE_UP);
-        } else {
-            SessionFlow.start("running".equals(mode));
+        var menu = new WatchUi.Menu2({:title => WatchUi.loadResource($.Rez.Strings.ChooseSport) as String});
+        var sports = SportCatalog.menuOnThisWatch();
+        for (var i = 0; i < sports.size(); i += 1) {
+            var sport = sports[i];
+            menu.addItem(new WatchUi.MenuItem(WatchUi.loadResource(SportCatalog.name(sport)) as String, null, sport, null));
         }
+        WatchUi.pushView(menu, new SportMenuDelegate(), WatchUi.SLIDE_UP);
         return true;
     }
 
@@ -68,7 +65,7 @@ class WaterMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-//! Marche or Course, then straight into the session.
+//! The sport, then straight into the session.
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SportMenuDelegate extends WatchUi.Menu2InputDelegate {
 
@@ -78,7 +75,7 @@ class SportMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        SessionFlow.start(item.getId() == :run);
+        SessionFlow.start(item.getId() as Number);
     }
 }
 

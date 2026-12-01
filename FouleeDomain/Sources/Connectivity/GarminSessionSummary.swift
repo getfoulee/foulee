@@ -8,8 +8,12 @@ import Foundation
 /// The wire format is a Connect IQ message dictionary, shared verbatim with
 /// `FouleeConnectIQ/source/SessionMessage.mc`:
 ///
-///     { "t": "summary", "v", "sport", "start", "end", "duration",
+///     { "t": "summary", "v", "sport", "subSport", "start", "end", "duration",
 ///       "distanceM", "ascentM", "descentM", "steps", "route" }
+///
+/// `v` is 2 since #748: `sport` and `subSport` are Connect IQ's numbers
+/// (`GarminSport`). A watch on an older build sends 1, a sport name and no
+/// `subSport`; both read (`ConnectIQField.activity(in:version:)`).
 ///
 /// `start` and `end` are epoch seconds; `duration` is the recorded time in
 /// seconds, pauses excluded, so it can be shorter than `end - start`. `route`
@@ -18,9 +22,6 @@ import Foundation
 /// `ascentM`, the climb in metres (#536), nor `descentM`, the descent (#566).
 nonisolated public struct GarminSessionSummary: Codable, Equatable, Sendable {
     public static let messageType = "summary"
-
-    /// Latest schema version this build reads. A newer one is dropped whole.
-    public static let schemaVersion = 1
 
     public var activity: SessionActivity
     /// Identifies the session: the watch records one at a time, so two
@@ -79,7 +80,6 @@ nonisolated public extension GarminSessionSummary {
     nonisolated private enum Key {
         static let type = "t"
         static let version = "v"
-        static let sport = "sport"
         static let start = "start"
         static let end = "end"
         static let duration = "duration"
@@ -107,14 +107,14 @@ nonisolated public extension GarminSessionSummary {
     static func decode(_ message: Any) -> GarminSessionSummary? {
         guard let fields = message as? [AnyHashable: Any],
               fields[Key.type] as? String == messageType,
-              ConnectIQField.integer(fields[Key.version]) == schemaVersion,
+              let version = ConnectIQField.sessionVersion(fields[Key.version]),
               let start = ConnectIQField.positiveDate(fields[Key.start]),
               let end = ConnectIQField.positiveDate(fields[Key.end]),
               end >= start else { return nil }
 
         let duration = TimeInterval(ConnectIQField.nonNegative(fields[Key.duration]))
         return GarminSessionSummary(
-            activity: ConnectIQField.activity(fields[Key.sport]),
+            activity: ConnectIQField.activity(in: fields, version: version),
             startedAt: start,
             endedAt: end,
             durationSeconds: min(duration, end.timeIntervalSince(start)),

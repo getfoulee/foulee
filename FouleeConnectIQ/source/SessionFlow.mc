@@ -12,8 +12,11 @@ module SessionFlow {
     var _link as SessionLink? = null;
     var _overlays as Number = 0;
 
-    function start(running as Boolean) as Void {
-        var recorder = new SessionRecorder(running);
+    //! Starts a session of `sport`, a `SportCatalog` index, which the next
+    //! menu puts first.
+    function start(sport as Number) as Void {
+        SportCatalog.remember(sport);
+        var recorder = new SessionRecorder(sport);
         recorder.start();
         _recorder = recorder;
         _link = new SessionLink(recorder);
@@ -62,7 +65,7 @@ module SessionFlow {
         var summary = recorder.summary();
         endLink();
         recorder.save();
-        Outbox.enqueue(SessionMessage.summary(summary, recorder.isRunning(), recorder.route()));
+        Outbox.enqueue(SessionMessage.summary(summary, recorder.route()));
         $.deliverOutbox(null);
         return summary;
     }

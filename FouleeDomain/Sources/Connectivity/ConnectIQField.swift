@@ -39,8 +39,29 @@ nonisolated enum ConnectIQField {
         (integer(value) ?? 0) != 0
     }
 
-    /// The session's sport: an unknown one is walking, the phone's own default.
-    static func activity(_ value: Any?) -> SessionActivity {
-        (value as? String).flatMap(SportID.init(garminSport:)).flatMap(SessionActivity.init(sport:)) ?? .walking
+    /// The schema versions of the session messages this build reads (#748):
+    /// 1 names the sport, 2 states Garmin's own `sport` and `subSport`.
+    static let sessionVersions = 1...2
+
+    /// The schema version of a session message, `nil` for one this build
+    /// cannot read, which is then dropped whole.
+    static func sessionVersion(_ value: Any?) -> Int? {
+        integer(value).flatMap { sessionVersions.contains($0) ? $0 : nil }
+    }
+
+    /// The session's sport, as `version` states it: an unknown one is walking,
+    /// the phone's own default.
+    ///
+    /// - 1: `sport` is the sport's name, `"walking"` or `"running"`;
+    /// - 2: `sport` and `subSport` are Connect IQ's numbers (`GarminSport`).
+    static func activity(in fields: [AnyHashable: Any], version: Int) -> SessionActivity {
+        let sport: SportID? = if version == 1 {
+            (fields["sport"] as? String).flatMap(SportID.init(rawValue:))
+        } else {
+            integer(fields["sport"]).flatMap { sport in
+                SportID(garmin: GarminSport(sport: sport, subSport: integer(fields["subSport"]) ?? GarminSport.genericSubSport))
+            }
+        }
+        return sport.flatMap(SessionActivity.init(sport:)) ?? .walking
     }
 }
