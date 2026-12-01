@@ -1,1 +1,1 @@
-pedometer,apple,watch,garmin,goal,reminder,jogging,hiking,health,activity,hydration,water,steps
+walking,running,cycling,swimming,strength,hiking,pedometer,apple,watch,garmin,reminder,health,water

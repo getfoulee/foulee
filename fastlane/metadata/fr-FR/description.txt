@@ -1,6 +1,11 @@
-Bouge un peu, chaque jour. Foulée t’aide à garder le rythme en marchant ou en courant, avec un objectif à ta mesure et une série de jours actifs qui grandit avec toi.
+Bouge un peu, chaque jour. Foulée t’aide à garder le rythme, quel que soit ton sport, avec un objectif à ta mesure et une série de jours actifs qui grandit avec toi.
 
-Une promenade, une pause pour prendre l’air ou quelques kilomètres de course : choisis tes jours, ton créneau et ton objectif. Foulée suit tes progrès et te rappelle de sortir au moment que tu as choisi.
+Une promenade, quelques kilomètres de course, une sortie à vélo, des longueurs à la piscine ou une séance de renfo : choisis tes jours, ton créneau et ton objectif. Foulée suit tes progrès et te rappelle de bouger au moment que tu as choisi.
+
+TOUS TES SPORTS COMPTENT
+• Marche, course, randonnée, trail, vélo, natation, renfo, HIIT, yoga, rameur, elliptique ou tapis : lance ta séance en un geste.
+• Ton dernier sport est proposé en premier, tes favoris juste après.
+• Chaque activité enregistrée dans l’app Santé fait avancer ta série, même lancée depuis une autre app.
 
 UNE HABITUDE À TON RYTHME
 • Fixe ton objectif quotidien et suis ta progression.
@@ -9,7 +14,7 @@ UNE HABITUDE À TON RYTHME
 • Consulte tes pas, ta distance, tes minutes d’activité et tes calories actives.
 
 TES SORTIES EN DIRECT
-• Suis la durée, les pas et la distance pendant ta sortie.
+• Suis la durée, les pas, la distance ou la vitesse selon ton sport.
 • Mets ta sortie en pause et reprends quand tu veux.
 • Consulte ton parcours sur une carte.
 • Garde tes chiffres à portée de regard sur l’écran verrouillé et la Dynamic Island.
@@ -19,7 +24,7 @@ FOULÉE AU POIGNET
 • Consulte ta fréquence cardiaque pendant l’effort.
 • Retrouve sur ton iPhone les sorties lancées depuis la montre.
 • Affiche ta série directement sur ton cadran grâce aux complications.
-• Tu as une montre Garmin ? L’app Foulée pour Connect IQ affiche ta série et lance tes sorties.
+• Tu as une montre Garmin ? L’app Foulée pour Connect IQ affiche ta série et lance tes séances, de la marche au yoga.
 
 DES PROGRÈS QUI SE VOIENT
 • Consulte tes bilans par semaine ou par mois.

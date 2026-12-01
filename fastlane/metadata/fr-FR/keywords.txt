@@ -1,1 +1,1 @@
-pas,apple,watch,garmin,objectif,rappel,jogging,promenade,randonnée,santé,activité,hydratation
+marche,course,vélo,natation,renfo,randonnée,apple,watch,garmin,objectif,rappel,santé,hydratation
