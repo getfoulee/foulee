@@ -2,7 +2,7 @@
 
 > Bouge un peu, chaque jour.
 
-iOS 26 app that helps you keep a daily activity streak going — walking or running. Reads from HealthKit, reminds you just before your window, runs a Live Activity during the session, and ships an Apple Watch companion.
+iOS 26 app that helps you keep a daily activity streak going, whatever the sport: every workout in Health counts, and Foulée records walks, runs, hikes, trails, rides, swims, strength, HIIT, yoga and indoor machines itself ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md), French). Reads from HealthKit, reminds you just before your window, runs a Live Activity during the session, and ships an Apple Watch companion.
 
 Since the walk/run epic it also **recognises which of the two you are doing** and
 records each stretch under its own sport: on the Watch a change of activity ends
@@ -91,8 +91,9 @@ hangs the iPhone kept, only if you choose to attach it: see
   decision: [ADR 0001](docs/adr/0001-garmin-integration.md) (French).
   Troubleshooting: [Garmin FAQ](docs/faq-garmin.en.md) ([French](docs/faq-garmin.md)).
 - **Garmin Connect IQ app** — [on the Connect IQ Store](https://apps.garmin.com/apps/8c11aa2c-7fc7-4e3d-8441-b2771626cbc7):
-  the streak and the day's counters on the wrist, outings started from the
-  watch, and direct watch↔iPhone sync (freshness + Garmin-native intensity
+  the streak and the day's counters on the wrist, sessions started from the
+  watch (walk, run, hike, trail, strength, HIIT, yoga, rower, elliptical,
+  treadmill; messages in [docs/garmin-messages.md](docs/garmin-messages.md)), and direct watch↔iPhone sync (freshness + Garmin-native intensity
   minutes, ingested without double counting —
   [#189](https://github.com/getfoulee/foulee/issues/189)). The Monkey C side
   lives in [`FouleeConnectIQ/`](FouleeConnectIQ/README.md), outside the
@@ -101,11 +102,11 @@ hangs the iPhone kept, only if you choose to attach it: see
 ## Stack
 
 - **Swift 6.4** (Swift 6 language mode, complete strict concurrency), **SwiftUI**, iOS 26 + watchOS 26
-- **HealthKit** — steps, distance, calories, workouts (walks and runs)
+- **HealthKit** — steps, distance, calories, workouts (every sport)
 - **CoreMotion** — pedometer during a session (live cadence and pace on the
   Watch), and activity recognition to tell a walk from a run (live on the
   Watch, post-hoc on the iPhone)
-- **ActivityKit** — Live Activity for the active walk (Dynamic Island + Lock Screen)
+- **ActivityKit** — Live Activity for the session in progress (Dynamic Island + Lock Screen)
 - **WeatherKit** — local weather card
 - **WidgetKit** — iPhone + Watch streak widgets and complications; Control Center and Action button controls (start an outing, log a glass)
 - **UserNotifications** — pre-walk reminder, weekly and monthly recap, the
