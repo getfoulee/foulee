@@ -10,7 +10,8 @@ import Toybox.WatchUi;
 const KILOMETER_ALERT_MS = 4000;
 
 //! The Séance page: clock, distance, pace of the moment, heart rate, like the
-//! Apple Watch's session (ADR 0009, D4). START pauses.
+//! Apple Watch's session (ADR 0009, D4). A sport that goes nowhere shows its
+//! clock and heart rate alone, never « 0,00 km » (#748). START pauses.
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SessionView extends WatchUi.View {
 
@@ -62,11 +63,23 @@ class SessionView extends WatchUi.View {
                 meters = distance.toNumber();
             }
         }
-        noteKilometer(meters);
+        var sport = _recorder.sport();
+        if (SportCatalog.hasDistance(sport)) {
+            noteKilometer(meters);
+        }
 
         var width = dc.getWidth();
         var height = dc.getHeight();
         var centered = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var heartRateText = heartRate != null ? heartRate.format("%d") + " bpm" : "-- bpm";
+
+        if (!SportCatalog.hasDistance(sport)) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(width / 2, height * 40 / 100, Graphics.FONT_NUMBER_MEDIUM, SessionMath.clock(seconds), centered);
+            dc.setColor(MetricPalette.HEART_RATE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(width / 2, height * 65 / 100, Graphics.FONT_SMALL, heartRateText, centered);
+            return;
+        }
 
         if (System.getTimer() < _alertUntil) {
             dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
@@ -81,13 +94,12 @@ class SessionView extends WatchUi.View {
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 52 / 100, Graphics.FONT_SMALL, SnapshotFormat.distance(meters * 100), centered);
 
-        var pace = SessionMath.livePace(speed, _recorder.isRunning());
+        var pace = SessionMath.livePace(speed, SportCatalog.isRunning(sport));
         dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 67 / 100, Graphics.FONT_SMALL, pace != null ? pace : "--", centered);
 
         dc.setColor(MetricPalette.HEART_RATE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * 82 / 100, Graphics.FONT_SMALL,
-            heartRate != null ? heartRate.format("%d") + " bpm" : "-- bpm", centered);
+        dc.drawText(width / 2, height * 82 / 100, Graphics.FONT_SMALL, heartRateText, centered);
     }
 
     //! Vibrates and shows the kilometre for a few seconds when one is

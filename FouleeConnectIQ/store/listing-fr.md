@@ -35,8 +35,9 @@ CE QU'ELLE FAIT
   minutes aussi dans le glance, sur les modèles qui le gèrent.
 • Met ta série sur ton cadran : une complication « Série Foulée » pour Face It
   et les cadrans qui les affichent.
-• Lance une séance de marche ou de course depuis le poignet : chrono,
-  distance, allure, fréquence cardiaque, une vibration à chaque kilomètre,
+• Lance une séance depuis le poignet : marche, course, randonnée, trail,
+  renfo, HIIT, yoga, rameur, elliptique ou tapis. Chrono, distance, allure,
+  fréquence cardiaque, une vibration à chaque kilomètre,
   pause, puis « Enregistrer » ou « Supprimer ». La montre l'enregistre
   elle-même et elle part dans Garmin Connect comme tes autres activités.
 • Envoie à ton iPhone, toutes les cinq minutes et seulement quand il est à
@@ -44,9 +45,9 @@ CE QU'ELLE FAIT
   actives intenses, calories — plus l'heure de la mesure, l'heure de début
   de ta journée sur la montre et trois repères techniques (type de message,
   version du format, numéro d'envoi). Pendant une séance, toutes les dix
-  secondes, où elle en est pour l'écran de l'iPhone : marche ou course,
+  secondes, où elle en est pour l'écran de l'iPhone : le sport,
   heure, durée, distance, pas, fréquence cardiaque, pause, fin. À la fin
-  d'une séance, son résumé : marche ou course, début, fin, durée, distance,
+  d'une séance, son résumé : le sport, début, fin, durée, distance,
   pas, tracé allégé (64 points au plus). À chaque « J'ai bu », le verre : heure, quantité, identifiant. Rien
   d'autre ne quitte la montre. Hors de portée, elle attend le prochain passage — sans message
   d'erreur, sans vider ta batterie.
@@ -94,10 +95,13 @@ fréquence cardiaque, pause, fin). À chaque « J'ai bu », elle transmet le ver
 (« t » = "water" : identifiant, heure, quantité), que l'iPhone écrit dans
 Santé. Rien d'autre n'est lu ni transmis, et elle ne contacte aucun serveur.
 
-Elle enregistre aussi des séances de marche ou de course avec
-ActivityRecording (permissions Fit, Positioning, Sensor) : GPS et capteur
-cardiaque ne sont allumés que pendant la séance, et l'activité est enregistrée
-dans Garmin Connect comme une activité native. La position ne part au
+Elle enregistre aussi des séances (marche, course, randonnée, trail, renfo,
+HIIT, yoga, rameur, elliptique, tapis) avec ActivityRecording (permissions
+Fit, Positioning, Sensor) : le capteur cardiaque n'est allumé que pendant la
+séance, le GPS seulement pour un sport en extérieur. Avec FitContributor, elle
+écrit le sport de Foulée dans un champ développeur de la séance,
+« foulee_sport », et l'activité est enregistrée dans Garmin Connect comme
+une activité native. La position ne part au
 téléphone que dans le tracé allégé du résumé ; la fréquence cardiaque du
 moment ne l'est que dans l'état de séance, pour l'écran de l'iPhone.
 

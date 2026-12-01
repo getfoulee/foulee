@@ -13,6 +13,7 @@ module PhoneSyncFixture {
             "streak" => 12,
             "minutesGoal" => 30,
             "stepsGoal" => 8000,
+            // Still sent for the Garmin app's older builds (#748).
             "mode" => "both",
             "water" => true,
             "waterGoalML" => 2000,
@@ -29,7 +30,6 @@ function phoneSyncDecodesTheWholeState(logger as Logger) as Boolean {
     Test.assertEqual(decoded["streak"] as Object, 12);
     Test.assertEqual(decoded["minutesGoal"] as Object, 30);
     Test.assertEqual(decoded["stepsGoal"] as Object, 8000);
-    Test.assertEqual(decoded["mode"] as Object, "both");
     Test.assertEqual(decoded["water"] as Object, true);
     Test.assertEqual(decoded["waterGoalML"] as Object, 2000);
     Test.assertEqual(decoded["glassML"] as Object, 250);
@@ -60,12 +60,12 @@ function phoneSyncFieldsFallBackInsteadOfFailing(logger as Logger) as Boolean {
     var message = PhoneSyncFixture.message();
     message.remove("streak");
     message["stepsGoal"] = "8000";
-    message["mode"] = "swimming";
     message["water"] = 1;
     var decoded = PhoneSync.decode(message) as Dictionary<String, Number or Boolean or String>;
     Test.assertEqual(decoded["streak"] as Object, 0);
     Test.assertEqual(decoded["stepsGoal"] as Object, 0);
-    Test.assertEqual(decoded["mode"] as Object, "walking");
+    // The mode is the older builds' (#748): START asks for the sport.
+    Test.assert(!decoded.hasKey("mode"));
     Test.assertEqual(decoded["water"] as Object, false);
 
     logger.debug("lenient fields");

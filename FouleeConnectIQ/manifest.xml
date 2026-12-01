@@ -95,12 +95,14 @@
 
         <!-- ActivityMonitor needs no permission. Background is required by the
              temporal event, Communications by the transmit to the phone,
-             ComplicationPublisher by the streak complication. -->
+             ComplicationPublisher by the streak complication, FitContributor
+             by the sport Foulée writes into the FIT file (#748). -->
         <iq:permissions>
             <iq:uses-permission id="Background"/>
             <iq:uses-permission id="Communications"/>
             <iq:uses-permission id="ComplicationPublisher"/>
             <iq:uses-permission id="Fit"/>
+            <iq:uses-permission id="FitContributor"/>
             <iq:uses-permission id="Positioning"/>
             <iq:uses-permission id="Sensor"/>
         </iq:permissions>

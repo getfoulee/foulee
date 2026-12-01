@@ -52,10 +52,18 @@ struct GarminSessionStateTests {
         #expect(try #require(GarminSessionState.decode(Self.message(["hr": "112"]))).heartRate == nil)
     }
 
+    @Test("Version 2 names the sport with Garmin's numbers")
+    func version2() throws {
+        let yoga = try #require(GarminSessionState.decode(Self.message(["v": 2, "sport": 10, "subSport": 43])))
+        #expect(yoga.activity == .yoga)
+        let treadmill = try #require(GarminSessionState.decode(Self.message(["v": 2, "sport": 1, "subSport": 1])))
+        #expect(treadmill.activity == .indoorRunning)
+    }
+
     @Test("Another type, another version or no date is refused whole")
     func refused() {
         #expect(GarminSessionState.decode(Self.message(["t": "summary"])) == nil)
-        #expect(GarminSessionState.decode(Self.message(["v": 2])) == nil)
+        #expect(GarminSessionState.decode(Self.message(["v": 3])) == nil)
         #expect(GarminSessionState.decode(Self.message(["sent": 0])) == nil)
         #expect(GarminSessionState.decode("session") == nil)
     }

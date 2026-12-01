@@ -12,6 +12,14 @@
     <string id="SyncHintBottom">on your iPhone</string>
     <string id="SportWalk">Walk</string>
     <string id="SportRun">Run</string>
+    <string id="SportHike">Hike</string>
+    <string id="SportTrail">Trail</string>
+    <string id="SportStrength">Strength</string>
+    <string id="SportHiit">HIIT</string>
+    <string id="SportYoga">Yoga</string>
+    <string id="SportRowing">Rower</string>
+    <string id="SportElliptical">Elliptical</string>
+    <string id="SportTreadmill">Treadmill</string>
     <string id="ChooseSport">Activity</string>
     <string id="Paused">Paused</string>
     <string id="Resume">Resume</string>

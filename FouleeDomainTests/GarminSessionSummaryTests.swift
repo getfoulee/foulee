@@ -50,10 +50,24 @@ struct GarminSessionSummaryTests {
         #expect(try #require(GarminSessionSummary.decode(Self.message(["descentM": -5]))).descentMeters == 0)
     }
 
+    @Test("Version 2 names the sport with Garmin's numbers")
+    func version2() throws {
+        let hike = try #require(GarminSessionSummary.decode(Self.message(["v": 2, "sport": 17, "subSport": 0])))
+        #expect(hike.activity == .hiking)
+        let strength = try #require(GarminSessionSummary.decode(Self.message(["v": 2, "sport": 10, "subSport": 20])))
+        #expect(strength.activity == .strength)
+        // No sub-sport is the plain sport; a sport name is not a version 2 sport.
+        var run = Self.message(["v": 2, "sport": 1])
+        run["subSport"] = nil
+        #expect(try #require(GarminSessionSummary.decode(run)).activity == .running)
+        #expect(try #require(GarminSessionSummary.decode(Self.message(["v": 2]))).activity == .walking)
+    }
+
     @Test("Another type, another version or no clock is refused whole")
     func refused() {
         #expect(GarminSessionSummary.decode(Self.message(["t": "snapshot"])) == nil)
-        #expect(GarminSessionSummary.decode(Self.message(["v": 2])) == nil)
+        #expect(GarminSessionSummary.decode(Self.message(["v": 3])) == nil)
+        #expect(GarminSessionSummary.decode(Self.message(["v": 0])) == nil)
         #expect(GarminSessionSummary.decode(Self.message(["start": 0])) == nil)
         #expect(GarminSessionSummary.decode(Self.message(["end": 1_760_961_000])) == nil)
         #expect(GarminSessionSummary.decode("summary") == nil)

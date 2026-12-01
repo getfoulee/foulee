@@ -4,7 +4,8 @@ import Toybox.WatchUi;
 
 //! The end of a saved session, like the Apple Watch's recap: duration, steps,
 //! distance, the climb and descent when the watch measured any (#536), and
-//! « Terminer » back to the home.
+//! « Terminer » back to the home. A sport that goes nowhere shows its duration
+//! alone (#748).
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SummaryView extends WatchUi.View {
 
@@ -36,6 +37,10 @@ class SummaryView extends WatchUi.View {
             WatchUi.loadResource($.Rez.Strings.SessionSaved) as String, centered);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 36 / 100, Graphics.FONT_NUMBER_MILD, SessionMath.clock(seconds), centered);
+        if (!SportCatalog.hasDistance(_summary[:sport] as Number)) {
+            drawDone(dc, centered);
+            return;
+        }
         dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * stepsY / 100, Graphics.FONT_SMALL, SnapshotFormat.steps(steps), centered);
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
@@ -44,8 +49,12 @@ class SummaryView extends WatchUi.View {
             dc.setColor(MetricPalette.SECONDARY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(width / 2, height * 75 / 100, Graphics.FONT_XTINY, elevation, centered);
         }
+        drawDone(dc, centered);
+    }
+
+    private function drawDone(dc as Dc, centered as Number) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * 85 / 100, Graphics.FONT_TINY,
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() * 85 / 100, Graphics.FONT_TINY,
             WatchUi.loadResource($.Rez.Strings.Done) as String, centered);
     }
 }

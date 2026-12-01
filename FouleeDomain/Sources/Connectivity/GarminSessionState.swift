@@ -9,21 +9,20 @@ import Foundation
 /// The wire format is a Connect IQ message dictionary, shared verbatim with
 /// `FouleeConnectIQ/source/SessionMessage.mc`:
 ///
-///     { "t": "session", "v", "sport", "sent", "elapsed", "distanceM",
-///       "steps", "hr", "paused", "ended" }
+///     { "t": "session", "v", "sport", "subSport", "sent", "elapsed",
+///       "distanceM", "steps", "hr", "paused", "ended" }
+///
+/// `v` 1 and 2 differ only in how they name the sport, as in
+/// `GarminSessionSummary`.
 ///
 /// `sent` is epoch seconds; `elapsed` the recorded time in seconds, pauses
 /// excluded; `hr` 0 when there is none; `paused` and `ended` 0 or 1.
 nonisolated public enum GarminSessionState {
     public static let messageType = "session"
 
-    /// Latest schema version this build reads. A newer one is dropped whole.
-    public static let schemaVersion = 1
-
     nonisolated private enum Key {
         static let type = "t"
         static let version = "v"
-        static let sport = "sport"
         static let sent = "sent"
         static let elapsed = "elapsed"
         static let distance = "distanceM"
@@ -45,7 +44,7 @@ nonisolated public enum GarminSessionState {
     public static func decode(_ message: Any) -> SessionSnapshot? {
         guard let fields = message as? [AnyHashable: Any],
               fields[Key.type] as? String == messageType,
-              ConnectIQField.integer(fields[Key.version]) == schemaVersion,
+              let version = ConnectIQField.sessionVersion(fields[Key.version]),
               let sentAt = ConnectIQField.positiveDate(fields[Key.sent]) else { return nil }
 
         let elapsed = TimeInterval(ConnectIQField.nonNegative(fields[Key.elapsed]))
@@ -55,7 +54,7 @@ nonisolated public enum GarminSessionState {
             // The start pushed back by every pause, as the Apple Watch states
             // it: the phone's clock then runs from it between two states.
             outingStartedAt: sentAt.addingTimeInterval(-elapsed),
-            activity: ConnectIQField.activity(fields[Key.sport]),
+            activity: ConnectIQField.activity(in: fields, version: version),
             phase: ConnectIQField.flag(fields[Key.ended]) ? .ended
                 : ConnectIQField.flag(fields[Key.paused]) ? .paused : .active,
             steps: ConnectIQField.nonNegative(fields[Key.steps]),

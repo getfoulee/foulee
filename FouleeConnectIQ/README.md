@@ -17,20 +17,21 @@ Ce dossier est **hors du build Tuist / Xcode** : il n'est référencé par aucun
 | `source/HomeFormat.mc` | Textes de l'accueil et du glance : progression vers l'objectif, série, largeur disponible sur un cadran rond. |
 | `source/MetricPalette.mc` | Couleurs des chiffres, celles de l'iPhone ; les écrans MIP 64 couleurs les ramènent à leur palette. |
 | `source/SnapshotFormat.mc` | Formatage dans la langue de la montre : espace et virgule en français, virgule et point en anglais. |
-| `source/PhoneSync.mc` | État envoyé par l'iPhone (série, objectifs, mode, hydratation) : décodage tolérant et stockage (ADR 0009, D5), app ouverte ou fermée. |
+| `source/PhoneSync.mc` | État envoyé par l'iPhone (série, objectifs, hydratation) : décodage tolérant et stockage (ADR 0009, D5), app ouverte ou fermée. |
 | `source/SessionMath.mc` | Arithmétique d'une séance : chrono, allure, alerte au kilomètre (ADR 0009, D9). |
-| `source/SessionRecorder.mc` | Enregistrement de la séance par l'enregistreur FIT de la montre (`ActivityRecording`), GPS et cardio allumés pendant la séance seulement (D2). |
-| `source/SessionFlow.mc`, `source/SessionDelegates.mc` | « Démarrer » depuis l'accueil (choix Marche / Course en mode « Les deux »), pause en `Menu2` : Reprendre, Enregistrer, Supprimer (avec confirmation). |
-| `source/SessionMessage.mc`, `source/Outbox.mc` | Résumé de fin de séance pour l'iPhone (ADR 0009, D2), gardé dans une file d'envoi jusqu'à sa réception ; le service d'arrière-plan réessaie toutes les 5 minutes. |
+| `source/SportCatalog.mc` | Les sports que l'app enregistre (#748) : marche, course, randonnée, trail, renfo, HIIT, yoga, rameur, elliptique, tapis. Pour chacun, le couple `Activity.Sport` / `Activity.SubSport`, le nom, le GPS ou non, la distance ou non ; le menu de « Démarrer », dernier sport en tête. |
+| `source/SessionRecorder.mc` | Enregistrement de la séance par l'enregistreur FIT de la montre (`ActivityRecording`), avec le sport et le sous-sport ; cardio allumé pendant la séance seulement, GPS dehors seulement (D2). Le sport de Foulée est écrit dans le champ FIT `foulee_sport`. |
+| `source/SessionFlow.mc`, `source/SessionDelegates.mc` | « Démarrer » depuis l'accueil (choix du sport, le dernier en tête), pause en `Menu2` : Reprendre, Enregistrer, Supprimer (avec confirmation). |
+| `source/SessionMessage.mc`, `source/Outbox.mc` | Résumé de fin de séance pour l'iPhone (ADR 0009, D2 ; clés dans [`docs/garmin-messages.md`](../docs/garmin-messages.md)), gardé dans une file d'envoi jusqu'à sa réception ; le service d'arrière-plan réessaie toutes les 5 minutes. |
 | `source/ComplicationFeed.mc` | La série en complication publique (`resources/complications`) pour Face It et les cadrans, publiée par l'app ouverte. |
 | `source/RouteMath.mc` | Tracé de la séance pour l'iPhone (D7) : un point tous les 25 m au moins, réduit à 64 points dans le résumé. |
 | `source/WaterMessage.mc` | « J'ai bu » (menu de l'accueil, appui long sur UP) : le verre part par la file d'envoi, l'iPhone l'écrit dans Santé (D8). |
 | `source/SessionCommand.mc` | « Arrêter la séance » depuis l'écran miroir de l'iPhone (D7) : la montre enregistre et affiche le résumé, comme depuis son menu de pause. |
 | `source/SessionLink.mc` | État de la séance pour l'écran miroir de l'iPhone (D7) : toutes les 10 s et à la pause, à la reprise et à la fin ; la fin passe par la file d'envoi. |
-| `source/SessionView.mc` | Page Séance : chrono, distance, allure, fréquence cardiaque, vibration et kilomètre affiché à chaque borne. |
-| `source/SessionPages.mc` | Pages de la séance en `ViewLoop` : Séance, Journée (l'accueil), puis Plan sur les montres à cartes. |
+| `source/SessionView.mc` | Page Séance : chrono, distance, allure, fréquence cardiaque, vibration et kilomètre affiché à chaque borne ; chrono et fréquence cardiaque seuls pour un sport sans distance. |
+| `source/SessionPages.mc` | Pages de la séance en `ViewLoop` : Séance, Journée (l'accueil), puis Plan dehors, sur les montres à cartes. |
 | `source/SessionMapView.mc` | Page Plan (`MapTrackView`, carte du système centrée sur le porteur) avec le tracé parcouru, renouvelé toutes les 10 s. |
-| `source/SummaryView.mc` | Résumé d'une séance enregistrée : durée, pas, distance, « Terminer » vers l'accueil. |
+| `source/SummaryView.mc` | Résumé d'une séance enregistrée : durée, pas, distance (durée seule pour un sport sans distance), « Terminer » vers l'accueil. |
 | `source/*Test.mc` | Tests unitaires Run No Evil. |
 | `build.sh` | Point d'entrée : `validate`, `build`, `test`, `package`. |
 | `tools/validate_project.py` | Contrôles statiques sans SDK — ce que lance la CI. |

@@ -95,14 +95,6 @@ nonisolated public enum SportID: String, CaseIterable, Codable, Sendable {
     public var workoutMetadata: [String: Any] {
         [FouleeWorkoutMetadata.sport: rawValue]
     }
-
-    /// The sport a Connect IQ message names in its `sport` field.
-    public init?(garminSport: String) {
-        guard let sport = Self.allCases.first(where: { $0.descriptor.garminSport == garminSport }) else {
-            return nil
-        }
-        self = sport
-    }
 }
 
 /// One sport's configuration: what it is, where it happens, which sensors it
@@ -228,9 +220,8 @@ nonisolated public struct SportDescriptor: Sendable {
     public let glyph: String
     /// `HKWorkoutActivityType.rawValue`, the stamp the workout carries in Santé.
     public let healthKitActivityRawValue: UInt
-    /// The `sport` value of a Connect IQ message, `nil` when the Garmin app
-    /// does not record this sport.
-    public let garminSport: String?
+    /// How the Garmin app records this sport (#748), `nil` when it does not.
+    public let garmin: GarminSport?
     /// Kilocalories per step for a phone-recorded session, the only energy
     /// figure it will ever have (see `SessionActivity.kcalPerStep`).
     public let kcalPerStep: Double?
@@ -270,7 +261,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta marche",
         glyph: ActivityGlyph.walk,
         healthKitActivityRawValue: 52,
-        garminSport: "walking",
+        garmin: GarminSport(sport: GarminSport.walking),
         kcalPerStep: 0.04,
         benchmarks: .paced,
         nounResource: "marche",
@@ -290,7 +281,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta course",
         glyph: ActivityGlyph.run,
         healthKitActivityRawValue: 37,
-        garminSport: "running",
+        garmin: GarminSport(sport: GarminSport.running),
         kcalPerStep: 0.09,
         benchmarks: .paced,
         nounResource: "course",
@@ -310,8 +301,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta randonnée",
         glyph: ActivityGlyph.hike,
         healthKitActivityRawValue: 24,
-        // The Garmin app records walks and runs only (#748).
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.hiking),
         // Walking's: the climb costs more, but the phone has no honest figure
         // for it, and under-crediting is the rule (`ActivitySegmentation`).
         kcalPerStep: 0.04,
@@ -335,7 +325,7 @@ nonisolated extension SportDescriptor {
         // A run in Santé: HealthKit has no trail type. Foulée's tag tells it
         // apart (`SportID.workoutMetadata`).
         healthKitActivityRawValue: 37,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.running, subSport: GarminSport.trail),
         kcalPerStep: 0.09,
         // Its pace depends on the slope, like a hike's.
         benchmarks: .climbing,
@@ -364,7 +354,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance de renfo",
         glyph: ActivityGlyph.strength,
         healthKitActivityRawValue: 50,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.training, subSport: GarminSport.strengthTraining),
         kcalPerStep: nil,
         kcalPerMinute: 4,
         benchmarks: .stationary,
@@ -385,7 +375,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance de HIIT",
         glyph: ActivityGlyph.hiit,
         healthKitActivityRawValue: 63,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.hiit),
         kcalPerStep: nil,
         kcalPerMinute: 8,
         benchmarks: .stationary,
@@ -406,7 +396,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance de yoga",
         glyph: ActivityGlyph.yoga,
         healthKitActivityRawValue: 57,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.training, subSport: GarminSport.yoga),
         kcalPerStep: nil,
         kcalPerMinute: 3,
         benchmarks: .stationary,
@@ -432,7 +422,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance de rameur",
         glyph: ActivityGlyph.rower,
         healthKitActivityRawValue: 35,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.rowing, subSport: GarminSport.indoorRowing),
         kcalPerStep: nil,
         kcalPerMinute: 6,
         benchmarks: .stationary,
@@ -453,7 +443,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance d'elliptique",
         glyph: ActivityGlyph.elliptical,
         healthKitActivityRawValue: 16,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.fitnessEquipment, subSport: GarminSport.elliptical),
         kcalPerStep: nil,
         kcalPerMinute: 5,
         benchmarks: .stationary,
@@ -480,7 +470,7 @@ nonisolated extension SportDescriptor {
         // A run in Santé, indoors: HealthKit has no treadmill type. Foulée's
         // tag tells it apart (`SportID.workoutMetadata`).
         healthKitActivityRawValue: 37,
-        garminSport: nil,
+        garmin: GarminSport(sport: GarminSport.running, subSport: GarminSport.treadmill),
         kcalPerStep: 0.09,
         benchmarks: .paced,
         nounResource: "course sur tapis",

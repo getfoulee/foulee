@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.ActivityRecording;
+import Toybox.FitContributor;
 import Toybox.Lang;
 import Toybox.Position;
 import Toybox.Sensor;
@@ -12,21 +13,31 @@ import Toybox.WatchUi;
 //!
 //! The activity lands in Garmin Connect like any other, and Garmin Connect
 //! writes it to Santé: Foulée on the watch keeps no outing of its own.
+//! The FIT developer field naming Foulée's sport (#748): a trail, a treadmill
+//! or a yoga session reads back as Foulée recorded it, whatever Garmin Connect
+//! makes of the sport and sub-sport. Its id and name never change: Garmin
+//! Connect keys the field by them.
+const SPORT_FIELD_ID = 0;
+const SPORT_FIELD_NAME = "foulee_sport";
+//! The longest `SportCatalog.IDS` entry, « indoorRunning », and its end.
+const SPORT_FIELD_LENGTH = 16;
+
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SessionRecorder {
 
     private var _session as ActivityRecording.Session?;
-    private var _running as Boolean;
+    private var _sport as Number;
     private var _startSteps as Number = 0;
     private var _startedAt as Number = 0;
     private var _route as Array<Number> = [] as Array<Number>;
 
-    function initialize(running as Boolean) {
-        _running = running;
+    //! `sport` is a `SportCatalog` index.
+    function initialize(sport as Number) {
+        _sport = sport;
     }
 
-    function isRunning() as Boolean {
-        return _running;
+    function sport() as Number {
+        return _sport;
     }
 
     //! Recording, as opposed to paused or finished.
@@ -35,14 +46,23 @@ class SessionRecorder {
         return session != null && session.isRecording();
     }
 
+    //! The GPS only outdoors: indoors it has nothing to record, and costs the
+    //! battery.
     function start() as Void {
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
+        if (SportCatalog.isOutdoor(_sport)) {
+            Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
+        }
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE]);
-        var name = _running ? $.Rez.Strings.SportRun : $.Rez.Strings.SportWalk;
         var session = ActivityRecording.createSession({
-            :name => WatchUi.loadResource(name) as String,
-            :sport => _running ? Activity.SPORT_RUNNING : Activity.SPORT_WALKING
+            :name => WatchUi.loadResource(SportCatalog.name(_sport)) as String,
+            :sport => SportCatalog.activitySport(_sport),
+            :subSport => SportCatalog.activitySubSport(_sport)
         });
+        var field = session.createField(SPORT_FIELD_NAME, SPORT_FIELD_ID, FitContributor.DATA_TYPE_STRING, {
+            :mesgType => FitContributor.MESG_TYPE_SESSION,
+            :count => SPORT_FIELD_LENGTH
+        });
+        field.setData(SportCatalog.IDS[_sport]);
         session.start();
         _session = session;
         _startSteps = todaySteps();
@@ -50,9 +70,9 @@ class SessionRecorder {
     }
 
     //! Duration (s), distance (m), climb (m, #536), descent (m, #566), steps,
-    //! heart rate (bpm, 0
-    //! when none), start and end (epoch s) of the session so far, for the
-    //! summary and the mirror. Read before `save`, while the recorder still
+    //! heart rate (bpm, 0 when none), start and end (epoch s) of the session
+    //! so far, and its `SportCatalog` sport (#748), for the summary and the
+    //! mirror. Read before `save`, while the recorder still
     //! holds them.
     function summary() as Dictionary<Symbol, Number> {
         var seconds = 0;
@@ -91,7 +111,8 @@ class SessionRecorder {
             :steps => SessionMath.stepsBetween(_startSteps, todaySteps()),
             :heartRate => heartRate,
             :startedAt => _startedAt,
-            :endedAt => Time.now().value()
+            :endedAt => Time.now().value(),
+            :sport => _sport
         };
     }
 
