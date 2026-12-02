@@ -45,4 +45,44 @@ struct GarminPendingOutingStoreTests {
             #expect(GarminPendingOutingStore.read(from: defaults).isEmpty)
         }
     }
+
+    /// The SDK's queue adds while a HealthKit read prunes (#779): every prune
+    /// here writes, since an outing Santé covers is added again each round, and
+    /// no outing added alongside may be lost.
+    @Test("Adding and pruning at the same time loses no outing")
+    func concurrentAddAndPrune() throws {
+        try withDefaults { defaults in
+            let rounds = 200
+            let covered = GarminSessionSummary(
+                activity: .walking,
+                startedAt: Self.noon.addingTimeInterval(-86_400),
+                endedAt: Self.noon.addingTimeInterval(-84_600),
+                durationSeconds: 1_800,
+                distanceMeters: 2_000,
+                steps: 2_500
+            )
+            let garminConnect = ActiveMinutes.WorkoutInterval(start: covered.startedAt, duration: 1_800)
+            let now = Self.noon.addingTimeInterval(Double(rounds + 1) * 3_600)
+            let outings = (0..<rounds).map { round in
+                var outing = Self.outing
+                outing.startedAt = Self.noon.addingTimeInterval(Double(round) * 3_600)
+                outing.endedAt = outing.startedAt.addingTimeInterval(1_800)
+                return outing
+            }
+
+            DispatchQueue.concurrentPerform(iterations: rounds * 2) { index in
+                if index.isMultiple(of: 2) {
+                    GarminPendingOutingStore.add(outings[index / 2], to: defaults)
+                } else {
+                    GarminPendingOutingStore.add(covered, to: defaults)
+                    _ = GarminPendingOutingStore.remaining(
+                        healthKitWorkouts: [garminConnect], now: now, defaults: defaults
+                    )
+                }
+            }
+
+            let kept = GarminPendingOutingStore.remaining(healthKitWorkouts: [garminConnect], now: now, defaults: defaults)
+            #expect(kept == outings)
+        }
+    }
 }
