@@ -13,10 +13,10 @@ module SessionFlow {
     var _overlays as Number = 0;
 
     //! Starts a session of `sport`, a `SportCatalog` index, which the next
-    //! menu puts first.
-    function start(sport as Number) as Void {
+    //! menu puts first; `poolMeters` for a swim (#846), null otherwise.
+    function start(sport as Number, poolMeters as Float?) as Void {
         SportCatalog.remember(sport);
-        var recorder = new SessionRecorder(sport);
+        var recorder = new SessionRecorder(sport, poolMeters);
         recorder.start();
         _recorder = recorder;
         _link = new SessionLink(recorder);

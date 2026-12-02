@@ -13,11 +13,12 @@ struct GarminSportTests {
         #expect(SessionActivity(sport: sport) != nil)
     }
 
-    @Test("The Garmin app records the first sports, not rides or swims yet")
+    @Test("The Garmin app records the first sports and pool swims, not rides yet")
     func garminSports() {
         let recorded = SportID.allCases.filter { $0.descriptor.garmin != nil }
         #expect(recorded == [
             .walking, .running, .hiking, .trailRunning, .strength, .hiit, .yoga, .rowing, .elliptical, .indoorRunning,
+            .poolSwimming,
         ])
         #expect(Set(recorded.compactMap(\.descriptor.garmin)).count == recorded.count)
     }
@@ -28,6 +29,7 @@ struct GarminSportTests {
         #expect(SportID(garmin: GarminSport(sport: 1, subSport: 3)) == .trailRunning)
         #expect(SportID(garmin: GarminSport(sport: 1, subSport: 1)) == .indoorRunning)
         #expect(SportID(garmin: GarminSport(sport: 10, subSport: 20)) == .strength)
+        #expect(SportID(garmin: GarminSport(sport: 5, subSport: 17)) == .poolSwimming)
         // A run on a track: still a run.
         #expect(SportID(garmin: GarminSport(sport: 1, subSport: 4)) == .running)
         // Cardio training, or a ride: nothing Foulée's Garmin app records.

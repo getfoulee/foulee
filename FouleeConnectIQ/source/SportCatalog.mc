@@ -22,14 +22,17 @@ module SportCatalog {
     const ROWING = 7;
     const ELLIPTICAL = 8;
     const TREADMILL = 9;
-    const COUNT = 10;
+    //! Lengths in a pool (#846), counted by the watch against the pool
+    //! length asked before it starts (`PoolLength`).
+    const POOL_SWIMMING = 10;
+    const COUNT = 11;
 
     const KEY_LAST = "lastSport";
 
     //! `SportID` raw values, for the FIT file's own field.
     const IDS = [
         "walking", "running", "hiking", "trailRunning", "strength",
-        "hiit", "yoga", "rowing", "elliptical", "indoorRunning"
+        "hiit", "yoga", "rowing", "elliptical", "indoorRunning", "poolSwimming"
     ] as Array<String>;
 
     //! Ran, as opposed to walked: the live pace rounds by 5 s/km, not 10.
@@ -42,9 +45,16 @@ module SportCatalog {
         return sport <= TRAIL;
     }
 
-    //! A distance and a pace: on foot, outdoors or on a treadmill. The other
-    //! sports go nowhere, and show their duration and heart rate alone.
+    //! A distance: on foot, outdoors or on a treadmill, and lengths in a
+    //! pool. The other sports go nowhere, and show their duration and heart
+    //! rate alone.
     function hasDistance(sport as Number) as Boolean {
+        return isOnFoot(sport) || sport == POOL_SWIMMING;
+    }
+
+    //! A pace per kilometre and steps: a distance covered on foot. A swim
+    //! counts lengths instead.
+    function isOnFoot(sport as Number) as Boolean {
         return isOutdoor(sport) || sport == TREADMILL;
     }
 
@@ -52,7 +62,7 @@ module SportCatalog {
         var sports = [
             Activity.SPORT_WALKING, Activity.SPORT_RUNNING, Activity.SPORT_HIKING, Activity.SPORT_RUNNING,
             Activity.SPORT_TRAINING, Activity.SPORT_HIIT, Activity.SPORT_TRAINING, Activity.SPORT_ROWING,
-            Activity.SPORT_FITNESS_EQUIPMENT, Activity.SPORT_RUNNING
+            Activity.SPORT_FITNESS_EQUIPMENT, Activity.SPORT_RUNNING, Activity.SPORT_SWIMMING
         ] as Array<Activity.Sport>;
         return sports[sport];
     }
@@ -61,7 +71,8 @@ module SportCatalog {
         var subSports = [
             Activity.SUB_SPORT_GENERIC, Activity.SUB_SPORT_GENERIC, Activity.SUB_SPORT_GENERIC, Activity.SUB_SPORT_TRAIL,
             Activity.SUB_SPORT_STRENGTH_TRAINING, Activity.SUB_SPORT_GENERIC, Activity.SUB_SPORT_YOGA,
-            Activity.SUB_SPORT_INDOOR_ROWING, Activity.SUB_SPORT_ELLIPTICAL, Activity.SUB_SPORT_TREADMILL
+            Activity.SUB_SPORT_INDOOR_ROWING, Activity.SUB_SPORT_ELLIPTICAL, Activity.SUB_SPORT_TREADMILL,
+            Activity.SUB_SPORT_LAP_SWIMMING
         ] as Array<Activity.SubSport>;
         return subSports[sport];
     }
@@ -70,7 +81,7 @@ module SportCatalog {
         var names = [
             $.Rez.Strings.SportWalk, $.Rez.Strings.SportRun, $.Rez.Strings.SportHike, $.Rez.Strings.SportTrail,
             $.Rez.Strings.SportStrength, $.Rez.Strings.SportHiit, $.Rez.Strings.SportYoga, $.Rez.Strings.SportRowing,
-            $.Rez.Strings.SportElliptical, $.Rez.Strings.SportTreadmill
+            $.Rez.Strings.SportElliptical, $.Rez.Strings.SportTreadmill, $.Rez.Strings.SportPool
         ] as Array<ResourceId>;
         return names[sport];
     }
@@ -86,6 +97,9 @@ module SportCatalog {
         }
         if (sport == YOGA) {
             return Activity has :SUB_SPORT_YOGA;
+        }
+        if (sport == POOL_SWIMMING) {
+            return Activity has :SUB_SPORT_LAP_SWIMMING;
         }
         return true;
     }

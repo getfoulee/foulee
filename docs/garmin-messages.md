@@ -104,6 +104,7 @@ Depuis la version 2 de `session` et `summary` (#748), `sport` et `subSport` sont
 | Rameur | 15 (rowing) | 14 (indoor rowing) |
 | Elliptique | 4 (fitness equipment) | 15 (elliptical) |
 | Tapis | 1 (running) | 1 (treadmill) |
+| Piscine | 5 (swimming) | 17 (lap swimming) |
 
 Un sous-sport absent de la table compte pour le sport seul (une course sur piste reste une course). Un sport absent compte pour une marche.
 

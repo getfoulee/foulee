@@ -23,6 +23,7 @@ nonisolated public struct GarminSport: Equatable, Hashable, Sendable {
     // `Activity.Sport` values Foulée records.
     static let running = 1
     static let fitnessEquipment = 4
+    static let swimming = 5
     static let training = 10
     static let walking = 11
     static let rowing = 15
@@ -34,6 +35,7 @@ nonisolated public struct GarminSport: Equatable, Hashable, Sendable {
     static let trail = 3
     static let indoorRowing = 14
     static let elliptical = 15
+    static let lapSwimming = 17
     static let strengthTraining = 20
     static let yoga = 43
 }

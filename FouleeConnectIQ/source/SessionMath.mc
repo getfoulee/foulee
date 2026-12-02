@@ -58,6 +58,15 @@ module SessionMath {
         return Lang.format("$1$'$2$\"/km", [secondsPerKm / 60, (secondsPerKm % 60).format("%02d")]);
     }
 
+    //! The lengths swum over `meters` in a pool of `poolMeters` (#846), as the
+    //! watch adds a whole length at each turn: `PoolLength.laps` on the phone.
+    function lengths(meters as Number, poolMeters as Float) as Number {
+        if (poolMeters <= 0) {
+            return 0;
+        }
+        return Math.round(meters / poolMeters).toNumber();
+    }
+
     //! The kilometre just completed between two readings of the distance, or
     //! 0 when none was. Only the last boundary counts: a reading that skips
     //! two (a GPS jump) alerts once, for where the wearer actually is.

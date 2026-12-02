@@ -94,9 +94,13 @@ class SessionView extends WatchUi.View {
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 52 / 100, Graphics.FONT_SMALL, SnapshotFormat.distance(meters * 100), centered);
 
-        var pace = SessionMath.livePace(speed, SportCatalog.isRunning(sport));
+        // On foot the pace, in a pool the lengths (#846).
+        var lengths = _recorder.lengths(meters);
+        var third = lengths != null
+            ? Lang.format(WatchUi.loadResource($.Rez.Strings.PoolLengths) as String, [lengths])
+            : SessionMath.livePace(speed, SportCatalog.isRunning(sport));
         dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * 67 / 100, Graphics.FONT_SMALL, pace != null ? pace : "--", centered);
+        dc.drawText(width / 2, height * 67 / 100, Graphics.FONT_SMALL, third != null ? third : "--", centered);
 
         dc.setColor(MetricPalette.HEART_RATE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 82 / 100, Graphics.FONT_SMALL, heartRateText, centered);
