@@ -17,6 +17,10 @@ nonisolated enum DetectionTraceFiles {
             FouleeLog.session.error("trace reçue mais non gardée")
             return
         }
+        // The move keeps the class WatchConnectivity gave the file (#714).
+        if (try? FileProtection.apply(to: destination, manager: manager)) == nil {
+            FouleeLog.session.error("trace gardée sans sa classe de protection")
+        }
         FouleeLog.session.notice("trace reçue : \(destination.lastPathComponent, privacy: .public)")
     }
 

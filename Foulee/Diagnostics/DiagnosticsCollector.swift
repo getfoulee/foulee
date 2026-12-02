@@ -34,7 +34,7 @@ nonisolated final class DiagnosticsCollector: NSObject, MXMetricManagerSubscribe
                 // the phone locked, and an unreadable file would read as empty
                 // and be overwritten.
                 try JSONEncoder().encode(kept)
-                    .write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                    .write(to: fileURL, options: FileProtection.writingOptions)
             } catch {
                 // MetricKit's callback is the highest boundary: nothing above
                 // it can handle a failed write, and the payload is gone.
