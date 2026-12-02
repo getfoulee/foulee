@@ -113,18 +113,12 @@ struct StatProvider: AppIntentTimelineProvider {
         goals snapshot: WidgetSnapshot,
         fetchedAt: Date
     ) -> StatEntry {
-        switch metric {
-        case .steps:
-            StatEntry(date: value.date, metric: metric, value: Double(value.steps),
-                      goal: Double(snapshot.stepsGoal), fetchedAt: fetchedAt)
-        case .minutes:
-            StatEntry(date: value.date, metric: metric, value: Double(value.minutes),
-                      goal: Double(snapshot.minutesGoal), fetchedAt: fetchedAt)
-        case .distance:
-            StatEntry(date: value.date, metric: metric, value: value.distanceKm, goal: 0, fetchedAt: fetchedAt)
-        case .calories:
-            StatEntry(date: value.date, metric: metric, value: Double(value.calories), goal: 0, fetchedAt: fetchedAt)
-        }
+        StatEntry(
+            date: value.date, metric: metric,
+            value: metric.metricID.value(at: value),
+            goal: metric.metricID.gaugeGoal(stepsGoal: snapshot.stepsGoal, minutesGoal: snapshot.minutesGoal),
+            fetchedAt: fetchedAt
+        )
     }
 }
 
