@@ -1,8 +1,8 @@
 # Keep dependencies current. Swift packages are resolved by Tuist from
 # Project.swift (there is no root Package.swift for Dependabot to parse), so
 # only the GitHub Actions ecosystem is tracked here; the Swift packages have
-# their own weekly workflow, .github/workflows/swift-packages.yml (#414). Grouped + auto-merged for
-# patch/minor by .github/workflows/dependabot-auto-merge.yml. The local
+# their own weekly workflow, .github/workflows/swift-packages.yml (#414). Grouped; GitHub's own
+# actions are auto-merged for patch/minor by .github/workflows/dependabot-auto-merge.yml. The local
 # composite action is listed too: Dependabot only reads workflows from "/".
 version: 2
 updates:
@@ -15,8 +15,20 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Paris"
+    # A week before a new version is proposed, so a release tagged from a
+    # hijacked maintainer account is likely pulled before it reaches us
+    # (#775). Security updates are not delayed.
+    cooldown:
+      default-days: 7
+    # GitHub's own actions are grouped apart: only that group is auto-merged.
+    # A third-party action can run in release.yml with the signing secrets,
+    # so its updates wait for a human review. A dependency joins the first
+    # group that matches it.
     groups:
-      github-actions:
+      github-actions-official:
+        patterns:
+          - "actions/*"
+      github-actions-third-party:
         patterns:
           - "*"
     commit-message:

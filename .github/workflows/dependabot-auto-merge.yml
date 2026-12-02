@@ -1,9 +1,10 @@
 name: Dependabot auto-merge
 
 # Dependabot opens grouped GitHub Actions update PRs weekly. This enables
-# GitHub's native auto-merge for patch & minor bumps so they merge on their
-# own once the required CI checks (Lint, Build & Test) pass. Major bumps are
-# left open for a human to review.
+# GitHub's native auto-merge for patch & minor bumps of GitHub's own actions
+# (`actions/*`) so they merge on their own once the required CI checks pass.
+# Major bumps and any third-party action are left open for a human to review
+# (#775): a third-party action runs in release.yml beside the signing secrets.
 on: pull_request
 
 permissions:
@@ -13,7 +14,9 @@ jobs:
   auto-merge:
     name: Enable auto-merge
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    # Both the PR's author and the event's actor: a human pushing to a
+    # Dependabot branch must not get their change auto-merged.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     # Scoped to the job: `gh pr merge --auto` needs both to flag the PR
     # for merge once the required checks pass.
     permissions:
@@ -26,9 +29,21 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable auto-merge for patch & minor updates
+      - name: Enable auto-merge for patch & minor updates of GitHub's actions
         if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          # `dependency-names` lists every dependency of a grouped PR, comma
+          # separated. One name outside `actions/` leaves the PR to a human.
+          IFS=',' read -ra names <<< "$DEPENDENCY_NAMES"
+          for name in "${names[@]}"; do
+            name="${name// /}"
+            if [[ "$name" != actions/* ]]; then
+              echo "Third-party action $name: left for review."
+              exit 0
+            fi
+          done
+          gh pr merge --auto --squash "$PR_URL"
         env:
+          DEPENDENCY_NAMES: ${{ steps.meta.outputs.dependency-names }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
