@@ -127,6 +127,23 @@ way. The app links to the page in its own language from
 <https://getfoulee.app/assistance> as the support URL, so the app and the store
 page never point to two different texts.
 
+### 4.1 Privacy manifests
+
+Every bundle that ships carries its own `PrivacyInfo.xcprivacy` (issue #713):
+the iPhone app, the watch app, the iPhone widgets, the Live Activity, the watch
+complications, and `FouleeDomain`, the one embedded framework that reads and
+writes `UserDefaults`. Each says `NSPrivacyTracking` false, no tracking
+domains and no collected data types: nothing leaves the device for Foulée.
+The only required-reason API the code calls is `UserDefaults`, declared with
+`CA92.1` (the app's own settings) and `1C8F.1` (the App Group shared with the
+widgets). There are no file timestamps, system boot time, disk space or
+keyboard APIs, and no App Transport Security exception in any `Info.plist`.
+The Garmin Connect IQ SDK (1.8.0) ships no manifest and calls none of these
+APIs.
+
+A new target, a new embedded framework, a new package, or a first call to
+another required-reason API needs its manifest in the same pull request.
+
 ## 5. Distribution certificate (`.p12`)
 
 If you don't already have an **Apple Distribution** certificate, create one in
@@ -629,6 +646,12 @@ when you run the submission and approve it.
    text, from the notes the release needed, `docs/releases/X.Y.Z.md` in
    French and `X.Y.Z.en.md` in English, and stop when either is missing.
 2. Upload the **screenshots** (step 9.3) when the set has changed.
+   When a target, a framework, a package or a required-reason API changed
+   since the last version, check the **privacy report** first: archive the
+   tag's commit in Release (**Product → Archive** in Xcode), then **Organizer →
+   the archive → Generate Privacy Report**. The report must list no tracking,
+   no tracking domain and no collected data, and `UserDefaults` only, with the
+   reasons of § 4.1.
 3. Wait until TestFlight has processed the tag's build.
 4. **Actions → App Store submission → Run workflow**, with the tag (e.g.
    `v1.55.0`). The run waits for the approval of the `app-store` environment;
