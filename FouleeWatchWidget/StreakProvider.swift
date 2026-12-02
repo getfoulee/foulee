@@ -6,7 +6,7 @@ import WidgetKit
 /// just read that value — no HealthKit, no recompute. The watch app reloads
 /// timelines whenever a fresh value arrives; this cadence is a fallback,
 /// aligned with the iPhone widgets via WidgetRefresh so both move together.
-struct StreakProvider: TimelineProvider {
+nonisolated struct StreakProvider: TimelineProvider {
     func placeholder(in context: Context) -> StreakEntry {
         .placeholder
     }
@@ -26,4 +26,4 @@ struct StreakProvider: TimelineProvider {
 }
 
 /// The kit keeps WidgetKit out (#818): the extension declares the entry.
-extension StreakEntry: @retroactive TimelineEntry {}
+nonisolated extension StreakEntry: @retroactive TimelineEntry {}

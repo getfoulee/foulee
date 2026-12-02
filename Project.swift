@@ -312,7 +312,8 @@ let project = Project(
                 .target(name: "FouleeDomain"),
                 .target(name: "FouleeDesignSystem"),
                 .target(name: "FouleeHealth")
-            ]
+            ],
+            settings: .settings(base: mainActorByDefault)
         ),
         .target(
             name: "FouleeTests",

@@ -9,7 +9,7 @@ import WidgetKit
 /// A configurable watch complication: pick the metric (pas, activité, distance,
 /// calories) per instance — a pedometer on the wrist, or any of today's stats.
 /// Reads HealthKit on the watch (auth inherited from the app).
-enum WatchStatMetric: String, AppEnum {
+nonisolated enum WatchStatMetric: String, AppEnum {
     case steps
     case minutes
     case distance
@@ -59,7 +59,7 @@ struct WatchStatIntent: WidgetConfigurationIntent {
     var metric: WatchStatMetric
 }
 
-struct WatchStatEntry: TimelineEntry {
+nonisolated struct WatchStatEntry: TimelineEntry {
     let date: Date
     let metric: WatchStatMetric
     let value: Double
@@ -72,7 +72,7 @@ struct WatchStatEntry: TimelineEntry {
     )
 }
 
-struct WatchStatProvider: AppIntentTimelineProvider {
+nonisolated struct WatchStatProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WatchStatEntry { .placeholder }
 
     func snapshot(for configuration: WatchStatIntent, in context: Context) async -> WatchStatEntry {
