@@ -35,8 +35,12 @@ jobs:
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
+            # Every workflow and local action, not only this file: a PR that
+            # touches only release.yml would otherwise skip every job and
+            # Build & Test would pass with nothing run (#775).
             workflow: &workflow
-              - .github/workflows/ci.yml
+              - .github/workflows/**
+              - .github/actions/**
             apple:
               - *workflow
               - .github/actions/prepare-project/**
