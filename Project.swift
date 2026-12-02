@@ -257,7 +257,8 @@ let project = Project(
                 .target(name: "FouleeDomain"),
                 .target(name: "FouleeDesignSystem"),
                 .target(name: "FouleeLiveActivityModel")
-            ]
+            ],
+            settings: .settings(base: mainActorByDefault)
         ),
         .target(
             name: "FouleeWatch",
