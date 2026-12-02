@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.60",
+    "items": [
+      {
+        "icon": "figure.mixed.cardio",
+        "title": {
+          "fr": "Tous tes sports comptent",
+          "en": "Every sport counts"
+        },
+        "text": {
+          "fr": "Ta série avance avec n'importe quelle séance enregistrée dans Santé.",
+          "en": "Your streak moves with any workout saved in Health."
+        }
+      },
+      {
+        "icon": "bicycle",
+        "title": {
+          "fr": "Vélo, natation, randonnée et plus",
+          "en": "Rides, swims, hikes and more"
+        },
+        "text": {
+          "fr": "« Autre sport » ouvre tes favoris, puis tous les autres sports.",
+          "en": "“Other sport” opens your favourites, then every other sport."
+        }
+      },
+      {
+        "icon": "calendar.badge.clock",
+        "title": {
+          "fr": "Planifie un défi",
+          "en": "Schedule a challenge"
+        },
+        "text": {
+          "fr": "Depuis le Bilan, ton défi t'attend dans l'app Exercice de ta montre.",
+          "en": "From the Recap, your challenge waits in your watch's Workout app."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.59",
     "items": [
       {
