@@ -60,20 +60,21 @@ nonisolated final class GarminConnectIQBridge: NSObject, IQDeviceEventDelegate, 
     /// URL scheme — so nothing may be kept in memory across it.
     func presentDeviceSelection() {
         initializeIfNeeded()
+        GarminDeviceSelectionAnswer.markRequested(at: .now)
         ConnectIQ.sharedInstance()?.showDeviceSelection()
     }
 
+    /// Only an answer to a request made here is taken (#778): any app or web
+    /// page can open the return URL scheme.
     func handleDeviceSelection(_ url: URL) -> [GarminDevice] {
-        guard GarminConnectIQConfiguration.isDeviceSelectionResponse(url) else { return [] }
-        initializeIfNeeded()
-        let parsed = ConnectIQ.sharedInstance()?.parseDeviceSelectionResponse(from: url) as? [IQDevice] ?? []
-        let devices = parsed.map {
-            GarminDevice(id: $0.uuid, modelName: $0.modelName, friendlyName: $0.friendlyName)
+        let devices = GarminDeviceSelectionAnswer.accept(url, now: .now) { url in
+            self.initializeIfNeeded()
+            let parsed = ConnectIQ.sharedInstance()?.parseDeviceSelectionResponse(from: url) as? [IQDevice] ?? []
+            return parsed.map {
+                GarminDevice(id: $0.uuid, modelName: $0.modelName, friendlyName: $0.friendlyName)
+            }
         }
-        // Only overwrite on a non-empty answer: the user cancelling out of
-        // Garmin Connect must not silently unpair what already worked.
         guard !devices.isEmpty else { return [] }
-        GarminDeviceStore.write(devices)
         startReceiving()
         return devices
     }

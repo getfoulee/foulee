@@ -1,6 +1,7 @@
 import Dependencies
 import FouleeDomain
 import Foundation
+import os
 
 /// A Garmin device the user authorized through Garmin Connect Mobile.
 ///
@@ -171,6 +172,48 @@ nonisolated enum GarminDeviceStore {
     static func read(from defaults: UserDefaults = .standard) -> [GarminDevice] {
         guard let data = defaults.data(forKey: key),
               let devices = try? JSONDecoder().decode([GarminDevice].self, from: data) else { return [] }
+        return devices
+    }
+}
+
+/// The pending « Choisir ma montre » request and the answer that may close it
+/// (#778). The request time is persisted: Garmin Connect is foregrounded and
+/// this app may be suspended, even relaunched, before the answer comes back.
+nonisolated enum GarminDeviceSelectionAnswer {
+    private static let requestedAtKey = "garmin.connectiq.selectionRequestedAt"
+
+    /// Notes that the user just asked Garmin Connect for their watches.
+    static func markRequested(at now: Date, in defaults: UserDefaults = .standard) {
+        defaults.set(now, forKey: requestedAtKey)
+    }
+
+    /// The devices `url` authorizes, now written to `GarminDeviceStore`, or an
+    /// empty array when it changes nothing: not a selection response, no
+    /// request in the last `GarminDeviceSelection.answerWindow`, or an empty
+    /// answer (the user cancelling must not unpair what already worked). The
+    /// request is spent either way, so one request lets one answer through.
+    static func accept(
+        _ url: URL,
+        now: Date,
+        defaults: UserDefaults = .standard,
+        parse: (URL) -> [GarminDevice]
+    ) -> [GarminDevice] {
+        guard GarminConnectIQConfiguration.isDeviceSelectionResponse(url) else { return [] }
+        let requestedAt = defaults.object(forKey: requestedAtKey) as? Date
+        defaults.removeObject(forKey: requestedAtKey)
+        guard GarminDeviceSelection.acceptsAnswer(requestedAt: requestedAt, now: now) else {
+            FouleeLog.garmin.notice("Device selection refused: no request in progress")
+            return []
+        }
+        let devices = parse(url).prefix(GarminDeviceSelection.maximumDevices).map { device in
+            GarminDevice(
+                id: device.id,
+                modelName: GarminDeviceSelection.boundedName(device.modelName),
+                friendlyName: GarminDeviceSelection.boundedName(device.friendlyName)
+            )
+        }
+        guard !devices.isEmpty else { return [] }
+        GarminDeviceStore.write(devices, to: defaults)
         return devices
     }
 }
