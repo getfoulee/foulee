@@ -8,7 +8,7 @@ import WidgetKit
 /// Which daily stat a configurable Stat widget shows. Picked per-widget, so
 /// the user can drop one as a step "pedometer" and others for distance,
 /// calories or activity minutes.
-enum StatMetric: String, AppEnum {
+nonisolated enum StatMetric: String, AppEnum {
     case steps
     case minutes
     case distance
@@ -48,7 +48,7 @@ struct StatWidgetIntent: WidgetConfigurationIntent {
     var metric: StatMetric
 }
 
-struct StatEntry: TimelineEntry {
+nonisolated struct StatEntry: TimelineEntry {
     let date: Date
     let metric: StatMetric
     let value: Double
@@ -63,7 +63,7 @@ struct StatEntry: TimelineEntry {
 }
 
 /// Reads the chosen stat from the snapshot the app writes to the app group.
-struct StatProvider: AppIntentTimelineProvider {
+nonisolated struct StatProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> StatEntry {
         StatEntry(date: .now, metric: .steps, value: 0, goal: 6_000, fetchedAt: .now)
     }

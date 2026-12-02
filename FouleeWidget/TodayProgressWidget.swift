@@ -23,7 +23,7 @@ struct TodayProgressWidget: Widget {
 }
 
 /// One day's progress toward both goals.
-struct TodayEntry: TimelineEntry, Sendable {
+nonisolated struct TodayEntry: TimelineEntry, Sendable {
     let date: Date
     let steps: Int
     let stepsGoal: Int
@@ -47,7 +47,7 @@ struct TodayEntry: TimelineEntry, Sendable {
 
 /// Reads today's progress from the snapshot the app writes to the app group
 /// (no HealthKit in the widget, so it still works while the phone is locked).
-struct TodayProvider: TimelineProvider {
+nonisolated struct TodayProvider: TimelineProvider {
     func placeholder(in context: Context) -> TodayEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {

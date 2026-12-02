@@ -13,7 +13,7 @@ import WidgetKit
 /// `WidgetRefresh` cadence so the two surfaces move together.
 /// Reads the current streak from the snapshot the app writes to the app group
 /// (no HealthKit in the widget, so it still works while the phone is locked).
-struct StreakSnapshotProvider: TimelineProvider {
+nonisolated struct StreakSnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> StreakEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (StreakEntry) -> Void) {
@@ -216,4 +216,4 @@ struct StreakWidgetView: View {
 }
 
 /// The kit keeps WidgetKit out (#818): the extension declares the entry.
-extension StreakEntry: @retroactive TimelineEntry {}
+nonisolated extension StreakEntry: @retroactive TimelineEntry {}
