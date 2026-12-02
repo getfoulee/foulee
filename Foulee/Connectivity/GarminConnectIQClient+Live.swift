@@ -161,7 +161,7 @@ nonisolated final class GarminConnectIQBridge: NSObject, IQDeviceEventDelegate, 
         // Garmin Connect writes (ADR 0009, D2). The next HealthKit read counts
         // it, and it is announced now rather than when Garmin Connect syncs
         // (#529): the register knows the copy for the same outing.
-        if let summary = GarminSessionSummary.decode(message) {
+        if let summary = GarminSessionSummary.decode(message, now: .now) {
             GarminPendingOutingStore.add(summary)
             Task { await SessionNotifier().outingsChanged() }
             return
@@ -169,7 +169,7 @@ nonisolated final class GarminConnectIQBridge: NSObject, IQDeviceEventDelegate, 
         // A glass noted at the watch (ADR 0009, D8): kept before anything
         // else, since the watch lets it go once delivered; the drain then
         // writes it to Santé.
-        if let glass = GarminWaterGlass.decode(message) {
+        if let glass = GarminWaterGlass.decode(message, now: .now) {
             GarminWaterStore.add(glass)
             let subscribers = state.withLock { Array($0.waterSubscribers.values) }
             for subscriber in subscribers { subscriber.yield() }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// A glass drunk, noted at the Garmin watch with « J'ai bu » (`water`, ADR
 /// 0009, D8). The watch cannot write to Santé: the phone writes the glass
@@ -21,6 +22,14 @@ nonisolated public struct GarminWaterGlass: Codable, Equatable, Sendable {
     /// More than any serving the phone offers: past it, the volume is a
     /// watch-side bug, not a drink, and Santé would keep it for good.
     static let maximumMilliliters = 2_000
+
+    /// How long the watch may hold a glass before the phone hears of it: past
+    /// a week the date is a watch-side bug, and Santé would keep it for good.
+    static let maximumAge: TimeInterval = 7 * 24 * 60 * 60
+
+    /// Longer than any id the watch makes (`<epoch>-<counter>`): the id ends up
+    /// in Santé's metadata.
+    static let maximumIDLength = 64
 
     public var id: String
     public var loggedAt: Date
@@ -47,15 +56,23 @@ nonisolated public extension GarminWaterGlass {
 
     /// Strict, unlike the other decoders: a glass is written to Santé for good,
     /// so one that can't be identified, placed or measured is dropped whole
-    /// rather than defaulted.
-    static func decode(_ message: Any) -> GarminWaterGlass? {
+    /// rather than defaulted. A glass older than a week, ahead of `now` or
+    /// with an overlong id is refused and logged (#776).
+    static func decode(_ message: Any, now: Date) -> GarminWaterGlass? {
         guard let fields = message as? [AnyHashable: Any],
               fields[Key.type] as? String == messageType,
               ConnectIQField.integer(fields[Key.version]) == schemaVersion,
               let id = fields[Key.id] as? String, !id.isEmpty,
-              let loggedAt = ConnectIQField.positiveDate(fields[Key.loggedAt]),
+              ConnectIQField.positiveDate(fields[Key.loggedAt]) != nil,
               let milliliters = ConnectIQField.integer(fields[Key.milliliters]),
               (1...maximumMilliliters).contains(milliliters) else { return nil }
+        guard id.count <= maximumIDLength,
+              let loggedAt = ConnectIQField.date(
+                  fields[Key.loggedAt], notBefore: now.addingTimeInterval(-maximumAge), now: now
+              ) else {
+            FouleeLog.garmin.notice("Water glass refused: its date or id is out of bounds")
+            return nil
+        }
         return GarminWaterGlass(id: id, loggedAt: loggedAt, milliliters: milliliters)
     }
 

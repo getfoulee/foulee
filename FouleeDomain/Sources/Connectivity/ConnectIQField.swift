@@ -29,6 +29,20 @@ nonisolated enum ConnectIQField {
         return Date(timeIntervalSince1970: seconds)
     }
 
+    /// How far ahead of the phone's clock a watch's clock may run: a date
+    /// past `now` plus this is not one the watch lived (#776).
+    static let clockSkew: TimeInterval = 5 * 60
+
+    /// `positiveDate`, and no earlier than `oldest` nor later than `now` plus
+    /// the clock skew. A date far in the future never leaves a history window,
+    /// and one far in the past stretches every hour-by-hour walk over it.
+    static func date(_ value: Any?, notBefore oldest: Date, now: Date) -> Date? {
+        guard let date = positiveDate(value),
+              date >= oldest,
+              date <= now.addingTimeInterval(clockSkew) else { return nil }
+        return date
+    }
+
     /// A counter: missing or non-numeric is 0, negative is clamped to 0.
     static func nonNegative(_ value: Any?) -> Int {
         max(0, integer(value) ?? 0)

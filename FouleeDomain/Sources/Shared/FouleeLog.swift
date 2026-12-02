@@ -51,4 +51,9 @@ nonisolated public enum FouleeLog {
     /// what tells "iOS never woke us" from "the wake ran and changed nothing".
     /// How to read it: docs/BACKGROUND.md.
     public static let background = Logger(subsystem: subsystem, category: "background")
+
+    /// Connect IQ messages the phone refuses (#776): a value out of bounds is
+    /// a watch-side bug or another app on the same UUID, and only this log
+    /// tells why an outing or a glass never showed up.
+    public static let garmin = Logger(subsystem: subsystem, category: "garmin")
 }

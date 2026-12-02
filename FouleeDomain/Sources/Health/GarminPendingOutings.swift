@@ -39,8 +39,8 @@ nonisolated public enum GarminPendingOutings {
             .sorted { $0.startedAt < $1.startedAt }
     }
 
-    /// The outings Santé doesn't cover yet, and that are still within reach of
-    /// the streak at `now`.
+    /// The outings Santé doesn't cover yet, that are still within reach of the
+    /// streak at `now`, and whose figures any outing can have.
     public static func remaining(
         _ pending: [GarminSessionSummary],
         healthKitWorkouts: [ActiveMinutes.WorkoutInterval],
@@ -49,6 +49,9 @@ nonisolated public enum GarminPendingOutings {
         let covered = healthKitWorkouts.compactMap(ActiveMinutes.span(of:))
         return pending.filter { outing in
             guard now.timeIntervalSince(outing.startedAt) < horizon else { return false }
+            // Stored before decoding bounded it (#776): an outing no watch
+            // could record would overflow the sums it is added to.
+            guard outing.isWithinBounds(now: now) else { return false }
             guard let span = ActiveMinutes.span(of: outing.interval) else { return false }
             return !covered.contains { ActiveMinutes.overlap($0, span) }
         }
