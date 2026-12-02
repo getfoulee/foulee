@@ -39,6 +39,10 @@ nonisolated public struct WatchSyncPayload: Codable, Sendable {
     /// iPhone older than the switch.
     public var pausesRidesAtStops: Bool
 
+    /// The goals the watch uses until the iPhone has synced its own.
+    public static let defaultStepsGoal = 6_000
+    public static let defaultMinutesGoal = 20
+
     public init(
         streak: Int,
         minutesGoal: Int,

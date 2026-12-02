@@ -16,8 +16,8 @@ final class WatchTodayStore {
     private(set) var distanceKm = 0.0
     private(set) var calories = 0
     private(set) var streak = 0
-    private(set) var stepsGoal = 6_000
-    private(set) var minutesGoal = 20
+    private(set) var stepsGoal = WatchSyncPayload.defaultStepsGoal
+    private(set) var minutesGoal = WatchSyncPayload.defaultMinutesGoal
     private(set) var waterML = 0
     private(set) var hydrationEnabled = false
     private(set) var hydrationGoalML = 2_000
@@ -113,8 +113,8 @@ final class WatchTodayStore {
         let sync = WatchSyncStore.read()
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
-        stepsGoal = sync?.stepsGoal ?? 6_000
-        minutesGoal = sync?.minutesGoal ?? 20
+        stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
+        minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
         hydrationEnabled = sync?.hydrationEnabled ?? false
         hydrationGoalML = sync?.hydrationGoalML ?? 2_000
         hydrationGlassML = sync?.hydrationGlassML ?? 250
@@ -176,8 +176,8 @@ final class WatchTodayStore {
         let sync = WatchSyncStore.read()
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
-        stepsGoal = sync?.stepsGoal ?? 6_000
-        minutesGoal = sync?.minutesGoal ?? 20
+        stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
+        minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
 
         guard HKHealthStore.isHealthDataAvailable() else { return }
         // Shares `load()`'s generation counter rather than keeping its own: the

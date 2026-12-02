@@ -28,15 +28,6 @@ enum WatchStatMetric: String, AppEnum {
         ]
     }
 
-    /// Goal for the circular gauge (steps/minutes only; 0 = no gauge).
-    var goal: Double {
-        switch self {
-        case .steps: 6_000
-        case .minutes: 20
-        case .distance, .calories: 0
-        }
-    }
-
     /// The kit's metric behind this case: its source, symbol, unit and every
     /// way of writing its figure (#721). The cases themselves stay here: an
     /// App Intent's display names must be literals in its own target, and the
@@ -72,8 +63,13 @@ struct WatchStatEntry: TimelineEntry {
     let date: Date
     let metric: WatchStatMetric
     let value: Double
+    /// The gauge's goal, synced from the iPhone (0 = no gauge).
+    let goal: Double
 
-    static let placeholder = WatchStatEntry(date: .now, metric: .steps, value: 0)
+    static let placeholder = WatchStatEntry(
+        date: .now, metric: .steps, value: 0,
+        goal: MetricID.steps.gaugeGoal(syncedFrom: nil)
+    )
 }
 
 struct WatchStatProvider: AppIntentTimelineProvider {
@@ -85,6 +81,7 @@ struct WatchStatProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: WatchStatIntent, in context: Context) async -> Timeline<WatchStatEntry> {
         let metric = configuration.metric
+        let goal = metric.metricID.gaugeGoal(syncedFrom: WatchSyncStore.read())
         let live = await Self.queriedTodaySum(for: metric)
         if let live { WatchComplicationCache.write(live, for: metric.rawValue) }
         // Query failed (protected data after a reboot, transient error):
@@ -102,7 +99,7 @@ struct WatchStatProvider: AppIntentTimelineProvider {
         // be hours old — the builder then only provides the re-dated grid.
         let counters = live == nil
             ? WidgetCounters(steps: 0, stepsGoal: 0, minutes: 0, minutesGoal: 0)
-            : Self.counters(for: metric, value: value)
+            : metric.metricID.complicationCounters(value: value, goal: goal)
         var entries = WidgetTimelineBuilder
             .projectedValues(
                 counters: counters,
@@ -111,40 +108,15 @@ struct WatchStatProvider: AppIntentTimelineProvider {
             .map { point in
                 WatchStatEntry(
                     date: point.date, metric: metric,
-                    value: live == nil ? value : Self.value(for: metric, from: point)
+                    value: live == nil ? value : metric.metricID.value(at: point),
+                    goal: goal
                 )
             }
         // Pre-rendered zero entry at local midnight — the system swaps to it
         // at 00:00 without a reload, so the complication never shows
         // yesterday's total overnight.
-        entries.append(WatchStatEntry(date: midnight, metric: metric, value: 0))
+        entries.append(WatchStatEntry(date: midnight, metric: metric, value: 0, goal: goal))
         return Timeline(entries: entries, policy: .after(nextRefresh))
-    }
-
-    /// Routes the single queried value into the projection slot matching the
-    /// metric. Only steps get a moving projection; minutes would need the
-    /// steps pace (a second HealthKit query) to be honest, so they stay flat
-    /// like distance and calories.
-    private static func counters(for metric: WatchStatMetric, value: Double) -> WidgetCounters {
-        switch metric {
-        case .steps:
-            WidgetCounters(steps: Int(value), stepsGoal: Int(metric.goal), minutes: 0, minutesGoal: 0)
-        case .minutes:
-            WidgetCounters(steps: 0, stepsGoal: 0, minutes: Int(value), minutesGoal: Int(metric.goal))
-        case .distance:
-            WidgetCounters(steps: 0, stepsGoal: 0, minutes: 0, minutesGoal: 0, distanceKm: value)
-        case .calories:
-            WidgetCounters(steps: 0, stepsGoal: 0, minutes: 0, minutesGoal: 0, calories: Int(value))
-        }
-    }
-
-    private static func value(for metric: WatchStatMetric, from point: WidgetProjectedValue) -> Double {
-        switch metric {
-        case .steps: Double(point.steps)
-        case .minutes: Double(point.minutes)
-        case .distance: point.distanceKm
-        case .calories: Double(point.calories)
-        }
     }
 
     /// watchOS requires recommendations so the metric variants appear in the
@@ -158,7 +130,10 @@ struct WatchStatProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for metric: WatchStatMetric) async -> WatchStatEntry {
-        WatchStatEntry(date: .now, metric: metric, value: await Self.todaySum(for: metric))
+        WatchStatEntry(
+            date: .now, metric: metric, value: await Self.todaySum(for: metric),
+            goal: metric.metricID.gaugeGoal(syncedFrom: WatchSyncStore.read())
+        )
     }
 
     private static func todaySum(for metric: WatchStatMetric) async -> Double {
@@ -214,9 +189,9 @@ struct WatchStatComplicationView: View {
 
     private var circular: some View {
         Group {
-            if entry.metric.goal > 0 {
+            if entry.goal > 0 {
                 Gauge(
-                    value: min(entry.value / entry.metric.goal, 1),
+                    value: min(entry.value / entry.goal, 1),
                     label: { Image(systemName: entry.metric.metricID.glyph) },
                     currentValueLabel: { Text(compactValue).minimumScaleFactor(0.5) }
                 )
