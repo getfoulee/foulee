@@ -102,9 +102,6 @@ nonisolated struct SessionStartRequest: Equatable {
     let activity: SessionActivity?
 }
 
-/// Main-actor spelled out: the widget extension compiles this file without the
-/// app's default isolation.
-@MainActor
 @Observable
 final class SessionStartRouter {
     static let shared = SessionStartRouter()

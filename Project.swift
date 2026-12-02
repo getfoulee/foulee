@@ -224,7 +224,8 @@ let project = Project(
                 .target(name: "FouleeDesignSystem"),
                 .target(name: "FouleeHealth"),
                 .target(name: "FouleeIntents")
-            ]
+            ],
+            settings: .settings(base: mainActorByDefault)
         ),
         .target(
             name: "FouleeLiveActivity",
