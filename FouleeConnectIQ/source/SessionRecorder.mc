@@ -27,17 +27,26 @@ class SessionRecorder {
 
     private var _session as ActivityRecording.Session?;
     private var _sport as Number;
+    private var _poolMeters as Float?;
     private var _startSteps as Number = 0;
     private var _startedAt as Number = 0;
     private var _route as Array<Number> = [] as Array<Number>;
 
-    //! `sport` is a `SportCatalog` index.
-    function initialize(sport as Number) {
+    //! `sport` is a `SportCatalog` index; `poolMeters` the pool of a swim
+    //! (#846), null for any other sport.
+    function initialize(sport as Number, poolMeters as Float?) {
         _sport = sport;
+        _poolMeters = poolMeters;
     }
 
     function sport() as Number {
         return _sport;
+    }
+
+    //! The lengths swum over `meters`, null out of the pool.
+    function lengths(meters as Number) as Number? {
+        var pool = _poolMeters;
+        return pool != null ? SessionMath.lengths(meters, pool) : null;
     }
 
     //! Recording, as opposed to paused or finished.
@@ -53,11 +62,17 @@ class SessionRecorder {
             Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         }
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE]);
-        var session = ActivityRecording.createSession({
+        var options = {
             :name => WatchUi.loadResource(SportCatalog.name(_sport)) as String,
             :sport => SportCatalog.activitySport(_sport),
             :subSport => SportCatalog.activitySubSport(_sport)
-        });
+        } as {:name as String, :sport as Activity.Sport, :subSport as Activity.SubSport, :poolLength as Float};
+        // Lap swimming needs the pool, or the watch counts nothing.
+        var pool = _poolMeters;
+        if (pool != null) {
+            options[:poolLength] = pool;
+        }
+        var session = ActivityRecording.createSession(options);
         var field = session.createField(SPORT_FIELD_NAME, SPORT_FIELD_ID, FitContributor.DATA_TYPE_STRING, {
             :mesgType => FitContributor.MESG_TYPE_SESSION,
             :count => SPORT_FIELD_LENGTH

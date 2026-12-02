@@ -41,8 +41,11 @@ class SummaryView extends WatchUi.View {
             drawDone(dc, centered);
             return;
         }
-        dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * stepsY / 100, Graphics.FONT_SMALL, SnapshotFormat.steps(steps), centered);
+        // Steps on foot only: a swim's arm strokes are no steps (#846).
+        if (SportCatalog.isOnFoot(_summary[:sport] as Number)) {
+            dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(width / 2, height * stepsY / 100, Graphics.FONT_SMALL, SnapshotFormat.steps(steps), centered);
+        }
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * distanceY / 100, Graphics.FONT_SMALL, SnapshotFormat.distance(meters * 100), centered);
         if (elevation != null) {

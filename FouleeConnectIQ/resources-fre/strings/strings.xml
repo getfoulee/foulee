@@ -20,6 +20,10 @@
     <string id="SportRowing">Rameur</string>
     <string id="SportElliptical">Elliptique</string>
     <string id="SportTreadmill">Tapis</string>
+    <string id="SportPool">Piscine</string>
+    <string id="PoolTitle">Bassin</string>
+    <string id="PoolOther">Autre longueur</string>
+    <string id="PoolLengths">$1$ longueurs</string>
     <string id="ChooseSport">Activité</string>
     <string id="Paused">Pause</string>
     <string id="Resume">Reprendre</string>

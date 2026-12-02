@@ -59,3 +59,12 @@ function sessionElevationShowsWhatWasMeasured(logger as Logger) as Boolean {
     Test.assert(SessionMath.elevation(0, 0) == null);
     return true;
 }
+
+(:test)
+function lengthsCountWholeLengthsOfThePool(logger as Logger) as Boolean {
+    Test.assertEqual(SessionMath.lengths(0, 25.0), 0);
+    Test.assertEqual(SessionMath.lengths(500, 25.0), 20);
+    Test.assertEqual(SessionMath.lengths(1000, 100.0 / 3), 30);
+    Test.assertEqual(SessionMath.lengths(457, 22.86), 20);
+    return true;
+}

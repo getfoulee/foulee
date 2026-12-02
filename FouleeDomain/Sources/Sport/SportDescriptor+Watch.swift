@@ -53,7 +53,8 @@ nonisolated extension SportDescriptor {
         verbResource: "tu roules"
     )
 
-    // A pool (#751), on the watch alone: the iPhone stays dry. The watch
+    // A pool (#751), on the watch alone: the iPhone stays dry. The Garmin app
+    // records it too (#846), with the pool asked before it starts. The watch
     // measures the energy; the per-minute rate is the rule every recordable
     // sport follows (MET 6 for about 70 kg, rounded down).
 
@@ -71,7 +72,7 @@ nonisolated extension SportDescriptor {
         sessionTitleResource: "Ta séance de natation",
         glyph: ActivityGlyph.poolSwim,
         healthKitActivityRawValue: 46,
-        garmin: nil,
+        garmin: GarminSport(sport: GarminSport.swimming, subSport: GarminSport.lapSwimming),
         kcalPerStep: nil,
         kcalPerMinute: 6,
         benchmarks: .ridden,

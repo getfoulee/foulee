@@ -35,7 +35,7 @@ function sessionMessageCarriesTheWholeSummary(logger as Logger) as Boolean {
 (:test)
 function sessionMessageNamesEachSportWithGarminsNumbers(logger as Logger) as Boolean {
     var expected = [
-        [11, 0], [1, 0], [17, 0], [1, 3], [10, 20], [62, 0], [10, 43], [15, 14], [4, 15], [1, 1]
+        [11, 0], [1, 0], [17, 0], [1, 3], [10, 20], [62, 0], [10, 43], [15, 14], [4, 15], [1, 1], [5, 17]
     ] as Array<Array<Number>>;
     Test.assertEqual(expected.size(), SportCatalog.COUNT);
     for (var sport = 0; sport < SportCatalog.COUNT; sport += 1) {

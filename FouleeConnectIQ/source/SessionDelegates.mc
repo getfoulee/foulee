@@ -65,7 +65,8 @@ class WaterMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-//! The sport, then straight into the session.
+//! The sport, then straight into the session; a swim asks for its pool
+//! first (#846).
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SportMenuDelegate extends WatchUi.Menu2InputDelegate {
 
@@ -75,7 +76,12 @@ class SportMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        SessionFlow.start(item.getId() as Number);
+        var sport = item.getId() as Number;
+        if (sport == SportCatalog.POOL_SWIMMING) {
+            PoolMenu.push();
+            return;
+        }
+        SessionFlow.start(sport, null);
     }
 }
 
