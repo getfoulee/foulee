@@ -6,6 +6,13 @@ import Testing
 /// `FouleeConnectIQ/source/SessionMessage.mc`.
 @Suite("Garmin session summary")
 struct GarminSessionSummaryTests {
+    /// The phone's clock: shortly after the message's dates.
+    private static let now = Date(timeIntervalSince1970: 1_760_970_000)
+
+    private static func decode(_ message: Any) -> GarminSessionSummary? {
+        GarminSessionSummary.decode(message, now: now)
+    }
+
     private static func message(_ overrides: [String: Any] = [:]) -> [String: Any] {
         [
             "t": "summary",
@@ -23,7 +30,7 @@ struct GarminSessionSummaryTests {
 
     @Test("The whole summary is read, typed")
     func fullMessage() throws {
-        let summary = try #require(GarminSessionSummary.decode(Self.message()))
+        let summary = try #require(Self.decode(Self.message()))
         #expect(summary.activity == .running)
         #expect(summary.startedAt == Date(timeIntervalSince1970: 1_760_961_600))
         #expect(summary.endedAt == Date(timeIntervalSince1970: 1_760_963_700))
@@ -38,44 +45,44 @@ struct GarminSessionSummaryTests {
     func withoutAscent() throws {
         var message = Self.message()
         message["ascentM"] = nil
-        #expect(try #require(GarminSessionSummary.decode(message)).ascentMeters == 0)
-        #expect(try #require(GarminSessionSummary.decode(Self.message(["ascentM": -5]))).ascentMeters == 0)
+        #expect(try #require(Self.decode(message)).ascentMeters == 0)
+        #expect(try #require(Self.decode(Self.message(["ascentM": -5]))).ascentMeters == 0)
     }
 
     @Test("A watch on an older build sends no descent: 0, the outing kept")
     func withoutDescent() throws {
         var message = Self.message()
         message["descentM"] = nil
-        #expect(try #require(GarminSessionSummary.decode(message)).descentMeters == 0)
-        #expect(try #require(GarminSessionSummary.decode(Self.message(["descentM": -5]))).descentMeters == 0)
+        #expect(try #require(Self.decode(message)).descentMeters == 0)
+        #expect(try #require(Self.decode(Self.message(["descentM": -5]))).descentMeters == 0)
     }
 
     @Test("Version 2 names the sport with Garmin's numbers")
     func version2() throws {
-        let hike = try #require(GarminSessionSummary.decode(Self.message(["v": 2, "sport": 17, "subSport": 0])))
+        let hike = try #require(Self.decode(Self.message(["v": 2, "sport": 17, "subSport": 0])))
         #expect(hike.activity == .hiking)
-        let strength = try #require(GarminSessionSummary.decode(Self.message(["v": 2, "sport": 10, "subSport": 20])))
+        let strength = try #require(Self.decode(Self.message(["v": 2, "sport": 10, "subSport": 20])))
         #expect(strength.activity == .strength)
         // No sub-sport is the plain sport; a sport name is not a version 2 sport.
         var run = Self.message(["v": 2, "sport": 1])
         run["subSport"] = nil
-        #expect(try #require(GarminSessionSummary.decode(run)).activity == .running)
-        #expect(try #require(GarminSessionSummary.decode(Self.message(["v": 2]))).activity == .walking)
+        #expect(try #require(Self.decode(run)).activity == .running)
+        #expect(try #require(Self.decode(Self.message(["v": 2]))).activity == .walking)
     }
 
     @Test("Another type, another version or no clock is refused whole")
     func refused() {
-        #expect(GarminSessionSummary.decode(Self.message(["t": "snapshot"])) == nil)
-        #expect(GarminSessionSummary.decode(Self.message(["v": 3])) == nil)
-        #expect(GarminSessionSummary.decode(Self.message(["v": 0])) == nil)
-        #expect(GarminSessionSummary.decode(Self.message(["start": 0])) == nil)
-        #expect(GarminSessionSummary.decode(Self.message(["end": 1_760_961_000])) == nil)
-        #expect(GarminSessionSummary.decode("summary") == nil)
+        #expect(Self.decode(Self.message(["t": "snapshot"])) == nil)
+        #expect(Self.decode(Self.message(["v": 3])) == nil)
+        #expect(Self.decode(Self.message(["v": 0])) == nil)
+        #expect(Self.decode(Self.message(["start": 0])) == nil)
+        #expect(Self.decode(Self.message(["end": 1_760_961_000])) == nil)
+        #expect(Self.decode("summary") == nil)
     }
 
     @Test("Fields fall back instead of failing")
     func lenientFields() throws {
-        let summary = try #require(GarminSessionSummary.decode(Self.message([
+        let summary = try #require(Self.decode(Self.message([
             "sport": "swimming", "steps": "3100", "distanceM": -5, "duration": 99_999,
         ])))
         #expect(summary.activity == .walking)
@@ -86,7 +93,7 @@ struct GarminSessionSummaryTests {
 
     @Test("The route is read in degrees, from the watch's fixed point")
     func route() throws {
-        let summary = try #require(GarminSessionSummary.decode(Self.message([
+        let summary = try #require(Self.decode(Self.message([
             "route": [4_884_000, 235_000, 4_884_100, 235_050],
         ])))
         #expect(summary.route == [
@@ -98,10 +105,10 @@ struct GarminSessionSummaryTests {
     @Test("A malformed route costs the map, never the outing")
     func malformedRoute() throws {
         for route in [[4_884_000], [4_884_000, "east"] as [Any], [95_000_000, 0], "route"] as [Any] {
-            let summary = try #require(GarminSessionSummary.decode(Self.message(["route": route])))
+            let summary = try #require(Self.decode(Self.message(["route": route])))
             #expect(summary.route.isEmpty)
         }
-        #expect(try #require(GarminSessionSummary.decode(Self.message())).route.isEmpty)
+        #expect(try #require(Self.decode(Self.message())).route.isEmpty)
     }
 
     @Test("A summary stored before routes existed still reads back")
@@ -114,5 +121,36 @@ struct GarminSessionSummaryTests {
         #expect(summary.ascentMeters == 0)
         #expect(summary.descentMeters == 0)
         #expect(summary.route.isEmpty)
+    }
+
+    @Test("A start ahead of the phone's clock, or older than the horizon, is refused")
+    func startOutOfBounds() {
+        let soon = Self.now.timeIntervalSince1970 + ConnectIQField.clockSkew
+        #expect(Self.decode(Self.message(["start": soon, "end": soon])) != nil)
+        #expect(Self.decode(Self.message(["start": soon + 1, "end": soon + 1])) == nil)
+        let tooOld = Self.now.timeIntervalSince1970 - GarminPendingOutings.horizon - 1
+        #expect(Self.decode(Self.message(["start": tooOld, "end": tooOld + 1_800])) == nil)
+    }
+
+    @Test("An outing longer than a day is refused")
+    func spanOutOfBounds() {
+        let start = 1_760_961_600.0 - GarminSessionSummary.maximumSpan
+        #expect(Self.decode(Self.message(["start": start, "end": 1_760_961_600])) != nil)
+        #expect(Self.decode(Self.message(["start": start - 1, "end": 1_760_961_600])) == nil)
+    }
+
+    @Test("Steps, distance or climb past what an outing reaches are refused, never summed")
+    func figuresOutOfBounds() {
+        let ceilings: [(String, Int)] = [
+            ("steps", GarminSessionSummary.maximumSteps),
+            ("distanceM", GarminSessionSummary.maximumDistanceMeters),
+            ("ascentM", GarminSessionSummary.maximumClimbMeters),
+            ("descentM", GarminSessionSummary.maximumClimbMeters),
+        ]
+        for (key, ceiling) in ceilings {
+            #expect(Self.decode(Self.message([key: ceiling])) != nil, "\(key)")
+            #expect(Self.decode(Self.message([key: ceiling + 1])) == nil, "\(key)")
+            #expect(Self.decode(Self.message([key: Double(Int.max)])) == nil, "\(key)")
+        }
     }
 }

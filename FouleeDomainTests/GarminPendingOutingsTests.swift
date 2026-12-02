@@ -102,4 +102,14 @@ struct GarminPendingOutingsTests {
         outing.route = Array(walk.prefix(1))
         #expect(GarminPendingOutings.route(of: row, in: [outing]).isEmpty)
     }
+
+    @Test("An outing stored before decoding was bounded goes, rather than overflow a sum")
+    func storedOutOfBounds() {
+        var forged = Self.outing(at: Self.noon)
+        forged.steps = Int.max
+        let future = Self.outing(at: Self.noon.addingTimeInterval(86_400 * 365))
+        let now = Self.noon.addingTimeInterval(7_200)
+        let kept = Self.outing(at: Self.noon.addingTimeInterval(60))
+        #expect(GarminPendingOutings.remaining([forged, future, kept], healthKitWorkouts: [], now: now) == [kept])
+    }
 }

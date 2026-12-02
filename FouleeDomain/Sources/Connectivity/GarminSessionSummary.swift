@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// A session saved on the Garmin watch, as the Foulée Monkey C app sends it
 /// at the end (`summary`, ADR 0009, D2 and D6). The watch saved it into Garmin
@@ -93,18 +94,28 @@ nonisolated public extension GarminSessionSummary {
     /// Fixed point on the wire: degrees × 100 000.
     private static let routeScale = 100_000.0
 
+    /// Ceilings no outing reaches (#776). Past them a value is a watch-side
+    /// bug or a forged message, and summing two of them would overflow.
+    static let maximumSpan: TimeInterval = 24 * 60 * 60
+    static let maximumSteps = 200_000
+    static let maximumDistanceMeters = 1_000_000
+    static let maximumClimbMeters = 20_000
+
     /// Tolerant decoder for a raw Connect IQ message, in the manner of
     /// `GarminDailySnapshot.decode`:
     ///
     /// - another `t`, or a `v` this build doesn't know → rejected whole;
     /// - missing or non-positive `start`, or an `end` before it → rejected
     ///   (they place the outing on the clock);
+    /// - out of bounds → rejected and logged (#776): a `start` older than the
+    ///   pending outings' horizon or ahead of `now`, an outing longer than a
+    ///   day, or steps, distance or climb past a ceiling no outing reaches;
     /// - an unknown `sport` → walking, the phone's own default;
     /// - missing or non-numeric metric → 0, negative → 0; a `duration` past
     ///   the wall clock is cut to it;
     /// - a malformed `route` costs the map, never the outing: it is dropped
     ///   whole.
-    static func decode(_ message: Any) -> GarminSessionSummary? {
+    static func decode(_ message: Any, now: Date) -> GarminSessionSummary? {
         guard let fields = message as? [AnyHashable: Any],
               fields[Key.type] as? String == messageType,
               let version = ConnectIQField.sessionVersion(fields[Key.version]),
@@ -113,7 +124,7 @@ nonisolated public extension GarminSessionSummary {
               end >= start else { return nil }
 
         let duration = TimeInterval(ConnectIQField.nonNegative(fields[Key.duration]))
-        return GarminSessionSummary(
+        let summary = GarminSessionSummary(
             activity: ConnectIQField.activity(in: fields, version: version),
             startedAt: start,
             endedAt: end,
@@ -124,6 +135,23 @@ nonisolated public extension GarminSessionSummary {
             steps: ConnectIQField.nonNegative(fields[Key.steps]),
             route: route(fields[Key.route])
         )
+        guard summary.isWithinBounds(now: now) else {
+            FouleeLog.garmin.notice("Summary refused: a field is out of bounds")
+            return nil
+        }
+        return summary
+    }
+
+    /// Whether every figure is one an outing can have at `now` (#776).
+    func isWithinBounds(now: Date) -> Bool {
+        let oldest = now.addingTimeInterval(-GarminPendingOutings.horizon)
+        return startedAt >= oldest
+            && startedAt <= now.addingTimeInterval(ConnectIQField.clockSkew)
+            && endedAt.timeIntervalSince(startedAt) <= Self.maximumSpan
+            && steps <= Self.maximumSteps
+            && distanceMeters <= Self.maximumDistanceMeters
+            && ascentMeters <= Self.maximumClimbMeters
+            && descentMeters <= Self.maximumClimbMeters
     }
 
     /// Pairs of fixed-point degrees, each on the globe; anything else is no
