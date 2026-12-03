@@ -50,7 +50,7 @@ struct HydrationTodayHero: View {
                 .fill(FouleeColor.water)
                 .opacity(0.1)
         }
-        .fouleeGlass(cornerRadius: 24, strong: true)
+        .fouleeGlass(cornerRadius: 24)
         // Read as the home card says it: « 0,9 / 2 L » combined came out as
         // « 0,9 barre oblique 2 L ».
         .accessibilityElement(children: .ignore)

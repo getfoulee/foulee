@@ -90,62 +90,64 @@ struct RecapScreen: View {
         // sheet (#218); its bar only shows once something is pushed.
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    SheetHeader(eyebrow: "Récap", title: "Ton bilan")
-                    if let streak = store.streak {
-                        RecapStreakHeader(streak: streak)
-                            .transition(.opacity)
-                        // A challenge for the days to come, under the streak
-                        // it feeds (#756).
-                        SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
-                            isPlanningChallenge = true
+                FouleeGlassGroup {
+                    VStack(alignment: .leading, spacing: 16) {
+                        SheetHeader(eyebrow: "Récap", title: "Ton bilan")
+                        if let streak = store.streak {
+                            RecapStreakHeader(streak: streak)
+                                .transition(.opacity)
+                            // A challenge for the days to come, under the streak
+                            // it feeds (#756).
+                            SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
+                                isPlanningChallenge = true
+                            }
+                        }
+                        Picker("Période", selection: $kind.animation(.snappy)) {
+                            ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        RecapPeriodNavigator(
+                            title: period.title,
+                            earlier: period.hasEarlier(at: date.now) ? { page(by: -1) } : nil,
+                            later: period.later(at: date.now) != nil ? { page(by: 1) } : nil
+                        )
+
+                        if let content {
+                            // Keyed on the period, so paging replays the reveal and
+                            // starts again from its own day.
+                            RecapContent(
+                                recap: content.recap,
+                                outings: content.outings,
+                                water: content.water,
+                                isInProgress: period.isInProgress(at: date.now)
+                            )
+                            .id(period)
+                            .transition(reduceMotion ? .opacity : .push(from: arrival))
+                        } else if store.isLoading {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 60)
+                        } else if store.lastError != nil {
+                            Label("Impossible de lire tes données Santé pour le moment.", systemImage: "exclamationmark.triangle")
+                                .font(FouleeFont.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        // The year doesn't page with the period: it stays put.
+                        if let streak = store.streak {
+                            RecapYear(streak: streak)
+                        }
+                        if content != nil {
+                            healthAppLink
+                                .frame(maxWidth: .infinity)
                         }
                     }
-                    Picker("Période", selection: $kind.animation(.snappy)) {
-                        ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    RecapPeriodNavigator(
-                        title: period.title,
-                        earlier: period.hasEarlier(at: date.now) ? { page(by: -1) } : nil,
-                        later: period.later(at: date.now) != nil ? { page(by: 1) } : nil
-                    )
-
-                    if let content {
-                        // Keyed on the period, so paging replays the reveal and
-                        // starts again from its own day.
-                        RecapContent(
-                            recap: content.recap,
-                            outings: content.outings,
-                            water: content.water,
-                            isInProgress: period.isInProgress(at: date.now)
-                        )
-                        .id(period)
-                        .transition(reduceMotion ? .opacity : .push(from: arrival))
-                    } else if store.isLoading {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 60)
-                    } else if store.lastError != nil {
-                        Label("Impossible de lire tes données Santé pour le moment.", systemImage: "exclamationmark.triangle")
-                            .font(FouleeFont.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                    // The year doesn't page with the period: it stays put.
-                    if let streak = store.streak {
-                        RecapYear(streak: streak)
-                    }
-                    if content != nil {
-                        healthAppLink
-                            .frame(maxWidth: .infinity)
-                    }
+                    .screenColumn()
+                    .padding(.top, 28)
+                    .padding(.bottom, 40)
+                    // Alongside the vertical scroll, never instead of it: only a
+                    // drag clearly sideways turns the page.
+                    .gesture(HorizontalSwipeGesture { page(by: $0 == .left ? 1 : -1) })
                 }
-                .screenColumn()
-                .padding(.top, 28)
-                .padding(.bottom, 40)
-                // Alongside the vertical scroll, never instead of it: only a
-                // drag clearly sideways turns the page.
-                .gesture(HorizontalSwipeGesture { page(by: $0 == .left ? 1 : -1) })
             }
             .overlay(alignment: .topTrailing) { cornerButtons }
             .toolbar(.hidden, for: .navigationBar)

@@ -192,45 +192,47 @@ struct TodayScreen: View {
     private func loaded(snapshot: TodaySnapshot) -> some View {
         ScrollViewReader { proxy in
         ScrollView {
-            // One margin and one gap for every section, set here rather than
-            // repeated on each card — and wider than the 12 pt it was, so the
-            // home reads as separate blocks instead of one dense column.
-            VStack(spacing: Self.sectionSpacing) {
-                header(snapshot: snapshot)
-                    .padding(.top, 8)
-                // One card at most. A failed fetch outranks the Garmin hint —
-                // a day can perfectly well hold data *and* a failed fetch, and
-                // only the banner explains why the numbers may be wrong.
-                //
-                // No « Pas encore de données » card any more: it showed every
-                // morning before the first step, said nothing the zeros below
-                // did not, and its « Ouvrir Santé » led nowhere useful —
-                // HealthKit never tells an app its read access was refused, so
-                // the card could not tell that case from an ordinary empty day.
-                if store.lastError != nil {
-                    DegradedBanner(state: .healthUnreadable)
-                } else if store.showsGarminSyncHint {
-                    // An unsynced Garmin Connect is a gap with a real fix, so
-                    // this hint stays.
-                    GarminSyncHintCard()
+            FouleeGlassGroup {
+                // One margin and one gap for every section, set here rather than
+                // repeated on each card — and wider than the 12 pt it was, so the
+                // home reads as separate blocks instead of one dense column.
+                VStack(spacing: Self.sectionSpacing) {
+                    header(snapshot: snapshot)
+                        .padding(.top, 8)
+                    // One card at most. A failed fetch outranks the Garmin hint —
+                    // a day can perfectly well hold data *and* a failed fetch, and
+                    // only the banner explains why the numbers may be wrong.
+                    //
+                    // No « Pas encore de données » card any more: it showed every
+                    // morning before the first step, said nothing the zeros below
+                    // did not, and its « Ouvrir Santé » led nowhere useful —
+                    // HealthKit never tells an app its read access was refused, so
+                    // the card could not tell that case from an ordinary empty day.
+                    if store.lastError != nil {
+                        DegradedBanner(state: .healthUnreadable)
+                    } else if store.showsGarminSyncHint {
+                        // An unsynced Garmin Connect is a gap with a real fix, so
+                        // this hint stays.
+                        GarminSyncHintCard()
+                    }
+                    heroCard(snapshot: snapshot)
+                    TodayStatsGrid(snapshot: snapshot) { selectedMetric = $0 }
+                    HydrationHomeCard(preferences: preferences, store: hydration)
+                        .id("hydrationCard")
+                    RecapHomeCard(
+                        goalMinutes: store.minutesGoal,
+                        activeDays: preferences.activeDays,
+                        todayMinutes: snapshot.minutes
+                    ) { RecapRouter.shared.open($0) }
+                    if snapshot.weather.isAvailable {
+                        // Guideline 5.2.5: WeatherKit data on screen needs Apple
+                        // Weather's attribution on the same screen.
+                        WeatherAttributionView()
+                    }
                 }
-                heroCard(snapshot: snapshot)
-                TodayStatsGrid(snapshot: snapshot) { selectedMetric = $0 }
-                HydrationHomeCard(preferences: preferences, store: hydration)
-                    .id("hydrationCard")
-                RecapHomeCard(
-                    goalMinutes: store.minutesGoal,
-                    activeDays: preferences.activeDays,
-                    todayMinutes: snapshot.minutes
-                ) { RecapRouter.shared.open($0) }
-                if snapshot.weather.isAvailable {
-                    // Guideline 5.2.5: WeatherKit data on screen needs Apple
-                    // Weather's attribution on the same screen.
-                    WeatherAttributionView()
-                }
+                .screenColumn()
+                .padding(.bottom, 40)
             }
-            .screenColumn()
-            .padding(.bottom, 40)
         }
         .refreshable { await store.refresh() }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))

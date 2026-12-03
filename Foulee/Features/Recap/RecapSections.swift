@@ -57,7 +57,7 @@ struct RecapHero: View {
                 .fill(FouleeColor.activityGradient)
                 .opacity(0.12)
         }
-        .fouleeGlass(cornerRadius: 24, strong: true)
+        .fouleeGlass(cornerRadius: 24)
     }
 
     private var isWeek: Bool { recap.period.kind == .week }

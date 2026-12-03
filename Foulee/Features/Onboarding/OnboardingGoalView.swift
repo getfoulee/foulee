@@ -15,17 +15,19 @@ struct OnboardingGoalView: View {
             // iPhone SE: the title was cut to « Quand veux-tu… » and
             // « Continuer » slid half off the bottom of the screen.
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    OnboardingStepIndicator(step: .goal)
-                        .frame(maxWidth: .infinity)
-                    heading
-                    daysSection
-                    windowSection
-                    goalSection
+                FouleeGlassGroup {
+                    VStack(alignment: .leading, spacing: 28) {
+                        OnboardingStepIndicator(step: .goal)
+                            .frame(maxWidth: .infinity)
+                        heading
+                        daysSection
+                        windowSection
+                        goalSection
+                    }
+                    .screenColumn(gutter: 24)
+                    .padding(.top, 70)
+                    .padding(.bottom, 8)
                 }
-                .screenColumn(gutter: 24)
-                .padding(.top, 70)
-                .padding(.bottom, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
             PrimaryButton(title: "Continuer", systemIcon: nil, action: onContinue)

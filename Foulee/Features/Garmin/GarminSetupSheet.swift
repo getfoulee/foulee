@@ -35,17 +35,19 @@ struct GarminSetupSheet: View {
         ZStack(alignment: .topTrailing) {
             SheetBackground()
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    GarminWatchLinkCard()
-                    stepsCard
-                    verifyCard
-                    caveatsCard
-                    labelsNote
+                FouleeGlassGroup {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header
+                        GarminWatchLinkCard()
+                        stepsCard
+                        verifyCard
+                        caveatsCard
+                        labelsNote
+                    }
+                    .screenColumn()
+                    .padding(.top, 24)
+                    .padding(.bottom, 40)
                 }
-                .screenColumn()
-                .padding(.top, 24)
-                .padding(.bottom, 40)
             }
             SheetCloseButton(action: onClose)
         }

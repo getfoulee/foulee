@@ -58,12 +58,14 @@ struct SettingsPageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                content
+            FouleeGlassGroup {
+                VStack(spacing: 16) {
+                    content
+                }
+                .screenColumn()
+                .padding(.top, 12)
+                .padding(.bottom, 40)
             }
-            .screenColumn()
-            .padding(.top, 12)
-            .padding(.bottom, 40)
         }
         // No background: the stack sits on the sheet's `SheetBackground`,
         // as the Bilan's pushed detail does.

@@ -27,17 +27,19 @@ struct MetricStatsScreen: View {
         ZStack(alignment: .topTrailing) {
             SheetBackground()
             ScrollView {
-                VStack(spacing: 16) {
-                    header
-                    rangePicker
-                    chartCard
-                    if !store.isEmpty {
-                        summaryCard
+                FouleeGlassGroup {
+                    VStack(spacing: 16) {
+                        header
+                        rangePicker
+                        chartCard
+                        if !store.isEmpty {
+                            summaryCard
+                        }
                     }
+                    .screenColumn()
+                    .padding(.top, 24)
+                    .padding(.bottom, 40)
                 }
-                .screenColumn()
-                .padding(.top, 24)
-                .padding(.bottom, 40)
             }
             SheetCloseButton(action: onClose)
         }
