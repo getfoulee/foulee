@@ -20,7 +20,7 @@ struct WatchHydrationComplication: Widget {
     }
 }
 
-struct WatchHydrationEntry: TimelineEntry, Sendable {
+nonisolated struct WatchHydrationEntry: TimelineEntry, Sendable {
     let date: Date
     let waterML: Int
     let goalML: Int
@@ -28,7 +28,7 @@ struct WatchHydrationEntry: TimelineEntry, Sendable {
     static let placeholder = WatchHydrationEntry(date: .now, waterML: 0, goalML: 2_000)
 }
 
-struct WatchHydrationProvider: TimelineProvider {
+nonisolated struct WatchHydrationProvider: TimelineProvider {
     func placeholder(in context: Context) -> WatchHydrationEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (WatchHydrationEntry) -> Void) {
