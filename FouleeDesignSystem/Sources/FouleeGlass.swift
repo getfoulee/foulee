@@ -5,8 +5,11 @@ public extension View {
     /// rectangle (#733). The system draws the material, its edge and its
     /// shading, and adapts them to the color scheme, « Réduire la
     /// transparence » and « Augmenter le contraste ».
-    func fouleeGlass(cornerRadius: CGFloat = 24) -> some View {
-        glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+    ///
+    /// `tint` colors the glass itself, faintly: a fill behind the card would
+    /// be hidden by it.
+    func fouleeGlass(cornerRadius: CGFloat = 24, tint: Color? = nil) -> some View {
+        glassEffect(.regular.tint(tint?.opacity(0.12)), in: .rect(cornerRadius: cornerRadius))
     }
 }
 
