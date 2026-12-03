@@ -16,7 +16,7 @@ nonisolated enum DetectionTraceTransfer {
         let url = folder.appending(path: trace.fileName)
         guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil,
               let data = try? DetectionTrace.encoder().encode(trace),
-              (try? data.write(to: url, options: .atomic)) != nil
+              (try? data.write(to: url, options: FileProtection.writingOptions)) != nil
         else {
             FouleeLog.session.error("trace non écrite")
             return

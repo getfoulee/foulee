@@ -61,16 +61,25 @@ register one App ID per bundle id, each with the capabilities it needs:
 
 | Bundle ID | Capabilities to enable |
 |-----------|------------------------|
-| `com.eno33.foulee` | HealthKit, WeatherKit, Associated Domains |
-| `com.eno33.foulee.widget` | HealthKit |
-| `com.eno33.foulee.liveactivity` | _(none)_ |
-| `com.eno33.foulee.watchkitapp` | HealthKit |
-| `com.eno33.foulee.watchkitapp.widget` | HealthKit |
+| `com.eno33.foulee` | HealthKit, WeatherKit, Associated Domains, Data Protection |
+| `com.eno33.foulee.widget` | HealthKit, Data Protection |
+| `com.eno33.foulee.liveactivity` | Data Protection |
+| `com.eno33.foulee.watchkitapp` | HealthKit, Data Protection |
+| `com.eno33.foulee.watchkitapp.widget` | HealthKit, Data Protection |
 
 > `com.eno33.foulee` was likely already created when you first built with
 > WeatherKit. The four extension/Watch IDs probably aren't yet — Xcode can
 > also create them the first time you build with automatic signing, but
 > registering them up front makes the CI build deterministic.
+
+Data Protection is set to **Protected Until First User Authentication** on
+every ID (issue #714). The entitlement `com.apple.developer.default-data-protection`
+declares it as the default class of every file the app and its extensions
+write, the `UserDefaults` stores and the App Group included. It is the class
+iOS gives by default, made explicit: encrypted until the first unlock after a
+restart, then readable while the phone is locked, which the widgets and
+background deliveries need. `.complete` would break both. Files written by the
+code also say it themselves (`FileProtection` in FouleeDomain).
 
 Associated Domains carries the universal links of `getfoulee.app` and
 `www.getfoulee.app`. iOS opens the app only once the site serves
