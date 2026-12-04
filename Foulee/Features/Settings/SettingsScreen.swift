@@ -23,50 +23,52 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                    SheetHeader(eyebrow: "Foulée", title: "Réglages")
-                    GlassSection {
-                        link(.goals, summary: SettingsSummary.goals(
-                            favorites: preferences.favoriteSports,
-                            minutesGoal: preferences.minutesGoal,
-                            stepsGoal: preferences.stepsGoal
-                        ))
-                        Divider()
-                        link(.schedule, summary: SettingsSummary.schedule(
-                            days: preferences.activeDays,
-                            start: preferences.walkWindowStart,
-                            end: preferences.walkWindowEnd
-                        ))
-                        Divider()
-                        link(.hydration, summary: SettingsSummary.hydration(
-                            enabled: preferences.hydrationEnabled,
-                            goalML: preferences.hydrationGoalML,
-                            remindersEnabled: preferences.hydrationRemindersEnabled,
-                            intervalMinutes: preferences.hydrationIntervalMinutes
-                        ))
+                FouleeGlassGroup {
+                    VStack(spacing: 16) {
+                        SheetHeader(eyebrow: "Foulée", title: "Réglages")
+                        GlassSection {
+                            link(.goals, summary: SettingsSummary.goals(
+                                favorites: preferences.favoriteSports,
+                                minutesGoal: preferences.minutesGoal,
+                                stepsGoal: preferences.stepsGoal
+                            ))
+                            Divider()
+                            link(.schedule, summary: SettingsSummary.schedule(
+                                days: preferences.activeDays,
+                                start: preferences.walkWindowStart,
+                                end: preferences.walkWindowEnd
+                            ))
+                            Divider()
+                            link(.hydration, summary: SettingsSummary.hydration(
+                                enabled: preferences.hydrationEnabled,
+                                goalML: preferences.hydrationGoalML,
+                                remindersEnabled: preferences.hydrationRemindersEnabled,
+                                intervalMinutes: preferences.hydrationIntervalMinutes
+                            ))
+                        }
+                        GlassSection {
+                            link(.notifications, summary: SettingsSummary.notifications(
+                                activeCount: preferences.activeReminderCount,
+                                blockedByIOS: permission.permission == .denied
+                            ))
+                            Divider()
+                            link(.access, summary: SettingsSummary.access(refusedCount: access.refused?.count))
+                            Divider()
+                            link(.appearance, summary: preferences.themeMode.label)
+                        }
+                        GlassSection {
+                            garminRow
+                            Divider()
+                            link(.about, summary: "Version \(AppVersion.current)")
+                        }
+                        GlassSection(footer: "Tes données Santé ne sont pas touchées.") {
+                            resetRow
+                        }
                     }
-                    GlassSection {
-                        link(.notifications, summary: SettingsSummary.notifications(
-                            activeCount: preferences.activeReminderCount,
-                            blockedByIOS: permission.permission == .denied
-                        ))
-                        Divider()
-                        link(.access, summary: SettingsSummary.access(refusedCount: access.refused?.count))
-                        Divider()
-                        link(.appearance, summary: preferences.themeMode.label)
-                    }
-                    GlassSection {
-                        garminRow
-                        Divider()
-                        link(.about, summary: "Version \(AppVersion.current)")
-                    }
-                    GlassSection(footer: "Tes données Santé ne sont pas touchées.") {
-                        resetRow
-                    }
+                    .screenColumn()
+                    .padding(.top, 28)
+                    .padding(.bottom, 40)
                 }
-                .screenColumn()
-                .padding(.top, 28)
-                .padding(.bottom, 40)
             }
             .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
             .toolbar(.hidden, for: .navigationBar)

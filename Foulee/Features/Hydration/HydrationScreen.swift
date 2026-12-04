@@ -27,26 +27,28 @@ struct HydrationScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                SheetHeader(eyebrow: "Hydratation", title: "Aujourd'hui")
-                HydrationTodayHero(intakeML: store.intakeML, goalML: goalML, pace: pace)
-                servings
-                GlassSection("Verre par verre") {
-                    HydrationTimeline(samples: detail.samples)
-                }
-                if let history = detail.history {
-                    GlassSection("Cette semaine") {
-                        HydrationWeekView(history: history)
+            FouleeGlassGroup {
+                VStack(alignment: .leading, spacing: 16) {
+                    SheetHeader(eyebrow: "Hydratation", title: "Aujourd'hui")
+                    HydrationTodayHero(intakeML: store.intakeML, goalML: goalML, pace: pace)
+                    servings
+                    GlassSection("Verre par verre") {
+                        HydrationTimeline(samples: detail.samples)
                     }
-                } else if detail.lastError != nil {
-                    Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: "exclamationmark.triangle")
-                        .font(FouleeFont.callout)
-                        .foregroundStyle(.secondary)
+                    if let history = detail.history {
+                        GlassSection("Cette semaine") {
+                            HydrationWeekView(history: history)
+                        }
+                    } else if detail.lastError != nil {
+                        Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: "exclamationmark.triangle")
+                            .font(FouleeFont.callout)
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .screenColumn()
+                .padding(.top, 28)
+                .padding(.bottom, 40)
             }
-            .screenColumn()
-            .padding(.top, 28)
-            .padding(.bottom, 40)
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationBackground { SheetBackground() }

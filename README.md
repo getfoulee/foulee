@@ -188,12 +188,12 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ├── FouleeDomain/          # Shared models and pure logic (iOS, watchOS, macOS)
 ├── FouleeDomainTests/     # Their tests, on macOS — no simulator
 ├── FouleeHealth/          # HealthKit, CoreMotion and location clients, WorkoutEngine (iOS, watchOS)
-├── FouleeDesignSystem/    # Colors, fonts, icons, palettes, MetricTile (iOS, watchOS)
+├── FouleeDesignSystem/    # Colors, fonts, icons, palettes, MetricTile, native glass (iOS, watchOS)
 ├── FouleeIntents/         # App Intents shared by the app and the widget
 ├── FouleeLiveActivityModel/ # Live Activity attributes (app + extension)
 ├── Foulee/                # iPhone app sources
 │   ├── App/               # Entry point + root view
-│   ├── DesignSystem/      # iPhone-only components, glass material, gallery
+│   ├── DesignSystem/      # iPhone-only components, gallery
 │   ├── Features/          # Today, Active, Stats, Onboarding, Settings
 │   └── Resources/         # Assets, Info.plist
 ├── FouleeTests/           # Unit tests that need the app

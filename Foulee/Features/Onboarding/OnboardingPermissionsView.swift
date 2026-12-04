@@ -30,15 +30,17 @@ struct OnboardingPermissionsView: View {
             // they clipped the title and the button at larger Dynamic Type
             // sizes. Scroll the rows, keep the CTA pinned to the bottom.
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    OnboardingStepIndicator(step: .permissions)
-                        .frame(maxWidth: .infinity)
-                    heading
-                    rows
+                FouleeGlassGroup {
+                    VStack(alignment: .leading, spacing: 28) {
+                        OnboardingStepIndicator(step: .permissions)
+                            .frame(maxWidth: .infinity)
+                        heading
+                        rows
+                    }
+                    .screenColumn(gutter: 24)
+                    .padding(.top, 70)
+                    .padding(.bottom, 8)
                 }
-                .screenColumn(gutter: 24)
-                .padding(.top, 70)
-                .padding(.bottom, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
             footer

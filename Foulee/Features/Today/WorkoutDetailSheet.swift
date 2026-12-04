@@ -47,36 +47,38 @@ struct WorkoutDetailSheet: View {
                 .tint(FouleeColor.accentMid)
         } else if let detail {
             ScrollView {
-                VStack(spacing: 16) {
-                    hero(detail: detail)
-                    if !detail.route.isEmpty {
-                        WorkoutDetailRouteMap(
-                            route: detail.route,
-                            legs: RouteSegment.sources(of: detail.summary)
-                        )
+                FouleeGlassGroup {
+                    VStack(spacing: 16) {
+                        hero(detail: detail)
+                        if !detail.route.isEmpty {
+                            WorkoutDetailRouteMap(
+                                route: detail.route,
+                                legs: RouteSegment.sources(of: detail.summary)
+                            )
+                        }
+                        if detail.summary.legs.count > 1 {
+                            WorkoutDetailOuting(summary: detail.summary)
+                        }
+                        if !detail.heartRateSamples.isEmpty {
+                            heartRateSection(detail: detail)
+                        }
+                        metricsGrid(detail: detail)
+                        if let merging, !merging.isEmpty {
+                            WorkoutDetailMerge(summary: summary, options: merging)
+                        }
+                        source(of: detail.summary)
+                            .padding(.top, 4)
+                        if let lastError {
+                            Text(lastError)
+                                .font(FouleeFont.footnote)
+                                .foregroundStyle(FouleeColor.danger)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 32)
+                        }
                     }
-                    if detail.summary.legs.count > 1 {
-                        WorkoutDetailOuting(summary: detail.summary)
-                    }
-                    if !detail.heartRateSamples.isEmpty {
-                        heartRateSection(detail: detail)
-                    }
-                    metricsGrid(detail: detail)
-                    if let merging, !merging.isEmpty {
-                        WorkoutDetailMerge(summary: summary, options: merging)
-                    }
-                    source(of: detail.summary)
-                        .padding(.top, 4)
-                    if let lastError {
-                        Text(lastError)
-                            .font(FouleeFont.footnote)
-                            .foregroundStyle(FouleeColor.danger)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 32)
-                    }
+                    .screenColumn()
+                    .padding(.vertical, 16)
                 }
-                .screenColumn()
-                .padding(.vertical, 16)
             }
         } else {
             VStack(spacing: 12) {

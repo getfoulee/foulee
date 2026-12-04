@@ -52,12 +52,7 @@ struct RecapHero: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(18)
-        .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(FouleeColor.activityGradient)
-                .opacity(0.12)
-        }
-        .fouleeGlass(cornerRadius: 24, strong: true)
+        .fouleeGlass(cornerRadius: 24, tint: FouleeColor.success)
     }
 
     private var isWeek: Bool { recap.period.kind == .week }
