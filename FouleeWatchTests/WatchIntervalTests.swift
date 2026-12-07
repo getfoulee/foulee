@@ -114,4 +114,21 @@ struct WatchIntervalTests {
         store.reset()
         #expect(store.savedIntervalRun() == nil)
     }
+
+    @Test("The steps done go to the iPhone when the session ends, the last one cut short")
+    func sendsSteps() async throws {
+        let (stub, store) = await session(circuit)
+        let sent = Sent()
+        store.sendDetail = { sent.details.append($0) }
+        stub.clock.advance(by: 45)
+        store.refreshIntervals()
+        stub.clock.advance(by: 5)
+        await store.stop()
+
+        let steps = try #require(sent.details.first?.intervals)
+        #expect(steps.map(\.kind) == [.work, .recovery])
+        #expect(steps.first?.duration == 40)
+        #expect(steps.last?.duration == 10)
+        #expect(sent.details.first?.strength == nil)
+    }
 }

@@ -63,6 +63,7 @@ struct WorkoutDetailSheet: View {
                             heartRateSection(detail: detail)
                         }
                         metricsGrid(detail: detail)
+                        WorkoutDetailSets(summary: detail.summary)
                         if let merging, !merging.isEmpty {
                             WorkoutDetailMerge(summary: summary, options: merging)
                         }

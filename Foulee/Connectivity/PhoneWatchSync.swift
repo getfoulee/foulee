@@ -182,7 +182,14 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
     /// The sport just started on the wrist (#830): kept when it is newer than
     /// this iPhone's, so that « Démarrer » offers the same sport on both.
     /// Delivered at the next launch when the app was not running.
+    ///
+    /// Or the sets and interval steps of a session just saved (#881), kept
+    /// for its detail screen.
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        if let detail = SessionDetail(transferUserInfo: userInfo) {
+            SessionDetailStore.add(detail)
+            return
+        }
         guard let last = LastSport(transferUserInfo: userInfo) else { return }
         Task { @MainActor in
             guard LastSportPreference.keep(last, in: FouleeApp.preferencesDefaults) else { return }
