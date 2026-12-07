@@ -30,6 +30,11 @@ nonisolated enum SessionDetailStore {
         }
     }
 
+    /// Every detail kept, newest first: the progress reads them all (#885).
+    static func all(in defaults: UserDefaults = .standard) -> [SessionDetail] {
+        lock.withLockUnchecked { read(from: defaults) }
+    }
+
     private static func read(from defaults: UserDefaults) -> [SessionDetail] {
         guard let data = defaults.data(forKey: key) else { return [] }
         return (try? JSONDecoder().decode([SessionDetail].self, from: data)) ?? []

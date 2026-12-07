@@ -325,6 +325,7 @@ private struct RecapContent: View {
                     }
                 }
                 RecapHighlights(recap: recap)
+                RecapMuscles(period: DateInterval(start: recap.period.start, end: recap.period.end))
             }
             if let water {
                 GlassSection("Hydratation") {
