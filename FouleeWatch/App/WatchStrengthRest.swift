@@ -30,9 +30,10 @@ struct WatchStrengthRest: View {
                 .minimumScaleFactor(0.5)
                 .accessibilityLabel(Text("Repos restant"))
                 .accessibilityValue(spokenDurationText(seconds: restUntil.timeIntervalSinceNow))
-            Text("Série \(status.sets + 1) ensuite")
+            Text(nextText)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             Button(action: onPickExercise) {
                 Text(status.exerciseName ?? String(localized: "Choisir l'exercice"))
                     .lineLimit(2)
@@ -50,6 +51,14 @@ struct WatchStrengthRest: View {
         .task(id: restUntil) {
             await countDown()
         }
+    }
+
+    /// « Série 3 ensuite », or under a routine « Ensuite : Squat 1/4 ».
+    private var nextText: String {
+        guard let planned = status.planned, let name = status.plannedExerciseName else {
+            return String(localized: "Série \(status.sets + 1) ensuite")
+        }
+        return String(localized: "Ensuite : \(name) \(planned.number)/\(planned.ofSets)")
     }
 
     private func countDown() async {
@@ -75,14 +84,30 @@ struct WatchStrengthSetButton: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            heading
+            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
+                .tint(SessionActivity.strength.tint)
+        }
+    }
+
+    @ViewBuilder private var heading: some View {
+        if let planned = status.planned, let name = status.plannedExerciseName {
+            // Under a routine (#884): the set to do and its target.
+            Text("\(name) · \(planned.number)/\(planned.ofSets)")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+            Text(planned.targetText())
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(SessionActivity.strength.tint)
+        } else {
             Text([status.exerciseName, String(localized: "Série \(status.sets + 1)")].compactMap(\.self).joined(separator: " · "))
                 .font(.footnote.weight(.semibold))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(Text("\(status.sets) séries terminées"))
-            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
-                .tint(SessionActivity.strength.tint)
         }
     }
 }
@@ -98,6 +123,8 @@ struct WatchStrengthActions {
     var chooseExercise: (StrengthExerciseID?) -> Void = { _ in }
     var createExercise: (String) -> Void = { _ in }
     var enterSet: (_ reps: Int, _ loadKilograms: Double?) -> Void = { _, _ in }
+    var skipExercise: () -> Void = {}
+    var addSet: () -> Void = {}
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button

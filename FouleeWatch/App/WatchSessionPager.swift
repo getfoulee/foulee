@@ -105,6 +105,8 @@ struct WatchSessionPager: View {
                 onNextStage: onNextStage,
                 onChooseRest: strength.chooseRest,
                 onNextInterval: interval.next,
+                onSkipExercise: strength.skipExercise,
+                onAddSet: strength.addSet,
                 onStop: onStop
             )
             .tag(WatchSessionPage.controls)

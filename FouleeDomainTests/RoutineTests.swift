@@ -62,3 +62,71 @@ struct RoutineTests {
         #expect(Routine(name: String(repeating: "a", count: 99), content: .strength([])).name.count == Routine.nameLimit)
     }
 }
+
+/// A routine guiding the sets on the wrist (#884).
+@Suite("Routine plan")
+struct RoutinePlanTests {
+    private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    private let bench = StrengthExerciseID(rawValue: "bench-press")
+    private let squat = StrengthExerciseID(rawValue: "squat")
+
+    private var plan: RoutinePlan {
+        RoutinePlan(routine: "Haut", exercises: [
+            RoutineExercise(exercise: bench, sets: 2, reps: 10, loadKilograms: 40, restSeconds: 60),
+            RoutineExercise(exercise: squat, sets: 2, reps: 8, loadKilograms: 60, restSeconds: 120)
+        ])
+    }
+
+    @Test("A routine plans its sets in order, numbered within each exercise")
+    func planned() {
+        #expect(plan.planned.map(\.exercise) == [bench, bench, squat, squat])
+        #expect(plan.planned.map(\.number) == [1, 2, 1, 2])
+        #expect(plan.initialCount == 4)
+        #expect(plan.current?.targetText(locale: Locale(identifier: "fr_FR")) == "10\u{00A0}×\u{00A0}40\u{00A0}kg")
+    }
+
+    @Test("Each set done takes its target and its rest, then the next comes")
+    func guides() throws {
+        var tracker = StrengthSetTracker(start: start)
+        tracker.follow(plan)
+        tracker.finishSet(at: start.addingTimeInterval(30), rest: .standard)
+        let first = try #require(tracker.sets.first)
+        #expect(first.exercise == bench)
+        #expect(first.reps == 10)
+        #expect(first.loadKilograms == 40)
+        #expect(tracker.restRemaining(at: start.addingTimeInterval(30)) == 60)
+        #expect(tracker.plan?.current?.number == 2)
+    }
+
+    @Test("Skipping an exercise goes to the next one's first set")
+    func skip() {
+        var plan = plan
+        plan.skipExercise()
+        #expect(plan.current?.exercise == squat)
+        #expect(plan.current?.number == 1)
+        plan.skipExercise()
+        #expect(plan.isDone)
+    }
+
+    @Test("Adding a set extends the exercise under way")
+    func add() {
+        var plan = plan
+        plan.advance()
+        plan.addSet()
+        #expect(plan.planned.map(\.exercise) == [bench, bench, bench, squat, squat])
+        #expect(plan.planned.prefix(3).map(\.ofSets) == [3, 3, 3])
+        #expect(plan.planned[2].number == 3)
+        #expect(plan.current?.number == 2)
+    }
+
+    @Test("Once done, sets go back to carrying the last one's details")
+    func done() throws {
+        var tracker = StrengthSetTracker(start: start)
+        tracker.follow(RoutinePlan(routine: "Court", exercises: [RoutineExercise(exercise: bench, sets: 1, reps: 5, loadKilograms: 50)]))
+        tracker.finishSet(at: start.addingTimeInterval(30), rest: .standard)
+        tracker.skipRest(at: start.addingTimeInterval(40))
+        tracker.finishSet(at: start.addingTimeInterval(70), rest: .standard)
+        #expect(tracker.plan?.isDone == true)
+        #expect(tracker.sets.last?.reps == 5)
+    }
+}

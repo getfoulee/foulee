@@ -14,6 +14,11 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var reps: Int?
     var loadKilograms: Double?
     var equipment: StrengthEquipment?
+    /// Under a routine (#884): its name, the set to do next, and how far.
+    var routineName: String?
+    var planned: PlannedSet?
+    var plannedExerciseName: String?
+    var plannedCount: Int?
 }
 
 /// A strength session on the wrist (#876): « Série terminée » closes the set
@@ -38,6 +43,7 @@ extension WatchWorkoutStore {
         tracker.finishSet(at: now, rest: restDuration)
         guard tracker.sets.count > count, let set = tracker.sets.last else { return }
         strength = tracker
+        saveRoutinePlan()
         refreshActivityTotals(at: now)
         await markSegment(DateInterval(start: set.start, end: set.end))
     }
@@ -76,8 +82,52 @@ extension WatchWorkoutStore {
             exerciseName: exercise?.name,
             reps: last?.reps,
             loadKilograms: last?.loadKilograms,
-            equipment: exercise?.equipment
+            equipment: exercise?.equipment,
+            routineName: tracker.plan?.routineName,
+            planned: tracker.plan?.current,
+            plannedExerciseName: tracker.plan?.current.flatMap { exerciseLibrary.exercise($0.exercise)?.name },
+            plannedCount: tracker.plan?.initialCount
         )
+    }
+
+    static let routinePlanKey = "session.routinePlan"
+
+    /// Starts `routine` (#884): a strength routine guides the sets, an
+    /// interval routine runs its plan.
+    func startRoutine(_ routine: Routine) {
+        switch routine.content {
+        case .strength(let exercises):
+            guard strength != nil else { return }
+            strength?.follow(RoutinePlan(routine: routine.name, exercises: exercises))
+            saveRoutinePlan()
+            refreshActivityTotals(at: clock())
+        case .intervals(_, let plan):
+            startIntervals(plan)
+        }
+    }
+
+    /// « Passer l'exercice » (#884).
+    func skipExercise() {
+        strength?.skipExercise()
+        saveRoutinePlan()
+        refreshActivityTotals(at: clock())
+    }
+
+    /// « Ajouter une série » (#884).
+    func addPlannedSet() {
+        strength?.addSet()
+        saveRoutinePlan()
+        refreshActivityTotals(at: clock())
+    }
+
+    /// Keeps the routine under way for a relaunch; clears it without one.
+    func saveRoutinePlan() {
+        strengthPreferences.set(strength?.plan.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.routinePlanKey)
+    }
+
+    func savedRoutinePlan() -> RoutinePlan? {
+        (strengthPreferences.object(forKey: Self.routinePlanKey) as? Data)
+            .flatMap { try? JSONDecoder().decode(RoutinePlan.self, from: $0) }
     }
 
     /// The reps and load of the set just done (#877), entered during the
@@ -116,8 +166,12 @@ extension WatchWorkoutStore {
 
     /// A strength session picked up after a relaunch: its sets from the
     /// segments HealthKit kept.
-    func restoreStrength(startedAt: Date, sets: [DateInterval]) {
+    ///
+    /// Its routine too, saved before `adopt` cleared it (#884).
+    func restoreStrength(startedAt: Date, sets: [DateInterval], plan: RoutinePlan?) {
         guard strength != nil else { return }
         strength = StrengthSetTracker(start: startedAt, restoring: sets)
+        strength?.follow(plan)
+        saveRoutinePlan()
     }
 }
