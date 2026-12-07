@@ -65,7 +65,7 @@ final class WatchWorkoutStore: NSObject {
     /// Tells the leg in flight from the finished ones in one list.
     @ObservationIgnored var legIdentity = UUID()
     /// Ties every leg of this outing together in Santé (issue #316).
-    @ObservationIgnored private var outingID = UUID()
+    @ObservationIgnored var outingID = UUID()
     /// What the leg in flight has measured so far, as of the last batch.
     @ObservationIgnored var currentLeg = WatchActivityTotals.zero
     /// A confirmed change waiting to become a leg (#265): a leg shorter than
@@ -95,12 +95,11 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var paceEstimator = PaceEstimator()
     /// The outing's distance over time, to check a run's pace (issue #390).
     @ObservationIgnored var distanceTrail = DistanceTrail()
-    /// Kilometre boundaries, kept on the **outing** (issue #301): a kilometre
-    /// routinely spans a change of sport, and `splitLeg` clears what the leg
-    /// carries.
+    /// Kilometre boundaries, kept on the outing (#301): they span sports.
     @ObservationIgnored var splitRecorder = SplitRecorder()
-    /// The path of the outing, for the « Plan » page (issue #312). Spans every
-    /// leg: a change of sport is not a change of route.
+    /// Where a session's sets and steps go when it ends (#881): the iPhone.
+    @ObservationIgnored var sendDetail: (SessionDetail) -> Void = SessionDetailTransfer.send
+    /// The path of the outing, for « Plan » (#312), across every leg.
     @ObservationIgnored let route: WatchRouteStore
     /// The outing's climb, stamped on each leg as it is saved (issue #535).
     @ObservationIgnored let climb: WatchClimbStore
@@ -194,6 +193,7 @@ final class WatchWorkoutStore: NSObject {
         climb.stop()
         let end = clock()
         finishTrace()
+        sendSessionDetail(endingAt: end)
         // Close the leg in flight so every leg of the outing has an end, and
         // the summary can give each sport its own figures (issue #265).
         finishedLegs.append(legInFlight(endingAt: end))

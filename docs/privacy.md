@@ -211,6 +211,12 @@ séances n'en font qu'une, et rien d'autre : Santé n'est pas modifié. La fusio
 suit tes autres iPhone par ton iCloud (voir « iCloud »). Séparer les sorties
 efface ce lien, partout.
 
+Les **séries de renfo** (exercice, répétitions, charge) et les **étapes de tes
+intervalles** que tu notes sur l'Apple Watch passent de ta montre à ton iPhone,
+directement, à la fin de la séance. Santé ne sait pas les garder : ton iPhone
+les conserve pour le détail de la séance, sans les envoyer ailleurs, ni même
+dans iCloud. Supprimer Foulée les efface.
+
 ## iCloud
 
 Pour qu'un nouvel iPhone, ou une réinstallation, retrouve tes réglages, Foulée

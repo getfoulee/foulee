@@ -178,4 +178,35 @@ struct WatchStrengthTests {
         #expect(sets.map(\.reps) == [10, 8])
         #expect(sets.map(\.loadKilograms) == [40, nil])
     }
+
+    @Test("The sets go to the iPhone when the session ends, tied to its leg")
+    func sendsDetail() async throws {
+        let (stub, store) = await strength()
+        let sent = Sent()
+        store.sendDetail = { sent.details.append($0) }
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.createExercise(named: "Presse à mollets")
+        await store.stop()
+
+        let detail = try #require(sent.details.first)
+        #expect(detail.legIndex == 0)
+        #expect(detail.strength?.sets.count == 1)
+        #expect(detail.intervals == nil)
+        let id = try #require(detail.strength?.sets.first?.exercise)
+        #expect(detail.exerciseName(id) == "Presse à mollets")
+    }
+
+    @Test("A session with nothing to tell sends nothing")
+    func sendsNothing() async {
+        let (_, store) = await strength()
+        let sent = Sent()
+        store.sendDetail = { sent.details.append($0) }
+        await store.stop()
+        #expect(sent.details.isEmpty)
+    }
+}
+
+final class Sent {
+    var details: [SessionDetail] = []
 }
