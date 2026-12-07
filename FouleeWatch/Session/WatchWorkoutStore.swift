@@ -59,26 +59,18 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var finishedLegs: [WatchWorkoutSegment] = []
     /// When the leg in flight began. Its own builder counts from here.
     @ObservationIgnored var legStartedAt: Date
-    /// The sport the leg in flight is **recorded** as.
-    ///
-    /// Not always what the screen says: the display follows detection at once,
-    /// the recording waits for `minimumLegDuration`. That gap is deliberate —
-    /// see `applySwitch`.
+    /// The sport the leg in flight is **recorded** as: the display follows
+    /// detection at once, the recording waits (see `applySwitch`).
     @ObservationIgnored var legActivity: SessionActivity = .walking
-    /// Distinguishes the leg in flight from the finished ones when they are
-    /// folded into one list.
+    /// Tells the leg in flight from the finished ones in one list.
     @ObservationIgnored var legIdentity = UUID()
     /// Ties every leg of this outing together in Santé (issue #316).
     @ObservationIgnored private var outingID = UUID()
     /// What the leg in flight has measured so far, as of the last batch.
     @ObservationIgnored var currentLeg = WatchActivityTotals.zero
-    /// A confirmed change waiting to become a leg (issue #265).
-    ///
-    /// The screen follows detection immediately; the **recording** waits. A leg
-    /// shorter than `minimumLegDuration` is noise, not a stretch of an outing —
-    /// and every leg costs a permanent workout in Santé. Dated from the
-    /// boundary, so waiting costs no accuracy; timed from the decision, so a
-    /// late-noticed change still has to hold (issue #331).
+    /// A confirmed change waiting to become a leg (#265): a leg shorter than
+    /// `minimumLegDuration` is noise, and each costs a permanent workout.
+    /// Dated from the boundary, timed from the decision (#331).
     @ObservationIgnored var pendingSplit: ActivitySwitchDetector.Switch?
     /// The leg in flight's time spent paused and resumed, and the pause in
     /// progress — both left out of its clock (issue #384).
@@ -92,6 +84,8 @@ final class WatchWorkoutStore: NSObject {
     /// A strength session's sets, and where its rest and exercises are kept (#876, #878).
     @ObservationIgnored var strength: StrengthSetTracker?
     @ObservationIgnored var strengthPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
+    /// The interval plan under way (#880); nil without one.
+    @ObservationIgnored var intervals: IntervalRun?
     /// Whether the iPhone's switch lets a ride pause itself, read as each
     /// outing starts.
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
@@ -253,6 +247,8 @@ final class WatchWorkoutStore: NSObject {
         pendingSplit = nil
         resetPause()
         autoPause = nil
+        intervals = nil
+        saveIntervals()
         endedOnLowBattery = false
         state = .idle
         lastError = nil
@@ -311,6 +307,8 @@ final class WatchWorkoutStore: NSObject {
         startAutoPause(for: activity, at: start)
         triathlon = nil
         strength = activity.sport.descriptor.capabilities.contains(.sets) ? StrengthSetTracker(start: start) : nil
+        intervals = nil
+        saveIntervals()
         state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
@@ -356,7 +354,9 @@ final class WatchWorkoutStore: NSObject {
             await self.endIfBatteryCritical()
         }
     }
+}
 
+extension WatchWorkoutStore {
     /// A failed session is dead mid-walk: land on the summary with the save
     /// banner instead of leaving `.active` frozen (the error used to go to
     /// `lastError`, rendered only on the idle screen — after `reset()` had
@@ -439,6 +439,7 @@ extension WatchWorkoutStore {
         metrics.isPaused = pausedSince != nil
         metrics.triathlon = triathlon
         metrics.strength = strengthStatus(at: now)
+        metrics.intervals = intervalStatus(at: now, elapsed: outing.elapsed, distance: outing.distanceMeters)
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
         metrics.recentPaceSecondsPerKm = recentPace(at: now)
         splitRecorder.record(distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity)

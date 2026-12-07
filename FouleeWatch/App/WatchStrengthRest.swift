@@ -125,3 +125,9 @@ struct WatchRestPicker: View {
         .navigationTitle("Repos")
     }
 }
+
+/// What the session's pages do with an interval plan (#880).
+struct WatchIntervalActions {
+    var next: () -> Void = {}
+    var refresh: () -> Void = {}
+}

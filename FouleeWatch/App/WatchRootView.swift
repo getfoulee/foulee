@@ -10,6 +10,8 @@ struct WatchRootView: View {
     @State private var isChoosingActivity = false
     /// A swim waiting for its pool (#751).
     @State private var swimWaitingForPool: SessionActivity?
+    /// A sport chosen with « Intervalles » on, waiting for its plan (#880).
+    @State private var intervalsWaitingForPlan: SessionActivity?
     private let pendingStart = WatchPendingStart.shared
     /// A session that outlived the app, to pick up (issue #554).
     private let recovery = WatchWorkoutRecovery.shared
@@ -50,6 +52,10 @@ struct WatchRootView: View {
                         createExercise: { store.createExercise(named: $0) },
                         enterSet: { store.enterSet(reps: $0, loadKilograms: $1) }
                     ),
+                    interval: WatchIntervalActions(
+                        next: { Task { await store.nextIntervalStep() } },
+                        refresh: { store.refreshIntervals() }
+                    ),
                     onStop: { Task { await store.stop() } }
                 )
             case .ended(let metrics, let saveFailed):
@@ -85,6 +91,19 @@ struct WatchRootView: View {
                 )
             }
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { intervalsWaitingForPlan != nil },
+            set: { if !$0 { intervalsWaitingForPlan = nil } }
+        )) {
+            if let activity = intervalsWaitingForPlan {
+                WatchIntervalPlanView(
+                    activity: activity,
+                    plan: IntervalPlanPreference.read(for: activity.sport, from: WatchSyncStore.sharedDefaults),
+                    onStart: { beginIntervals(activity, plan: $0) },
+                    onCancel: { intervalsWaitingForPlan = nil }
+                )
+            }
+        }
         .task { await WatchWaterBackgroundDelivery.start() }
         // A session that outlived the app first (issue #554): a start the
         // phone asked for must not open a second one beside it. Then a start
@@ -106,6 +125,10 @@ struct WatchRootView: View {
             errorMessage: store.lastError,
             isChoosingActivity: isChoosingActivity,
             onStart: begin,
+            onChooseIntervals: { activity in
+                isChoosingActivity = false
+                intervalsWaitingForPlan = activity
+            },
             onChooseSport: { isChoosingActivity = true },
             onCancel: { isChoosingActivity = false }
         )
@@ -138,6 +161,18 @@ struct WatchRootView: View {
         }
         Self.recordStart(of: activity, at: .now)
         Task { await store.start(activity: activity) }
+    }
+
+    /// A session with intervals (#880): the plan chosen, kept for the next
+    /// one of the sport, starts with the session.
+    private func beginIntervals(_ activity: SessionActivity, plan: IntervalPlan) {
+        intervalsWaitingForPlan = nil
+        IntervalPlanPreference.write(plan, for: activity.sport, to: WatchSyncStore.sharedDefaults)
+        Self.recordStart(of: activity, at: .now)
+        Task {
+            await store.start(activity: activity)
+            store.startIntervals(plan)
+        }
     }
 
     /// The swim starts in the pool chosen, which the next one offers first.

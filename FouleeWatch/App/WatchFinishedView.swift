@@ -117,6 +117,7 @@ struct WatchFinishedView: View {
         var parts: [String] = []
         if let runs = metrics.runs { parts.append(String(localized: "\(runs) descentes")) }
         if let sets = metrics.strength?.sets { parts.append(String(localized: "\(sets) séries")) }
+        if let efforts = metrics.intervals?.effortsDone { parts.append(String(localized: "\(efforts) répétitions")) }
         if descriptor.capabilities.contains(.steps) { parts.append(String(localized: "\(metrics.steps.groupedText()) pas")) }
         if descriptor.measuresDistance { parts.append(metrics.distanceKm.kmText()) }
         if let elevation = Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).text {
@@ -144,6 +145,7 @@ struct WatchFinishedView: View {
             spokenDurationText(seconds: metrics.elapsed),
             metrics.runs.map { String(localized: "\($0) descentes") },
             metrics.strength.map { String(localized: "\($0.sets) séries") },
+            metrics.intervals.map { String(localized: "\($0.effortsDone) répétitions") },
             descriptor.capabilities.contains(.steps) ? MetricID.steps.spokenText(Double(metrics.steps)) : nil,
             descriptor.measuresDistance ? MetricID.distance.spokenText(metrics.distanceKm) : nil,
             Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).spokenText

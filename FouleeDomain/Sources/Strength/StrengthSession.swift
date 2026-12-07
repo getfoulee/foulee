@@ -89,14 +89,21 @@ nonisolated public struct RestDuration: Equatable, Hashable, Sendable {
 
     /// « 45 s », « 1 min », « 1 min 30 ».
     public func label(locale: Locale = .app) -> String {
-        let total = Int(clamped.seconds)
-        guard locale.language.languageCode == .french else {
-            return Duration.seconds(total).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated).locale(locale))
-        }
-        let minutes = total / 60, seconds = total % 60
-        guard minutes > 0 else { return "\(seconds)\u{00A0}s" }
-        return seconds == 0 ? "\(minutes)\u{00A0}min" : String(format: "%d\u{00A0}min %02d", minutes, seconds)
+        shortDurationText(seconds: clamped.seconds, locale: locale)
     }
+}
+
+/// « 45 s », « 1 min », « 1 min 30 », then « 1 h 05 »: a rest or an interval
+/// as the wrist writes it (#876, #880).
+nonisolated public func shortDurationText(seconds: TimeInterval, locale: Locale = .app) -> String {
+    let total = max(0, Int(seconds.rounded()))
+    guard total < 3_600 else { return durationText(minutes: total / 60, locale: locale) }
+    guard locale.language.languageCode == .french else {
+        return Duration.seconds(total).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated).locale(locale))
+    }
+    let minutes = total / 60, rest = total % 60
+    guard minutes > 0 else { return "\(rest)\u{00A0}s" }
+    return rest == 0 ? "\(minutes)\u{00A0}min" : String(format: "%d\u{00A0}min %02d", minutes, rest)
 }
 
 /// Where the watch keeps the rest last chosen, so the next session starts on

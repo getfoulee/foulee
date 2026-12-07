@@ -90,6 +90,8 @@ struct WatchSessionPager: View {
     var onNextStage: () -> Void = {}
     /// A strength session's sets and rests (#876).
     var strength = WatchStrengthActions()
+    /// An interval plan's « Suivant » and countdown (#880).
+    var interval = WatchIntervalActions()
     var onStop: () -> Void
 
     @State private var page: WatchSessionPage = .session
@@ -102,10 +104,17 @@ struct WatchSessionPager: View {
                 onTogglePause: onTogglePause,
                 onNextStage: onNextStage,
                 onChooseRest: strength.chooseRest,
+                onNextInterval: interval.next,
                 onStop: onStop
             )
             .tag(WatchSessionPage.controls)
-            WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage, onNextStage: onNextStage, strength: strength)
+            WatchSessionMetricsPage(
+                metrics: metrics,
+                errorMessage: errorMessage,
+                onNextStage: onNextStage,
+                strength: strength,
+                interval: interval
+            )
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
@@ -138,6 +147,12 @@ struct WatchSessionPager: View {
         // A set done (#876): its rest is on « Séance », whatever page was up.
         .onChange(of: metrics.strength?.sets) { page = .session }
         .sensoryFeedback(.success, trigger: metrics.strength?.sets)
+        // A new interval step (#880): back to « Séance », the effort and the
+        // recovery told apart on the wrist.
+        .onChange(of: metrics.intervals?.stepIndex) { page = .session }
+        .sensoryFeedback(trigger: metrics.intervals?.stepIndex) { _, _ in
+            metrics.intervals?.step?.kind.feedback ?? .success
+        }
         // Only while « Journée » is the page on screen (issue #280). Attached
         // to the pager rather than to the page, and keyed on the selection, so
         // arriving starts the loop and leaving cancels it: nothing guarantees a

@@ -25,6 +25,8 @@ struct WatchSessionMetricsPage: View {
     var onNextStage: () -> Void = {}
     /// A strength session's sets and rests (#876).
     var strength = WatchStrengthActions()
+    /// An interval plan's « Suivant » and countdown (#880).
+    var interval = WatchIntervalActions()
 
     @State private var isPickingExercise = false
     @State private var isEnteringSet = false
@@ -33,6 +35,10 @@ struct WatchSessionMetricsPage: View {
         ScrollView {
             VStack(spacing: 6) {
                 WatchSessionClock(metrics: metrics, size: 34)
+
+                if let intervals = metrics.intervals {
+                    WatchIntervalPanel(status: intervals, onNext: interval.next, onRefresh: interval.refresh)
+                }
 
                 if let triathlon = metrics.triathlon, triathlon.stage.isTransition {
                     // A transition measures nothing worth a tile (#754).

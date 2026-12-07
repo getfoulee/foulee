@@ -31,6 +31,8 @@ extension WatchWorkoutStore {
         if let leg = recovered.leg {
             earlier = await savedLegs(leg.outingID)
         }
+        // Read before `adopt`, which clears it for a fresh session.
+        let intervalRun = savedIntervalRun()
         await adopt(
             recovered.handle,
             activity: recovered.activity,
@@ -56,6 +58,8 @@ extension WatchWorkoutStore {
             }
         }
         restoreStrength(startedAt: recovered.startedAt, sets: recovered.segments)
+        intervals = intervalRun
+        saveIntervals()
         refreshActivityTotals(at: now)
         FouleeLog.session.notice("séance reprise, \(earlier.count, privacy: .public) jambe(s) avant")
     }
