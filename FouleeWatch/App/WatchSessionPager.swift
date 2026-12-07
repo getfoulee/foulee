@@ -88,6 +88,8 @@ struct WatchSessionPager: View {
     var onTogglePause: () -> Void = {}
     /// « Suivant » of a triathlon (#754).
     var onNextStage: () -> Void = {}
+    /// A strength session's sets and rests (#876).
+    var strength = WatchStrengthActions()
     var onStop: () -> Void
 
     @State private var page: WatchSessionPage = .session
@@ -95,10 +97,15 @@ struct WatchSessionPager: View {
     var body: some View {
         TabView(selection: $page) {
             WatchSessionControlsPage(
-                metrics: metrics, isSaving: isSaving, onTogglePause: onTogglePause, onNextStage: onNextStage, onStop: onStop
+                metrics: metrics,
+                isSaving: isSaving,
+                onTogglePause: onTogglePause,
+                onNextStage: onNextStage,
+                onChooseRest: strength.chooseRest,
+                onStop: onStop
             )
             .tag(WatchSessionPage.controls)
-            WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage, onNextStage: onNextStage)
+            WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage, onNextStage: onNextStage, strength: strength)
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
@@ -128,6 +135,9 @@ struct WatchSessionPager: View {
         // A triathlon's new stage (#754): back to its figures, with a tap.
         .onChange(of: metrics.triathlon?.stage) { page = .session }
         .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)
+        // A set done (#876): its rest is on « Séance », whatever page was up.
+        .onChange(of: metrics.strength?.sets) { page = .session }
+        .sensoryFeedback(.success, trigger: metrics.strength?.sets)
         // Only while « Journée » is the page on screen (issue #280). Attached
         // to the pager rather than to the page, and keyed on the selection, so
         // arriving starts the loop and leaving cancels it: nothing guarantees a

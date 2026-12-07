@@ -89,6 +89,9 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var autoPause: AutoPauseRule?
     /// A triathlon's stage and when it began (#754); nil for any other sport.
     @ObservationIgnored var triathlon: TriathlonProgress?
+    /// A strength session's sets and rests, and where its rest is kept (#876).
+    @ObservationIgnored var strength: StrengthSetTracker?
+    @ObservationIgnored var restPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
     /// Whether the iPhone's switch lets a ride pause itself, read as each
     /// outing starts.
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
@@ -142,8 +145,7 @@ final class WatchWorkoutStore: NSObject {
         route.onFix = { [weak self] fix in self?.hear(fix) }
     }
 
-    /// Begin a fresh session of `activity`. Idempotent: no-op when already
-    /// active.
+    /// Begin a fresh session of `activity`; no-op when already active.
     ///
     /// The activity is a parameter, not a literal, because it decides what
     /// Santé records the session as — and that stamp is permanent (issue
@@ -224,9 +226,8 @@ final class WatchWorkoutStore: NSObject {
         if saved == true { sessionHandle = nil }
     }
 
-    /// Second attempt at persisting the workout after a failed `stop()`.
-    /// Collection may already be over from the first attempt — only finish is
-    /// unconditionally retried.
+    /// Second attempt at saving after a failed `stop()`; collection may
+    /// already be over, only finish is always retried.
     func retrySave() async {
         guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle else { return }
         let saved = await runOrTrap("nouvel essai d'enregistrement") {
@@ -309,7 +310,8 @@ final class WatchWorkoutStore: NSObject {
         resetPause()
         startAutoPause(for: activity, at: start)
         triathlon = nil
-        state = .active(.empty(for: activity, pool: pool))
+        strength = activity.sport.descriptor.capabilities.contains(.sets) ? StrengthSetTracker(start: start) : nil
+        state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
         if activity.sport.descriptor.tracksRoute { route.start() } // No GPS, no prompt, without a route (#745).
@@ -436,6 +438,7 @@ extension WatchWorkoutStore {
         metrics.timerBasis = pausedSince == nil ? now.addingTimeInterval(-outing.elapsed) : nil
         metrics.isPaused = pausedSince != nil
         metrics.triathlon = triathlon
+        metrics.strength = strengthStatus(at: now)
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
         metrics.recentPaceSecondsPerKm = recentPace(at: now)
         splitRecorder.record(distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity)

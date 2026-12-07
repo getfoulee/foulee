@@ -88,6 +88,8 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
     public var isPaused: Bool
     /// How many activities had begun inside it: a triathlon's stage (#754).
     public var activitiesBegun: Int
+    /// The segments marked in it: a strength session's sets (#876).
+    public var segments: [DateInterval]
 
     public init(
         handle: WorkoutSessionHandle,
@@ -96,7 +98,8 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         leg: OutingLeg?,
         elapsed: TimeInterval,
         isPaused: Bool,
-        activitiesBegun: Int = 0
+        activitiesBegun: Int = 0,
+        segments: [DateInterval] = []
     ) {
         self.handle = handle
         self.activity = activity
@@ -105,6 +108,7 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         self.elapsed = elapsed
         self.isPaused = isPaused
         self.activitiesBegun = activitiesBegun
+        self.segments = segments
     }
 }
 
@@ -146,6 +150,9 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
     /// and begin one of the configuration from it (#754): a triathlon's next
     /// stage. The first call only begins.
     public var beginActivity: @MainActor (_ configuration: HKWorkoutConfiguration, _ at: Date) -> Void
+    /// Mark a stretch of the workout as a segment (#876): a strength set,
+    /// which Santé keeps inside the workout.
+    public var addSegment: @MainActor (_ interval: DateInterval) async throws -> Void
     /// Drop the workout without saving it.
     public var discard: @MainActor () -> Void
 
@@ -162,6 +169,7 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         resume: @escaping @MainActor () -> Void = {},
         addMetadata: @escaping @MainActor ([String: Any]) async throws -> Void = { _ in },
         beginActivity: @escaping @MainActor (HKWorkoutConfiguration, Date) -> Void = { _, _ in },
+        addSegment: @escaping @MainActor (DateInterval) async throws -> Void = { _ in },
         discard: @escaping @MainActor () -> Void = {}
     ) {
         self.sessionID = sessionID
@@ -176,6 +184,7 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         self.resume = resume
         self.addMetadata = addMetadata
         self.beginActivity = beginActivity
+        self.addSegment = addSegment
         self.discard = discard
     }
 
@@ -384,6 +393,9 @@ nonisolated public extension WorkoutEngine {
                 }
                 session.beginNewActivity(configuration: configuration, date: date, metadata: nil)
             },
+            addSegment: { interval in
+                try await builder.addWorkoutEvents([HKWorkoutEvent(type: .segment, dateInterval: interval, metadata: nil)])
+            },
             discard: { builder.discardWorkout() }
         )
     }
@@ -463,7 +475,8 @@ nonisolated public extension WorkoutEngine {
             leg: OutingLeg(metadata: builder.metadata),
             elapsed: builder.elapsedTime(at: .now),
             isPaused: session.state == .paused,
-            activitiesBegun: builder.workoutActivities.count
+            activitiesBegun: builder.workoutActivities.count,
+            segments: builder.workoutEvents.filter { $0.type == .segment }.map(\.dateInterval)
         )
     }
 }

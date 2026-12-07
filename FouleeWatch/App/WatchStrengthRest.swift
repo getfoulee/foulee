@@ -1,0 +1,106 @@
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+import WatchKit
+
+/// The rest between two sets (#876): the countdown, large, the set to come,
+/// and « Passer » to start it early.
+///
+/// Buzzes ten seconds before the end and at the end, when it hands back to
+/// the store so the next set starts even between two batches from HealthKit.
+struct WatchStrengthRest: View {
+    let status: StrengthStatus
+    let restUntil: Date
+    var onSkip: () -> Void
+    var onEnd: () -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text("Repos")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(timerInterval: Date.now...max(Date.now, restUntil), countsDown: true)
+                .scaledNumericFont(size: 34, weight: .semibold)
+                .foregroundStyle(MetricPalette.heartRate)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel(Text("Repos restant"))
+                .accessibilityValue(spokenDurationText(seconds: restUntil.timeIntervalSinceNow))
+            Text("Série \(status.sets + 1) ensuite")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button("Passer", systemImage: "forward.end.fill", action: onSkip)
+                .tint(SessionActivity.strength.tint)
+        }
+        .task(id: restUntil) {
+            await countDown()
+        }
+    }
+
+    private func countDown() async {
+        let warning = restUntil.addingTimeInterval(-10).timeIntervalSinceNow
+        if warning > 0 {
+            guard (try? await Task.sleep(for: .seconds(warning))) != nil else { return }
+            WKInterfaceDevice.current().play(.directionUp)
+        }
+        let end = restUntil.timeIntervalSinceNow
+        if end > 0 {
+            guard (try? await Task.sleep(for: .seconds(end))) != nil else { return }
+        }
+        WKInterfaceDevice.current().play(.notification)
+        onEnd()
+    }
+}
+
+/// Under the figures of a set under way (#876): the sets done, and the one
+/// action of the page, « Série terminée ».
+struct WatchStrengthSetButton: View {
+    let status: StrengthStatus
+    var onFinishSet: () -> Void
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("Série \(status.sets + 1)")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("\(status.sets) séries terminées"))
+            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
+                .tint(SessionActivity.strength.tint)
+        }
+    }
+}
+
+/// What the session's pages do with a strength session's sets (#876), handed
+/// down from the store as one value.
+struct WatchStrengthActions {
+    var finishSet: () -> Void = {}
+    var skipRest: () -> Void = {}
+    var endRest: () -> Void = {}
+    var chooseRest: (RestDuration) -> Void = { _ in }
+}
+
+/// The rests on offer (#876): one tap chooses, the system's close button
+/// keeps the one in place (ADR 0008).
+struct WatchRestPicker: View {
+    let current: RestDuration
+    var onChoose: (RestDuration) -> Void
+
+    var body: some View {
+        List(RestDuration.presets, id: \.seconds) { rest in
+            Button {
+                onChoose(rest)
+            } label: {
+                HStack {
+                    Text(rest.label())
+                    Spacer()
+                    if rest == current {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(SessionActivity.strength.tint)
+                    }
+                }
+            }
+            .accessibilityAddTraits(rest == current ? .isSelected : [])
+        }
+        .navigationTitle("Repos")
+    }
+}

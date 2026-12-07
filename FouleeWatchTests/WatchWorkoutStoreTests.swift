@@ -80,6 +80,8 @@ final class WorkoutHealthKitStub {
     private(set) var sportTags: [String] = []
     /// The activities begun inside a multisport session, with their dates (#754).
     private(set) var begunActivities: [(type: HKWorkoutActivityType, date: Date)] = []
+    /// The segments marked in the workout: a strength session's sets (#876).
+    private(set) var segments: [DateInterval] = []
     /// The time the store reads (issue #406). It stands still until a test
     /// moves it, so every date the store writes is one the test can name.
     let clock = ManualClock()
@@ -126,7 +128,8 @@ final class WorkoutHealthKitStub {
                     leg: session.leg,
                     elapsed: session.elapsed,
                     isPaused: session.isPaused,
-                    activitiesBegun: session.activitiesBegun
+                    activitiesBegun: session.activitiesBegun,
+                    segments: session.segments
                 )
             }
         ), savedLegs: { outingID in
@@ -187,7 +190,8 @@ final class WorkoutHealthKitStub {
             },
             beginActivity: { configuration, date in
                 self.begunActivities.append((configuration.activityType, date))
-            }
+            },
+            addSegment: { self.segments.append($0) }
         )
     }
 }
@@ -201,6 +205,7 @@ struct RecoverableSession {
     var elapsed: TimeInterval
     var isPaused = false
     var activitiesBegun = 0
+    var segments: [DateInterval] = []
 }
 
 @Suite("WatchWorkoutStore state machine")

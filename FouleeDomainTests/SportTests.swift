@@ -149,7 +149,8 @@ struct SportTests {
         let descriptor = sport.descriptor
         #expect(descriptor.location == .indoor)
         #expect(descriptor.tracksRoute == false)
-        #expect(descriptor.capabilities.isEmpty)
+        // Strength counts its sets (#876), and nothing else either.
+        #expect(descriptor.capabilities.subtracting(.sets).isEmpty)
         #expect(descriptor.liveLead == .calories)
         #expect(descriptor.kcalPerStep == nil)
         #expect((descriptor.kcalPerMinute ?? 0) > 0)
