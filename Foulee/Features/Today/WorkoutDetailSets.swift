@@ -8,18 +8,39 @@ import SwiftUI
 /// Shown only when the watch sent them: a session from another app, or
 /// recorded before #881, has nothing here.
 struct WorkoutDetailSets: View {
-    let details: [SessionDetail]
+    @State private var details: [SessionDetail]
+    /// The detail whose sets are being corrected (#882).
+    @State private var editing: SessionDetail?
 
     /// The details of `summary`'s legs, from the iPhone's own store.
     init(summary: WorkoutSummary) {
         let legs = summary.legs.isEmpty ? [summary.outing].compactMap(\.self) : summary.legs.compactMap(\.outing)
-        details = SessionDetailStore.details(of: legs)
+        _details = State(initialValue: SessionDetailStore.details(of: legs))
     }
 
     var body: some View {
+        content
+            .sheet(item: $editing) { detail in
+                StrengthSetsEditor(
+                    detail: detail,
+                    onSave: { save($0) },
+                    onCancel: { editing = nil }
+                )
+            }
+    }
+
+    private func save(_ detail: SessionDetail) {
+        SessionDetailStore.add(detail)
+        if let index = details.firstIndex(where: { $0.leg == detail.leg }) {
+            details[index] = detail
+        }
+        editing = nil
+    }
+
+    private var content: some View {
         ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
             if let strength = detail.strength, !strength.sets.isEmpty {
-                section("SÉRIES") {
+                section("SÉRIES", edit: { editing = detail }, rows: {
                     ForEach(Array(strength.blocks.enumerated()), id: \.offset) { _, block in
                         row(
                             title: block.exercise.map(detail.exerciseName) ?? String(localized: "Exercice libre"),
@@ -28,7 +49,7 @@ struct WorkoutDetailSets: View {
                             caption: String(localized: "\(block.sets.count) séries")
                         )
                     }
-                }
+                })
             }
             if let steps = detail.intervals, !steps.isEmpty {
                 section("INTERVALLES") {
@@ -45,12 +66,24 @@ struct WorkoutDetailSets: View {
         }
     }
 
-    private func section(_ title: LocalizedStringKey, @ViewBuilder rows: () -> some View) -> some View {
+    private func section(
+        _ title: LocalizedStringKey,
+        edit: (() -> Void)? = nil,
+        @ViewBuilder rows: () -> some View
+    ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
+            HStack {
+                Text(title)
+                    .font(FouleeFont.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .tracking(1)
+                Spacer()
+                if let edit {
+                    Button("Modifier", action: edit)
+                        .font(FouleeFont.footnote.weight(.semibold))
+                        .foregroundStyle(ReadablePalette.purpleText)
+                }
+            }
             VStack(spacing: 10) {
                 rows()
             }
