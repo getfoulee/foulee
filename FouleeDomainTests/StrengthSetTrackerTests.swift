@@ -103,3 +103,28 @@ struct StrengthSetTrackerTests {
         #expect(decoded.session.version == StrengthSession.currentVersion)
     }
 }
+
+/// Reps and load as the wrist enters and writes them (#877).
+@Suite("Strength entry")
+struct StrengthEntryTests {
+    private let french = Locale(identifier: "fr_FR")
+
+    @Test("Plates move by 2.5 kg, dumbbells by 0.5 kg")
+    func steps() {
+        #expect(StrengthEquipment.barbell.loadStep == 2.5)
+        #expect(StrengthEquipment.dumbbell.loadStep == 0.5)
+        #expect(StrengthEquipment.bodyweight.defaultLoad == nil)
+        #expect(StrengthEntry.loadSteps.contains(StrengthEquipment.barbell.loadStep))
+        #expect(StrengthEntry.repsRange.contains(StrengthEntry.defaultReps))
+    }
+
+    @Test("A set reads « 10 × 40 kg », its halves on their own")
+    func text() {
+        #expect(setText(reps: 10, loadKilograms: 40, locale: french) == "10\u{00A0}×\u{00A0}40\u{00A0}kg")
+        #expect(setText(reps: 8, loadKilograms: 22.5, locale: french) == "8\u{00A0}×\u{00A0}22,5\u{00A0}kg")
+        #expect(setText(reps: nil, loadKilograms: 40, locale: french) == "40\u{00A0}kg")
+        #expect(setText(reps: 12, loadKilograms: nil, locale: french)?.hasPrefix("12") == true)
+        #expect(setText(reps: nil, loadKilograms: nil) == nil)
+        #expect(spokenLoadText(kilograms: 22.5, locale: french).contains("22,5"))
+    }
+}

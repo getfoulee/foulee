@@ -27,6 +27,7 @@ struct WatchSessionMetricsPage: View {
     var strength = WatchStrengthActions()
 
     @State private var isPickingExercise = false
+    @State private var isEnteringSet = false
 
     var body: some View {
         ScrollView {
@@ -43,7 +44,8 @@ struct WatchSessionMetricsPage: View {
                         restUntil: restUntil,
                         onSkip: strength.skipRest,
                         onEnd: strength.endRest,
-                        onPickExercise: { isPickingExercise = true }
+                        onPickExercise: { isPickingExercise = true },
+                        onEnterSet: { isEnteringSet = true }
                     )
                 } else {
                     figures
@@ -60,6 +62,14 @@ struct WatchSessionMetricsPage: View {
                 onChoose: { strength.chooseExercise($0); isPickingExercise = false },
                 onCreate: { strength.createExercise($0); isPickingExercise = false }
             )
+        }
+        .sheet(isPresented: $isEnteringSet) {
+            if let status = metrics.strength {
+                WatchSetEntry(status: status) { reps, load in
+                    strength.enterSet(reps, load)
+                    isEnteringSet = false
+                }
+            }
         }
         // Named for VoiceOver rather than drawn on screen — see the pager's own
         // documentation for why no page here carries a visible header.

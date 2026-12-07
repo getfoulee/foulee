@@ -47,7 +47,8 @@ struct WatchRootView: View {
                         chooseRest: { store.chooseRest($0) },
                         library: { store.exerciseLibrary },
                         chooseExercise: { store.chooseExercise($0) },
-                        createExercise: { store.createExercise(named: $0) }
+                        createExercise: { store.createExercise(named: $0) },
+                        enterSet: { store.enterSet(reps: $0, loadKilograms: $1) }
                     ),
                     onStop: { Task { await store.stop() } }
                 )

@@ -158,4 +158,24 @@ struct WatchStrengthTests {
         #expect(try #require(status(store)).exerciseName == "Presse à mollets")
         #expect(store.exerciseLibrary.custom.map(\.name) == ["Presse à mollets"])
     }
+
+    @Test("Reps and load entered during the rest go on the set just done, and on to the next")
+    func enterSet() async throws {
+        let (stub, store) = await strength()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.enterSet(reps: 10, loadKilograms: 40)
+        let entered = try #require(status(store))
+        #expect(entered.reps == 10)
+        #expect(entered.loadKilograms == 40)
+        #expect(entered.restUntil != nil, "the rest keeps counting")
+
+        store.skipRest()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.enterSet(reps: 8, loadKilograms: nil)
+        let sets = try #require(store.strength?.sets)
+        #expect(sets.map(\.reps) == [10, 8])
+        #expect(sets.map(\.loadKilograms) == [40, nil])
+    }
 }

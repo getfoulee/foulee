@@ -2338,6 +2338,16 @@
           }
         }
       }
+    },
+    "%lld répét." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld reps"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
