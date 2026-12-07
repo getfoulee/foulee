@@ -1,4 +1,5 @@
 import FouleeDesignSystem
+import FouleeDomain
 import SwiftUI
 
 /// The pages the Réglages home drills into (issue #393), one per theme. Each
@@ -7,6 +8,8 @@ enum SettingsPage: Hashable {
     case goals
     case schedule
     case hydration
+    /// The routines for the wrist (#883).
+    case routines
     case notifications
     case access
     case appearance
@@ -17,6 +20,7 @@ enum SettingsPage: Hashable {
         case .goals: "Objectifs"
         case .schedule: "Planning"
         case .hydration: "Hydratation"
+        case .routines: "Routines"
         case .notifications: "Notifications"
         case .access: "Autorisations"
         case .appearance: "Apparence"
@@ -29,6 +33,7 @@ enum SettingsPage: Hashable {
         case .goals: FouleeIcon.target
         case .schedule: "calendar"
         case .hydration: "drop.fill"
+        case .routines: SessionActivity.strength.icon
         case .notifications: FouleeIcon.bell
         case .access: "hand.raised.fill"
         case .appearance: "circle.lefthalf.filled"
@@ -41,6 +46,7 @@ enum SettingsPage: Hashable {
         case .goals: FouleeColor.success
         case .schedule: FouleeColor.accentSecondary
         case .hydration: FouleeColor.water
+        case .routines: ActivityPalette.training
         case .notifications: FouleeColor.danger
         case .access: FouleeColor.warning
         case .appearance: FouleeColor.accentMid
@@ -57,6 +63,15 @@ struct SettingsPageView: View {
     let access: AccessStore
 
     var body: some View {
+        if page == .routines {
+            // A list, to reorder and delete in place.
+            RoutinesScreen()
+        } else {
+            pageBody
+        }
+    }
+
+    private var pageBody: some View {
         ScrollView {
             FouleeGlassGroup {
                 VStack(spacing: 16) {
@@ -80,6 +95,7 @@ struct SettingsPageView: View {
         case .goals: SettingsGoalsPage(preferences: preferences)
         case .schedule: SettingsSchedulePage(preferences: preferences)
         case .hydration: GlassSection { HydrationSettingsContent(preferences: preferences) }
+        case .routines: EmptyView()
         case .notifications: SettingsNotificationsPage(preferences: preferences, store: permission)
         case .access: SettingsAccessPage(store: access)
         case .appearance: SettingsAppearancePage(preferences: preferences)

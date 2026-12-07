@@ -27,6 +27,8 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
     nonisolated struct Context: Sendable {
         var payload: WatchSyncPayload?
         var session: SessionSnapshot?
+        /// The routines for the wrist (#883).
+        var routines: RoutineBook?
 
         /// The dictionary as WatchConnectivity wants it. Pure, so what reaches
         /// the wrist is asserted without a `WCSession`.
@@ -35,6 +37,7 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
             var context: [String: Any] = [:]
             context["payload"] = payload.flatMap { try? encoder.encode($0) }
             context[PhoneSessionKey.snapshot] = session.flatMap { try? encoder.encode($0) }
+            context.merge(routines?.transferUserInfo ?? [:]) { _, new in new }
             return context
         }
     }
@@ -59,7 +62,14 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         super.init()
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
+        pending.withLock { $0.routines = RoutineStore.stored() }
         WCSession.default.activate()
+    }
+
+    /// The routines changed on the iPhone (#883): they go to the wrist with
+    /// the rest of the context.
+    func publish(routines book: RoutineBook) {
+        update { $0.routines = book }
     }
 
     func send(_ payload: WatchSyncPayload) {

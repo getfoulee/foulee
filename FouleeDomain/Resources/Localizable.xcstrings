@@ -2458,6 +2458,36 @@
           }
         }
       }
+    },
+    "%lld exercices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercises"
+          }
+        }
+      }
+    },
+    "Haut du corps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upper body"
+          }
+        }
+      }
+    },
+    "Fractionné 30/30" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30/30 intervals"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
