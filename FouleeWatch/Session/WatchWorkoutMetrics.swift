@@ -95,9 +95,11 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     ///
     /// A swim counts its lengths in `pool`, the standard one when none was
     /// chosen (#751); any other sport has no pool.
-    static func empty(for activity: SessionActivity, pool: PoolLength? = nil) -> WatchWorkoutMetrics {
+    /// A strength session shows its first set at once (#876).
+    static func empty(for activity: SessionActivity, pool: PoolLength? = nil, strength: StrengthStatus? = nil) -> WatchWorkoutMetrics {
         var metrics = zero
         metrics.activity = activity
+        metrics.strength = strength
         if activity.sport.descriptor.countsPoolLengths { metrics.pool = pool ?? .standard }
         return metrics
     }

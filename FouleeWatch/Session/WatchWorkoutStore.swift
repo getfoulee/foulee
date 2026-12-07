@@ -311,7 +311,7 @@ final class WatchWorkoutStore: NSObject {
         startAutoPause(for: activity, at: start)
         triathlon = nil
         strength = activity.sport.descriptor.capabilities.contains(.sets) ? StrengthSetTracker(start: start) : nil
-        state = .active(.empty(for: activity, pool: pool))
+        state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
         if activity.sport.descriptor.tracksRoute { route.start() } // No GPS, no prompt, without a route (#745).
