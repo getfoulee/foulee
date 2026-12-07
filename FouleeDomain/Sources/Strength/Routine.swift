@@ -124,10 +124,12 @@ nonisolated public struct RoutineBook: Codable, Equatable, Sendable {
         return [Self.transferKey: data]
     }
 
-    /// The book a user info carries; `nil` for any other user info.
+    /// The book a user info carries; `nil` for any other user info, and for
+    /// one written by a newer iPhone app this watch cannot read right.
     public init?(transferUserInfo userInfo: [String: Any]) {
         guard let data = userInfo[Self.transferKey] as? Data,
-              let book = try? JSONDecoder().decode(Self.self, from: data) else { return nil }
+              let book = try? JSONDecoder().decode(Self.self, from: data),
+              book.version <= Self.currentVersion else { return nil }
         self = book
     }
 

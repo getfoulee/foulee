@@ -37,6 +37,10 @@ struct RoutineTests {
         #expect(RoutineBook.isTransfer(book.transferUserInfo))
         #expect(try #require(RoutineBook(transferUserInfo: book.transferUserInfo)) == book)
         #expect(RoutineBook(transferUserInfo: ["lastSport": Data()]) == nil)
+
+        var newer = book
+        newer.version = RoutineBook.currentVersion + 1
+        #expect(RoutineBook(transferUserInfo: newer.transferUserInfo) == nil)
     }
 
     @Test("A device keeps the newest book, whatever the order of delivery")
