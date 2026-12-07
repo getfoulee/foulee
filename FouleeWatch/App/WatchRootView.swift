@@ -40,6 +40,12 @@ struct WatchRootView: View {
                     isSaving: store.isSaving,
                     onTogglePause: { store.isPaused ? store.resume() : store.pause() },
                     onNextStage: { store.advanceTriathlon() },
+                    strength: WatchStrengthActions(
+                        finishSet: { Task { await store.finishSet() } },
+                        skipRest: { store.skipRest() },
+                        endRest: { store.endRestIfDue() },
+                        chooseRest: { store.chooseRest($0) }
+                    ),
                     onStop: { Task { await store.stop() } }
                 )
             case .ended(let metrics, let saveFailed):

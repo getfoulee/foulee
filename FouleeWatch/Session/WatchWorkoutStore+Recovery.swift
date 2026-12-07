@@ -55,6 +55,7 @@ extension WatchWorkoutStore {
                 enter(.swim, at: now)
             }
         }
+        restoreStrength(startedAt: recovered.startedAt, sets: recovered.segments)
         refreshActivityTotals(at: now)
         FouleeLog.session.notice("séance reprise, \(earlier.count, privacy: .public) jambe(s) avant")
     }

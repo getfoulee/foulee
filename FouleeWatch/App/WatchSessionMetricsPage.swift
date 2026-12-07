@@ -23,6 +23,8 @@ struct WatchSessionMetricsPage: View {
     var errorMessage: String?
     /// « Suivant » in a triathlon's transition (#754).
     var onNextStage: () -> Void = {}
+    /// A strength session's sets and rests (#876).
+    var strength = WatchStrengthActions()
 
     var body: some View {
         ScrollView {
@@ -32,8 +34,14 @@ struct WatchSessionMetricsPage: View {
                 if let triathlon = metrics.triathlon, triathlon.stage.isTransition {
                     // A transition measures nothing worth a tile (#754).
                     WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
+                } else if let status = metrics.strength, let restUntil = status.restUntil {
+                    // The rest measures nothing worth a tile either (#876).
+                    WatchStrengthRest(status: status, restUntil: restUntil, onSkip: strength.skipRest, onEnd: strength.endRest)
                 } else {
                     figures
+                    if let status = metrics.strength, !metrics.isPaused {
+                        WatchStrengthSetButton(status: status, onFinishSet: strength.finishSet)
+                    }
                 }
             }
             .padding(.horizontal, 6)

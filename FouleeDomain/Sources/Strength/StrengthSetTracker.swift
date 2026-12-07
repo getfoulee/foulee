@@ -24,6 +24,15 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         phase = .effort(since: start)
     }
 
+    /// A session picked up after a relaunch (#876): its sets from the
+    /// segments HealthKit kept, their details lost with the app, and the set
+    /// under way since the last one ended. A rest in progress is lost too.
+    public init(start: Date, restoring sets: [DateInterval]) {
+        let sorted = sets.sorted { $0.start < $1.start }
+        session = StrengthSession(sets: sorted.map { StrengthSet(start: $0.start, end: $0.end) })
+        phase = .effort(since: sorted.last?.end ?? start)
+    }
+
     /// The sets done so far.
     public var sets: [StrengthSet] {
         session.sets

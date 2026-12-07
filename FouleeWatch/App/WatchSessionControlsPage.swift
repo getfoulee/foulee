@@ -1,3 +1,5 @@
+import FouleeDesignSystem
+import FouleeDomain
 import SwiftUI
 
 /// One page, one job: pause or stop the session (issues #274, #384).
@@ -17,7 +19,11 @@ struct WatchSessionControlsPage: View {
     var onTogglePause: () -> Void = {}
     /// « Suivant » of a triathlon (#754).
     var onNextStage: () -> Void = {}
+    /// The rest between sets, chosen here (#876).
+    var onChooseRest: (RestDuration) -> Void = { _ in }
     var onStop: () -> Void
+
+    @State private var isChoosingRest = false
 
     var body: some View {
         ScrollView {
@@ -55,9 +61,28 @@ struct WatchSessionControlsPage: View {
                     )
                     .disabled(isSaving)
                 }
+
+                // A strength session's rest (#876), kept for the next one.
+                if let rest = metrics.strength?.rest {
+                    WatchControlButton(
+                        title: "Repos : \(rest.label())",
+                        systemImage: "timer",
+                        tint: SessionActivity.strength.tint,
+                        action: { isChoosingRest = true }
+                    )
+                    .disabled(isSaving)
+                }
             }
             .padding(.horizontal, 6)
             .padding(.top, 8)
+        }
+        .sheet(isPresented: $isChoosingRest) {
+            if let rest = metrics.strength?.rest {
+                WatchRestPicker(current: rest) { chosen in
+                    onChooseRest(chosen)
+                    isChoosingRest = false
+                }
+            }
         }
         .sessionPage("Contrôles")
     }

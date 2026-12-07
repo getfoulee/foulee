@@ -72,8 +72,8 @@ nonisolated public struct RestDuration: Equatable, Hashable, Sendable {
         self.seconds = seconds
     }
 
-    /// One minute, a minute and a half, two minutes: the rests most taken.
-    public static let presets = [60.0, 90.0, 120.0].map(RestDuration.init(seconds:))
+    /// One minute to three: the rests most taken, three for heavy lifts.
+    public static let presets = [60.0, 90.0, 120.0, 180.0].map(RestDuration.init(seconds:))
     /// Any other rest, chosen by steps of `customStep`.
     public static let customRange: ClosedRange<TimeInterval> = 15...600
     public static let customStep: TimeInterval = 15
@@ -85,5 +85,31 @@ nonisolated public struct RestDuration: Equatable, Hashable, Sendable {
     public var clamped: RestDuration {
         let stepped = (seconds / Self.customStep).rounded() * Self.customStep
         return RestDuration(seconds: min(max(stepped, Self.customRange.lowerBound), Self.customRange.upperBound))
+    }
+
+    /// « 45 s », « 1 min », « 1 min 30 ».
+    public func label(locale: Locale = .app) -> String {
+        let total = Int(clamped.seconds)
+        guard locale.language.languageCode == .french else {
+            return Duration.seconds(total).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated).locale(locale))
+        }
+        let minutes = total / 60, seconds = total % 60
+        guard minutes > 0 else { return "\(seconds)\u{00A0}s" }
+        return seconds == 0 ? "\(minutes)\u{00A0}min" : String(format: "%d\u{00A0}min %02d", minutes, seconds)
+    }
+}
+
+/// Where the watch keeps the rest last chosen, so the next session starts on
+/// it (#876).
+nonisolated public enum RestDurationPreference {
+    public static let key = "preferences.strengthRestSeconds"
+
+    public static func read(from store: SettingsKeyValueStore) -> RestDuration {
+        guard let seconds = store.object(forKey: key) as? Double else { return .standard }
+        return RestDuration(seconds: seconds).clamped
+    }
+
+    public static func write(_ rest: RestDuration, to store: SettingsKeyValueStore) {
+        store.set(rest.clamped.seconds, forKey: key)
     }
 }

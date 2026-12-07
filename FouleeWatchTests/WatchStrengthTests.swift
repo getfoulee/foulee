@@ -1,0 +1,130 @@
+import FouleeDomain
+import FouleeHealth
+import Foundation
+import Testing
+@testable import FouleeWatch
+
+/// Sets and rests of a strength session on the wrist (#876).
+@Suite("Watch strength sets")
+struct WatchStrengthTests {
+    private final class Preferences: SettingsKeyValueStore {
+        var values: [String: Any] = [:]
+        func object(forKey key: String) -> Any? { values[key] }
+        func set(_ value: Any?, forKey key: String) { values[key] = value }
+        func removeObject(forKey key: String) { values[key] = nil }
+    }
+
+    private func strength(_ activity: SessionActivity = .strength) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.restPreferences = Preferences()
+        await store.start(activity: activity)
+        return (stub, store)
+    }
+
+    private func status(_ store: WatchWorkoutStore) -> StrengthStatus? {
+        guard case .active(let metrics) = store.state else { return nil }
+        return metrics.strength
+    }
+
+    @Test("A strength session starts on its first set, with the standard rest")
+    func starts() async throws {
+        let (_, store) = await strength()
+        let status = try #require(status(store))
+        #expect(status.sets == 0)
+        #expect(status.restUntil == nil)
+        #expect(status.rest == .standard)
+    }
+
+    @Test("Other sports have no sets")
+    func otherSports() async {
+        let (stub, store) = await strength(.running)
+        await store.finishSet()
+        #expect(status(store) == nil)
+        #expect(stub.segments.isEmpty)
+    }
+
+    @Test("« Série terminée » marks the set in the workout and starts the rest")
+    func finishSet() async throws {
+        let (stub, store) = await strength()
+        let start = stub.clock.now
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+
+        #expect(stub.segments == [DateInterval(start: start, end: stub.clock.now)])
+        let status = try #require(status(store))
+        #expect(status.sets == 1)
+        #expect(status.restUntil == stub.clock.now.addingTimeInterval(90))
+    }
+
+    @Test("The rest ends on its own, and the next set starts where it ended")
+    func restEnds() async throws {
+        let (stub, store) = await strength()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        let restEnd = stub.clock.now.addingTimeInterval(90)
+        stub.clock.advance(by: 95)
+        store.endRestIfDue()
+        #expect(try #require(status(store)).restUntil == nil)
+
+        stub.clock.advance(by: 30)
+        await store.finishSet()
+        #expect(stub.segments.last?.start == restEnd)
+        #expect(stub.segments.count == 2)
+    }
+
+    @Test("« Passer » starts the next set at once")
+    func skip() async throws {
+        let (stub, store) = await strength()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        stub.clock.advance(by: 10)
+        store.skipRest()
+        let skippedAt = stub.clock.now
+        #expect(try #require(status(store)).restUntil == nil)
+
+        stub.clock.advance(by: 20)
+        await store.finishSet()
+        #expect(stub.segments.last?.start == skippedAt)
+    }
+
+    @Test("A tap during the rest or during a pause records nothing")
+    func ignoredTaps() async {
+        let (stub, store) = await strength()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        await store.finishSet()
+        store.skipRest()
+        store.pause()
+        await store.finishSet()
+        #expect(stub.segments.count == 1)
+    }
+
+    @Test("The rest chosen is kept for the next sets")
+    func chooseRest() async throws {
+        let (stub, store) = await strength()
+        store.chooseRest(RestDuration(seconds: 120))
+        #expect(try #require(status(store)).rest.seconds == 120)
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        #expect(try #require(status(store)).restUntil == stub.clock.now.addingTimeInterval(120))
+    }
+
+    @Test("A session picked up after a relaunch finds its sets")
+    func recovery() async throws {
+        let stub = WorkoutHealthKitStub()
+        let start = stub.clock.now.addingTimeInterval(-600)
+        let sets = [
+            DateInterval(start: start, end: start.addingTimeInterval(40)),
+            DateInterval(start: start.addingTimeInterval(130), end: start.addingTimeInterval(170))
+        ]
+        stub.recoverable = RecoverableSession(activity: .strength, startedAt: start, elapsed: 600, segments: sets)
+        let store = stub.makeStore()
+        store.restPreferences = Preferences()
+        await store.recover()
+
+        let status = try #require(status(store))
+        #expect(status.sets == 2)
+        #expect(status.restUntil == nil)
+    }
+}

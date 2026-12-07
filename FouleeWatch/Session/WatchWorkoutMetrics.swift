@@ -58,6 +58,8 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     var activityTotals: WatchActivityTotals = .zero
     /// A triathlon's stage and when it began (#754).
     var triathlon: TriathlonProgress?
+    /// A strength session's sets and rest (#876); `nil` for any other sport.
+    var strength: StrengthStatus?
     /// The live pace in seconds a kilometre, already quantised, or `nil` when
     /// there is nothing honest to say (issue #300).
     ///

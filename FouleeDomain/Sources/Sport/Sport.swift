@@ -202,16 +202,16 @@ nonisolated public struct SportDescriptor: Sendable {
         /// A distance: from the GPS outdoors, from the accelerometer on a
         /// treadmill (#746), where the builder estimates it without a route.
         public static let distance = Capabilities(rawValue: 1 << 3)
-        /// Speed, cadence and power from a Bluetooth bike sensor (#749),
-        /// when one is paired; the distance too, indoors.
+        /// Speed, cadence and power from a bike sensor (#749), when paired.
         public static let cyclingSensors = Capabilities(rawValue: 1 << 4)
         /// Lengths and arm strokes, counted by the watch in a pool (#751).
         public static let swimStrokes = Capabilities(rawValue: 1 << 5)
-        /// A pause at each stop and a resume on the move, from the GPS speed
-        /// (#843): traffic lights interrupt a ride.
+        /// A pause at each stop, a resume on the move, from GPS speed (#843).
         public static let autoPause = Capabilities(rawValue: 1 << 6)
         /// Runs down the slope, counted from the barometer (#755).
         public static let runs = Capabilities(rawValue: 1 << 7)
+        /// Sets and the rests between them, marked on the watch (#876).
+        public static let sets = Capabilities(rawValue: 1 << 8)
         /// Steps and cadence, from the pedometer.
         public static let steps = Capabilities(rawValue: 1 << 1)
         /// Climb and descent, from the altimeter.
@@ -366,7 +366,7 @@ nonisolated extension SportDescriptor {
         id: .strength,
         family: .training,
         location: .indoor,
-        capabilities: [],
+        capabilities: [.sets],
         speedDisplay: .none,
         gait: nil,
         followsGaitChanges: false,
