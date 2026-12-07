@@ -1,5 +1,4 @@
 import FouleeDomain
-import FouleeHealth
 import Foundation
 
 /// What the screen shows of a strength session (#876): the sets done, the
