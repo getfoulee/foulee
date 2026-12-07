@@ -41,6 +41,17 @@ on the slopes counts its runs from the barometer. The Bilan offers
 WorkoutKit for the Watch's Workout app, with no training engine of Foulée's
 own: see [ADR 0022](docs/adr/0022-seances-avancees.md) (French).
 
+**At the gym**, a strength session on the Watch counts its sets: « Série
+terminée » starts a rest counted down, the reps and load are set with the
+Digital Crown during the rest, and each set names its exercise from a
+catalogue of sixty. **Custom intervals**, like Garmin's Intervals button,
+repeat an effort and a recovery that end after a time, a distance or a press
+on « Suivant ». **Routines** prepared on the iPhone (Réglages › Routines) are
+guided set by set on the wrist. The iPhone keeps the sets, lets them be
+corrected, and shows each exercise's progress, records and the muscles
+worked in the Bilan: see
+[ADR 0023](docs/adr/0023-renfo-intervalles-routines.md) (French).
+
 An outing recorded on the Watch is **mirrored to the iPhone** — figures and,
 when there is a GPS fix, the route on a map, coloured by sport. The phone shows
 how old each figure is rather than pretending to be live. The other way
