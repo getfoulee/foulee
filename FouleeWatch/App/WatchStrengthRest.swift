@@ -15,6 +15,8 @@ struct WatchStrengthRest: View {
     var onEnd: () -> Void
     /// « Exercice »: names the set just done (#878).
     var onPickExercise: () -> Void = {}
+    /// « 10 × 40 kg »: its reps and load (#877).
+    var onEnterSet: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 6) {
@@ -37,6 +39,11 @@ struct WatchStrengthRest: View {
                     .minimumScaleFactor(0.7)
             }
             .accessibilityHint(Text("Nomme la série que tu viens de faire"))
+            Button(action: onEnterSet) {
+                Text(setText(reps: status.reps, loadKilograms: status.loadKilograms) ?? String(localized: "Répétitions et charge"))
+                    .monospacedDigit()
+            }
+            .accessibilityHint(Text("Règle les répétitions et la charge à la couronne"))
             Button("Passer", systemImage: "forward.end.fill", action: onSkip)
                 .tint(SessionActivity.strength.tint)
         }
@@ -90,6 +97,7 @@ struct WatchStrengthActions {
     var library: () -> StrengthExerciseLibrary = { StrengthExerciseLibrary() }
     var chooseExercise: (StrengthExerciseID?) -> Void = { _ in }
     var createExercise: (String) -> Void = { _ in }
+    var enterSet: (_ reps: Int, _ loadKilograms: Double?) -> Void = { _, _ in }
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button
