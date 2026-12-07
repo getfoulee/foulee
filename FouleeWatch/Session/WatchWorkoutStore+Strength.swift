@@ -9,6 +9,8 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     /// When the rest in progress ends; `nil` during a set.
     var restUntil: Date?
     var rest: RestDuration
+    /// The exercise of the last set, which the next one carries (#878).
+    var exerciseName: String?
 }
 
 /// A strength session on the wrist (#876): « Série terminée » closes the set
@@ -21,7 +23,7 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
 extension WatchWorkoutStore {
     /// The rest the next set will get: the one last chosen.
     var restDuration: RestDuration {
-        RestDurationPreference.read(from: restPreferences)
+        RestDurationPreference.read(from: strengthPreferences)
     }
 
     /// « Série terminée ». Ignored outside a strength session, while saving,
@@ -52,7 +54,7 @@ extension WatchWorkoutStore {
 
     /// The rest the next sets get, kept for the next session.
     func chooseRest(_ rest: RestDuration) {
-        RestDurationPreference.write(rest, to: restPreferences)
+        RestDurationPreference.write(rest, to: strengthPreferences)
         refreshActivityTotals(at: clock())
     }
 
@@ -68,7 +70,34 @@ extension WatchWorkoutStore {
         strength?.advance(to: now)
         guard let tracker = strength else { return nil }
         let restUntil: Date? = if case .rest(_, let until) = tracker.phase { until } else { nil }
-        return StrengthStatus(sets: tracker.sets.count, restUntil: restUntil, rest: restDuration)
+        let exerciseName = tracker.sets.last?.exercise.flatMap { exerciseLibrary.exercise($0)?.name }
+        return StrengthStatus(sets: tracker.sets.count, restUntil: restUntil, rest: restDuration, exerciseName: exerciseName)
+    }
+
+    /// The catalogue, the person's exercises and the recent ones (#878).
+    var exerciseLibrary: StrengthExerciseLibrary {
+        StrengthExerciseLibrary(from: strengthPreferences)
+    }
+
+    /// Names the last set's exercise, which the next sets carry; `nil` for
+    /// « Exercice libre ». The exercise moves to the head of the recent ones.
+    func chooseExercise(_ id: StrengthExerciseID?) {
+        guard let last = strength?.sets.last else { return }
+        strength?.updateLastSet(exercise: id, reps: last.reps, loadKilograms: last.loadKilograms)
+        if let id {
+            var library = exerciseLibrary
+            library.use(id)
+            library.write(to: strengthPreferences)
+        }
+        refreshActivityTotals(at: clock())
+    }
+
+    /// « Nouvel exercice »: created, kept, and chosen.
+    func createExercise(named name: String) {
+        var library = exerciseLibrary
+        guard let exercise = library.addCustom(named: name) else { return }
+        library.write(to: strengthPreferences)
+        chooseExercise(exercise.id)
     }
 
     /// A strength session picked up after a relaunch: its sets from the

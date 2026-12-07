@@ -13,6 +13,8 @@ struct WatchStrengthRest: View {
     let restUntil: Date
     var onSkip: () -> Void
     var onEnd: () -> Void
+    /// « Exercice »: names the set just done (#878).
+    var onPickExercise: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 6) {
@@ -29,6 +31,12 @@ struct WatchStrengthRest: View {
             Text("Série \(status.sets + 1) ensuite")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            Button(action: onPickExercise) {
+                Text(status.exerciseName ?? String(localized: "Choisir l'exercice"))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+            }
+            .accessibilityHint(Text("Nomme la série que tu viens de faire"))
             Button("Passer", systemImage: "forward.end.fill", action: onSkip)
                 .tint(SessionActivity.strength.tint)
         }
@@ -60,8 +68,10 @@ struct WatchStrengthSetButton: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text("Série \(status.sets + 1)")
+            Text([status.exerciseName, String(localized: "Série \(status.sets + 1)")].compactMap(\.self).joined(separator: " · "))
                 .font(.footnote.weight(.semibold))
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(Text("\(status.sets) séries terminées"))
             Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
@@ -77,6 +87,9 @@ struct WatchStrengthActions {
     var skipRest: () -> Void = {}
     var endRest: () -> Void = {}
     var chooseRest: (RestDuration) -> Void = { _ in }
+    var library: () -> StrengthExerciseLibrary = { StrengthExerciseLibrary() }
+    var chooseExercise: (StrengthExerciseID?) -> Void = { _ in }
+    var createExercise: (String) -> Void = { _ in }
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button
