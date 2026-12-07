@@ -55,6 +55,10 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
 
     private func store(_ context: [String: Any]) {
         receivePhoneSession(context)
+        // The routines prepared on the iPhone (#883), the newest kept.
+        if let book = RoutineBook(transferUserInfo: context) {
+            RoutineBookPreference.keep(book, in: WatchSyncStore.sharedDefaults)
+        }
         guard let data = context["payload"] as? Data,
               let payload = try? JSONDecoder().decode(WatchSyncPayload.self, from: data) else { return }
         Task { @MainActor in

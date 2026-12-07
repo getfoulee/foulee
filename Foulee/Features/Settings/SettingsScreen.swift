@@ -45,6 +45,8 @@ struct SettingsScreen: View {
                                 remindersEnabled: preferences.hydrationRemindersEnabled,
                                 intervalMinutes: preferences.hydrationIntervalMinutes
                             ))
+                            Divider()
+                            link(.routines, summary: String(localized: "\(RoutineStore.stored().routines.count) routines pour ta montre"))
                         }
                         GlassSection {
                             link(.notifications, summary: SettingsSummary.notifications(
