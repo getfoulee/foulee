@@ -33,6 +33,10 @@ struct SessionDetailTests {
         #expect(received == sent)
         #expect(received.exerciseName(custom) == "Presse à mollets")
         #expect(SessionDetail(transferUserInfo: ["lastSport": Data()]) == nil)
+
+        var newer = sent
+        newer.version = SessionDetail.currentVersion + 1
+        #expect(SessionDetail(transferUserInfo: newer.transferUserInfo) == nil)
     }
 
     @Test("One detail per leg, the newest first, empty ones dropped")

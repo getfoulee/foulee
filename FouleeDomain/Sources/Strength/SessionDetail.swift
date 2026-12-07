@@ -77,10 +77,12 @@ nonisolated public struct SessionDetail: Codable, Equatable, Sendable {
         return [Self.transferKey: data]
     }
 
-    /// The detail a user info carries; `nil` for any other user info.
+    /// The detail a user info carries; `nil` for any other user info, and
+    /// for one written by a newer watch app this iPhone cannot read right.
     public init?(transferUserInfo userInfo: [String: Any]) {
         guard let data = userInfo[Self.transferKey] as? Data,
-              let detail = try? JSONDecoder().decode(Self.self, from: data) else { return nil }
+              let detail = try? JSONDecoder().decode(Self.self, from: data),
+              detail.version <= Self.currentVersion else { return nil }
         self = detail
     }
 }
