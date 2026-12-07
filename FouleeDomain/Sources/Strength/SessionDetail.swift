@@ -26,7 +26,7 @@ nonisolated public struct IntervalStepRecord: Codable, Equatable, Sendable {
 /// exercise, reps and load, or the steps of its interval plan. The watch
 /// sends it to the iPhone when the session is saved; the iPhone keeps it on
 /// the device, tied to the workout by its outing leg (#316).
-nonisolated public struct SessionDetail: Codable, Equatable, Sendable {
+nonisolated public struct SessionDetail: Codable, Equatable, Identifiable, Sendable {
     public static let currentVersion = 1
 
     public var version: Int
@@ -57,6 +57,11 @@ nonisolated public struct SessionDetail: Codable, Equatable, Sendable {
 
     public var leg: OutingLeg {
         OutingLeg(outingID: outingID, index: legIndex)
+    }
+
+    /// One detail per leg (#882): the editor is presented by it.
+    public var id: String {
+        "\(outingID.uuidString)#\(legIndex)"
     }
 
     /// Whether there is anything to keep.
