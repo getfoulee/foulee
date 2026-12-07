@@ -29,6 +29,8 @@ struct WatchIdleScreen: View {
     var choice: () -> SportChoice.Resolved = { WatchRootView.sportChoice() }
     /// Start now.
     var onStart: (SessionActivity) -> Void
+    /// A sport chosen with « Intervalles » on (#880).
+    var onChooseIntervals: (SessionActivity) -> Void = { _ in }
     /// « Autre sport ».
     var onChooseSport: () -> Void
     /// Backed out of the picker without starting anything.
@@ -43,6 +45,7 @@ struct WatchIdleScreen: View {
                 sections: choice.sections,
                 current: choice.activity,
                 onChoose: onStart,
+                onChooseIntervals: onChooseIntervals,
                 onCancel: onCancel
             )
         } else {

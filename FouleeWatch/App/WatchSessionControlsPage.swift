@@ -21,6 +21,8 @@ struct WatchSessionControlsPage: View {
     var onNextStage: () -> Void = {}
     /// The rest between sets, chosen here (#876).
     var onChooseRest: (RestDuration) -> Void = { _ in }
+    /// The next step of an interval plan (#880).
+    var onNextInterval: () -> Void = {}
     var onStop: () -> Void
 
     @State private var isChoosingRest = false
@@ -58,6 +60,17 @@ struct WatchSessionControlsPage: View {
                         systemImage: "forward.end.fill",
                         tint: .blue,
                         action: onNextStage
+                    )
+                    .disabled(isSaving)
+                }
+
+                // An interval plan's next step (#880), whatever its goal.
+                if let step = metrics.intervals?.step {
+                    WatchControlButton(
+                        title: "Étape suivante",
+                        systemImage: "forward.end.fill",
+                        tint: step.kind.tint,
+                        action: onNextInterval
                     )
                     .disabled(isSaving)
                 }

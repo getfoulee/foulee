@@ -21,7 +21,11 @@ struct WatchActivityChoiceView: View {
     /// The sport « Démarrer » starts now, marked.
     var current: SessionActivity
     var onChoose: (SessionActivity) -> Void
+    /// The sport chosen with « Intervalles » on (#880): its plan comes first.
+    var onChooseIntervals: (SessionActivity) -> Void = { _ in }
     var onCancel: () -> Void
+
+    @State private var withIntervals = false
 
     var body: some View {
         NavigationStack {
@@ -33,6 +37,8 @@ struct WatchActivityChoiceView: View {
                         .minimumScaleFactor(0.7)
                         .padding(.bottom, 2)
                         .accessibilityAddTraits(.isHeader)
+                    // Garmin's « Intervalles » (#880): a plan before the start.
+                    Toggle("Intervalles", isOn: $withIntervals)
                     rows(sections.favorites)
                     if !sections.others.isEmpty {
                         Text("Autres sports")
@@ -61,7 +67,13 @@ struct WatchActivityChoiceView: View {
             WatchActivityChoiceButton(
                 activity: activity,
                 isCurrent: activity == current,
-                select: { onChoose(activity) }
+                select: {
+                    if withIntervals, IntervalPlan.isOffered(to: activity.sport.descriptor) {
+                        onChooseIntervals(activity)
+                    } else {
+                        onChoose(activity)
+                    }
+                }
             )
         }
     }

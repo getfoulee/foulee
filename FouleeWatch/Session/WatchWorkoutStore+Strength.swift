@@ -1,5 +1,4 @@
 import FouleeDomain
-import FouleeHealth
 import Foundation
 
 /// What the screen shows of a strength session (#876): the sets done, the
@@ -40,13 +39,7 @@ extension WatchWorkoutStore {
         guard tracker.sets.count > count, let set = tracker.sets.last else { return }
         strength = tracker
         refreshActivityTotals(at: now)
-        guard let handle = sessionHandle else { return }
-        do {
-            try await handle.addSegment(DateInterval(start: set.start, end: set.end))
-        } catch {
-            // The set stays on screen; only Santé misses its mark.
-            FouleeLog.session.error("série non marquée : \(error.localizedDescription, privacy: .public)")
-        }
+        await markSegment(DateInterval(start: set.start, end: set.end))
     }
 
     /// « Passer »: the next set starts now.

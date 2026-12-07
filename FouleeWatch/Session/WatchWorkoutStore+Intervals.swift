@@ -1,0 +1,117 @@
+import FouleeDomain
+import FouleeHealth
+import Foundation
+
+/// An interval plan under way (#880), and when its step began on the clock:
+/// the plan counts active time, Santé's segments want dates.
+nonisolated struct IntervalRun: Codable, Equatable, Sendable {
+    var progress: IntervalProgress
+    var stepStartedAt: Date
+}
+
+/// What the screen shows of an interval plan (#880).
+nonisolated struct IntervalStatus: Equatable, Sendable {
+    /// The step under way; `nil` once the plan is done.
+    var step: IntervalStep?
+    var stepIndex: Int
+    var repeats: Int
+    var remaining: IntervalProgress.Remaining?
+    /// When a timed step ends, for a countdown the screen runs on its own;
+    /// `nil` for any other step, and while paused.
+    var endsAt: Date?
+    var effortsDone: Int
+}
+
+/// Custom intervals on the wrist (#880), as Garmin's « Intervalles » button
+/// builds them: the plan is chosen before the session starts, the steps hand
+/// over on their own at their goal, « Suivant » ends an open one.
+///
+/// Each step is written into the workout as a segment. The engine is
+/// `IntervalProgress`, pure and tested in FouleeDomain; it counts the
+/// session's active time, so a pause pauses the step too.
+extension WatchWorkoutStore {
+    static let intervalRunKey = "session.intervalRun"
+
+    /// Starts `plan` from where the session stands.
+    func startIntervals(_ plan: IntervalPlan) {
+        guard case .active = state else { return }
+        let now = clock()
+        let outing = WatchActivityTotals.of(allLegs(at: now), at: now)
+        intervals = IntervalRun(
+            progress: IntervalProgress(plan: plan, elapsed: outing.elapsed, distance: outing.distanceMeters),
+            stepStartedAt: now
+        )
+        saveIntervals()
+        refreshActivityTotals(at: now)
+    }
+
+    /// « Suivant »: ends the step under way now, whatever its goal. A paused
+    /// session resumes first: a step never starts stopped.
+    func nextIntervalStep() async {
+        guard case .active = state, !isSaving, var run = intervals, !run.progress.isFinished else { return }
+        if isPaused { resume() }
+        let now = clock()
+        let outing = WatchActivityTotals.of(allLegs(at: now), at: now)
+        let interval = DateInterval(start: run.stepStartedAt, end: max(now, run.stepStartedAt))
+        run.progress.skip(elapsed: outing.elapsed, distance: outing.distanceMeters)
+        run.stepStartedAt = now
+        intervals = run
+        saveIntervals()
+        refreshActivityTotals(at: now)
+        await markSegment(interval)
+    }
+
+    /// The plan at these totals, a step whose goal is met handed to the next.
+    func intervalStatus(at now: Date, elapsed: TimeInterval, distance: Double) -> IntervalStatus? {
+        guard var run = intervals else { return nil }
+        if !run.progress.advance(elapsed: elapsed, distance: distance).isEmpty {
+            // The new step began where the goal was met, before `now` by the
+            // active time since: pauses inside that gap are ignored.
+            let began = now.addingTimeInterval(-max(0, elapsed - run.progress.stepStartElapsed))
+            let finished = DateInterval(start: run.stepStartedAt, end: max(began, run.stepStartedAt))
+            run.stepStartedAt = began
+            intervals = run
+            saveIntervals()
+            Task { await markSegment(finished) }
+        }
+        let progress = run.progress
+        let remaining = progress.remaining(elapsed: elapsed, distance: distance)
+        let endsAt: Date? = if case .time(let left)? = remaining, pausedSince == nil { now.addingTimeInterval(left) } else { nil }
+        return IntervalStatus(
+            step: progress.currentStep,
+            stepIndex: progress.stepIndex,
+            repeats: progress.plan.repeats,
+            remaining: remaining,
+            endsAt: endsAt,
+            effortsDone: progress.plan.effortsDone(before: progress.stepIndex)
+        )
+    }
+
+    /// Called by the screen when a countdown reaches zero, between two
+    /// batches from HealthKit.
+    func refreshIntervals() {
+        refreshActivityTotals(at: clock())
+    }
+
+    /// The plan of a session the watch relaunches, kept until then.
+    func savedIntervalRun() -> IntervalRun? {
+        (strengthPreferences.object(forKey: Self.intervalRunKey) as? Data)
+            .flatMap { try? JSONDecoder().decode(IntervalRun.self, from: $0) }
+    }
+
+    /// Keeps the plan under way for a relaunch; clears it without one.
+    func saveIntervals() {
+        strengthPreferences.set(intervals.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.intervalRunKey)
+    }
+
+    /// Writes a set or a step into the workout. A segment that will not save
+    /// is only logged: the session goes on.
+    func markSegment(_ interval: DateInterval) async {
+        guard let handle = sessionHandle else { return }
+        do {
+            try await handle.addSegment(interval)
+        } catch {
+            FouleeLog.session.error("segment non marqué : \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}

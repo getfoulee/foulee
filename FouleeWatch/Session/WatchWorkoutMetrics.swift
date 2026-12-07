@@ -60,6 +60,8 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     var triathlon: TriathlonProgress?
     /// A strength session's sets and rest (#876); `nil` for any other sport.
     var strength: StrengthStatus?
+    /// The interval plan under way (#880); `nil` without one.
+    var intervals: IntervalStatus?
     /// The live pace in seconds a kilometre, already quantised, or `nil` when
     /// there is nothing honest to say (issue #300).
     ///

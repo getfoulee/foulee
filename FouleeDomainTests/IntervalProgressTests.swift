@@ -104,4 +104,48 @@ struct IntervalProgressTests {
         #expect(decoded == progress)
         #expect(decoded.plan.version == IntervalPlan.currentVersion)
     }
+
+    @Test("Intervals are offered to the sports that move on their own effort")
+    func offered() {
+        #expect(IntervalPlan.isOffered(to: SportID.running.descriptor))
+        #expect(IntervalPlan.isOffered(to: SportID.strength.descriptor))
+        #expect(IntervalPlan.isOffered(to: SportID.cycling.descriptor))
+        #expect(!IntervalPlan.isOffered(to: SportID.poolSwimming.descriptor))
+        #expect(!IntervalPlan.isOffered(to: SportID.triathlon.descriptor))
+        #expect(!IntervalPlan.isOffered(to: SportID.downhillSkiing.descriptor))
+    }
+
+    @Test("Goals read « 1 min 30 », « 400 m », « 1,5 km »")
+    func labels() {
+        let french = Locale(identifier: "fr_FR")
+        #expect(IntervalPlan.Goal.time(90).label(locale: french) == "1\u{00A0}min 30")
+        #expect(IntervalPlan.Goal.time(45).label(locale: french) == "45\u{00A0}s")
+        #expect(IntervalPlan.Goal.time(1_200).label(locale: french) == "20\u{00A0}min")
+        #expect(IntervalPlan.Goal.distance(meters: 400).label(locale: french) == "400\u{00A0}m")
+        #expect(IntervalPlan.Goal.distance(meters: 1_500).label(locale: french) == "1,5 km")
+        #expect(IntervalPlan.Goal.distance(meters: 2_000).label(locale: french) == "2 km")
+    }
+
+    @Test("Efforts done are counted up to a step")
+    func effortsDone() {
+        #expect(track.effortsDone(before: 0) == 0)
+        #expect(track.effortsDone(before: 3) == 1)
+        #expect(track.effortsDone(before: track.steps.count) == 3)
+    }
+
+    @Test("The last plan of a sport is kept, and one it cannot run is not offered")
+    func preference() {
+        final class Store: SettingsKeyValueStore {
+            var values: [String: Any] = [:]
+            func object(forKey key: String) -> Any? { values[key] }
+            func set(_ value: Any?, forKey key: String) { values[key] = value }
+            func removeObject(forKey key: String) { values[key] = nil }
+        }
+        let store = Store()
+        #expect(IntervalPlanPreference.read(for: .running, from: store) == .standard)
+        IntervalPlanPreference.write(track, for: .running, to: store)
+        #expect(IntervalPlanPreference.read(for: .running, from: store) == track)
+        IntervalPlanPreference.write(track, for: .strength, to: store)
+        #expect(IntervalPlanPreference.read(for: .strength, from: store) == .standard)
+    }
 }
