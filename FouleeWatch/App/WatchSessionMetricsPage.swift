@@ -26,6 +26,8 @@ struct WatchSessionMetricsPage: View {
     /// A strength session's sets and rests (#876).
     var strength = WatchStrengthActions()
 
+    @State private var isPickingExercise = false
+
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
@@ -36,7 +38,13 @@ struct WatchSessionMetricsPage: View {
                     WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
                 } else if let status = metrics.strength, let restUntil = status.restUntil {
                     // The rest measures nothing worth a tile either (#876).
-                    WatchStrengthRest(status: status, restUntil: restUntil, onSkip: strength.skipRest, onEnd: strength.endRest)
+                    WatchStrengthRest(
+                        status: status,
+                        restUntil: restUntil,
+                        onSkip: strength.skipRest,
+                        onEnd: strength.endRest,
+                        onPickExercise: { isPickingExercise = true }
+                    )
                 } else {
                     figures
                     if let status = metrics.strength, !metrics.isPaused {
@@ -45,6 +53,13 @@ struct WatchSessionMetricsPage: View {
                 }
             }
             .padding(.horizontal, 6)
+        }
+        .sheet(isPresented: $isPickingExercise) {
+            WatchExercisePicker(
+                library: strength.library(),
+                onChoose: { strength.chooseExercise($0); isPickingExercise = false },
+                onCreate: { strength.createExercise($0); isPickingExercise = false }
+            )
         }
         // Named for VoiceOver rather than drawn on screen — see the pager's own
         // documentation for why no page here carries a visible header.

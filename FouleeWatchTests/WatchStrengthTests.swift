@@ -17,7 +17,7 @@ struct WatchStrengthTests {
     private func strength(_ activity: SessionActivity = .strength) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.restPreferences = Preferences()
+        store.strengthPreferences = Preferences()
         await store.start(activity: activity)
         return (stub, store)
     }
@@ -120,11 +120,42 @@ struct WatchStrengthTests {
         ]
         stub.recoverable = RecoverableSession(activity: .strength, startedAt: start, elapsed: 600, segments: sets)
         let store = stub.makeStore()
-        store.restPreferences = Preferences()
+        store.strengthPreferences = Preferences()
         await store.recover()
 
         let status = try #require(status(store))
         #expect(status.sets == 2)
         #expect(status.restUntil == nil)
+    }
+
+    @Test("Naming the set just done carries the exercise to the next, and keeps it recent")
+    func chooseExercise() async throws {
+        let (stub, store) = await strength()
+        let preferences = Preferences()
+        store.strengthPreferences = preferences
+        store.chooseExercise(StrengthExerciseID(rawValue: "squat"))
+        #expect(try #require(status(store)).exerciseName == nil, "nothing to name before a first set")
+
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.chooseExercise(StrengthExerciseID(rawValue: "squat"))
+        let named = try #require(status(store))
+        #expect(named.exerciseName == StrengthCatalog.exercise(StrengthExerciseID(rawValue: "squat"))?.name)
+        #expect(store.exerciseLibrary.recentIDs.first?.rawValue == "squat")
+
+        store.skipRest()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        #expect(store.strength?.sets.last?.exercise?.rawValue == "squat")
+    }
+
+    @Test("A new exercise is kept and named on the set")
+    func createExercise() async throws {
+        let (stub, store) = await strength()
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.createExercise(named: "Presse à mollets")
+        #expect(try #require(status(store)).exerciseName == "Presse à mollets")
+        #expect(store.exerciseLibrary.custom.map(\.name) == ["Presse à mollets"])
     }
 }

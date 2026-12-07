@@ -44,7 +44,10 @@ struct WatchRootView: View {
                         finishSet: { Task { await store.finishSet() } },
                         skipRest: { store.skipRest() },
                         endRest: { store.endRestIfDue() },
-                        chooseRest: { store.chooseRest($0) }
+                        chooseRest: { store.chooseRest($0) },
+                        library: { store.exerciseLibrary },
+                        chooseExercise: { store.chooseExercise($0) },
+                        createExercise: { store.createExercise(named: $0) }
                     ),
                     onStop: { Task { await store.stop() } }
                 )

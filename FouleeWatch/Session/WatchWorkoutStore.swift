@@ -89,9 +89,9 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var autoPause: AutoPauseRule?
     /// A triathlon's stage and when it began (#754); nil for any other sport.
     @ObservationIgnored var triathlon: TriathlonProgress?
-    /// A strength session's sets and rests, and where its rest is kept (#876).
+    /// A strength session's sets, and where its rest and exercises are kept (#876, #878).
     @ObservationIgnored var strength: StrengthSetTracker?
-    @ObservationIgnored var restPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
+    @ObservationIgnored var strengthPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
     /// Whether the iPhone's switch lets a ride pause itself, read as each
     /// outing starts.
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
