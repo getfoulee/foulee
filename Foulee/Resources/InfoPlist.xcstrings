@@ -12,7 +12,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
           }
         }
@@ -29,7 +29,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
           }
         }
@@ -46,7 +46,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée. Foulée ne les envoie nulle part."
           }
         }
@@ -63,7 +63,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée enregistre tes sorties comme séances dans Santé, ainsi que l'eau que tu bois."
           }
         }
@@ -80,7 +80,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée utilise ta position pour afficher la météo à ton endroit."
           }
         }
@@ -97,7 +97,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée compte tes pas en direct pendant ta sortie, et reconnaît si tu as marché ou couru."
           }
         }

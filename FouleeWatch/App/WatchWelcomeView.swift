@@ -26,16 +26,19 @@ struct WatchWelcomeView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                // In the scroll, under the text, rather than pinned over it
+                // (#951): the pinned capsule covered the end of the sentence on
+                // a 46 mm watch. Nothing else to do here, so reaching the button
+                // after the last word costs nothing, at any text size.
+                Button(action: onContinue) {
+                    Text("Continuer")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color("AccentColor"))
+                .padding(.top, 4)
             }
             .padding(.horizontal, 8)
-        }
-        .pinnedAction {
-            Button(action: onContinue) {
-                Text("Continuer")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Color("AccentColor"))
         }
     }
 }
