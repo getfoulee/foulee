@@ -35,8 +35,7 @@ struct SettingsScreen: View {
                             Divider()
                             link(.schedule, summary: SettingsSummary.schedule(
                                 days: preferences.activeDays,
-                                start: preferences.walkWindowStart,
-                                end: preferences.walkWindowEnd
+                                slot: preferences.timeSlot
                             ))
                             Divider()
                             link(.hydration, summary: SettingsSummary.hydration(

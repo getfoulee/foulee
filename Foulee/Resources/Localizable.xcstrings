@@ -498,6 +498,16 @@
       },
       "shouldTranslate" : false
     },
+    "%@ · quand tu veux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · whenever you like"
+          }
+        }
+      }
+    },
     "%@ · rappel toutes les %@" : {
       "localizations" : {
         "en" : {
@@ -1359,6 +1369,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tick your favorites: they come first. Your streak counts all your activities."
+          }
+        }
+      }
+    },
+    "Ta série compte toutes tes séances, à toute heure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak counts all your workouts, at any time."
           }
         }
       }
@@ -2693,16 +2713,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Window"
-          }
-        }
-      }
-    },
-    "Fenêtre horaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time window"
           }
         }
       }
