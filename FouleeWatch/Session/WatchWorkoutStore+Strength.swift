@@ -73,7 +73,7 @@ extension WatchWorkoutStore {
         strength?.advance(to: now)
         guard let tracker = strength else { return nil }
         let restUntil: Date? = if case .rest(_, let until) = tracker.phase { until } else { nil }
-        let last = tracker.sets.last
+        let last = tracker.carried
         let exercise = last?.exercise.flatMap { exerciseLibrary.exercise($0) }
         return StrengthStatus(
             sets: tracker.sets.count,
@@ -148,20 +148,53 @@ extension WatchWorkoutStore {
     func chooseExercise(_ id: StrengthExerciseID?) {
         guard let last = strength?.sets.last else { return }
         strength?.updateLastSet(exercise: id, reps: last.reps, loadKilograms: last.loadKilograms)
-        if let id {
-            var library = exerciseLibrary
-            library.use(id)
-            library.write(to: strengthPreferences)
-        }
+        if let id { markUsed(id) }
         refreshActivityTotals(at: clock())
     }
 
     /// « Nouvel exercice »: created, kept, and chosen.
     func createExercise(named name: String) {
+        guard let id = addExercise(named: name) else { return }
+        chooseExercise(id)
+    }
+
+    /// A new exercise named `name`, kept for the next sessions; `nil` for a
+    /// blank name.
+    func addExercise(named name: String) -> StrengthExerciseID? {
         var library = exerciseLibrary
-        guard let exercise = library.addCustom(named: name) else { return }
+        guard let exercise = library.addCustom(named: name) else { return nil }
         library.write(to: strengthPreferences)
-        chooseExercise(exercise.id)
+        return exercise.id
+    }
+
+    /// Moves `id` to the head of the recent exercises.
+    private func markUsed(_ id: StrengthExerciseID) {
+        var library = exerciseLibrary
+        library.use(id)
+        library.write(to: strengthPreferences)
+    }
+
+    /// The reps and load of each exercise's last set (#949).
+    var lastSets: StrengthLastSets {
+        StrengthLastSets(from: strengthPreferences)
+    }
+
+    /// The first set of a free session, chosen before it started (#949):
+    /// « Planifier », or « Exercice libre » with a name.
+    func openStrength(with details: StrengthSetDetails) {
+        guard strength != nil else { return }
+        strength?.open(with: details)
+        if let id = details.exercise { markUsed(id) }
+        refreshActivityTotals(at: clock())
+    }
+
+    /// Keeps the last set of each exercise of the session ending, for the
+    /// next « Planifier » (#949).
+    func rememberLastSets() {
+        guard let sets = strength?.sets, !sets.isEmpty else { return }
+        var last = lastSets
+        last.record(sets)
+        last.write(to: strengthPreferences)
     }
 
     /// A strength session picked up after a relaunch: its sets from the

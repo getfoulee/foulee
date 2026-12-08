@@ -19,6 +19,8 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     public private(set) var phase: Phase
     /// The routine guiding the sets, if any (#884).
     public private(set) var plan: RoutinePlan?
+    /// What the first set is done on, chosen before the session (#949).
+    public private(set) var opening: StrengthSetDetails?
 
     /// A session whose first set starts at `start`.
     public init(start: Date) {
@@ -40,19 +42,37 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         session.sets
     }
 
+    /// What the set under way is done on: the last set's details, or before
+    /// the first one, those chosen at the start (#949).
+    public var carried: StrengthSetDetails? {
+        sets.last.map(StrengthSetDetails.init) ?? opening
+    }
+
+    /// Names the first set before it is done (#949): « Planifier » or
+    /// « Exercice libre » with a name. Ignored once a set is recorded.
+    public mutating func open(with details: StrengthSetDetails) {
+        guard sets.isEmpty else { return }
+        opening = StrengthSetDetails(
+            exercise: details.exercise,
+            reps: details.reps.map { max(0, $0) },
+            loadKilograms: details.loadKilograms.map { max(0, $0) }
+        )
+    }
+
     /// « Série terminée »: the set under way ends at `now` and a rest of
     /// `rest` starts. Ignored during a rest — a second tap never records an
     /// empty set.
     ///
-    /// The new set takes the exercise, reps and load of the one before it:
-    /// the next set is most often the same again, and #877 lets the person
-    /// correct it during the rest.
+    /// The new set takes the exercise, reps and load of the one before it,
+    /// or for the first, those chosen at the start (#949): the next set is
+    /// most often the same again, and #877 lets the person correct it during
+    /// the rest.
     ///
     /// Under a routine (#884), the set takes the routine's target instead,
     /// and the routine's rest.
     public mutating func finishSet(at now: Date, rest: RestDuration) {
         guard case .effort(let since) = phase else { return }
-        let previous = session.sets.last
+        let previous = carried
         let target = plan?.current
         session.sets.append(
             StrengthSet(

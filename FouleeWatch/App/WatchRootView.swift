@@ -14,6 +14,8 @@ struct WatchRootView: View {
     @State private var intervalsWaitingForPlan: SessionActivity?
     /// The first launch's greeting, before Santé asks for anything (#926).
     @State private var showsWelcome = WatchRootView.needsWelcome()
+    /// A free strength session waiting for its first set (#949).
+    @State private var strengthWaitingForStart: SessionActivity?
     private let pendingStart = WatchPendingStart.shared
     /// A session that outlived the app, to pick up (issue #554).
     private let recovery = WatchWorkoutRecovery.shared
@@ -114,6 +116,21 @@ struct WatchRootView: View {
                 )
             }
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { strengthWaitingForStart != nil },
+            set: { if !$0 { strengthWaitingForStart = nil } }
+        )) {
+            if let activity = strengthWaitingForStart {
+                WatchStrengthStartView(
+                    activity: activity,
+                    library: store.exerciseLibrary,
+                    lastSets: store.lastSets,
+                    onCreate: { store.addExercise(named: $0) },
+                    onStart: { beginStrength(activity, opening: $0) },
+                    onCancel: { strengthWaitingForStart = nil }
+                )
+            }
+        }
         .task { await WatchWaterBackgroundDelivery.start() }
         // A session that outlived the app first (issue #554): a start the
         // phone asked for must not open a second one beside it. Then a start
@@ -142,7 +159,7 @@ struct WatchRootView: View {
             today: todayStore,
             errorMessage: store.lastError,
             isChoosingActivity: isChoosingActivity,
-            onStart: begin,
+            onStart: { begin($0) },
             onChooseIntervals: { activity in
                 isChoosingActivity = false
                 intervalsWaitingForPlan = activity
@@ -166,16 +183,23 @@ struct WatchRootView: View {
     private func startIfAsked() {
         let activity = pendingStart.take()
         guard case .idle = store.state, phoneSession.shown(at: .now) == nil, let activity else { return }
-        begin(activity)
+        // Nobody may be looking at the wrist: a strength session starts free
+        // rather than waiting on its first set (#949).
+        begin(activity, choosingFirstSet: false)
     }
 
     /// One place a session begins, whatever chose the sport. It becomes the
     /// one « Démarrer » starts next (#743).
-    private func begin(_ activity: SessionActivity) {
+    private func begin(_ activity: SessionActivity, choosingFirstSet: Bool = true) {
         isChoosingActivity = false
         // A swim asks for its pool first (#751).
         guard !activity.sport.descriptor.countsPoolLengths else {
             swimWaitingForPool = activity
+            return
+        }
+        // A free strength session asks for its first set, or starts free (#949).
+        guard !choosingFirstSet || !activity.sport.descriptor.capabilities.contains(.sets) else {
+            strengthWaitingForStart = activity
             return
         }
         Self.recordStart(of: activity, at: .now)
@@ -201,6 +225,16 @@ struct WatchRootView: View {
         Task {
             await store.start(activity: routine.activity)
             store.startRoutine(routine)
+        }
+    }
+
+    /// A free strength session (#949), on the set chosen before it, if any.
+    private func beginStrength(_ activity: SessionActivity, opening: StrengthSetDetails?) {
+        strengthWaitingForStart = nil
+        Self.recordStart(of: activity, at: .now)
+        Task {
+            await store.start(activity: activity)
+            if let opening { store.openStrength(with: opening) }
         }
     }
 

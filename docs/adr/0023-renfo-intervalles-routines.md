@@ -1,7 +1,7 @@
 # ADR 0023 — Renfo en salle, intervalles et routines : Foulée porte son propre moteur de séance
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : épic [#874](https://github.com/getfoulee/foulee/issues/874) — [#875](https://github.com/getfoulee/foulee/issues/875) à [#886](https://github.com/getfoulee/foulee/issues/886)
+- **Issues** : épic [#874](https://github.com/getfoulee/foulee/issues/874) — [#875](https://github.com/getfoulee/foulee/issues/875) à [#886](https://github.com/getfoulee/foulee/issues/886) ; départ du renfo libre : [#949](https://github.com/getfoulee/foulee/issues/949) (épic [#908](https://github.com/getfoulee/foulee/issues/908))
 - **Revient sur** : ADR 0022, D3 (« sans moteur d'entraînement »)
 - **Complète** : ADR 0008 (interface montre), ADR 0018 (un sport est une configuration)
 
@@ -32,6 +32,7 @@ Deux limites des API d'Apple décident de la forme :
 ### D3 — La montre d'abord, l'iPhone ensuite
 
 - Sur la montre : « Série terminée », le repos (1 à 3 min, mémorisé), les répétitions et la charge à la couronne pendant le repos (pas de 2,5 kg pour la barre, 0,5 kg pour les haltères), le catalogue d'exercices, les intervalles, la routine guidée.
+- Le départ d'un renfo libre (sans routine) n'est plus toujours immédiat (#949) : la montre propose « Planifier » (l'exercice par muscle, puis les répétitions et la charge, préremplies avec la dernière série de cet exercice ; la séance démarre sur cette série) ou « Exercice libre » (un nom dicté facultatif, puis le départ aussitôt). Pendant la séance, rien ne change : le repos permet toujours de changer d'exercice, de répétitions et de charge. Une routine garde son départ guidé, et un départ demandé par l'iPhone ou par Siri (`StartOutingIntent`) démarre en exercice libre, sans attendre devant cet écran.
 - Sur l'iPhone : le détail des séries et des étapes, leur correction après coup, les routines (Réglages › Routines) et la progression. Une routine part vers la montre dans le contexte d'application, datée : la plus récente gagne.
 
 ### D4 — Un catalogue à identifiants stables
