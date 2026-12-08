@@ -4,7 +4,7 @@
 #
 #   tools/check_build.sh
 #
-# Four passes, logged into build/check (gitignored):
+# Five passes, logged into build/check (gitignored):
 #
 #   1. SwiftLint, strict, when it is installed.
 #   2. FouleeDomain's tests on macOS — no simulator, a few seconds.
@@ -12,6 +12,8 @@
 #      (`build-for-testing`, iOS Simulator).
 #   4. The watch app and FouleeWatchTests (`build-for-testing`, watchOS
 #      Simulator).
+#   5. The Info.plist strings: reviewed in French and English, and shipped in
+#      French by the bundles just built.
 #
 # Builds for this Mac's architecture only: a generic simulator destination
 # would otherwise compile every architecture. The simulator tests themselves
@@ -77,6 +79,10 @@ pass watchos xcodebuild build-for-testing \
     -workspace Foulee.xcworkspace -scheme FouleeWatch \
     -destination 'generic/platform=watchOS Simulator' \
     -derivedDataPath "$dd" ARCHS="$arch" ONLY_ACTIVE_ARCH=NO
+
+# Every Info.plist string reviewed in French and English, and the French the
+# bundles just built ship matching their Info.plist (issue #951).
+pass infoplist tools/check_infoplist_strings.py "$dd/Build/Products"
 
 if [ ${#failed[@]} -gt 0 ]; then
     echo "✖ failed: ${failed[*]} (logs in $out/)"

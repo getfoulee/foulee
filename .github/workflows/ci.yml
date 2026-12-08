@@ -128,6 +128,11 @@ jobs:
       # edit between releases; a stray comma there must not wait until release
       # day. One file per invocation: each script has top-level code, and only
       # a `main.swift` may have that when several files share a compilation.
+      # A French permission prompt left « new » in an InfoPlist.xcstrings is
+      # dropped from the build, and the prompt shows in English (issue #951).
+      - name: Check the Info.plist strings
+        run: tools/check_infoplist_strings.py
+
       - name: Type-check the release scripts (tools/)
         run: |
           # Not named `status`: that identifier is read-only in zsh, so the

@@ -12,7 +12,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ainsi que tes séances et leur fréquence cardiaque, pour afficher ta journée au poignet. Foulée ne les envoie nulle part."
           }
         }
@@ -29,7 +29,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée enregistre tes sorties comme séances dans Santé, avec les pas, la distance, les calories et la fréquence cardiaque mesurés au poignet, ainsi que l'eau que tu bois."
           }
         }
@@ -46,7 +46,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée utilise ta position pendant ta sortie pour tracer ton parcours sur le plan."
           }
         }
@@ -63,7 +63,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Foulée lit les mouvements détectés au poignet pour reconnaître ton activité pendant ta sortie."
           }
         }
