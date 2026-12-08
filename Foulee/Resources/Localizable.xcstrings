@@ -1853,6 +1853,16 @@
         }
       }
     },
+    "Le rappel du soir n'arrive que si ton objectif du jour n'est pas atteint." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The evening reminder only comes if you haven't reached today's goal."
+          }
+        }
+      }
+    },
     "séance d'elliptique" : {
       "localizations" : {
         "en" : {
@@ -3253,6 +3263,16 @@
         }
       }
     },
+    "Ton objectif du jour t'attend : il est encore temps de bouger." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goal is waiting: there's still time to move."
+          }
+        }
+      }
+    },
     "Marche" : {
       "localizations" : {
         "en" : {
@@ -4329,6 +4349,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Rappel du soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evening reminder"
           }
         }
       }
@@ -5672,6 +5702,16 @@
     "–" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "À %@, si ton objectif du jour n'est pas atteint." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At %@, if you haven't reached today's goal."
+          }
+        }
+      }
     },
     "—" : {
       "localizations" : {},

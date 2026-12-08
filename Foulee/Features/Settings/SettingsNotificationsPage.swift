@@ -15,11 +15,7 @@ struct SettingsNotificationsPage: View {
         VStack(spacing: 16) {
             permissionBanner
             GlassSection {
-                SettingsToggle(
-                    "Rappel avant ta sortie",
-                    detail: "10 minutes avant ta fenêtre, sur les jours actifs.",
-                    isOn: $preferences.notificationsEnabled
-                )
+                outingReminderToggle
                 Divider()
                 SettingsToggle(
                     "Récap de la semaine et du mois",
@@ -37,6 +33,24 @@ struct SettingsNotificationsPage: View {
                     hydrationReminder
                 }
             }
+        }
+    }
+
+    /// Before the time slot, or in the evening without one (#932).
+    @ViewBuilder
+    private var outingReminderToggle: some View {
+        if preferences.timeSlotEnabled {
+            SettingsToggle(
+                "Rappel avant ta sortie",
+                detail: "10 minutes avant ta fenêtre, sur les jours actifs.",
+                isOn: $preferences.notificationsEnabled
+            )
+        } else {
+            SettingsToggle(
+                "Rappel du soir",
+                detail: "À \(preferences.eveningReminderTime.clockText), si ton objectif du jour n'est pas atteint.",
+                isOn: $preferences.notificationsEnabled
+            )
         }
     }
 

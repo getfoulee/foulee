@@ -40,6 +40,7 @@ struct OutingReminderSchedulerTests {
     func syncCallsClient() async {
         let captured = LockedRef<[OutingReminder]>([])
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
                 replaceOutingReminders: { captured.set($0) },
@@ -67,18 +68,11 @@ struct OutingReminderSchedulerTests {
         #expect(OutingReminderScheduler.reminders(for: prefs).isEmpty)
     }
 
-    @Test("Without a time slot, no reminder before it")
-    func noTimeSlotNoReminder() {
-        let prefs = UserPreferences(defaults: cleanDefaults())
-        prefs.activeDays = [.monday, .tuesday]
-        prefs.timeSlotEnabled = false
-        #expect(OutingReminderScheduler.reminders(for: prefs).isEmpty)
-    }
-
     @Test("A throwing client is swallowed at the scheduler boundary")
     func syncSwallowsErrors() async {
         nonisolated struct Boom: Error {}
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
                 replaceOutingReminders: { _ in throw Boom() },
@@ -95,6 +89,7 @@ struct OutingReminderSchedulerTests {
     func syncRequestsAuthorizationWhenEnabled() async {
         let requested = LockedRef<Bool>(false)
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { requested.set(true); return true },
                 replaceOutingReminders: { _ in },
@@ -117,6 +112,7 @@ struct OutingReminderSchedulerTests {
     func syncSkipsAuthorizationWhenDisabled() async {
         let requested = LockedRef<Bool>(false)
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { requested.set(true); return true },
                 replaceOutingReminders: { _ in },
@@ -134,6 +130,7 @@ struct OutingReminderSchedulerTests {
     func snoozeForwardsInterval() async {
         let captured = LockedRef<TimeInterval?>(nil)
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
                 replaceOutingReminders: { _ in },
@@ -149,6 +146,7 @@ struct OutingReminderSchedulerTests {
     func snoozeSwallowsErrors() async {
         nonisolated struct Boom: Error {}
         await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
                 replaceOutingReminders: { _ in },

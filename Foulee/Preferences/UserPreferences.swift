@@ -32,6 +32,11 @@ final class UserPreferences {
     var timeSlotEnabled: Bool {
         didSet { save(timeSlotEnabled, forKey: Keys.timeSlotEnabled) }
     }
+    /// The hour of the evening reminder that replaces the slot's when there is
+    /// none (#932): sent only on an active day whose goal is not reached yet.
+    var eveningReminderTime: TimeOfDay {
+        didSet { save(eveningReminderTime.rawMinutes, forKey: Keys.eveningReminderTime) }
+    }
     var minutesGoal: Int {
         didSet { save(minutesGoal, forKey: Keys.minutesGoal) }
     }
@@ -155,6 +160,7 @@ final class UserPreferences {
             key: Keys.walkWindowEnd,
             in: defaults
         )
+        self.eveningReminderTime = Self.eveningReminderTime(in: defaults)
         self.minutesGoal = (defaults.object(forKey: Keys.minutesGoal) as? Int) ?? 20
         self.stepsGoal = (defaults.object(forKey: Keys.stepsGoal) as? Int) ?? 6_000
         let hasCompletedOnboarding = defaults.bool(forKey: Keys.hasCompletedOnboarding)
@@ -202,6 +208,29 @@ final class UserPreferences {
 
 nonisolated extension UserPreferences {
     static let pausesRidesAtStopsKey = "preferences.pausesRidesAtStops"
+    static let timeSlotEnabledKey = "preferences.timeSlotEnabled"
+    static let notificationsEnabledKey = "preferences.notificationsEnabled"
+    static let eveningReminderTimeKey = "preferences.eveningReminderTime"
+    static let defaultEveningReminderTime = TimeOfDay(hour: 18, minute: 0)
+
+    static func eveningReminderTime(in defaults: UserDefaults) -> TimeOfDay {
+        // A value out of the day (a damaged synced setting) falls back.
+        guard let raw = defaults.object(forKey: eveningReminderTimeKey) as? Int, (0..<24 * 60).contains(raw) else {
+            return defaultEveningReminderTime
+        }
+        return TimeOfDay(rawMinutes: raw)
+    }
+
+    /// The evening reminder as a background wake reads it (#932): its hour
+    /// when it is on — reminders on, no time slot — else `nil`. Same keys and
+    /// fallbacks as `init`; a missing slot flag is an install from before it,
+    /// which has a slot.
+    static func eveningReminderTime(ifOnIn defaults: UserDefaults) -> TimeOfDay? {
+        let remindersOn = (defaults.object(forKey: notificationsEnabledKey) as? Bool) ?? true
+        let hasSlot = (defaults.object(forKey: timeSlotEnabledKey) as? Bool) ?? true
+        guard remindersOn, !hasSlot else { return nil }
+        return eveningReminderTime(in: defaults)
+    }
 
     /// The auto-pause switch as stored, on when never set (#843). Read by
     /// `PhoneWatchSync` too, off the main actor.
@@ -279,6 +308,7 @@ extension UserPreferences {
         walkWindowStart = fresh.walkWindowStart
         walkWindowEnd = fresh.walkWindowEnd
         timeSlotEnabled = fresh.timeSlotEnabled
+        eveningReminderTime = fresh.eveningReminderTime
         minutesGoal = fresh.minutesGoal
         stepsGoal = fresh.stepsGoal
         notificationsEnabled = fresh.notificationsEnabled
@@ -329,11 +359,12 @@ private enum Keys {
     static let activeDays = "preferences.activeDays"
     static let walkWindowStart = "preferences.walkWindowStart"
     static let walkWindowEnd = "preferences.walkWindowEnd"
-    static let timeSlotEnabled = "preferences.timeSlotEnabled"
+    static let timeSlotEnabled = UserPreferences.timeSlotEnabledKey
+    static let eveningReminderTime = UserPreferences.eveningReminderTimeKey
     static let minutesGoal = "preferences.minutesGoal"
     static let stepsGoal = "preferences.stepsGoal"
     static let hasCompletedOnboarding = "preferences.hasCompletedOnboarding"
-    static let notificationsEnabled = "preferences.notificationsEnabled"
+    static let notificationsEnabled = UserPreferences.notificationsEnabledKey
     static let themeMode = "preferences.themeMode"
     static let hydrationEnabled = "preferences.hydrationEnabled"
     static let hydrationGoalML = "preferences.hydrationGoalML"
@@ -353,7 +384,8 @@ private enum Keys {
     /// Everything iCloud carries: all but the onboarding flag, which says
     /// what this iPhone has been through, not what its owner chose.
     static let synced = [
-        activeDays, walkWindowStart, walkWindowEnd, timeSlotEnabled, minutesGoal, stepsGoal,
+        activeDays, walkWindowStart, walkWindowEnd, timeSlotEnabled, eveningReminderTime,
+        minutesGoal, stepsGoal,
         notificationsEnabled, themeMode, hydrationEnabled, hydrationGoalML,
         hydrationGlassML, hydrationRemindersEnabled, hydrationWindowStart,
         hydrationWindowEnd, hydrationIntervalMinutes, hydrationSnoozeMinutes,

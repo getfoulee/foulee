@@ -177,6 +177,7 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     if let waterML = measured.waterML { snapshot.waterML = waterML }
     if let streak { snapshot.streak = streak }
     SharedStore.write(snapshot)
+    await EveningReminderSkip.run(minutes: snapshot.minutes, now: now, defaults: defaults)
     // The watch complication reads what the phone pushed (`WatchSyncStore`),
     // not the shared snapshot — without this it would keep a pre-repair streak
     // all day for a user who never opens the app (issue #194). Only on a real

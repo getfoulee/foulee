@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -30,12 +31,30 @@ struct SettingsSchedulePage: View {
             )
             if preferences.timeSlotEnabled {
                 TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
+            } else {
+                eveningReminderPicker
             }
         }
     }
 
-    private var footer: LocalizedStringResource? {
-        preferences.timeSlotEnabled ? "Le rappel de sortie arrive 10 minutes avant son début." : nil
+    private var footer: LocalizedStringResource {
+        preferences.timeSlotEnabled
+            ? "Le rappel de sortie arrive 10 minutes avant son début."
+            : "Le rappel du soir n'arrive que si ton objectif du jour n'est pas atteint."
+    }
+
+    /// Without a slot, the hour of the evening reminder (#932).
+    private var eveningReminderPicker: some View {
+        DatePicker(
+            "Rappel du soir",
+            selection: Binding(
+                get: { preferences.eveningReminderTime.dateToday() },
+                set: { preferences.eveningReminderTime = TimeOfDay(date: $0) }
+            ),
+            displayedComponents: .hourAndMinute
+        )
+        .font(FouleeFont.headline)
+        .datePickerStyle(.compact)
     }
 
     private func toggle(day: Weekday) {
