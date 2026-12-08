@@ -498,6 +498,16 @@
       },
       "shouldTranslate" : false
     },
+    "Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        }
+      }
+    },
     "%@ · quand tu veux" : {
       "localizations" : {
         "en" : {
@@ -1149,16 +1159,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
-          }
-        }
-      }
-    },
-    "Apple Watch ou Garmin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Watch or Garmin"
           }
         }
       }
@@ -3377,16 +3377,6 @@
         }
       }
     },
-    "Montre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch"
-          }
-        }
-      }
-    },
     "Montre Garmin" : {
       "localizations" : {
         "en" : {
@@ -3423,6 +3413,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weather at %@"
+          }
+        }
+      }
+    },
+    "TA MONTRE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOUR WATCH"
           }
         }
       }
@@ -3823,6 +3823,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compared with the month before"
+          }
+        }
+      }
+    },
+    "Foulée s'y installe : démarre tes séances au poignet, ton iPhone les suit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foulée installs on it: start your sessions on your wrist, your iPhone follows them."
           }
         }
       }
@@ -5883,6 +5893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load"
+          }
+        }
+      }
+    },
+    "Pas de montre ? Ton iPhone enregistre tes séances tout seul." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No watch? Your iPhone records your sessions on its own."
           }
         }
       }

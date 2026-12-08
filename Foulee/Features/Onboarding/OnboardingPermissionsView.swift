@@ -2,7 +2,8 @@ import Dependencies
 import FouleeDesignSystem
 import SwiftUI
 
-/// Last onboarding screen — Santé and the watch.
+/// Last onboarding screen — Santé, then the watch (#925): the Apple Watch
+/// app and what it does, the Garmin guide, and the iPhone on its own.
 ///
 /// Santé alone is asked here: nothing works without it. The position is asked
 /// at the first outing that draws a route, the notifications after the first
@@ -47,15 +48,57 @@ struct OnboardingPermissionsView: View {
     }
 
     private var rows: some View {
-        VStack(spacing: 12) {
-            permissionRows
-            // A Garmin user has nothing to toggle here — their setup happens
-            // in Garmin Connect, so the guide is offered right where the watch
-            // question comes up.
+        VStack(alignment: .leading, spacing: 12) {
+            PermissionRow(
+                systemIcon: FouleeIcon.heart,
+                color: FouleeColor.danger,
+                title: "Santé (HealthKit)",
+                subtitle: "Pas, distance, calories",
+                isOn: $healthGranted,
+                request: requestHealth
+            )
+            Text("TA MONTRE")
+                .font(FouleeFont.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .tracking(1)
+                .padding(.top, 12)
+            appleWatch
+            // A Garmin user's setup happens in Garmin Connect: the guide is
+            // offered right where the watch question comes up.
             GarminSetupLink { isShowingGarminGuide = true }
                 .padding(14)
                 .fouleeGlass(cornerRadius: 18)
+            Text("Pas de montre ? Ton iPhone enregistre tes séances tout seul.")
+                .font(FouleeFont.footnote)
+                .foregroundStyle(.secondary)
         }
+    }
+
+    /// Nothing to switch on: the watch app installs with the iPhone's, and
+    /// a decorative toggle that did nothing stood here until #925.
+    private var appleWatch: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(FouleeColor.accentMid.opacity(0.15))
+                .frame(width: 40, height: 40)
+                .overlay {
+                    Image(systemName: FouleeIcon.watch)
+                        .font(.system(size: 22))
+                        .foregroundStyle(FouleeColor.accentMid)
+                }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Apple Watch").font(FouleeFont.headline)
+                Text("Foulée s'y installe : démarre tes séances au poignet, ton iPhone les suit.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .fouleeGlass(cornerRadius: 18)
+        .accessibilityElement(children: .combine)
     }
 
     private var footer: some View {
@@ -77,27 +120,6 @@ struct OnboardingPermissionsView: View {
             Text("Foulée lit tes pas, tes sorties et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
                 .font(FouleeFont.body)
                 .foregroundStyle(.secondary)
-        }
-    }
-
-    private var permissionRows: some View {
-        VStack(spacing: 12) {
-            PermissionRow(
-                systemIcon: FouleeIcon.heart,
-                color: FouleeColor.danger,
-                title: "Santé (HealthKit)",
-                subtitle: "Pas, distance, calories",
-                isOn: $healthGranted,
-                request: requestHealth
-            )
-            PermissionRow(
-                systemIcon: FouleeIcon.watch,
-                color: Color(hex: 0x0A84FF),
-                title: "Montre",
-                subtitle: "Apple Watch ou Garmin",
-                isOn: .constant(true),
-                request: { true }
-            )
         }
     }
 
