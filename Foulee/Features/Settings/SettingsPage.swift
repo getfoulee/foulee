@@ -61,11 +61,12 @@ struct SettingsPageView: View {
     @Bindable var preferences: UserPreferences
     let permission: NotificationPermissionStore
     let access: AccessStore
+    let routines: RoutineStore
 
     var body: some View {
         if page == .routines {
             // A list, to reorder and delete in place.
-            RoutinesScreen()
+            RoutinesScreen(store: routines)
         } else {
             pageBody
         }

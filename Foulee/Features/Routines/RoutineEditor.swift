@@ -3,7 +3,9 @@ import FouleeDomain
 import SwiftUI
 
 /// One routine (#883): its name, then its exercises with their targets, or
-/// its sport and interval plan.
+/// its sport and interval plan. Pushed on the stack it is opened from (#917),
+/// never a sheet on a sheet; « Annuler » stands where the back button was, so
+/// leaving without saving is said.
 struct RoutineEditor: View {
     var onSave: (Routine) -> Void
     var onCancel: () -> Void
@@ -17,36 +19,36 @@ struct RoutineEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Nom") {
-                    TextField("Nom", text: $routine.name)
-                        .onChange(of: routine.name) { _, name in
-                            if name.count > Routine.nameLimit { routine.name = String(name.prefix(Routine.nameLimit)) }
-                        }
-                }
-                switch routine.content {
-                case .strength(let exercises):
-                    StrengthRoutineFields(exercises: Binding(
-                        get: { exercises },
-                        set: { routine.content = .strength($0) }
-                    ))
-                case .intervals(let sport, let plan):
-                    IntervalRoutineFields(sport: sport, plan: plan) { sport, plan in
-                        routine.content = .intervals(sport: sport, plan: plan)
+        Form {
+            Section("Nom") {
+                TextField("Nom", text: $routine.name)
+                    .onChange(of: routine.name) { _, name in
+                        if name.count > Routine.nameLimit { routine.name = String(name.prefix(Routine.nameLimit)) }
                     }
+            }
+            switch routine.content {
+            case .strength(let exercises):
+                StrengthRoutineFields(exercises: Binding(
+                    get: { exercises },
+                    set: { routine.content = .strength($0) }
+                ))
+            case .intervals(let sport, let plan):
+                IntervalRoutineFields(sport: sport, plan: plan) { sport, plan in
+                    routine.content = .intervals(sport: sport, plan: plan)
                 }
             }
-            .navigationTitle(routine.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuler", role: .cancel, action: onCancel)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Enregistrer") { onSave(routine) }
-                        .disabled(routine.name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
+        }
+        .navigationTitle(routine.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarBackButtonHidden()
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Annuler", role: .cancel, action: onCancel)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Enregistrer") { onSave(routine) }
+                    .disabled(routine.name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
     }

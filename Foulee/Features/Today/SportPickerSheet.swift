@@ -12,21 +12,55 @@ struct SportPickerSheet: View {
     var onChoose: (SessionActivity) -> Void
     var onClose: () -> Void
 
+    /// The routines, first as on the watch (#917). Read when the sheet opens.
+    @State private var routines = RoutineStore()
+    @State private var editing: Routine?
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                SheetHeader(eyebrow: "Démarrer", title: "Quel sport ?")
-                group("Favoris", sports: sections.favorites)
-                group("Autres sports", sports: sections.others)
+        // A stack so a routine opens its editor by a push, not a sheet on the
+        // sheet (#917); its bar only shows once something is pushed.
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    SheetHeader(eyebrow: "Démarrer", title: "Quel sport ?")
+                    routineGroup
+                    group("Favoris", sports: sections.favorites)
+                    group("Autres sports", sports: sections.others)
+                }
+                .screenColumn()
+                .padding(.top, 28)
+                .padding(.bottom, 20)
             }
-            .screenColumn()
-            .padding(.top, 28)
-            .padding(.bottom, 20)
+            .scrollBounceBehavior(.basedOnSize)
+            .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
+            .toolbar(.hidden, for: .navigationBar)
+            .routineEditor(editing: $editing, store: routines)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationBackground { SheetBackground() }
         .presentationDetents([.medium, .large])
+    }
+
+    /// « Routines » (#917): each opens in its editor, and a new one is one tap
+    /// away. Run on the watch, which guides them set by set.
+    private var routineGroup: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Routines")
+                .font(FouleeFont.headline)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(routines.routines) { routine in
+                Button { editing = routine } label: {
+                    RoutineRow(routine: routine)
+                        .padding(12)
+                        .fouleeGlass(cornerRadius: 16)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityHint("Ouvre la routine")
+            }
+            NewRoutineButtons { editing = $0 }
+                .font(FouleeFont.callout.weight(.semibold))
+                .foregroundStyle(ReadablePalette.purpleText)
+                .frame(minHeight: 44)
+        }
     }
 
     @ViewBuilder
