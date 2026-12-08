@@ -23,6 +23,15 @@ final class UserPreferences {
     var walkWindowEnd: TimeOfDay {
         didSet { save(walkWindowEnd.rawMinutes, forKey: Keys.walkWindowEnd) }
     }
+    /// Whether the outing has a time slot at all (#929). Turning it off keeps
+    /// `walkWindowStart` and `walkWindowEnd`, so turning it back on finds the
+    /// same hours. Screens read `timeSlot`, not this flag.
+    ///
+    /// **Off for a new install, on for an existing one**, told apart like
+    /// `hydrationEnabled`: see `init`.
+    var timeSlotEnabled: Bool {
+        didSet { save(timeSlotEnabled, forKey: Keys.timeSlotEnabled) }
+    }
     var minutesGoal: Int {
         didSet { save(minutesGoal, forKey: Keys.minutesGoal) }
     }
@@ -148,6 +157,7 @@ final class UserPreferences {
         self.stepsGoal = (defaults.object(forKey: Keys.stepsGoal) as? Int) ?? 6_000
         let hasCompletedOnboarding = defaults.bool(forKey: Keys.hasCompletedOnboarding)
         self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.timeSlotEnabled = Self.timeSlotEnabled(in: defaults, hasCompletedOnboarding: hasCompletedOnboarding)
         self.notificationsEnabled = (defaults.object(forKey: Keys.notificationsEnabled) as? Bool) ?? true
         let rawTheme = defaults.string(forKey: Keys.themeMode)
         self.themeMode = rawTheme.flatMap(ThemeMode.init(rawValue:)) ?? .system
@@ -199,6 +209,12 @@ nonisolated extension UserPreferences {
 }
 
 extension UserPreferences {
+    /// The outing's time slot, `nil` when there is none (#929): the one value
+    /// the screens and the reminders read.
+    var timeSlot: ClosedRange<TimeOfDay>? {
+        timeSlotEnabled ? walkWindowStart...walkWindowEnd : nil
+    }
+
     /// Remembers `activity` as the sport « Démarrer » starts next (#743).
     func recordStart(of activity: SessionActivity) {
         lastSport = LastSport(activity, at: date.now)
@@ -256,6 +272,7 @@ extension UserPreferences {
         activeDays = fresh.activeDays
         walkWindowStart = fresh.walkWindowStart
         walkWindowEnd = fresh.walkWindowEnd
+        timeSlotEnabled = fresh.timeSlotEnabled
         minutesGoal = fresh.minutesGoal
         stepsGoal = fresh.stepsGoal
         notificationsEnabled = fresh.notificationsEnabled
@@ -272,6 +289,18 @@ extension UserPreferences {
         recapNotificationsEnabled = fresh.recapNotificationsEnabled
         sessionNotificationsEnabled = fresh.sessionNotificationsEnabled
         pausesRidesAtStops = fresh.pausesRidesAtStops
+    }
+
+    /// A new install starts without a time slot (#929); one that finished
+    /// onboarding before the flag existed keeps the slot it always had.
+    /// Written straight away for a new install, as for hydration, so that
+    /// completing onboarding does not turn the missing key into « existing
+    /// install » on the next launch.
+    private static func timeSlotEnabled(in defaults: UserDefaults, hasCompletedOnboarding: Bool) -> Bool {
+        if defaults.object(forKey: Keys.timeSlotEnabled) == nil, !hasCompletedOnboarding {
+            defaults.set(false, forKey: Keys.timeSlotEnabled)
+        }
+        return (defaults.object(forKey: Keys.timeSlotEnabled) as? Bool) ?? true
     }
 
     /// A stored window end, corrected when it falls before its start (#395) —
@@ -294,6 +323,7 @@ private enum Keys {
     static let activeDays = "preferences.activeDays"
     static let walkWindowStart = "preferences.walkWindowStart"
     static let walkWindowEnd = "preferences.walkWindowEnd"
+    static let timeSlotEnabled = "preferences.timeSlotEnabled"
     static let minutesGoal = "preferences.minutesGoal"
     static let stepsGoal = "preferences.stepsGoal"
     static let hasCompletedOnboarding = "preferences.hasCompletedOnboarding"
@@ -317,7 +347,7 @@ private enum Keys {
     /// Everything iCloud carries: all but the onboarding flag, which says
     /// what this iPhone has been through, not what its owner chose.
     static let synced = [
-        activeDays, walkWindowStart, walkWindowEnd, minutesGoal, stepsGoal,
+        activeDays, walkWindowStart, walkWindowEnd, timeSlotEnabled, minutesGoal, stepsGoal,
         notificationsEnabled, themeMode, hydrationEnabled, hydrationGoalML,
         hydrationGlassML, hydrationRemindersEnabled, hydrationWindowStart,
         hydrationWindowEnd, hydrationIntervalMinutes, hydrationSnoozeMinutes,

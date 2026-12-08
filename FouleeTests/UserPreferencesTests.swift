@@ -51,6 +51,84 @@ struct UserPreferencesTests {
         #expect(UserPreferences(defaults: defaults).hydrationEnabled == choice)
     }
 
+    /// #929: a new install starts without a time slot, and keeps none once
+    /// onboarding completes and the app relaunches.
+    @Test("A new install starts without a time slot")
+    func newInstallHasNoTimeSlot() {
+        let defaults = cleanDefaults()
+        let prefs = UserPreferences(defaults: defaults)
+        #expect(prefs.timeSlot == nil)
+
+        prefs.hasCompletedOnboarding = true
+        #expect(UserPreferences(defaults: defaults).timeSlot == nil)
+    }
+
+    /// #929: an update changes nothing for someone already set up.
+    @Test("An existing install keeps its time slot after the update")
+    func existingInstallKeepsTimeSlot() throws {
+        let defaults = cleanDefaults()
+        defaults.set(true, forKey: "preferences.hasCompletedOnboarding")
+        defaults.set(TimeOfDay(hour: 12, minute: 15).rawMinutes, forKey: "preferences.walkWindowStart")
+        defaults.set(TimeOfDay(hour: 13, minute: 0).rawMinutes, forKey: "preferences.walkWindowEnd")
+
+        let slot = try #require(UserPreferences(defaults: defaults).timeSlot)
+
+        #expect(slot == TimeOfDay(hour: 12, minute: 15)...TimeOfDay(hour: 13, minute: 0))
+        // Read, not written: the existing keys are all there is.
+        #expect(defaults.object(forKey: "preferences.timeSlotEnabled") == nil)
+    }
+
+    @Test("Turning the time slot off keeps its hours for when it comes back")
+    func timeSlotOffKeepsHours() throws {
+        let defaults = cleanDefaults()
+        let first = UserPreferences(defaults: defaults)
+        first.timeSlotEnabled = true
+        first.walkWindowStart = TimeOfDay(hour: 7, minute: 0)
+        first.walkWindowEnd = TimeOfDay(hour: 8, minute: 0)
+        first.timeSlotEnabled = false
+
+        let second = UserPreferences(defaults: defaults)
+        #expect(second.timeSlot == nil)
+        #expect(defaults.integer(forKey: "preferences.walkWindowStart") == TimeOfDay(hour: 7, minute: 0).rawMinutes)
+
+        second.timeSlotEnabled = true
+        let slot = try #require(second.timeSlot)
+        #expect(slot == TimeOfDay(hour: 7, minute: 0)...TimeOfDay(hour: 8, minute: 0))
+    }
+
+    @Test("The time slot switch follows the other iPhones through iCloud")
+    func timeSlotSyncs() {
+        let cloud = cleanDefaults()
+        let prefs = withDependencies {
+            $0.date.now = Date(timeIntervalSince1970: 1_000)
+        } operation: {
+            UserPreferences(defaults: cleanDefaults(), cloud: cloud)
+        }
+        prefs.timeSlotEnabled = true
+        #expect(cloud.object(forKey: "preferences.timeSlotEnabled") as? Bool == true)
+
+        cloud.set(false, forKey: "preferences.timeSlotEnabled")
+        cloud.set(2_000.0, forKey: CloudSettingsSync.modifiedAtKey)
+        prefs.syncWithCloud()
+
+        #expect(prefs.timeSlot == nil)
+    }
+
+    @Test("A reset leaves no time slot, as on a new install")
+    func resetRemovesTimeSlot() {
+        let prefs = withDependencies {
+            $0.outingMerges = OutingMergeClient(read: { [] }, write: { _ in })
+        } operation: {
+            UserPreferences(defaults: cleanDefaults())
+        }
+        prefs.hasCompletedOnboarding = true
+        prefs.timeSlotEnabled = true
+
+        prefs.reset()
+
+        #expect(prefs.timeSlot == nil)
+    }
+
     @Test("Edits round-trip through UserDefaults across instances")
     func roundTrip() {
         let defaults = cleanDefaults()

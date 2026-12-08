@@ -17,6 +17,12 @@ struct TimeOfDayTests {
         #expect(TimeOfDay(rawMinutes: 25 * 60) == TimeOfDay(hour: 1, minute: 0))
     }
 
+    @Test("Earlier in the day sorts first, whatever the minutes")
+    func ordering() {
+        #expect(TimeOfDay(hour: 9, minute: 55) < TimeOfDay(hour: 10, minute: 0))
+        #expect(!(TimeOfDay(hour: 12, minute: 0) < TimeOfDay(hour: 12, minute: 0)))
+    }
+
     @Test("« 09:05 », zero-padded")
     func clockText() {
         #expect(TimeOfDay(hour: 9, minute: 5).clockText == "09:05")
