@@ -32,10 +32,12 @@ struct WorkoutDetailSheet: View {
             .navigationTitle("Détail")
             .navigationBarTitleDisplayMode(.inline)
             .task {
+                let wait = FluidityInterval("Session detail")
                 // Let the push animation finish before hitting HealthKit so
                 // the query doesn't compete with the slide on the MainActor.
                 try? await Task.sleep(for: .milliseconds(300))
                 await load()
+                wait.end()
             }
     }
 

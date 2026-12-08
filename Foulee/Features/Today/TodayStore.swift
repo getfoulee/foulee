@@ -355,6 +355,7 @@ final class TodayStore {
         showsGarminSyncHint = garmin.hasGarminSource
             && GarminFreshness.needsSyncHint(status: garmin, now: date.now)
         snapshot = makeSnapshot(from: metrics, weather: weatherSnapshot, history: history)
+        if fetchedMetrics != nil { FluidityMilestones.endTodayData() }
         publishToWidgets()
         // Publish this pass's verdict last: a transient failure must not pin
         // the banner for the whole process lifetime, and clearing it mid-pass
