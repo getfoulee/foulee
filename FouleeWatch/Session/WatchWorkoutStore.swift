@@ -46,6 +46,8 @@ final class WatchWorkoutStore: NSObject {
     /// this callback about the leg in flight? » from it (issue #290) — and that
     /// question belongs next to the delegates that ask it, not here.
     @ObservationIgnored var sessionHandle: WorkoutSessionHandle?
+    /// The mirror offered beside the session, never before it (#912).
+    @ObservationIgnored var mirrorOffer: Task<Void, Never>?
     @ObservationIgnored let detection: WatchActivityDetection
     /// What detection says is happening right now — the source of the sport
     /// named on screen (issue #250).
@@ -254,14 +256,10 @@ final class WatchWorkoutStore: NSObject {
     }
 
     #if DEBUG
-    /// The seeded live session (issue #239): the state a real session would be
-    /// in halfway through, with no session behind it.
-    ///
-    /// Internal rather than folded into the branch above so
-    /// `WatchScreenshotModeTests` can call it on a store built with a
-    /// **trap** `WorkoutEngine` — every closure of which fails the test
-    /// if it is called. That is the runtime proof that this path reaches
-    /// HealthKit not at all.
+    /// The seeded live session (issue #239), with no session behind it.
+    /// Internal so `WatchScreenshotModeTests` can call it on a store built
+    /// with a **trap** `WorkoutEngine` — every closure of which fails the
+    /// test if called: the runtime proof this path reaches HealthKit not at all.
     func startScreenshotSession() {
         state = .active(ScreenshotSeed.watchSessionMetrics)
     }
@@ -295,7 +293,8 @@ final class WatchWorkoutStore: NSObject {
         paceEstimator = PaceEstimator()
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
-        await offerMirror(handle)
+        // Beside the start (#912): a locked or distant iPhone must not hold it.
+        mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
         legStartedAt = start
         legActivity = activity
@@ -488,7 +487,7 @@ extension WatchWorkoutStore {
             sessionHandle = next
             // Each leg is its own session, so each one has to be offered again —
             // the mirror does not survive the session it was opened on (#277).
-            await offerMirror(next)
+            await offerMirror(next.startMirroring)
             await mirrorSwitch()
             legStartedAt = boundary
             legActivity = activity

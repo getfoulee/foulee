@@ -69,9 +69,12 @@ extension WatchWorkoutStore {
     /// The log line is the point. Nothing about this path can be exercised in a
     /// simulator — `HKWorkoutSession` needs a real watch — so the first outing
     /// on a wrist is the test, and it has to leave a trace either way.
-    func offerMirror(_ handle: WorkoutSessionHandle) async {
+    ///
+    /// Takes the session's `startMirroring` rather than the handle: run in a
+    /// task beside the start (#912), it must not keep the session alive.
+    func offerMirror(_ startMirroring: @MainActor () async throws -> Void) async {
         do {
-            try await handle.startMirroring()
+            try await startMirroring()
             FouleeLog.session.notice("miroir offert à l'iPhone")
         } catch {
             FouleeLog.session.error(
