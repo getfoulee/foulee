@@ -44,6 +44,7 @@ struct TodayStoreWeatherTimeTests {
             })
         } operation: {
             let store = TodayStore()
+            preferences.timeSlotEnabled = true
             preferences.walkWindowStart = TimeOfDay(hour: 12, minute: 30)
             store.apply(preferences: preferences)
             await store.refresh()
@@ -58,6 +59,35 @@ struct TodayStoreWeatherTimeTests {
                 try await Task.sleep(for: .milliseconds(10))
             }
             #expect(hourAndMinute(try #require(asked.all.last)) == [18, 30])
+        }
+    }
+
+    /// #931: without a time slot, the weather is the current one.
+    @Test("Without a time slot, refresh asks for the weather now")
+    func forecastIsNowWithoutSlot() async throws {
+        let asked = AskedTimes()
+        let suiteName = "TodayStoreWeatherTimeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.timeSlotEnabled = false
+
+        try await withDependencies {
+            $0.date = .constant(Self.now)
+            $0.healthKit = .previewValue
+            $0.location = .previewValue
+            $0.weather = WeatherClient(forecast: { _, time in
+                asked.append(time)
+                return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
+            })
+        } operation: {
+            let store = TodayStore()
+            store.apply(preferences: preferences)
+            await store.refresh()
+
+            let time = try #require(asked.all.last)
+            #expect(time == Self.now)
+            #expect(store.snapshot?.walkWindowStart == nil)
         }
     }
 }

@@ -15,7 +15,9 @@ nonisolated struct TodaySnapshot: Equatable {
     var bestStreak: Int
     var weather: WeatherSnapshot
     var weekMinutes: [Int]
-    var walkWindowStart: DateComponents
+    /// The start of the time slot, `nil` without one (#931): the hero then
+    /// speaks of the day's goal and the weather is the current one.
+    var walkWindowStart: DateComponents?
     var hasWalkedToday: Bool
     /// True when today isn't one of the user's active days — no walk planned,
     /// so the hero shows a rest state instead of the window countdown.

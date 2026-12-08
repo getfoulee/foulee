@@ -213,8 +213,12 @@ nonisolated extension UserPreferences {
 extension UserPreferences {
     /// The outing's time slot, `nil` when there is none (#929): the one value
     /// the screens and the reminders read.
+    ///
+    /// Never inverted, even for the instant between setting a new start and
+    /// its end: the end is read through `TimeOfDay.validEnd`.
     var timeSlot: ClosedRange<TimeOfDay>? {
-        timeSlotEnabled ? walkWindowStart...walkWindowEnd : nil
+        guard timeSlotEnabled else { return nil }
+        return walkWindowStart...TimeOfDay.validEnd(walkWindowEnd, after: walkWindowStart)
     }
 
     /// Remembers `activity` as the sport « Démarrer » starts next (#743).

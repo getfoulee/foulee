@@ -63,7 +63,7 @@ final class TodayStore {
     /// with what the user picked in Onboarding / Settings.
     private(set) var stepsGoal = 6_000
     private(set) var minutesGoal = 20
-    private(set) var walkWindowStart = DateComponents(hour: 12, minute: 0)
+    private(set) var walkWindowStart: DateComponents? = DateComponents(hour: 12, minute: 0)
     private(set) var activeDays: Set<Weekday> = Weekday.workWeek
     /// Mirrored hydration prefs — only used to keep the Watch in sync (the
     /// home hydration card reads `UserPreferences` directly).
@@ -197,8 +197,9 @@ final class TodayStore {
             )
             publishToWidgets()
         }
-        // The forecast is for the window's start: a moved window needs a new
-        // one, not the next refresh's.
+        // The forecast is for the window's start, or for now without one: a
+        // moved, added or removed window needs a new one, not the next
+        // refresh's.
         if windowMoved, snapshot != nil { Task { await refreshWeather() } }
     }
 
@@ -388,9 +389,11 @@ final class TodayStore {
         }
     }
 
-    /// Today at the start of the outing window — the hour the forecast is for.
-    private var windowStartToday: Date {
+    /// The hour the forecast is for: today at the start of the time slot, or
+    /// now without one (#931).
+    private var forecastTime: Date {
         let now = date.now
+        guard let walkWindowStart else { return now }
         return Calendar.current.date(
             bySettingHour: walkWindowStart.hour ?? 12,
             minute: walkWindowStart.minute ?? 0,
@@ -410,7 +413,7 @@ final class TodayStore {
         // unavailable. Don't route a transient WeatherKit failure (rate limits,
         // flaky network) through `lastError`: that raises the Health-data banner
         // which wrongly tells the user to check their Santé permissions.
-        return try? await weather.forecast(coordinate, windowStartToday)
+        return try? await weather.forecast(coordinate, forecastTime)
     }
 
     private func makeSnapshot(

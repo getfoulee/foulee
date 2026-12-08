@@ -6,8 +6,9 @@ import SwiftUI
 /// data (the single forecast the Today screen already has) — no chart.
 struct WeatherDetailSheet: View {
     let weather: WeatherSnapshot
-    /// The hour the forecast is for: the start of the outing window.
-    var windowStart: DateComponents
+    /// The hour the forecast is for: the start of the time slot, `nil` for
+    /// now when there is none (#931).
+    var windowStart: DateComponents?
     /// Why there is no forecast, read only when `weather` is unavailable.
     var location: Access = .unknown
     var onClose: () -> Void
@@ -59,9 +60,7 @@ struct WeatherDetailSheet: View {
                 .font(FouleeFont.title2)
             adviceRow
             Spacer()
-            // "à 18:30", not "de 18:30": the latter reads as a span as
-            // easily as an hour.
-            Text("Prévision à \(windowStart.clockText) à ton emplacement")
+            forecastTimeText
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
             WeatherAttributionView()
@@ -69,6 +68,13 @@ struct WeatherDetailSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
+    }
+
+    /// "à 18:30", not "de 18:30": the latter reads as a span as easily as an
+    /// hour. Without a time slot, the forecast is the current one.
+    private var forecastTimeText: Text {
+        guard let windowStart else { return Text("Prévision actuelle à ton emplacement") }
+        return Text("Prévision à \(windowStart.clockText) à ton emplacement")
     }
 
     private var adviceRow: some View {

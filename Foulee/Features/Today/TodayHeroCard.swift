@@ -174,7 +174,7 @@ struct TodayHeroCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Chip(
                     label: countdownLabel,
-                    systemIcon: FouleeIcon.timer,
+                    systemIcon: snapshot.walkWindowStart == nil ? FouleeIcon.target : FouleeIcon.timer,
                     tint: ReadablePalette.purpleText,
                     fill: FouleeColor.accentMid.opacity(0.16)
                 )
@@ -191,12 +191,13 @@ struct TodayHeroCard: View {
     // MARK: - Window countdown
 
     /// Minutes between `Date.now` and `snapshot.walkWindowStart` (today).
-    /// Negative when the window already opened today.
+    /// Negative when the window already opened today, `nil` without one.
     private var minutesUntilWindow: Int? {
+        guard let start = snapshot.walkWindowStart else { return nil }
         let calendar = Calendar.current
         var components = calendar.dateComponents([.year, .month, .day], from: .now)
-        components.hour = snapshot.walkWindowStart.hour
-        components.minute = snapshot.walkWindowStart.minute
+        components.hour = start.hour
+        components.minute = start.minute
         guard let windowStart = calendar.date(from: components) else { return nil }
         return Int(windowStart.timeIntervalSinceNow / 60)
     }
@@ -204,8 +205,11 @@ struct TodayHeroCard: View {
     /// "Départ dans …" rather than the old "Marche dans …" / "Marche du midi":
     /// the chip counts down to the window, and the window is the same one
     /// whatever the user does inside it (#222).
+    ///
+    /// Without a time slot (#931) there is nothing to count down to: the chip
+    /// names the day's goal, which the line below spells out.
     private var countdownLabel: LocalizedStringResource {
-        guard let minutes = minutesUntilWindow else { return "Ta fenêtre" }
+        guard let minutes = minutesUntilWindow else { return "Objectif du jour" }
         if minutes <= 0 { return "C'est l'heure de bouger" }
         return "Départ dans \(durationText(minutes: minutes))"
     }
@@ -228,8 +232,8 @@ struct TodayHeroCard: View {
     private var windowDetail: some View {
         if snapshot.weather.isAvailable {
             weatherButton
-        } else if let minutes = minutesUntilWindow, minutes > 0 {
-            Text("Fenêtre à \(snapshot.walkWindowStart.clockText)")
+        } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
+            Text("Fenêtre à \(start.clockText)")
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -251,7 +255,7 @@ struct TodayHeroCard: View {
         }
         .buttonStyle(.pressable)
         .padding(.vertical, -14)
-        .accessibilityLabel("Météo à \(snapshot.walkWindowStart.clockText)")
+        .accessibilityLabel(weatherLabel)
         .accessibilityValue(
             "\(snapshot.weather.temperatureCelsius) degrés, \(snapshot.weather.condition), \(snapshot.weather.advice)"
         )
@@ -259,6 +263,13 @@ struct TodayHeroCard: View {
         // Same handle the old weather card carried: the App Store capture
         // (issue #235) taps it to open the sheet.
         .accessibilityIdentifier(TodayAccessibility.weatherCard)
+    }
+
+    /// « Météo à 12:00 » for the slot's forecast, « Météo actuelle » without
+    /// a slot (#931).
+    private var weatherLabel: LocalizedStringResource {
+        guard let start = snapshot.walkWindowStart else { return "Météo actuelle" }
+        return "Météo à \(start.clockText)"
     }
 
     private var weatherLine: some View {

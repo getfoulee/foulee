@@ -96,6 +96,17 @@ struct UserPreferencesTests {
         #expect(slot == TimeOfDay(hour: 7, minute: 0)...TimeOfDay(hour: 8, minute: 0))
     }
 
+    @Test("A start moved past the end never gives an inverted slot")
+    func slotNeverInverted() throws {
+        let prefs = UserPreferences(defaults: cleanDefaults())
+        prefs.timeSlotEnabled = true
+        prefs.walkWindowStart = TimeOfDay(hour: 18, minute: 30)
+
+        let slot = try #require(prefs.timeSlot)
+        #expect(slot.lowerBound == TimeOfDay(hour: 18, minute: 30))
+        #expect(slot.upperBound == TimeOfDay(hour: 19, minute: 30))
+    }
+
     @Test("The time slot switch follows the other iPhones through iCloud")
     func timeSlotSyncs() {
         let cloud = cleanDefaults()
