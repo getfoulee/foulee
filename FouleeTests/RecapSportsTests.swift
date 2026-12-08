@@ -22,4 +22,12 @@ struct RecapSportsTests {
         #expect(spoken.contains(MetricID.distance.spokenText(4)))
         #expect(spoken.last == Elevation(ascent: 300, descent: 0).spokenText)
     }
+
+    @Test("A sport without a distance shows its duration and its sessions, never « 0,0 km »")
+    func noDistance() {
+        let strength = Recap.SportTotals(activity: .strength, outings: 3, durationSeconds: 150 * 60, distanceKm: 0.4, climbMeters: 0)
+        #expect(RecapSports.figures(of: strength).count == 2)
+        let walk = Recap.SportTotals(activity: .walking, outings: 1, durationSeconds: 10 * 60, distanceKm: 0, climbMeters: 0)
+        #expect(RecapSports.figures(of: walk).count == 2)
+    }
 }

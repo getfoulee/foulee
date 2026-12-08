@@ -214,6 +214,54 @@ struct SessionFiguresTests {
     }
 }
 
+/// The line of the Bilan (#905).
+@Suite("Session headline")
+struct SessionHeadlineTests {
+    private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    private let french = Locale(identifier: "fr_FR")
+
+    private func session(_ activity: RecordedActivity, km: Double = 0, calories: Int = 0, climb: Double = 0) -> WorkoutSummary {
+        WorkoutSummary(
+            id: UUID(),
+            startedAt: start,
+            endedAt: start.addingTimeInterval(3_600),
+            durationSeconds: 3_600,
+            distanceKm: km,
+            activeCalories: calories,
+            steps: 8_000,
+            elevationMeters: climb,
+            descentMeters: climb,
+            sourceName: "Foulée",
+            activity: activity
+        )
+    }
+
+    @Test("A strength session's line: its sets and its volume, never « 0,0 km »")
+    func strength() {
+        let sets = (0..<18).map { _ in
+            StrengthSet(exercise: StrengthExerciseID(rawValue: "squat"), reps: 10, loadKilograms: 20, start: start, end: start)
+        }
+        let detail = SessionDetail(leg: OutingLeg(outingID: UUID(), index: 0), start: start, strength: StrengthSession(sets: sets))
+        let line = SessionFigures.headline(of: session(.strength, calories: 210), details: [detail], locale: french)
+        #expect(line.map(\.text) == ["18 séries", "3\u{202F}600\u{00A0}kg", "210 kcal"])
+    }
+
+    @Test("A walk's line: the distance and the climb, not the pace or the steps")
+    func walk() {
+        let line = SessionFigures.headline(of: session(.walking, km: 6, calories: 200, climb: 120), locale: french)
+        #expect(line.map(\.kind) == [.distance, .climb, .descent])
+        #expect(line.first?.text == "6,0 km")
+    }
+
+    @Test("A ride's line says its speed; a yoga session's only its calories")
+    func others() {
+        let ride = SessionFigures.headline(of: session(.cycling, km: 30, calories: 500), locale: french)
+        #expect(ride.map(\.kind) == [.distance, .speed, .calories])
+        let yoga = SessionFigures.headline(of: session(.yoga, km: 0, calories: 90), locale: french)
+        #expect(yoga.map(\.kind) == [.calories])
+    }
+}
+
 /// The top speed a route's GPS fixes say (#904).
 @Suite("Route speed")
 struct RouteSpeedTests {
