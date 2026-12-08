@@ -52,6 +52,24 @@ struct WatchRoutePortionTests {
         #expect(portions.map(\.coordinates.count).reduce(0, +) == fixes.count + 2)
     }
 
+    /// #920: a new sample changes the figures of the leg in flight, not where
+    /// the route is cut, so the route page is left alone.
+    @Test("The cuts ignore the figures, and cut the route exactly as the legs do")
+    func cutsIgnoreFigures() {
+        let legs = [leg(.walking, from: 0, to: 60), leg(.running, from: 60, to: nil)]
+        var later = legs
+        later[1].steps = 840
+        later[1].distanceMeters = 650
+        later[1].activeCalories = 41
+
+        #expect(WatchRoutePortion.cuts(of: legs) == WatchRoutePortion.cuts(of: later))
+        let fixes = stride(from: 0.0, through: 110, by: 10).map(fix)
+        #expect(
+            WatchRoutePortion.portions(of: fixes, legs: WatchRoutePortion.cuts(of: later), current: .running).map(\.coordinates.count)
+                == WatchRoutePortion.portions(of: fixes, legs: later, current: .running).map(\.coordinates.count)
+        )
+    }
+
     /// A boundary instant opens the leg it starts.
     @Test("A fix exactly on a boundary starts the next portion")
     func boundaryFix() {
