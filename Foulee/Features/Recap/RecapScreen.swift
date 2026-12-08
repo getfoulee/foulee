@@ -28,7 +28,7 @@ struct RecapScreen: View {
     @State private var shown: [RecapPeriod.Kind: RecapPeriod]
     /// The side the next page slides in from.
     @State private var arrival: Edge = .trailing
-    @State private var store = RecapStore()
+    private let store = RecapStore.bilan
     @State private var isSharing = false
     /// « Planifier un défi » is open (#756).
     @State private var isPlanningChallenge = false
@@ -93,14 +93,15 @@ struct RecapScreen: View {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
                         SheetHeader(eyebrow: "Récap", title: "Ton bilan")
-                        if let streak = store.streak {
-                            RecapStreakHeader(streak: streak)
-                                .transition(.opacity)
-                            // A challenge for the days to come, under the streak
-                            // it feeds (#756).
-                            SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
-                                isPlanningChallenge = true
-                            }
+                        // Its place kept while the history is read (#914): a
+                        // placeholder of the same height, so nothing below moves.
+                        RecapStreakHeader(streak: store.streak ?? .placeholder)
+                            .redacted(reason: store.streak == nil ? .placeholder : [])
+                            .accessibilityHidden(store.streak == nil)
+                        // A challenge for the days to come, under the streak
+                        // it feeds (#756).
+                        SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
+                            isPlanningChallenge = true
                         }
                         Picker("Période", selection: $kind.animation(.snappy)) {
                             ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
@@ -158,6 +159,7 @@ struct RecapScreen: View {
         .sensoryFeedback(.selection, trigger: period)
         .task {
             let wait = FluidityInterval("Recap data")
+            store.seed(from: .home)
             await store.load(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: true)
             wait.end()
         }

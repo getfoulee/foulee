@@ -32,6 +32,9 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
     /// Monday → Sunday.
     public let weekdays: [WeekdayStat]
 
+    /// Zeros, for a header drawn redacted while the history is read (#914).
+    public static let placeholder = StreakSummary(current: 0, best: 0, walks: 0, minutes: 0, rate: 0, weekdays: [])
+
     /// Days still to walk to equal the record, `nil` once it is reached or
     /// while there is none.
     public var daysToRecord: Int? {

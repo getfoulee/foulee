@@ -15,7 +15,7 @@ struct RecapHomeCard: View {
     let todayMinutes: Int
     var onOpen: (RecapPeriod.Kind) -> Void
 
-    @State private var store = RecapStore()
+    private let store = RecapStore.home
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
