@@ -69,9 +69,16 @@ workout: see [ADR 0003](docs/adr/0003-seance-partagee-iphone-watch.md) (French).
 
 In an outing's detail, the map numbers each kilometre along the route and
 marks which way it ran — a loop's start and finish meet, its arrows don't.
+**The detail shows what the sport measures**: a strength session opens on its
+sets, exercises and volume, an interval session on « 10 × 400 m », its effort
+time and its best effort; a ride and the slopes show their average and top
+speed in km/h, a swim its metres and pace per 100 m, skis and a board their
+runs. Nothing reads « 0,0 km » where there is no distance, in the detail, the
+Bilan's rows, the shared image or the notification: see
+[ADR 0027](docs/adr/0027-chiffres-de-seance-par-sport.md) (French).
 
 The **Bilan** opens on the streak and its record, then reviews the week or
-the month in progress — minutes, steps, distance, outings, the days the goal
+the month in progress — minutes, steps, distance, sessions, the days the goal
 was met, the change from the period before, and the water drunk when hydration
 is on — and pages back a week or a month at a time over twelve months, whose
 totals and most regular weekdays close it. A tap on a day lays out its outings
