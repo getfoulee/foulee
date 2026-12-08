@@ -56,4 +56,8 @@ nonisolated public enum FouleeLog {
     /// a watch-side bug or another app on the same UUID, and only this log
     /// tells why an outing or a glass never showed up.
     public static let garmin = Logger(subsystem: subsystem, category: "garmin")
+
+    /// How long a screen waits for its real data (#909, `FluidityInterval`):
+    /// the before and after of every change of the épic « Une app fluide ».
+    public static let performance = Logger(subsystem: subsystem, category: "performance")
 }

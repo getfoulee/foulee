@@ -32,6 +32,9 @@ struct RootView: View {
         Group {
             if preferences.hasCompletedOnboarding {
                 HomeView()
+                    // The first frame a person sees: the wait for real data
+                    // starts here (#909), never in a background launch.
+                    .onAppear { FluidityMilestones.beginTodayData() }
             } else {
                 OnboardingFlow(preferences: preferences) {
                     // The onboarding presents the app: this version's

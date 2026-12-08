@@ -157,7 +157,9 @@ struct RecapScreen: View {
         .presentationBackground { SheetBackground() }
         .sensoryFeedback(.selection, trigger: period)
         .task {
+            let wait = FluidityInterval("Recap data")
             await store.load(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: true)
+            wait.end()
         }
         .sheet(isPresented: $isSharing) {
             if let shareable {
