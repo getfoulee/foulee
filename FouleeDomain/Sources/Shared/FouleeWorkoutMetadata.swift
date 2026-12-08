@@ -24,6 +24,10 @@ nonisolated public enum FouleeWorkoutMetadata {
     // The sport Foulée recorded, as its `SportID` raw value (#744): HealthKit
     // has no type for some of them, and a trail run is a run in Santé.
     public static let sport = "com.eno33.foulee.workout.sport"
+
+    // The runs down the slope the watch counted on skis or a board (#904):
+    // Santé has no figure for them.
+    public static let runs = "com.eno33.foulee.workout.runs"
 }
 
 /// Where one leg sits in its outing (issue #316).

@@ -9,6 +9,8 @@ nonisolated public struct RouteSegment: Equatable, Sendable, Identifiable {
     public var id: UUID
     public var activity: RecordedActivity
     public var coordinates: [Coordinate]
+    /// The top speed along it, from the GPS (#904): `RouteSpeed.maximumKmh`.
+    public var maxSpeedKmh: Double?
 
     /// The workouts whose routes make up `summary`'s map: every leg of a
     /// regrouped outing (#317), or the session itself.
@@ -24,10 +26,44 @@ nonisolated public struct RouteSegment: Equatable, Sendable, Identifiable {
     public init(
         id: UUID,
         activity: RecordedActivity,
-        coordinates: [Coordinate]
+        coordinates: [Coordinate],
+        maxSpeedKmh: Double? = nil
     ) {
         self.id = id
         self.activity = activity
         self.coordinates = coordinates
+        self.maxSpeedKmh = maxSpeedKmh
+    }
+}
+
+/// The top speed of a route, from the speeds its GPS fixes carry (#904).
+nonisolated public enum RouteSpeed {
+    /// A fix whose speed is less certain than this, in m/s, is left out.
+    static let maximumSpeedAccuracy: Double = 2
+    /// Faster than this, 250 km/h, is a GPS jump, not a skier.
+    static let ceiling: Double = 70
+
+    /// One fix's speed and how sure the GPS is of it, both in m/s; either
+    /// negative when the GPS did not say.
+    public struct Reading: Equatable, Sendable {
+        public var speed: Double
+        public var accuracy: Double
+
+        public init(speed: Double, accuracy: Double) {
+            self.speed = speed
+            self.accuracy = accuracy
+        }
+    }
+
+    /// The highest speed held over three fixes in a row, in km/h: the median
+    /// of each three, so that one fix off the mark is never the top speed.
+    /// `nil` under three usable fixes.
+    public static func maximumKmh(of readings: [Reading]) -> Double? {
+        let speeds = readings
+            .filter { $0.speed >= 0 && $0.speed < ceiling && $0.accuracy >= 0 && $0.accuracy <= maximumSpeedAccuracy }
+            .map(\.speed)
+        guard speeds.count >= 3 else { return nil }
+        let held = (1..<speeds.count - 1).map { [speeds[$0 - 1], speeds[$0], speeds[$0 + 1]].sorted()[1] }
+        return held.max().map { $0 * 3.6 }
     }
 }
