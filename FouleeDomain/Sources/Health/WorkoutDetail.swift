@@ -44,13 +44,6 @@ nonisolated public struct WorkoutDetail: Equatable, Sendable {
         heartRateSamples.map(\.bpm).min()
     }
 
-    /// Minutes per kilometer. `nil` when distance is zero.
-    public var paceMinPerKm: Double? {
-        guard summary.distanceKm > 0 else { return nil }
-        let minutes = summary.durationSeconds / 60
-        return minutes / summary.distanceKm
-    }
-
     public init(
         summary: WorkoutSummary,
         heartRateSamples: [HeartRateSample],
