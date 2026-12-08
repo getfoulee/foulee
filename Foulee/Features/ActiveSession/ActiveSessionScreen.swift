@@ -15,9 +15,9 @@ struct ActiveSessionScreen: View {
     /// test process, and this is the value the stamp is made of.
     let activity: SessionActivity
     var onDismiss: (SessionRecord) -> Void
-    /// Backed out of the picker without starting anything. Distinct from
-    /// `onDismiss`, which carries a finished session for the home to overlay —
-    /// there is no session here, and registering an empty one would move the
+    /// Cancelled in its first seconds (#916). Distinct from `onDismiss`, which
+    /// carries a finished session for the home to overlay: there is none here.
+    var onCancel: () -> Void
 
     @State private var store: ActiveSessionStore
     @State private var showRoute = false
@@ -35,11 +35,13 @@ struct ActiveSessionScreen: View {
         minutesGoal: Int,
         activity: SessionActivity,
         store: ActiveSessionStore = ActiveSessionStore(),
-        onDismiss: @escaping (SessionRecord) -> Void
+        onDismiss: @escaping (SessionRecord) -> Void,
+        onCancel: @escaping () -> Void = {}
     ) {
         self.minutesGoal = minutesGoal
         self.activity = activity
         self.onDismiss = onDismiss
+        self.onCancel = onCancel
         _store = State(wrappedValue: store)
     }
 
@@ -124,7 +126,7 @@ struct ActiveSessionScreen: View {
                 // and the controls' labels off the bottom.
                 ScrollView {
                     VStack(spacing: 0) {
-                        header(paused: paused)
+                        header(session: session, paused: paused)
                         ForEach(store.degradedStates, id: \.self) { state in
                             DegradedBanner(state: state)
                                 .padding(.horizontal, 20)
@@ -154,14 +156,12 @@ struct ActiveSessionScreen: View {
         .padding(.bottom, 56)
     }
 
-    private func header(paused: Bool) -> some View {
+    private func header(session: SessionRecord, paused: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Chip(
-                label: paused ? "EN PAUSE" : "EN COURS",
-                systemIcon: paused ? FouleeIcon.pause : nil,
-                tint: paused ? ReadablePalette.orangeText : ReadablePalette.greenText,
-                fill: (paused ? FouleeColor.warning : FouleeColor.success).opacity(0.16)
-            )
+            SessionStatusRow(session: session, paused: paused) {
+                await store.cancel()
+                onCancel()
+            }
             // Names the session's activity (#225) — see `sessionTitle`. No
             // longer tied to a time of day (#222), and the chip above already
             // says whether it is running or paused.

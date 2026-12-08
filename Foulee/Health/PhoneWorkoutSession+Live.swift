@@ -10,6 +10,7 @@ nonisolated extension PhoneWorkoutSessionClient {
             pause: { await holder.pause() },
             resume: { await holder.resume() },
             finish: { session in try await holder.finish(session) },
+            discard: { await holder.discard() },
             recover: { await holder.recover() }
         )
     }()
@@ -50,6 +51,12 @@ private final class PhoneWorkoutSessionHolder {
         try await handle.finish(at: endedAt, route: [])
         saved = true
         return true
+    }
+
+    func discard() {
+        handle?.end()
+        handle?.discard()
+        handle = nil
     }
 
     func recover() async -> RecoveredPhoneWorkout? {

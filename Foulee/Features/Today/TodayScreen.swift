@@ -18,6 +18,8 @@ struct TodayScreen: View {
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
     @State private var isChoosingSport = false
+    /// The sport picked in « Quel sport ? », waiting for its sheet to close.
+    @State private var pickedSport: SessionActivity?
     private let sessionStartRouter = SessionStartRouter.shared
     /// The wrist's outing, shown instead of ours (issue #279). The store is not
     /// owned here — `FouleeApp` observes it from process launch, because a
@@ -119,14 +121,16 @@ struct TodayScreen: View {
                     .preferredColorScheme(preferredScheme)
                 }
             )
-            .sheet(isPresented: $isChoosingSport) {
+            .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
                 SportPickerSheet(
                     sections: store.sportChoice.sections,
                     current: store.startActivity,
-                    // Choosing names the sport; the home's buttons start it,
-                    // on the device the user picks there (#832).
+                    // Choosing starts the sport, as on the watch (#916); the
+                    // session screen offers « Annuler » for its first seconds.
+                    // Started once the sheet is gone: a cover cannot rise
+                    // while a sheet is still going down.
                     onChoose: { sport in
-                        store.chosenSport = sport
+                        pickedSport = sport
                         isChoosingSport = false
                     },
                     onClose: { isChoosingSport = false }
@@ -335,25 +339,6 @@ private struct HydrationDeepLinkScroll: ViewModifier {
     }
 }
 
-/// Single value that flips whenever any preference the Today store reads
-/// changes — drives the `.task(id:)` re-sync. File-scope so it stays out of
-/// the view's body-length budget.
-///
-/// Internal rather than private, for the same reason `TodayStore.hasChanged`
-/// is: `.task(id:)` lives in a `View` and cannot be driven from a test
-/// process, so this key is the only assertable answer to "will a settings
-/// change be noticed in the session it was made?".
-func todayPreferencesKey(_ preferences: UserPreferences) -> String {
-    let goals = "\(preferences.stepsGoal)-\(preferences.minutesGoal)"
-    let window = "\(preferences.walkWindowStart.rawMinutes)-\(preferences.activeDays.bitmask)"
-    let hydration = "\(preferences.hydrationEnabled)-\(preferences.hydrationGoalML)-\(preferences.hydrationGlassML)"
-    // The favourites and the last sport decide what « Démarrer » starts and
-    // what the wrist is sent (issues #224, #743).
-    let favorites = preferences.favoriteSports.map(\.rawValue).sorted().joined(separator: ",")
-    let sport = "\(favorites)-\(preferences.lastSport?.sport.rawValue ?? "")"
-    return "\(goals)-\(window)-\(hydration)-\(sport)"
-}
-
 private struct TodayPreviewWithData: View {
     init() {
         prepareDependencies { $0.healthKit = .previewValue }
@@ -445,6 +430,13 @@ private extension TodayScreen {
         isWalking = true
     }
 
+    /// The sport picked in « Quel sport ? », started once its sheet is down.
+    func startPickedSport() {
+        guard let sport = pickedSport else { return }
+        pickedSport = nil
+        startWalk(sport)
+    }
+
     /// Starts what « Commencer une sortie » asked for (issue #604). A session
     /// already on screen wins.
     func startPendingShortcut() {
@@ -476,10 +468,14 @@ private extension TodayScreen {
                     review.recordOuting()
                 }
             },
-            // Backed out of the picker: close, and register nothing.
-            // The baseline `walkWillStart` captured is simply left
+            // Cancelled in its first seconds (#916): close, and register
+            // nothing. The baseline `walkWillStart` captured is simply left
             // unused — no `PendingSession` is created, so the home shows
             // the same numbers it already showed.
+            onCancel: {
+                isWalking = false
+                recoveredWalk = nil
+            }
         )
         .preferredColorScheme(preferredScheme)
     }

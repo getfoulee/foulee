@@ -30,6 +30,9 @@ nonisolated struct PhoneWorkoutSessionClient: Sendable {
     /// `false` without saving when there is no session: the caller then saves
     /// the outing itself.
     var finish: @Sendable (SessionRecord) async throws -> Bool
+    /// End the session and keep nothing: an outing cancelled in its first
+    /// seconds (#916).
+    var discard: @Sendable () async -> Void = {}
     /// Take back the session iOS kept running while the app was gone.
     var recover: @Sendable () async -> RecoveredPhoneWorkout?
 }
