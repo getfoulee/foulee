@@ -72,8 +72,7 @@ final class WatchWorkoutStore: NSObject {
     /// `minimumLegDuration` is noise, and each costs a permanent workout.
     /// Dated from the boundary, timed from the decision (#331).
     @ObservationIgnored var pendingSplit: ActivitySwitchDetector.Switch?
-    /// The leg in flight's time spent paused and resumed, and the pause in
-    /// progress — both left out of its clock (issue #384).
+    /// Paused time of the leg in flight, and the pause under way (#384).
     @ObservationIgnored var legPausedDuration: TimeInterval = 0
     @ObservationIgnored var pausedSince: Date?
     /// Pauses a ride at a stop (#843); nil for any other sport, or with the
@@ -309,6 +308,7 @@ final class WatchWorkoutStore: NSObject {
         strength = activity.sport.descriptor.capabilities.contains(.sets) ? StrengthSetTracker(start: start) : nil
         intervals = nil
         saveIntervals()
+        saveRoutinePlan()
         state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)

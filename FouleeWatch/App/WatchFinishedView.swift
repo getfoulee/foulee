@@ -104,6 +104,12 @@ struct WatchFinishedView: View {
     ///
     /// Only the figures the sport measures: no « 0 pas » for a ride or yoga,
     /// lengths, metres and the SWOLF for a swim (#751).
+    /// « 12 séries », or under a routine « 12 séries sur 13 prévues » (#884).
+    static func setsText(_ strength: StrengthStatus) -> String {
+        guard let planned = strength.plannedCount else { return String(localized: "\(strength.sets) séries") }
+        return String(localized: "\(strength.sets) séries sur \(planned) prévues")
+    }
+
     var figuresText: String {
         let descriptor = metrics.activity.sport.descriptor
         if metrics.pool != nil {
@@ -116,7 +122,7 @@ struct WatchFinishedView: View {
         }
         var parts: [String] = []
         if let runs = metrics.runs { parts.append(String(localized: "\(runs) descentes")) }
-        if let sets = metrics.strength?.sets { parts.append(String(localized: "\(sets) séries")) }
+        if let strength = metrics.strength { parts.append(Self.setsText(strength)) }
         if let efforts = metrics.intervals?.effortsDone { parts.append(String(localized: "\(efforts) répétitions")) }
         if descriptor.capabilities.contains(.steps) { parts.append(String(localized: "\(metrics.steps.groupedText()) pas")) }
         if descriptor.measuresDistance { parts.append(metrics.distanceKm.kmText()) }
@@ -144,7 +150,7 @@ struct WatchFinishedView: View {
         return [
             spokenDurationText(seconds: metrics.elapsed),
             metrics.runs.map { String(localized: "\($0) descentes") },
-            metrics.strength.map { String(localized: "\($0.sets) séries") },
+            metrics.strength.map(Self.setsText),
             metrics.intervals.map { String(localized: "\($0.effortsDone) répétitions") },
             descriptor.capabilities.contains(.steps) ? MetricID.steps.spokenText(Double(metrics.steps)) : nil,
             descriptor.measuresDistance ? MetricID.distance.spokenText(metrics.distanceKm) : nil,

@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -23,6 +24,9 @@ struct WatchActivityChoiceView: View {
     var onChoose: (SessionActivity) -> Void
     /// The sport chosen with « Intervalles » on (#880): its plan comes first.
     var onChooseIntervals: (SessionActivity) -> Void = { _ in }
+    /// The routines prepared on the iPhone (#884), offered first.
+    var routines: [Routine] = []
+    var onChooseRoutine: (Routine) -> Void = { _ in }
     var onCancel: () -> Void
 
     @State private var withIntervals = false
@@ -37,6 +41,24 @@ struct WatchActivityChoiceView: View {
                         .minimumScaleFactor(0.7)
                         .padding(.bottom, 2)
                         .accessibilityAddTraits(.isHeader)
+                    if !routines.isEmpty {
+                        sectionTitle("Routines")
+                        ForEach(routines) { routine in
+                            Button { onChooseRoutine(routine) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label(routine.name, systemImage: routine.activity.icon)
+                                        .font(.headline)
+                                        .lineLimit(2)
+                                    Text(routine.summary())
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .tint(routine.activity.tint)
+                        }
+                        sectionTitle("Séance libre")
+                    }
                     // Garmin's « Intervalles » (#880): a plan before the start.
                     Toggle("Intervalles", isOn: $withIntervals)
                     rows(sections.favorites)
@@ -59,6 +81,15 @@ struct WatchActivityChoiceView: View {
                 }
             }
         }
+    }
+
+    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// The favourites need no title: they come first, under the question.

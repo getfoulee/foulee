@@ -17,6 +17,8 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
 
     public private(set) var session: StrengthSession
     public private(set) var phase: Phase
+    /// The routine guiding the sets, if any (#884).
+    public private(set) var plan: RoutinePlan?
 
     /// A session whose first set starts at `start`.
     public init(start: Date) {
@@ -45,19 +47,24 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// The new set takes the exercise, reps and load of the one before it:
     /// the next set is most often the same again, and #877 lets the person
     /// correct it during the rest.
+    ///
+    /// Under a routine (#884), the set takes the routine's target instead,
+    /// and the routine's rest.
     public mutating func finishSet(at now: Date, rest: RestDuration) {
         guard case .effort(let since) = phase else { return }
         let previous = session.sets.last
+        let target = plan?.current
         session.sets.append(
             StrengthSet(
-                exercise: previous?.exercise,
-                reps: previous?.reps,
-                loadKilograms: previous?.loadKilograms,
+                exercise: target?.exercise ?? previous?.exercise,
+                reps: target?.reps ?? previous?.reps,
+                loadKilograms: target.map(\.loadKilograms) ?? previous?.loadKilograms,
                 start: since,
                 end: max(now, since)
             )
         )
-        let duration = rest.clamped.seconds
+        plan?.advance()
+        let duration = (target?.rest ?? rest).clamped.seconds
         phase = .rest(since: now, until: now.addingTimeInterval(duration))
     }
 
@@ -76,6 +83,21 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         guard case .rest(_, let until) = phase, now >= until else { return false }
         phase = .effort(since: until)
         return true
+    }
+
+    /// Follows `plan` from the next set on (#884).
+    public mutating func follow(_ plan: RoutinePlan?) {
+        self.plan = plan
+    }
+
+    /// « Passer l'exercice » (#884).
+    public mutating func skipExercise() {
+        plan?.skipExercise()
+    }
+
+    /// « Ajouter une série » (#884).
+    public mutating func addSet() {
+        plan?.addSet()
     }
 
     /// The seconds left in the rest at `now`, `nil` outside a rest.

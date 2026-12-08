@@ -31,6 +31,9 @@ struct WatchIdleScreen: View {
     var onStart: (SessionActivity) -> Void
     /// A sport chosen with « Intervalles » on (#880).
     var onChooseIntervals: (SessionActivity) -> Void = { _ in }
+    /// The routines prepared on the iPhone, read at each showing (#884).
+    var routines: () -> [Routine] = { RoutineBookPreference.read(from: WatchSyncStore.sharedDefaults)?.routines ?? [] }
+    var onChooseRoutine: (Routine) -> Void = { _ in }
     /// « Autre sport ».
     var onChooseSport: () -> Void
     /// Backed out of the picker without starting anything.
@@ -46,6 +49,8 @@ struct WatchIdleScreen: View {
                 current: choice.activity,
                 onChoose: onStart,
                 onChooseIntervals: onChooseIntervals,
+                routines: routines(),
+                onChooseRoutine: onChooseRoutine,
                 onCancel: onCancel
             )
         } else {

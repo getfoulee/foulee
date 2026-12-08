@@ -50,7 +50,9 @@ struct WatchRootView: View {
                         library: { store.exerciseLibrary },
                         chooseExercise: { store.chooseExercise($0) },
                         createExercise: { store.createExercise(named: $0) },
-                        enterSet: { store.enterSet(reps: $0, loadKilograms: $1) }
+                        enterSet: { store.enterSet(reps: $0, loadKilograms: $1) },
+                        skipExercise: { store.skipExercise() },
+                        addSet: { store.addPlannedSet() }
                     ),
                     interval: WatchIntervalActions(
                         next: { Task { await store.nextIntervalStep() } },
@@ -129,6 +131,7 @@ struct WatchRootView: View {
                 isChoosingActivity = false
                 intervalsWaitingForPlan = activity
             },
+            onChooseRoutine: beginRoutine,
             onChooseSport: { isChoosingActivity = true },
             onCancel: { isChoosingActivity = false }
         )
@@ -172,6 +175,16 @@ struct WatchRootView: View {
         Task {
             await store.start(activity: activity)
             store.startIntervals(plan)
+        }
+    }
+
+    /// A routine prepared on the iPhone (#884), guided from the first set.
+    private func beginRoutine(_ routine: Routine) {
+        isChoosingActivity = false
+        Self.recordStart(of: routine.activity, at: .now)
+        Task {
+            await store.start(activity: routine.activity)
+            store.startRoutine(routine)
         }
     }
 

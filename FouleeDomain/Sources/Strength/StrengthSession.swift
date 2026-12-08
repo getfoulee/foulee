@@ -65,7 +65,7 @@ nonisolated public struct StrengthSession: Codable, Equatable, Sendable {
 }
 
 /// How long the watch counts down between two sets (#875).
-nonisolated public struct RestDuration: Equatable, Hashable, Sendable {
+nonisolated public struct RestDuration: Codable, Equatable, Hashable, Sendable {
     public var seconds: TimeInterval
 
     public init(seconds: TimeInterval) {

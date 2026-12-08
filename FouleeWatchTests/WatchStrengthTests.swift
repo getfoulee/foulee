@@ -205,6 +205,68 @@ struct WatchStrengthTests {
         await store.stop()
         #expect(sent.details.isEmpty)
     }
+
+    private var upperBody: Routine {
+        Routine(name: "Haut", content: .strength([
+            RoutineExercise(exercise: StrengthExerciseID(rawValue: "bench-press"), sets: 2, reps: 10, loadKilograms: 40, restSeconds: 60),
+            RoutineExercise(exercise: StrengthExerciseID(rawValue: "squat"), sets: 1, reps: 8, loadKilograms: 60, restSeconds: 120)
+        ]))
+    }
+
+    @Test("A routine guides each set with its target and its rest")
+    func routine() async throws {
+        let (stub, store) = await strength()
+        store.startRoutine(upperBody)
+        let first = try #require(status(store))
+        #expect(first.routineName == "Haut")
+        #expect(first.planned?.number == 1)
+        #expect(first.plannedExerciseName == StrengthCatalog.exercise(StrengthExerciseID(rawValue: "bench-press"))?.name)
+
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        let resting = try #require(status(store))
+        #expect(resting.reps == 10)
+        #expect(resting.loadKilograms == 40)
+        #expect(resting.restUntil == stub.clock.now.addingTimeInterval(60))
+        #expect(resting.planned?.number == 2)
+    }
+
+    @Test("Skipping an exercise and adding a set change the routine")
+    func changeRoutine() async throws {
+        let (_, store) = await strength()
+        store.startRoutine(upperBody)
+        store.addPlannedSet()
+        #expect(try #require(status(store)).planned?.ofSets == 3)
+        store.skipExercise()
+        #expect(try #require(status(store)).planned?.exercise.rawValue == "squat")
+    }
+
+    @Test("A routine under way survives a relaunch, at the set it was at")
+    func routineRelaunch() async throws {
+        let preferences = Preferences()
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.strengthPreferences = preferences
+        await store.start(activity: .strength)
+        store.startRoutine(upperBody)
+        let start = stub.clock.now
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+
+        let relaunched = WorkoutHealthKitStub()
+        relaunched.recoverable = RecoverableSession(
+            activity: .strength,
+            startedAt: start,
+            elapsed: 60,
+            segments: [DateInterval(start: start, duration: 40)]
+        )
+        let recovered = relaunched.makeStore()
+        recovered.strengthPreferences = preferences
+        await recovered.recover()
+        let status = try #require(status(recovered))
+        #expect(status.sets == 1)
+        #expect(status.planned?.number == 2)
+    }
 }
 
 final class Sent {

@@ -23,6 +23,9 @@ struct WatchSessionControlsPage: View {
     var onChooseRest: (RestDuration) -> Void = { _ in }
     /// The next step of an interval plan (#880).
     var onNextInterval: () -> Void = {}
+    /// A routine's « Passer l'exercice » and « Ajouter une série » (#884).
+    var onSkipExercise: () -> Void = {}
+    var onAddSet: () -> Void = {}
     var onStop: () -> Void
 
     @State private var isChoosingRest = false
@@ -72,6 +75,25 @@ struct WatchSessionControlsPage: View {
                         tint: step.kind.tint,
                         action: onNextInterval
                     )
+                    .disabled(isSaving)
+                }
+
+                // A routine under way (#884): change it as the session goes.
+                if metrics.strength?.planned != nil {
+                    HStack(alignment: .top, spacing: 16) {
+                        WatchControlButton(
+                            title: "Passer l'exercice",
+                            systemImage: "forward.fill",
+                            tint: SessionActivity.strength.tint,
+                            action: onSkipExercise
+                        )
+                        WatchControlButton(
+                            title: "Ajouter une série",
+                            systemImage: "plus",
+                            tint: SessionActivity.strength.tint,
+                            action: onAddSet
+                        )
+                    }
                     .disabled(isSaving)
                 }
 
