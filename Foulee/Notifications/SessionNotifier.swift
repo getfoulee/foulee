@@ -27,6 +27,9 @@ nonisolated struct SessionNotifier {
         // A refused read (locked phone) keeps the register as it was: the
         // next wake reads the same outings.
         guard let workouts = try? await healthKit.recentWorkouts(Self.daysBack) else { return }
+        // A first session from a watch or another app: the next foreground
+        // may ask for notifications (#757).
+        if !workouts.isEmpty { NotificationPromptGate.open(defaults) }
         let notices = Self.update(defaults, now: now) { $0.notices(for: workouts, now: now) }
         guard Self.isEnabled(defaults) else { return }
         for notice in notices {
@@ -38,6 +41,7 @@ nonisolated struct SessionNotifier {
 
     /// An outing recorded on this iPhone: its end screen says it all.
     static func recordedHere(from start: Date, to end: Date, defaults: UserDefaults = .standard) {
+        NotificationPromptGate.open(defaults)
         update(defaults, now: start) { $0.markAnnounced(from: start, to: end) }
     }
 

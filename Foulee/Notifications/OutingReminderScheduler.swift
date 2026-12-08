@@ -43,7 +43,8 @@ struct OutingReminderScheduler {
     func sync(with preferences: UserPreferences) async {
         // Ensure notification permission when reminders are on (idempotent —
         // no re-prompt once the user has decided).
-        if preferences.notificationsEnabled {
+        // Not before the first session, though (#757).
+        if preferences.notificationsEnabled, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
         let reminders = Self.reminders(for: preferences)

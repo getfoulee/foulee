@@ -14,6 +14,13 @@ nonisolated struct HealthKitClient: Sendable {
     /// the system never tells us per-type denial, by design).
     var requestAuthorization: @Sendable () async throws -> Bool
 
+    /// Asks to read the distance of `sports` when it is not the walk's and
+    /// run's (#757): a ride's, a swim's, a day on the slopes'. The first
+    /// workout of such a sport is the moment, not the first launch. Answers
+    /// whether a sheet was shown, so a caller can read again behind it.
+    var requestSportAuthorization: @Sendable (_ sports: Set<SportID>) async throws -> Bool
+        = { _ in false }
+
     /// Sum of pas + distance + minutes + active kcal between midnight today
     /// and now, in the user's current calendar.
     var todayMetrics: @Sendable () async throws -> HealthMetrics

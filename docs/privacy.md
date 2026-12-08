@@ -1,6 +1,6 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 2 décembre 2026_
+_Dernière mise à jour : 8 décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à entretenir une série de
 sorties, quel que soit le sport, à partir de tes données d'activité. **Aucune
@@ -135,7 +135,8 @@ d'afficher tes compteurs du jour sur la montre.
 ## Localisation
 
 Avec ton autorisation (« lorsque l'app est active »), Foulée utilise ta
-position pour deux usages, et jamais en dehors :
+position pour deux usages, et jamais en dehors. Elle ne la demande pas à
+l'installation, mais au premier départ d'une sortie qui trace un parcours :
 
 - afficher la **météo** à ton endroit, sur l'iPhone ;
 - tracer le **parcours** de ta sortie sur une carte, sur l'iPhone ou sur
@@ -196,6 +197,9 @@ gardés : ils sont enregistrés avec la séance dans Santé, comme sa distance.
 Tes réglages (objectif, activité, fenêtre, thème, rappels) sont enregistrés
 sur ton appareil, et suivent tes autres iPhone par ton iCloud (voir
 « iCloud »).
+
+Foulée ne demande à t'envoyer des notifications qu'**après ta première
+séance**, jamais à l'installation.
 
 Le **bilan** des 7 derniers jours et du mois est calculé sur ton iPhone, à partir des
 données Santé que Foulée lit déjà. Sa notification est programmée localement :

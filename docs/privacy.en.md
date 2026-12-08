@@ -1,6 +1,6 @@
 # Privacy Policy — Foulée
 
-_Last updated: December 2, 2026_
+_Last updated: December 8, 2026_
 
 Foulée is a **local** app. It helps you keep up a streak of outings, whatever the
 sport, from your activity data. **No data is sent to any server of ours, and
@@ -123,7 +123,8 @@ your day's counters on the watch.
 ## Location
 
 With your permission ("while using the app"), Foulée uses your location for two
-things, and never anything else:
+things, and never anything else. It does not ask for it at install time, but
+when you first start an outing that traces a route:
 
 - showing the **weather** where you are, on the iPhone;
 - drawing your outing's **route** on a map, on the iPhone or on the Apple
@@ -179,6 +180,9 @@ are kept: they are saved with the session in Health, like its distance.
 
 Your settings (goal, activity, window, theme, reminders) are stored on your
 device, and follow your other iPhones through your iCloud (see "iCloud").
+
+Foulée only asks to send you notifications **after your first session**, never
+at install time.
 
 The **summary** of the last 7 days and of the month is worked out on your
 iPhone, from the Health data Foulée already reads. Its notification is

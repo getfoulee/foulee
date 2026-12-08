@@ -21,14 +21,19 @@ extension WatchWorkoutStore {
     // watch is the authoritative source during a workout, so these don't
     // double-count the daily totals.
     //
-    // Derived from `WorkoutEngine.collectedTypes` for every sport the watch
-    // records rather than spelled out again: the set that must be authorized
-    // *is* the set the data source collects. The route rides along (issue
-    // #312); refusing it costs the map, never the workout.
-    static let writeTypes: Set<HKSampleType> = Set(
-        SessionActivity.allCases.flatMap { WorkoutEngine.collectedTypes(for: $0.sport) }.map { $0 as HKSampleType }
-    ).union([HKWorkoutType.workoutType(), HKSeriesType.workoutRoute()])
-    static let readTypes: Set<HKObjectType> = Set(writeTypes.map { $0 as HKObjectType })
+    // Derived from `WorkoutEngine.collectedTypes` rather than spelled out
+    // again: the set that must be authorized *is* the set the data source
+    // collects. The route rides along (issue #312); refusing it costs the
+    // map, never the workout.
+    //
+    // Asked sport by sport, at its first start (#757): a swimmer is not asked
+    // for a bike's power. An outing that follows the gait asks for the walk's
+    // and the run's at once, since it changes between them on the way (#265).
+    static func writeTypes(for sport: SportID) -> Set<HKSampleType> {
+        let sports: [SportID] = sport.descriptor.followsGaitChanges ? [sport, .walking, .running] : [sport]
+        return Set(sports.flatMap { WorkoutEngine.collectedTypes(for: $0) }.map { $0 as HKSampleType })
+            .union([HKWorkoutType.workoutType(), HKSeriesType.workoutRoute()])
+    }
 
     /// The shortest stretch that deserves a workout of its own.
     ///

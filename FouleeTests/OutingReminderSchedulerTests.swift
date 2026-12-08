@@ -101,8 +101,13 @@ struct OutingReminderSchedulerTests {
                 scheduleSnooze: { _ in }
             )
         } operation: {
-            let prefs = UserPreferences(defaults: cleanDefaults())
+            let defaults = cleanDefaults()
+            let prefs = UserPreferences(defaults: defaults)
             prefs.notificationsEnabled = true
+            // Not before the first session (#757).
+            await OutingReminderScheduler().sync(with: prefs)
+            #expect(!requested.value)
+            NotificationPromptGate.open(defaults)
             await OutingReminderScheduler().sync(with: prefs)
             #expect(requested.value)
         }

@@ -161,8 +161,8 @@ final class WatchWorkoutStore: NSObject {
             lastError = String(localized: "Santé n'est pas disponible sur cet appareil.")
             return
         }
-        var writeTypes = Self.writeTypes
-        var readTypes = Self.readTypes
+        var writeTypes = Self.writeTypes(for: activity.sport)
+        var readTypes = Set(writeTypes.map { $0 as HKObjectType })
         // Starting a walk is the most visible authorization prompt on the
         // watch — ride the water type along when hydration is on, so "J'ai bu"
         // is covered by the same sheet instead of never getting authorized.

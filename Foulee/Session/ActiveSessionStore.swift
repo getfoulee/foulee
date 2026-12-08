@@ -71,6 +71,7 @@ final class ActiveSessionStore {
     /// The register of announced outings, told of this one (issue #529).
     @ObservationIgnored
     @Dependency(\.sessionNotifications) private var sessionNotifications
+    @ObservationIgnored @Dependency(\.notifications) private var notifications
 
     /// When the wrist was last told; paces `tellWatchIfDue`.
     @ObservationIgnored var lastWatchUpdateAt: Date?
@@ -197,6 +198,7 @@ final class ActiveSessionStore {
         sessionNotifications.recordedHere(recorded.startedAt, recorded.endedAt ?? date.now)
         await save(recorded)
         await endLiveActivity(with: session)
+        _ = try? await notifications.requestAuthorization() // after the first session (#757)
 
         // Today's walk just landed in HealthKit — push the streak +
         // exercise-minute widgets to refresh right away rather than
@@ -308,9 +310,10 @@ final class ActiveSessionStore {
         // Build the stream on the main actor (we're @MainActor here), then
         // drain it off the hot path, appending each fix back on the main actor.
         let updates = location.routeUpdates()
-        let locationAccess = location.access
+        let (requestLocation, locationAccess) = (location.requestWhenInUse, location.access)
         let motionAccess = motionActivity.access
         return Task {
+            _ = await requestLocation() // at the first outing with a route (#757)
             let missing = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             await MainActor.run { self.degradedStates = missing }
             for await coordinate in updates {
