@@ -294,7 +294,7 @@ final class WatchWorkoutStore: NSObject {
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
         // Beside the start (#912): a locked or distant iPhone must not hold it.
-        mirrorOffer = Task { await offerMirror(handle) }
+        mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
         legStartedAt = start
         legActivity = activity
@@ -487,7 +487,7 @@ extension WatchWorkoutStore {
             sessionHandle = next
             // Each leg is its own session, so each one has to be offered again —
             // the mirror does not survive the session it was opened on (#277).
-            await offerMirror(next)
+            await offerMirror(next.startMirroring)
             await mirrorSwitch()
             legStartedAt = boundary
             legActivity = activity
