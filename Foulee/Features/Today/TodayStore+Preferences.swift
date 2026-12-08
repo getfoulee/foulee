@@ -18,9 +18,9 @@ extension TodayStore {
         SportChoice.resolve(last: lastSport, favorites: favoriteSports, on: .phone)
     }
 
-    /// The sport the home's buttons name and start: the one just picked in
-    /// « Quel sport ? » (#832), else the last one or the first favourite.
-    var startActivity: SessionActivity { chosenSport ?? sportChoice.activity }
+    /// The sport the home's buttons name and start: the last one or the first
+    /// favourite. A sport picked in « Quel sport ? » starts at once (#916).
+    var startActivity: SessionActivity { sportChoice.activity }
 
     /// What « Commencer une sortie » starts (#604): the sport the shortcut
     /// names, or exactly what the home button would.
@@ -29,12 +29,10 @@ extension TodayStore {
     }
 
     /// The one place an outing starts from the home, on the iPhone or on the
-    /// watch (#832): resolves the sport, records it once as the last sport,
-    /// and forgets the pick, which the last sport now names.
+    /// watch (#832): resolves the sport and records it once as the last sport.
     func beginStart(requested activity: SessionActivity?, preferences: UserPreferences) -> SessionActivity {
         let started = startActivity(requested: activity)
         preferences.recordStart(of: started)
-        chosenSport = nil
         apply(preferences: preferences)
         return started
     }
@@ -77,4 +75,23 @@ extension TodayStore {
             || preferences.hydrationGlassML != hydrationGlassML
             || preferences.favoriteSports != favoriteSports
     }
+}
+
+/// Single value that flips whenever any preference the Today store reads
+/// changes — drives the `.task(id:)` re-sync. File-scope so it stays out of
+/// the view's body-length budget.
+///
+/// Internal rather than private, for the same reason `TodayStore.hasChanged`
+/// is: `.task(id:)` lives in a `View` and cannot be driven from a test
+/// process, so this key is the only assertable answer to "will a settings
+/// change be noticed in the session it was made?".
+func todayPreferencesKey(_ preferences: UserPreferences) -> String {
+    let goals = "\(preferences.stepsGoal)-\(preferences.minutesGoal)"
+    let window = "\(preferences.walkWindowStart.rawMinutes)-\(preferences.activeDays.bitmask)"
+    let hydration = "\(preferences.hydrationEnabled)-\(preferences.hydrationGoalML)-\(preferences.hydrationGlassML)"
+    // The favourites and the last sport decide what « Démarrer » starts and
+    // what the wrist is sent (issues #224, #743).
+    let favorites = preferences.favoriteSports.map(\.rawValue).sorted().joined(separator: ",")
+    let sport = "\(favorites)-\(preferences.lastSport?.sport.rawValue ?? "")"
+    return "\(goals)-\(window)-\(hydration)-\(sport)"
 }

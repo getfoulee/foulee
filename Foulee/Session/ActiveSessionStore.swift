@@ -49,10 +49,10 @@ final class ActiveSessionStore {
 
     /// The outing's `HKWorkoutSession` (#729), when HealthKit grants one.
     @ObservationIgnored
-    @Dependency(\.phoneWorkoutSession) private var workoutSession
+    @Dependency(\.phoneWorkoutSession) var workoutSession
 
     /// The session's opening, awaited before anything else asks it to act.
-    @ObservationIgnored private var sessionOpening: Task<Void, Never>?
+    @ObservationIgnored var sessionOpening: Task<Void, Never>?
 
     /// The session's own motion history, read once at `stop()` (issue #246).
     @ObservationIgnored

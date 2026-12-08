@@ -55,6 +55,46 @@ struct ActiveSessionStoreSessionTests {
         }
     }
 
+    /// #916: a sport picked by mistake starts at once, and « Annuler » drops it.
+    @Test("Cancelling in the first seconds discards the session and saves nothing")
+    func cancelDiscards() async {
+        let finished = LockedRef<SessionRecord?>(nil)
+        let saved = LockedRef<SessionRecord?>(nil)
+        let discarded = LockedRef(false)
+        var client = session(saves: true, started: LockedRef([]), finished: finished)
+        client.discard = { discarded.set(true) }
+        await withDependencies {
+            $0.date = .constant(frozen)
+            $0.pedometer = .testValue
+            $0.healthKit = healthKit(saved: saved)
+            $0.continuousClock = TestClock()
+            $0.phoneWorkoutSession = client
+        } operation: {
+            let store = ActiveSessionStore()
+            store.start(activity: .yoga)
+            guard case .active(let live) = store.state else {
+                Issue.record("The session did not start")
+                return
+            }
+            #expect(ActiveSessionStore.canCancel(live))
+
+            await store.cancel()
+
+            #expect(store.state == .idle)
+            #expect(discarded.value)
+            #expect(finished.value == nil)
+            #expect(saved.value == nil)
+        }
+    }
+
+    @Test("« Annuler » leaves once the outing is past its first seconds")
+    func cancelWindow() {
+        var session = SessionRecord(startedAt: frozen, activity: .walking)
+        #expect(ActiveSessionStore.canCancel(session))
+        session.elapsed = ActiveSessionStore.cancelWindow
+        #expect(!ActiveSessionStore.canCancel(session))
+    }
+
     @Test("An indoor session never touches the location, a walk does (#745)")
     func indoorSessionAsksNoLocation() async {
         let asked = LockedRef<[String]>([])
