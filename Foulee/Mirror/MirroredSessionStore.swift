@@ -65,8 +65,18 @@ final class MirroredSessionStore {
     /// this one names the outing that is over.
     @ObservationIgnored private var endedOutingStartedAt: Date?
 
+    /// A start asked of the watch from here (#911): what « Démarrer sur ma
+    /// Watch » shows until the wrist answers with a mirror, or doesn't.
+    private(set) var watchStart = WatchStart.idle
+
+    /// How long the wrist gets to answer before the button says it didn't.
+    static let watchStartTimeout: Duration = .seconds(15)
+
     @ObservationIgnored
     @Dependency(\.mirroredWorkout) private var client
+
+    @ObservationIgnored
+    @Dependency(\.continuousClock) private var clock
 
     @ObservationIgnored
     @Dependency(\.garminConnectIQ) private var garminConnectIQ
@@ -179,7 +189,12 @@ final class MirroredSessionStore {
     /// Nothing is assumed about the outcome. If the watch never wakes, no
     /// mirror arrives and the screen simply never opens — which is why the
     /// failure is logged rather than swallowed.
+    ///
+    /// Since #911 the button says so: « starting » at once, then the session
+    /// screen when the mirror arrives (`takeWatchStart`), or a failure the
+    /// person can act on once `watchStartTimeout` has passed without one.
     func startOnWatch(_ activity: SessionActivity) async {
+        watchStart = .starting
         do {
             try await client.startWatchSession(activity)
             FouleeLog.session.notice("démarrage demandé à la Watch")
@@ -187,7 +202,24 @@ final class MirroredSessionStore {
             FouleeLog.session.error(
                 "démarrage Watch refusé : \(error.localizedDescription, privacy: .public)"
             )
+            if watchStart == .starting { watchStart = .failed }
+            return
         }
+        try? await clock.sleep(for: Self.watchStartTimeout)
+        if watchStart == .starting, !isMirroring { watchStart = .failed }
+    }
+
+    /// Whether the mirror that just arrived answers a start asked from here:
+    /// then the session screen opens by itself (#911). Consumed once.
+    func takeWatchStart() -> Bool {
+        guard watchStart == .starting else { return false }
+        watchStart = .idle
+        return true
+    }
+
+    /// The failure read, or another start about to be asked.
+    func clearWatchStartFailure() {
+        if watchStart == .failed { watchStart = .idle }
     }
 
     /// Ask the wrist to end the outing (issue #282).
@@ -218,4 +250,13 @@ final class MirroredSessionStore {
             )
         }
     }
+}
+
+/// Where a start asked of the watch from the iPhone stands (#911).
+nonisolated enum WatchStart: Equatable, Sendable {
+    case idle
+    /// Asked, no mirror yet.
+    case starting
+    /// The watch refused, or never answered in time.
+    case failed
 }

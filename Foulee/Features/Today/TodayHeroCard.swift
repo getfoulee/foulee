@@ -30,6 +30,8 @@ struct TodayHeroCard: View {
     /// instead (issue #283).
     var canStartOnWatch = false
     var onStartOnWatch: () -> Void = {}
+    /// Where a start asked of the watch stands (#911).
+    var watchStart = WatchStart.idle
     /// What « Démarrer » starts: the last sport (#743).
     var sport: SessionActivity = .walking
     /// « Autre sport »: the picker, favourites first.
@@ -283,7 +285,7 @@ struct TodayHeroCard: View {
                 // The phone's own start stays, as the secondary. Demoting it
                 // outright would be a behaviour change nobody has been able to
                 // try — nothing about this path is exercisable off a wrist.
-                PrimaryButton(title: "\(sport.label) sur ma Watch", systemIcon: FouleeIcon.watch, action: onStartOnWatch)
+                StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
                 SecondaryButton(title: "Sur l'iPhone", systemIcon: FouleeIcon.play, action: onStart)
             } else if snapshot.hasWalkedToday {
                 // Goal already met: still let the user start another session —

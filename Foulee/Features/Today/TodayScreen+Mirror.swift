@@ -32,6 +32,12 @@ extension View {
                 isPresented.wrappedValue = false
                 return
             }
+            // A start asked from here (#911): straight to the session, as
+            // the phone's own start would.
+            if store.takeWatchStart() {
+                isPresented.wrappedValue = true
+                return
+            }
             guard isWalking.wrappedValue else { return }
             isWalking.wrappedValue = false
             isPresented.wrappedValue = true

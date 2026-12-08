@@ -609,6 +609,16 @@
         }
       }
     },
+    "Démarrage sur ta montre…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting on your watch…"
+          }
+        }
+      }
+    },
     "%lld jours" : {
       "localizations" : {
         "en" : {
@@ -5439,6 +5449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "steps"
+          }
+        }
+      }
+    },
+    "Ta montre ne répond pas : rapproche-la de ton iPhone ou ouvre Foulée dessus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch isn't answering: bring it closer to your iPhone or open Foulée on it."
           }
         }
       }
