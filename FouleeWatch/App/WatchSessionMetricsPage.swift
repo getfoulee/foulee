@@ -63,15 +63,17 @@ struct WatchSessionMetricsPage: View {
             .padding(.horizontal, 6)
         }
         .sheet(isPresented: $isPickingExercise) {
-            WatchExercisePicker(
-                library: strength.library(),
-                onChoose: { strength.chooseExercise($0); isPickingExercise = false },
-                onCreate: { strength.createExercise($0); isPickingExercise = false }
-            )
+            NavigationStack {
+                WatchExercisePicker(
+                    library: strength.library(),
+                    onChoose: { strength.chooseExercise($0); isPickingExercise = false },
+                    onCreate: { strength.createExercise($0); isPickingExercise = false }
+                )
+            }
         }
         .sheet(isPresented: $isEnteringSet) {
             if let status = metrics.strength {
-                WatchSetEntry(status: status) { reps, load in
+                WatchSetEntry(reps: status.reps, loadKilograms: status.loadKilograms, equipment: status.equipment) { reps, load in
                     strength.enterSet(reps, load)
                     isEnteringSet = false
                 }

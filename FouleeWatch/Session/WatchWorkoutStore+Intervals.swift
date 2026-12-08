@@ -113,7 +113,9 @@ extension WatchWorkoutStore {
 
     /// The sets of a strength session and the steps of an interval plan,
     /// sent to the iPhone as the session ends (#881); nothing without either.
+    /// The wrist keeps each exercise's last set for the next start (#949).
     func sendSessionDetail(endingAt end: Date) {
+        rememberLastSets()
         var steps = intervals
         let outing = WatchActivityTotals.of(allLegs(at: end), at: end)
         steps?.record(endingAt: end, distance: outing.distanceMeters, measuresDistance: measuresDistance)

@@ -1447,7 +1447,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No exercise"
+            "value" : "Free exercise"
           }
         }
       }
@@ -1798,6 +1798,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Planifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
+    "Exercice, répétitions et charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise, reps and load"
+          }
+        }
+      }
+    },
+    "Choisis l'exercice, puis les répétitions et la charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the exercise, then the reps and load"
+          }
+        }
+      }
+    },
+    "Ce que tu fais (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you're doing (optional)"
+          }
+        }
+      }
+    },
+    "Dicte le nom de l'exercice, ou laisse vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictate the exercise's name, or leave it blank"
+          }
+        }
+      }
+    },
+    "Démarre la séance tout de suite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the session right away"
           }
         }
       }

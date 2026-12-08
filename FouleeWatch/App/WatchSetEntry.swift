@@ -8,6 +8,9 @@ import SwiftUI
 ///
 /// Nothing is mandatory: closing the sheet keeps the set as it was.
 struct WatchSetEntry: View {
+    /// « Valider » during the rest, « Démarrer » before a free session (#949).
+    var confirmTitle: LocalizedStringKey = "Valider"
+    var confirmIcon = "checkmark"
     var onSave: (_ reps: Int, _ loadKilograms: Double?) -> Void
 
     @State private var reps: Int
@@ -15,11 +18,23 @@ struct WatchSetEntry: View {
     @State private var atBodyWeight: Bool
     @State private var step: Double
 
-    init(status: StrengthStatus, onSave: @escaping (Int, Double?) -> Void) {
+    /// Filled in with `reps` and `loadKilograms`: the last set's, or before a
+    /// free session the exercise's last (#949). No reps yet: the defaults of
+    /// `equipment`.
+    init(
+        reps: Int?,
+        loadKilograms: Double?,
+        equipment: StrengthEquipment?,
+        confirmTitle: LocalizedStringKey = "Valider",
+        confirmIcon: String = "checkmark",
+        onSave: @escaping (Int, Double?) -> Void
+    ) {
+        self.confirmTitle = confirmTitle
+        self.confirmIcon = confirmIcon
         self.onSave = onSave
-        let equipment = status.equipment ?? .other
-        _reps = State(initialValue: status.reps ?? StrengthEntry.defaultReps)
-        let load = status.loadKilograms ?? (status.reps == nil ? equipment.defaultLoad : nil)
+        let equipment = equipment ?? .other
+        _reps = State(initialValue: reps ?? StrengthEntry.defaultReps)
+        let load = loadKilograms ?? (reps == nil ? equipment.defaultLoad : nil)
         _load = State(initialValue: load ?? equipment.defaultLoad ?? 0)
         _atBodyWeight = State(initialValue: load == nil)
         _step = State(initialValue: equipment.loadStep)
@@ -49,7 +64,7 @@ struct WatchSetEntry: View {
                         ForEach(StrengthEntry.loadSteps, id: \.self) { Text(loadText(kilograms: $0)).tag($0) }
                     }
                 }
-                Button("Valider", systemImage: "checkmark") {
+                Button(confirmTitle, systemImage: confirmIcon) {
                     onSave(reps, atBodyWeight ? nil : load)
                 }
                 .tint(SessionActivity.strength.tint)
