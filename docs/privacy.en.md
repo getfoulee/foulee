@@ -194,6 +194,12 @@ make up one, and nothing else: Health is not changed. The merge follows your
 other iPhones through your iCloud (see "iCloud"). Splitting the outings erases
 that link, everywhere.
 
+The **strength sets** (exercise, reps, load) and the **interval steps** you
+note on the Apple Watch go from your watch to your iPhone, directly, when the
+session ends. Health cannot keep them: your iPhone keeps them for the
+session's detail, without sending them anywhere else, not even to iCloud.
+Deleting Foulée erases them.
+
 ## iCloud
 
 So that a new iPhone, or a reinstall, gets your settings back, Foulée also
