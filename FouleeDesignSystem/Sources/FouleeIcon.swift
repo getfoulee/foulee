@@ -40,4 +40,6 @@ nonisolated public enum FouleeIcon {
     public static let separate = "arrow.triangle.branch"
     /// « Autre sport » (#743).
     public static let otherSport = "list.bullet"
+    /// A personal record on a lift (#885).
+    public static let record = "trophy.fill"
 }

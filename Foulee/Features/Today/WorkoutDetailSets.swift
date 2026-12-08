@@ -11,6 +11,8 @@ struct WorkoutDetailSets: View {
     @State private var details: [SessionDetail]
     /// The detail whose sets are being corrected (#882).
     @State private var editing: SessionDetail?
+    /// The exercise whose progress is open (#885).
+    @State private var progress: ExerciseProgress?
 
     /// The details of `summary`'s legs, from the iPhone's own store.
     init(summary: WorkoutSummary) {
@@ -20,6 +22,9 @@ struct WorkoutDetailSets: View {
 
     var body: some View {
         content
+            .sheet(item: $progress) { item in
+                StrengthExerciseSheet(name: item.name, history: item.history) { progress = nil }
+            }
             .sheet(item: $editing) { detail in
                 StrengthSetsEditor(
                     detail: detail,
@@ -27,6 +32,12 @@ struct WorkoutDetailSets: View {
                     onCancel: { editing = nil }
                 )
             }
+    }
+
+    private func showProgress(of exercise: StrengthExerciseID?, in detail: SessionDetail) {
+        guard let exercise else { return }
+        let history = StrengthProgress.history(of: exercise, in: SessionDetailStore.all())
+        progress = ExerciseProgress(id: exercise.rawValue, name: detail.exerciseName(exercise), history: history)
     }
 
     private func save(_ detail: SessionDetail) {
@@ -41,13 +52,26 @@ struct WorkoutDetailSets: View {
         ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
             if let strength = detail.strength, !strength.sets.isEmpty {
                 section("SÉRIES", edit: { editing = detail }, rows: {
+                    ForEach(StrengthProgress.records(in: detail, among: SessionDetailStore.all()), id: \.exercise) { record in
+                        Label(
+                            "Nouveau record : \(detail.exerciseName(record.exercise)) \(loadText(kilograms: record.loadKilograms))",
+                            systemImage: FouleeIcon.record
+                        )
+                        .font(FouleeFont.footnote.weight(.semibold))
+                        .foregroundStyle(ReadablePalette.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     ForEach(Array(strength.blocks.enumerated()), id: \.offset) { _, block in
+                        Button { showProgress(of: block.exercise, in: detail) } label: {
                         row(
                             title: block.exercise.map(detail.exerciseName) ?? String(localized: "Exercice libre"),
                             value: block.text(),
                             spoken: block.spokenText(),
                             caption: String(localized: "\(block.sets.count) séries")
                         )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(block.exercise == nil)
                     }
                 })
             }
@@ -114,4 +138,11 @@ struct WorkoutDetailSets: View {
         .accessibilityLabel(Text([title, caption].compactMap(\.self).joined(separator: ", ")))
         .accessibilityValue(Text(spoken))
     }
+}
+
+/// An exercise's progress, as the sheet shows it (#885).
+private struct ExerciseProgress: Identifiable {
+    let id: String
+    let name: String
+    let history: [ExerciseSession]
 }

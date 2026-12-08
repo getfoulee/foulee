@@ -1,0 +1,85 @@
+import Charts
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+
+/// One exercise over time (#885): the heaviest load and the estimated
+/// one-rep max of each session, and the volume lifted.
+struct StrengthExerciseSheet: View {
+    let name: String
+    let history: [ExerciseSession]
+    var onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                SheetHeader(eyebrow: "Progression", title: LocalizedStringResource(stringLiteral: name))
+                if let best = history.compactMap(\.maxLoadKilograms).max() {
+                    figures(best: best)
+                }
+                GlassSection("Charge maximale") {
+                    chart
+                }
+                GlassSection("Volume par séance") {
+                    ForEach(history.reversed(), id: \.date) { session in
+                        LabeledContent {
+                            Text(loadText(kilograms: session.volumeKilograms))
+                                .monospacedDigit()
+                        } label: {
+                            Text(session.date, format: .dateTime.day().month().year())
+                        }
+                        .font(FouleeFont.body)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            .screenColumn()
+            .padding(.top, 28)
+            .padding(.bottom, 20)
+        }
+        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
+        .presentationBackground { SheetBackground() }
+    }
+
+    private func figures(best: Double) -> some View {
+        HStack(spacing: 12) {
+            MetricTile(
+                title: String(localized: "Record"),
+                value: loadText(kilograms: best),
+                icon: FouleeIcon.record,
+                tint: ActivityPalette.training,
+                shape: .card,
+                size: .large,
+                speech: .spoken(label: String(localized: "Record"), value: spokenLoadText(kilograms: best))
+            )
+            if let max = history.compactMap(\.estimatedOneRepMax).max() {
+                MetricTile(
+                    title: String(localized: "1RM estimé"),
+                    value: loadText(kilograms: max.rounded()),
+                    icon: FouleeIcon.target,
+                    tint: ActivityPalette.training,
+                    shape: .card,
+                    size: .large,
+                    speech: .spoken(
+                        label: String(localized: "Une répétition maximale estimée"),
+                        value: spokenLoadText(kilograms: max.rounded())
+                    )
+                )
+            }
+        }
+    }
+
+    private var chart: some View {
+        Chart(history.filter { $0.maxLoadKilograms != nil }, id: \.date) { session in
+            LineMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
+                .foregroundStyle(ActivityPalette.training)
+            PointMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
+                .foregroundStyle(ActivityPalette.training)
+        }
+        .frame(height: 180)
+        .accessibilityLabel(Text("Charge maximale par séance"))
+        .accessibilityValue(Text(
+            history.compactMap { $0.maxLoadKilograms.map { spokenLoadText(kilograms: $0) } }.joined(separator: ", ")
+        ))
+    }
+}
