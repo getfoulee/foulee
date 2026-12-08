@@ -1,3 +1,4 @@
+import FouleeDomain
 import MapKit
 import SwiftUI
 
@@ -10,8 +11,13 @@ import SwiftUI
 /// zooms; the map recentres on the wearer by itself.
 struct WatchSessionRoutePage: View {
     let route: WatchRouteStore
-    /// For the legs the route is cut at, and the sport being done now (#320).
-    let metrics: WatchWorkoutMetrics
+    /// Where the route is cut (#320), from `WatchRoutePortion.cuts(of:)`:
+    /// boundaries only, so a new sample — new steps, new calories — leaves
+    /// this page alone and its route is not cut again for nothing (#920).
+    let cuts: [WatchWorkoutSegment]
+    /// The sport being done now.
+    let current: SessionActivity
+    let climb: Elevation
 
     // periphery:ignore - read only through `$` bindings. Since Xcode 27,
     // `@State` is a macro and Periphery 3.8 no longer counts the projected
@@ -22,8 +28,8 @@ struct WatchSessionRoutePage: View {
         // Cut once per render, in one pass over the fixes.
         let portions = WatchRoutePortion.portions(
             of: route.locations,
-            legs: metrics.legs,
-            current: metrics.activity
+            legs: cuts,
+            current: current
         )
         Group {
             if WatchRouteLine.isDrawable(portions) {
@@ -49,14 +55,14 @@ struct WatchSessionRoutePage: View {
     /// climb is the route's, the way Exercice puts it beside its own map.
     @ViewBuilder
     private var elevation: some View {
-        if let text = metrics.elevation.text {
+        if let text = climb.text {
             Text(text)
                 .font(.caption2.weight(.semibold))
                 .monospacedDigit()
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(.ultraThinMaterial, in: Capsule())
-                .accessibilityLabel(metrics.elevation.spokenText ?? text)
+                .accessibilityLabel(climb.spokenText ?? text)
         }
     }
 

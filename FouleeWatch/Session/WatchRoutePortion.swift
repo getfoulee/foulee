@@ -34,6 +34,23 @@ nonisolated extension WatchRoutePortion {
     ///   while the recording waits (`WatchWorkoutStore.applySwitch`) — the
     ///   line must agree with the word on the session page. `nil` on the
     ///   recap, where every leg is closed and named for good.
+    /// The legs as `portions` reads them — which sport, from when, still
+    /// running or not — with their figures cleared, so two samples of the same
+    /// legs compare equal and a page holding them is not redrawn (#920).
+    static func cuts(of legs: [WatchWorkoutSegment]) -> [WatchWorkoutSegment] {
+        legs.map { leg in
+            WatchWorkoutSegment(
+                id: leg.id,
+                activity: leg.activity,
+                start: leg.start,
+                end: leg.end,
+                steps: 0,
+                distanceMeters: 0,
+                activeCalories: 0
+            )
+        }
+    }
+
     static func portions(
         of fixes: [CLLocation],
         legs: [WatchWorkoutSegment],

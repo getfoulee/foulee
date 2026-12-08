@@ -120,7 +120,12 @@ struct WatchSessionPager: View {
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
-            WatchSessionRoutePage(route: route, metrics: metrics)
+            WatchSessionRoutePage(
+                route: route,
+                cuts: WatchRoutePortion.cuts(of: metrics.legs),
+                current: metrics.activity,
+                climb: metrics.elevation
+            )
                 .tag(WatchSessionPage.route)
             if showsLegs {
                 WatchSessionLegsPage(metrics: metrics)
