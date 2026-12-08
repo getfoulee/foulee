@@ -95,9 +95,13 @@ struct RecapScreen: View {
                         SheetHeader(eyebrow: "Récap", title: "Ton bilan")
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
-                        RecapStreakHeader(streak: store.streak ?? .placeholder)
-                            .redacted(reason: store.streak == nil ? .placeholder : [])
-                            .accessibilityHidden(store.streak == nil)
+                        if let streak = store.streak {
+                            RecapStreakHeader(streak: streak)
+                        } else {
+                            RecapStreakHeader(streak: .placeholder)
+                                .redacted(reason: .placeholder)
+                                .accessibilityHidden(true)
+                        }
                         // A challenge for the days to come, under the streak
                         // it feeds (#756).
                         SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
@@ -137,7 +141,10 @@ struct RecapScreen: View {
                         if let streak = store.streak {
                             RecapYear(streak: streak)
                         }
-                        if content != nil {
+                        // Once the read is in, not while a seeded or kept
+                        // Bilan is refreshed underneath (#914): the link closes
+                        // the page, and says it is complete.
+                        if content != nil, !store.isLoading {
                             healthAppLink
                                 .frame(maxWidth: .infinity)
                         }
