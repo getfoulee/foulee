@@ -22,6 +22,9 @@ struct WorkoutDetailSheet: View {
     @State private var detail: WorkoutDetail?
     @State private var isLoading = true
     @State private var lastError: String?
+    /// What the watch counted beyond Santé (#881): the sets and the interval
+    /// steps, which the figures and the sets section both read.
+    @State private var sessionDetails: [SessionDetail] = []
 
     var body: some View {
         // No background here on purpose: this view is pushed inside the
@@ -63,7 +66,7 @@ struct WorkoutDetailSheet: View {
                             heartRateSection(detail: detail)
                         }
                         metricsGrid(detail: detail)
-                        WorkoutDetailSets(summary: detail.summary)
+                        WorkoutDetailSets(details: $sessionDetails)
                         if let merging, !merging.isEmpty {
                             WorkoutDetailMerge(summary: summary, options: merging)
                         }
@@ -107,89 +110,34 @@ struct WorkoutDetailSheet: View {
         WorkoutDetailHeartRate(detail: detail)
     }
 
+    /// The figures the sport decides (#902): no « 0,0 km » under a strength
+    /// session, a speed for a ride, a pace per 100 m for a swim.
+    @ViewBuilder
     private func metricsGrid(detail: WorkoutDetail) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("STATS")
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
-            AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 12) {
-                metricCard(
-                    icon: MetricID.distance.glyph,
-                    tint: MetricID.distance.tint,
-                    label: "Distance",
-                    value: detail.summary.distanceKm.kmText()
-                )
-                metricCard(
-                    icon: MetricID.steps.glyph,
-                    tint: MetricID.steps.tint,
-                    label: "Pas",
-                    value: detail.stepsCount.groupedText()
-                )
-                metricCard(
-                    icon: MetricID.calories.glyph,
-                    tint: MetricID.calories.tint,
-                    label: "Calories",
-                    value: detail.summary.caloriesText
-                )
-                metricCard(
-                    icon: FouleeIcon.timer,
-                    tint: FouleeColor.accentSecondary,
-                    label: "Allure",
-                    value: paceText(detail),
-                    spokenValue: detail.paceMinPerKm.map { spokenPaceText(secondsPerKm: $0 * 60) }
-                )
-                elevationCards(detail: detail)
+        let figures = SessionFigures.figures(of: detail.summary, details: sessionDetails, steps: detail.stepsCount)
+        if !figures.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("STATS")
+                    .font(FouleeFont.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .tracking(1)
+                AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 12) {
+                    ForEach(figures) { figure in
+                        MetricTile(
+                            title: figure.title,
+                            value: figure.value,
+                            icon: figure.kind.icon,
+                            tint: figure.kind.tint,
+                            shape: .card,
+                            size: .medium,
+                            speech: .spoken(label: figure.spokenTitle, value: figure.spokenValue)
+                        )
+                        .padding(14)
+                        .fouleeGlass(cornerRadius: 18)
+                    }
+                }
             }
         }
-    }
-
-    /// Climb and descent apart (#565), each only when the source wrote one.
-    @ViewBuilder
-    private func elevationCards(detail: WorkoutDetail) -> some View {
-        if let climb = detail.summary.climbText {
-            metricCard(
-                icon: FouleeIcon.climb,
-                tint: FouleeColor.success,
-                label: "D+",
-                value: climb,
-                spokenLabel: "Dénivelé",
-                spokenValue: detail.summary.climbSpokenText
-            )
-        }
-        if let descent = detail.summary.descentText {
-            metricCard(
-                icon: FouleeIcon.descent,
-                tint: FouleeColor.success,
-                label: "D−",
-                value: descent,
-                spokenLabel: "Dénivelé",
-                spokenValue: detail.summary.descentSpokenText
-            )
-        }
-    }
-
-    /// `spokenLabel` and `spokenValue` stand in for VoiceOver where the
-    /// written ones read wrong: « D plus », « 5 prime 30 seconde ».
-    private func metricCard(
-        icon: String,
-        tint: Color,
-        label: LocalizedStringResource,
-        value: String,
-        spokenLabel: LocalizedStringResource? = nil,
-        spokenValue: String? = nil
-    ) -> some View {
-        MetricTile(
-            title: String(localized: label),
-            value: value,
-            icon: icon,
-            tint: tint,
-            shape: .card,
-            size: .medium,
-            speech: .spoken(label: String(localized: spokenLabel ?? label), value: spokenValue ?? value)
-        )
-        .padding(14)
-        .fouleeGlass(cornerRadius: 18)
     }
 
     /// Santé has the workout, except a Garmin outing Garmin Connect hasn't
@@ -223,21 +171,13 @@ struct WorkoutDetailSheet: View {
     private func load() async {
         isLoading = true
         defer { isLoading = false }
+        sessionDetails = SessionDetailStore.details(of: summary.outingLegs)
         do {
             detail = try await healthKit.workoutDetail(summary)
         } catch {
             lastError = error.localizedDescription
             detail = nil
         }
-    }
-
-    // MARK: - Formatting
-
-    private func paceText(_ detail: WorkoutDetail) -> String {
-        guard let minPerKm = detail.paceMinPerKm else { return "—" }
-        let minutes = Int(minPerKm)
-        let seconds = Int((minPerKm - Double(minutes)) * 60)
-        return String(format: "%d′%02d″/km", minutes, seconds)
     }
 }
 

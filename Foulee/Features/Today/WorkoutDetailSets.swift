@@ -8,17 +8,13 @@ import SwiftUI
 /// Shown only when the watch sent them: a session from another app, or
 /// recorded before #881, has nothing here.
 struct WorkoutDetailSets: View {
-    @State private var details: [SessionDetail]
+    /// The details of the session's legs, from the iPhone's own store: the
+    /// detail screen reads its figures from them too.
+    @Binding var details: [SessionDetail]
     /// The detail whose sets are being corrected (#882).
     @State private var editing: SessionDetail?
     /// The exercise whose progress is open (#885).
     @State private var progress: ExerciseProgress?
-
-    /// The details of `summary`'s legs, from the iPhone's own store.
-    init(summary: WorkoutSummary) {
-        let legs = summary.legs.isEmpty ? [summary.outing].compactMap(\.self) : summary.legs.compactMap(\.outing)
-        _details = State(initialValue: SessionDetailStore.details(of: legs))
-    }
 
     var body: some View {
         content

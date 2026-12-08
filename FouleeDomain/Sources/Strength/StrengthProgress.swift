@@ -23,13 +23,19 @@ nonisolated public enum StrengthProgress {
         return reps == 1 ? load : load * (1 + Double(reps) / 30)
     }
 
+    /// The reps times the load, added over `sets`: a set at body weight or
+    /// without its reps adds nothing.
+    public static func volumeKilograms(of sets: [StrengthSet]) -> Double {
+        sets.reduce(0) { $0 + Double($1.reps ?? 0) * ($1.loadKilograms ?? 0) }
+    }
+
     /// Every session of `exercise`, oldest first.
     public static func history(of exercise: StrengthExerciseID, in details: [SessionDetail]) -> [ExerciseSession] {
         details.compactMap { detail -> ExerciseSession? in
             let sets = detail.strength?.sets.filter { $0.exercise == exercise } ?? []
             guard !sets.isEmpty else { return nil }
             let loads = sets.compactMap(\.loadKilograms).filter { $0 > 0 }
-            let volume = sets.reduce(0) { $0 + Double($1.reps ?? 0) * ($1.loadKilograms ?? 0) }
+            let volume = volumeKilograms(of: sets)
             let maxes = sets.compactMap { estimatedOneRepMax(reps: $0.reps, loadKilograms: $0.loadKilograms) }
             return ExerciseSession(
                 date: detail.start,

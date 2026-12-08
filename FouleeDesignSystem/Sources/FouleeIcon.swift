@@ -42,4 +42,9 @@ nonisolated public enum FouleeIcon {
     public static let otherSport = "list.bullet"
     /// A personal record on a lift (#885).
     public static let record = "trophy.fill"
+    /// A strength session's exercises, the load it moved, an interval
+    /// session's efforts (#902).
+    public static let exercises = "list.bullet.rectangle"
+    public static let volume = "scalemass.fill"
+    public static let repetitions = "repeat"
 }
