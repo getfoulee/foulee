@@ -133,6 +133,7 @@ struct WatchScreenshotModeTests {
 
         #expect(store.hydrationEnabled)
         #expect(store.hasPhoneSync)
+        #expect(store.hasHealthFigures)
         #expect(store.isLoading == false)
         #expect(store.waterDenied == false)
         #expect(store.hydrationError == nil)

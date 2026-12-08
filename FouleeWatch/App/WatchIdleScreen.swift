@@ -25,14 +25,17 @@ struct WatchIdleScreen: View {
     /// inputs and a test can build both halves.
     var isChoosingActivity: Bool
     /// What « Démarrer » starts and what « Autre sport » lists, read from
-    /// what the phone synced. Defaulted to the real read, overridden by tests.
-    var choice: () -> SportChoice.Resolved = { WatchRootView.sportChoice() }
+    /// what the phone synced. `nil` reads the store's copy, decoded when the
+    /// phone's state was read rather than on each body pass (#915); a test
+    /// passes its own.
+    var choice: (() -> SportChoice.Resolved)?
     /// Start now.
     var onStart: (SessionActivity) -> Void
     /// A sport chosen with « Intervalles » on (#880).
     var onChooseIntervals: (SessionActivity) -> Void = { _ in }
-    /// The routines prepared on the iPhone, read at each showing (#884).
-    var routines: () -> [Routine] = { RoutineBookPreference.read(from: WatchSyncStore.sharedDefaults)?.routines ?? [] }
+    /// The routines prepared on the iPhone (#884), the store's copy unless a
+    /// test passes its own.
+    var routines: (() -> [Routine])?
     var onChooseRoutine: (Routine) -> Void = { _ in }
     /// « Autre sport ».
     var onChooseSport: () -> Void
@@ -40,7 +43,7 @@ struct WatchIdleScreen: View {
     var onCancel: () -> Void
 
     var body: some View {
-        let choice = choice()
+        let choice = resolvedChoice()
         if isChoosingActivity {
             // The answer goes down the very same path as a one-gesture start,
             // so there is one place a session can begin, not two.
@@ -49,7 +52,7 @@ struct WatchIdleScreen: View {
                 current: choice.activity,
                 onChoose: onStart,
                 onChooseIntervals: onChooseIntervals,
-                routines: routines(),
+                routines: routines?() ?? today.routines,
                 onChooseRoutine: onChooseRoutine,
                 onCancel: onCancel
             )
@@ -60,9 +63,13 @@ struct WatchIdleScreen: View {
                 sport: choice.activity,
                 // Read again at the tap: the phone can push a newer last sport
                 // while this screen sits on the wrist.
-                onStart: { onStart(self.choice().activity) },
+                onStart: { onStart((self.choice?() ?? WatchRootView.sportChoice()).activity) },
                 onChooseSport: onChooseSport
             )
         }
+    }
+
+    private func resolvedChoice() -> SportChoice.Resolved {
+        choice?() ?? today.sportChoice
     }
 }

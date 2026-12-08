@@ -95,6 +95,9 @@ struct WatchTodayView: View {
             stat(.distance, value: store.distanceKm)
             stat(.calories, value: Double(store.calories))
         }
+        // Same tiles, same size, before Health has answered (#915): no zeros
+        // that turn into figures, no jump.
+        .redacted(reason: store.hasHealthFigures ? [] : .placeholder)
     }
 
     /// One VoiceOver element per tile, its figures in words: « 8 240 pas sur
