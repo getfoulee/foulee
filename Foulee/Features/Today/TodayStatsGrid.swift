@@ -34,6 +34,9 @@ struct TodayStatsGrid: View {
             AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 18) {
                 tiles
             }
+            // The week is not known before Santé answers (#910): its tiles
+            // hold their place, same size, until it does.
+            .redacted(reason: period == .week && snapshot.isLastKnown ? .placeholder : [])
         }
         .padding(18)
         .fouleeGlass(cornerRadius: 24)
