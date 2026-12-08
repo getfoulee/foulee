@@ -26,6 +26,7 @@ struct OutingReminderSchedulerTests {
     func remindersPerActiveDay() {
         let prefs = UserPreferences(defaults: cleanDefaults())
         prefs.activeDays = [.tuesday, .friday, .monday]
+        prefs.timeSlotEnabled = true
         prefs.walkWindowStart = TimeOfDay(hour: 12, minute: 30)
 
         let reminders = OutingReminderScheduler.reminders(for: prefs)
@@ -47,6 +48,7 @@ struct OutingReminderSchedulerTests {
         } operation: {
             let prefs = UserPreferences(defaults: cleanDefaults())
             prefs.activeDays = [.monday, .wednesday]
+            prefs.timeSlotEnabled = true
             prefs.walkWindowStart = TimeOfDay(hour: 12, minute: 0)
 
             let scheduler = OutingReminderScheduler()
@@ -62,6 +64,14 @@ struct OutingReminderSchedulerTests {
         let prefs = UserPreferences(defaults: cleanDefaults())
         prefs.notificationsEnabled = false
         prefs.activeDays = [.monday, .tuesday]
+        #expect(OutingReminderScheduler.reminders(for: prefs).isEmpty)
+    }
+
+    @Test("Without a time slot, no reminder before it")
+    func noTimeSlotNoReminder() {
+        let prefs = UserPreferences(defaults: cleanDefaults())
+        prefs.activeDays = [.monday, .tuesday]
+        prefs.timeSlotEnabled = false
         #expect(OutingReminderScheduler.reminders(for: prefs).isEmpty)
     }
 

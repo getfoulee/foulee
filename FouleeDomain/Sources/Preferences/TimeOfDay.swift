@@ -37,6 +37,13 @@ nonisolated public struct TimeOfDay: Equatable, Hashable, Sendable, Codable {
     }
 }
 
+nonisolated extension TimeOfDay: Comparable {
+    /// Earlier in the day first, so a window reads as a range (#929).
+    public static func < (lhs: TimeOfDay, rhs: TimeOfDay) -> Bool {
+        lhs.rawMinutes < rhs.rawMinutes
+    }
+}
+
 nonisolated public extension TimeOfDay {
     /// « 11:30 » — the same wall clock as `Date.clockText`, in the hours the
     /// device reads (issue #586).

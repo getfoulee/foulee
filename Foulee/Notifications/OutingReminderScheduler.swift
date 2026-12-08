@@ -23,9 +23,11 @@ struct OutingReminderScheduler {
     /// (the module default) because `UserPreferences` is main-isolated. Returns an empty array when the
     /// user has flipped notifications off — the live client then wipes the
     /// pending queue on the next `sync(with:)`.
+    ///
+    /// Without a time slot (#929) there is no start to remind before.
     static func reminders(for preferences: UserPreferences) -> [OutingReminder] {
-        guard preferences.notificationsEnabled else { return [] }
-        let time = reminderTime(forWindowStart: preferences.walkWindowStart)
+        guard preferences.notificationsEnabled, let slot = preferences.timeSlot else { return [] }
+        let time = reminderTime(forWindowStart: slot.lowerBound)
         return preferences.activeDays
             .sorted(by: { $0.rawValue < $1.rawValue })
             .map { day in

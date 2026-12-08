@@ -45,6 +45,7 @@ nonisolated extension ScreenshotSeed {
         preferences.themeMode = themeMode
         preferences.activityMode = .both
         preferences.activeDays = Weekday.workWeek
+        preferences.timeSlotEnabled = true
         preferences.walkWindowStart = TimeOfDay(hour: 12, minute: 0)
         preferences.walkWindowEnd = TimeOfDay(hour: 13, minute: 30)
         preferences.minutesGoal = minutesGoal

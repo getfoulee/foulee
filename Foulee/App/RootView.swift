@@ -86,7 +86,7 @@ struct RootView: View {
     /// changes (onboarding done + active days + window start + toggle).
     private var scheduleKey: String {
         let days = preferences.activeDays.bitmask
-        let start = preferences.walkWindowStart.rawMinutes
+        let start = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) } ?? "none"
         let on = preferences.notificationsEnabled ? 1 : 0
         let recap = preferences.recapNotificationsEnabled ? 1 : 0
         return "\(preferences.hasCompletedOnboarding):\(days):\(start):\(on):\(recap):\(hydrationKey)"
