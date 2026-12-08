@@ -40,7 +40,7 @@ struct RecapShareTests {
         #expect(card.heading == "Ma semaine")
         #expect(card.minutes == "8 h 30")
         #expect(card.goalLine == "Objectif tenu 4 jours sur 5")
-        #expect(card.stats.map(\.label) == ["Distance", "Pas", "Sorties"])
+        #expect(card.stats.map(\.label) == ["Distance", "Pas", "Séances"])
         #expect(card.stats.map(\.value) == ["70,9 km", 82_594.groupedText(), "12"])
         #expect(card.bestDay == "Lundi 5 Oct. · 2 h 06")
         #expect(card.summary == "Ma semaine sur Foulée : 8 h 30 d'activité, objectif tenu 4 jours sur 5.")
@@ -53,7 +53,7 @@ struct RecapShareTests {
         var recap = week()
         recap.totals.climbMeters = 1_249.6
         let card = RecapShareCard(recap: recap)
-        #expect(card.stats.map(\.label) == ["Distance", "Dénivelé", "Pas", "Sorties"])
+        #expect(card.stats.map(\.label) == ["Distance", "Dénivelé", "Pas", "Séances"])
         #expect(card.stats[1].value == "\(1_250.groupedText()) m")
     }
 
@@ -95,13 +95,25 @@ struct RecapShareTests {
         #expect(AppLinks.destination(of: AppLinks.bilan) == .weekRecap)
     }
 
-    @Test("One outing is « Sortie », and no minutes means no best day")
+    @Test("One session is « Séance », and no minutes means no best day")
     func singularOuting() {
         var recap = week(minutes: [0, 0, 0, 0, 0, 0, 0])
         recap.totals.outings = 1
         let card = RecapShareCard(recap: recap)
-        #expect(card.stats.last?.label == "Sortie")
+        #expect(card.stats.last?.label == "Séance")
         #expect(card.bestDay == nil)
+    }
+
+    @Test("A week at the gym shows its sets, never « 0,0 km »")
+    func gymWeek() {
+        var recap = week()
+        recap.totals.distanceKm = 0
+        let card = RecapShareCard(recap: recap, sets: 42)
+        #expect(card.stats.map(\.label) == ["Séries", "Pas", "Séances"])
+        #expect(card.stats[0].value == "42")
+        var mixed = week()
+        mixed.totals.climbMeters = 300
+        #expect(RecapShareCard(recap: mixed, sets: 42).stats.map(\.label) == ["Distance", "Dénivelé", "Séries", "Séances"])
     }
 
     /// October 2026 starts on a Thursday: three blanks, then 31 days, padded
@@ -124,7 +136,7 @@ struct RecapShareTests {
 
     @Test("Each format renders at its pixel size", arguments: RecapShareFormat.allCases)
     func renders(format: RecapShareFormat) throws {
-        let image = try #require(RecapShareRenderer.image(of: week(), as: format))
+        let image = try #require(RecapShareRenderer.image(of: week(), card: RecapShareCard(recap: week()), as: format))
         #expect(image.size.width * image.scale == format.size.width * 3)
         #expect(image.size.height * image.scale == format.size.height * 3)
     }

@@ -29,15 +29,20 @@ nonisolated public extension SessionAnnouncements {
     /// The notices `workouts` call for at `now`, the register updated.
     ///
     /// Each one is measured against the same `workouts` it was found in, and
-    /// avoids the angle of the outing announced before it.
+    /// avoids the angle of the outing announced before it. A session the
+    /// watch sent sets or efforts for is told by them (#906): `details` are
+    /// every one the iPhone keeps.
     mutating func notices(
         for workouts: [WorkoutSummary],
+        details: [SessionDetail] = [],
         now: Date,
         calendar: Calendar = .iso8601Monday
     ) -> [SessionNotice] {
         announce(workouts, now: now).map { announcement in
+            let own = SessionDetails.details(of: announcement.outing.outingLegs, in: details)
             let benchmark = SessionBenchmark.make(for: announcement.outing, among: workouts, calendar: calendar)
-            let highlight = SessionHighlight.pick(for: benchmark, avoiding: angle(before: announcement.id))
+            let highlight = SessionHighlight.content(of: announcement.outing, details: own, among: details)
+                ?? SessionHighlight.pick(for: benchmark, avoiding: angle(before: announcement.id))
             record(highlight.angle, for: announcement.id)
             return SessionNotice(
                 identifier: SessionNotice.prefix + announcement.id.uuidString,

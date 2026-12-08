@@ -2648,6 +2648,36 @@
           }
         }
       }
+    },
+    "Nouveau record : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New record: %@"
+          }
+        }
+      }
+    },
+    "%@, ta charge la plus lourde. %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, your heaviest load. %@."
+          }
+        }
+      }
+    },
+    "%@ en %@. Le détail t'attend." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in %@. The details are waiting."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -30,7 +30,8 @@ nonisolated struct SessionNotifier {
         // A first session from a watch or another app: the next foreground
         // may ask for notifications (#757).
         if !workouts.isEmpty { NotificationPromptGate.open(defaults) }
-        let notices = Self.update(defaults, now: now) { $0.notices(for: workouts, now: now) }
+        let details = SessionDetailStore.all()
+        let notices = Self.update(defaults, now: now) { $0.notices(for: workouts, details: details, now: now) }
         guard Self.isEnabled(defaults) else { return }
         for notice in notices {
             // Denied or failed: nothing to tell anyone, the outing is in the
