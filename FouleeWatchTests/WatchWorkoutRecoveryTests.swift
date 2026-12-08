@@ -35,6 +35,7 @@ struct WatchWorkoutRecoveryTests {
         let store = stub.makeStore()
 
         await store.recover()
+        await store.mirrorOffer?.value
 
         let shown = try #require(metrics(of: store))
         #expect(shown.activity == .running)
@@ -122,6 +123,7 @@ struct WatchWorkoutRecoveryTests {
 
         await store.recover()
         await store.recover()
+        await store.mirrorOffer?.value
 
         #expect(stub.recoverCalls == 1)
         #expect(stub.mirrorOffers == 1)

@@ -22,6 +22,8 @@ final class WorkoutHealthKitStub {
     /// Set to refuse the mirror — a phone that is off, unpaired or out of
     /// range. The sortie must not notice (issue #277).
     var mirrorError: Error?
+    /// Awaited by the mirror before it answers: a locked or distant iPhone.
+    var mirrorHold: (() async -> Void)?
 
     private(set) var startCalls = 0
     private(set) var mirrorOffers = 0
@@ -150,6 +152,7 @@ final class WorkoutHealthKitStub {
             builderID: ObjectIdentifier(token),
             startMirroring: {
                 self.mirrorOffers += 1
+                await self.mirrorHold?()
                 if let error = self.mirrorError { throw error }
             },
             sendToRemote: { data in

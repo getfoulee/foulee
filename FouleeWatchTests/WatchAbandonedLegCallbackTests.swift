@@ -103,9 +103,30 @@ struct WatchAbandonedLegCallbackTests {
         stub.mirrorError = StubError()
         let store = stub.makeStore()
         await store.start(activity: .walking)
+        await store.mirrorOffer?.value
 
         #expect(isActive(store))
         #expect(store.lastError == nil, "a phone problem must not reach the wrist")
+        #expect(stub.mirrorOffers == 1)
+    }
+
+    /// #912: a locked or distant iPhone can take seconds to accept the mirror;
+    /// the session is on screen without waiting for it.
+    @Test("A slow mirror never holds the start")
+    func aSlowMirrorDoesNotHoldTheStart() async {
+        let stub = WorkoutHealthKitStub()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        stub.mirrorHold = {
+            for await _ in gate { break }
+        }
+        let store = stub.makeStore()
+
+        await store.start(activity: .walking)
+        #expect(isActive(store))
+
+        release.yield()
+        release.finish()
+        await store.mirrorOffer?.value
         #expect(stub.mirrorOffers == 1)
     }
 
@@ -114,7 +135,8 @@ struct WatchAbandonedLegCallbackTests {
     @Test("Every leg is offered to the phone, not just the first")
     func everyLegIsOffered() async {
         let stub = WorkoutHealthKitStub()
-        _ = await splitOuting(stub)
+        let store = await splitOuting(stub)
+        await store.mirrorOffer?.value
 
         #expect(stub.startedLegs.count == 2)
         #expect(stub.mirrorOffers == 2)

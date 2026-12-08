@@ -1,6 +1,7 @@
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
+import WatchKit
 
 /// The pages of a live session, left to right (issues #274, #276, ADR 0008).
 ///
@@ -143,6 +144,9 @@ struct WatchSessionPager: View {
         .animation(.easeOut(duration: 0.2), value: isSaving)
         .sensoryFeedback(.stop, trigger: isSaving) { _, saving in saving }
         .sensoryFeedback(trigger: metrics.isPaused) { _, paused in paused ? .stop : .start }
+        // The session is on: say so on the wrist (#912), the mirror may still
+        // be on its way to the iPhone.
+        .onAppear { WKInterfaceDevice.current().play(.start) }
         // A triathlon's new stage (#754): back to its figures, with a tap.
         .onChange(of: metrics.triathlon?.stage) { page = .session }
         .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)
