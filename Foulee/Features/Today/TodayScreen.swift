@@ -168,6 +168,7 @@ struct TodayScreen: View {
             mirroring: mirroredSession.session?.device,
             canStartOnWatch: mirroredSession.canStartOnWatch,
             onStartOnWatch: { startOnWatch() },
+            watchStart: mirroredSession.watchStart,
             sport: store.startActivity,
             onChooseSport: { isChoosingSport = true },
             notificationsEnabled: preferences.notificationsEnabled,
@@ -455,6 +456,8 @@ private extension TodayScreen {
     /// The wrist records a better outing (#283), so the phone hands it the
     /// sport the buttons name and the wrist opens the session.
     func startOnWatch() {
+        guard mirroredSession.watchStart != .starting else { return }
+        mirroredSession.clearWatchStartFailure()
         let activity = store.beginStart(requested: nil, preferences: preferences)
         Task { await mirroredSession.startOnWatch(activity) }
     }
