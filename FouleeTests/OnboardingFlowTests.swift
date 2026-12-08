@@ -168,6 +168,17 @@ struct OnboardingFlowTests {
         )
     }
 
+    @Test("The goal screen asks for days and minutes, never a time slot (#924)")
+    func goalAsksNoTimeSlot() {
+        let (defaults, suiteName) = cleanDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let preferences = UserPreferences(defaults: defaults)
+        let goal = OnboardingGoalView(preferences: preferences, onContinue: {})
+        #expect(!ViewTreeProbe.contains(TimeWindowPicker.self, in: goal.body))
+        // A new install comes out of the onboarding without one.
+        #expect(preferences.timeSlot == nil)
+    }
+
     /// Which onboarding screens a step builds — names rather than types so a
     /// step rendering two screens, or the wrong one, reads plainly in the
     /// failure message.

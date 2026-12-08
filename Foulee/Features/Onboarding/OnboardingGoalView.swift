@@ -2,18 +2,22 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Third onboarding screen — pick active days, time window and minutes
-/// goal. All edits land in `UserPreferences` immediately (no save button).
+/// Third onboarding screen — « Ton objectif »: the active days and the
+/// minutes a day (#924). All edits land in `UserPreferences` immediately (no
+/// save button).
+///
+/// No time slot: a new install has none (`timeSlotEnabled`, #929), and one
+/// is chosen later in Réglages by whoever wants it. The walking window this
+/// screen used to ask for keeps its keys, so an install that set one keeps it.
 struct OnboardingGoalView: View {
     @Bindable var preferences: UserPreferences
     var onContinue: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            // Scrolled like the activity and permissions screens. As a fixed
-            // stack, three sections and their heading ran taller than an
-            // iPhone SE: the title was cut to « Quand veux-tu… » and
-            // « Continuer » slid half off the bottom of the screen.
+            // Scrolled like the activity and permissions screens: as a fixed
+            // stack, the sections and their heading ran taller than an
+            // iPhone SE and « Continuer » slid half off the bottom.
             ScrollView {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 28) {
@@ -21,7 +25,6 @@ struct OnboardingGoalView: View {
                             .frame(maxWidth: .infinity)
                         heading
                         daysSection
-                        windowSection
                         goalSection
                     }
                     .screenColumn(gutter: 24)
@@ -38,14 +41,11 @@ struct OnboardingGoalView: View {
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // "bouger", not "marcher": this screen comes right after the user
-            // may have answered "Course" (#221/#222), and the window it sets
-            // is the same one whatever they picked.
-            Text("Quand veux-tu\nbouger ?")
+            Text("Ton objectif")
                 .scaledSystemFont(size: 30, weight: .bold)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
-            Text("On t'enverra un petit rappel juste avant.")
+            Text("Les jours où tu veux bouger, et combien de minutes. Un créneau se choisit plus tard dans Réglages.")
                 .font(FouleeFont.body)
                 .foregroundStyle(.secondary)
         }
@@ -71,17 +71,6 @@ struct OnboardingGoalView: View {
             preferences.activeDays.remove(day)
         } else {
             preferences.activeDays.insert(day)
-        }
-    }
-
-    private var windowSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("Fenêtre")
-            TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
-                .scaledNumericFont(size: 22, weight: .semibold)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .fouleeGlass(cornerRadius: 18)
         }
     }
 
