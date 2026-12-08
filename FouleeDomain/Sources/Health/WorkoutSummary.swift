@@ -91,6 +91,12 @@ nonisolated public extension WorkoutSummary {
         return labels.formatted(.list(type: .and).locale(.app))
     }
 
+    /// Where the row's workouts sit in their watch outing: each leg's, or
+    /// the session's own. Empty for a workout the watch did not stamp.
+    var outingLegs: [OutingLeg] {
+        legs.isEmpty ? [outing].compactMap(\.self) : legs.compactMap(\.outing)
+    }
+
     /// « ↑ 120 m », or `nil` when the source wrote no climb (issue #534):
     /// absent, not « ↑ 0 m », which would read as a flat outing.
     var climbText: String? {
