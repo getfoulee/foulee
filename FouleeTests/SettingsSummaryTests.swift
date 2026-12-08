@@ -27,14 +27,19 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.daysText(days) == expected)
     }
 
-    @Test("Schedule joins the days and the window")
+    @Test("Schedule joins the days and the time slot")
     func schedule() {
         let summary = SettingsSummary.schedule(
             days: Weekday.workWeek,
-            start: TimeOfDay(hour: 11, minute: 30),
-            end: TimeOfDay(hour: 9, minute: 5)
+            slot: TimeOfDay(hour: 11, minute: 30)...TimeOfDay(hour: 13, minute: 5)
         )
-        #expect(summary == "En semaine · 11:30–09:05")
+        #expect(summary == "En semaine · 11:30–13:05")
+    }
+
+    /// #930: no hours to show without a time slot.
+    @Test("Without a time slot, the schedule says « quand tu veux »")
+    func scheduleWithoutSlot() {
+        #expect(SettingsSummary.schedule(days: Weekday.workWeek, slot: nil) == "En semaine · quand tu veux")
     }
 
     @Test("Hydration says off, the goal, then the reminder rhythm")

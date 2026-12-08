@@ -1,9 +1,11 @@
 import FouleeDomain
 import SwiftUI
 
-/// Planning: the days and the time window the reminders and the streak follow.
+/// Planning: the days the streak follows, and the optional time slot the
+/// outing reminder precedes.
 struct SettingsSchedulePage: View {
     @Bindable var preferences: UserPreferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GlassSection("Jours actifs", footer: "Un jour non coché ne casse jamais ta série.") {
@@ -18,11 +20,22 @@ struct SettingsSchedulePage: View {
             }
             .frame(maxWidth: .infinity)
         }
-        // « Fenêtre horaire », not « Fenêtre de marche »: the same single
-        // window serves walking, running or both (#222).
-        GlassSection("Fenêtre horaire", footer: "Le rappel de sortie arrive 10 minutes avant son début.") {
-            TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
+        // Optional since #930: many people move whenever they like. The hours
+        // stay stored while the slot is off, so turning it back on finds them.
+        GlassSection("Plage horaire", footer: footer) {
+            SettingsToggle(
+                "Plage horaire",
+                detail: "Ta série compte toutes tes séances, à toute heure.",
+                isOn: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)
+            )
+            if preferences.timeSlotEnabled {
+                TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
+            }
         }
+    }
+
+    private var footer: LocalizedStringResource? {
+        preferences.timeSlotEnabled ? "Le rappel de sortie arrive 10 minutes avant son début." : nil
     }
 
     private func toggle(day: Weekday) {

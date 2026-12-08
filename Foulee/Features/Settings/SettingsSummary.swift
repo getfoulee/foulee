@@ -17,8 +17,11 @@ enum SettingsSummary {
     }
 
     /// « En semaine · 11:30–13:30 ».
-    static func schedule(days: Set<Weekday>, start: TimeOfDay, end: TimeOfDay) -> String {
-        "\(daysText(days)) · \(start.clockText)–\(end.clockText)"
+    /// « En semaine · 12:00–13:30 », or « En semaine · quand tu veux »
+    /// without a time slot (#930).
+    static func schedule(days: Set<Weekday>, slot: ClosedRange<TimeOfDay>?) -> String {
+        guard let slot else { return String(localized: "\(daysText(days)) · quand tu veux") }
+        return "\(daysText(days)) · \(slot.lowerBound.clockText)–\(slot.upperBound.clockText)"
     }
 
     /// The active days in words, the usual sets by name.
