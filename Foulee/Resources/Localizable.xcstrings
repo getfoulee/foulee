@@ -5887,26 +5887,6 @@
         }
       }
     },
-    "Nouvelle routine de renfo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New strength routine"
-          }
-        }
-      }
-    },
-    "Nouvelles intervalles" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New intervals"
-          }
-        }
-      }
-    },
     "Ma routine" : {
       "localizations" : {
         "en" : {
@@ -6123,6 +6103,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stops the workout without saving it"
+          }
+        }
+      }
+    },
+    "Aucune routine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No routines"
+          }
+        }
+      }
+    },
+    "Prépare une séance de renfo ou des intervalles : ta montre te guidera." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare a strength session or intervals: your watch will guide you."
+          }
+        }
+      }
+    },
+    "Créer une routine de renfo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a strength routine"
+          }
+        }
+      }
+    },
+    "Créer des intervalles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create intervals"
+          }
+        }
+      }
+    },
+    "Ouvre la routine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the routine"
           }
         }
       }
