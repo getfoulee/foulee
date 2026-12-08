@@ -55,6 +55,9 @@ struct WorkoutDetailSheet: View {
                 FouleeGlassGroup {
                     VStack(spacing: 16) {
                         hero(detail: detail)
+                        // The sets or the efforts first (#903): for a gym
+                        // session they are the session.
+                        WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
                         if !detail.route.isEmpty {
                             WorkoutDetailRouteMap(
                                 route: detail.route,
@@ -68,7 +71,6 @@ struct WorkoutDetailSheet: View {
                             heartRateSection(detail: detail)
                         }
                         metricsGrid(detail: detail)
-                        WorkoutDetailSets(details: $sessionDetails)
                         if let merging, !merging.isEmpty {
                             WorkoutDetailMerge(summary: summary, options: merging)
                         }
@@ -104,6 +106,10 @@ struct WorkoutDetailSheet: View {
         }
     }
 
+    private func expectsSets(_ summary: WorkoutSummary) -> Bool {
+        summary.activity.sport?.descriptor.capabilities.contains(.sets) ?? false
+    }
+
     private func hero(detail: WorkoutDetail) -> some View {
         WorkoutDetailHero(detail: detail)
     }
@@ -116,7 +122,9 @@ struct WorkoutDetailSheet: View {
     /// session, a speed for a ride, a pace per 100 m for a swim.
     @ViewBuilder
     private func metricsGrid(detail: WorkoutDetail) -> some View {
+        // The sets and the efforts are already above, with their own lines.
         let figures = SessionFigures.figures(of: detail.summary, details: sessionDetails, steps: detail.stepsCount)
+            .filter { !$0.isContent }
         if !figures.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("STATS")

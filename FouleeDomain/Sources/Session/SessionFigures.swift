@@ -44,6 +44,16 @@ nonisolated public struct SessionFigure: Equatable, Sendable, Identifiable {
 
     public var id: Kind { kind }
 
+    /// What the watch counted beyond Santé (#903): a strength session's sets
+    /// or an interval session's efforts, which the detail shows above its
+    /// sets rather than among the other figures.
+    public var isContent: Bool {
+        switch kind {
+        case .sets, .exercises, .volume, .repetitions, .effortTime, .bestRepetition: true
+        case .distance, .pace, .speed, .swimPace, .steps, .climb, .descent, .calories: false
+        }
+    }
+
     init(kind: Kind, title: String, value: String, text: String? = nil, spokenTitle: String? = nil, spokenValue: String? = nil) {
         self.kind = kind
         self.title = title
@@ -116,7 +126,7 @@ nonisolated public enum SessionFigures {
     // MARK: - Strength
 
     /// « 18 séries », « 5 exercices », « 4 200 kg ».
-    static func strength(_ sets: [StrengthSet], locale: Locale) -> [SessionFigure] {
+    public static func strength(_ sets: [StrengthSet], locale: Locale = .app) -> [SessionFigure] {
         guard !sets.isEmpty else { return [] }
         var figures = [SessionFigure(
             kind: .sets,
@@ -149,7 +159,7 @@ nonisolated public enum SessionFigures {
     // MARK: - Intervals
 
     /// « 10 × 400 m », the time spent in effort, and the best effort.
-    static func intervals(_ steps: [IntervalStepRecord], locale: Locale) -> [SessionFigure] {
+    public static func intervals(_ steps: [IntervalStepRecord], locale: Locale = .app) -> [SessionFigure] {
         let efforts = steps.filter { $0.kind == .work }
         guard !efforts.isEmpty else { return [] }
         let goal = sharedGoal(of: efforts)
