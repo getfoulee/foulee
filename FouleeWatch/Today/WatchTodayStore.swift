@@ -27,6 +27,14 @@ final class WatchTodayStore {
     /// phone-derived content silently.
     private(set) var hasPhoneSync = false
     private(set) var isLoading = true
+    /// Whether today's Health figures have been read once (#915): until then
+    /// the tiles are drawn as placeholders of the same size, not as zeros.
+    private(set) var hasHealthFigures = false
+    /// What « Démarrer » starts and « Autre sport » lists, and the routines
+    /// the iPhone prepared (#884): decoded from the App Group when the store
+    /// reads the phone's state, not on every pass of the home's body (#915).
+    private(set) var sportChoice = SportChoice.resolve(last: nil, favorites: [.walking])
+    private(set) var routines: [Routine] = []
     /// The user explicitly denied writing `dietaryWater` on the watch — the
     /// hydration card explains it instead of showing a dead "J'ai bu" button.
     /// Write denial is detectable via `authorizationStatus`; read denial is
@@ -48,6 +56,10 @@ final class WatchTodayStore {
     private static let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union([waterType])
 
     init() {
+        // The phone's state is a synchronous read of the App Group: taken
+        // here, the first frame already shows the real streak and the
+        // hydration card instead of « 0 j » and a card that arrives late (#915).
+        applySync()
         // The hydration banner's "J'ai bu" action saves from another object
         // (`WatchHydrationNotificationCenter`) — its denial / failed save
         // reaches the card only through these signals. The store lives as
@@ -110,14 +122,7 @@ final class WatchTodayStore {
         defer { isLoading = false }
 
         // Streak + goals come from the phone (source of truth).
-        let sync = WatchSyncStore.read()
-        hasPhoneSync = sync != nil
-        streak = sync?.streak ?? 0
-        stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
-        minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
-        hydrationEnabled = sync?.hydrationEnabled ?? false
-        hydrationGoalML = sync?.hydrationGoalML ?? 2_000
-        hydrationGlassML = sync?.hydrationGlassML ?? 250
+        applySync()
 
         guard HKHealthStore.isHealthDataAvailable() else { return }
         _ = try? await store.requestAuthorization(toShare: [Self.waterType], read: Self.readTypes)
@@ -146,6 +151,22 @@ final class WatchTodayStore {
         if let newDistance { distanceKm = newDistance }
         if let newCalories { calories = Int(newCalories) }
         if let newWater { waterML = Int(newWater) }
+        hasHealthFigures = true
+    }
+
+    /// Streak, goals, hydration settings, sports and routines, as the phone
+    /// last synced them.
+    private func applySync() {
+        let sync = WatchSyncStore.read()
+        hasPhoneSync = sync != nil
+        streak = sync?.streak ?? 0
+        stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
+        minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
+        hydrationEnabled = sync?.hydrationEnabled ?? false
+        hydrationGoalML = sync?.hydrationGoalML ?? 2_000
+        hydrationGlassML = sync?.hydrationGlassML ?? 250
+        sportChoice = WatchRootView.sportChoice()
+        routines = RoutineBookPreference.read(from: WatchSyncStore.sharedDefaults)?.routines ?? []
     }
 
     /// Refresh only what the session's « Journée » page draws (issue #280).
@@ -273,6 +294,7 @@ final class WatchTodayStore {
         hydrationGoalML = seed.hydrationGoalML
         hydrationGlassML = seed.hydrationGlassML
         hasPhoneSync = true
+        hasHealthFigures = true
         waterDenied = false
         hydrationError = nil
         isLoading = false
