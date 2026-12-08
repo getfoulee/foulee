@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.61",
+    "items": [
+      {
+        "icon": "dumbbell",
+        "title": {
+          "fr": "Le renfo en salle",
+          "en": "Strength at the gym"
+        },
+        "text": {
+          "fr": "Séries, repos minuté, répétitions et charge à la couronne sur ta montre.",
+          "en": "Sets, timed rests, reps and load with the Digital Crown on your watch."
+        }
+      },
+      {
+        "icon": "timer",
+        "title": {
+          "fr": "Tes intervalles",
+          "en": "Your intervals"
+        },
+        "text": {
+          "fr": "Compose ton fractionné pour tous tes sports, en durée ou en distance.",
+          "en": "Build your intervals for every sport, by time or by distance."
+        }
+      },
+      {
+        "icon": "list.bullet.clipboard",
+        "title": {
+          "fr": "Tes routines",
+          "en": "Your routines"
+        },
+        "text": {
+          "fr": "Prépare-les dans Réglages › Routines : ta montre te guide série après série.",
+          "en": "Plan them in Settings › Routines: your watch guides you set after set."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.60",
     "items": [
       {
