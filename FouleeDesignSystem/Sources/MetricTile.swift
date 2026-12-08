@@ -107,6 +107,8 @@ public struct MetricTile: View {
         )
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public var body: some View {
         content.modifier(TileSpeech(speech: speech))
     }
@@ -156,11 +158,15 @@ public struct MetricTile: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// The digits roll from one value to the next (#918), and land at once
+    /// with « Réduire les animations ».
     private var figure: some View {
         Text(value)
             .scaledNumericFont(size: size.valuePoints, weight: shape == .card ? .bold : .semibold)
             .minimumScaleFactor(0.6)
             .lineLimit(1)
+            .contentTransition(reduceMotion ? .identity : .numericText())
+            .animation(reduceMotion ? nil : .snappy, value: value)
     }
 
     @ViewBuilder private var caption: some View {

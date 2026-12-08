@@ -42,11 +42,17 @@ final class MetricStatsStore {
     private(set) var isLoading = false
     private(set) var lastError: String?
     var range: MetricRange = .week
+    /// The range `points` belong to: `range` once its read is in, the one
+    /// before until then (#918). The chart and its summary read this one.
+    private(set) var shownRange: MetricRange = .week
 
     /// Error captured by `runOrTrap` during the current pass. Published into
     /// `lastError` only at the end of `load()` so a transient failure doesn't
     /// outlive its pass (same pattern as `TodayStore.passError`).
     @ObservationIgnored private var passError: String?
+    /// Each range's last read (#918): going back to a range shows it at once,
+    /// and the read that follows only refreshes it.
+    @ObservationIgnored private var cache: [MetricRange: [MetricPoint]] = [:]
 
     @ObservationIgnored
     @Dependency(\.healthKit) private var healthKit
@@ -55,20 +61,35 @@ final class MetricStatsStore {
         self.metric = metric
     }
 
+    /// The range's series. Until it arrives, the chart keeps what it showed —
+    /// this range's last read, or the previous range's (#918) — so changing
+    /// range never puts a loading indicator in its place.
     func load() async {
+        let requested = range
+        if let cached = cache[requested] {
+            points = cached
+            shownRange = requested
+        }
         isLoading = true
         defer { isLoading = false }
         let loaded: [MetricPoint]?
-        switch range {
+        switch requested {
         case .today:
             loaded = await runOrTrap { try await healthKit.hourlyToday(metric) }
         case .week, .month, .year:
-            loaded = await runOrTrap { try await healthKit.metricSeries(metric, range.daysBack) }
+            loaded = await runOrTrap { try await healthKit.metricSeries(metric, requested.daysBack) }
         }
+        // A range left meanwhile keeps its read for later, without showing it.
+        if let loaded { cache[requested] = loaded }
+        guard requested == range else { return }
         points = loaded ?? []
+        shownRange = requested
         lastError = passError
         passError = nil
     }
+
+    /// Whether there is a chart to keep on screen while a range is read.
+    var hasChart: Bool { !points.isEmpty }
 
     // MARK: - Summary (pure, derived from `points`)
 

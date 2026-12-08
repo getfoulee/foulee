@@ -13,6 +13,8 @@ struct RecapHomeCard: View {
     /// Today's minutes: today is part of the week, so the card reads again
     /// whenever they move.
     let todayMinutes: Int
+    /// Where the Bilan zooms from (#918).
+    var zoom: Namespace.ID?
     var onOpen: (RecapPeriod.Kind) -> Void
 
     @State private var store = RecapStore()
@@ -34,6 +36,7 @@ struct RecapHomeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .fouleeGlass(cornerRadius: 22)
+        .zoomSource(id: RecapPresentation.zoomID, in: zoom)
         .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
             await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
         }
@@ -108,7 +111,11 @@ struct RecapPresentation: ViewModifier {
     /// The hydration goal, `nil` while hydration is off (issue #356).
     let waterGoalML: Int?
     let colorScheme: ColorScheme?
+    /// The home card the Bilan grows out of (#918).
+    var zoom: Namespace.ID?
     var router: RecapRouter = .shared
+
+    static let zoomID = "recap"
 
     @State private var selection: RecapRequest?
 
@@ -127,6 +134,7 @@ struct RecapPresentation: ViewModifier {
                 ) {
                     selection = nil
                 }
+                .zoomTransition(from: Self.zoomID, in: zoom)
                 .preferredColorScheme(colorScheme)
             }
             .onAppear(perform: openPending)
