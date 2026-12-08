@@ -1761,6 +1761,46 @@
           }
         }
       }
+    },
+    "Foulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foulée"
+          }
+        }
+      }
+    },
+    "Démarre tes séances au poignet : course, vélo, renfo, intervalles…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your sessions on your wrist: runs, rides, strength, intervals…"
+          }
+        }
+      }
+    },
+    "Ton iPhone les suit, et chaque sport compte pour ta série." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone follows them, and every sport counts toward your streak."
+          }
+        }
+      }
+    },
+    "Continuer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

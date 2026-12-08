@@ -12,6 +12,8 @@ struct WatchRootView: View {
     @State private var swimWaitingForPool: SessionActivity?
     /// A sport chosen with « Intervalles » on, waiting for its plan (#880).
     @State private var intervalsWaitingForPlan: SessionActivity?
+    /// The first launch's greeting, before Santé asks for anything (#926).
+    @State private var showsWelcome = WatchRootView.needsWelcome()
     private let pendingStart = WatchPendingStart.shared
     /// A session that outlived the app, to pick up (issue #554).
     private let recovery = WatchWorkoutRecovery.shared
@@ -30,6 +32,11 @@ struct WatchRootView: View {
                         errorMessage: phoneSession.errorMessage,
                         onCommand: { command in Task { await phoneSession.send(command) } }
                     )
+                } else if showsWelcome {
+                    WatchWelcomeView {
+                        WatchWelcome.markSeen()
+                        showsWelcome = false
+                    }
                 } else {
                     idleScreen
                 }
@@ -81,6 +88,7 @@ struct WatchRootView: View {
         }
         .animation(.easeOut(duration: 0.25), value: store.state)
         .animation(.easeOut(duration: 0.25), value: isChoosingActivity)
+        .animation(.easeOut(duration: 0.25), value: showsWelcome)
         .fullScreenCover(isPresented: Binding(
             get: { swimWaitingForPool != nil },
             set: { if !$0 { swimWaitingForPool = nil } }
@@ -118,6 +126,14 @@ struct WatchRootView: View {
         }
         .onChange(of: recovery.requests) { _, _ in Task { await store.recover() } }
         .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
+    }
+
+    /// Never in capture mode, whose boards show the home (issue #239).
+    private static func needsWelcome() -> Bool {
+        #if DEBUG
+        if WatchScreenshotMode.isActive { return false }
+        #endif
+        return WatchWelcome.isNeeded(healthAnswered: WatchWelcome.healthAnswered)
     }
 
     /// Home, with nothing in flight here or on the phone.
