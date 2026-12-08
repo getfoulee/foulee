@@ -211,8 +211,9 @@ final class TodayStore {
         snapshot?.weather = weather
     }
 
-    /// Ask for HealthKit + Location authorization and trigger an initial
-    /// refresh. Idempotent — safe to call from `.task` on every appear.
+    /// Ask for HealthKit authorization and trigger an initial refresh. The
+    /// position is asked at the first outing that draws a route (#757): the
+    /// weather card waits for it. Idempotent — safe to call from `.task` on every appear.
     /// Always refreshes regardless of whether authorization succeeded, so
     /// the UI never gets stuck on the placeholder.
     func bootstrap() async {
@@ -225,7 +226,6 @@ final class TodayStore {
         } catch {
             authError = error.localizedDescription
         }
-        _ = await location.requestWhenInUse()
         await refresh(seedError: authError)
         startObservingHealthChanges()
         // Hourly background wakes keep the widget snapshot fresh even when

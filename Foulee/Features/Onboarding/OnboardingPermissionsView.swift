@@ -1,32 +1,26 @@
 import Dependencies
 import FouleeDesignSystem
 import SwiftUI
-import UserNotifications
 
-/// Fourth onboarding screen — Santé / Watch / Notifications / Position.
-/// Tapping each row triggers the underlying iOS permission sheet.
-/// Notifications + Position run real authorization here; HealthKit is
-/// deferred to `TodayStore.bootstrap()` since it requires a HKHealthStore.
+/// Last onboarding screen — Santé and the watch.
+///
+/// Santé alone is asked here: nothing works without it. The position is asked
+/// at the first outing that draws a route, the notifications after the first
+/// session (#757): a prompt the person can judge, at the moment it serves.
 struct OnboardingPermissionsView: View {
-    var preferences: UserPreferences
     var onFinish: () -> Void
 
     @Dependency(\.healthKit) private var healthKit
-    @Dependency(\.location) private var location
 
     // periphery:ignore - read only through `$` bindings. Since Xcode 27,
     // `@State` is a macro and Periphery 3.8 no longer counts the projected
     // value as a use of the property (issue #404).
     @State private var healthGranted = false
-    // periphery:ignore - same as above.
-    @State private var locationGranted = false
-    // periphery:ignore - same as above.
-    @State private var notificationsGranted = false
     @State private var isShowingGarminGuide = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            // Five glass rows plus the heading no longer fit a fixed stack —
+            // The rows plus the heading do not fit a fixed stack —
             // they clipped the title and the button at larger Dynamic Type
             // sizes. Scroll the rows, keep the CTA pinned to the bottom.
             ScrollView {
@@ -104,22 +98,6 @@ struct OnboardingPermissionsView: View {
                 isOn: .constant(true),
                 request: { true }
             )
-            PermissionRow(
-                systemIcon: FouleeIcon.bell,
-                color: FouleeColor.warning,
-                title: "Notifications",
-                subtitle: "Rappel juste avant ta fenêtre",
-                isOn: $notificationsGranted,
-                request: requestNotifications
-            )
-            PermissionRow(
-                systemIcon: FouleeIcon.location,
-                color: FouleeColor.success,
-                title: "Position",
-                subtitle: "Optionnel · pour la météo locale",
-                isOn: $locationGranted,
-                request: requestLocation
-            )
         }
     }
 
@@ -129,7 +107,7 @@ struct OnboardingPermissionsView: View {
                 .scaledSystemFont(size: 14)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Text("Tu peux changer ces autorisations dans Réglages à tout moment.")
+            Text("La position et les notifications te seront demandées au moment où elles servent.")
                 .font(FouleeFont.caption)
                 .foregroundStyle(.secondary)
         }
@@ -137,19 +115,6 @@ struct OnboardingPermissionsView: View {
 
     private func requestHealth() async -> Bool {
         let granted = (try? await healthKit.requestAuthorization()) ?? false
-        return granted
-    }
-
-    private func requestLocation() async -> Bool {
-        await location.requestWhenInUse()
-    }
-
-    private func requestNotifications() async -> Bool {
-        let center = UNUserNotificationCenter.current()
-        let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
-        // Persist the outcome: the toggle used to live only in local @State,
-        // so the choice made here never reached the reminder scheduler.
-        if granted { preferences.notificationsEnabled = true }
         return granted
     }
 }

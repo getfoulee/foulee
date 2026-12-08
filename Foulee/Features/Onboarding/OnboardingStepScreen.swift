@@ -33,7 +33,7 @@ struct OnboardingStepScreen: View {
         case .goal:
             OnboardingGoalView(preferences: preferences, onContinue: advance)
         case .permissions:
-            OnboardingPermissionsView(preferences: preferences, onFinish: finish)
+            OnboardingPermissionsView(onFinish: finish)
         }
     }
 }

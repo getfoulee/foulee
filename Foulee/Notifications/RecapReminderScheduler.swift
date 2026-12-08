@@ -16,7 +16,8 @@ struct RecapReminderScheduler {
     /// is the user's recourse.
     func sync(with preferences: UserPreferences) async {
         let kinds = Self.kinds(for: preferences)
-        if !kinds.isEmpty {
+        // Not before the first session (#757).
+        if !kinds.isEmpty, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
         try? await notifications.replaceRecapReminders(kinds)

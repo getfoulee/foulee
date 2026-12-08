@@ -33,6 +33,45 @@ struct RecapStoreTests {
         #expect(RecapStore.daysBack(covering: periods, from: saturday, calendar: calendar) == 375)
     }
 
+    @Test("A first ride asks to read its distance, then reads again (#757)")
+    func firstRideAsksItsDistance() async {
+        let reads = LockedRef(0)
+        let askedFor = LockedRef<Set<SportID>>([])
+        let thursday = calendar.date(from: DateComponents(year: 2026, month: 10, day: 8, hour: 12))!
+        let ride = WorkoutSummary(
+            id: UUID(),
+            startedAt: thursday,
+            endedAt: thursday.addingTimeInterval(3_600),
+            durationSeconds: 3_600,
+            distanceKm: 0,
+            activeCalories: 400,
+            sourceName: "Garmin Connect",
+            activity: .cycling
+        )
+        await withDependencies {
+            $0.date = .constant(saturday)
+            $0.healthKit = HealthKitClient(
+                requestAuthorization: { true },
+                requestSportAuthorization: { sports in
+                    askedFor.set(sports)
+                    return true
+                },
+                todayMetrics: { .zero },
+                saveWorkout: { _ in },
+                dailyMinutes: { _ in [] },
+                recentWorkouts: { _ in
+                    reads.set(reads.value + 1)
+                    return [ride]
+                },
+                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) }
+            )
+        } operation: {
+            await RecapStore().load(goalMinutes: 20, activeDays: Set(Weekday.allCases))
+            #expect(askedFor.value == [.cycling])
+            #expect(reads.value == 2)
+        }
+    }
+
     @Test("Both recaps and their outings come from the same read")
     func loadsBoth() async {
         let asked = LockedRef<[Int]>([])

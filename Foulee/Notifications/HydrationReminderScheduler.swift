@@ -102,7 +102,8 @@ nonisolated struct HydrationReminderScheduler {
         await notifications.configureHydrationCategory(preferences.hydrationSnoozeMinutes)
         // Ensure notification permission when reminders are on (idempotent —
         // no re-prompt once the user has decided).
-        if preferences.hydrationEnabled, preferences.hydrationRemindersEnabled {
+        // Not before the first session, though (#757).
+        if preferences.hydrationEnabled, preferences.hydrationRemindersEnabled, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
         do {

@@ -3637,16 +3637,6 @@
         }
       }
     },
-    "Optionnel · pour la météo locale" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional · for local weather"
-          }
-        }
-      }
-    },
     "Orage" : {
       "localizations" : {
         "en" : {
@@ -4219,16 +4209,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder in %lld min"
-          }
-        }
-      }
-    },
-    "Rappel juste avant ta fenêtre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminder just before your window"
           }
         }
       }
@@ -5033,16 +5013,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Tu es le plus régulier le %1$@ (%2$lld %%)"
-          }
-        }
-      }
-    },
-    "Tu peux changer ces autorisations dans Réglages à tout moment." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can change these permissions in Settings at any time."
           }
         }
       }
@@ -6103,6 +6073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New record: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "La position et les notifications te seront demandées au moment où elles servent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location and notifications will be asked for when they are needed."
           }
         }
       }

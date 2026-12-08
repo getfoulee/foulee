@@ -117,7 +117,9 @@ final class UserPreferences {
     }
 
     @ObservationIgnored
-    private let defaults: UserDefaults
+    /// Read by the reminder schedulers for what this device has seen
+    /// (`NotificationPromptGate`).
+    let defaults: UserDefaults
     @ObservationIgnored
     private let cloud: SettingsKeyValueStore?
     /// Set while a set pulled from iCloud is applied, so that applying it is

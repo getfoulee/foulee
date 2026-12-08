@@ -59,7 +59,13 @@ final class RecapStore {
         // Alongside the recap's own read, and never in its way.
         async let waterSeries = Self.readWater(from: healthKit, daysBack: daysBack, isEnabled: waterGoalML != nil)
         do {
-            let inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
+            var inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
+            // A ride, a swim or a day on the slopes seen for the first time
+            // asks to read its distance (#757), then reads again behind it.
+            let sports = Set(inputs.workouts.flatMap(\.activities).compactMap(\.sport))
+            if (try? await healthKit.requestSportAuthorization(sports)) == true {
+                inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
+            }
             let series = await waterSeries
             source = Source(
                 inputs: inputs,
