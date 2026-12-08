@@ -147,8 +147,8 @@ struct WatchSessionPager: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: isSaving)
-        .sensoryFeedback(.stop, trigger: isSaving) { _, saving in saving }
-        .sensoryFeedback(trigger: metrics.isPaused) { _, paused in paused ? .stop : .start }
+        // Pause, resume and end, felt as on the iPhone (#919).
+        .sessionHaptics(isSaving ? .ended : metrics.isPaused ? .paused : .running)
         // The session is on: say so on the wrist (#912), the mirror may still
         // be on its way to the iPhone.
         .onAppear { WKInterfaceDevice.current().play(.start) }

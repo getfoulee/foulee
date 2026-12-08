@@ -103,7 +103,9 @@ extension View {
     /// `editing`, pushed in the editor (#917); saved in `store`, or dropped
     /// with « Annuler ».
     func routineEditor(editing: Binding<Routine?>, store: RoutineStore) -> some View {
-        navigationDestination(isPresented: Binding(
+        // A routine saved, felt (#919).
+        sensoryFeedback(FouleeHaptic.success, trigger: store.routines)
+        .navigationDestination(isPresented: Binding(
             get: { editing.wrappedValue != nil },
             set: { if !$0 { editing.wrappedValue = nil } }
         )) {

@@ -51,6 +51,8 @@ struct TodayHeroCard: View {
     /// Bumped each time a ring closes while the card is on screen (#368): it
     /// replays the burst and the haptic, both keyed on it.
     @State private var celebrations = 0
+    /// Reminders put off, for their haptic (#919).
+    @State private var snoozes = 0
 
     /// Step-goal fill (outer ring), clamped so overshoot doesn't wrap.
     private var stepsProgress: Double {
@@ -90,6 +92,7 @@ struct TodayHeroCard: View {
         .padding(22)
         .fouleeGlass(cornerRadius: 28)
         .sensoryFeedback(.success, trigger: celebrations)
+        .sensoryFeedback(FouleeHaptic.success, trigger: snoozes)
         // Only a change counts: a goal already met when the home opens was
         // celebrated when it happened, not again on every launch.
         .onChange(of: DailyGoals(snapshot)) { old, new in
@@ -310,6 +313,12 @@ struct TodayHeroCard: View {
         }
     }
 
+    /// Put off, and felt (#919).
+    private func snooze(_ interval: TimeInterval) {
+        snoozes += 1
+        onSnooze(interval)
+    }
+
     /// The pref says on, but iOS won't deliver anything.
     private var remindersBlocked: Bool { notificationsEnabled && notificationsDenied }
 
@@ -317,12 +326,12 @@ struct TodayHeroCard: View {
         Menu {
             Section("Plus tard") {
                 Button {
-                    onSnooze(30 * 60)
+                    snooze(30 * 60)
                 } label: {
                     Label("Dans 30 minutes", systemImage: "clock")
                 }
                 Button {
-                    onSnooze(60 * 60)
+                    snooze(60 * 60)
                 } label: {
                     Label("Dans 1 heure", systemImage: "clock")
                 }

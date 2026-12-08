@@ -45,6 +45,10 @@ struct RecapScreen: View {
 
     @Dependency(\.date) private var date
 
+    private func reload() async {
+        await store.load(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: true)
+    }
+
     /// The period on screen.
     private var period: RecapPeriod {
         shown[kind] ?? RecapPeriod.current(kind, at: date.now)
@@ -167,9 +171,11 @@ struct RecapScreen: View {
         .task {
             let wait = FluidityInterval("Recap data")
             store.seed(from: .home)
-            await store.load(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: true)
+            await reload()
             wait.end()
         }
+        // Pulled down, as on Aujourd'hui (#919).
+        .refreshable { await reload() }
         .sheet(isPresented: $isSharing) {
             if let shareable {
                 RecapShareSheet(recap: shareable) { isSharing = false }

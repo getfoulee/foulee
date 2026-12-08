@@ -44,6 +44,7 @@ struct MetricStatsScreen: View {
             SheetCloseButton(action: onClose)
         }
         .task(id: store.range) { await store.load() }
+        .refreshable { await store.load() }
     }
 
     /// The icon above the titles at the accessibility sizes: beside it,
