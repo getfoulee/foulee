@@ -24,6 +24,8 @@ struct WorkoutDetailMerge: View {
 
     /// The outing the wearer asked to merge with, until they confirm.
     @State private var proposed: WorkoutSummary?
+    /// Merges and separations asked, for their haptic (#919).
+    @State private var done = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -35,19 +37,26 @@ struct WorkoutDetailMerge: View {
                 action(.verbatim(Self.mergeTitle(with: other)), icon: FouleeIcon.merge) { proposed = other }
             }
             if options.isMerged {
-                action("Séparer les sorties", icon: FouleeIcon.separate, perform: options.separate)
+                action("Séparer les sorties", icon: FouleeIcon.separate) {
+                    done += 1
+                    options.separate()
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .fouleeGlass(cornerRadius: 22)
+        .sensoryFeedback(FouleeHaptic.success, trigger: done)
         .confirmationDialog(
             "Fusionner les deux sorties ?",
             isPresented: Binding(get: { proposed != nil }, set: { if !$0 { proposed = nil } }),
             titleVisibility: .visible,
             presenting: proposed
         ) { other in
-            Button("Fusionner") { options.merge(other) }
+            Button("Fusionner") {
+                done += 1
+                options.merge(other)
+            }
             Button("Annuler", role: .cancel) {}
         } message: { other in
             Text(Self.confirmation(merging: summary, with: other))

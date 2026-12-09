@@ -55,10 +55,8 @@ struct ActiveSessionScreen: View {
         .sheet(isPresented: $showRoute) {
             SessionRouteMapView(route: store.route) { showRoute = false }
         }
-        // Haptics: a tap when the walk starts or resumes, a success buzz when
-        // it's finished. The closure form fires only on the rising edge.
-        .sensoryFeedback(trigger: isActiveState) { _, now in now ? .impact(weight: .medium) : nil }
-        .sensoryFeedback(trigger: isFinishedState) { _, now in now ? .success : nil }
+        // The session's start, pause, resume and end, felt as on the watch (#919).
+        .sessionHaptics(phase)
     }
 
     /// Starts the session as soon as the screen appears.
@@ -71,14 +69,13 @@ struct ActiveSessionScreen: View {
         store.start(minutesGoal: minutesGoal, activity: activity)
     }
 
-    private var isActiveState: Bool {
-        if case .active = store.state { return true }
-        return false
-    }
-
-    private var isFinishedState: Bool {
-        if case .finished = store.state { return true }
-        return false
+    private var phase: SessionPhase {
+        switch store.state {
+        case .idle: .idle
+        case .active: .running
+        case .paused: .paused
+        case .finished: .ended
+        }
     }
 
     /// What the session in flight is called — « Ta marche » / « Ta course »,
@@ -106,9 +103,9 @@ struct ActiveSessionScreen: View {
     private var content: some View {
         switch store.state {
         case .idle:
-            // The brief spinner while `onAppear` starts the session, with the
-            // sport chosen on the home (#743).
-            ProgressView()
+            // The instant before `onAppear` starts the session: its screen at
+            // 00:00 already, not a spinner (#919).
+            walkBody(session: SessionRecord(startedAt: .now, activity: activity), paused: false)
         case .active(let session):
             walkBody(session: session, paused: false)
         case .paused(let session):
@@ -420,7 +417,7 @@ private extension ActiveSessionScreen {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(size: 84, weight: .bold))
                     .foregroundStyle(FouleeColor.accentGradient)
-                    .symbolEffect(.bounce, value: isFinishedState)
+                    .symbolEffect(.bounce, value: phase == .ended)
             }
             .accessibilityHidden(true)
             Text("Sortie terminée")
