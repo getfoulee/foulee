@@ -91,6 +91,7 @@ struct SessionFiguresTests {
             locale: french
         )
         #expect(kinds(figures) == [.sets, .exercises, .volume, .calories])
+        #expect(figures.map(\.isContent) == [true, true, true, false])
         #expect(figures[0].text == "5 séries")
         #expect(figures[1].text == "2 exercices")
         let volume = try #require(figures.first { $0.kind == .volume })

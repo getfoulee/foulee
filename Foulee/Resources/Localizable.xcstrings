@@ -4003,6 +4003,16 @@
         }
       }
     },
+    "Aucune série notée sur ta montre pour cette séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets logged on your watch for this session."
+          }
+        }
+      }
+    },
     "Pas encore assez de données" : {
       "localizations" : {
         "en" : {

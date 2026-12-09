@@ -11,6 +11,9 @@ struct WorkoutDetailSets: View {
     /// The details of the session's legs, from the iPhone's own store: the
     /// detail screen reads its figures from them too.
     @Binding var details: [SessionDetail]
+    /// Whether the sport counts sets (#903): a strength session the watch
+    /// sent none for says so rather than showing nothing.
+    var expectsSets = false
     /// The detail whose sets are being corrected (#882).
     @State private var editing: SessionDetail?
     /// The exercise whose progress is open (#885).
@@ -44,10 +47,20 @@ struct WorkoutDetailSets: View {
         editing = nil
     }
 
+    @ViewBuilder
     private var content: some View {
+        if expectsSets, !details.contains(where: { !($0.strength?.sets.isEmpty ?? true) }) {
+            section("SÉRIES") {
+                Text("Aucune série notée sur ta montre pour cette séance.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
         ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
             if let strength = detail.strength, !strength.sets.isEmpty {
                 section("SÉRIES", edit: { editing = detail }, rows: {
+                    headline(SessionFigures.strength(strength.sets))
                     ForEach(StrengthProgress.records(in: detail, among: SessionDetailStore.all()), id: \.exercise) { record in
                         Label(
                             "Nouveau record : \(detail.exerciseName(record.exercise)) \(loadText(kilograms: record.loadKilograms))",
@@ -73,6 +86,7 @@ struct WorkoutDetailSets: View {
             }
             if let steps = detail.intervals, !steps.isEmpty {
                 section("INTERVALLES") {
+                    headline(SessionFigures.intervals(steps))
                     ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                         row(
                             title: [step.kind.label, step.repetition.map(String.init)].compactMap(\.self).joined(separator: " "),
@@ -84,6 +98,17 @@ struct WorkoutDetailSets: View {
                 }
             }
         }
+    }
+
+    /// « 18 séries · 5 exercices · 4 200 kg », « 10 × 400 m · 15 min
+    /// d'effort · meilleure en 1 min 31 »: what the session was, above its
+    /// rows (#903).
+    private func headline(_ figures: [SessionFigure]) -> some View {
+        Text(figures.map(\.text).joined(separator: " · "))
+            .font(FouleeFont.headline)
+            .monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(Text(figures.map { "\($0.spokenTitle) : \($0.spokenValue)" }.joined(separator: ", ")))
     }
 
     private func section(
