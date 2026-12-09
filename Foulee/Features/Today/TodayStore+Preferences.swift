@@ -37,14 +37,12 @@ extension TodayStore {
         return started
     }
 
-    /// The walk window as the mirrored copy stores it — hour and minute only.
-    /// Not private: `apply` (in `TodayStore.swift`) stores what it returns and
-    /// `hasChanged` compares against it, and they must agree.
-    static func window(for preferences: UserPreferences) -> DateComponents {
-        DateComponents(
-            hour: preferences.walkWindowStart.hour,
-            minute: preferences.walkWindowStart.minute
-        )
+    /// The time slot's start as the mirrored copy stores it — hour and minute
+    /// only, `nil` without a slot (#931). Not private: `apply` (in
+    /// `TodayStore.swift`) stores what it returns and `hasChanged` compares
+    /// against it, and they must agree.
+    static func window(for preferences: UserPreferences) -> DateComponents? {
+        preferences.timeSlot.map { DateComponents(hour: $0.lowerBound.hour, minute: $0.lowerBound.minute) }
     }
 
     /// Whether anything the mirrored copy holds differs from `preferences`.
@@ -87,7 +85,8 @@ extension TodayStore {
 /// change be noticed in the session it was made?".
 func todayPreferencesKey(_ preferences: UserPreferences) -> String {
     let goals = "\(preferences.stepsGoal)-\(preferences.minutesGoal)"
-    let window = "\(preferences.walkWindowStart.rawMinutes)-\(preferences.activeDays.bitmask)"
+    let slot = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) } ?? "none"
+    let window = "\(slot)-\(preferences.activeDays.bitmask)"
     let hydration = "\(preferences.hydrationEnabled)-\(preferences.hydrationGoalML)-\(preferences.hydrationGlassML)"
     // The favourites and the last sport decide what « Démarrer » starts and
     // what the wrist is sent (issues #224, #743).

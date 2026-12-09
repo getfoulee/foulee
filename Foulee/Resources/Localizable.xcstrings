@@ -1063,6 +1063,16 @@
         }
       }
     },
+    "Prévision actuelle à ton emplacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current forecast at your location"
+          }
+        }
+      }
+    },
     "Allure" : {
       "localizations" : {
         "en" : {
@@ -2297,6 +2307,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy the version"
+          }
+        }
+      }
+    },
+    "Météo actuelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current weather"
           }
         }
       }
@@ -3797,6 +3817,16 @@
         }
       }
     },
+    "Objectif du jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goal"
+          }
+        }
+      }
+    },
     "Par rapport aux mêmes jours de la semaine d'avant" : {
       "localizations" : {
         "en" : {
@@ -4726,16 +4756,6 @@
     "T-shirt" : {
       "localizations" : {},
       "shouldTranslate" : false
-    },
-    "Ta fenêtre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your window"
-          }
-        }
-      }
     },
     "Ta journée d'hydratation commence à %@" : {
       "localizations" : {
