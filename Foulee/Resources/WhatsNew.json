@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.62",
+    "items": [
+      {
+        "icon": "figure.mixed.cardio",
+        "title": {
+          "fr": "Chaque sport, ses chiffres",
+          "en": "Every sport, its own figures"
+        },
+        "text": {
+          "fr": "Vitesse à vélo, allure en natation, descentes au ski, séries au renfo.",
+          "en": "Speed on a ride, pace in the pool, runs on the slopes, sets at the gym."
+        }
+      },
+      {
+        "icon": "dumbbell",
+        "title": {
+          "fr": "Renfo libre, à ta façon",
+          "en": "Free strength, your way"
+        },
+        "text": {
+          "fr": "Choisis ton exercice sur ta montre avant de commencer, ou pars en libre.",
+          "en": "Pick your exercise on your watch before you start, or go free."
+        }
+      },
+      {
+        "icon": "bolt",
+        "title": {
+          "fr": "Une app plus fluide",
+          "en": "A smoother app"
+        },
+        "text": {
+          "fr": "Tout s'affiche tout de suite, et ta séance démarre en un geste.",
+          "en": "Everything shows at once, and your session starts in one tap."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.61",
     "items": [
       {
