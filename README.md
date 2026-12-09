@@ -2,7 +2,7 @@
 
 > Bouge un peu, chaque jour.
 
-iOS 26 app that helps you keep a daily activity streak going, whatever the sport: every workout in Health counts, and Foulée records walks, runs, hikes, trails, rides, swims, triathlons, days on the slopes, strength, HIIT, yoga and indoor machines itself ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md), French). Reads from HealthKit, reminds you just before your window, runs a Live Activity during the session, and ships an Apple Watch companion.
+iOS 26 app that helps you keep a daily activity streak going, whatever the sport: every workout in Health counts, and Foulée records walks, runs, hikes, trails, rides, swims, triathlons, days on the slopes, strength, HIIT, yoga and indoor machines itself ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md), French). Reads from HealthKit, reminds you when you ask it to, runs a Live Activity during the session, and ships an Apple Watch companion.
 
 Since the walk/run epic it also **recognises which of the two you are doing** and
 records each stretch under its own sport: on the Watch a change of activity ends
@@ -11,6 +11,14 @@ add an activity by hand — so Health ends up with a walk *and* a run rather tha
 one mislabelled outing. The design, and the HealthKit limit that cost two
 releases to find, are written up in
 [ADR 0002](docs/adr/0002-detection-marche-course.md) (French).
+
+The **onboarding** is four short screens: every sport counts, your favourite
+sports, a goal of days and minutes (no time slot until you choose one in
+Réglages), then Santé and your watch. Santé is the only permission it asks
+for: the position comes at the first outing with a route, the notifications
+after the first session, a sport's own Health types at its first use. The
+Watch greets its first launch with one screen before Santé asks: see
+[ADR 0024](docs/adr/0024-onboarding-et-autorisations.md) (French).
 
 **« Démarrer » starts the last sport** in one tap on the iPhone and the Watch;
 « Autre sport » opens « Quel sport ? », favourites first. On Garmin, START opens
