@@ -7,16 +7,13 @@ import SwiftUI
 struct OnboardingWelcomeView: View {
     var onContinue: () -> Void
 
+    /// Every sport, the watch, the goal (#923): what the app does today, not
+    /// the lunchtime walk it started as. The figures stay neutral, and the
+    /// watch line names no brand: Garmin records too (ADR 0009).
     private let bullets: [(icon: String, text: LocalizedStringResource)] = [
-        // Neutral wording *and* a neutral glyph, because the very next screen
-        // asks marche / course / les deux (#221, #222): promising "une marche
-        // du midi" here and then offering the choice reads as if the answer
-        // were already decided — and as if the app only worked at lunchtime.
-        (FouleeIcon.mixedCardio, "Une sortie par jour ouvré"),
-        (FouleeIcon.target, "Un objectif simple, pas un score"),
-        // Neutral on purpose: Garmin (via Santé) works here too, and promising
-        // an Apple Watch feature to someone who doesn't own one is a dead end.
-        (FouleeIcon.watch, "Détection auto via ta montre")
+        (FouleeIcon.mixedCardio, "Chaque sport compte pour ta série"),
+        (FouleeIcon.watch, "Ta montre enregistre course, vélo, renfo, intervalles…"),
+        (FouleeIcon.target, "Un objectif simple, pas un score")
     ]
 
     /// Centred when it fits, scrolling when it does not — the same shape as
@@ -100,6 +97,8 @@ struct OnboardingWelcomeView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 10)
+                // One line, one element: the figure is decoration.
+                .accessibilityElement(children: .combine)
             }
         }
         .padding(18)

@@ -609,6 +609,16 @@
         }
       }
     },
+    "Chaque sport compte pour ta série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every sport counts toward your streak"
+          }
+        }
+      }
+    },
     "Démarrage sur ta montre…" : {
       "localizations" : {
         "en" : {
@@ -1379,6 +1389,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tick your favorites: they come first. Your streak counts all your activities."
+          }
+        }
+      }
+    },
+    "Ta montre enregistre course, vélo, renfo, intervalles…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch records runs, rides, strength, intervals…"
           }
         }
       }
@@ -2519,16 +2539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Details unavailable"
-          }
-        }
-      }
-    },
-    "Détection auto via ta montre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic detection with your watch"
           }
         }
       }
@@ -5103,16 +5113,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Just one thing to get: Garmin Connect allowed to write to Health. Foulée then reads your data there like an Apple Watch’s — nothing goes through a server. The connection starts from Garmin Connect."
-          }
-        }
-      }
-    },
-    "Une sortie par jour ouvré" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One workout per working day"
           }
         }
       }
