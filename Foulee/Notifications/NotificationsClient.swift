@@ -9,7 +9,22 @@ import UserNotifications
 nonisolated struct OutingReminder: Equatable, Sendable {
     var weekday: Weekday
     var time: TimeOfDay
+    var kind: Kind = .beforeSlot
+    /// Set when the reminder is a one-off on that day rather than a weekly
+    /// repeat: the evening reminder of a day whose goal is already reached
+    /// skips to the same weekday next week (#932).
+    var onlyOn: DateComponents?
 
+    /// What the reminder precedes.
+    nonisolated enum Kind: Sendable {
+        /// 10 min before the time slot.
+        case beforeSlot
+        /// The evening, without a time slot, while the day's goal is not reached.
+        case evening
+    }
+
+    /// One per weekday whatever the kind, so a reschedule always replaces the
+    /// request it supersedes.
     var identifier: String {
         "foulee.walk.reminder.\(weekday.rawValue)"
     }
@@ -18,6 +33,13 @@ nonisolated struct OutingReminder: Equatable, Sendable {
     /// course and les deux, and it lands 10 min before a window the user chose
     /// themselves. Also the body of a snoozed reminder.
     static var body: String { String(localized: "C'est l'heure de bouger — ta sortie t'attend.") }
+
+    /// The evening one says why it came: the goal is not reached yet (#932).
+    static var eveningBody: String {
+        String(localized: "Ton objectif du jour t'attend : il est encore temps de bouger.")
+    }
+
+    var body: String { kind == .evening ? Self.eveningBody : Self.body }
 }
 
 /// Wrapper over `UNUserNotificationCenter` with the operations the app
@@ -32,6 +54,12 @@ nonisolated struct NotificationsClient: Sendable {
         = { .notDetermined }
 
     var replaceOutingReminders: @Sendable (_ reminders: [OutingReminder]) async throws -> Void
+
+    /// Add or replace one outing reminder, leaving the others: the evening
+    /// reminder a background wake moves to next week once the goal is
+    /// reached (#932).
+    var scheduleOutingReminder: @Sendable (_ reminder: OutingReminder) async throws -> Void
+        = { _ in }
 
     /// One-shot reminder fired after `interval` seconds, independent of
     /// the recurring weekly schedule. Used by the bell "snooze" menu so

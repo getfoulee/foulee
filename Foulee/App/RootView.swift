@@ -91,7 +91,9 @@ struct RootView: View {
     /// changes (onboarding done + active days + window start + toggle).
     private var scheduleKey: String {
         let days = preferences.activeDays.bitmask
-        let start = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) } ?? "none"
+        // Without a slot, the evening reminder's hour moves it instead (#932).
+        let start = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) }
+            ?? "evening \(preferences.eveningReminderTime.rawMinutes)"
         let on = preferences.notificationsEnabled ? 1 : 0
         let recap = preferences.recapNotificationsEnabled ? 1 : 0
         return "\(preferences.hasCompletedOnboarding):\(days):\(start):\(on):\(recap):\(hydrationKey)"

@@ -76,6 +76,11 @@ struct TodayScreen: View {
                     Task { await hydration.refresh() }
                 }
             }
+            // Today's goal just reached: without a time slot, today's evening
+            // reminder moves to next week (#932).
+            .onChange(of: store.snapshot?.hasWalkedToday == true) { _, done in
+                if done { Task { await scheduler.sync(with: preferences, goalReachedToday: true) } }
+            }
             .onChange(of: preferences.hydrationEnabled) { _, enabled in
                 // Turning hydration on prompts for Health (water) access.
                 if enabled { Task { await hydration.enable() } }

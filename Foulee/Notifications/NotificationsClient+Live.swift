@@ -23,27 +23,11 @@ nonisolated extension NotificationsClient {
                 center.removePendingNotificationRequests(withIdentifiers: toRemove)
 
                 for reminder in reminders {
-                    let content = UNMutableNotificationContent()
-                    content.title = "Foulée"
-                    content.body = OutingReminder.body
-                    content.sound = .default
-
-                    var components = DateComponents()
-                    components.hour = reminder.time.hour
-                    components.minute = reminder.time.minute
-                    components.weekday = appleWeekday(from: reminder.weekday)
-
-                    let trigger = UNCalendarNotificationTrigger(
-                        dateMatching: components,
-                        repeats: true
-                    )
-                    let request = UNNotificationRequest(
-                        identifier: reminder.identifier,
-                        content: content,
-                        trigger: trigger
-                    )
-                    try await center.add(request)
+                    try await center.add(outingRequest(for: reminder))
                 }
+            },
+            scheduleOutingReminder: { reminder in
+                try await center.add(outingRequest(for: reminder))
             },
             scheduleSnooze: { interval in
                 let content = UNMutableNotificationContent()
@@ -167,6 +151,21 @@ nonisolated extension NotificationsClient {
             }
         )
     }()
+}
+
+/// A weekly repeat on the reminder's weekday, or a one-off on its `onlyOn` day.
+nonisolated private func outingRequest(for reminder: OutingReminder) -> UNNotificationRequest {
+    let content = UNMutableNotificationContent()
+    content.title = "Foulée"
+    content.body = reminder.body
+    content.sound = .default
+
+    var components = reminder.onlyOn ?? DateComponents(weekday: appleWeekday(from: reminder.weekday))
+    components.hour = reminder.time.hour
+    components.minute = reminder.time.minute
+
+    let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: reminder.onlyOn == nil)
+    return UNNotificationRequest(identifier: reminder.identifier, content: content, trigger: trigger)
 }
 
 /// Foulée's `Weekday` is Mon = 1, Apple's is Sun = 1. Translate.
