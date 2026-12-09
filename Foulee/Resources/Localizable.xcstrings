@@ -2003,6 +2003,16 @@
         }
       }
     },
+    "Ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal"
+          }
+        }
+      }
+    },
     "Version, appareil et derniers incidents" : {
       "localizations" : {
         "en" : {
@@ -2459,6 +2469,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
+          }
+        }
+      }
+    },
+    "Les jours où tu veux bouger, et combien de minutes. Un créneau se choisit plus tard dans Réglages." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days you want to move, and for how many minutes. A time slot can be chosen later in Settings."
           }
         }
       }
@@ -3687,16 +3707,6 @@
         }
       }
     },
-    "On t'enverra un petit rappel juste avant." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You’ll get a little reminder just before."
-          }
-        }
-      }
-    },
     "Orage" : {
       "localizations" : {
         "en" : {
@@ -4259,16 +4269,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When a workout arrives from your watch: pace, records, consistency."
-          }
-        }
-      }
-    },
-    "Quand veux-tu\nbouger ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When do you\nwant to move?"
           }
         }
       }
