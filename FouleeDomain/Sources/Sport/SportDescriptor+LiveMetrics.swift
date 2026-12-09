@@ -26,6 +26,12 @@ nonisolated public extension SportDescriptor {
         return capabilities.contains(.steps) ? .steps : .calories
     }
 
+    /// How a finished session's speed is written (#904): a swim's per 100 m,
+    /// in the pool too, where the live screen counts lengths instead.
+    var summarySpeedDisplay: SpeedDisplay {
+        family == .swimming ? .per100m : speedDisplay
+    }
+
     /// Whether a live screen draws a route, and so asks for the GPS.
     var tracksRoute: Bool { capabilities.contains(.route) }
 

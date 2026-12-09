@@ -13,6 +13,11 @@ nonisolated public struct WorkoutDetail: Equatable, Sendable {
     /// map. Defaulted so existing initialisers compile.
     public var route: [RouteSegment] = []
 
+    /// The top speed along the route (#904), `nil` without one.
+    public var maxSpeedKmh: Double? {
+        route.compactMap(\.maxSpeedKmh).max()
+    }
+
     public var averageHeartRate: Int? {
         guard !heartRateSamples.isEmpty else { return nil }
         let total = heartRateSamples.reduce(0) { $0 + $1.bpm }

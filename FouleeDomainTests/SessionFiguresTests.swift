@@ -16,7 +16,8 @@ struct SessionFiguresTests {
         calories: Int = 0,
         steps: Int = 0,
         climb: Double = 0,
-        descent: Double = 0
+        descent: Double = 0,
+        runs: Int? = nil
     ) -> WorkoutSummary {
         WorkoutSummary(
             id: UUID(),
@@ -28,6 +29,7 @@ struct SessionFiguresTests {
             steps: steps,
             elevationMeters: climb,
             descentMeters: descent,
+            runs: runs,
             sourceName: "Foulée",
             activity: activity
         )
@@ -177,5 +179,65 @@ struct SessionFiguresTests {
             #expect(kinds(figures).contains(.pace) == (sport.descriptor.speedDisplay == .pace))
             #expect(kinds(figures).contains(.speed) == (sport.descriptor.speedDisplay == .speed && sport.descriptor.measuresDistance))
         }
+    }
+
+    @Test("A ride: its top speed beside its average, when the route has one above it")
+    func rideTopSpeed() {
+        let ride = session(.cycling, km: 30, minutes: 60)
+        let figures = SessionFigures.figures(of: ride, maxSpeedKmh: 52.4, locale: french)
+        #expect(kinds(figures) == [.distance, .speed, .maxSpeed])
+        #expect(figures[2].value == "52\u{00A0}km/h")
+        #expect(figures[2].text == "max 52\u{00A0}km/h")
+        #expect(!kinds(SessionFigures.figures(of: ride, maxSpeedKmh: 20, locale: french)).contains(.maxSpeed))
+        // A run has a pace, never a top speed.
+        #expect(!kinds(SessionFigures.figures(of: session(.running, km: 10, minutes: 50), maxSpeedKmh: 20)).contains(.maxSpeed))
+    }
+
+    @Test("A day on skis: speed, runs, then the climb and the descent")
+    func ski() {
+        let figures = SessionFigures.figures(
+            of: session(.downhillSkiing, km: 25, minutes: 120, descent: 2_400, runs: 8),
+            locale: french
+        )
+        #expect(kinds(figures) == [.distance, .speed, .runs, .descent])
+        #expect(figures[2].text == "8 descentes")
+        // Cross-country skiing counts none, whatever the workout says.
+        #expect(!kinds(SessionFigures.figures(of: session(.crossCountrySkiing, km: 10, runs: 3))).contains(.runs))
+    }
+
+    @Test("A swim's pace per 100 m, in the pool too, as the watch's summary writes it")
+    func swimSpeedDisplay() {
+        #expect(SportID.poolSwimming.descriptor.summarySpeedDisplay == .per100m)
+        #expect(SportID.openWaterSwimming.descriptor.summarySpeedDisplay == .per100m)
+        #expect(SportID.cycling.descriptor.summarySpeedDisplay == .speed)
+        #expect(SportID.running.descriptor.summarySpeedDisplay == .pace)
+    }
+}
+
+/// The top speed a route's GPS fixes say (#904).
+@Suite("Route speed")
+struct RouteSpeedTests {
+    private func readings(_ speeds: [Double], accuracy: Double = 0.5) -> [RouteSpeed.Reading] {
+        speeds.map { RouteSpeed.Reading(speed: $0, accuracy: accuracy) }
+    }
+
+    @Test("The top speed held over three fixes, in km/h")
+    func held() throws {
+        let top = try #require(RouteSpeed.maximumKmh(of: readings([5, 10, 10, 10, 6])))
+        #expect(abs(top - 36) < 0.001)
+    }
+
+    @Test("One fix off the mark is never the top speed")
+    func spike() throws {
+        let top = try #require(RouteSpeed.maximumKmh(of: readings([5, 5, 40, 5, 5])))
+        #expect(abs(top - 18) < 0.001)
+    }
+
+    @Test("Fixes without a speed, or unsure of it, are left out")
+    func unsure() {
+        #expect(RouteSpeed.maximumKmh(of: readings([-1, -1, -1])) == nil)
+        #expect(RouteSpeed.maximumKmh(of: readings([10, 10, 10], accuracy: 5)) == nil)
+        #expect(RouteSpeed.maximumKmh(of: readings([10, 10, 10], accuracy: -1)) == nil)
+        #expect(RouteSpeed.maximumKmh(of: readings([10, 10])) == nil)
     }
 }

@@ -58,7 +58,8 @@ struct WorkoutDetailSheet: View {
                         // The sets or the efforts first (#903): for a gym
                         // session they are the session.
                         WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
-                        if !detail.route.isEmpty {
+                        // A map only for a sport that has a route (#904).
+                        if !detail.route.isEmpty, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
                             WorkoutDetailRouteMap(
                                 route: detail.route,
                                 legs: RouteSegment.sources(of: detail.summary)
@@ -123,7 +124,12 @@ struct WorkoutDetailSheet: View {
     @ViewBuilder
     private func metricsGrid(detail: WorkoutDetail) -> some View {
         // The sets and the efforts are already above, with their own lines.
-        let figures = SessionFigures.figures(of: detail.summary, details: sessionDetails, steps: detail.stepsCount)
+        let figures = SessionFigures.figures(
+            of: detail.summary,
+            details: sessionDetails,
+            steps: detail.stepsCount,
+            maxSpeedKmh: detail.maxSpeedKmh
+        )
             .filter { !$0.isContent }
         if !figures.isEmpty {
             VStack(alignment: .leading, spacing: 12) {

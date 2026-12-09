@@ -17,22 +17,27 @@ nonisolated func fetchRouteSegments(for summary: WorkoutSummary, store: HKHealth
     for leg in RouteSegment.sources(of: summary) {
         guard !Task.isCancelled else { break }
         guard let workout = try? await fetchWorkout(uuid: leg.id, store: store),
-              let coordinates = try? await fetchRouteCoordinates(of: workout, store: store),
-              coordinates.count >= 2
+              let locations = try? await fetchRouteLocations(of: workout, store: store),
+              locations.count >= 2
         else { continue }
-        segments.append(RouteSegment(id: leg.id, activity: leg.activity, coordinates: coordinates))
+        segments.append(RouteSegment(
+            id: leg.id,
+            activity: leg.activity,
+            coordinates: locations.map { Coordinate($0.coordinate) },
+            maxSpeedKmh: RouteSpeed.maximumKmh(of: locations.map { RouteSpeed.Reading(speed: $0.speed, accuracy: $0.speedAccuracy) })
+        ))
     }
     return segments
 }
 
 /// Every point of every `HKWorkoutRoute` attached to `workout`, oldest first.
-nonisolated private func fetchRouteCoordinates(of workout: HKWorkout, store: HKHealthStore) async throws -> [Coordinate] {
+nonisolated private func fetchRouteLocations(of workout: HKWorkout, store: HKHealthStore) async throws -> [CLLocation] {
     let routes = try await fetchRoutes(of: workout, store: store)
-    var coordinates: [Coordinate] = []
+    var locations: [CLLocation] = []
     for route in routes {
-        coordinates += try await fetchLocations(of: route, store: store).map { Coordinate($0.coordinate) }
+        locations += try await fetchLocations(of: route, store: store)
     }
-    return coordinates
+    return locations
 }
 
 nonisolated private func fetchRoutes(of workout: HKWorkout, store: HKHealthStore) async throws -> [HKWorkoutRoute] {

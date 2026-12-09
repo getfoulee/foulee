@@ -52,6 +52,7 @@ nonisolated extension WorkoutSummary {
             steps: steps,
             elevationMeters: elevation,
             descentMeters: descent,
+            runs: metadata?[FouleeWorkoutMetadata.runs] as? Int,
             sourceName: workout.sourceRevision.source.name,
             // Already on the workout, and read at last (issue #245): the type
             // was available here all along, it simply went nowhere.

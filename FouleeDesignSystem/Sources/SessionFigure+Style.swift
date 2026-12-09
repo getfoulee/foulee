@@ -13,7 +13,8 @@ extension SessionFigure.Kind {
         case .effortTime, .pace, .swimPace: FouleeIcon.timer
         case .bestRepetition: FouleeIcon.record
         case .distance: FouleeIcon.distance
-        case .speed: FouleeIcon.speed
+        case .speed, .maxSpeed: FouleeIcon.speed
+        case .runs: FouleeIcon.descent
         case .steps: FouleeIcon.footsteps
         case .climb: FouleeIcon.climb
         case .descent: FouleeIcon.descent
@@ -26,8 +27,8 @@ extension SessionFigure.Kind {
     public var tint: Color {
         switch self {
         case .sets, .exercises, .repetitions, .bestRepetition, .steps: ReadablePalette.purpleText
-        case .volume, .pace, .speed, .swimPace: ReadablePalette.indigoText
-        case .effortTime, .climb, .descent: ReadablePalette.greenText
+        case .volume, .pace, .speed, .maxSpeed, .swimPace: ReadablePalette.indigoText
+        case .effortTime, .runs, .climb, .descent: ReadablePalette.greenText
         case .distance: ReadablePalette.blueText
         case .calories: ReadablePalette.orangeText
         }

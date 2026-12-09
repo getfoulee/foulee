@@ -19,6 +19,9 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
     /// Descent (metres) from `HKMetadataKeyElevationDescended` — 0 when the
     /// source didn't record it (issue #565). Never added to the climb.
     public var descentMeters: Double = 0
+    /// The runs down the slope the watch counted (#904), from Foulée's own
+    /// metadata; `nil` for any other workout.
+    public var runs: Int?
     /// "Foulée", "Forme", "Apple Watch", etc. — read from
     /// `HKWorkout.sourceRevision.source.name`.
     public var sourceName: String
@@ -50,6 +53,7 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         steps: Int = 0,
         elevationMeters: Double = 0,
         descentMeters: Double = 0,
+        runs: Int? = nil,
         sourceName: String,
         activity: RecordedActivity = .other,
         outing: OutingLeg? = nil,
@@ -64,6 +68,7 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         self.steps = steps
         self.elevationMeters = elevationMeters
         self.descentMeters = descentMeters
+        self.runs = runs
         self.sourceName = sourceName
         self.activity = activity
         self.outing = outing

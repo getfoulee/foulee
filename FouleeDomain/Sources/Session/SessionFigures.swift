@@ -19,10 +19,13 @@ nonisolated public struct SessionFigure: Equatable, Sendable, Identifiable {
         case distance
         /// Minutes per kilometre, on foot.
         case pace
-        /// Kilometres per hour, on a bike or on snow.
+        /// Kilometres per hour, on a bike or on snow, and the top speed.
         case speed
+        case maxSpeed
         /// Minutes per 100 metres, in the water.
         case swimPace
+        /// The runs down the slope, on skis or a board.
+        case runs
         case steps
         case climb
         case descent
@@ -50,7 +53,7 @@ nonisolated public struct SessionFigure: Equatable, Sendable, Identifiable {
     public var isContent: Bool {
         switch kind {
         case .sets, .exercises, .volume, .repetitions, .effortTime, .bestRepetition: true
-        case .distance, .pace, .speed, .swimPace, .steps, .climb, .descent, .calories: false
+        case .distance, .pace, .speed, .maxSpeed, .swimPace, .runs, .steps, .climb, .descent, .calories: false
         }
     }
 
@@ -84,11 +87,14 @@ nonisolated public enum SessionFigures {
     /// steps and the calories.
     ///
     /// `details` are what the watch sent for the summary's legs; `steps`
-    /// stands in for `summary.steps` when the detail counted them in Santé.
+    /// stands in for `summary.steps` when the detail counted them in Santé;
+    /// `maxSpeedKmh` is the top speed the route says, for a sport told by
+    /// its speed.
     public static func figures(
         of summary: WorkoutSummary,
         details: [SessionDetail] = [],
         steps: Int? = nil,
+        maxSpeedKmh: Double? = nil,
         locale: Locale = .app
     ) -> [SessionFigure] {
         let descriptor = summary.activity.sport?.descriptor
@@ -96,7 +102,10 @@ nonisolated public enum SessionFigures {
         var figures = strength(details.compactMap(\.strength).flatMap(\.sets), locale: locale)
         figures += intervals(details.compactMap(\.intervals).flatMap(\.self), locale: locale)
         if capabilities.contains(.distance) {
-            figures += distance(of: summary, descriptor: descriptor, locale: locale)
+            figures += distance(of: summary, descriptor: descriptor, maxSpeedKmh: maxSpeedKmh, locale: locale)
+        }
+        if capabilities.contains(.runs), let runs = runs(of: summary, locale: locale) {
+            figures.append(runs)
         }
         if capabilities.contains(.elevation) {
             figures += elevation(of: summary)
@@ -156,8 +165,125 @@ nonisolated public enum SessionFigures {
         return figures
     }
 
-    // MARK: - Intervals
+    // MARK: - Distance and speed
 
+    private static func distance(
+        of summary: WorkoutSummary,
+        descriptor: SportDescriptor?,
+        maxSpeedKmh: Double?,
+        locale: Locale
+    ) -> [SessionFigure] {
+        let km = summary.distanceKm
+        guard km >= 0.01 else { return [] }
+        // A swim is told in metres, as the watch tells it (#751).
+        let meters = km * 1_000
+        var figures = [descriptor?.family == .swimming
+            ? SessionFigure(
+                kind: .distance,
+                title: MetricID.distance.title,
+                value: "\(Int(meters.rounded()).groupedText(locale: locale))\u{00A0}m",
+                spokenValue: spokenMetersText(meters, locale: locale)
+            )
+            : SessionFigure(
+                kind: .distance,
+                title: MetricID.distance.title,
+                value: km.kmText(locale: locale),
+                text: km.kmText(fractionDigits: 1, locale: locale),
+                spokenValue: MetricID.distance.spokenText(km, locale: locale)
+            )]
+        let duration = summary.durationSeconds
+        // Too short a stretch to divide says nothing (`paceText(overKm:)`).
+        guard duration.paceText(overKm: km) != nil else { return figures }
+        let display = descriptor?.summarySpeedDisplay ?? .pace
+        figures += speed(secondsPerKm: duration / km, display: display, maxSpeedKmh: maxSpeedKmh, locale: locale)
+        return figures
+    }
+
+    /// The pace, the speed or the pace per 100 m, as the sport writes it.
+    private static func speed(
+        secondsPerKm: TimeInterval,
+        display: SportDescriptor.SpeedDisplay,
+        maxSpeedKmh: Double?,
+        locale: Locale
+    ) -> [SessionFigure] {
+        var figures: [SessionFigure] = []
+        switch display {
+        case .pace:
+            figures.append(SessionFigure(
+                kind: .pace,
+                title: kitText("Allure", locale: locale),
+                value: paceText(secondsPerKm: secondsPerKm, roundedTo: 1),
+                spokenValue: spokenPaceText(secondsPerKm: secondsPerKm, locale: locale)
+            ))
+        case .speed:
+            figures.append(SessionFigure(
+                kind: .speed,
+                title: kitText("Vitesse", locale: locale),
+                value: speedText(secondsPerKm: secondsPerKm),
+                spokenValue: spokenSpeedText(secondsPerKm: secondsPerKm)
+            ))
+            // The top speed, from the route, when it is above the average.
+            if let maxSpeedKmh, maxSpeedKmh > 3_600 / secondsPerKm {
+                let top = 3_600 / maxSpeedKmh
+                figures.append(SessionFigure(
+                    kind: .maxSpeed,
+                    title: kitText("Vitesse max", locale: locale),
+                    value: speedText(secondsPerKm: top),
+                    text: kitText("max \(speedText(secondsPerKm: top))", locale: locale),
+                    spokenValue: spokenSpeedText(secondsPerKm: top)
+                ))
+            }
+        case .per100m:
+            figures.append(SessionFigure(
+                kind: .swimPace,
+                title: kitText("Allure", locale: locale),
+                value: pacePer100mText(secondsPerKm: secondsPerKm),
+                spokenValue: spokenPacePer100mText(secondsPerKm: secondsPerKm, locale: locale)
+            ))
+        case .none:
+            break
+        }
+        return figures
+    }
+
+    /// « 8 descentes », when the watch counted them (#755).
+    private static func runs(of summary: WorkoutSummary, locale: Locale) -> SessionFigure? {
+        guard let runs = summary.runs, runs > 0 else { return nil }
+        return SessionFigure(
+            kind: .runs,
+            title: kitText("Descentes", locale: locale),
+            value: "\(runs)",
+            text: kitText("\(runs) descentes", locale: locale)
+        )
+    }
+
+    private static func elevation(of summary: WorkoutSummary) -> [SessionFigure] {
+        let spokenTitle = kitText("Dénivelé")
+        var figures: [SessionFigure] = []
+        if let climb = summary.climbText, let spoken = summary.climbSpokenText {
+            figures.append(SessionFigure(kind: .climb, title: "D+", value: climb, spokenTitle: spokenTitle, spokenValue: spoken))
+        }
+        if let descent = summary.descentText, let spoken = summary.descentSpokenText {
+            figures.append(SessionFigure(kind: .descent, title: "D−", value: descent, spokenTitle: spokenTitle, spokenValue: spoken))
+        }
+        return figures
+    }
+
+    /// « 400 mètres », « 1,5 kilomètre ».
+    private static func spokenMetersText(_ meters: Double, locale: Locale) -> String {
+        let measurement = meters >= 1_000
+            ? Measurement(value: meters / 1_000, unit: UnitLength.kilometers)
+            : Measurement(value: meters.rounded(), unit: UnitLength.meters)
+        return measurement.formatted(
+            .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1)))
+                .locale(locale)
+        )
+    }
+}
+
+// MARK: - Intervals
+
+nonisolated extension SessionFigures {
     /// « 10 × 400 m », the time spent in effort, and the best effort.
     public static func intervals(_ steps: [IntervalStepRecord], locale: Locale = .app) -> [SessionFigure] {
         let efforts = steps.filter { $0.kind == .work }
@@ -249,82 +375,5 @@ nonisolated public enum SessionFigures {
         let distance = (meters / distanceStep).rounded() * distanceStep
         guard distance > 0, distances.allSatisfy({ abs($0 - distance) <= distance * 0.03 }) else { return nil }
         return .distance(meters: distance)
-    }
-
-    // MARK: - Distance and speed
-
-    private static func distance(of summary: WorkoutSummary, descriptor: SportDescriptor?, locale: Locale) -> [SessionFigure] {
-        let km = summary.distanceKm
-        guard km >= 0.01 else { return [] }
-        let title = MetricID.distance.title
-        // A swim is told in metres, as the watch tells it (#751).
-        guard descriptor?.family != .swimming else {
-            let meters = km * 1_000
-            var figures = [SessionFigure(
-                kind: .distance,
-                title: title,
-                value: "\(Int(meters.rounded()).groupedText(locale: locale))\u{00A0}m",
-                spokenValue: spokenMetersText(meters, locale: locale)
-            )]
-            if summary.durationSeconds.paceText(overKm: km) != nil {
-                let secondsPerKm = summary.durationSeconds / km
-                figures.append(SessionFigure(
-                    kind: .swimPace,
-                    title: kitText("Allure", locale: locale),
-                    value: pacePer100mText(secondsPerKm: secondsPerKm),
-                    spokenValue: spokenPacePer100mText(secondsPerKm: secondsPerKm, locale: locale)
-                ))
-            }
-            return figures
-        }
-        var figures = [SessionFigure(
-            kind: .distance,
-            title: title,
-            value: km.kmText(locale: locale),
-            text: km.kmText(fractionDigits: 1, locale: locale),
-            spokenValue: MetricID.distance.spokenText(km, locale: locale)
-        )]
-        let duration = summary.durationSeconds
-        switch descriptor?.speedDisplay ?? .pace {
-        case .pace:
-            if let pace = duration.paceText(overKm: km), let spoken = duration.spokenPaceText(overKm: km) {
-                figures.append(SessionFigure(kind: .pace, title: kitText("Allure", locale: locale), value: pace, spokenValue: spoken))
-            }
-        case .speed:
-            if let speed = duration.speedText(overKm: km) {
-                figures.append(SessionFigure(
-                    kind: .speed,
-                    title: kitText("Vitesse", locale: locale),
-                    value: speed,
-                    spokenValue: spokenSpeedText(secondsPerKm: duration / km)
-                ))
-            }
-        case .per100m, .none:
-            break
-        }
-        return figures
-    }
-
-    private static func elevation(of summary: WorkoutSummary) -> [SessionFigure] {
-        let spokenTitle = kitText("Dénivelé")
-        var figures: [SessionFigure] = []
-        if let climb = summary.climbText, let spoken = summary.climbSpokenText {
-            figures.append(SessionFigure(kind: .climb, title: "D+", value: climb, spokenTitle: spokenTitle, spokenValue: spoken))
-        }
-        if let descent = summary.descentText, let spoken = summary.descentSpokenText {
-            figures.append(SessionFigure(kind: .descent, title: "D−", value: descent, spokenTitle: spokenTitle, spokenValue: spoken))
-        }
-        return figures
-    }
-
-    /// « 400 mètres », « 1,5 kilomètre ».
-    private static func spokenMetersText(_ meters: Double, locale: Locale) -> String {
-        let measurement = meters >= 1_000
-            ? Measurement(value: meters / 1_000, unit: UnitLength.kilometers)
-            : Measurement(value: meters.rounded(), unit: UnitLength.meters)
-        return measurement.formatted(
-            .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1)))
-                .locale(locale)
-        )
     }
 }

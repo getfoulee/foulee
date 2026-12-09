@@ -309,8 +309,9 @@ nonisolated struct WatchSportSummary: Equatable, Sendable, Identifiable {
             totals.elapsed.walkClockText,
             totals.distanceKm.kmText(fractionDigits: 1)
         ]
-        // A ride's speed, a walk's or a run's pace (#749).
-        let pace: String? = switch activity.sport.descriptor.speedDisplay {
+        // A ride's speed, a walk's or a run's pace (#749), a swim's per
+        // 100 m, as the iPhone's detail writes them (#904).
+        let pace: String? = switch activity.sport.descriptor.summarySpeedDisplay {
         case .speed: totals.elapsed.speedText(overKm: totals.distanceKm)
         case .per100m: totals.elapsed.paceText(overKm: totals.distanceKm)
             .map { _ in pacePer100mText(secondsPerKm: totals.elapsed / totals.distanceKm) }
