@@ -13,6 +13,13 @@ import Observation
 /// out from that one read when it is first shown (`content(for:)`).
 @Observable
 final class RecapStore {
+    /// The home card's (#914): kept for the process, so the Bilan can open on
+    /// what it already read.
+    static let home = RecapStore()
+    /// The Bilan's (#914): kept between openings, so a second one shows the
+    /// last read at once and refreshes it underneath, with no indicator.
+    static let bilan = RecapStore()
+
     private(set) var recaps: [RecapPeriod.Kind: Recap] = [:]
     /// Each period's days with their outings, in the order of its recap's days.
     private(set) var outings: [RecapPeriod.Kind: [OutingDay]] = [:]
@@ -87,6 +94,17 @@ final class RecapStore {
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    /// Opens on what `other` already read when this store has read nothing
+    /// yet (#914): the Bilan's first opening shows the periods in progress the
+    /// home card holds while its own, longer read runs.
+    func seed(from other: RecapStore) {
+        guard source == nil, let read = other.source else { return }
+        source = read
+        recaps = other.recaps
+        outings = other.outings
+        water = other.water
     }
 
     /// The recap, outings and water of any period the last read covers, or
