@@ -22,6 +22,9 @@ nonisolated struct TodaySnapshot: Equatable {
     /// True when today isn't one of the user's active days — no walk planned,
     /// so the hero shows a rest state instead of the window countdown.
     var isRestDay: Bool = false
+    /// Drawn from what the widgets were last given, before Santé has answered
+    /// this launch (#910): the figures of the last pass, the week still to read.
+    var isLastKnown = false
 }
 
 // nonisolated: built inside `WeatherClient`'s `@Sendable` closures, off the main actor.

@@ -138,10 +138,6 @@ final class TodayStore {
     /// reaches the target.
     private static let pendingWalkLifetime: TimeInterval = 60 * 60
 
-    private var fallbackWeather: WeatherSnapshot {
-        WeatherSnapshot(temperatureCelsius: 0, condition: "—", advice: "")
-    }
-
     /// Copy goal + window from the user's preferences. Re-derives the
     /// snapshot from the cached HealthKit history if any of them changed
     /// so the ring, streak and countdown update immediately — no need to
@@ -169,7 +165,9 @@ final class TodayStore {
         // Re-derive from the cached history: changing the goal or the active
         // days changes both the ring threshold and which missed days break the
         // streak, so recompute the streaks rather than copying the old ones.
-        if changed, let snapshot {
+        // Not over the last known day (#910): no history is read behind it
+        // yet, and its streak would be recomputed from nothing.
+        if changed, let snapshot, !snapshot.isLastKnown {
             self.snapshot = TodaySnapshot(
                 date: snapshot.date,
                 steps: snapshot.steps,
@@ -214,9 +212,10 @@ final class TodayStore {
     /// Always refreshes regardless of whether authorization succeeded, so
     /// the UI never gets stuck on the placeholder.
     func bootstrap() async {
-        // Auth errors are seeded into the refresh below rather than written
-        // to the shared slot: refresh() starts each pass from a clean slate,
-        // which would otherwise wipe them before publication.
+        // The last known day at the first frame, refreshed below (#910).
+        if snapshot == nil { snapshot = lastKnownSnapshot(SharedStore.read(), now: date.now) }
+        // Auth errors are seeded into the refresh below: it starts each pass
+        // from a clean slate, which would otherwise wipe them.
         var authError: String?
         do {
             _ = try await healthKit.requestAuthorization()
@@ -326,22 +325,16 @@ final class TodayStore {
             }
             dropPendingWalkIfStale(metrics: fetchedMetrics)
         }
-        let weatherSnapshot = await weatherTask
         let fetchedHistory = await historyTask
         let garmin = await garminTask
         // A newer refresh() started while these fetches were in flight — let
         // it publish; this pass's data (and error verdict) is already stale.
         guard generation == refreshGeneration else { return }
-        // A failed history read is "no new data", not "no days": an empty
-        // history computes a 0 streak, which publishToWidgets would push to
-        // the app group and the Watch (issue #200). Same policy as the
-        // background path. A successful *empty* read still means 0 — only the
-        // failure carries the last known history forward, and it carries
-        // everything derived from it: the streak, the record and the week
-        // bars. Today's bar can therefore lag the hero card's minutes (which
-        // come from the metrics leg) until a history read succeeds again.
-        // With nothing cached, nothing is known — `isHistoryKnown` then keeps
-        // the computed 0 inside the app instead of publishing it.
+        // A failed history read is "no new data", not "no days" (#200): only
+        // the failure carries the last known history forward — streak, record,
+        // week bars — so today's bar can lag the hero's minutes until a read
+        // succeeds. With nothing cached, `isHistoryKnown` keeps the computed 0
+        // inside the app instead of publishing it.
         isHistoryKnown = fetchedHistory != nil || !cachedHistory.isEmpty
         let history = fetchedHistory ?? cachedHistory
         cachedHistory = history
@@ -351,15 +344,17 @@ final class TodayStore {
         // it did before this hint existed.
         showsGarminSyncHint = garmin.hasGarminSource
             && GarminFreshness.needsSyncHint(status: garmin, now: date.now)
-        snapshot = makeSnapshot(from: metrics, weather: weatherSnapshot, history: history)
+        snapshot = makeSnapshot(from: metrics, weather: nil, history: history)
         if fetchedMetrics != nil { FluidityMilestones.endTodayData() }
         publishToWidgets()
-        // Publish this pass's verdict last: a transient failure must not pin
-        // the banner for the whole process lifetime, and clearing it mid-pass
-        // would make it flicker. Bootstrap's auth errors land here too, since
-        // bootstrap always ends in a refresh.
+        // This pass's verdict, once its figures are out: a transient failure
+        // must not pin the banner, nor clearing it mid-pass make it flicker.
         lastError = passError
         passError = nil
+        // The weather lands after the figures (#910): the GPS and WeatherKit
+        // can take seconds, Santé does not.
+        guard let weather = await weatherTask, generation == refreshGeneration else { return }
+        snapshot?.weather = weather
     }
 
     /// Drop the post-walk overlay once HealthKit's own step count reaches the
@@ -446,7 +441,7 @@ final class TodayStore {
             calories: metrics.activeCalories,
             streak: currentStreak,
             bestStreak: bestStreak,
-            weather: weather ?? snapshot?.weather ?? fallbackWeather,
+            weather: weather ?? snapshot?.weather ?? Self.unavailableWeather,
             weekMinutes: currentWeekMinutes(history: history),
             walkWindowStart: walkWindowStart,
             hasWalkedToday: metrics.activeMinutes >= minutesGoal,
