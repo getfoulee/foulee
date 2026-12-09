@@ -340,6 +340,7 @@ where to read it:
 | Background wakes (Health observers, app refresh, Garmin snapshot, watch water observer) | Unified log, `background` category | Console.app or `log stream`: see [docs/BACKGROUND.md](docs/BACKGROUND.md) |
 | Launch time | CI, **Launch time** job, `launch-time` artifact | Fails `Build & Test` when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
 | Watch outing stopped on low battery | Unified log, `session` category | « batterie critique, sortie arrêtée » |
+| Wait for real data (Today, Bilan, a session's detail) | Signposts in Instruments' Points of Interest, and the unified log, `performance` category (`FluidityInterval`) | `log stream --subsystem com.eno33.foulee --predicate 'category == "performance"'` on a device in Release: see [ADR 0026](docs/adr/0026-app-fluide.md) |
 
 - Every degraded state is a case of `DegradedState` (`FouleeDomain`), shown by
   `DegradedBanner`; Réglages › « Autorisations » lists the refused ones.
