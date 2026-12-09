@@ -27,8 +27,8 @@ struct StartOnWatchButton: View {
         }
         .sensoryFeedback(trigger: state) { _, now in
             switch now {
-            case .starting: .start
-            case .failed: .error
+            case .starting: FouleeHaptic.feedback(for: .start)
+            case .failed: FouleeHaptic.error
             case .idle: nil
             }
         }

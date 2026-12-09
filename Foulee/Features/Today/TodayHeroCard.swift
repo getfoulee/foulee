@@ -313,12 +313,6 @@ struct TodayHeroCard: View {
         }
     }
 
-    /// Put off, and felt (#919).
-    private func snooze(_ interval: TimeInterval) {
-        snoozes += 1
-        onSnooze(interval)
-    }
-
     /// The pref says on, but iOS won't deliver anything.
     private var remindersBlocked: Bool { notificationsEnabled && notificationsDenied }
 
@@ -372,5 +366,13 @@ struct TodayHeroCard: View {
     private var bellAccessibilityValue: LocalizedStringResource {
         if remindersBlocked { return "refusées dans Réglages" }
         return notificationsEnabled ? "activés" : "désactivés"
+    }
+}
+
+extension TodayHeroCard {
+    /// Put off, and felt (#919).
+    fileprivate func snooze(_ interval: TimeInterval) {
+        snoozes += 1
+        onSnooze(interval)
     }
 }
