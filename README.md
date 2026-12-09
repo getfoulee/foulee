@@ -87,6 +87,13 @@ says where the day stands against the hydration window set in Réglages — on
 track, a glass behind, ahead. A tap on the card opens the day glass by glass
 and the week so far: see [ADR 0005](docs/adr/0005-hydratation.md) (French).
 
+The **time slot** is optional ([ADR 0025](docs/adr/0025-plage-horaire-facultative.md),
+French). Without one — the default for a new install — the home speaks of
+the day's goal, the weather is the current one, and a single evening reminder
+(18:00 by default, set in Réglages › Planning) comes on an active day only
+while the goal is not reached. With one, the home counts down to it and the
+reminder comes 10 minutes before it; an install from before keeps its slot.
+
 **Réglages** opens from the gear on the home screen: one row per theme —
 goals, planning, hydration, notifications, appearance, the Garmin guide and
 *À propos* — each showing its current value, and a tap away from its page.
