@@ -469,8 +469,7 @@ private extension TodayScreen {
     var walkScreen: some View {
         ActiveSessionScreen(
             minutesGoal: store.minutesGoal,
-            // Resolved by the store at the tap (issues #223, #743), and
-            // unlike this body the store is reachable from a test.
+            // Resolved by the store at the tap (#223, #743), reachable from a test.
             activity: startingActivity,
             store: recoveredWalk ?? ActiveSessionStore(),
             onDismiss: { session in
@@ -481,10 +480,7 @@ private extension TodayScreen {
                     review.recordOuting()
                 }
             },
-            // Cancelled in its first seconds (#916): close, and register
-            // nothing. The baseline `walkWillStart` captured is simply left
-            // unused — no `PendingSession` is created, so the home shows
-            // the same numbers it already showed.
+            // Cancelled in its first seconds (#916): close, register nothing.
             onCancel: {
                 isWalking = false
                 recoveredWalk = nil
