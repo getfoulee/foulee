@@ -132,6 +132,18 @@ nonisolated public enum SessionFigures {
         return figures
     }
 
+    /// The kinds a one-line summary picks from (#905): what the session was,
+    /// how far and how fast, the climb, the calories.
+    static let headlineKinds: Set<SessionFigure.Kind> = [
+        .sets, .volume, .repetitions, .distance, .speed, .swimPace, .runs, .climb, .descent, .calories
+    ]
+
+    /// The two or three figures a line of the Bilan says of `summary` (#905):
+    /// « 18 séries · 4 200 kg · 210 kcal », « 5,2 km · ↑ 120 m · ↓ 115 m ».
+    public static func headline(of summary: WorkoutSummary, details: [SessionDetail] = [], locale: Locale = .app) -> [SessionFigure] {
+        Array(figures(of: summary, details: details, locale: locale).filter { headlineKinds.contains($0.kind) }.prefix(3))
+    }
+
     // MARK: - Strength
 
     /// « 18 séries », « 5 exercices », « 4 200 kg ».

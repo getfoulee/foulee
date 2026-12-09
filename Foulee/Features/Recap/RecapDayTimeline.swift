@@ -97,15 +97,16 @@ struct RecapDayTimeline: View {
         }
     }
 
-    /// « 5,2 km · ↑ 120 m · ↓ 115 m · 142 kcal · Garmin Connect »: the climb
-    /// and the descent beside the distance, when the source wrote them (#537,
-    /// #565). On two lines it breaks between figures, never inside one: no
-    /// « 310 » left above its « kcal » (issue #594).
+    /// « 5,2 km · ↑ 120 m · ↓ 115 m · Garmin Connect », « 18 séries ·
+    /// 4 200 kg · 210 kcal · Foulée »: the two or three figures the sport
+    /// decides (#905), then the source. On two lines it breaks between
+    /// figures, never inside one: no « 310 » left above its « kcal » (issue
+    /// #594).
     private func figures(of workout: WorkoutSummary, spoken: Bool = false) -> String {
-        let climb = spoken ? workout.climbSpokenText : workout.climbText
-        let descent = spoken ? workout.descentSpokenText : workout.descentText
-        return [workout.distanceKm.kmText(fractionDigits: 1), climb, descent, workout.caloriesText, workout.sourceName]
-            .compactMap { $0?.replacingOccurrences(of: " ", with: "\u{00A0}") }
+        let headline = SessionFigures.headline(of: workout, details: SessionDetailStore.details(of: workout.outingLegs))
+        let figures = headline.map { spoken ? $0.spokenValue : $0.text }
+        return (figures + [workout.sourceName])
+            .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }
             .joined(separator: " · ")
     }
 

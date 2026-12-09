@@ -47,4 +47,6 @@ nonisolated public enum FouleeIcon {
     public static let exercises = "list.bullet.rectangle"
     public static let volume = "scalemass.fill"
     public static let repetitions = "repeat"
+    /// A count of sessions of any sport (#905).
+    public static let sessions = "calendar"
 }

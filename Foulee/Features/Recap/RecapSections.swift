@@ -109,7 +109,7 @@ struct RecapComparison: View {
             Row(label: "Distance", icon: FouleeIcon.distance, tint: AnyShapeStyle(MetricID.distance.tint),
                 now: now.distanceKm, before: before.distanceKm) { $0.kmText(fractionDigits: 1) }
         ] + climb + [
-            Row(label: "Sorties", icon: "figure.walk", tint: AnyShapeStyle(FouleeColor.accentMid),
+            Row(label: "Séances", icon: FouleeIcon.sessions, tint: AnyShapeStyle(FouleeColor.accentMid),
                 now: Double(now.outings), before: Double(before.outings)) { "\(Int($0))" }
         ]
     }
@@ -298,24 +298,32 @@ struct RecapSports: View {
         }
     }
 
-    /// « 4 sorties », « 3 h 10 », « 14,2 km », and « ↑ 640 m » for a sport
-    /// told by its climb.
+    /// « 4 séances », « 3 h 10 », « 14,2 km » for a sport that has a
+    /// distance (#905), and « ↑ 640 m » for a sport told by its climb.
     static func figures(of sport: Recap.SportTotals) -> [String] {
         [
-            String(localized: "\(sport.outings) sorties"),
+            String(localized: "\(sport.outings) séances"),
             durationText(minutes: minutes(of: sport)),
-            sport.distanceKm.kmText(fractionDigits: 1),
-        ] + [climb(of: sport)?.text].compactMap { $0 }
+            hasDistance(sport) ? sport.distanceKm.kmText(fractionDigits: 1) : nil,
+            climb(of: sport)?.text
+        ].compactMap { $0 }
     }
 
     /// The same figures as VoiceOver says them: « 3 heures et 10 minutes »,
     /// « 14,2 kilomètres », « 640 mètres de montée ».
     static func spokenFigures(of sport: Recap.SportTotals) -> [String] {
         [
-            String(localized: "\(sport.outings) sorties"),
+            String(localized: "\(sport.outings) séances"),
             spokenDurationText(minutes: minutes(of: sport)),
-            MetricID.distance.spokenText(sport.distanceKm),
-        ] + [climb(of: sport)?.spokenText].compactMap { $0 }
+            hasDistance(sport) ? MetricID.distance.spokenText(sport.distanceKm) : nil,
+            climb(of: sport)?.spokenText
+        ].compactMap { $0 }
+    }
+
+    /// No « 0,0 km » for a strength session or yoga: only a sport that
+    /// measures a distance, and only once it has one.
+    private static func hasDistance(_ sport: Recap.SportTotals) -> Bool {
+        (sport.activity.sport?.descriptor.measuresDistance ?? true) && sport.distanceKm >= 0.05
     }
 
     private static func minutes(of sport: Recap.SportTotals) -> Int {
