@@ -36,6 +36,8 @@ struct WorkoutDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .task {
                 let wait = FluidityInterval("Session detail")
+                // Kept on this iPhone: no reason to wait for Santé to show them.
+                sessionDetails = SessionDetailStore.details(of: summary.outingLegs)
                 // Let the push animation finish before hitting HealthKit so
                 // the query doesn't compete with the slide on the MainActor.
                 try? await Task.sleep(for: .milliseconds(300))
@@ -44,71 +46,69 @@ struct WorkoutDetailSheet: View {
             }
     }
 
-    @ViewBuilder
+    /// The read detail, or the summary alone until it lands (#913): the hero
+    /// and the figures are known at once, so they are drawn at once.
+    private var shown: WorkoutDetail {
+        detail ?? WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
+    }
+
     private var content: some View {
-        if isLoading {
-            ProgressView()
-                .controlSize(.large)
-                .tint(FouleeColor.accentMid)
-        } else if let detail {
-            ScrollView {
-                FouleeGlassGroup {
-                    VStack(spacing: 16) {
-                        hero(detail: detail)
-                        // The sets or the efforts first (#903): for a gym
-                        // session they are the session.
-                        WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
-                        // A map only for a sport that has a route (#904).
-                        if !detail.route.isEmpty, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
-                            WorkoutDetailRouteMap(
-                                route: detail.route,
-                                legs: RouteSegment.sources(of: detail.summary)
-                            )
-                        }
-                        if detail.summary.legs.count > 1 {
-                            WorkoutDetailOuting(summary: detail.summary)
-                        }
-                        if !detail.heartRateSamples.isEmpty {
-                            heartRateSection(detail: detail)
-                        }
-                        metricsGrid(detail: detail)
-                        if let merging, !merging.isEmpty {
-                            WorkoutDetailMerge(summary: summary, options: merging)
-                        }
-                        source(of: detail.summary)
-                            .padding(.top, 4)
-                        if let lastError {
-                            Text(lastError)
-                                .font(FouleeFont.footnote)
-                                .foregroundStyle(FouleeColor.danger)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 32)
-                        }
+        let detail = shown
+        return ScrollView {
+            FouleeGlassGroup {
+                VStack(spacing: 16) {
+                    hero(detail: detail)
+                    // The sets or the efforts first (#903): for a gym
+                    // session they are the session.
+                    WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
+                    // A map only for a sport that has a route (#904).
+                    if !detail.route.isEmpty, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
+                        WorkoutDetailRouteMap(
+                            route: detail.route,
+                            legs: RouteSegment.sources(of: detail.summary)
+                        )
+                    } else if isLoading, summary.activity.sport?.descriptor.tracksRoute == true {
+                        reserved(height: 240)
                     }
-                    .screenColumn()
-                    .padding(.vertical, 16)
+                    if detail.summary.legs.count > 1 {
+                        WorkoutDetailOuting(summary: detail.summary)
+                    }
+                    if !detail.heartRateSamples.isEmpty {
+                        heartRateSection(detail: detail)
+                    } else if isLoading {
+                        reserved(height: 180)
+                    }
+                    metricsGrid(detail: detail)
+                    if let merging, !merging.isEmpty {
+                        WorkoutDetailMerge(summary: summary, options: merging)
+                    }
+                    source(of: detail.summary)
+                        .padding(.top, 4)
+                    if let lastError {
+                        Text(lastError)
+                            .font(FouleeFont.footnote)
+                            .foregroundStyle(FouleeColor.danger)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
                 }
-            }
-        } else {
-            VStack(spacing: 12) {
-                Image(systemName: "exclamationmark.triangle")
-                    .scaledSystemFont(size: 36, weight: .semibold)
-                    .foregroundStyle(FouleeColor.warning)
-                Text("Détail indisponible")
-                    .font(FouleeFont.headline)
-                if let lastError {
-                    Text(lastError)
-                        .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                }
+                .screenColumn()
+                .padding(.vertical, 16)
             }
         }
     }
 
     private func expectsSets(_ summary: WorkoutSummary) -> Bool {
         summary.activity.sport?.descriptor.capabilities.contains(.sets) ?? false
+    }
+
+    /// Where the map or the heart rate will land (#913): the card's place,
+    /// kept while Santé is read, silent for VoiceOver.
+    private func reserved(height: CGFloat) -> some View {
+        Color.clear
+            .frame(maxWidth: .infinity, minHeight: height)
+            .fouleeGlass(cornerRadius: 22)
+            .accessibilityHidden(true)
     }
 
     private func hero(detail: WorkoutDetail) -> some View {
@@ -123,11 +123,12 @@ struct WorkoutDetailSheet: View {
     /// session, a speed for a ride, a pace per 100 m for a swim.
     @ViewBuilder
     private func metricsGrid(detail: WorkoutDetail) -> some View {
-        // The sets and the efforts are already above, with their own lines.
+        // The sets and the efforts are already above, with their own lines;
+        // no step count until Santé has answered, rather than « 0 pas ».
         let figures = SessionFigures.figures(
             of: detail.summary,
             details: sessionDetails,
-            steps: detail.stepsCount,
+            steps: self.detail?.stepsCount,
             maxSpeedKmh: detail.maxSpeedKmh
         )
             .filter { !$0.isContent }
@@ -187,7 +188,6 @@ struct WorkoutDetailSheet: View {
     private func load() async {
         isLoading = true
         defer { isLoading = false }
-        sessionDetails = SessionDetailStore.details(of: summary.outingLegs)
         do {
             detail = try await healthKit.workoutDetail(summary)
         } catch {

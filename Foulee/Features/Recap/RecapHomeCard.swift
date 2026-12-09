@@ -32,6 +32,9 @@ struct RecapHomeCard: View {
                 .foregroundStyle(FouleeColor.accentMid)
             }
             .buttonStyle(.pressable)
+            if let last = lastOuting {
+                LastOutingRow(outing: last)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -40,6 +43,12 @@ struct RecapHomeCard: View {
         .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
             await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
         }
+    }
+
+    /// The latest outing of the month so far (#913), the one most often
+    /// looked at again.
+    private var lastOuting: WorkoutSummary? {
+        store.outings[.month]?.flatMap(\.workouts).max { $0.startedAt < $1.startedAt }
     }
 
     private var weekPreview: some View {
@@ -144,5 +153,38 @@ struct RecapPresentation: ViewModifier {
     private func openPending() {
         guard let request = router.take() else { return }
         selection = request
+    }
+}
+
+/// « Dernière séance » (#913): the latest outing, opened in one tap — the
+/// Bilan comes up with its detail pushed, as from a session notification.
+private struct LastOutingRow: View {
+    let outing: WorkoutSummary
+
+    var body: some View {
+        Button {
+            let interval = DateInterval(start: outing.startedAt, end: max(outing.startedAt, outing.endedAt))
+            RecapRouter.shared.open(RecapRequest(kind: .week, outing: interval))
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: outing.activityIcon)
+                    .foregroundStyle(FouleeColor.accentMid)
+                    .accessibilityHidden(true)
+                Text("Dernière séance · \(outing.activityLabel) · \(durationText(minutes: Int(outing.durationSeconds / 60)))")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .font(FouleeFont.footnote.weight(.semibold))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Dernière séance")
+        .accessibilityValue("\(outing.activityLabel), \(spokenDurationText(minutes: Int(outing.durationSeconds / 60)))")
+        .accessibilityHint("Ouvre son détail")
     }
 }
