@@ -40,13 +40,14 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
 struct RecapShareImage: View {
     let recap: Recap
     let format: RecapShareFormat
-    /// Worded once: the body reads it a few times, each a catalog lookup.
+    /// Worded once, by the sheet: the body reads it a few times, each a
+    /// catalog lookup.
     private let card: RecapShareCard
 
-    init(recap: Recap, format: RecapShareFormat) {
+    init(recap: Recap, card: RecapShareCard, format: RecapShareFormat) {
         self.recap = recap
         self.format = format
-        card = RecapShareCard(recap: recap)
+        self.card = card
     }
 
     var body: some View {
@@ -224,9 +225,9 @@ private struct RecapShareDays: View {
 enum RecapShareRenderer {
     /// Light, default text size, ×3, opaque: the image looks the same from
     /// every device and every setting, and a PNG with no alpha weighs less.
-    static func image(of recap: Recap, as format: RecapShareFormat) -> UIImage? {
+    static func image(of recap: Recap, card: RecapShareCard, as format: RecapShareFormat) -> UIImage? {
         let renderer = ImageRenderer(
-            content: RecapShareImage(recap: recap, format: format)
+            content: RecapShareImage(recap: recap, card: card, format: format)
                 .environment(\.colorScheme, .light)
                 .environment(\.dynamicTypeSize, .large)
         )

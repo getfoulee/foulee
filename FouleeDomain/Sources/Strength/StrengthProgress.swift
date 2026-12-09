@@ -65,6 +65,11 @@ nonisolated public enum StrengthProgress {
         }
     }
 
+    /// The strength sets done over `interval`, whatever the exercise (#906).
+    public static func setCount(in details: [SessionDetail], during interval: DateInterval) -> Int {
+        details.filter { interval.contains($0.start) }.reduce(0) { $0 + ($1.strength?.sets.count ?? 0) }
+    }
+
     /// The sets each muscle group got over `interval`, the main muscle of an
     /// exercise counting whole; the custom exercises the watch sent count by
     /// the group they were made with, unknown ones not at all.

@@ -72,6 +72,36 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         return highlight.angle == .arrival ? nil : highlight
     }
 
+    /// A strength or interval session told by what the watch counted
+    /// (#906): a load record when one fell, its sets and volume or its
+    /// repetitions otherwise. `nil` when the watch sent nothing for it.
+    ///
+    /// `details` are the outing's own, `all` every detail kept, for the
+    /// records.
+    static func content(of outing: WorkoutSummary, details: [SessionDetail], among all: [SessionDetail]) -> SessionHighlight? {
+        let line = SessionFigures.headline(of: outing, details: details)
+            .filter(\.isContent)
+            .map(\.text)
+            .joined(separator: ", ")
+        guard !line.isEmpty else { return nil }
+        let record = details.lazy.compactMap { detail in
+            StrengthProgress.records(in: detail, among: all).first.map { (detail, $0) }
+        }.first
+        if let (detail, record) = record {
+            return SessionHighlight(
+                angle: .record,
+                title: kitText("Nouveau record : \(detail.exerciseName(record.exercise))"),
+                body: kitText("\(loadText(kilograms: record.loadKilograms)), ta charge la plus lourde. \(line).")
+            )
+        }
+        let minutes = durationText(minutes: Int((outing.durationSeconds / 60).rounded()))
+        return SessionHighlight(
+            angle: .arrival,
+            title: outing.activity.recordedLabel,
+            body: kitText("\(line) en \(minutes). Le détail t'attend.")
+        )
+    }
+
     // MARK: - Angles
 
     /// The longest, the biggest climb, the fastest: the climb first for a

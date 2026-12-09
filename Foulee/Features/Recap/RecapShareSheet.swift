@@ -15,7 +15,10 @@ struct RecapShareSheet: View {
     @State private var format = RecapShareFormat.square
     @State private var image: UIImage?
 
-    private var card: RecapShareCard { RecapShareCard(recap: recap) }
+    private var card: RecapShareCard {
+        let period = DateInterval(start: recap.period.start, end: recap.period.end)
+        return RecapShareCard(recap: recap, sets: StrengthProgress.setCount(in: SessionDetailStore.all(), during: period))
+    }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -33,7 +36,7 @@ struct RecapShareSheet: View {
         .padding(.bottom, 20)
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationBackground { SheetBackground() }
-        .task(id: format) { image = RecapShareRenderer.image(of: recap, as: format) }
+        .task(id: format) { image = RecapShareRenderer.image(of: recap, card: card, as: format) }
     }
 
     @ViewBuilder

@@ -27,8 +27,8 @@ struct RecapShareCard: Equatable, Sendable {
     var minutes: String
     /// « Objectif tenu 6 jours sur 7 », or `nil` when no day was planned.
     var goalLine: String?
-    /// Distance, climb (when the period has one, #539), steps and outings,
-    /// in that order.
+    /// Distance and climb when the period has them (#539, #906), the strength
+    /// sets, the steps and the sessions, in that order: four at most.
     var stats: [Stat]
     /// « Lundi 5 oct. · 2 h 06 », or `nil` for a period without minutes.
     var bestDay: String?
@@ -43,35 +43,14 @@ struct RecapShareCard: Equatable, Sendable {
         "\(summary)\n\(AppLinks.bilan.absoluteString)"
     }
 
-    init(recap: Recap) {
+    /// `sets` are the strength sets the watch sent over the period (#906).
+    init(recap: Recap, sets: Int = 0) {
         let isWeek = recap.period.kind == .week
         heading = isWeek ? String(localized: "Ma semaine") : String(localized: "Mon mois")
         periodTitle = recap.period.title
         minutes = durationText(minutes: recap.totals.minutes)
         goalLine = Self.goalText(met: recap.goalDaysMet, planned: recap.goalDaysPlanned)
-        let outings = recap.totals.outings
-        let climb = recap.totals.climbMeters >= 1
-            ? [Stat(
-                label: String(localized: "Dénivelé"),
-                value: "\(Int(recap.totals.climbMeters.rounded()).groupedText()) m",
-                icon: FouleeIcon.climb
-            )]
-            : []
-        let distance = Stat(
-            label: String(localized: "Distance"),
-            value: recap.totals.distanceKm.kmText(fractionDigits: 1),
-            icon: FouleeIcon.distance
-        )
-        stats = [distance]
-            + climb
-            + [
-                Stat(label: String(localized: "Pas"), value: recap.totals.steps.groupedText(), icon: FouleeIcon.footsteps),
-                Stat(
-                    label: outings > 1 ? String(localized: "Sorties") : String(localized: "Sortie"),
-                    value: "\(outings)",
-                    icon: "figure.walk"
-                )
-            ]
+        stats = Self.stats(of: recap.totals, sets: sets)
         bestDay = recap.bestDay.map {
             "\($0.date.shortDayText.capitalized(with: .app)) · \(durationText(minutes: $0.minutes))"
         }
@@ -81,6 +60,39 @@ struct RecapShareCard: Equatable, Sendable {
         } else {
             summary = String(localized: "\(heading) sur Foulée : \(minutes) d'activité.")
         }
+    }
+
+    /// No « 0,0 km » on a week at the gym (#906): the distance only when the
+    /// period has one, its sets when the watch counted some. The steps make
+    /// way past four figures: the card has room for four.
+    static func stats(of totals: Recap.Totals, sets: Int) -> [Stat] {
+        var stats: [Stat] = []
+        if totals.distanceKm >= 0.05 {
+            stats.append(Stat(
+                label: String(localized: "Distance"),
+                value: totals.distanceKm.kmText(fractionDigits: 1),
+                icon: FouleeIcon.distance
+            ))
+        }
+        if totals.climbMeters >= 1 {
+            stats.append(Stat(
+                label: String(localized: "Dénivelé"),
+                value: "\(Int(totals.climbMeters.rounded()).groupedText()) m",
+                icon: FouleeIcon.climb
+            ))
+        }
+        if sets > 0 {
+            stats.append(Stat(label: String(localized: "Séries"), value: "\(sets)", icon: ActivityGlyph.strength))
+        }
+        if stats.count < 3 {
+            stats.append(Stat(label: String(localized: "Pas"), value: totals.steps.groupedText(), icon: FouleeIcon.footsteps))
+        }
+        stats.append(Stat(
+            label: totals.outings > 1 ? String(localized: "Séances") : String(localized: "Séance"),
+            value: "\(totals.outings)",
+            icon: FouleeIcon.sessions
+        ))
+        return stats
     }
 
     /// « Objectif tenu 6 jours sur 7 » — « jour » stays singular below two,
