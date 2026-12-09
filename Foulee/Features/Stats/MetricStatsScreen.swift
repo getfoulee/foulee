@@ -83,13 +83,16 @@ struct MetricStatsScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(chartTitle)
                 .font(FouleeFont.headline)
-            if store.isLoading {
+            // An indicator only for the very first read: afterwards the chart
+            // in place stays until the next one replaces it (#918).
+            if store.isLoading, !store.hasChart {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 200)
             } else if store.isEmpty {
                 emptyChart
             } else {
                 chart.frame(height: 200)
+                    .motionAnimation(.snappy, value: store.points)
             }
         }
         .padding(18)
@@ -97,7 +100,7 @@ struct MetricStatsScreen: View {
     }
 
     private var chartUnit: Calendar.Component {
-        store.range == .today ? .hour : .day
+        store.shownRange == .today ? .hour : .day
     }
 
     /// The bucket nearest the finger while scrubbing.
@@ -178,13 +181,13 @@ struct MetricStatsScreen: View {
 
     /// The daily goal to mark on the Y axis (steps/minutes, daily ranges only).
     private var goalLine: Double? {
-        guard let dailyGoal, store.range != .today else { return nil }
+        guard let dailyGoal, store.shownRange != .today else { return nil }
         return dailyGoal
     }
 
     private var yMax: Double {
         let dataMax = store.points.map(\.value).max() ?? 0
-        let goalMax = store.range == .today ? 0 : (dailyGoal ?? 0)
+        let goalMax = store.shownRange == .today ? 0 : (dailyGoal ?? 0)
         let top = max(dataMax, goalMax)
         return top > 0 ? top * 1.25 : 1
     }
@@ -209,7 +212,7 @@ struct MetricStatsScreen: View {
     }
 
     private var calloutFormat: Date.FormatStyle {
-        store.range == .today
+        store.shownRange == .today
             ? .dateTime.hour()
             : .dateTime.weekday(.abbreviated).day().month(.abbreviated)
     }
@@ -217,14 +220,14 @@ struct MetricStatsScreen: View {
     private func barStyle(for value: Double) -> AnyShapeStyle {
         // Below-goal daily bars are muted so goal-met days stand out; the
         // hourly view and goal-less metrics use the metric's tint throughout.
-        if let dailyGoal, store.range != .today, value < dailyGoal {
+        if let dailyGoal, store.shownRange != .today, value < dailyGoal {
             return AnyShapeStyle(Color.gray.opacity(0.25))
         }
         return AnyShapeStyle(metric.tint.gradient)
     }
 
     private var xAxisFormat: Date.FormatStyle {
-        switch store.range {
+        switch store.shownRange {
         case .today: .dateTime.hour()
         case .week: .dateTime.weekday(.narrow)
         case .month: .dateTime.day().month(.narrow)
@@ -233,7 +236,7 @@ struct MetricStatsScreen: View {
     }
 
     private var chartTitle: LocalizedStringResource {
-        switch store.range {
+        switch store.shownRange {
         case .today: "\(metric.title) par heure"
         case .week, .month, .year: "\(metric.title) par jour"
         }
@@ -252,7 +255,7 @@ struct MetricStatsScreen: View {
     }
 
     private var summaryItems: [(label: LocalizedStringResource, value: String)] {
-        switch store.range {
+        switch store.shownRange {
         case .today:
             [("Total", metric.formattedWithUnit(store.total)),
              ("Meilleure heure", metric.formattedWithUnit(store.best))]
@@ -289,7 +292,7 @@ private extension MetricStatsScreen {
         ContentUnavailableView {
             Label("Pas encore de données", systemImage: metric.glyph)
         } description: {
-            if store.range == .today {
+            if store.shownRange == .today {
                 Text("Rien n'est encore enregistré aujourd'hui. Choisis une autre période pour voir tes jours passés.")
             } else {
                 Text(verbatim: DegradedState.noData.message)
@@ -297,7 +300,7 @@ private extension MetricStatsScreen {
         } actions: {
             // A past period with nothing in it is the one hint of a refused
             // read: HealthKit never says so (issue #611). Today is just early.
-            if store.range != .today, let remedy = DegradedState.noData.remedy {
+            if store.shownRange != .today, let remedy = DegradedState.noData.remedy {
                 RemedyButton(remedy: remedy)
             }
         }

@@ -17,6 +17,8 @@ struct TodayStatsGrid: View {
     }
 
     var snapshot: TodaySnapshot
+    /// Where each tile's statistics screen zooms from (#918).
+    var zoom: Namespace.ID?
     var onSelectMetric: (MetricID) -> Void
 
     @Dependency(\.healthKit) private var healthKit
@@ -113,6 +115,7 @@ struct TodayStatsGrid: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
+        .zoomSource(id: metric, in: zoom)
         .accessibilityHint("Voir les statistiques")
         .accessibilityIdentifier(TodayAccessibility.metricCard(metric))
     }

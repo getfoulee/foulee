@@ -33,6 +33,33 @@ struct MetricStatsStoreTests {
         }
     }
 
+    /// #918: changing range never empties the chart, and coming back to a
+    /// range shows its last read before the new one lands.
+    @Test("Each range keeps its read, and the chart says which range it shows")
+    func rangeCache() async {
+        let reads = LockedRef(0)
+        await withDependencies {
+            $0.healthKit.metricSeries = { _, daysBack in
+                reads.set(reads.value + 1)
+                return self.points(daysBack == 7 ? [10, 20] : [5])
+            }
+        } operation: {
+            let store = MetricStatsStore(metric: .minutes)
+            store.range = .week
+            await store.load()
+            store.range = .month
+            await store.load()
+            #expect(store.total == 5)
+            #expect(store.shownRange == .month)
+
+            store.range = .week
+            await store.load()
+            #expect(store.total == 30)
+            #expect(store.shownRange == .week)
+            #expect(reads.value == 3)
+        }
+    }
+
     @Test("Empty series → isEmpty with a zeroed summary")
     func emptySummary() async {
         await withDependencies {

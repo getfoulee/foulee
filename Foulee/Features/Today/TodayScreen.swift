@@ -20,6 +20,8 @@ struct TodayScreen: View {
     @State private var isChoosingSport = false
     /// The sport picked in « Quel sport ? », waiting for its sheet to close.
     @State private var pickedSport: SessionActivity?
+    /// The cards the statistics and the Bilan zoom out of (#918).
+    @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
     /// The wrist's outing, shown instead of ours (issue #279). The store is not
     /// owned here — `FouleeApp` observes it from process launch, because a
@@ -118,6 +120,7 @@ struct TodayScreen: View {
                     MetricStatsScreen(metric: metric, dailyGoal: dailyGoal(for: metric)) {
                         selectedMetric = nil
                     }
+                    .zoomTransition(from: metric, in: cards)
                     .preferredColorScheme(preferredScheme)
                 }
             )
@@ -148,7 +151,8 @@ struct TodayScreen: View {
                 goalMinutes: store.minutesGoal,
                 activeDays: preferences.activeDays,
                 waterGoalML: preferences.hydrationEnabled ? preferences.hydrationGoalML : nil,
-                colorScheme: preferredScheme
+                colorScheme: preferredScheme,
+                zoom: cards
             ))
             .sheet(isPresented: $isShowingSettings) {
                 SettingsScreen(preferences: preferences) { isShowingSettings = false }
@@ -221,13 +225,14 @@ struct TodayScreen: View {
                         GarminSyncHintCard()
                     }
                     heroCard(snapshot: snapshot)
-                    TodayStatsGrid(snapshot: snapshot) { selectedMetric = $0 }
+                    TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
                     HydrationHomeCard(preferences: preferences, store: hydration)
                         .id("hydrationCard")
                     RecapHomeCard(
                         goalMinutes: store.minutesGoal,
                         activeDays: preferences.activeDays,
-                        todayMinutes: snapshot.minutes
+                        todayMinutes: snapshot.minutes,
+                        zoom: cards
                     ) { RecapRouter.shared.open($0) }
                     if snapshot.weather.isAvailable {
                         // Guideline 5.2.5: WeatherKit data on screen needs Apple
