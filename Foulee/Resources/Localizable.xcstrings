@@ -973,6 +973,16 @@
         }
       }
     },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "%lld/%lld" : {
       "localizations" : {
         "fr" : {
@@ -2563,16 +2573,6 @@
         }
       }
     },
-    "Détail indisponible" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details unavailable"
-          }
-        }
-      }
-    },
     "D−" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -2925,6 +2925,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merge the two workouts?"
+          }
+        }
+      }
+    },
+    "Ouvre son détail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens its detail"
           }
         }
       }
@@ -3443,6 +3453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Average / day"
+          }
+        }
+      }
+    },
+    "Dernière séance · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last workout · %1$@ · %2$@"
           }
         }
       }
@@ -4179,6 +4199,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Dernière séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last workout"
           }
         }
       }
