@@ -42,6 +42,9 @@ final class WatchWorkoutStore: NSObject {
     /// test once failed because a slow machine took over a second to start a
     /// session.
     @ObservationIgnored let clock: @MainActor () -> Date
+    /// How a call to the system is given up on (issue #972): a wait of the
+    /// given length, which a test returns at once or never.
+    @ObservationIgnored let deadline: @Sendable (Duration) async -> Void
     /// Internal, not private, because `WatchWorkoutStore+Legs` answers « is
     /// this callback about the leg in flight? » from it (issue #290) — and that
     /// question belongs next to the delegates that ask it, not here.
@@ -125,7 +128,8 @@ final class WatchWorkoutStore: NSObject {
         route: WatchRouteStore = WatchRouteStore(),
         climb: WatchClimbStore = WatchClimbStore(),
         battery: @escaping @MainActor () -> BatteryReading = BatteryReading.watch,
-        clock: @escaping @MainActor () -> Date = { .now }
+        clock: @escaping @MainActor () -> Date = { .now },
+        deadline: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.engine = engine
         self.savedLegs = savedLegs
@@ -134,6 +138,7 @@ final class WatchWorkoutStore: NSObject {
         self.climb = climb
         self.battery = battery
         self.clock = clock
+        self.deadline = deadline
         legStartedAt = clock()
         super.init()
         route.onFix = { [weak self] fix in self?.hear(fix) }
@@ -213,8 +218,11 @@ final class WatchWorkoutStore: NSObject {
             return
         }
         await stampClimb(on: handle, from: legStartedAt, to: end)
+        let locations = route.locations
         let saved = await runOrTrap("enregistrement de la séance") {
-            try await handle.finish(at: end, route: route.locations)
+            try await bounded(Self.saveDeadline) {
+                try await handle.finish(at: end, route: locations)
+            }
             return true as Bool
         }
         state = .ended(metrics, saveFailed: saved != true)
@@ -225,11 +233,13 @@ final class WatchWorkoutStore: NSObject {
     /// already be over, only finish is always retried.
     func retrySave() async {
         guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle else { return }
+        let locations = route.locations
         let saved = await runOrTrap("nouvel essai d'enregistrement") {
             if handle.collectionEndDate() == nil {
-                try await handle.endCollection(clock())
+                let end = clock()
+                try await bounded(Self.saveDeadline) { try await handle.endCollection(end) }
             }
-            try await handle.finishWorkout(route.locations)
+            try await bounded(Self.saveDeadline) { try await handle.finishWorkout(locations) }
             return true as Bool
         }
         guard saved == true else { return }
@@ -407,6 +417,23 @@ extension WatchWorkoutStore {
         }
     }
 
+    /// `operation`, given up on after `limit` (issue #972): a HealthKit or
+    /// mirror continuation that never resumes once held `stop()` — and the
+    /// « Enregistrement… » screen over every control — for good.
+    func bounded<T: Sendable>(
+        _ limit: Duration,
+        _ operation: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
+        let wait = deadline
+        return try await Deadline.run(operation, expiringAfter: { await wait(limit) })
+    }
+
+    /// Long enough for Santé to save an hour of route on a busy watch; short
+    /// enough that the summary, with « Réessayer », comes in the end.
+    nonisolated static let saveDeadline: Duration = .seconds(60)
+    /// For what the outing can do without: the phone's last snapshot, the climb.
+    nonisolated static let sideDeadline: Duration = .seconds(5)
+
     /// `runOrTrap`'s catch, for a failure that arrives as a value.
     func trap(_ step: StaticString, _ error: any Error) {
         lastError = error.localizedDescription
@@ -452,48 +479,5 @@ extension WatchWorkoutStore {
         guard case .active(var metrics) = state else { return }
         applyOutingTotals(to: &metrics, at: now)
         state = .active(metrics)
-    }
-
-    /// Change the outing's sport at `boundary`: the engine saves the leg in
-    /// flight and opens the next one there (#730, ADR 0002 D7).
-    ///
-    /// **A failure here never costs what came before.** Every finished leg is
-    /// already its own saved workout. A leg that will not close keeps its
-    /// builder, so « Terminer » can still finish it; a next leg that will not
-    /// open leaves the outing going without measure, with the reason on
-    /// screen. Nothing but « Terminer » ends an outing: a failed split that
-    /// ended one cost a real sortie.
-    /// Internal for `splitIfDue`, in `WatchWorkoutStore+Legs`.
-    func splitLeg(to activity: SessionActivity, at boundary: Date) async {
-        guard let handle = sessionHandle else { return }
-        await stampClimb(on: handle, from: legStartedAt, to: boundary)
-        let change = await engine.changeSport(
-            of: handle,
-            at: boundary,
-            route: route.locations,
-            to: (activity, OutingLeg(outingID: outingID, index: finishedLegs.count + 1)),
-            delegate: self
-        )
-        finishedLegs.append(legInFlight(endingAt: boundary))
-        switch change {
-        case .notClosed(let error):
-            trap("fermeture de la jambe", error)
-            FouleeLog.session.error("jambe non fermée, la sortie continue")
-        case .notOpened(let error):
-            sessionHandle = nil
-            trap("ouverture de la jambe suivante", error)
-            FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
-        case .changed(let next):
-            sessionHandle = next
-            // Each leg is its own session, so each one has to be offered again —
-            // the mirror does not survive the session it was opened on (#277).
-            await offerMirror(next.startMirroring)
-            await mirrorSwitch()
-            legStartedAt = boundary
-            legActivity = activity
-            legIdentity = UUID()
-            currentLeg = .zero
-            resetPause()
-        }
     }
 }

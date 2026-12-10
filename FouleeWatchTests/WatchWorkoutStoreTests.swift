@@ -24,6 +24,12 @@ final class WorkoutHealthKitStub {
     var mirrorError: Error?
     /// Awaited by the mirror before it answers: a locked or distant iPhone.
     var mirrorHold: (() async -> Void)?
+    /// Awaited by the last snapshot's send and by the save before they answer:
+    /// a continuation HealthKit never resumes (issue #972).
+    var sendHold: (() async -> Void)?
+    var finishHold: (() async -> Void)?
+    /// When the store gives up on a call (issue #972): never, unless a test says so.
+    var deadline: @Sendable (Duration) async -> Void = { _ in await never() }
 
     private(set) var startCalls = 0
     private(set) var mirrorOffers = 0
@@ -137,7 +143,17 @@ final class WorkoutHealthKitStub {
         ), savedLegs: { outingID in
             self.savedLegsAsked.append(outingID)
             return self.savedLegs
-        }, detection: detection, route: route, climb: climb, battery: { self.battery }, clock: clock.read)
+        }, detection: detection, route: route, climb: climb, battery: { self.battery }, clock: clock.read, deadline: deadline)
+    }
+
+    /// What the phone receives through the mirror (issue #278).
+    private func send(_ data: Data) async throws {
+        await sendHold?()
+        if let snapshot = try? JSONDecoder().decode(SessionSnapshot.self, from: data) {
+            sentSnapshots.append(snapshot)
+            sentAfterEnd.append(endCalls > 0)
+        }
+        if let error = sendError { throw error }
     }
 
     private func makeHandle() -> WorkoutSessionHandle {
@@ -155,13 +171,7 @@ final class WorkoutHealthKitStub {
                 await self.mirrorHold?()
                 if let error = self.mirrorError { throw error }
             },
-            sendToRemote: { data in
-                if let snapshot = try? JSONDecoder().decode(SessionSnapshot.self, from: data) {
-                    self.sentSnapshots.append(snapshot)
-                    self.sentAfterEnd.append(self.endCalls > 0)
-                }
-                if let error = self.sendError { throw error }
-            },
+            sendToRemote: { try await self.send($0) },
             end: {
                 _ = token
                 self.endCalls += 1
@@ -176,6 +186,7 @@ final class WorkoutHealthKitStub {
                 self.endCollectionDates.append(date)
             },
             finishWorkout: { route in
+                await self.finishHold?()
                 self.finishCalls += 1
                 self.finishedRoutes.append(route)
                 self.onFinish?()
@@ -197,6 +208,11 @@ final class WorkoutHealthKitStub {
             addSegment: { self.segments.append($0) }
         )
     }
+}
+
+/// A wait that never ends, with no clock behind it: a cancelled task leaves it.
+@Sendable func never() async {
+    for await _ in AsyncStream<Never> { _ in } {}
 }
 
 /// What a stub session left running says about itself (issue #554): a

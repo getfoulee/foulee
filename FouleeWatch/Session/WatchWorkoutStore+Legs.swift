@@ -144,4 +144,46 @@ extension WatchWorkoutStore {
             pausedSince: pausedSince
         )
     }
+
+    /// Change the outing's sport at `boundary`: the engine saves the leg in
+    /// flight and opens the next one there (#730, ADR 0002 D7).
+    ///
+    /// **A failure here never costs what came before.** Every finished leg is
+    /// already its own saved workout. A leg that will not close keeps its
+    /// builder, so « Terminer » can still finish it; a next leg that will not
+    /// open leaves the outing going without measure, with the reason on
+    /// screen. Nothing but « Terminer » ends an outing: a failed split that
+    /// ended one cost a real sortie.
+    func splitLeg(to activity: SessionActivity, at boundary: Date) async {
+        guard let handle = sessionHandle else { return }
+        await stampClimb(on: handle, from: legStartedAt, to: boundary)
+        let change = await engine.changeSport(
+            of: handle,
+            at: boundary,
+            route: route.locations,
+            to: (activity, OutingLeg(outingID: outingID, index: finishedLegs.count + 1)),
+            delegate: self
+        )
+        finishedLegs.append(legInFlight(endingAt: boundary))
+        switch change {
+        case .notClosed(let error):
+            trap("fermeture de la jambe", error)
+            FouleeLog.session.error("jambe non fermée, la sortie continue")
+        case .notOpened(let error):
+            sessionHandle = nil
+            trap("ouverture de la jambe suivante", error)
+            FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
+        case .changed(let next):
+            sessionHandle = next
+            // Each leg is its own session, so each one has to be offered again —
+            // the mirror does not survive the session it was opened on (#277).
+            await offerMirror(next.startMirroring)
+            await mirrorSwitch()
+            legStartedAt = boundary
+            legActivity = activity
+            legIdentity = UUID()
+            currentLeg = .zero
+            resetPause()
+        }
+    }
 }

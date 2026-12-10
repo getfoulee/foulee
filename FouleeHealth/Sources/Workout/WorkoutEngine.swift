@@ -415,8 +415,13 @@ nonisolated public extension WorkoutEngine {
         guard !leg.isEmpty else { return }
         let builder = HKWorkoutRouteBuilder(healthStore: store, device: nil)
         do {
-            try await builder.insertRouteData(leg)
-            _ = try await builder.finishRoute(with: workout, metadata: nil)
+            // Bounded (#972): a route that never finishes must not hold the
+            // saved workout behind « Enregistrement… », nor turn it into a
+            // failure once the watch's own deadline for the save passes.
+            try await Deadline.run({
+                try await builder.insertRouteData(leg)
+                _ = try await builder.finishRoute(with: workout, metadata: nil)
+            }, expiringAfter: Deadline.after(.seconds(20)))
             FouleeLog.route.notice("tracé enregistré : \(leg.count, privacy: .public) points")
         } catch {
             FouleeLog.route.error("tracé non enregistré : \(error.localizedDescription, privacy: .public)")
