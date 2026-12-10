@@ -1179,6 +1179,16 @@
         }
       }
     },
+    "Pas de réponse à temps." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer in time."
+          }
+        }
+      }
+    },
     "Pas encore de série" : {
       "localizations" : {
         "en" : {

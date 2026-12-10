@@ -14,7 +14,8 @@ extension WatchWorkoutStore {
         // the phone reads a missing one as « not measured ».
         guard elevation.ascent >= 1 || elevation.descent >= 1 else { return }
         do {
-            try await handle.addMetadata(elevation.metadata)
+            // Bounded (#972): `stop()` awaits this stamp before saving.
+            try await bounded(Self.sideDeadline) { try await handle.addMetadata(elevation.metadata) }
         } catch {
             FouleeLog.session.error("dénivelé non enregistré : \(error.localizedDescription, privacy: .public)")
         }

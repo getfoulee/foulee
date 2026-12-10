@@ -275,28 +275,11 @@ nonisolated func recomputedBackgroundStreak(
 /// can't be interrupted: the query the deadline abandoned finishes unobserved
 /// and the next wake retries.
 nonisolated private func historyWithinDeadline(store: HKHealthStore) async -> [DailyMinutes]? {
-    let settled = OSAllocatedUnfairLock(initialState: false)
-    return await withCheckedContinuation { continuation in
-        @Sendable func settle(_ history: [DailyMinutes]?) {
-            let isFirst = settled.withLock { done -> Bool in
-                guard !done else { return false }
-                done = true
-                return true
-            }
-            guard isFirst else { return }
-            continuation.resume(returning: history)
-        }
-        let deadline = Task {
-            try? await Task.sleep(for: .seconds(BackgroundStreakRefresh.recomputeDeadline))
-            settle(nil)
-        }
-        Task {
-            settle(try? await mergedDailyMinutes(
-                store: store,
-                minutesType: MetricID.minutes.quantityType,
-                daysBack: StreakCalculator.historyWindowDays
-            ))
-            deadline.cancel()
-        }
-    }
+    try? await Deadline.run({
+        try await mergedDailyMinutes(
+            store: store,
+            minutesType: MetricID.minutes.quantityType,
+            daysBack: StreakCalculator.historyWindowDays
+        )
+    }, expiringAfter: Deadline.after(.seconds(BackgroundStreakRefresh.recomputeDeadline)))
 }

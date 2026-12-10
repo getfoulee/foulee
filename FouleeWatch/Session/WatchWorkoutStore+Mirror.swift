@@ -105,7 +105,8 @@ extension WatchWorkoutStore {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         lastMirrorSendAt = now
         do {
-            try await handle.sendToRemote(data)
+            // Bounded (#972): `stop()` awaits this send before saving.
+            try await bounded(Self.sideDeadline) { try await handle.sendToRemote(data) }
         } catch {
             // The ordinary case, not the exception: no phone is mirroring.
             // Swallowed on purpose — a wrist that cannot reach a phone is still
