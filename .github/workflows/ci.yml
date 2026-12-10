@@ -483,22 +483,34 @@ jobs:
             echo "watchOS runtime images still settling: $(watch_image_states)"
             sleep 10
           done
-          eligible_watch() {
+          # Every simulator Xcode accepts, newest watchOS first: an image can
+          # carry a runtime whose mount is broken (« Unable to locate
+          # launchd_sim ») next to a sound one (issue #974).
+          eligible_watches() {
             xcodebuild -workspace Foulee.xcworkspace -scheme FouleeWatch -showdestinations 2>/dev/null \
               | awk '/Ineligible destinations/ { exit } /platform:watchOS Simulator/ && !/placeholder/' \
-              | sed -n 's/.*id:\([^,]*\),.*/\1/p' \
-              | head -1
+              | sed -n 's/.*id:\([^,]*\), OS:\([^,]*\),.*/\2 \1/p' \
+              | sort -t' ' -k1,1Vr \
+              | cut -d' ' -f2
           }
-          WATCH_UDID=$(eligible_watch)
-          if [ -z "$WATCH_UDID" ]; then
+          CANDIDATES=$(eligible_watches)
+          if [ -z "$CANDIDATES" ]; then
             echo "No watchOS simulator Xcode accepts"
             xcrun simctl runtime list -v || true
             xcodebuild -workspace Foulee.xcworkspace -scheme FouleeWatch -showdestinations
             exit 1
           fi
           # Same reason as the iPhone: finish the first boot before the test
-          # runner's launch clock starts.
-          if ! xcrun simctl bootstatus "$WATCH_UDID" -b; then
+          # runner's launch clock starts. The first one that boots is kept.
+          WATCH_UDID=""
+          for candidate in $CANDIDATES; do
+            if xcrun simctl bootstatus "$candidate" -b; then
+              WATCH_UDID=$candidate
+              break
+            fi
+            echo "Simulator $candidate did not boot, trying the next one"
+          done
+          if [ -z "$WATCH_UDID" ]; then
             xcrun simctl runtime list -v || true
             exit 1
           fi
