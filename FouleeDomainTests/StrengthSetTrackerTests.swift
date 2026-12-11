@@ -11,7 +11,7 @@ struct StrengthSetTrackerTests {
         start.addingTimeInterval(seconds)
     }
 
-    @Test("Finishing a set records it and starts the rest")
+    @Test("Finishing a set records it and asks for a rest or another exercise")
     func finishSet() throws {
         var tracker = StrengthSetTracker(start: start)
         tracker.startSet(at: start)
@@ -21,8 +21,51 @@ struct StrengthSetTrackerTests {
         #expect(set.start == start)
         #expect(set.end == at(40))
         #expect(set.duration == 40)
-        #expect(tracker.phase == .rest(since: at(40), until: at(130)))
+        #expect(tracker.phase == .done(at: at(40)))
+
+        tracker.rest(RestDuration(seconds: 90))
+        #expect(tracker.phase == .rest(since: at(40), until: at(130)), "the rest counts from the end of the set")
         #expect(tracker.restRemaining(at: at(100)) == 30)
+    }
+
+    @Test("« Autre exercice » waits for the next set without a rest, on that exercise")
+    func switchExercise() throws {
+        let chest = StrengthExerciseID(rawValue: "bench-press")
+        let back = StrengthExerciseID(rawValue: "lat-pulldown")
+        var tracker = StrengthSetTracker(start: start)
+        tracker.open(with: StrengthSetDetails(exercise: chest, reps: 10, loadKilograms: 40))
+        tracker.startSet(at: start)
+        tracker.finishSet(at: at(40), rest: .standard)
+
+        tracker.switchExercise(to: back, earlier: StrengthSetDetails(exercise: back, reps: 12, loadKilograms: 35))
+        #expect(tracker.phase == .ready(since: at(40)))
+        #expect(tracker.restRemaining(at: at(41)) == nil)
+        tracker.startSet(at: at(60))
+        tracker.finishSet(at: at(100), rest: .standard)
+
+        tracker.switchExercise(to: chest)
+        tracker.startSet(at: at(110))
+        tracker.finishSet(at: at(150), rest: .standard)
+
+        let sets = tracker.sets.map { StrengthSetDetails($0) }
+        #expect(sets == [
+            StrengthSetDetails(exercise: chest, reps: 10, loadKilograms: 40),
+            StrengthSetDetails(exercise: back, reps: 12, loadKilograms: 35),
+            StrengthSetDetails(exercise: chest, reps: 10, loadKilograms: 40),
+        ])
+    }
+
+    @Test("A routine goes on to its rest, with no question")
+    func routineRests() {
+        var tracker = StrengthSetTracker(start: start)
+        tracker.follow(RoutinePlan(routine: "Haut", exercises: [
+            RoutineExercise(exercise: StrengthExerciseID(rawValue: "squat"), sets: 1, reps: 5, loadKilograms: 80, restSeconds: 120)
+        ]))
+        tracker.startSet(at: start)
+        tracker.finishSet(at: at(40), rest: .standard)
+        #expect(tracker.phase == .rest(since: at(40), until: at(160)))
+        tracker.switchExercise(to: nil)
+        #expect(tracker.phase == .rest(since: at(40), until: at(160)))
     }
 
     @Test("A second tap during the rest records no empty set")
@@ -67,6 +110,7 @@ struct StrengthSetTrackerTests {
         var tracker = StrengthSetTracker(start: start)
         tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: RestDuration(seconds: 60))
+        tracker.rest(RestDuration(seconds: 60))
 
         #expect(tracker.advance(to: at(99)) == false)
         #expect(tracker.advance(to: at(105)) == true)
@@ -80,6 +124,7 @@ struct StrengthSetTrackerTests {
         var tracker = StrengthSetTracker(start: start)
         tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: .standard)
+        tracker.rest(.standard)
         tracker.startSet(at: at(55))
         #expect(tracker.phase == .effort(since: at(55)))
     }

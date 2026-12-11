@@ -4,6 +4,9 @@ import Foundation
 /// « Série terminée », a rest counted down, and the wait for the person to
 /// start the next set — and so on until the session ends.
 ///
+/// In a free session, « Série terminée » asks first: a rest, or another
+/// exercise at once — two exercises done in turn rest each other (#981).
+///
 /// A set never starts on its own: the person may still be walking to the
 /// machine when the rest ends, and a set started without them would count
 /// that walk as effort.
@@ -18,6 +21,9 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         case ready(since: Date)
         /// A set under way since this date.
         case effort(since: Date)
+        /// A set of a free session done at this date, waiting for « Repos »
+        /// or « Autre exercice » (#981).
+        case done(at: Date)
         /// A rest from `since` to `until`.
         case rest(since: Date, until: Date)
     }
@@ -28,6 +34,8 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     public private(set) var plan: RoutinePlan?
     /// What the first set is done on, chosen before the session (#949).
     public private(set) var opening: StrengthSetDetails?
+    /// What the next set is done on, chosen with « Autre exercice » (#981).
+    public private(set) var next: StrengthSetDetails?
 
     /// A session opened at `start`, waiting for its first set.
     public init(start: Date) {
@@ -50,10 +58,11 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         session.sets
     }
 
-    /// What the set under way is done on: the last set's details, or before
-    /// the first one, those chosen at the start (#949).
+    /// What the set under way is done on: the exercise chosen with « Autre
+    /// exercice » (#981), the last set's details, or before the first one,
+    /// those chosen at the start (#949).
     public var carried: StrengthSetDetails? {
-        sets.last.map(StrengthSetDetails.init) ?? opening
+        next ?? sets.last.map(StrengthSetDetails.init) ?? opening
     }
 
     /// Names the first set before it is done (#949): « Planifier » or
@@ -77,7 +86,8 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// the rest.
     ///
     /// Under a routine (#884), the set takes the routine's target instead,
-    /// and the routine's rest.
+    /// and the routine's rest. Without one, the session waits for « Repos »
+    /// or « Autre exercice » (#981).
     public mutating func finishSet(at now: Date, rest: RestDuration) {
         guard case .effort(let since) = phase else { return }
         let previous = carried
@@ -91,16 +101,40 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
                 end: max(now, since)
             )
         )
+        next = nil
+        guard plan != nil else {
+            phase = .done(at: now)
+            return
+        }
         plan?.advance()
         let duration = (target?.rest ?? rest).clamped.seconds
         phase = .rest(since: now, until: now.addingTimeInterval(duration))
+    }
+
+    /// « Repos » (#981): the rest of `rest` counts from the end of the set,
+    /// not from the tap.
+    public mutating func rest(_ rest: RestDuration) {
+        guard case .done(let end) = phase else { return }
+        phase = .rest(since: end, until: end.addingTimeInterval(rest.clamped.seconds))
+    }
+
+    /// « Autre exercice » (#981): the next set is done on `exercise`, with no
+    /// rest, and waits for « Commencer la série ». An exercise already done
+    /// in the session takes back its last set's reps and load; otherwise
+    /// `earlier`, the exercise's last set of a past session.
+    public mutating func switchExercise(to exercise: StrengthExerciseID?, earlier: StrengthSetDetails? = nil) {
+        guard case .done(let end) = phase else { return }
+        let inSession = sets.last { $0.exercise != nil && $0.exercise == exercise }
+        next = inSession.map(StrengthSetDetails.init) ?? earlier ?? StrengthSetDetails(exercise: exercise)
+        next?.exercise = exercise
+        phase = .ready(since: end)
     }
 
     /// « Commencer la série »: the next set starts at `now`, ending the rest
     /// early if one is under way. Ignored during a set.
     public mutating func startSet(at now: Date) {
         switch phase {
-        case .ready, .rest: phase = .effort(since: now)
+        case .ready, .rest, .done: phase = .effort(since: now)
         case .effort: break
         }
     }

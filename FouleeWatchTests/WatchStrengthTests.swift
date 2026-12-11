@@ -66,12 +66,13 @@ struct WatchStrengthTests {
         #expect(stub.segments.isEmpty)
     }
 
-    @Test("« Série terminée » marks the set in the workout and starts the rest")
+    @Test("« Série terminée » marks the set in the workout, and « Repos » starts the rest")
     func finishSet() async throws {
         let (stub, store) = await strength()
         let start = stub.clock.now
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
 
         #expect(stub.segments == [DateInterval(start: start, end: stub.clock.now)])
         let status = try #require(status(store))
@@ -84,6 +85,7 @@ struct WatchStrengthTests {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
         let restEnd = stub.clock.now.addingTimeInterval(90)
         stub.clock.advance(by: 95)
         store.endRestIfDue()
@@ -108,6 +110,7 @@ struct WatchStrengthTests {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
         stub.clock.advance(by: 10)
         store.startSet()
         let skippedAt = stub.clock.now
@@ -118,11 +121,45 @@ struct WatchStrengthTests {
         #expect(stub.segments.last?.start == skippedAt)
     }
 
+    @Test("« Autre exercice » skips the rest and carries the exercise's last set")
+    func otherExercise() async throws {
+        let (stub, store) = await strength()
+        let chest = StrengthExerciseID(rawValue: "bench-press")
+        let back = StrengthExerciseID(rawValue: "lat-pulldown")
+        store.chooseExercise(chest)
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        store.chooseExercise(chest)
+        store.enterSet(reps: 10, loadKilograms: 40)
+        #expect(try #require(status(store)).awaitsChoice)
+
+        store.switchExercise(to: back)
+        let waiting = try #require(status(store))
+        #expect(waiting.restUntil == nil)
+        #expect(waiting.awaitsChoice == false)
+        #expect(waiting.isBetweenSets == false, "the figures come back, with « Commencer la série »")
+        #expect(waiting.exerciseName == StrengthCatalog.exercise(back)?.name)
+
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        store.switchExercise(to: chest)
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+
+        let sets = try #require(store.strength?.sets)
+        #expect(sets.map(\.exercise) == [chest, back, chest])
+        #expect(sets.last?.loadKilograms == 40)
+        #expect(stub.segments.count == 3)
+    }
+
     @Test("A tap during the rest or during a pause records nothing")
     func ignoredTaps() async throws {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
         await store.finishSet()
         store.pause()
         store.startSet()
@@ -138,6 +175,7 @@ struct WatchStrengthTests {
         #expect(try #require(status(store)).rest.seconds == 120)
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
         #expect(try #require(status(store)).restUntil == stub.clock.now.addingTimeInterval(120))
     }
 
@@ -196,6 +234,7 @@ struct WatchStrengthTests {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
+        store.takeRest()
         store.enterSet(reps: 10, loadKilograms: 40)
         let entered = try #require(status(store))
         #expect(entered.reps == 10)

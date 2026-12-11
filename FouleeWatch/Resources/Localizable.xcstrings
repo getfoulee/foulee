@@ -1901,6 +1901,56 @@
           }
         }
       }
+    },
+    "Repos %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest %@"
+          }
+        }
+      }
+    },
+    "Lance le repos avant la série suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the rest before the next set"
+          }
+        }
+      }
+    },
+    "Autre exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other exercise"
+          }
+        }
+      }
+    },
+    "Passe à un autre exercice sans repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves on to another exercise without a rest"
+          }
+        }
+      }
+    },
+    "Série %lld terminée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld done"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

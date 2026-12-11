@@ -29,6 +29,7 @@ struct WatchSessionMetricsPage: View {
     var interval = WatchIntervalActions()
 
     @State private var isPickingExercise = false
+    @State private var isPickingNextExercise = false
     @State private var isEnteringSet = false
 
     var body: some View {
@@ -51,7 +52,9 @@ struct WatchSessionMetricsPage: View {
                         onStart: strength.startSet,
                         onEnd: strength.endRest,
                         onPickExercise: { isPickingExercise = true },
-                        onEnterSet: { isEnteringSet = true }
+                        onEnterSet: { isEnteringSet = true },
+                        onRest: strength.takeRest,
+                        onOtherExercise: { isPickingNextExercise = true }
                     )
                 } else {
                     figures
@@ -68,6 +71,16 @@ struct WatchSessionMetricsPage: View {
                     library: strength.library(),
                     onChoose: { strength.chooseExercise($0); isPickingExercise = false },
                     onCreate: { strength.createExercise($0); isPickingExercise = false }
+                )
+            }
+        }
+        .sheet(isPresented: $isPickingNextExercise) {
+            // « Autre exercice » (#981): the next set's exercise, no rest.
+            NavigationStack {
+                WatchExercisePicker(
+                    library: strength.library(),
+                    onChoose: { strength.switchExercise($0); isPickingNextExercise = false },
+                    onCreate: { strength.switchToNewExercise($0); isPickingNextExercise = false }
                 )
             }
         }
@@ -252,16 +265,6 @@ struct WatchSessionMetricsPage: View {
         Text(Image(systemName: metrics.activity.icon)).foregroundStyle(metrics.activity.tint)
     }
 
-    /// Takes the activity line's place rather than adding to it: the sport and
-    /// the pace are stale the moment measurement stops, so there is nothing to
-    /// lose by replacing them and a line of height to gain.
-    private func warning(_ message: String) -> some View {
-        Label(message, systemImage: "exclamationmark.triangle.fill")
-            .font(.caption2)
-            .foregroundStyle(.orange)
-            .multilineTextAlignment(.center)
-    }
-
     /// Two columns at most, and labels kept short. The « pa/s »
     /// of issue #261 came from a row of three sharing the width equally.
     ///
@@ -349,5 +352,17 @@ struct WatchSessionMetricsPage: View {
             size: .small,
             speech: .spoken(label: spoken, value: nil)
         )
+    }
+}
+
+extension WatchSessionMetricsPage {
+    /// Takes the activity line's place rather than adding to it: the sport and
+    /// the pace are stale the moment measurement stops, so there is nothing to
+    /// lose by replacing them and a line of height to gain.
+    fileprivate func warning(_ message: String) -> some View {
+        Label(message, systemImage: "exclamationmark.triangle.fill")
+            .font(.caption2)
+            .foregroundStyle(.orange)
+            .multilineTextAlignment(.center)
     }
 }
