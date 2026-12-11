@@ -49,4 +49,6 @@ nonisolated public enum FouleeIcon {
     public static let repetitions = "repeat"
     /// A count of sessions of any sport (#905).
     public static let sessions = "calendar"
+    /// A gym and the empty weight of its machines (#983).
+    public static let gym = "building.2.fill"
 }
