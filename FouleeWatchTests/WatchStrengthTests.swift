@@ -149,6 +149,25 @@ struct WatchStrengthTests {
         #expect(store.strength?.sets.last?.exercise?.rawValue == "squat")
     }
 
+    @Test("The gym chosen gives the empty weight of the set's machine")
+    func gymEmptyWeight() async throws {
+        let (stub, store) = await strength()
+        let legPress = StrengthExerciseID(rawValue: "leg-press")
+        let gym = Gym(name: "Salle du centre", emptyWeights: [legPress: 50])
+        GymBookPreference.write(GymBook(updatedAt: stub.clock.now, gyms: [gym]), to: store.strengthPreferences)
+        #expect(store.gyms == [gym])
+        #expect(store.gym == nil)
+
+        store.chooseGym(gym.id)
+        stub.clock.advance(by: 45)
+        await store.finishSet()
+        store.chooseExercise(legPress)
+        #expect(try #require(status(store)).emptyWeight == 50)
+
+        store.chooseExercise(StrengthExerciseID(rawValue: "squat"))
+        #expect(try #require(status(store)).emptyWeight == nil)
+    }
+
     @Test("A new exercise is kept and named on the set")
     func createExercise() async throws {
         let (stub, store) = await strength()

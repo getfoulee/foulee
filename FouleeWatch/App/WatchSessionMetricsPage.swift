@@ -73,7 +73,12 @@ struct WatchSessionMetricsPage: View {
         }
         .sheet(isPresented: $isEnteringSet) {
             if let status = metrics.strength {
-                WatchSetEntry(reps: status.reps, loadKilograms: status.loadKilograms, equipment: status.equipment) { reps, load in
+                WatchSetEntry(
+                    reps: status.reps,
+                    loadKilograms: status.loadKilograms,
+                    equipment: status.equipment,
+                    emptyWeight: status.emptyWeight
+                ) { reps, load in
                     strength.enterSet(reps, load)
                     isEnteringSet = false
                 }

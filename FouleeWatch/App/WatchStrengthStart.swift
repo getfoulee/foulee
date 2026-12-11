@@ -10,10 +10,17 @@ import SwiftUI
 ///
 /// Nothing changes once it runs: the rest still names the set and corrects
 /// its reps and load. A routine, the iPhone and Siri skip this screen.
+///
+/// With gyms prepared on the iPhone (#984), « Salle » comes first: the one
+/// chosen last, kept for the next sessions, routines included.
 struct WatchStrengthStartView: View {
     let activity: SessionActivity
     let library: StrengthExerciseLibrary
     let lastSets: StrengthLastSets
+    /// The gyms prepared on the iPhone, and the one chosen last (#984).
+    let gyms: [Gym]
+    @State var gym: Gym?
+    var onChooseGym: (UUID?) -> Void = { _ in }
     /// Keeps a new exercise and gives its identifier; `nil` for a blank name.
     var onCreate: (String) -> StrengthExerciseID?
     /// Starts the session; `nil` for a free set with no name.
@@ -27,6 +34,19 @@ struct WatchStrengthStartView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !gyms.isEmpty {
+                    Picker("Salle", selection: Binding(
+                        get: { gym?.id },
+                        set: { id in
+                            gym = gyms.first { $0.id == id }
+                            onChooseGym(id)
+                        }
+                    )) {
+                        Text("Aucune").tag(UUID?.none)
+                        ForEach(gyms) { Text($0.name).tag(UUID?.some($0.id)) }
+                    }
+                    .accessibilityHint(Text("Les poids à vide de ses machines s'ajoutent aux disques"))
+                }
                 NavigationLink {
                     WatchExercisePicker(
                         library: library,
@@ -71,6 +91,7 @@ struct WatchStrengthStartView: View {
                         reps: planned.reps,
                         loadKilograms: planned.loadKilograms,
                         equipment: library.exercise(id)?.equipment,
+                        emptyWeight: gym?.emptyWeight(of: id),
                         confirmTitle: "Démarrer",
                         confirmIcon: "play.fill"
                     ) { reps, load in

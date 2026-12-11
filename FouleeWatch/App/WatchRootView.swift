@@ -125,6 +125,9 @@ struct WatchRootView: View {
                     activity: activity,
                     library: store.exerciseLibrary,
                     lastSets: store.lastSets,
+                    gyms: store.gyms,
+                    gym: store.gym,
+                    onChooseGym: { store.chooseGym($0) },
                     onCreate: { store.addExercise(named: $0) },
                     onStart: { beginStrength(activity, opening: $0) },
                     onCancel: { strengthWaitingForStart = nil }

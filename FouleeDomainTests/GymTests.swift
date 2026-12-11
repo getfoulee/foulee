@@ -55,6 +55,29 @@ struct GymTests {
         #expect(newer.gym(nil) == nil)
     }
 
+    @Test("The plates are what the total puts on top of the empty weight")
+    func plates() {
+        let gym = Gym(name: "Salle du centre", emptyWeights: [legPress: 50])
+        #expect(gym.plates(of: legPress, inTotal: 90) == 40)
+        #expect(gym.plates(of: legPress, inTotal: 30) == 0, "never fewer than no plate")
+        #expect(gym.plates(of: smithSquat, inTotal: 90) == nil)
+        #expect(gym.plates(of: legPress, inTotal: nil) == nil)
+        #expect(gym.plates(of: nil, inTotal: 90) == nil)
+    }
+
+    @Test("The wrist keeps the gym chosen, while the book still has it")
+    func chosenGym() {
+        let store = Store()
+        let gym = Gym(name: "Maison")
+        let book = GymBook(updatedAt: date, gyms: [gym])
+        #expect(GymPreference.read(from: store, in: book) == nil)
+        GymPreference.write(gym.id, to: store)
+        #expect(GymPreference.read(from: store, in: book) == gym)
+        #expect(GymPreference.read(from: store, in: GymBook(updatedAt: date, gyms: [])) == nil, "a gym deleted on the iPhone")
+        GymPreference.write(nil, to: store)
+        #expect(GymPreference.read(from: store, in: book) == nil)
+    }
+
     private final class Store: SettingsKeyValueStore {
         var values: [String: Any] = [:]
         func object(forKey key: String) -> Any? { values[key] }

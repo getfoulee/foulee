@@ -71,3 +71,30 @@ nonisolated public struct GymBook: WatchItemBook, Equatable {
 
 /// Where a device keeps its gyms (#982).
 public typealias GymBookPreference = WatchBookStore<GymBook>
+
+/// The gym the wrist counts empty weights from, chosen before a free
+/// strength session and kept for the next ones, routines included (#984).
+nonisolated public enum GymPreference {
+    public static let key = "strength.gym"
+
+    /// The gym chosen last, if it is still in `book`.
+    public static func read(from store: SettingsKeyValueStore, in book: GymBook?) -> Gym? {
+        let id = (store.object(forKey: key) as? String).flatMap(UUID.init(uuidString:))
+        return book?.gym(id)
+    }
+
+    /// `nil`: no gym, loads entered whole.
+    public static func write(_ id: UUID?, to store: SettingsKeyValueStore) {
+        store.set(id?.uuidString, forKey: key)
+    }
+}
+
+nonisolated public extension Gym {
+    /// The plates added on top of the empty weight of `exercise` to reach
+    /// `total` (#984): what the person reads on the machine. `nil` when the
+    /// gym does not know the exercise's empty weight, or without a load.
+    func plates(of exercise: StrengthExerciseID?, inTotal total: Double?) -> Double? {
+        guard let exercise, let empty = emptyWeight(of: exercise), let total else { return nil }
+        return max(0, total - empty)
+    }
+}
