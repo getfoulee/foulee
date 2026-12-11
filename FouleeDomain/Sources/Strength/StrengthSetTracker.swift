@@ -123,19 +123,19 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// in the session takes back its last set's reps and load; otherwise
     /// `earlier`, the exercise's last set of a past session.
     ///
-    /// Also while the next set waits (#994): the exercise changes, the wait
-    /// goes on.
+    /// Also while the next set waits (#994), or during a rest (#997): the
+    /// exercise changes, the wait or the rest goes on.
     public mutating func switchExercise(to exercise: StrengthExerciseID?, earlier: StrengthSetDetails? = nil) {
-        let waitingSince: Date
+        let phaseAfter: Phase
         switch phase {
-        case .done(let end): waitingSince = end
-        case .ready(let since) where plan == nil: waitingSince = since
+        case .done(let end): phaseAfter = .ready(since: end)
+        case .ready where plan == nil, .rest where plan == nil: phaseAfter = phase
         default: return
         }
         let inSession = sets.last { $0.exercise != nil && $0.exercise == exercise }
         next = inSession.map(StrengthSetDetails.init) ?? earlier ?? StrengthSetDetails(exercise: exercise)
         next?.exercise = exercise
-        phase = .ready(since: waitingSince)
+        phase = phaseAfter
     }
 
     /// « Objectif » (#997): the reps and load aimed at for the set to come

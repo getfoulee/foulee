@@ -392,7 +392,8 @@ extension WatchSessionMetricsPage {
                 onEnd: strength.endRest,
                 onPickExercise: { isPickingExercise = true },
                 onEnterSet: { isEnteringSet = true },
-                onSetTarget: { isSettingTarget = true },
+                // The next set: its machine first, then its objective (#997).
+                onSetTarget: { isPickingNextExercise = true },
                 onRest: strength.takeRest,
                 onOtherExercise: { isPickingNextExercise = true }
             )

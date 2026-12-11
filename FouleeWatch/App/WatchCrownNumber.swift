@@ -55,8 +55,8 @@ struct WatchCrownNumber: View {
     private func nudge(_ symbol: String, by delta: Double) -> some View {
         Button { move(by: delta) } label: {
             Image(systemName: symbol)
-                .font(.body.weight(.bold))
-                .frame(width: 36, height: 36)
+                .font(.footnote.weight(.bold))
+                .frame(width: 24, height: 24)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.circle)

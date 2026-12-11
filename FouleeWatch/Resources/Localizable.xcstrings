@@ -2012,16 +2012,6 @@
         }
       }
     },
-    "Règle l'objectif de la série suivante" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets the next set's objective"
-          }
-        }
-      }
-    },
     "Objectif %@" : {
       "localizations" : {
         "en" : {
@@ -2052,16 +2042,6 @@
         }
       }
     },
-    "Série %lld · objectif" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set %lld · objective"
-          }
-        }
-      }
-    },
     "Répétitions et charge" : {
       "localizations" : {
         "en" : {
@@ -2078,6 +2058,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In steps of"
+          }
+        }
+      }
+    },
+    "Choisis l'exercice et l'objectif de la série suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the next set's exercise and objective"
           }
         }
       }

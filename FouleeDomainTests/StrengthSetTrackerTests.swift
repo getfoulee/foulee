@@ -66,6 +66,12 @@ struct StrengthSetTrackerTests {
         tracker.startSet(at: at(10))
         tracker.switchExercise(to: nil)
         #expect(tracker.phase == .effort(since: at(10)), "never during a set")
+
+        tracker.finishSet(at: at(40), rest: .standard)
+        tracker.rest(RestDuration(seconds: 60))
+        tracker.switchExercise(to: back)
+        #expect(tracker.phase == .rest(since: at(40), until: at(100)), "the rest goes on")
+        #expect(tracker.carried?.exercise == back)
     }
 
     @Test("The target set for the next set is what it records, then what is done carries on")

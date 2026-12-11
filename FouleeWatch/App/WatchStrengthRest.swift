@@ -43,13 +43,15 @@ struct WatchStrengthRest: View {
             if !status.awaitsChoice {
                 if status.planned == nil {
                     setRow(
-                        caption: String(localized: "Série \(status.sets + 1) · objectif"),
+                        caption: [String(localized: "Série \(status.sets + 1)"), status.exerciseName]
+                            .compactMap(\.self)
+                            .joined(separator: " · "),
                         value: setText(reps: status.reps, loadKilograms: status.loadKilograms)
                             ?? String(localized: "Répétitions et charge"),
                         tint: SessionActivity.strength.tint,
                         action: onSetTarget
                     )
-                    .accessibilityHint(Text("Règle l'objectif de la série suivante"))
+                    .accessibilityHint(Text("Choisis l'exercice et l'objectif de la série suivante"))
                 } else {
                     Text(nextText)
                         .font(.footnote)
