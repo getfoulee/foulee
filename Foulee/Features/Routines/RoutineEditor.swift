@@ -62,16 +62,7 @@ private struct StrengthRoutineFields: View {
     var body: some View {
         ForEach($exercises) { $item in
             Section {
-                Picker("Exercice", selection: $item.exercise) {
-                    ForEach(StrengthMuscleGroup.allCases, id: \.self) { group in
-                        Section(group.label) {
-                            ForEach(StrengthCatalog.all.filter { $0.muscles.first == group }) { exercise in
-                                Text(exercise.name).tag(exercise.id)
-                            }
-                        }
-                    }
-                }
-                .pickerStyle(.navigationLink)
+                StrengthExercisePicker(selection: $item.exercise)
                 Stepper(value: $item.sets, in: RoutineExercise.setsRange) {
                     LabeledContent("Séries", value: "\(item.sets)")
                 }
@@ -115,6 +106,25 @@ private struct StrengthRoutineFields: View {
 
     private func equipment(_ item: RoutineExercise) -> StrengthEquipment? {
         StrengthCatalog.exercise(item.exercise)?.equipment
+    }
+}
+
+/// The catalogue's exercises by main muscle, pushed: a routine's exercise,
+/// a gym's machine (#983).
+struct StrengthExercisePicker: View {
+    @Binding var selection: StrengthExerciseID
+
+    var body: some View {
+        Picker("Exercice", selection: $selection) {
+            ForEach(StrengthMuscleGroup.allCases, id: \.self) { group in
+                Section(group.label) {
+                    ForEach(StrengthCatalog.all.filter { $0.muscles.first == group }) { exercise in
+                        Text(exercise.name).tag(exercise.id)
+                    }
+                }
+            }
+        }
+        .pickerStyle(.navigationLink)
     }
 }
 
