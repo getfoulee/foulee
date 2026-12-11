@@ -204,6 +204,10 @@ session ends. Health cannot keep them: your iPhone keeps them for the
 session's detail, without sending them anywhere else, not even to iCloud.
 Deleting Foulée erases them.
 
+Your **gyms** (their name and what their machines weigh empty) and your
+**routines** stay on your iPhone and go straight to your watch, with no
+iCloud and no server. Deleting Foulée erases them.
+
 ## iCloud
 
 So that a new iPhone, or a reinstall, gets your settings back, Foulée also
