@@ -29,6 +29,8 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         var session: SessionSnapshot?
         /// The routines for the wrist (#883).
         var routines: RoutineBook?
+        /// The gyms and their empty weights (#982).
+        var gyms: GymBook?
 
         /// The dictionary as WatchConnectivity wants it. Pure, so what reaches
         /// the wrist is asserted without a `WCSession`.
@@ -38,6 +40,7 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
             context["payload"] = payload.flatMap { try? encoder.encode($0) }
             context[PhoneSessionKey.snapshot] = session.flatMap { try? encoder.encode($0) }
             context.merge(routines?.transferUserInfo ?? [:]) { _, new in new }
+            context.merge(gyms?.transferUserInfo ?? [:]) { _, new in new }
             return context
         }
     }
@@ -62,7 +65,10 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         super.init()
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
-        pending.withLock { $0.routines = RoutineStore.stored() }
+        pending.withLock {
+            $0.routines = RoutineStore.stored()
+            $0.gyms = GymBookPreference.read(from: UserDefaults.standard)
+        }
         WCSession.default.activate()
     }
 

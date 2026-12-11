@@ -59,6 +59,10 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
         if let book = RoutineBook(transferUserInfo: context) {
             RoutineBookPreference.keep(book, in: WatchSyncStore.sharedDefaults)
         }
+        // The gyms and their empty weights (#982), the newest kept.
+        if let book = GymBook(transferUserInfo: context) {
+            GymBookPreference.keep(book, in: WatchSyncStore.sharedDefaults)
+        }
         guard let data = context["payload"] as? Data,
               let payload = try? JSONDecoder().decode(WatchSyncPayload.self, from: data) else { return }
         Task { @MainActor in

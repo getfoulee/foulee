@@ -79,7 +79,7 @@ nonisolated public struct Routine: Codable, Equatable, Identifiable, Sendable {
 /// Every routine, as the iPhone keeps them and the watch receives them
 /// (#883). Dated, so the watch keeps the newest whatever the order of
 /// delivery.
-nonisolated public struct RoutineBook: Codable, Equatable, Sendable {
+nonisolated public struct RoutineBook: WatchBook, Equatable {
     public static let currentVersion = 1
 
     public var version: Int
@@ -116,47 +116,9 @@ nonisolated public struct RoutineBook: Codable, Equatable, Sendable {
         ])
     }
 
-    static let transferKey = "routines"
-
-    /// What the iPhone hands `transferUserInfo`.
-    public var transferUserInfo: [String: Any] {
-        guard let data = try? JSONEncoder().encode(self) else { return [:] }
-        return [Self.transferKey: data]
-    }
-
-    /// The book a user info carries; `nil` for any other user info, and for
-    /// one written by a newer iPhone app this watch cannot read right.
-    public init?(transferUserInfo userInfo: [String: Any]) {
-        guard let data = userInfo[Self.transferKey] as? Data,
-              let book = try? JSONDecoder().decode(Self.self, from: data),
-              book.version <= Self.currentVersion else { return nil }
-        self = book
-    }
-
-    /// Whether a user info carries a book: to cancel an older one still queued.
-    public static func isTransfer(_ userInfo: [String: Any]) -> Bool {
-        userInfo[transferKey] != nil
-    }
+    public static let transferKey = "routines"
+    public static let storageKey = "routines.book"
 }
 
 /// Where a device keeps its routines (#883).
-nonisolated public enum RoutineBookPreference {
-    public static let key = "routines.book"
-
-    /// What `store` keeps; `nil` before any.
-    public static func read(from store: SettingsKeyValueStore) -> RoutineBook? {
-        (store.object(forKey: key) as? Data).flatMap { try? JSONDecoder().decode(RoutineBook.self, from: $0) }
-    }
-
-    public static func write(_ book: RoutineBook, to store: SettingsKeyValueStore) {
-        store.set(try? JSONEncoder().encode(book), forKey: key)
-    }
-
-    /// Keeps `book` unless `store` has a newer one; returns whether it did.
-    @discardableResult
-    public static func keep(_ book: RoutineBook, in store: SettingsKeyValueStore) -> Bool {
-        if let kept = read(from: store), kept.updatedAt >= book.updatedAt { return false }
-        write(book, to: store)
-        return true
-    }
-}
+public typealias RoutineBookPreference = WatchBookStore<RoutineBook>

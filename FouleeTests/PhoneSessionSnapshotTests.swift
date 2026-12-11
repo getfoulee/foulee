@@ -74,4 +74,17 @@ struct PhoneSessionSnapshotTests {
         #expect(context[PhoneSessionKey.snapshot] == nil)
         #expect(context["payload"] != nil)
     }
+
+    /// The gyms ride with the routines, never instead of them (#982).
+    @Test("The context carries the routines and the gyms together")
+    func routinesAndGyms() throws {
+        let date = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let gyms = GymBook(updatedAt: date, gyms: [Gym(name: "Salle du centre")])
+        let context = PhoneWatchSync.Context(
+            routines: RoutineBook(updatedAt: date, routines: []),
+            gyms: gyms
+        ).dictionary
+        #expect(RoutineBook(transferUserInfo: context) != nil)
+        #expect(try #require(GymBook(transferUserInfo: context)) == gyms)
+    }
 }
