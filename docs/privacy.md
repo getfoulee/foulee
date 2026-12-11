@@ -221,6 +221,10 @@ directement, à la fin de la séance. Santé ne sait pas les garder : ton iPhone
 les conserve pour le détail de la séance, sans les envoyer ailleurs, ni même
 dans iCloud. Supprimer Foulée les efface.
 
+Tes **salles** (leur nom et le poids à vide de leurs machines) et tes
+**routines** restent sur ton iPhone et passent directement à ta montre, sans
+iCloud ni serveur. Supprimer Foulée les efface.
+
 ## iCloud
 
 Pour qu'un nouvel iPhone, ou une réinstallation, retrouve tes réglages, Foulée
