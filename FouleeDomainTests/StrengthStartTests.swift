@@ -96,6 +96,8 @@ struct StrengthStartTests {
             set(squat, reps: 8, load: 60, at: 120),
         ])
         #expect(last.firstSet(of: squat) == StrengthSetDetails(exercise: squat, reps: 8, loadKilograms: 60))
+        #expect(last.lastTimeText(of: squat, locale: Locale(identifier: "fr_FR")) == "8\u{00A0}×\u{00A0}60\u{00A0}kg")
+        #expect(last.lastTimeText(of: StrengthExerciseID(rawValue: "plank")) == nil)
         #expect(last.firstSet(of: bench) == StrengthSetDetails(exercise: bench, reps: 12, loadKilograms: 30))
     }
 

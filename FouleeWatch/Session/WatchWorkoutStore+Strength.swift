@@ -16,6 +16,14 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     /// exercice » (#981).
     var awaitsChoice = false
     var rest: RestDuration
+    /// The reps and load of the set just done, as entered (#997): « Fait ».
+    var doneReps: Int?
+    var doneLoadKilograms: Double?
+    /// The session so far, exercise by exercise in the order done (#997):
+    /// what the summary lists when it ends.
+    var recap: [StrengthRecapLine] = []
+    /// « La dernière fois : 10 × 40 kg » for the next set's exercise (#997).
+    var lastTime: String?
     /// The exercise of the last set, which the next one carries (#878).
     var exerciseName: String?
     /// The last set's reps and load, and what its exercise is done with (#877).
@@ -36,6 +44,13 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var isBetweenSets: Bool {
         awaitsChoice || restUntil != nil
     }
+}
+
+/// One exercise of the summary (#997): « Presse à cuisses », « 10·10·8 × 90 kg ».
+nonisolated struct StrengthRecapLine: Equatable, Sendable {
+    var name: String
+    var sets: String
+    var spoken: String
 }
 
 /// A strength session on the wrist (#876): « Commencer la série » starts a
@@ -127,6 +142,16 @@ extension WatchWorkoutStore {
             setStartedAt: setStartedAt,
             awaitsChoice: awaitsChoice,
             rest: restDuration,
+            doneReps: tracker.sets.last?.reps,
+            doneLoadKilograms: tracker.sets.last?.loadKilograms,
+            recap: tracker.session.blocks.map { block in
+                StrengthRecapLine(
+                    name: block.exercise.flatMap { exerciseLibrary.exercise($0)?.name } ?? String(localized: "Exercice libre"),
+                    sets: block.text(),
+                    spoken: block.spokenText()
+                )
+            },
+            lastTime: last?.exercise.flatMap { lastSets.lastTimeText(of: $0) },
             exerciseName: exercise?.name,
             reps: last?.reps,
             loadKilograms: last?.loadKilograms,
@@ -177,6 +202,12 @@ extension WatchWorkoutStore {
     func savedRoutinePlan() -> RoutinePlan? {
         (strengthPreferences.object(forKey: Self.routinePlanKey) as? Data)
             .flatMap { try? JSONDecoder().decode(RoutinePlan.self, from: $0) }
+    }
+
+    /// « Objectif » (#997): the reps and load aimed at for the next set.
+    func setTarget(reps: Int, loadKilograms: Double?) {
+        strength?.setTarget(reps: reps, loadKilograms: loadKilograms)
+        refreshActivityTotals(at: clock())
     }
 
     /// The reps and load of the set just done (#877), entered during the
@@ -245,7 +276,7 @@ extension WatchWorkoutStore {
     }
 
     /// The first set of a free session, chosen before it started (#949):
-    /// « Planifier », or « Exercice libre » with a name.
+    /// « Premier exercice » and its objective (#997).
     func openStrength(with details: StrengthSetDetails) {
         guard strength != nil else { return }
         strength?.open(with: details)
@@ -254,7 +285,7 @@ extension WatchWorkoutStore {
     }
 
     /// Keeps the last set of each exercise of the session ending, for the
-    /// next « Planifier » (#949).
+    /// next « La dernière fois » (#949, #997).
     func rememberLastSets() {
         guard let sets = strength?.sets, !sets.isEmpty else { return }
         var last = lastSets

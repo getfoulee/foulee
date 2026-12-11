@@ -1322,16 +1322,6 @@
         }
       }
     },
-    "Série %lld ensuite" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set %lld next"
-          }
-        }
-      }
-    },
     "Série %lld" : {
       "localizations" : {
         "en" : {
@@ -1452,26 +1442,6 @@
         }
       }
     },
-    "Répétitions et charge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reps and load"
-          }
-        }
-      }
-    },
-    "Règle les répétitions et la charge à la couronne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets the reps and load with the crown"
-          }
-        }
-      }
-    },
     "Répétitions" : {
       "localizations" : {
         "en" : {
@@ -1498,16 +1468,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load"
-          }
-        }
-      }
-    },
-    "Pas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step"
           }
         }
       }
@@ -1792,66 +1752,6 @@
         }
       }
     },
-    "Planifier" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan"
-          }
-        }
-      }
-    },
-    "Exercice, répétitions et charge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exercise, reps and load"
-          }
-        }
-      }
-    },
-    "Choisis l'exercice, puis les répétitions et la charge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the exercise, then the reps and load"
-          }
-        }
-      }
-    },
-    "Ce que tu fais (facultatif)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you're doing (optional)"
-          }
-        }
-      }
-    },
-    "Dicte le nom de l'exercice, ou laisse vide" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dictate the exercise's name, or leave it blank"
-          }
-        }
-      }
-    },
-    "Démarre la séance tout de suite" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starts the session right away"
-          }
-        }
-      }
-    },
     "Commencer la série" : {
       "localizations" : {
         "en" : {
@@ -2048,6 +1948,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set duration"
+          }
+        }
+      }
+    },
+    "Sans exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise"
+          }
+        }
+      }
+    },
+    "Premier exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First exercise"
+          }
+        }
+      }
+    },
+    "Objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objective"
+          }
+        }
+      }
+    },
+    "Prêt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
+    "La dernière fois : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last time: %@"
+          }
+        }
+      }
+    },
+    "Corrige les répétitions et la charge de la série faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrects the reps and load of the set done"
+          }
+        }
+      }
+    },
+    "Objectif %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objective %@"
+          }
+        }
+      }
+    },
+    "Règle l'objectif de la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the set's objective"
+          }
+        }
+      }
+    },
+    "Série %lld faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld done"
+          }
+        }
+      }
+    },
+    "Répétitions et charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps and load"
+          }
+        }
+      }
+    },
+    "Par crans de" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In steps of"
+          }
+        }
+      }
+    },
+    "Choisis l'exercice et l'objectif de la série suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the next set's exercise and objective"
           }
         }
       }

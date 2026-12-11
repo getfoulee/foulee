@@ -31,8 +31,11 @@ struct WatchSessionMetricsPage: View {
     @State private var isPickingExercise = false
     @State private var isPickingNextExercise = false
     @State private var isEnteringSet = false
+    @State private var isSettingTarget = false
+    /// « Autre exercice » chose one: its objective comes next (#997).
+    @State private var isSettingNextTarget = false
 
-    var body: some View {
+    private var page: some View {
         ScrollView {
             VStack(spacing: 6) {
                 if metrics.strength != nil {
@@ -57,41 +60,6 @@ struct WatchSessionMetricsPage: View {
             }
             .padding(.horizontal, 6)
         }
-        .sheet(isPresented: $isPickingExercise) {
-            NavigationStack {
-                WatchExercisePicker(
-                    library: strength.library(),
-                    onChoose: { strength.chooseExercise($0); isPickingExercise = false },
-                    onCreate: { strength.createExercise($0); isPickingExercise = false }
-                )
-            }
-        }
-        .sheet(isPresented: $isPickingNextExercise) {
-            // « Autre exercice » (#981): the next set's exercise, no rest.
-            NavigationStack {
-                WatchExercisePicker(
-                    library: strength.library(),
-                    onChoose: { strength.switchExercise($0); isPickingNextExercise = false },
-                    onCreate: { strength.switchToNewExercise($0); isPickingNextExercise = false }
-                )
-            }
-        }
-        .sheet(isPresented: $isEnteringSet) {
-            if let status = metrics.strength {
-                WatchSetEntry(
-                    reps: status.reps,
-                    loadKilograms: status.loadKilograms,
-                    equipment: status.equipment,
-                    emptyWeight: status.emptyWeight
-                ) { reps, load in
-                    strength.enterSet(reps, load)
-                    isEnteringSet = false
-                }
-            }
-        }
-        // Named for VoiceOver rather than drawn on screen — see the pager's own
-        // documentation for why no page here carries a visible header.
-        .sessionPage("Séance")
     }
 
     @ViewBuilder private var figures: some View {
@@ -341,6 +309,76 @@ struct WatchSessionMetricsPage: View {
 }
 
 extension WatchSessionMetricsPage {
+    var body: some View {
+        page
+            .sheet(isPresented: $isPickingExercise) {
+                NavigationStack {
+                    WatchExercisePicker(
+                        library: strength.library(),
+                        onChoose: { strength.chooseExercise($0); isPickingExercise = false },
+                        onCreate: { strength.createExercise($0); isPickingExercise = false }
+                    )
+                }
+            }
+            // The objective pushed last time is popped, or the list would open
+            // on the previous exercise's objective (#997).
+            .sheet(isPresented: $isPickingNextExercise, onDismiss: { isSettingNextTarget = false }, content: {
+                // « Autre exercice » (#981), then its objective (#997).
+                NavigationStack {
+                    WatchExercisePicker(
+                        library: strength.library(),
+                        onChoose: { id in
+                            strength.switchExercise(id)
+                            if id == nil { isPickingNextExercise = false } else { isSettingNextTarget = true }
+                        },
+                        onCreate: { strength.switchToNewExercise($0); isSettingNextTarget = true }
+                    )
+                    .navigationDestination(isPresented: $isSettingNextTarget) {
+                        objective { isPickingNextExercise = false }
+                    }
+                }
+            })
+            .sheet(isPresented: $isSettingTarget) {
+                NavigationStack { objective { isSettingTarget = false } }
+            }
+            .sheet(isPresented: $isEnteringSet) {
+                if let status = metrics.strength {
+                    // « Fait »: the set just done, as entered (#997).
+                    WatchSetEntry(
+                        reps: status.doneReps,
+                        loadKilograms: status.doneLoadKilograms,
+                        equipment: status.equipment,
+                        emptyWeight: status.emptyWeight
+                    ) { reps, load in
+                        strength.enterSet(reps, load)
+                        isEnteringSet = false
+                    }
+                }
+            }
+            // Named for VoiceOver rather than drawn on screen — see the pager's own
+            // documentation for why no page here carries a visible header.
+            .sessionPage("Séance")
+    }
+
+    /// « Objectif » (#997): the reps and load aimed at for the next set.
+    @ViewBuilder
+    fileprivate func objective(done: @escaping () -> Void) -> some View {
+        if let status = metrics.strength {
+            WatchSetEntry(
+                reps: status.reps,
+                loadKilograms: status.loadKilograms,
+                equipment: status.equipment,
+                emptyWeight: status.emptyWeight,
+                title: "Objectif",
+                lastTime: status.lastTime,
+                confirmTitle: "Prêt"
+            ) { reps, load in
+                strength.setTarget(reps, load)
+                done()
+            }
+        }
+    }
+
     /// A strength session's page (#876, #994): the set just done or the
     /// rest, the wait for a set, or the set under way with its own clock.
     @ViewBuilder
@@ -354,6 +392,8 @@ extension WatchSessionMetricsPage {
                 onEnd: strength.endRest,
                 onPickExercise: { isPickingExercise = true },
                 onEnterSet: { isEnteringSet = true },
+                // The next set: its machine first, then its objective (#997).
+                onSetTarget: { isPickingNextExercise = true },
                 onRest: strength.takeRest,
                 onOtherExercise: { isPickingNextExercise = true }
             )
@@ -369,7 +409,8 @@ extension WatchSessionMetricsPage {
                 status: status,
                 isPaused: metrics.isPaused,
                 onStart: strength.startSet,
-                onChangeExercise: { isPickingNextExercise = true }
+                onChangeExercise: { isPickingNextExercise = true },
+                onSetTarget: { isSettingTarget = true }
             )
         }
     }

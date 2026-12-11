@@ -62,6 +62,9 @@ struct WatchFinishedView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(summarySpokenText)
+                if let recap = metrics.strength?.recap, !recap.isEmpty {
+                    strengthRecap(recap)
+                }
                 if !metrics.perSport.isEmpty {
                     breakdown
                 }
@@ -265,5 +268,27 @@ struct WatchFinishedView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
+    }
+}
+
+extension WatchFinishedView {
+    /// Each exercise and its sets, in the order done (#997).
+    fileprivate func strengthRecap(_ lines: [StrengthRecapLine]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(line.name)
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(2)
+                    Text(line.sets)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(SessionActivity.strength.tint)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(line.name) : \(line.spoken)"))
+            }
+        }
     }
 }

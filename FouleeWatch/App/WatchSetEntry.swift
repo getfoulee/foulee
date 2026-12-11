@@ -15,6 +15,10 @@ struct WatchSetEntry: View {
     /// « Valider » during the rest, « Démarrer » before a free session (#949).
     var confirmTitle: LocalizedStringKey = "Valider"
     var confirmIcon = "checkmark"
+    /// « Série » for a set done, « Objectif » for one to come (#997).
+    var title: LocalizedStringKey = "Série"
+    /// « La dernière fois : 10 × 40 kg », under an objective (#997).
+    var lastTime: String?
     var onSave: (_ reps: Int, _ loadKilograms: Double?) -> Void
 
     @State private var reps: Int
@@ -31,11 +35,15 @@ struct WatchSetEntry: View {
         loadKilograms: Double?,
         equipment: StrengthEquipment?,
         emptyWeight: Double? = nil,
+        title: LocalizedStringKey = "Série",
+        lastTime: String? = nil,
         confirmTitle: LocalizedStringKey = "Valider",
         confirmIcon: String = "checkmark",
         onSave: @escaping (Int, Double?) -> Void
     ) {
         self.confirmTitle = confirmTitle
+        self.title = title
+        self.lastTime = lastTime
         self.confirmIcon = confirmIcon
         self.onSave = onSave
         let equipment = equipment ?? .other
@@ -52,30 +60,36 @@ struct WatchSetEntry: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Stepper(value: $reps, in: StrengthEntry.repsRange) {
-                    Text("\(reps)")
-                        .scaledNumericFont(size: 28, weight: .semibold)
-                }
-                .accessibilityLabel(Text("Répétitions"))
-                .accessibilityValue(Text("\(reps)"))
+                WatchCrownNumber(
+                    label: "Répétitions",
+                    text: "\(reps)",
+                    spoken: "\(reps)",
+                    value: Binding(get: { Double(reps) }, set: { reps = Int($0.rounded()) }),
+                    range: Double(StrengthEntry.repsRange.lowerBound)...Double(StrengthEntry.repsRange.upperBound),
+                    step: 1
+                )
 
                 Toggle("Poids du corps", isOn: $atBodyWeight)
                 if !atBodyWeight, let emptyWeight {
                     plates(on: emptyWeight)
                 } else if !atBodyWeight {
-                    Stepper(value: $load, in: StrengthEntry.loadRange, step: step) {
-                        Text(loadText(kilograms: load))
-                            .scaledNumericFont(size: 22, weight: .semibold)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .accessibilityLabel(Text("Charge"))
-                    .accessibilityValue(Text(spokenLoadText(kilograms: load)))
+                    WatchCrownNumber(
+                        label: "Charge",
+                        text: loadText(kilograms: load),
+                        spoken: spokenLoadText(kilograms: load),
+                        value: $load,
+                        range: StrengthEntry.loadRange,
+                        step: step
+                    )
                 }
                 if !atBodyWeight {
-                    Picker("Pas", selection: $step) {
-                        ForEach(StrengthEntry.loadSteps, id: \.self) { Text(loadText(kilograms: $0)).tag($0) }
-                    }
+                    stepChoice
+                }
+                if let lastTime {
+                    Text("La dernière fois : \(lastTime)")
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
                 }
                 Button(confirmTitle, systemImage: confirmIcon) {
                     onSave(reps, atBodyWeight ? nil : load)
@@ -83,28 +97,52 @@ struct WatchSetEntry: View {
                 .tint(SessionActivity.strength.tint)
             }
         }
-        .navigationTitle("Série")
+        .navigationTitle(title)
     }
 
     /// « À vide 50 kg », the plates added with the crown, and the total.
+    /// What each turn of the crown adds (#997): four buttons a thumb finds,
+    /// rather than a picker too small to see.
+    private var stepChoice: some View {
+        VStack(spacing: 2) {
+            Text("Par crans de")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                ForEach(StrengthEntry.loadSteps, id: \.self) { value in
+                    Button {
+                        step = value
+                    } label: {
+                        Text(value.formatted(.number.precision(.fractionLength(0...1))))
+                            .font(.body.weight(.semibold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(value == step ? SessionActivity.strength.tint : nil)
+                    .accessibilityLabel(Text(spokenLoadText(kilograms: value)))
+                    .accessibilityAddTraits(value == step ? .isSelected : [])
+                }
+            }
+        }
+    }
+
     @ViewBuilder private func plates(on emptyWeight: Double) -> some View {
         Text("À vide \(loadText(kilograms: emptyWeight))")
             .font(.footnote)
             .foregroundStyle(.secondary)
-        Stepper(
+        WatchCrownNumber(
+            label: "Disques ajoutés",
+            text: "+ \(loadText(kilograms: max(0, load - emptyWeight)))",
+            spoken: spokenLoadText(kilograms: max(0, load - emptyWeight)),
             value: Binding(get: { max(0, load - emptyWeight) }, set: { load = emptyWeight + $0 }),
-            in: 0...(StrengthEntry.loadRange.upperBound - emptyWeight),
+            range: 0...(StrengthEntry.loadRange.upperBound - emptyWeight),
             step: step
-        ) {
-            Text("+ \(loadText(kilograms: max(0, load - emptyWeight)))")
-                .scaledNumericFont(size: 22, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-        }
-        .accessibilityLabel(Text("Disques ajoutés"))
-        .accessibilityValue(Text(spokenLoadText(kilograms: max(0, load - emptyWeight))))
+        )
         Text("Total \(loadText(kilograms: load))")
-            .font(.footnote.weight(.semibold))
+            .font(.headline)
             .monospacedDigit()
             .accessibilityLabel(Text("Charge totale"))
             .accessibilityValue(Text(spokenLoadText(kilograms: load)))

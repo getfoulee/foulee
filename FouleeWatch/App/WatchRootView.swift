@@ -64,7 +64,8 @@ struct WatchRootView: View {
                         createExercise: { store.createExercise(named: $0) },
                         enterSet: { store.enterSet(reps: $0, loadKilograms: $1) },
                         skipExercise: { store.skipExercise() },
-                        addSet: { store.addPlannedSet() }
+                        addSet: { store.addPlannedSet() },
+                        setTarget: { store.setTarget(reps: $0, loadKilograms: $1) }
                     ),
                     interval: WatchIntervalActions(
                         next: { Task { await store.nextIntervalStep() } },
@@ -125,7 +126,6 @@ struct WatchRootView: View {
         )) {
             if let activity = strengthWaitingForStart {
                 WatchStrengthStartView(
-                    activity: activity,
                     library: store.exerciseLibrary,
                     lastSets: store.lastSets,
                     gyms: store.gyms,
