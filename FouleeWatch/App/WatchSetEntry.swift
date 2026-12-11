@@ -83,9 +83,7 @@ struct WatchSetEntry: View {
                     )
                 }
                 if !atBodyWeight {
-                    Picker("Pas", selection: $step) {
-                        ForEach(StrengthEntry.loadSteps, id: \.self) { Text(loadText(kilograms: $0)).tag($0) }
-                    }
+                    stepChoice
                 }
                 if let lastTime {
                     Text("La dernière fois : \(lastTime)")
@@ -103,6 +101,34 @@ struct WatchSetEntry: View {
     }
 
     /// « À vide 50 kg », the plates added with the crown, and the total.
+    /// What each turn of the crown adds (#997): four buttons a thumb finds,
+    /// rather than a picker too small to see.
+    private var stepChoice: some View {
+        VStack(spacing: 2) {
+            Text("Par crans de")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                ForEach(StrengthEntry.loadSteps, id: \.self) { value in
+                    Button {
+                        step = value
+                    } label: {
+                        Text(value.formatted(.number.precision(.fractionLength(0...1))))
+                            .font(.body.weight(.semibold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(value == step ? SessionActivity.strength.tint : nil)
+                    .accessibilityLabel(Text(spokenLoadText(kilograms: value)))
+                    .accessibilityAddTraits(value == step ? .isSelected : [])
+                }
+            }
+        }
+    }
+
     @ViewBuilder private func plates(on emptyWeight: Double) -> some View {
         Text("À vide \(loadText(kilograms: emptyWeight))")
             .font(.footnote)

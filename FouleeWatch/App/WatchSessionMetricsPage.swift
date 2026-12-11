@@ -320,7 +320,9 @@ extension WatchSessionMetricsPage {
                     )
                 }
             }
-            .sheet(isPresented: $isPickingNextExercise) {
+            // The objective pushed last time is popped, or the list would open
+            // on the previous exercise's objective (#997).
+            .sheet(isPresented: $isPickingNextExercise, onDismiss: { isSettingNextTarget = false }, content: {
                 // « Autre exercice » (#981), then its objective (#997).
                 NavigationStack {
                     WatchExercisePicker(
@@ -335,7 +337,7 @@ extension WatchSessionMetricsPage {
                         objective { isPickingNextExercise = false }
                     }
                 }
-            }
+            })
             .sheet(isPresented: $isSettingTarget) {
                 NavigationStack { objective { isSettingTarget = false } }
             }

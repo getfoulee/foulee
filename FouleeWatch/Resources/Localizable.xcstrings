@@ -1472,16 +1472,6 @@
         }
       }
     },
-    "Pas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step"
-          }
-        }
-      }
-    },
     "Valider" : {
       "localizations" : {
         "en" : {
@@ -2078,6 +2068,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reps and load"
+          }
+        }
+      }
+    },
+    "Par crans de" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In steps of"
           }
         }
       }
