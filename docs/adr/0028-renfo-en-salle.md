@@ -1,7 +1,7 @@
 # ADR 0028 — Le renfo en salle : séries lancées à la main, salles, repos ou autre exercice
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : [#977](https://github.com/getfoulee/foulee/issues/977), épic [#979](https://github.com/getfoulee/foulee/issues/979) — [#980](https://github.com/getfoulee/foulee/issues/980) à [#985](https://github.com/getfoulee/foulee/issues/985)
+- **Issues** : [#977](https://github.com/getfoulee/foulee/issues/977), épic [#979](https://github.com/getfoulee/foulee/issues/979) — [#980](https://github.com/getfoulee/foulee/issues/980) à [#985](https://github.com/getfoulee/foulee/issues/985), [#994](https://github.com/getfoulee/foulee/issues/994) à [#997](https://github.com/getfoulee/foulee/issues/997)
 - **Complète** : ADR 0023 (renfo, intervalles, routines)
 
 ## Contexte
@@ -39,6 +39,15 @@ Une vraie séance en salle a montré quatre défauts. La série démarrait toute
 ### D5 — Le catalogue gagne les machines manquantes (#980)
 
 - Leg curl allongé, leg curl assis, machine à squat, squat à la barre guidée, butterfly, sous de nouveaux identifiants. Les identifiants existants ne changent jamais.
+
+### D6 — Une séance libre se déroule de la première machine au récap (#994, #997)
+
+- « Démarrer Renfo » ouvre « Premier exercice » (la salle, les récents, par muscle, un nouvel exercice, « Sans exercice ») ; « Planifier » et « Exercice libre » disparaissent.
+- Chaque exercice choisi ouvre « Objectif » : répétitions visées et charge (les disques si la salle connaît le poids à vide), préremplies avec la dernière fois. Pareil après « Autre exercice ».
+- Un chrono par phase : en attente, rien ne défile ; pendant la série, son propre chrono depuis 0:00 ; pendant le repos, le compte à rebours. La durée de la séance reste en petit et en gris.
+- Après une série, « Fait » (ce qui a été fait, corrigible) et l'objectif de la suivante sont deux boutons distincts. Les chiffres se règlent en grand, à la couronne ou avec « − » et « + ».
+- Le récap de fin liste chaque exercice et ses séries.
+- La montre inscrit aussi le détail dans la séance Santé (`com.eno33.foulee.workout.sessionDetail`, #995) : l'iPhone le relit si le transfert n'est jamais arrivé, sans écraser une correction faite sur l'iPhone.
 
 ## Conséquences
 
