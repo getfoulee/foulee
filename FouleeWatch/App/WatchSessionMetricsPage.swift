@@ -86,7 +86,12 @@ struct WatchSessionMetricsPage: View {
         }
         .sheet(isPresented: $isEnteringSet) {
             if let status = metrics.strength {
-                WatchSetEntry(reps: status.reps, loadKilograms: status.loadKilograms, equipment: status.equipment) { reps, load in
+                WatchSetEntry(
+                    reps: status.reps,
+                    loadKilograms: status.loadKilograms,
+                    equipment: status.equipment,
+                    emptyWeight: status.emptyWeight
+                ) { reps, load in
                     strength.enterSet(reps, load)
                     isEnteringSet = false
                 }
@@ -341,8 +346,10 @@ struct WatchSessionMetricsPage: View {
             )
         }
     }
+}
 
-    private func metric(value: String, label: String, spoken: String, icon: String, tint: Color) -> some View {
+extension WatchSessionMetricsPage {
+    fileprivate func metric(value: String, label: String, spoken: String, icon: String, tint: Color) -> some View {
         MetricTile(
             title: label,
             value: value,
@@ -353,9 +360,7 @@ struct WatchSessionMetricsPage: View {
             speech: .spoken(label: spoken, value: nil)
         )
     }
-}
 
-extension WatchSessionMetricsPage {
     /// Takes the activity line's place rather than adding to it: the sport and
     /// the pace are stale the moment measurement stops, so there is nothing to
     /// lose by replacing them and a line of height to gain.

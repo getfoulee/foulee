@@ -23,6 +23,9 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var reps: Int?
     var loadKilograms: Double?
     var equipment: StrengthEquipment?
+    /// What the last set's bar or machine weighs empty in the gym chosen
+    /// (#984): the load is then entered as the plates added.
+    var emptyWeight: Double?
     /// Under a routine (#884): its name, the set to do next, and how far.
     var routineName: String?
     var planned: PlannedSet?
@@ -129,6 +132,7 @@ extension WatchWorkoutStore {
             reps: last?.reps,
             loadKilograms: last?.loadKilograms,
             equipment: exercise?.equipment,
+            emptyWeight: last?.exercise.flatMap { gym?.emptyWeight(of: $0) },
             routineName: tracker.plan?.routineName,
             planned: tracker.plan?.current,
             plannedExerciseName: tracker.plan?.current.flatMap { exerciseLibrary.exercise($0.exercise)?.name },
@@ -218,6 +222,22 @@ extension WatchWorkoutStore {
         var library = exerciseLibrary
         library.use(id)
         library.write(to: strengthPreferences)
+    }
+
+    /// The gyms prepared on the iPhone (#982).
+    var gyms: [Gym] {
+        GymBookPreference.read(from: strengthPreferences)?.gyms ?? []
+    }
+
+    /// The gym empty weights are counted from (#984); `nil` for none.
+    var gym: Gym? {
+        GymPreference.read(from: strengthPreferences, in: GymBookPreference.read(from: strengthPreferences))
+    }
+
+    /// Chosen before a free session, kept for the next ones (#984).
+    func chooseGym(_ id: UUID?) {
+        GymPreference.write(id, to: strengthPreferences)
+        refreshActivityTotals(at: clock())
     }
 
     /// The reps and load of each exercise's last set (#949).
