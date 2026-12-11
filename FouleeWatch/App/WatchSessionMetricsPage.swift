@@ -35,7 +35,12 @@ struct WatchSessionMetricsPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                WatchSessionClock(metrics: metrics, size: 34)
+                if metrics.strength != nil {
+                    // The large figure is the set's or the rest's (#994).
+                    WatchStrengthSessionClock(metrics: metrics)
+                } else {
+                    WatchSessionClock(metrics: metrics, size: 34)
+                }
 
                 if let intervals = metrics.intervals {
                     WatchIntervalPanel(status: intervals, onNext: interval.next, onRefresh: interval.refresh)
@@ -44,23 +49,10 @@ struct WatchSessionMetricsPage: View {
                 if let triathlon = metrics.triathlon, triathlon.stage.isTransition {
                     // A transition measures nothing worth a tile (#754).
                     WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
-                } else if let status = metrics.strength, status.isBetweenSets {
-                    // The rest measures nothing worth a tile either (#876).
-                    WatchStrengthRest(
-                        status: status,
-                        isPaused: metrics.isPaused,
-                        onStart: strength.startSet,
-                        onEnd: strength.endRest,
-                        onPickExercise: { isPickingExercise = true },
-                        onEnterSet: { isEnteringSet = true },
-                        onRest: strength.takeRest,
-                        onOtherExercise: { isPickingNextExercise = true }
-                    )
+                } else if let status = metrics.strength {
+                    strengthContent(status)
                 } else {
                     figures
-                    if let status = metrics.strength, !metrics.isPaused {
-                        WatchStrengthSetButton(status: status, onStartSet: strength.startSet, onFinishSet: strength.finishSet)
-                    }
                 }
             }
             .padding(.horizontal, 6)
@@ -349,6 +341,39 @@ struct WatchSessionMetricsPage: View {
 }
 
 extension WatchSessionMetricsPage {
+    /// A strength session's page (#876, #994): the set just done or the
+    /// rest, the wait for a set, or the set under way with its own clock.
+    @ViewBuilder
+    fileprivate func strengthContent(_ status: StrengthStatus) -> some View {
+        if status.isBetweenSets {
+            // The rest measures nothing worth a tile (#876).
+            WatchStrengthRest(
+                status: status,
+                isPaused: metrics.isPaused,
+                onStart: strength.startSet,
+                onEnd: strength.endRest,
+                onPickExercise: { isPickingExercise = true },
+                onEnterSet: { isEnteringSet = true },
+                onRest: strength.takeRest,
+                onOtherExercise: { isPickingNextExercise = true }
+            )
+        } else if let since = status.setStartedAt {
+            WatchStrengthSetClock(since: since)
+            figures
+            if !metrics.isPaused {
+                WatchStrengthSetButton(status: status, onFinishSet: strength.finishSet)
+            }
+        } else {
+            // Waiting for a set: nothing runs, nothing moves (#994).
+            WatchStrengthWaiting(
+                status: status,
+                isPaused: metrics.isPaused,
+                onStart: strength.startSet,
+                onChangeExercise: { isPickingNextExercise = true }
+            )
+        }
+    }
+
     fileprivate func metric(value: String, label: String, spoken: String, icon: String, tint: Color) -> some View {
         MetricTile(
             title: label,
