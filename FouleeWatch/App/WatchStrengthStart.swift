@@ -12,7 +12,6 @@ import SwiftUI
 ///
 /// A routine, the iPhone and Siri skip this screen.
 struct WatchStrengthStartView: View {
-    let activity: SessionActivity
     let library: StrengthExerciseLibrary
     let lastSets: StrengthLastSets
     /// The gyms prepared on the iPhone, and the one chosen last (#984).

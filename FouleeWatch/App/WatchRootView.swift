@@ -126,7 +126,6 @@ struct WatchRootView: View {
         )) {
             if let activity = strengthWaitingForStart {
                 WatchStrengthStartView(
-                    activity: activity,
                     library: store.exerciseLibrary,
                     lastSets: store.lastSets,
                     gyms: store.gyms,
