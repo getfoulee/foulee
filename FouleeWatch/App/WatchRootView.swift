@@ -54,6 +54,9 @@ struct WatchRootView: View {
                     strength: WatchStrengthActions(
                         startSet: { store.startSet() },
                         finishSet: { Task { await store.finishSet() } },
+                        takeRest: { store.takeRest() },
+                        switchExercise: { store.switchExercise(to: $0) },
+                        switchToNewExercise: { store.switchToNewExercise(named: $0) },
                         endRest: { store.endRestIfDue() },
                         chooseRest: { store.chooseRest($0) },
                         library: { store.exerciseLibrary },

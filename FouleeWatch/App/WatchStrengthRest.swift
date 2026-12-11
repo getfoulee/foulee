@@ -3,7 +3,8 @@ import FouleeDomain
 import SwiftUI
 import WatchKit
 
-/// Between two sets (#876): the rest counted down, large, then the time
+/// Between two sets (#876): once a set of a free session is done, « Repos »
+/// or « Autre exercice » (#981); the rest counted down, large, then the time
 /// since it ended, the set to come, and « Commencer la série » — the next
 /// set never starts on its own, the person may still be on the way to the
 /// machine.
@@ -20,14 +21,20 @@ struct WatchStrengthRest: View {
     var onPickExercise: () -> Void = {}
     /// « 10 × 40 kg »: its reps and load (#877).
     var onEnterSet: () -> Void = {}
+    /// « Repos » and « Autre exercice », once a set of a free session is
+    /// done (#981).
+    var onRest: () -> Void = {}
+    var onOtherExercise: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 6) {
             timer
-            Text(nextText)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            if !status.awaitsChoice {
+                Text(nextText)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
             Button(action: onPickExercise) {
                 Text(status.exerciseName ?? String(localized: "Choisir l'exercice"))
                     .lineLimit(2)
@@ -39,10 +46,20 @@ struct WatchStrengthRest: View {
                     .monospacedDigit()
             }
             .accessibilityHint(Text("Règle les répétitions et la charge à la couronne"))
-            Button("Commencer la série", systemImage: "play.fill", action: onStart)
+            if status.awaitsChoice {
+                Button(action: onRest) {
+                    Label(String(localized: "Repos \(status.rest.label())"), systemImage: "timer")
+                }
                 .tint(SessionActivity.strength.tint)
-                .disabled(isPaused)
-                .accessibilityHint(Text("Lance la série suivante"))
+                .accessibilityHint(Text("Lance le repos avant la série suivante"))
+                Button("Autre exercice", systemImage: "arrow.left.arrow.right", action: onOtherExercise)
+                    .accessibilityHint(Text("Passe à un autre exercice sans repos"))
+            } else {
+                Button("Commencer la série", systemImage: "play.fill", action: onStart)
+                    .tint(SessionActivity.strength.tint)
+                    .disabled(isPaused)
+                    .accessibilityHint(Text("Lance la série suivante"))
+            }
         }
         .task(id: status.restUntil) {
             guard let restUntil = status.restUntil else { return }
@@ -50,9 +67,14 @@ struct WatchStrengthRest: View {
         }
     }
 
-    /// The rest left, or once it is over, the time since it ended.
+    /// The set just done, the rest left, or once it is over, the time since
+    /// it ended.
     @ViewBuilder private var timer: some View {
-        if let restUntil = status.restUntil {
+        if status.awaitsChoice {
+            Label("Série \(status.sets) terminée", systemImage: "checkmark")
+                .font(.headline)
+                .foregroundStyle(SessionActivity.strength.tint)
+        } else if let restUntil = status.restUntil {
             Text("Repos")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -148,6 +170,9 @@ struct WatchStrengthSetButton: View {
 struct WatchStrengthActions {
     var startSet: () -> Void = {}
     var finishSet: () -> Void = {}
+    var takeRest: () -> Void = {}
+    var switchExercise: (StrengthExerciseID?) -> Void = { _ in }
+    var switchToNewExercise: (String) -> Void = { _ in }
     var endRest: () -> Void = {}
     var chooseRest: (RestDuration) -> Void = { _ in }
     var library: () -> StrengthExerciseLibrary = { StrengthExerciseLibrary() }
