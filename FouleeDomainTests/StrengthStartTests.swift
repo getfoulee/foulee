@@ -28,6 +28,7 @@ struct StrengthStartTests {
     @Test("The first set carries the exercise, reps and load chosen at the start")
     func firstSetCarriesTheChoice() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.open(with: StrengthSetDetails(exercise: squat, reps: 8, loadKilograms: 60))
         #expect(tracker.carried == StrengthSetDetails(exercise: squat, reps: 8, loadKilograms: 60))
 
@@ -41,10 +42,11 @@ struct StrengthStartTests {
     @Test("The sets after the first carry the last one, as before")
     func nextSetsCarryTheLast() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.open(with: StrengthSetDetails(exercise: squat, reps: 8, loadKilograms: 60))
         tracker.finishSet(at: at(40), rest: .standard)
         tracker.updateLastSet(exercise: bench, reps: 10, loadKilograms: 40)
-        tracker.skipRest(at: at(60))
+        tracker.startSet(at: at(60))
         tracker.finishSet(at: at(100), rest: .standard)
 
         let second = try #require(tracker.sets.last)
@@ -56,6 +58,7 @@ struct StrengthStartTests {
     @Test("A free start names the exercise alone, and none changes nothing")
     func freeStart() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         #expect(tracker.carried == nil)
         tracker.open(with: StrengthSetDetails(exercise: squat))
         tracker.finishSet(at: at(40), rest: .standard)
@@ -69,6 +72,7 @@ struct StrengthStartTests {
     @Test("The start's choice is ignored once a set is recorded")
     func openAfterASet() {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: .standard)
         tracker.open(with: StrengthSetDetails(exercise: squat, reps: 8))
         #expect(tracker.opening == nil)
@@ -78,6 +82,7 @@ struct StrengthStartTests {
     @Test("Negative reps or load from the start are clamped to zero")
     func clamped() {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.open(with: StrengthSetDetails(exercise: squat, reps: -3, loadKilograms: -5))
         #expect(tracker.carried == StrengthSetDetails(exercise: squat, reps: 0, loadKilograms: 0))
     }

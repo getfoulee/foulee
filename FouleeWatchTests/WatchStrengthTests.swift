@@ -14,11 +14,17 @@ struct WatchStrengthTests {
         func removeObject(forKey key: String) { values[key] = nil }
     }
 
-    private func strength(_ activity: SessionActivity = .strength) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
+    /// A session of `activity`, its first set started unless `startingSet`
+    /// is false.
+    private func strength(
+        _ activity: SessionActivity = .strength,
+        startingSet: Bool = true
+    ) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
         store.strengthPreferences = Preferences()
         await store.start(activity: activity)
+        if startingSet { store.startSet() }
         return (stub, store)
     }
 
@@ -27,13 +33,29 @@ struct WatchStrengthTests {
         return metrics.strength
     }
 
-    @Test("A strength session starts on its first set, with the standard rest")
+    @Test("A strength session waits for its first set, with the standard rest")
     func starts() async throws {
-        let (_, store) = await strength()
+        let (stub, store) = await strength(startingSet: false)
         let status = try #require(status(store))
         #expect(status.sets == 0)
         #expect(status.restUntil == nil)
+        #expect(status.readySince == stub.clock.now)
         #expect(status.rest == .standard)
+    }
+
+    @Test("No set is recorded before « Commencer la série »")
+    func waitsForStart() async throws {
+        let (stub, store) = await strength(startingSet: false)
+        stub.clock.advance(by: 120)
+        await store.finishSet()
+        #expect(stub.segments.isEmpty)
+
+        store.startSet()
+        let started = stub.clock.now
+        #expect(try #require(status(store)).readySince == nil)
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        #expect(stub.segments == [DateInterval(start: started, duration: 40)])
     }
 
     @Test("Other sports have no sets")
@@ -57,7 +79,7 @@ struct WatchStrengthTests {
         #expect(status.restUntil == stub.clock.now.addingTimeInterval(90))
     }
 
-    @Test("The rest ends on its own, and the next set starts where it ended")
+    @Test("The rest ends on its own, and the next set waits for the person")
     func restEnds() async throws {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
@@ -65,21 +87,29 @@ struct WatchStrengthTests {
         let restEnd = stub.clock.now.addingTimeInterval(90)
         stub.clock.advance(by: 95)
         store.endRestIfDue()
-        #expect(try #require(status(store)).restUntil == nil)
+        let waiting = try #require(status(store))
+        #expect(waiting.restUntil == nil)
+        #expect(waiting.readySince == restEnd)
 
         stub.clock.advance(by: 30)
         await store.finishSet()
-        #expect(stub.segments.last?.start == restEnd)
+        #expect(stub.segments.count == 1, "the walk to the machine is no set")
+
+        store.startSet()
+        let started = stub.clock.now
+        stub.clock.advance(by: 30)
+        await store.finishSet()
+        #expect(stub.segments.last?.start == started)
         #expect(stub.segments.count == 2)
     }
 
-    @Test("« Passer » starts the next set at once")
+    @Test("« Commencer la série » during the rest starts the next set at once")
     func skip() async throws {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
         stub.clock.advance(by: 10)
-        store.skipRest()
+        store.startSet()
         let skippedAt = stub.clock.now
         #expect(try #require(status(store)).restUntil == nil)
 
@@ -89,15 +119,16 @@ struct WatchStrengthTests {
     }
 
     @Test("A tap during the rest or during a pause records nothing")
-    func ignoredTaps() async {
+    func ignoredTaps() async throws {
         let (stub, store) = await strength()
         stub.clock.advance(by: 45)
         await store.finishSet()
         await store.finishSet()
-        store.skipRest()
         store.pause()
+        store.startSet()
         await store.finishSet()
         #expect(stub.segments.count == 1)
+        #expect(try #require(status(store)).restUntil != nil, "a pause starts no set")
     }
 
     @Test("The rest chosen is kept for the next sets")
@@ -126,6 +157,7 @@ struct WatchStrengthTests {
         let status = try #require(status(store))
         #expect(status.sets == 2)
         #expect(status.restUntil == nil)
+        #expect(status.readySince == start.addingTimeInterval(170), "no set is assumed under way")
     }
 
     @Test("Naming the set just done carries the exercise to the next, and keeps it recent")
@@ -143,7 +175,7 @@ struct WatchStrengthTests {
         #expect(named.exerciseName == StrengthCatalog.exercise(StrengthExerciseID(rawValue: "squat"))?.name)
         #expect(store.exerciseLibrary.recentIDs.first?.rawValue == "squat")
 
-        store.skipRest()
+        store.startSet()
         stub.clock.advance(by: 45)
         await store.finishSet()
         #expect(store.strength?.sets.last?.exercise?.rawValue == "squat")
@@ -170,7 +202,7 @@ struct WatchStrengthTests {
         #expect(entered.loadKilograms == 40)
         #expect(entered.restUntil != nil, "the rest keeps counting")
 
-        store.skipRest()
+        store.startSet()
         stub.clock.advance(by: 45)
         await store.finishSet()
         store.enterSet(reps: 8, loadKilograms: nil)
@@ -199,13 +231,16 @@ struct WatchStrengthTests {
 
     @Test("A session with nothing to tell sends nothing")
     func sendsNothing() async {
-        let (_, store) = await strength()
+        let (_, store) = await strength(startingSet: false)
         let sent = Sent()
         store.sendDetail = { sent.details.append($0) }
         await store.stop()
         #expect(sent.details.isEmpty)
     }
+}
 
+/// Routines on the wrist (#884).
+extension WatchStrengthTests {
     private var upperBody: Routine {
         Routine(name: "Haut", content: .strength([
             RoutineExercise(exercise: StrengthExerciseID(rawValue: "bench-press"), sets: 2, reps: 10, loadKilograms: 40, restSeconds: 60),
@@ -249,6 +284,7 @@ struct WatchStrengthTests {
         store.strengthPreferences = preferences
         await store.start(activity: .strength)
         store.startRoutine(upperBody)
+        store.startSet()
         let start = stub.clock.now
         stub.clock.advance(by: 40)
         await store.finishSet()

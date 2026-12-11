@@ -14,6 +14,7 @@ struct StrengthSetTrackerTests {
     @Test("Finishing a set records it and starts the rest")
     func finishSet() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: RestDuration(seconds: 90))
 
         let set = try #require(tracker.sets.first)
@@ -27,28 +28,59 @@ struct StrengthSetTrackerTests {
     @Test("A second tap during the rest records no empty set")
     func doubleTap() {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: .standard)
         tracker.finishSet(at: at(41), rest: .standard)
         #expect(tracker.sets.count == 1)
     }
 
-    @Test("The next set starts when the rest ended, not when the watch noticed")
+    @Test("A session waits for its first set, and records nothing before it")
+    func waitsForFirstSet() throws {
+        var tracker = StrengthSetTracker(start: start)
+        #expect(tracker.phase == .ready(since: start))
+        tracker.finishSet(at: at(30), rest: .standard)
+        #expect(tracker.sets.isEmpty)
+
+        tracker.startSet(at: at(60))
+        tracker.finishSet(at: at(100), rest: .standard)
+        let first = try #require(tracker.sets.first)
+        #expect(first.start == at(60))
+        #expect(first.duration == 40)
+    }
+
+    @Test("A second « Commencer la série » leaves the set under way alone")
+    func startTwice() {
+        var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: at(10))
+        tracker.startSet(at: at(20))
+        #expect(tracker.phase == .effort(since: at(10)))
+    }
+
+    @Test("A relaunch waits for the next set rather than assume one under way")
+    func restoreWaits() {
+        let tracker = StrengthSetTracker(start: start, restoring: [DateInterval(start: at(10), end: at(50))])
+        #expect(tracker.phase == .ready(since: at(50)))
+    }
+
+    @Test("A rest that ends waits for the next set, from when it ended")
     func advance() {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: RestDuration(seconds: 60))
 
         #expect(tracker.advance(to: at(99)) == false)
         #expect(tracker.advance(to: at(105)) == true)
-        #expect(tracker.phase == .effort(since: at(100)))
+        #expect(tracker.phase == .ready(since: at(100)))
         #expect(tracker.advance(to: at(106)) == false)
         #expect(tracker.restRemaining(at: at(106)) == nil)
     }
 
-    @Test("Skipping the rest starts the next set at once")
+    @Test("Starting a set during the rest ends the rest at once")
     func skipRest() {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: .standard)
-        tracker.skipRest(at: at(55))
+        tracker.startSet(at: at(55))
         #expect(tracker.phase == .effort(since: at(55)))
     }
 
@@ -56,9 +88,11 @@ struct StrengthSetTrackerTests {
     func carriesDetails() throws {
         let bench = StrengthExerciseID(rawValue: "bench-press")
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: RestDuration(seconds: 60))
         tracker.updateLastSet(exercise: bench, reps: 10, loadKilograms: 40)
         tracker.advance(to: at(100))
+        tracker.startSet(at: at(100))
         tracker.finishSet(at: at(140), rest: RestDuration(seconds: 60))
 
         let second = try #require(tracker.sets.last)
@@ -72,6 +106,7 @@ struct StrengthSetTrackerTests {
     @Test("Negative reps or load are never stored")
     func clampsDetails() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.updateLastSet(exercise: nil, reps: 5, loadKilograms: 5)
         #expect(tracker.sets.isEmpty)
 
@@ -94,6 +129,7 @@ struct StrengthSetTrackerTests {
     @Test("A session in progress survives a relaunch")
     func roundTrip() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.finishSet(at: at(40), rest: .standard)
         tracker.updateLastSet(exercise: StrengthExerciseID(rawValue: "squat"), reps: 8, loadKilograms: nil)
 

@@ -1332,16 +1332,6 @@
         }
       }
     },
-    "Passer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip"
-          }
-        }
-      }
-    },
     "Série %lld" : {
       "localizations" : {
         "en" : {
@@ -1858,6 +1848,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starts the session right away"
+          }
+        }
+      }
+    },
+    "Commencer la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start set"
+          }
+        }
+      }
+    },
+    "Repos terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest over"
+          }
+        }
+      }
+    },
+    "Depuis la fin du repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since the rest ended"
+          }
+        }
+      }
+    },
+    "Lance la série suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the next set"
+          }
+        }
+      }
+    },
+    "Lance la série quand tu es en place" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the set once you're in place"
           }
         }
       }

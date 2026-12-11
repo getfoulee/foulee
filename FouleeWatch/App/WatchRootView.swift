@@ -52,8 +52,8 @@ struct WatchRootView: View {
                     onTogglePause: { store.isPaused ? store.resume() : store.pause() },
                     onNextStage: { store.advanceTriathlon() },
                     strength: WatchStrengthActions(
+                        startSet: { store.startSet() },
                         finishSet: { Task { await store.finishSet() } },
-                        skipRest: { store.skipRest() },
                         endRest: { store.endRestIfDue() },
                         chooseRest: { store.chooseRest($0) },
                         library: { store.exerciseLibrary },
