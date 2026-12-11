@@ -5,8 +5,11 @@ import Foundation
 /// rest in progress, and the rest the next set will get.
 nonisolated struct StrengthStatus: Equatable, Sendable {
     var sets: Int
-    /// When the rest in progress ends; `nil` during a set.
+    /// When the rest in progress ends; `nil` outside a rest.
     var restUntil: Date?
+    /// Since when the next set waits for « Commencer la série »; `nil`
+    /// during a set or a rest.
+    var readySince: Date?
     var rest: RestDuration
     /// The exercise of the last set, which the next one carries (#878).
     var exerciseName: String?
@@ -19,11 +22,18 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var planned: PlannedSet?
     var plannedExerciseName: String?
     var plannedCount: Int?
+
+    /// A rest, or the wait after one: the screen shows the rest page rather
+    /// than the figures. The wait before the first set keeps the figures.
+    var isBetweenSets: Bool {
+        restUntil != nil || (readySince != nil && sets > 0)
+    }
 }
 
-/// A strength session on the wrist (#876): « Série terminée » closes the set
-/// under way and starts the rest, counted down; the next set starts when the
-/// rest ends, or on « Passer ».
+/// A strength session on the wrist (#876): « Commencer la série » starts a
+/// set, « Série terminée » closes it and starts the rest, counted down. The
+/// next set waits for the person, who may still be on the way to the machine
+/// when the rest ends.
 ///
 /// Each set is written into the workout as a segment, so Santé keeps the
 /// sets inside the session and a relaunch finds them again. The rhythm itself
@@ -48,10 +58,11 @@ extension WatchWorkoutStore {
         await markSegment(DateInterval(start: set.start, end: set.end))
     }
 
-    /// « Passer »: the next set starts now.
-    func skipRest() {
-        guard case .active = state else { return }
-        strength?.skipRest(at: clock())
+    /// « Commencer la série »: the next set starts now, cutting short a rest
+    /// under way. Ignored while saving or paused.
+    func startSet() {
+        guard case .active = state, !isSaving, !isPaused, strength != nil else { return }
+        strength?.startSet(at: clock())
         refreshActivityTotals(at: clock())
     }
 
@@ -62,22 +73,26 @@ extension WatchWorkoutStore {
     }
 
     /// Ends a rest that is over: called by the screen when its countdown
-    /// reaches zero, between two batches from HealthKit.
+    /// reaches zero, between two batches from HealthKit, so it shows the
+    /// wait for the next set.
     func endRestIfDue() {
         refreshActivityTotals(at: clock())
     }
 
-    /// The tracker at `now`, a rest that is over handed to the next set.
+    /// The tracker at `now`, a rest that is over handed to the wait for the
+    /// next set.
     func strengthStatus(at now: Date) -> StrengthStatus? {
         guard strength != nil else { return nil }
         strength?.advance(to: now)
         guard let tracker = strength else { return nil }
         let restUntil: Date? = if case .rest(_, let until) = tracker.phase { until } else { nil }
+        let readySince: Date? = if case .ready(let since) = tracker.phase { since } else { nil }
         let last = tracker.carried
         let exercise = last?.exercise.flatMap { exerciseLibrary.exercise($0) }
         return StrengthStatus(
             sets: tracker.sets.count,
             restUntil: restUntil,
+            readySince: readySince,
             rest: restDuration,
             exerciseName: exercise?.name,
             reps: last?.reps,

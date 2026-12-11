@@ -1,7 +1,12 @@
 import Foundation
 
-/// The rhythm of a strength session (#875): a set, « Série terminée », a rest
-/// counted down, the next set — and so on until the session ends.
+/// The rhythm of a strength session (#875): « Commencer la série », a set,
+/// « Série terminée », a rest counted down, and the wait for the person to
+/// start the next set — and so on until the session ends.
+///
+/// A set never starts on its own: the person may still be walking to the
+/// machine when the rest ends, and a set started without them would count
+/// that walk as effort.
 ///
 /// Pure and clock-free: every call takes the time it happens at, so the
 /// watch passes its injected clock and the tests pass fixed dates. `Codable`
@@ -9,6 +14,8 @@ import Foundation
 nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// Where the session stands.
     public enum Phase: Codable, Equatable, Sendable {
+        /// Waiting since this date for « Commencer la série ».
+        case ready(since: Date)
         /// A set under way since this date.
         case effort(since: Date)
         /// A rest from `since` to `until`.
@@ -22,19 +29,20 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// What the first set is done on, chosen before the session (#949).
     public private(set) var opening: StrengthSetDetails?
 
-    /// A session whose first set starts at `start`.
+    /// A session opened at `start`, waiting for its first set.
     public init(start: Date) {
         session = StrengthSession()
-        phase = .effort(since: start)
+        phase = .ready(since: start)
     }
 
     /// A session picked up after a relaunch (#876): its sets from the
-    /// segments HealthKit kept, their details lost with the app, and the set
-    /// under way since the last one ended. A rest in progress is lost too.
+    /// segments HealthKit kept, their details lost with the app, and waiting
+    /// for the next set: nothing tells whether one was under way. A rest in
+    /// progress is lost too.
     public init(start: Date, restoring sets: [DateInterval]) {
         let sorted = sets.sorted { $0.start < $1.start }
         session = StrengthSession(sets: sorted.map { StrengthSet(start: $0.start, end: $0.end) })
-        phase = .effort(since: sorted.last?.end ?? start)
+        phase = .ready(since: sorted.last?.end ?? start)
     }
 
     /// The sets done so far.
@@ -60,7 +68,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     }
 
     /// « Série terminée »: the set under way ends at `now` and a rest of
-    /// `rest` starts. Ignored during a rest — a second tap never records an
+    /// `rest` starts. Ignored outside a set — a second tap never records an
     /// empty set.
     ///
     /// The new set takes the exercise, reps and load of the one before it,
@@ -88,20 +96,22 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         phase = .rest(since: now, until: now.addingTimeInterval(duration))
     }
 
-    /// « Passer »: the rest ends at `now`, before its time, and the next set
-    /// starts.
-    public mutating func skipRest(at now: Date) {
-        guard case .rest = phase else { return }
-        phase = .effort(since: now)
+    /// « Commencer la série »: the next set starts at `now`, ending the rest
+    /// early if one is under way. Ignored during a set.
+    public mutating func startSet(at now: Date) {
+        switch phase {
+        case .ready, .rest: phase = .effort(since: now)
+        case .effort: break
+        }
     }
 
-    /// Ends a rest whose countdown is over, the next set starting when the
-    /// rest ended rather than when the watch noticed. Returns whether it did,
-    /// so the watch buzzes once.
+    /// Ends a rest whose countdown is over: the session waits from the rest's
+    /// end, rather than from when the watch noticed, for the next set.
+    /// Returns whether it did, so the watch buzzes once.
     @discardableResult
     public mutating func advance(to now: Date) -> Bool {
         guard case .rest(_, let until) = phase, now >= until else { return false }
-        phase = .effort(since: until)
+        phase = .ready(since: until)
         return true
     }
 

@@ -88,6 +88,7 @@ struct RoutinePlanTests {
     @Test("Each set done takes its target and its rest, then the next comes")
     func guides() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.follow(plan)
         tracker.finishSet(at: start.addingTimeInterval(30), rest: .standard)
         let first = try #require(tracker.sets.first)
@@ -122,9 +123,10 @@ struct RoutinePlanTests {
     @Test("Once done, sets go back to carrying the last one's details")
     func done() throws {
         var tracker = StrengthSetTracker(start: start)
+        tracker.startSet(at: start)
         tracker.follow(RoutinePlan(routine: "Court", exercises: [RoutineExercise(exercise: bench, sets: 1, reps: 5, loadKilograms: 50)]))
         tracker.finishSet(at: start.addingTimeInterval(30), rest: .standard)
-        tracker.skipRest(at: start.addingTimeInterval(40))
+        tracker.startSet(at: start.addingTimeInterval(40))
         tracker.finishSet(at: start.addingTimeInterval(70), rest: .standard)
         #expect(tracker.plan?.isDone == true)
         #expect(tracker.sets.last?.reps == 5)

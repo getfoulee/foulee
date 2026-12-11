@@ -43,12 +43,12 @@ struct WatchSessionMetricsPage: View {
                 if let triathlon = metrics.triathlon, triathlon.stage.isTransition {
                     // A transition measures nothing worth a tile (#754).
                     WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
-                } else if let status = metrics.strength, let restUntil = status.restUntil {
+                } else if let status = metrics.strength, status.isBetweenSets {
                     // The rest measures nothing worth a tile either (#876).
                     WatchStrengthRest(
                         status: status,
-                        restUntil: restUntil,
-                        onSkip: strength.skipRest,
+                        isPaused: metrics.isPaused,
+                        onStart: strength.startSet,
                         onEnd: strength.endRest,
                         onPickExercise: { isPickingExercise = true },
                         onEnterSet: { isEnteringSet = true }
@@ -56,7 +56,7 @@ struct WatchSessionMetricsPage: View {
                 } else {
                     figures
                     if let status = metrics.strength, !metrics.isPaused {
-                        WatchStrengthSetButton(status: status, onFinishSet: strength.finishSet)
+                        WatchStrengthSetButton(status: status, onStartSet: strength.startSet, onFinishSet: strength.finishSet)
                     }
                 }
             }

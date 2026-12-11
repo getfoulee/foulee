@@ -3,15 +3,18 @@ import FouleeDomain
 import SwiftUI
 import WatchKit
 
-/// The rest between two sets (#876): the countdown, large, the set to come,
-/// and « Passer » to start it early.
+/// Between two sets (#876): the rest counted down, large, then the time
+/// since it ended, the set to come, and « Commencer la série » — the next
+/// set never starts on its own, the person may still be on the way to the
+/// machine.
 ///
-/// Buzzes ten seconds before the end and at the end, when it hands back to
-/// the store so the next set starts even between two batches from HealthKit.
+/// Buzzes ten seconds before the end of the rest and at the end, when it
+/// hands back to the store so the screen shows the wait even between two
+/// batches from HealthKit.
 struct WatchStrengthRest: View {
     let status: StrengthStatus
-    let restUntil: Date
-    var onSkip: () -> Void
+    var isPaused = false
+    var onStart: () -> Void
     var onEnd: () -> Void
     /// « Exercice »: names the set just done (#878).
     var onPickExercise: () -> Void = {}
@@ -20,16 +23,7 @@ struct WatchStrengthRest: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text("Repos")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(timerInterval: Date.now...max(Date.now, restUntil), countsDown: true)
-                .scaledNumericFont(size: 34, weight: .semibold)
-                .foregroundStyle(MetricPalette.heartRate)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .accessibilityLabel(Text("Repos restant"))
-                .accessibilityValue(spokenDurationText(seconds: restUntil.timeIntervalSinceNow))
+            timer
             Text(nextText)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -45,11 +39,40 @@ struct WatchStrengthRest: View {
                     .monospacedDigit()
             }
             .accessibilityHint(Text("Règle les répétitions et la charge à la couronne"))
-            Button("Passer", systemImage: "forward.end.fill", action: onSkip)
+            Button("Commencer la série", systemImage: "play.fill", action: onStart)
                 .tint(SessionActivity.strength.tint)
+                .disabled(isPaused)
+                .accessibilityHint(Text("Lance la série suivante"))
         }
-        .task(id: restUntil) {
-            await countDown()
+        .task(id: status.restUntil) {
+            guard let restUntil = status.restUntil else { return }
+            await countDown(to: restUntil)
+        }
+    }
+
+    /// The rest left, or once it is over, the time since it ended.
+    @ViewBuilder private var timer: some View {
+        if let restUntil = status.restUntil {
+            Text("Repos")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(timerInterval: Date.now...max(Date.now, restUntil), countsDown: true)
+                .scaledNumericFont(size: 34, weight: .semibold)
+                .foregroundStyle(MetricPalette.heartRate)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel(Text("Repos restant"))
+                .accessibilityValue(spokenDurationText(seconds: restUntil.timeIntervalSinceNow))
+        } else if let readySince = status.readySince {
+            Text("Repos terminé")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(timerInterval: readySince...Date.distantFuture, countsDown: false)
+                .scaledNumericFont(size: 34, weight: .semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel(Text("Depuis la fin du repos"))
+                .accessibilityValue(spokenDurationText(seconds: Date.now.timeIntervalSince(readySince)))
         }
     }
 
@@ -61,7 +84,7 @@ struct WatchStrengthRest: View {
         return String(localized: "Ensuite : \(name) \(planned.number)/\(planned.ofSets)")
     }
 
-    private func countDown() async {
+    private func countDown(to restUntil: Date) async {
         let warning = restUntil.addingTimeInterval(-10).timeIntervalSinceNow
         if warning > 0 {
             guard (try? await Task.sleep(for: .seconds(warning))) != nil else { return }
@@ -76,17 +99,25 @@ struct WatchStrengthRest: View {
     }
 }
 
-/// Under the figures of a set under way (#876): the sets done, and the one
-/// action of the page, « Série terminée ».
+/// Under the figures (#876): the set to come or under way, and the one
+/// action of the page — « Commencer la série » before the first set,
+/// « Série terminée » during one.
 struct WatchStrengthSetButton: View {
     let status: StrengthStatus
+    var onStartSet: () -> Void
     var onFinishSet: () -> Void
 
     var body: some View {
         VStack(spacing: 4) {
             heading
-            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
-                .tint(SessionActivity.strength.tint)
+            if status.readySince != nil {
+                Button("Commencer la série", systemImage: "play.fill", action: onStartSet)
+                    .tint(SessionActivity.strength.tint)
+                    .accessibilityHint(Text("Lance la série quand tu es en place"))
+            } else {
+                Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
+                    .tint(SessionActivity.strength.tint)
+            }
         }
     }
 
@@ -115,8 +146,8 @@ struct WatchStrengthSetButton: View {
 /// What the session's pages do with a strength session's sets (#876), handed
 /// down from the store as one value.
 struct WatchStrengthActions {
+    var startSet: () -> Void = {}
     var finishSet: () -> Void = {}
-    var skipRest: () -> Void = {}
     var endRest: () -> Void = {}
     var chooseRest: (RestDuration) -> Void = { _ in }
     var library: () -> StrengthExerciseLibrary = { StrengthExerciseLibrary() }
