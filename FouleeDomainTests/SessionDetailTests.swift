@@ -52,6 +52,34 @@ struct SessionDetailTests {
         #expect(SessionDetails.details(of: [leg], in: list).count == 1)
     }
 
+    @Test("A detail stamped on the workout reads back from Santé")
+    func workoutMetadata() throws {
+        let sent = detail(OutingLeg(outingID: UUID(), index: 1))
+        let metadata = sent.workoutMetadata
+        #expect(metadata[FouleeWorkoutMetadata.sessionDetail] is String, "HealthKit metadata keeps text")
+        #expect(try #require(SessionDetail(workoutMetadata: metadata)) == sent)
+        #expect(SessionDetail(workoutMetadata: nil) == nil)
+        #expect(SessionDetail(workoutMetadata: [FouleeWorkoutMetadata.sessionDetail: "{"]) == nil)
+
+        var newer = sent
+        newer.version = SessionDetail.currentVersion + 1
+        #expect(SessionDetail(workoutMetadata: newer.workoutMetadata) == nil)
+    }
+
+    @Test("A detail found in Santé never replaces the one kept")
+    func addingMissing() {
+        let leg = OutingLeg(outingID: UUID(), index: 0)
+        let other = OutingLeg(outingID: UUID(), index: 0)
+        var corrected = detail(leg)
+        corrected.strength = StrengthSession(sets: [set(8, 45)])
+        let kept = SessionDetails.adding(corrected, to: [])
+
+        let list = SessionDetails.addingMissing([detail(leg), detail(other, at: 60)], to: kept)
+        #expect(list.count == 2)
+        #expect(SessionDetails.details(of: [leg], in: list) == [corrected])
+        #expect(SessionDetails.details(of: [other], in: list).count == 1)
+    }
+
     @Test("Sets group by exercise in the order done")
     func blocks() {
         let squat = StrengthExerciseID(rawValue: "squat")

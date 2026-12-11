@@ -28,6 +28,11 @@ nonisolated public enum FouleeWorkoutMetadata {
     // The runs down the slope the watch counted on skis or a board (#904):
     // Santé has no figure for them.
     public static let runs = "com.eno33.foulee.workout.runs"
+
+    // A session's sets or interval steps (#995), as the JSON of its
+    // `SessionDetail`: the iPhone finds them in Santé when the watch's
+    // transfer never arrived.
+    public static let sessionDetail = "com.eno33.foulee.workout.sessionDetail"
 }
 
 /// Where one leg sits in its outing (issue #316).

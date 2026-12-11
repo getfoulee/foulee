@@ -21,6 +21,18 @@ extension WatchWorkoutStore {
         }
     }
 
+    /// The sets or interval steps sent to the iPhone (#995), kept on the
+    /// workout too: the iPhone reads them from Santé when the transfer never
+    /// arrived. Like the climb, never a reason to lose the leg.
+    func stamp(_ detail: SessionDetail?, on handle: WorkoutSessionHandle) async {
+        guard let detail else { return }
+        do {
+            try await bounded(Self.sideDeadline) { try await handle.addMetadata(detail.workoutMetadata) }
+        } catch {
+            FouleeLog.session.error("détail de séance non inscrit dans Santé : \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     /// The runs down the slope counted on skis or a board (#904), which the
     /// iPhone's detail shows: Santé has no figure for them. A sport on snow
     /// is one leg from start to finish, so the outing's count is the leg's.
