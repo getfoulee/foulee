@@ -30,7 +30,8 @@ struct StrengthExerciseTests {
         #expect(bench.muscles.first == .chest)
         #expect(bench.equipment == .barbell)
         #expect(!bench.name.isEmpty)
-        for id in ["squat", "deadlift", "pull-up", "lat-pulldown", "shoulder-press", "plank", "leg-press"] {
+        for id in ["squat", "deadlift", "pull-up", "lat-pulldown", "shoulder-press", "plank", "leg-press",
+                   "pec-deck", "smith-machine-squat", "hack-squat", "lying-leg-curl", "seated-leg-curl"] {
             #expect(StrengthCatalog.exercise(StrengthExerciseID(rawValue: id)) != nil, "\(id)")
         }
     }

@@ -2688,6 +2688,56 @@
           }
         }
       }
+    },
+    "Butterfly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pec deck"
+          }
+        }
+      }
+    },
+    "Squat à la barre guidée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smith machine squat"
+          }
+        }
+      }
+    },
+    "Machine à squat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hack squat"
+          }
+        }
+      }
+    },
+    "Leg curl allongé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lying leg curl"
+          }
+        }
+      }
+    },
+    "Leg curl assis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated leg curl"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
