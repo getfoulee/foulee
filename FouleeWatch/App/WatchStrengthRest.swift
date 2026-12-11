@@ -33,24 +33,29 @@ struct WatchStrengthRest: View {
                 Button("Choisir l'exercice", action: onPickExercise)
                     .accessibilityHint(Text("Nomme la série que tu viens de faire"))
             }
-            Button(action: onEnterSet) {
-                Text(doneText)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
+            setRow(
+                caption: String(localized: "Série \(status.sets) faite"),
+                value: setText(reps: status.doneReps, loadKilograms: status.doneLoadKilograms)
+                    ?? String(localized: "Répétitions et charge"),
+                action: onEnterSet
+            )
             .accessibilityHint(Text("Corrige les répétitions et la charge de la série faite"))
             if !status.awaitsChoice {
-                Button(action: onSetTarget) {
+                if status.planned == nil {
+                    setRow(
+                        caption: String(localized: "Série \(status.sets + 1) · objectif"),
+                        value: setText(reps: status.reps, loadKilograms: status.loadKilograms)
+                            ?? String(localized: "Répétitions et charge"),
+                        tint: SessionActivity.strength.tint,
+                        action: onSetTarget
+                    )
+                    .accessibilityHint(Text("Règle l'objectif de la série suivante"))
+                } else {
                     Text(nextText)
                         .font(.footnote)
-                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(SessionActivity.strength.tint)
-                .accessibilityHint(Text("Règle l'objectif de la série suivante"))
-                .disabled(status.planned != nil)
             }
             if status.awaitsChoice {
                 Button(action: onRest) {
@@ -93,23 +98,35 @@ struct WatchStrengthRest: View {
         }
     }
 
-    /// « Fait : 10 × 40 kg », or « Fait : répétitions et charge » before
-    /// any is entered.
-    private var doneText: String {
-        let done = setText(reps: status.doneReps, loadKilograms: status.doneLoadKilograms)
-            ?? String(localized: "répétitions et charge")
-        return String(localized: "Fait : \(done)")
+    /// Under a routine, « Ensuite : Squat 1/4 ».
+    private var nextText: String {
+        guard let planned = status.planned, let name = status.plannedExerciseName else { return "" }
+        return String(localized: "Ensuite : \(name) \(planned.number)/\(planned.ofSets)")
     }
 
-    /// « Ensuite : série 3 · 10 × 40 kg », or under a routine « Ensuite :
-    /// Squat 1/4 ».
-    private var nextText: String {
-        guard let planned = status.planned, let name = status.plannedExerciseName else {
-            let target = setText(reps: status.reps, loadKilograms: status.loadKilograms)
-            let set = String(localized: "série \(status.sets + 1)")
-            return String(localized: "Ensuite : \([set, target].compactMap(\.self).joined(separator: " · "))")
+    /// A set to touch to change it (#997): « Série 1 faite » over
+    /// « 15 × 5 kg », with a pencil saying it can be changed.
+    private func setRow(caption: String, value: String, tint: Color = .primary, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(caption)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Text(value)
+                        .font(.body.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "pencil")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
         }
-        return String(localized: "Ensuite : \(name) \(planned.number)/\(planned.ofSets)")
+        .accessibilityElement(children: .combine)
     }
 
     private func countDown(to restUntil: Date) async {

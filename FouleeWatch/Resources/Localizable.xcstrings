@@ -2032,46 +2032,6 @@
         }
       }
     },
-    "Fait : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done: %@"
-          }
-        }
-      }
-    },
-    "répétitions et charge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "reps and load"
-          }
-        }
-      }
-    },
-    "série %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "set %lld"
-          }
-        }
-      }
-    },
-    "Ensuite : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next: %@"
-          }
-        }
-      }
-    },
     "Objectif %@" : {
       "localizations" : {
         "en" : {
@@ -2088,6 +2048,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sets the set's objective"
+          }
+        }
+      }
+    },
+    "Série %lld faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld done"
+          }
+        }
+      }
+    },
+    "Série %lld · objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld · objective"
+          }
+        }
+      }
+    },
+    "Répétitions et charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps and load"
           }
         }
       }

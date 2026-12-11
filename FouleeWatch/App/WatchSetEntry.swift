@@ -60,25 +60,27 @@ struct WatchSetEntry: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Stepper(value: $reps, in: StrengthEntry.repsRange) {
-                    Text("\(reps)")
-                        .scaledNumericFont(size: 28, weight: .semibold)
-                }
-                .accessibilityLabel(Text("Répétitions"))
-                .accessibilityValue(Text("\(reps)"))
+                WatchCrownNumber(
+                    label: "Répétitions",
+                    text: "\(reps)",
+                    spoken: "\(reps)",
+                    value: Binding(get: { Double(reps) }, set: { reps = Int($0.rounded()) }),
+                    range: Double(StrengthEntry.repsRange.lowerBound)...Double(StrengthEntry.repsRange.upperBound),
+                    step: 1
+                )
 
                 Toggle("Poids du corps", isOn: $atBodyWeight)
                 if !atBodyWeight, let emptyWeight {
                     plates(on: emptyWeight)
                 } else if !atBodyWeight {
-                    Stepper(value: $load, in: StrengthEntry.loadRange, step: step) {
-                        Text(loadText(kilograms: load))
-                            .scaledNumericFont(size: 22, weight: .semibold)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .accessibilityLabel(Text("Charge"))
-                    .accessibilityValue(Text(spokenLoadText(kilograms: load)))
+                    WatchCrownNumber(
+                        label: "Charge",
+                        text: loadText(kilograms: load),
+                        spoken: spokenLoadText(kilograms: load),
+                        value: $load,
+                        range: StrengthEntry.loadRange,
+                        step: step
+                    )
                 }
                 if !atBodyWeight {
                     Picker("Pas", selection: $step) {
@@ -105,20 +107,16 @@ struct WatchSetEntry: View {
         Text("À vide \(loadText(kilograms: emptyWeight))")
             .font(.footnote)
             .foregroundStyle(.secondary)
-        Stepper(
+        WatchCrownNumber(
+            label: "Disques ajoutés",
+            text: "+ \(loadText(kilograms: max(0, load - emptyWeight)))",
+            spoken: spokenLoadText(kilograms: max(0, load - emptyWeight)),
             value: Binding(get: { max(0, load - emptyWeight) }, set: { load = emptyWeight + $0 }),
-            in: 0...(StrengthEntry.loadRange.upperBound - emptyWeight),
+            range: 0...(StrengthEntry.loadRange.upperBound - emptyWeight),
             step: step
-        ) {
-            Text("+ \(loadText(kilograms: max(0, load - emptyWeight)))")
-                .scaledNumericFont(size: 22, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-        }
-        .accessibilityLabel(Text("Disques ajoutés"))
-        .accessibilityValue(Text(spokenLoadText(kilograms: max(0, load - emptyWeight))))
+        )
         Text("Total \(loadText(kilograms: load))")
-            .font(.footnote.weight(.semibold))
+            .font(.headline)
             .monospacedDigit()
             .accessibilityLabel(Text("Charge totale"))
             .accessibilityValue(Text(spokenLoadText(kilograms: load)))
