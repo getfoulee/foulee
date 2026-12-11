@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.63",
+    "items": [
+      {
+        "icon": "dumbbell",
+        "title": {
+          "fr": "Le renfo à ton rythme",
+          "en": "Strength at your pace"
+        },
+        "text": {
+          "fr": "Ta machine, ton objectif, et chaque série démarre quand tu es prêt.",
+          "en": "Your machine, your objective, and each set starts when you are ready."
+        }
+      },
+      {
+        "icon": "arrow.left.arrow.right",
+        "title": {
+          "fr": "Repos ou autre exercice",
+          "en": "Rest or another exercise"
+        },
+        "text": {
+          "fr": "Après une série, repose-toi ou passe direct à une autre machine.",
+          "en": "After a set, rest or move straight to another machine."
+        }
+      },
+      {
+        "icon": "building.2",
+        "title": {
+          "fr": "Tes salles, tes disques",
+          "en": "Your gyms, your plates"
+        },
+        "text": {
+          "fr": "Note le poids à vide de tes machines : la montre compte les disques.",
+          "en": "Note what your machines weigh empty: your watch counts the plates."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.62",
     "items": [
       {
