@@ -412,6 +412,9 @@ nonisolated func healthKitWorkoutSummaries(
                 return
             }
             let workouts = (samples as? [HKWorkout]) ?? []
+            // The sets the watch kept on its workouts, for those whose
+            // transfer never reached this iPhone (#995).
+            SessionDetailStore.addMissing(workouts.compactMap { SessionDetail(workoutMetadata: $0.metadata) })
             let summaries = workouts.map(WorkoutSummary.init(workout:))
             continuation.resume(returning: summaries)
         }

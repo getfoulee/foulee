@@ -266,6 +266,7 @@ struct WatchStrengthTests {
         #expect(detail.intervals == nil)
         let id = try #require(detail.strength?.sets.first?.exercise)
         #expect(detail.exerciseName(id) == "Presse à mollets")
+        #expect(stub.stampedDetails == [detail], "kept in Santé too, for a transfer that never arrives")
     }
 
     @Test("A session with nothing to tell sends nothing")

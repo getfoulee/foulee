@@ -23,6 +23,15 @@ nonisolated enum SessionDetailStore {
         }
     }
 
+    /// The details found on workouts read from Santé (#995), kept where the
+    /// watch's transfer never arrived; the ones already kept stay.
+    static func addMissing(_ found: [SessionDetail], to defaults: UserDefaults = .standard) {
+        guard !found.isEmpty else { return }
+        lock.withLockUnchecked {
+            write(SessionDetails.addingMissing(found, to: read(from: defaults)), to: defaults)
+        }
+    }
+
     /// The details of the workouts of an outing, first leg first.
     static func details(of legs: [OutingLeg], in defaults: UserDefaults = .standard) -> [SessionDetail] {
         lock.withLockUnchecked {

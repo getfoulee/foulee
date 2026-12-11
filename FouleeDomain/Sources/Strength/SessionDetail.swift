@@ -85,8 +85,26 @@ nonisolated public struct SessionDetail: Codable, Equatable, Identifiable, Senda
     /// The detail a user info carries; `nil` for any other user info, and
     /// for one written by a newer watch app this iPhone cannot read right.
     public init?(transferUserInfo userInfo: [String: Any]) {
-        guard let data = userInfo[Self.transferKey] as? Data,
-              let detail = try? JSONDecoder().decode(Self.self, from: data),
+        guard let data = userInfo[Self.transferKey] as? Data else { return nil }
+        self.init(json: data)
+    }
+
+    /// What the watch stamps on the workout (#995): HealthKit metadata keeps
+    /// strings, not data, so the JSON as text.
+    public var workoutMetadata: [String: Any] {
+        guard let data = try? JSONEncoder().encode(self), let text = String(data: data, encoding: .utf8) else { return [:] }
+        return [FouleeWorkoutMetadata.sessionDetail: text]
+    }
+
+    /// The detail a workout carries (#995); `nil` without one, or for one a
+    /// newer watch app wrote.
+    public init?(workoutMetadata metadata: [String: Any]?) {
+        guard let text = metadata?[FouleeWorkoutMetadata.sessionDetail] as? String else { return nil }
+        self.init(json: Data(text.utf8))
+    }
+
+    private init?(json data: Data) {
+        guard let detail = try? JSONDecoder().decode(Self.self, from: data),
               detail.version <= Self.currentVersion else { return nil }
         self = detail
     }
@@ -103,6 +121,14 @@ nonisolated public enum SessionDetails {
         guard !detail.isEmpty else { return list }
         let others = list.filter { $0.leg != detail.leg }
         return Array((others + [detail]).sorted { $0.start > $1.start }.prefix(limit))
+    }
+
+    /// `found` added, read back from Santé (#995), but only where `list` has
+    /// no detail of the same leg: what the watch sent, or the person
+    /// corrected on the iPhone, always wins.
+    public static func addingMissing(_ found: [SessionDetail], to list: [SessionDetail]) -> [SessionDetail] {
+        let known = Set(list.map(\.leg))
+        return found.filter { !known.contains($0.leg) }.reduce(list) { adding($1, to: $0) }
     }
 
     /// The details of the workouts of an outing, first leg first.

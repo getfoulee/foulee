@@ -84,6 +84,7 @@ final class WorkoutHealthKitStub {
     private(set) var resumeCalls = 0
     /// The climb each leg was stamped with, in call order (issue #535).
     private(set) var climbs: [Elevation] = []
+    private(set) var stampedDetails: [SessionDetail] = []
     /// The sport each session was stamped with when it opened (#744).
     private(set) var sportTags: [String] = []
     /// The activities begun inside a multisport session, with their dates (#754).
@@ -196,11 +197,9 @@ final class WorkoutHealthKitStub {
             pause: { self.pauseCalls += 1 },
             resume: { self.resumeCalls += 1 },
             addMetadata: { metadata in
-                if let tag = metadata[FouleeWorkoutMetadata.sport] as? String {
-                    self.sportTags.append(tag)
-                } else {
-                    self.climbs.append(Elevation(metadata: metadata))
-                }
+                let tag = metadata[FouleeWorkoutMetadata.sport] as? String, detail = SessionDetail(workoutMetadata: metadata)
+                if let tag { self.sportTags.append(tag) } else if let detail { self.stampedDetails.append(detail) }
+                if tag == nil, detail == nil { self.climbs.append(Elevation(metadata: metadata)) }
             },
             beginActivity: { configuration, date in
                 self.begunActivities.append((configuration.activityType, date))

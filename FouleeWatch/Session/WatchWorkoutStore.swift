@@ -199,7 +199,7 @@ final class WatchWorkoutStore: NSObject {
         climb.stop()
         let end = clock()
         finishTrace()
-        sendSessionDetail(endingAt: end)
+        let detail = sendSessionDetail(endingAt: end)
         // Close the leg in flight so every leg of the outing has an end, and
         // the summary can give each sport its own figures (issue #265).
         finishedLegs.append(legInFlight(endingAt: end))
@@ -218,6 +218,7 @@ final class WatchWorkoutStore: NSObject {
             return
         }
         await stampClimb(on: handle, from: legStartedAt, to: end)
+        await stamp(detail, on: handle)
         let locations = route.locations
         let saved = await runOrTrap("enregistrement de la séance") {
             try await bounded(Self.saveDeadline) {
