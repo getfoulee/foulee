@@ -4,14 +4,12 @@ import SwiftUI
 import WatchKit
 
 /// Between two sets (#876): once a set of a free session is done, « Repos »
-/// or « Autre exercice » (#981); the rest counted down, large, then the time
-/// since it ended, the set to come, and « Commencer la série » — the next
-/// set never starts on its own, the person may still be on the way to the
-/// machine.
+/// or « Autre exercice » (#981); the rest counted down, large, the set to
+/// come, and « Commencer la série » to cut it short.
 ///
 /// Buzzes ten seconds before the end of the rest and at the end, when it
-/// hands back to the store so the screen shows the wait even between two
-/// batches from HealthKit.
+/// hands back to the store, which then waits for the next set (#994) even
+/// between two batches from HealthKit.
 struct WatchStrengthRest: View {
     let status: StrengthStatus
     var isPaused = false
@@ -67,8 +65,7 @@ struct WatchStrengthRest: View {
         }
     }
 
-    /// The set just done, the rest left, or once it is over, the time since
-    /// it ended.
+    /// The set just done, or the rest left.
     @ViewBuilder private var timer: some View {
         if status.awaitsChoice {
             Label("Série \(status.sets) terminée", systemImage: "checkmark")
@@ -85,16 +82,6 @@ struct WatchStrengthRest: View {
                 .minimumScaleFactor(0.5)
                 .accessibilityLabel(Text("Repos restant"))
                 .accessibilityValue(spokenDurationText(seconds: restUntil.timeIntervalSinceNow))
-        } else if let readySince = status.readySince {
-            Text("Repos terminé")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(timerInterval: readySince...Date.distantFuture, countsDown: false)
-                .scaledNumericFont(size: 34, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .accessibilityLabel(Text("Depuis la fin du repos"))
-                .accessibilityValue(spokenDurationText(seconds: Date.now.timeIntervalSince(readySince)))
         }
     }
 
@@ -121,25 +108,17 @@ struct WatchStrengthRest: View {
     }
 }
 
-/// Under the figures (#876): the set to come or under way, and the one
-/// action of the page — « Commencer la série » before the first set,
-/// « Série terminée » during one.
+/// Under the figures of a set under way (#876): what it is, and the one
+/// action of the page, « Série terminée ».
 struct WatchStrengthSetButton: View {
     let status: StrengthStatus
-    var onStartSet: () -> Void
     var onFinishSet: () -> Void
 
     var body: some View {
         VStack(spacing: 4) {
             heading
-            if status.readySince != nil {
-                Button("Commencer la série", systemImage: "play.fill", action: onStartSet)
-                    .tint(SessionActivity.strength.tint)
-                    .accessibilityHint(Text("Lance la série quand tu es en place"))
-            } else {
-                Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
-                    .tint(SessionActivity.strength.tint)
-            }
+            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
+                .tint(SessionActivity.strength.tint)
         }
     }
 

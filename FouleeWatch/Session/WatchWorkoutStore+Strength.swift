@@ -10,12 +10,11 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     /// Since when the next set waits for « Commencer la série »; `nil`
     /// during a set or a rest.
     var readySince: Date?
+    /// When the set under way started; `nil` outside a set (#994).
+    var setStartedAt: Date?
     /// A set of a free session just done, waiting for « Repos » or « Autre
     /// exercice » (#981).
     var awaitsChoice = false
-    /// The next set's exercise was chosen with « Autre exercice »: no rest
-    /// came before it (#981).
-    var switchedExercise = false
     var rest: RestDuration
     /// The exercise of the last set, which the next one carries (#878).
     var exerciseName: String?
@@ -32,11 +31,10 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var plannedExerciseName: String?
     var plannedCount: Int?
 
-    /// A set just done, a rest, or the wait after one: the screen shows the
-    /// rest page rather than the figures. The wait before the first set, or
-    /// before another exercise, keeps the figures.
+    /// A set just done, or a rest: the screen shows the rest page. The wait
+    /// for a set has its own page, and a set its figures (#994).
     var isBetweenSets: Bool {
-        awaitsChoice || restUntil != nil || (readySince != nil && sets > 0 && !switchedExercise)
+        awaitsChoice || restUntil != nil
     }
 }
 
@@ -119,14 +117,15 @@ extension WatchWorkoutStore {
         let restUntil: Date? = if case .rest(_, let until) = tracker.phase { until } else { nil }
         let readySince: Date? = if case .ready(let since) = tracker.phase { since } else { nil }
         let awaitsChoice = if case .done = tracker.phase { true } else { false }
+        let setStartedAt: Date? = if case .effort(let since) = tracker.phase { since } else { nil }
         let last = tracker.carried
         let exercise = last?.exercise.flatMap { exerciseLibrary.exercise($0) }
         return StrengthStatus(
             sets: tracker.sets.count,
             restUntil: restUntil,
             readySince: readySince,
+            setStartedAt: setStartedAt,
             awaitsChoice: awaitsChoice,
-            switchedExercise: tracker.next != nil,
             rest: restDuration,
             exerciseName: exercise?.name,
             reps: last?.reps,

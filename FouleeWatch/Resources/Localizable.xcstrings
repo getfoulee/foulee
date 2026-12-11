@@ -1862,26 +1862,6 @@
         }
       }
     },
-    "Repos terminé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest over"
-          }
-        }
-      }
-    },
-    "Depuis la fin du repos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Since the rest ended"
-          }
-        }
-      }
-    },
     "Lance la série suivante" : {
       "localizations" : {
         "en" : {
@@ -2038,6 +2018,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total load"
+          }
+        }
+      }
+    },
+    "Changer d'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change exercise"
+          }
+        }
+      }
+    },
+    "Choisis l'exercice de la série à venir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the exercise of the next set"
+          }
+        }
+      }
+    },
+    "Durée de la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set duration"
           }
         }
       }

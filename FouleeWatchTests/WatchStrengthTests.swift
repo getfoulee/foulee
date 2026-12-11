@@ -43,6 +43,17 @@ struct WatchStrengthTests {
         #expect(status.rest == .standard)
     }
 
+    @Test("The set's own clock starts at « Commencer la série », not before")
+    func setClock() async throws {
+        let (stub, store) = await strength(startingSet: false)
+        stub.clock.advance(by: 90)
+        #expect(try #require(status(store)).setStartedAt == nil)
+        store.startSet()
+        #expect(try #require(status(store)).setStartedAt == stub.clock.now)
+        await store.finishSet()
+        #expect(try #require(status(store)).setStartedAt == nil)
+    }
+
     @Test("No set is recorded before « Commencer la série »")
     func waitsForStart() async throws {
         let (stub, store) = await strength(startingSet: false)

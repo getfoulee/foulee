@@ -55,6 +55,19 @@ struct StrengthSetTrackerTests {
         ])
     }
 
+    @Test("The exercise of the set waiting can change, and the wait goes on")
+    func switchWhileWaiting() {
+        let back = StrengthExerciseID(rawValue: "lat-pulldown")
+        var tracker = StrengthSetTracker(start: start)
+        tracker.switchExercise(to: back, earlier: StrengthSetDetails(exercise: back, reps: 12, loadKilograms: 35))
+        #expect(tracker.phase == .ready(since: start))
+        #expect(tracker.carried == StrengthSetDetails(exercise: back, reps: 12, loadKilograms: 35))
+
+        tracker.startSet(at: at(10))
+        tracker.switchExercise(to: nil)
+        #expect(tracker.phase == .effort(since: at(10)), "never during a set")
+    }
+
     @Test("A routine goes on to its rest, with no question")
     func routineRests() {
         var tracker = StrengthSetTracker(start: start)
