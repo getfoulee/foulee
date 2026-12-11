@@ -68,6 +68,26 @@ struct StrengthSetTrackerTests {
         #expect(tracker.phase == .effort(since: at(10)), "never during a set")
     }
 
+    @Test("The target set for the next set is what it records, then what is done carries on")
+    func target() throws {
+        let press = StrengthExerciseID(rawValue: "leg-press")
+        var tracker = StrengthSetTracker(start: start)
+        tracker.open(with: StrengthSetDetails(exercise: press, reps: 10, loadKilograms: 80))
+        tracker.startSet(at: start)
+        tracker.finishSet(at: at(40), rest: .standard)
+        tracker.updateLastSet(exercise: press, reps: 8, loadKilograms: 80)
+        #expect(tracker.carried == StrengthSetDetails(exercise: press, reps: 8, loadKilograms: 80), "what was done, by default")
+
+        tracker.rest(.standard)
+        tracker.setTarget(reps: 10, loadKilograms: 90)
+        #expect(tracker.sets.last?.reps == 8, "the set done stays as corrected")
+        tracker.startSet(at: at(150))
+        tracker.finishSet(at: at(190), rest: .standard)
+        let second = try #require(tracker.sets.last)
+        #expect(StrengthSetDetails(second) == StrengthSetDetails(exercise: press, reps: 10, loadKilograms: 90))
+        #expect(tracker.next == nil)
+    }
+
     @Test("A routine goes on to its rest, with no question")
     func routineRests() {
         var tracker = StrengthSetTracker(start: start)

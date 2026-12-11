@@ -15,6 +15,10 @@ struct WatchSetEntry: View {
     /// « Valider » during the rest, « Démarrer » before a free session (#949).
     var confirmTitle: LocalizedStringKey = "Valider"
     var confirmIcon = "checkmark"
+    /// « Série » for a set done, « Objectif » for one to come (#997).
+    var title: LocalizedStringKey = "Série"
+    /// « La dernière fois : 10 × 40 kg », under an objective (#997).
+    var lastTime: String?
     var onSave: (_ reps: Int, _ loadKilograms: Double?) -> Void
 
     @State private var reps: Int
@@ -31,11 +35,15 @@ struct WatchSetEntry: View {
         loadKilograms: Double?,
         equipment: StrengthEquipment?,
         emptyWeight: Double? = nil,
+        title: LocalizedStringKey = "Série",
+        lastTime: String? = nil,
         confirmTitle: LocalizedStringKey = "Valider",
         confirmIcon: String = "checkmark",
         onSave: @escaping (Int, Double?) -> Void
     ) {
         self.confirmTitle = confirmTitle
+        self.title = title
+        self.lastTime = lastTime
         self.confirmIcon = confirmIcon
         self.onSave = onSave
         let equipment = equipment ?? .other
@@ -77,13 +85,19 @@ struct WatchSetEntry: View {
                         ForEach(StrengthEntry.loadSteps, id: \.self) { Text(loadText(kilograms: $0)).tag($0) }
                     }
                 }
+                if let lastTime {
+                    Text("La dernière fois : \(lastTime)")
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
                 Button(confirmTitle, systemImage: confirmIcon) {
                     onSave(reps, atBodyWeight ? nil : load)
                 }
                 .tint(SessionActivity.strength.tint)
             }
         }
-        .navigationTitle("Série")
+        .navigationTitle(title)
     }
 
     /// « À vide 50 kg », the plates added with the crown, and the total.

@@ -11,22 +11,29 @@ struct WatchStrengthWaiting: View {
     var onStart: () -> Void
     /// « Changer d'exercice »: the set to come, done on another (#994).
     var onChangeExercise: () -> Void
+    /// The objective, tapped to change it (#997).
+    var onSetTarget: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 6) {
-            VStack(spacing: 2) {
-                Text(title)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.center)
-                Text(subtitle)
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(SessionActivity.strength.tint)
-                    .multilineTextAlignment(.center)
+            Button(action: onSetTarget) {
+                VStack(spacing: 2) {
+                    Text(title)
+                        .font(.title3.weight(.semibold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                    Text(subtitle)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(SessionActivity.strength.tint)
+                        .multilineTextAlignment(.center)
+                }
             }
+            .buttonStyle(.plain)
+            .disabled(status.planned != nil)
             .accessibilityElement(children: .combine)
+            .accessibilityHint(Text("Règle l'objectif de la série"))
             Button("Commencer la série", systemImage: "play.fill", action: onStart)
                 .tint(SessionActivity.strength.tint)
                 .disabled(isPaused)

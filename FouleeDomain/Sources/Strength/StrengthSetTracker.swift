@@ -138,6 +138,17 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         phase = .ready(since: waitingSince)
     }
 
+    /// « Objectif » (#997): the reps and load aimed at for the set to come
+    /// or under way, on its exercise. What is done can still differ, and is
+    /// corrected after the set.
+    public mutating func setTarget(reps: Int?, loadKilograms: Double?) {
+        next = StrengthSetDetails(
+            exercise: carried?.exercise,
+            reps: reps.map { max(0, $0) },
+            loadKilograms: loadKilograms.map { max(0, $0) }
+        )
+    }
+
     /// « Commencer la série »: the next set starts at `now`, ending the rest
     /// early if one is under way. Ignored during a set.
     public mutating func startSet(at now: Date) {

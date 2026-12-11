@@ -356,6 +356,49 @@ extension WatchStrengthTests {
     }
 }
 
+/// A free session from the first exercise to the summary (#997).
+extension WatchStrengthTests {
+    @Test("A free session: objective, set, « Fait », next objective, other exercise, summary")
+    func freeSession() async throws {
+        let (stub, store) = await strength(startingSet: false)
+        let press = StrengthExerciseID(rawValue: "leg-press")
+        let back = StrengthExerciseID(rawValue: "lat-pulldown")
+        store.openStrength(with: StrengthSetDetails(exercise: press, reps: 10, loadKilograms: 90))
+        let waiting = try #require(status(store))
+        #expect(waiting.readySince != nil)
+        #expect(waiting.reps == 10)
+
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        store.enterSet(reps: 8, loadKilograms: 90)
+        let done = try #require(status(store))
+        #expect(done.doneReps == 8)
+        #expect(done.reps == 8, "the next set aims at what was done, by default")
+
+        store.takeRest()
+        store.setTarget(reps: 10, loadKilograms: 95)
+        let resting = try #require(status(store))
+        #expect(resting.doneReps == 8)
+        #expect(resting.reps == 10)
+        #expect(resting.loadKilograms == 95)
+
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        store.switchExercise(to: back)
+        store.setTarget(reps: 12, loadKilograms: 35)
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+
+        let recap = try #require(status(store)).recap
+        #expect(recap.map(\.name) == [press, back].map { StrengthCatalog.exercise($0)?.name })
+        #expect(recap.count == 2)
+        #expect(store.strength?.sets.map(\.loadKilograms) == [90, 95, 35])
+    }
+}
+
 final class Sent {
     var details: [SessionDetail] = []
 }

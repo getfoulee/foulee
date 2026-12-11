@@ -17,8 +17,10 @@ struct WatchStrengthRest: View {
     var onEnd: () -> Void
     /// « Exercice »: names the set just done (#878).
     var onPickExercise: () -> Void = {}
-    /// « 10 × 40 kg »: its reps and load (#877).
+    /// « Fait : 10 × 40 kg »: its reps and load (#877).
     var onEnterSet: () -> Void = {}
+    /// « Ensuite : série 2 · 10 × 40 kg »: the next set's objective (#997).
+    var onSetTarget: () -> Void = {}
     /// « Repos » and « Autre exercice », once a set of a free session is
     /// done (#981).
     var onRest: () -> Void = {}
@@ -27,23 +29,29 @@ struct WatchStrengthRest: View {
     var body: some View {
         VStack(spacing: 6) {
             timer
-            if !status.awaitsChoice {
-                Text(nextText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+            if status.exerciseName == nil, status.planned == nil {
+                Button("Choisir l'exercice", action: onPickExercise)
+                    .accessibilityHint(Text("Nomme la série que tu viens de faire"))
             }
-            Button(action: onPickExercise) {
-                Text(status.exerciseName ?? String(localized: "Choisir l'exercice"))
-                    .lineLimit(2)
+            Button(action: onEnterSet) {
+                Text(doneText)
+                    .monospacedDigit()
+                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .accessibilityHint(Text("Nomme la série que tu viens de faire"))
-            Button(action: onEnterSet) {
-                Text(setText(reps: status.reps, loadKilograms: status.loadKilograms) ?? String(localized: "Répétitions et charge"))
-                    .monospacedDigit()
+            .accessibilityHint(Text("Corrige les répétitions et la charge de la série faite"))
+            if !status.awaitsChoice {
+                Button(action: onSetTarget) {
+                    Text(nextText)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .multilineTextAlignment(.center)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(SessionActivity.strength.tint)
+                .accessibilityHint(Text("Règle l'objectif de la série suivante"))
+                .disabled(status.planned != nil)
             }
-            .accessibilityHint(Text("Règle les répétitions et la charge à la couronne"))
             if status.awaitsChoice {
                 Button(action: onRest) {
                     Label(String(localized: "Repos \(status.rest.label())"), systemImage: "timer")
@@ -85,10 +93,21 @@ struct WatchStrengthRest: View {
         }
     }
 
-    /// « Série 3 ensuite », or under a routine « Ensuite : Squat 1/4 ».
+    /// « Fait : 10 × 40 kg », or « Fait : répétitions et charge » before
+    /// any is entered.
+    private var doneText: String {
+        let done = setText(reps: status.doneReps, loadKilograms: status.doneLoadKilograms)
+            ?? String(localized: "répétitions et charge")
+        return String(localized: "Fait : \(done)")
+    }
+
+    /// « Ensuite : série 3 · 10 × 40 kg », or under a routine « Ensuite :
+    /// Squat 1/4 ».
     private var nextText: String {
         guard let planned = status.planned, let name = status.plannedExerciseName else {
-            return String(localized: "Série \(status.sets + 1) ensuite")
+            let target = setText(reps: status.reps, loadKilograms: status.loadKilograms)
+            let set = String(localized: "série \(status.sets + 1)")
+            return String(localized: "Ensuite : \([set, target].compactMap(\.self).joined(separator: " · "))")
         }
         return String(localized: "Ensuite : \(name) \(planned.number)/\(planned.ofSets)")
     }
@@ -140,6 +159,13 @@ struct WatchStrengthSetButton: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(Text("\(status.sets) séries terminées"))
+            if let target = setText(reps: status.reps, loadKilograms: status.loadKilograms) {
+                // The objective set before the set (#997).
+                Text("Objectif \(target)")
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(SessionActivity.strength.tint)
+            }
         }
     }
 }
@@ -160,6 +186,7 @@ struct WatchStrengthActions {
     var enterSet: (_ reps: Int, _ loadKilograms: Double?) -> Void = { _, _ in }
     var skipExercise: () -> Void = {}
     var addSet: () -> Void = {}
+    var setTarget: (_ reps: Int, _ loadKilograms: Double?) -> Void = { _, _ in }
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button

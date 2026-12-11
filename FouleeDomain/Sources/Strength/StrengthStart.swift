@@ -55,6 +55,12 @@ nonisolated public struct StrengthLastSets: Equatable, Sendable {
 
     /// The first set of `exercise` as « Planifier » offers it: the reps and
     /// load of its last set, or nothing yet, for the entry's defaults.
+    /// « La dernière fois : 10 × 40 kg » (#997); `nil` for an exercise never
+    /// done, or done with nothing entered.
+    public func lastTimeText(of exercise: StrengthExerciseID, locale: Locale = .app) -> String? {
+        byExercise[exercise.rawValue].flatMap { setText(reps: $0.reps, loadKilograms: $0.loadKilograms, locale: locale) }
+    }
+
     public func firstSet(of exercise: StrengthExerciseID) -> StrengthSetDetails {
         let last = byExercise[exercise.rawValue]
         return StrengthSetDetails(exercise: exercise, reps: last?.reps, loadKilograms: last?.loadKilograms)
