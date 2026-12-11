@@ -78,6 +78,11 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         update { $0.routines = book }
     }
 
+    /// The gyms changed on the iPhone (#983).
+    func publish(gyms book: GymBook) {
+        update { $0.gyms = book }
+    }
+
     func send(_ payload: WatchSyncPayload) {
         var stamped = payload
         Self.stampLocalSettings(on: &stamped)

@@ -6326,6 +6326,136 @@
           }
         }
       }
+    },
+    "Salles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyms"
+          }
+        }
+      }
+    },
+    "Ta montre te demande ta salle au début d'une séance de renfo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch asks for your gym when a strength session starts."
+          }
+        }
+      }
+    },
+    "Aucune salle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No gym"
+          }
+        }
+      }
+    },
+    "Note le poids à vide des barres et des machines de ta salle : ta montre ajoutera les disques." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note what your gym's bars and machines weigh empty: your watch will add the plates."
+          }
+        }
+      }
+    },
+    "Ajouter une salle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a gym"
+          }
+        }
+      }
+    },
+    "Ma salle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My gym"
+          }
+        }
+      }
+    },
+    "%lld poids à vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld empty weights"
+          }
+        }
+      }
+    },
+    "À vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        }
+      }
+    },
+    "Poids à vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty weight"
+          }
+        }
+      }
+    },
+    "Ajouter une machine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a machine"
+          }
+        }
+      }
+    },
+    "Le poids de la barre ou du plateau sans disque. Sur ta montre, tu n'entres que les disques ajoutés." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the bar or the sled weighs with no plate. On your watch, you only enter the plates added."
+          }
+        }
+      }
+    },
+    "Poids à vide des machines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty weight of the machines"
+          }
+        }
+      }
+    },
+    "%lld salles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gyms"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

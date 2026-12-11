@@ -41,7 +41,7 @@ nonisolated public struct Gym: Codable, Equatable, Identifiable, Sendable {
 }
 
 /// Every gym, as the iPhone keeps them and the watch receives them (#982).
-nonisolated public struct GymBook: WatchBook, Equatable {
+nonisolated public struct GymBook: WatchItemBook, Equatable {
     public static let currentVersion = 1
     public static let transferKey = "gyms"
     public static let storageKey = "gyms.book"
@@ -54,6 +54,14 @@ nonisolated public struct GymBook: WatchBook, Equatable {
         version = Self.currentVersion
         self.updatedAt = updatedAt
         self.gyms = gyms
+    }
+
+    public var items: [Gym] {
+        gyms
+    }
+
+    public init(updatedAt: Date, items: [Gym]) {
+        self.init(updatedAt: updatedAt, gyms: items)
     }
 
     public func gym(_ id: UUID?) -> Gym? {

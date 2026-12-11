@@ -38,6 +38,14 @@ nonisolated public extension WatchBook {
     }
 }
 
+/// A book that is a list the iPhone edits: routines, gyms.
+nonisolated public protocol WatchItemBook: WatchBook {
+    associatedtype Item: Identifiable, Equatable, Sendable
+
+    var items: [Item] { get }
+    init(updatedAt: Date, items: [Item])
+}
+
 /// Where a device keeps a `WatchBook`.
 nonisolated public enum WatchBookStore<Book: WatchBook> {
     /// What `store` keeps; `nil` before any.

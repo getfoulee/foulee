@@ -16,6 +16,7 @@ struct SettingsScreen: View {
     @State private var access = AccessStore()
     /// Read once when Réglages opens (#917), not on each pass of its body.
     @State private var routines = RoutineStore()
+    @State private var gyms = GymStore()
     @Environment(\.scenePhase) private var scenePhase
 
     /// A sheet presented from a sheet doesn't inherit the theme — resolve it
@@ -48,6 +49,10 @@ struct SettingsScreen: View {
                             ))
                             Divider()
                             link(.routines, summary: String(localized: "\(routines.routines.count) routines pour ta montre"))
+                            Divider()
+                            link(.gyms, summary: gyms.items.isEmpty
+                                ? String(localized: "Poids à vide des machines")
+                                : String(localized: "\(gyms.items.count) salles"))
                         }
                         GlassSection {
                             link(.notifications, summary: SettingsSummary.notifications(
@@ -76,7 +81,14 @@ struct SettingsScreen: View {
             .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: SettingsPage.self) { page in
-                SettingsPageView(page: page, preferences: preferences, permission: permission, access: access, routines: routines)
+                SettingsPageView(
+                    page: page,
+                    preferences: preferences,
+                    permission: permission,
+                    access: access,
+                    routines: routines,
+                    gyms: gyms
+                )
             }
         }
         .task { await refresh() }

@@ -79,7 +79,7 @@ nonisolated public struct Routine: Codable, Equatable, Identifiable, Sendable {
 /// Every routine, as the iPhone keeps them and the watch receives them
 /// (#883). Dated, so the watch keeps the newest whatever the order of
 /// delivery.
-nonisolated public struct RoutineBook: WatchBook, Equatable {
+nonisolated public struct RoutineBook: WatchItemBook, Equatable {
     public static let currentVersion = 1
 
     public var version: Int
@@ -118,6 +118,14 @@ nonisolated public struct RoutineBook: WatchBook, Equatable {
 
     public static let transferKey = "routines"
     public static let storageKey = "routines.book"
+
+    public var items: [Routine] {
+        routines
+    }
+
+    public init(updatedAt: Date, items: [Routine]) {
+        self.init(updatedAt: updatedAt, routines: items)
+    }
 }
 
 /// Where a device keeps its routines (#883).
