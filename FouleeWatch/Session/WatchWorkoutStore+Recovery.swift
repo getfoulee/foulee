@@ -34,6 +34,7 @@ extension WatchWorkoutStore {
         // Read before `adopt`, which clears it for a fresh session.
         let intervalRun = savedIntervalRun()
         let routinePlan = savedRoutinePlan()
+        let savedStrength = savedStrength()
         await adopt(
             recovered.handle,
             activity: recovered.activity,
@@ -58,7 +59,9 @@ extension WatchWorkoutStore {
                 enter(.swim, at: now)
             }
         }
-        restoreStrength(startedAt: recovered.startedAt, sets: recovered.segments, plan: routinePlan)
+        restoreStrength(
+            startedAt: recovered.startedAt, sets: recovered.segments, plan: routinePlan, saved: savedStrength
+        )
         intervals = intervalRun
         saveIntervals()
         refreshActivityTotals(at: now)

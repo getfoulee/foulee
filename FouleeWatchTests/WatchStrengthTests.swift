@@ -7,7 +7,7 @@ import Testing
 /// Sets and rests of a strength session on the wrist (#876).
 @Suite("Watch strength sets")
 struct WatchStrengthTests {
-    private final class Preferences: SettingsKeyValueStore {
+    final class Preferences: SettingsKeyValueStore {
         var values: [String: Any] = [:]
         func object(forKey key: String) -> Any? { values[key] }
         func set(_ value: Any?, forKey key: String) { values[key] = value }
