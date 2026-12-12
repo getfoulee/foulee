@@ -316,6 +316,26 @@
         }
       }
     },
+    "Masquer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
+    "Revient à l'accueil de ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns to your watch's home screen"
+          }
+        }
+      }
+    },
     "course en trail" : {
       "localizations" : {
         "en" : {

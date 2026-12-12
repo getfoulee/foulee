@@ -16,6 +16,8 @@ struct WatchPhoneSessionPager: View {
     var isSending: Bool
     var errorMessage: String?
     var onCommand: (PhoneSessionCommand) -> Void
+    /// « Masquer », offered once the phone has gone quiet (#1008).
+    var onHide: (() -> Void)?
 
     // Opens on the figures, with the controls one swipe to the left.
     // periphery:ignore - read only through `$page`, like the route page's
@@ -30,7 +32,8 @@ struct WatchPhoneSessionPager: View {
                 snapshot: snapshot,
                 metrics: metrics,
                 isSending: isSending,
-                onCommand: onCommand
+                onCommand: onCommand,
+                onHide: onHide
             )
             .tag(WatchSessionPage.controls)
             WatchSessionMetricsPage(metrics: metrics, errorMessage: errorMessage)
@@ -51,6 +54,7 @@ private struct WatchPhoneSessionControlsPage: View {
     let metrics: WatchWorkoutMetrics
     var isSending: Bool
     var onCommand: (PhoneSessionCommand) -> Void
+    var onHide: (() -> Void)?
 
     private var isPaused: Bool { snapshot.phase == .paused }
 
@@ -83,6 +87,12 @@ private struct WatchPhoneSessionControlsPage: View {
                 Text("Relevé il y a \(snapshot.sentAt, style: .relative)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+
+                // The phone no longer answers: the wrist need not wait for it.
+                if let onHide {
+                    Button("Masquer", action: onHide)
+                        .accessibilityHint("Revient à l'accueil de ta montre")
+                }
             }
             .disabled(isSending)
             .padding(.horizontal, 6)

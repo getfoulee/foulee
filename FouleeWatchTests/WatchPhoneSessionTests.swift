@@ -67,6 +67,29 @@ struct WatchPhoneSessionTests {
         #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.staleAfter + 1)) == nil)
     }
 
+    @Test("A pause is told once, so its silence lasts longer (#1008)")
+    func pausedStaysLonger() {
+        let sut = session()
+        sut.receive(snapshot(.paused))
+        #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.staleAfter + 1)) != nil)
+        #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.pausedStaleAfter + 1)) == nil)
+    }
+
+    @Test("« Masquer » is offered once the phone is quiet, and hides until it speaks again (#1008)")
+    func hideUntilTheNextWord() {
+        let sut = session()
+        sut.receive(snapshot(sentAgo: 30))
+        #expect(sut.isQuiet(at: now.addingTimeInterval(-25)) == false)
+        #expect(sut.isQuiet(at: now))
+
+        sut.hide()
+        #expect(sut.shown(at: now) == nil)
+        #expect(sut.isQuiet(at: now) == false)
+
+        sut.receive(snapshot())
+        #expect(sut.shown(at: now) != nil)
+    }
+
     // MARK: - In the wrist's own types
 
     @Test("The figures are the phone's, with no heart rate")

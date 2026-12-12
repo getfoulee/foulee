@@ -27,20 +27,25 @@ struct WatchRootView: View {
         Group {
             switch store.state {
             case .idle:
-                if let snapshot = phoneSession.shown(at: .now) {
-                    WatchPhoneSessionPager(
-                        snapshot: snapshot,
-                        isSending: phoneSession.isSending,
-                        errorMessage: phoneSession.errorMessage,
-                        onCommand: { command in Task { await phoneSession.send(command) } }
-                    )
-                } else if showsWelcome {
-                    WatchWelcomeView {
-                        WatchWelcome.markSeen()
-                        showsWelcome = false
+                // Re-read on a timer, not only on a redraw: a phone gone quiet
+                // gives the home back without a touch (#1008).
+                TimelineView(.periodic(from: .now, by: 10)) { context in
+                    if let snapshot = phoneSession.shown(at: context.date) {
+                        WatchPhoneSessionPager(
+                            snapshot: snapshot,
+                            isSending: phoneSession.isSending,
+                            errorMessage: phoneSession.errorMessage,
+                            onCommand: { command in Task { await phoneSession.send(command) } },
+                            onHide: phoneSession.isQuiet(at: context.date) ? { phoneSession.hide() } : nil
+                        )
+                    } else if showsWelcome {
+                        WatchWelcomeView {
+                            WatchWelcome.markSeen()
+                            showsWelcome = false
+                        }
+                    } else {
+                        idleScreen
                     }
-                } else {
-                    idleScreen
                 }
             case .active(let metrics):
                 WatchSessionPager(
