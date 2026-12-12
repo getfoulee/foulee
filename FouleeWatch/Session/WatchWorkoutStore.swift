@@ -86,7 +86,11 @@ final class WatchWorkoutStore: NSObject {
     /// A triathlon's stage and when it began (#754); nil for any other sport.
     @ObservationIgnored var triathlon: TriathlonProgress?
     /// A strength session's sets, and where its rest and exercises are kept (#876, #878).
-    @ObservationIgnored var strength: StrengthSetTracker?
+    @ObservationIgnored var strength: StrengthSetTracker? {
+        // Kept at every change, so a relaunch finds each set's exercise,
+        // reps and load (#1005).
+        didSet { if strength != oldValue { saveStrength() } }
+    }
     @ObservationIgnored var strengthPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
     /// The interval plan under way (#880); nil without one.
     @ObservationIgnored var intervals: IntervalRun?
