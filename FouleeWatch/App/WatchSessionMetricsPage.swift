@@ -389,7 +389,6 @@ extension WatchSessionMetricsPage {
                 status: status,
                 isPaused: metrics.isPaused,
                 onStart: strength.startSet,
-                onEnd: strength.endRest,
                 onPickExercise: { isPickingExercise = true },
                 onEnterSet: { isEnteringSet = true },
                 // The next set: its machine first, then its objective (#997).

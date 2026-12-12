@@ -158,6 +158,8 @@ struct WatchSessionPager: View {
         // A set done (#876): its rest is on « Séance », whatever page was up.
         .onChange(of: metrics.strength?.sets) { page = .session }
         .sensoryFeedback(.success, trigger: metrics.strength?.sets)
+        // The end of a rest, felt whatever page is up (#1009).
+        .restAlert(until: metrics.strength?.restUntil, onEnd: strength.endRest)
         // A new interval step (#880): back to « Séance », the effort and the
         // recovery told apart on the wrist.
         .onChange(of: metrics.intervals?.stepIndex) { page = .session }
