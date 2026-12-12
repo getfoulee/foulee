@@ -188,6 +188,12 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
         }
     }
 
+    /// The pace tile's figure, its unit on the label below: « 5'25" »
+    /// (#1019).
+    var recentPaceFigure: String? {
+        recentPaceSecondsPerKm.map { paceText(secondsPerKm: $0, roundedTo: 1).replacingOccurrences(of: "/km", with: "") }
+    }
+
     /// `recentPace` as VoiceOver says it.
     private var spokenRecentPace: String? {
         recentPaceSecondsPerKm.map { pace in

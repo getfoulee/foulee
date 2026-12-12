@@ -134,8 +134,8 @@ struct WatchSessionMetricsPage: View {
     }
 
     /// The first tile of a sport with a distance: the climb for a hike or a
-    /// trail, told by it (#744), the speed for a ride (#749), the steps
-    /// otherwise.
+    /// trail, told by it (#744), the speed for a ride (#749), the pace on
+    /// foot (#1019), the steps otherwise.
     @ViewBuilder
     private var leadingFigure: some View {
         if metrics.activity.sport.descriptor.speedDisplay == .per100m {
@@ -166,6 +166,17 @@ struct WatchSessionMetricsPage: View {
                 spoken: metrics.elevation.spokenText ?? String(localized: "Aucun dénivelé"),
                 icon: FouleeIcon.climb,
                 tint: FouleeColor.success
+            )
+        } else if metrics.activity.sport.descriptor.speedDisplay == .pace {
+            // A runner's or a walker's main figure (#1019): the steps stay on
+            // the legs page and in the kilometre alert.
+            metric(
+                value: metrics.recentPaceFigure ?? "—",
+                label: "/km",
+                spoken: metrics.recentPaceSecondsPerKm.map { spokenPaceText(secondsPerKm: $0) }
+                    ?? String(localized: "Allure inconnue"),
+                icon: FouleeIcon.speed,
+                tint: MetricPalette.distance
             )
         } else {
             metric(

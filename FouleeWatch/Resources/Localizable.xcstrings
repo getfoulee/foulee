@@ -2101,6 +2101,16 @@
           }
         }
       }
+    },
+    "Allure inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace unknown"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
