@@ -121,13 +121,16 @@ struct WatchSessionPager: View {
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
-            WatchSessionRoutePage(
-                route: route,
-                cuts: WatchRoutePortion.cuts(of: metrics.legs),
-                current: metrics.activity,
-                climb: metrics.elevation
-            )
-                .tag(WatchSessionPage.route)
+            // Only for a sport that follows a route (#1021).
+            if metrics.showsRoute {
+                WatchSessionRoutePage(
+                    route: route,
+                    cuts: WatchRoutePortion.cuts(of: metrics.legs),
+                    current: metrics.activity,
+                    climb: metrics.elevation
+                )
+                    .tag(WatchSessionPage.route)
+            }
             if showsLegs {
                 WatchSessionLegsPage(metrics: metrics)
                     .tag(WatchSessionPage.legs)
