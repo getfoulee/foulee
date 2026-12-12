@@ -72,11 +72,13 @@ struct WatchKilometreAlert: View {
             }
             // Steps and cadence on one line, in the steps' colour: both count
             // the same thing, and the cadence already carries its unit.
-            Text(rhythmText)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(MetricPalette.steps)
-                .monospacedDigit()
-                .padding(.top, 2)
+            if let rhythmText {
+                Text(rhythmText)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(MetricPalette.steps)
+                    .monospacedDigit()
+                    .padding(.top, 2)
+            }
             if !split.activityText.isEmpty {
                 Label(split.activityText, systemImage: split.activity?.icon ?? "figure.mixed.cardio")
                     .font(.footnote.weight(.semibold))
@@ -92,8 +94,9 @@ struct WatchKilometreAlert: View {
         .accessibilityHint("Touche pour revenir à la séance")
     }
 
-    /// « 812 pas · 160 pas/min ».
-    private var rhythmText: String {
-        [String(localized: "\(split.steps.groupedText()) pas"), split.cadenceText].compactMap { $0 }.joined(separator: " · ")
+    /// « 812 pas · 160 pas/min », or nothing when no step was counted (#1020).
+    private var rhythmText: String? {
+        guard split.steps > 0 else { return nil }
+        return [String(localized: "\(split.steps.groupedText()) pas"), split.cadenceText].compactMap { $0 }.joined(separator: " · ")
     }
 }

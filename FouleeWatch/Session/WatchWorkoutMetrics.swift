@@ -72,6 +72,16 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// Each kilometre of the outing and what it cost (issue #301). Empty until
     /// the first is crossed.
     var splits: [KilometreSplit] = []
+
+    /// The kilometres the alert announces (#1020): only those run at a pace,
+    /// on foot. A ride, a swim or a day on skis is not told in kilometres
+    /// over the whole screen, and a kilometre ridden before a triathlon's run
+    /// is never announced when the run starts.
+    var announcedSplits: [KilometreSplit] {
+        splits.filter { split in
+            !split.activities.isEmpty && split.activities.allSatisfy { $0.sport.descriptor.speedDisplay == .pace }
+        }
+    }
     /// The outing is paused: the clock stands still and « Reprendre » takes
     /// the place of « Pause » (issue #384).
     var isPaused = false
