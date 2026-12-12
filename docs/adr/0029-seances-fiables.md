@@ -1,0 +1,57 @@
+# ADR 0029 — Des séances fiables : un seul arrêt, rien de perdu, tout borné
+
+- **Statut** : acceptée (2026-12)
+- **Issues** : épic [#1002](https://github.com/getfoulee/foulee/issues/1002) — [#1003](https://github.com/getfoulee/foulee/issues/1003) à [#1016](https://github.com/getfoulee/foulee/issues/1016), [#1096](https://github.com/getfoulee/foulee/issues/1096)
+- **Complète** : ADR 0003 (séance partagée iPhone et montre), ADR 0011 (sorties coupées en deux, reprise de la séance), ADR 0014 (fiabilité et diagnostics), ADR 0028 (renfo en salle)
+
+## Contexte
+
+L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins où une sortie pouvait être enregistrée deux fois, perdre une partie de ce qu'elle avait mesuré, ou rester bloquée. Un double appui sur « Arrêter » sur l'iPhone lançait deux enregistrements. Un crash de la montre perdait les séries de renfo et le parcours. Un arrêt pendant un changement de sport pouvait laisser une seconde séance HealthKit ouverte. Une écriture de métadonnées sans réponse retenait l'écran « Enregistrement… ». Enfin, plusieurs replis silencieux (`try?`) ne laissaient aucune trace.
+
+## Décisions
+
+### D1 — Une séance ne s'arrête qu'une fois (#1003, #1007)
+
+- Sur l'iPhone, `ActiveSessionStore` passe à l'état `stopping` avant tout `await` de `stop()`. Un second « Arrêter », une pause ou une annulation pendant l'enregistrement ne font rien. L'écran reste celui de la sortie, désactivé, jusqu'au résumé.
+- Sur la montre, `stop()` attend la fin d'un changement de sport en cours (`legChange`) avant de fermer la séance. Aucun changement de sport ne démarre pendant l'enregistrement. Une sortie ne laisse jamais deux séances HealthKit ouvertes.
+
+### D2 — Ce qui est mesuré survit à un crash de la montre (#1004, #1005, #1015)
+
+- La série en cours quand on touche « Arrêter » est une série : elle est fermée et comptée (`StrengthSetTracker.close(at:)`).
+- Les séries d'une séance de renfo sont enregistrées à chaque changement, sous la clé `session.strength`, avec la date de début de la portion. Une séance reprise après un crash retrouve ses séries quand cette date correspond.
+- Chaque point du parcours est ajouté à un fichier de la sortie (`RouteJournal`, un fichier JSONL dans Application Support, protégé). La reprise le relit. Le fichier est effacé quand une nouvelle sortie démarre ou quand le résumé est quitté. La politique de confidentialité le dit.
+- Aucune clé existante n'a changé.
+
+### D3 — Tout ce qui attend le système est borné (#1006, #1007)
+
+- Les métadonnées de fin de séance (dénivelé, détail des séries, descentes) passent par `bounded(sideDeadline)`, comme le dernier instantané vers l'iPhone (ADR 0014, #972). L'offre de miroir aussi. Une réponse qui n'arrive jamais ne bloque plus l'enregistrement.
+
+### D4 — Les données illisibles ne sont jamais écrasées (#1011)
+
+- Si les séries enregistrées sur la montre ne se décodent plus, `SessionDetailStore` en copie une fois les octets bruts sous `watch.sessionDetails.unreadable`, journalise l'échec et n'écrit rien par-dessus.
+
+### D5 — Une montre n'est pas retenue par un iPhone silencieux (#1008, #1009)
+
+- Une séance iPhone affichée sur la montre cède l'accueil après 60 s sans nouvelles, ou après 15 min si elle est en pause, car l'iPhone n'annonce une pause qu'une seule fois. Le bouton « Masquer » ramène tout de suite à l'accueil.
+- La vibration de fin de repos part quelle que soit la page affichée : le compte à rebours est porté par le pager, plus par la page du repos.
+
+### D6 — La montre suit ce que HealthKit fait de la séance (#1010)
+
+- Une pause ou une reprise venue de la montre elle-même est appliquée au store, donc à l'horloge et à l'écran. Les propres appels du store reviennent aussi par ce chemin et ne changent rien.
+- Une fin que rien n'a demandée termine la sortie sur le résumé, avec « Réessayer » (« Séance arrêtée par la montre. »). Ne sont pas concernées la fin d'une portion fermée par un changement de sport ni la fin due à notre propre arrêt.
+- L'altimètre s'arrête après un échec de séance et au `reset()`.
+
+### D7 — Les jours sont des jours du calendrier (#1012, #1013)
+
+- « Les N derniers jours » se calcule avec `Calendar.recentDays(_:endingOn:)` (`FouleeDomain`), en jours du calendrier et non en paquets de 24 h. Un passage à l'heure d'été ou d'hiver ne fait plus perdre ou gagner une heure de données.
+- Quand l'iPhone enregistre lui-même la séance, il passe par `WorkoutEngine.configuration(for:)`, comme la montre. Un sport d'intérieur est donc enregistré « intérieur ».
+
+### D8 — Un repli laisse une trace (#1014)
+
+- `Logger.fallback(_:_:)` remplace les `try?` du store de séance iPhone et des annonces de sortie. Il rend `nil` comme avant, mais écrit dans la catégorie `session` quelle étape a échoué et pourquoi. Aucune valeur de santé ni position n'est journalisée (ADR 0014).
+
+## Conséquences
+
+- Les tests couvrent chaque décision avec des stubs et une horloge injectée. Les cas d'arrêt concurrent retiennent l'appel système à l'aide de verrous de test (`finishHold`, `metadataHold`).
+- `Deadline.run` reprend l'appelant depuis la tâche qui exécute l'appel. Cette tâche garde le handle de séance un instant de plus. Les tests attendent donc sa libération en quelques tours au lieu de la vérifier aussitôt (#1096).
+- **Rien n'a été vérifié sur un vrai appareil** au moment de la décision : crash de la montre en pleine séance, vibration avec le poignet baissé, arrêt pendant un changement de sport, app iPhone tuée en cours de séance, pause par les boutons de la montre, et changement d'heure réel.

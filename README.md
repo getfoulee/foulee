@@ -131,6 +131,16 @@ merge is kept on the iPhone and can be undone. The watch now picks up a
 session that outlived its app rather than finishing it: see
 [ADR 0011](docs/adr/0011-fusion-de-sorties.md) (French).
 
+**An outing is saved once and loses nothing.** A second « Arrêter » while the
+iPhone saves does nothing; a stop during a change of sport waits for it. If the
+watch app crashes mid-outing, the session it picks up keeps its strength sets
+and its route, kept on the watch until the summary is left. Every call the save
+waits on is given up after a deadline, sets that no longer decode are set aside
+rather than overwritten, and a pause, a resume or an end that comes from the
+watch itself reaches the screen. A watch showing an iPhone outing gives its
+home back after a minute without news (fifteen when paused), or at once with
+« Masquer »: see [ADR 0029](docs/adr/0029-seances-fiables.md) (French).
+
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
 « Ouvrir Santé » or « Ouvrir les réglages ». A watch outing under 5 % battery
@@ -358,6 +368,8 @@ where to read it:
 | Background wakes (Health observers, app refresh, Garmin snapshot, watch water observer) | Unified log, `background` category | Console.app or `log stream`: see [docs/BACKGROUND.md](docs/BACKGROUND.md) |
 | Launch time | CI, **Launch time** job, `launch-time` artifact | Fails `Build & Test` when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
 | Watch outing stopped on low battery | Unified log, `session` category | « batterie critique, sortie arrêtée » |
+| A fallback taken during an iPhone outing (no workout session, no re-read, no notice) | Unified log, `session` category (`Logger.fallback`) | The step that failed and the system's reason: see [ADR 0029](docs/adr/0029-seances-fiables.md) |
+| Watch sets that no longer decode | The watch's preferences, `watch.sessionDetails.unreadable` | Kept once, never overwritten; the `session` category logs it |
 | Wait for real data (Today, Bilan, a session's detail) | Signposts in Instruments' Points of Interest, and the unified log, `performance` category (`FluidityInterval`) | `log stream --subsystem com.eno33.foulee --predicate 'category == "performance"'` on a device in Release: see [ADR 0026](docs/adr/0026-app-fluide.md) |
 
 - Every degraded state is a case of `DegradedState` (`FouleeDomain`), shown by
