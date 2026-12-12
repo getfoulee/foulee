@@ -136,7 +136,7 @@ final class ActiveSessionStore {
         // A refused session is no reason to refuse the outing: it is then
         // saved at the end without one, as before #729.
         sessionOpening = Task { [workoutSession] in
-            try? await workoutSession.start(activity, session.startedAt)
+            await FouleeLog.session.fallback("session iPhone refusée") { try await workoutSession.start(activity, session.startedAt) }
         }
     }
 
@@ -205,14 +205,15 @@ final class ActiveSessionStore {
         sessionNotifications.recordedHere(recorded.startedAt, recorded.endedAt ?? date.now)
         await save(recorded)
         await endLiveActivity(with: session)
-        _ = try? await notifications.requestAuthorization() // after the first session (#757)
+        // After the first session (#757).
+        _ = await FouleeLog.session.fallback("autorisation des notifications") { try await notifications.requestAuthorization() }
 
         // Today's walk just landed in HealthKit — push the streak +
         // exercise-minute widgets to refresh right away rather than
         // waiting for the next 1 h tick.
         WidgetCenter.shared.reloadAllTimelines()
         // Read back from Santé: an outing that failed to save shows none.
-        if let workouts = try? await healthKit.recentWorkouts(SessionNotifier.daysBack) {
+        if let workouts = await FouleeLog.session.fallback("relecture", { try await healthKit.recentWorkouts(SessionNotifier.daysBack) }) {
             let end = recorded.endedAt ?? date.now
             highlight = SessionHighlight.ofOuting(from: recorded.startedAt, to: end, among: workouts)
         }
@@ -367,7 +368,9 @@ extension ActiveSessionStore {
     private func save(_ recorded: SessionRecord) async {
         await sessionOpening?.value
         sessionOpening = nil
-        let savedBySession = (try? await workoutSession.finish(recorded)) ?? false
+        let savedBySession = await FouleeLog.session.fallback("session iPhone non terminée, enregistrement sans elle") {
+            try await workoutSession.finish(recorded)
+        } ?? false
         if !savedBySession {
             await runOrTrap { try await healthKit.saveWorkout(recorded) }
         }
