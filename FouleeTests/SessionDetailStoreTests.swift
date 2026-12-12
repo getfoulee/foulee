@@ -32,6 +32,22 @@ struct SessionDetailStoreTests {
         }
     }
 
+    @Test("A list that will not decode is never overwritten (#1011)")
+    func unreadableStaysIntact() throws {
+        try withDefaults { defaults in
+            let unreadable = Data(#"[{"from":"a later version"}]"#.utf8)
+            defaults.set(unreadable, forKey: "watch.sessionDetails")
+            let leg = OutingLeg(outingID: UUID(), index: 0)
+
+            SessionDetailStore.add(detail(leg, reps: 8), to: defaults)
+            SessionDetailStore.addMissing([detail(leg, reps: 10)], to: defaults)
+
+            #expect(defaults.data(forKey: "watch.sessionDetails") == unreadable)
+            #expect(defaults.data(forKey: SessionDetailStore.unreadableKey) == unreadable)
+            #expect(SessionDetailStore.all(in: defaults).isEmpty)
+        }
+    }
+
     @Test("An outing finds the details of its legs only")
     func byLeg() throws {
         try withDefaults { defaults in
