@@ -59,6 +59,10 @@ struct WatchFinishedView: View {
                     Text(figuresText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    Text(effortText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(summarySpokenText)
@@ -135,6 +139,18 @@ struct WatchFinishedView: View {
         return parts.joined(separator: " · ")
     }
 
+    /// « 6'10"/km · 210 kcal · 132 bpm moy. » (#1022): how hard, for every
+    /// sport, the pace for one told by it.
+    var effortText: String {
+        [
+            metrics.averagePaceText,
+            metrics.activeCalories > 0 ? MetricID.calories.formattedWithUnit(Double(metrics.activeCalories)) : nil,
+            metrics.averageHeartRate.map { String(localized: "\($0) bpm moy.") }
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
+    }
+
     /// The clock and the figures as VoiceOver says them (issue #600): « 25
     /// minutes et 12 secondes, 3 100 pas, 2,4 kilomètres, 120 mètres de
     /// montée ». « 25:12 » alone is read as a time of day, « ↑ » as an arrow.
@@ -157,7 +173,11 @@ struct WatchFinishedView: View {
             metrics.intervals.map { String(localized: "\($0.effortsDone) répétitions") },
             descriptor.capabilities.contains(.steps) ? MetricID.steps.spokenText(Double(metrics.steps)) : nil,
             descriptor.measuresDistance ? MetricID.distance.spokenText(metrics.distanceKm) : nil,
-            Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).spokenText
+            Elevation(ascent: metrics.climbMeters, descent: metrics.descentMeters).spokenText,
+            metrics.distanceKm > 0 && metrics.averagePaceText != nil
+                ? spokenPaceText(secondsPerKm: metrics.elapsed / metrics.distanceKm) : nil,
+            metrics.activeCalories > 0 ? MetricID.calories.spokenText(Double(metrics.activeCalories)) : nil,
+            metrics.averageHeartRate.map { String(localized: "fréquence cardiaque moyenne \($0) battements par minute") }
         ]
         .compactMap { $0 }
         .joined(separator: ", ")

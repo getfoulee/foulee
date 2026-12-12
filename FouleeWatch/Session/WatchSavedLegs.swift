@@ -38,7 +38,9 @@ extension WatchWorkoutSegment {
             steps: Int(sum(.stepCount, in: .count())),
             distanceMeters: workout.distanceMeters(of: activity.sport) ?? 0,
             activeCalories: Int(sum(.activeEnergyBurned, in: .kilocalorie())),
-            pausedDuration: max(0, workout.endDate.timeIntervalSince(workout.startDate) - workout.duration)
+            pausedDuration: max(0, workout.endDate.timeIntervalSince(workout.startDate) - workout.duration),
+            averageHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
+                .doubleValue(for: HKUnit(from: "count/min"))
         )
     }
 }
@@ -54,5 +56,10 @@ nonisolated extension HKWorkoutBuilder {
     /// spoken, which the screen shows as a dash rather than a zero.
     func mostRecent(of identifier: HKQuantityTypeIdentifier, in unit: HKUnit) -> Double? {
         statistics(for: HKQuantityType(identifier))?.mostRecentQuantity()?.doubleValue(for: unit)
+    }
+
+    /// The average of a discrete type so far, `nil` before the first sample.
+    func average(of identifier: HKQuantityTypeIdentifier, in unit: HKUnit) -> Double? {
+        statistics(for: HKQuantityType(identifier))?.averageQuantity()?.doubleValue(for: unit)
     }
 }

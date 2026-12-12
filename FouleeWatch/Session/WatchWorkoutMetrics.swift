@@ -126,6 +126,24 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
 
     var distanceKm: Double { distanceMeters / 1_000 }
 
+    /// The outing's average heart rate (#1022): each ended leg's average,
+    /// weighted by its active time. `nil` without a reading.
+    var averageHeartRate: Int? {
+        let measured = legs.compactMap { leg in
+            leg.averageHeartRate.map { (rate: $0, seconds: leg.elapsed(at: leg.end ?? leg.start)) }
+        }
+        let seconds = measured.reduce(0) { $0 + $1.seconds }
+        guard seconds > 0 else { return nil }
+        return Int((measured.reduce(0) { $0 + $1.rate * $1.seconds } / seconds).rounded())
+    }
+
+    /// The outing's average pace, for a sport told by its pace (#1022):
+    /// « 6'10"/km ».
+    var averagePaceText: String? {
+        guard activity.sport.descriptor.speedDisplay == .pace else { return nil }
+        return elapsed.paceText(overKm: distanceKm)
+    }
+
     /// Each sport of the outing with its own figures, oldest first — empty when
     /// there is nothing to break down (issue #265).
     ///

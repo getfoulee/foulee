@@ -65,6 +65,30 @@ struct WatchClimbTests {
         metrics.distanceMeters = 2_400
         metrics.climbMeters = 119.6
         let view = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
-        #expect(plain(view.summarySpokenText) == "25 minutes et 12 secondes, 3 100 pas, 2,4 kilomètres, 120 mètres de montée")
+        #expect(plain(view.summarySpokenText) == "25 minutes et 12 secondes, 3 100 pas, 2,4 kilomètres, 120 mètres de montée, "
+            + "10 minutes et 30 secondes par kilomètre")
+    }
+
+    @Test("The summary says the pace, the calories and the average heart rate (#1022)")
+    func effortLine() {
+        var metrics = WatchWorkoutMetrics.zero
+        metrics.elapsed = 1_512
+        metrics.distanceMeters = 2_400
+        metrics.activeCalories = 210
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        func leg(_ seconds: TimeInterval, rate: Double?) -> WatchWorkoutSegment {
+            WatchWorkoutSegment(
+                id: UUID(), activity: .walking, start: start, end: start.addingTimeInterval(seconds),
+                steps: 0, distanceMeters: 0, activeCalories: 0, averageHeartRate: rate
+            )
+        }
+        metrics.legs = [leg(600, rate: 120), leg(1_200, rate: 150), leg(300, rate: nil)]
+        let view = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        #expect(plain(view.effortText) == "10'30\"/km · 210 kcal · 140 bpm moy.")
+
+        metrics.activity = .strength
+        metrics.legs = []
+        let strength = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        #expect(plain(strength.effortText) == "210 kcal")
     }
 }

@@ -75,6 +75,8 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var outingID = UUID()
     /// What the leg in flight has measured so far, as of the last batch.
     @ObservationIgnored var currentLeg = WatchActivityTotals.zero
+    /// The average heart rate of the leg in flight (#1022).
+    @ObservationIgnored var currentLegHeartRate: Double?
     /// A confirmed change waiting to become a leg (#265): a leg shorter than
     /// `minimumLegDuration` is noise, and each costs a permanent workout.
     /// Dated from the boundary, timed from the decision (#331).
@@ -329,6 +331,7 @@ final class WatchWorkoutStore: NSObject {
         legActivity = activity
         legIdentity = UUID()
         currentLeg = .zero
+        currentLegHeartRate = nil
         pendingSplit = nil
         resetPause()
         startAutoPause(for: activity, at: start)
@@ -370,6 +373,7 @@ final class WatchWorkoutStore: NSObject {
         )
         applyOutingTotals(to: &metrics, at: now)
         metrics.heartRate = builder.mostRecent(of: .heartRate, in: HKUnit(from: "count/min")).map(Int.init)
+        currentLegHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
         // A bike sensor's, `nil` without one (#749).
         metrics.power = builder.mostRecent(of: .cyclingPower, in: .watt()).map(Int.init)
         metrics.cadence = builder.mostRecent(of: .cyclingCadence, in: HKUnit(from: "count/min")).map(Int.init)
