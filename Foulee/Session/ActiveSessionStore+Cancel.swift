@@ -20,7 +20,7 @@ extension ActiveSessionStore {
     func cancel() async {
         switch state {
         case .active, .paused: break
-        case .idle, .finished: return
+        case .idle, .stopping, .finished: return
         }
         let opening = sessionOpening
         reset()

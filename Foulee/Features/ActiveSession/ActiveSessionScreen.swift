@@ -74,7 +74,7 @@ struct ActiveSessionScreen: View {
         case .idle: .idle
         case .active: .running
         case .paused: .paused
-        case .finished: .ended
+        case .stopping, .finished: .ended
         }
     }
 
@@ -92,7 +92,7 @@ struct ActiveSessionScreen: View {
     /// session to name.
     private var sessionTitle: String {
         switch store.state {
-        case .active(let session), .paused(let session), .finished(let session):
+        case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
             session.activity.sessionTitle
         case .idle:
             String(localized: "Ta sortie")
@@ -110,6 +110,11 @@ struct ActiveSessionScreen: View {
             walkBody(session: session, paused: false)
         case .paused(let session):
             walkBody(session: session, paused: true)
+        case .stopping(let session):
+            // The figures stay while Santé saves, the commands no longer
+            // answer (#1003).
+            walkBody(session: session, paused: true)
+                .disabled(true)
         case .finished(let session):
             finishedBody(session: session)
         }

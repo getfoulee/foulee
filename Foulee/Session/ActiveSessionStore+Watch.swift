@@ -59,7 +59,7 @@ extension ActiveSessionStore {
         case .paused(let held):
             session = held
             phase = .paused
-        case .finished(let done):
+        case .stopping(let done), .finished(let done):
             session = done
             phase = .ended
         }
