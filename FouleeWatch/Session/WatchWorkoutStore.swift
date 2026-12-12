@@ -51,6 +51,8 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var sessionHandle: WorkoutSessionHandle?
     /// The mirror offered beside the session, never before it (#912).
     @ObservationIgnored var mirrorOffer: Task<Void, Never>?
+    /// The change of sport under way, which `stop()` lets end first (#1007).
+    @ObservationIgnored var legChange: Task<Void, Never>?
     @ObservationIgnored let detection: WatchActivityDetection
     /// What detection says is happening right now — the source of the sport
     /// named on screen (issue #250).
@@ -191,9 +193,14 @@ final class WatchWorkoutStore: NSObject {
     /// « Réessayer » can finish it. A failed split used to end one too, and it
     /// cost a real sortie (see `splitLeg`).
     func stop() async {
-        guard case .active(var metrics) = state, !isSaving else { return }
+        guard case .active = state, !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
+        // A change of sport under way ends first (#1007): stopped in its
+        // middle, it opened the next leg after the outing had ended, and left
+        // that session running with no screen to stop it.
+        await legChange?.value
+        guard case .active(var metrics) = state else { return }
         detection.stop()
         route.stop()
         climb.stop()
