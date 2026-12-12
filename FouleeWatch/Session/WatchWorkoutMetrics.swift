@@ -82,6 +82,14 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// sport its own figures beside the totals.
     var legs: [WatchWorkoutSegment] = []
 
+    /// Whether the outing has a « Plan » page (#1021): once a sport that
+    /// follows a route has been done in it. Never for strength, a pool or
+    /// yoga, and, since legs are only ever added, never taken away under a
+    /// reader standing on it.
+    var showsRoute: Bool {
+        activity.sport.descriptor.tracksRoute || legs.contains { $0.activity.sport.descriptor.tracksRoute }
+    }
+
     static let zero = WatchWorkoutMetrics(
         elapsed: 0,
         steps: 0,
