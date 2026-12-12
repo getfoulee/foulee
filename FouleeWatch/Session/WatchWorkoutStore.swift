@@ -438,23 +438,6 @@ extension WatchWorkoutStore {
         }
     }
 
-    /// `operation`, given up on after `limit` (issue #972): a HealthKit or
-    /// mirror continuation that never resumes once held `stop()` — and the
-    /// « Enregistrement… » screen over every control — for good.
-    func bounded<T: Sendable>(
-        _ limit: Duration,
-        _ operation: @escaping @Sendable () async throws -> T
-    ) async throws -> T {
-        let wait = deadline
-        return try await Deadline.run(operation, expiringAfter: { await wait(limit) })
-    }
-
-    /// Long enough for Santé to save an hour of route on a busy watch; short
-    /// enough that the summary, with « Réessayer », comes in the end.
-    nonisolated static let saveDeadline: Duration = .seconds(60)
-    /// For what the outing can do without: the phone's last snapshot, the climb.
-    nonisolated static let sideDeadline: Duration = .seconds(5)
-
     /// `runOrTrap`'s catch, for a failure that arrives as a value.
     func trap(_ step: StaticString, _ error: any Error) {
         lastError = error.localizedDescription
