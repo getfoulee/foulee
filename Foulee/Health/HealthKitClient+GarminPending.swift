@@ -20,7 +20,8 @@ nonisolated func recentWorkoutSummaries(
         OutingMergeStore.read(),
         to: try await healthKitWorkoutSummaries(store: store, daysBack: daysBack)
     )
-    guard let window = WorkoutActivityFilter.recentWindow(daysBack: daysBack) else { return healthKit }
+    // Also the window of the Garmin outings Santé doesn't have yet.
+    guard let window = Calendar.current.recentDays(daysBack, endingOn: .now) else { return healthKit }
     let pending = GarminPendingOutingStore.remaining(healthKitWorkouts: healthKit.map {
         ActiveMinutes.WorkoutInterval(start: $0.startedAt, duration: $0.durationSeconds)
     })
