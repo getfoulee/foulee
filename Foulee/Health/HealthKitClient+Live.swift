@@ -66,12 +66,10 @@ nonisolated extension HealthKitClient {
             },
             saveWorkout: { session in
                 guard let endedAt = session.endedAt else { return }
-                let config = HKWorkoutConfiguration()
-                // Whatever the session says it is (#223). No literal, no
-                // branch: Santé keeps this stamp forever and nothing here can
-                // rewrite the walks already saved under the old one.
-                config.activityType = session.activity.hkActivityType
-                config.locationType = .outdoor
+                // Whatever the session says it is (#223), indoors or out as the
+                // engine says (#1013): Santé keeps this stamp forever and
+                // nothing here can rewrite the sessions already saved.
+                let config = WorkoutEngine.configuration(for: session.activity)
 
                 let builder = HKWorkoutBuilder(
                     healthStore: store,
