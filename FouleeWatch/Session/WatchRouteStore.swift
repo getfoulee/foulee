@@ -44,17 +44,29 @@ final class WatchRouteStore {
     private(set) var isDenied = false
 
     @ObservationIgnored private let source: WatchRouteSource
+    /// Where the fixes are kept for a relaunch (#1015); none in a test that
+    /// is not about it.
+    @ObservationIgnored private let journal: RouteJournal?
     @ObservationIgnored private var recording: Task<Void, Never>?
 
-    init(source: WatchRouteSource = .live) {
+    init(source: WatchRouteSource = .live, journal: RouteJournal? = nil) {
         self.source = source
+        self.journal = journal
     }
 
-    /// Start a fresh route. Asks for access the first time — at the start of an
-    /// outing, the moment the request explains itself.
-    func start() {
-        reset()
-        recording = Task { [weak self, source] in
+    /// Start the route of `outing`: afresh, or after a crash, from the fixes
+    /// kept before it (#1015). Asks for access the first time — at the start
+    /// of an outing, the moment the request explains itself.
+    func start(outing: UUID, resuming: Bool = false) {
+        stop()
+        isDenied = false
+        if resuming {
+            locations = journal?.fixes(of: outing) ?? []
+        } else {
+            locations = []
+            journal?.clear()
+        }
+        recording = Task { [weak self, source, journal] in
             let granted = await source.requestAuthorization()
             // The outing may have ended while the prompt was on screen.
             guard !Task.isCancelled else { return }
@@ -65,6 +77,7 @@ final class WatchRouteStore {
             }
             for await fix in source.updates() {
                 self?.locations.append(fix)
+                journal?.append(fix, to: outing)
                 self?.onFix?(fix)
             }
         }
@@ -77,10 +90,12 @@ final class WatchRouteStore {
         recording = nil
     }
 
-    /// Forget the route, back to the home screen.
+    /// Forget the route, back to the home screen: the outing is put away,
+    /// and so are the fixes kept for a relaunch.
     func reset() {
         stop()
         locations = []
         isDenied = false
+        journal?.clear()
     }
 }

@@ -12,9 +12,9 @@ extension WatchWorkoutStore {
     ///
     /// The outing keeps its identifier, read back from the leg's stamp, so
     /// the next leg joins it in Santé; the legs it saved before are read back
-    /// so the screen totals the whole outing. What the app measured itself
-    /// and lost with it — the route so far, the climb of the leg — starts
-    /// again from here.
+    /// so the screen totals the whole outing, and the route walked so far is
+    /// read back from its journal (#1015). The climb of the leg, measured by
+    /// the app and lost with it, starts again from here.
     ///
     /// No-op unless idle with a session to recover; never prompts.
     func recover() async {
@@ -39,7 +39,8 @@ extension WatchWorkoutStore {
             activity: recovered.activity,
             legStartedAt: recovered.startedAt,
             after: earlier,
-            outing: recovered.leg?.outingID ?? UUID()
+            outing: recovered.leg?.outingID ?? UUID(),
+            resumingRoute: recovered.leg != nil
         )
         let now = clock()
         // The builder's clock is the truth: whatever it has not counted since

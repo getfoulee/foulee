@@ -125,7 +125,7 @@ final class WatchWorkoutStore: NSObject {
         engine: WorkoutEngine = .live(collecting: .measured),
         savedLegs: @escaping @MainActor (UUID) async -> [WatchWorkoutSegment] = WatchWorkoutSegment.saved(of:),
         detection: WatchActivityDetection = WatchActivityDetection(),
-        route: WatchRouteStore = WatchRouteStore(),
+        route: WatchRouteStore = WatchRouteStore(journal: .live),
         climb: WatchClimbStore = WatchClimbStore(),
         battery: @escaping @MainActor () -> BatteryReading = BatteryReading.watch,
         clock: @escaping @MainActor () -> Date = { .now },
@@ -301,7 +301,8 @@ final class WatchWorkoutStore: NSObject {
         activity: SessionActivity,
         legStartedAt start: Date,
         after finished: [WatchWorkoutSegment],
-        outing: UUID? = nil
+        outing: UUID? = nil,
+        resumingRoute: Bool = false
     ) async {
         if let outing { outingID = outing }
         sessionHandle = handle
@@ -327,7 +328,8 @@ final class WatchWorkoutStore: NSObject {
         state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
-        if activity.sport.descriptor.tracksRoute { route.start() } // No GPS, no prompt, without a route (#745).
+        // No GPS, no prompt, without a route (#745).
+        if activity.sport.descriptor.tracksRoute { route.start(outing: outingID, resuming: resumingRoute) }
         climb.start(clock: clock)
     }
 
