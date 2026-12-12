@@ -60,3 +60,16 @@ struct WatchSaveDeadlineTests {
         return saveFailed
     }
 }
+
+extension WorkoutHealthKitStub {
+    /// Whether the store let go of the handle. `Deadline.run` resumes its
+    /// caller from inside the task running the call, and that task holds the
+    /// call's closure, and so the handle, until it returns a moment later:
+    /// `stop()` returning is not yet the release, so give it a few turns.
+    func handleReleased() async -> Bool {
+        for _ in 0..<1_000 where handleToken != nil {
+            await Task.yield()
+        }
+        return handleToken == nil
+    }
+}

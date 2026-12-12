@@ -83,14 +83,15 @@ extension MotionActivityClient {
     )
 }
 
-/// Poll until `condition` holds, up to four seconds. A fixed sleep is what
+/// Poll until `condition` holds, up to thirty seconds. A fixed sleep is what
 /// makes a suite flaky; this one returns as soon as the behaviour appears and
-/// only spends the full budget when it never does.
+/// only spends the full budget when it never does. Four seconds were not
+/// enough on a CI runner busy with other simulators (#1096).
 func waitUntil(
     _ condition: @MainActor () -> Bool,
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
-    for _ in 0..<400 {
+    for _ in 0..<3_000 {
         if condition() { break }
         try? await Task.sleep(for: .milliseconds(10))
     }
