@@ -20,6 +20,9 @@ final class ActiveSessionStore {
         case idle
         case active(SessionRecord)
         case paused(SessionRecord)
+        /// « Arrêter » touched, the workout not yet saved (#1003): every
+        /// command is refused until it lands, so a second tap writes nothing.
+        case stopping(SessionRecord)
         case finished(SessionRecord)
     }
 
@@ -169,7 +172,8 @@ final class ActiveSessionStore {
     }
 
     /// Stop, cancel observers and persist the workout in HealthKit. Works
-    /// from both the active and paused states.
+    /// from both the active and paused states, once: a call while stopping
+    /// does nothing.
     func stop() async {
         let session: SessionRecord
         switch state {
@@ -188,6 +192,9 @@ final class ActiveSessionStore {
         default:
             return
         }
+        // Before the first `await`: a second « Arrêter » finds the session
+        // already stopping and leaves (#1003).
+        state = .stopping(session)
         cancelObservers()
         routeTask?.cancel()
         let recorded = await settled(session)
@@ -460,29 +467,6 @@ private extension ActiveSessionStore {
             dismissalPolicy: .immediate
         )
         self.liveActivity = nil
-    }
-
-    func activityState(
-        for session: SessionRecord,
-        isPaused: Bool
-    ) -> SessionActivityState {
-        let now = date.now
-        return SessionActivityState(
-            timerBasis: now.addingTimeInterval(-session.elapsed),
-            pausedAt: isPaused ? now : nil,
-            elapsed: session.elapsed,
-            steps: session.steps,
-            distanceKm: session.distanceKm,
-            activeCalories: session.estimatedCalories,
-            climbMeters: session.elevationGainMeters,
-            descentMeters: session.elevationLossMeters
-        )
-    }
-
-    // Counters only move on event pushes; past this the system greys the
-    // content out as stale (the clock keeps ticking regardless).
-    func nextStaleDate() -> Date {
-        date.now.addingTimeInterval(10 * 60)
     }
 }
 

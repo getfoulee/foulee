@@ -69,9 +69,33 @@ extension ActiveSessionStore {
     func liveActivityAttributes(minutesGoal: Int) -> SessionActivityAttributes {
         let activity: SessionActivity? = switch state {
         case .idle: nil
-        case .active(let session), .paused(let session), .finished(let session):
+        case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
             session.activity
         }
         return SessionActivityAttributes(goalMinutes: minutesGoal, activity: activity)
+    }
+
+    /// What the Lock Screen is told the session stands at.
+    func activityState(
+        for session: SessionRecord,
+        isPaused: Bool
+    ) -> SessionActivityState {
+        let now = date.now
+        return SessionActivityState(
+            timerBasis: now.addingTimeInterval(-session.elapsed),
+            pausedAt: isPaused ? now : nil,
+            elapsed: session.elapsed,
+            steps: session.steps,
+            distanceKm: session.distanceKm,
+            activeCalories: session.estimatedCalories,
+            climbMeters: session.elevationGainMeters,
+            descentMeters: session.elevationLossMeters
+        )
+    }
+
+    // Counters only move on event pushes; past this the system greys the
+    // content out as stale (the clock keeps ticking regardless).
+    func nextStaleDate() -> Date {
+        date.now.addingTimeInterval(10 * 60)
     }
 }
