@@ -61,3 +61,21 @@ nonisolated public enum FouleeLog {
     /// the before and after of every change of the épic « Une app fluide ».
     public static let performance = Logger(subsystem: subsystem, category: "performance")
 }
+
+nonisolated public extension Logger {
+    /// What `operation` returns, or `nil` with a line saying which `step`
+    /// failed and why (#1014): a fallback that leaves a trace for the
+    /// diagnostics (ADR 0014), where `try?` left none.
+    func fallback<T>(
+        _ step: String,
+        isolation: isolated (any Actor)? = #isolation,
+        _ operation: () async throws -> T
+    ) async -> T? {
+        do {
+            return try await operation()
+        } catch {
+            self.error("\(step, privacy: .public) : \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+}
