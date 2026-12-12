@@ -63,6 +63,8 @@ nonisolated public enum FouleeLog {
 }
 
 nonisolated public extension Logger {
+    // periphery:ignore:parameters isolation - it keeps `operation` on the
+    // caller's actor, so a non-Sendable closure need not be sent.
     /// What `operation` returns, or `nil` with a line saying which `step`
     /// failed and why (#1014): a fallback that leaves a trace for the
     /// diagnostics (ADR 0014), where `try?` left none.
