@@ -327,7 +327,7 @@ struct WatchWorkoutStoreTests {
         #expect(stub.endCalls == 1)
         #expect(stub.endCollectionCalls == 1)
         #expect(stub.finishCalls == 1)
-        #expect(stub.handleToken == nil)
+        #expect(await stub.handleReleased())
     }
 
     @Test("stop() says it is saving until the summary, and only then (#380)")
@@ -383,7 +383,7 @@ struct WatchWorkoutStoreTests {
         // Collection ended during stop(); the retry must not end it twice.
         #expect(stub.endCollectionCalls == 1)
         #expect(stub.finishCalls == 2)
-        #expect(stub.handleToken == nil)
+        #expect(await stub.handleReleased())
     }
 
     @Test("retrySave() re-ends collection when the first attempt never did")
@@ -462,7 +462,7 @@ struct WatchWorkoutStoreTests {
         store.reset()
         #expect(store.state == .idle)
         #expect(store.lastError == nil)
-        #expect(stub.handleToken == nil)
+        #expect(await stub.handleReleased())
     }
 
     @Test("stop() outside an active walk is a no-op")

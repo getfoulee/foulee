@@ -122,7 +122,7 @@ struct WatchMirrorSnapshotTests {
         // real watch would.
         #expect(stub.sentAfterEnd.last == false)
         // The save succeeded, so the handle is gone — the end still went out.
-        #expect(stub.handleToken == nil)
+        #expect(await stub.handleReleased())
     }
 
     /// **The inverse of what this test used to assert**, and the change is the
