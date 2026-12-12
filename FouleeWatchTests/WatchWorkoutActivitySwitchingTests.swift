@@ -293,4 +293,35 @@ struct WatchWorkoutActivitySwitchingTests {
         #expect(store.state == .idle)
         #expect(motion.opens == 0)
     }
+
+    @Test("« Arrêter » during a change of sport leaves no session running (#1007)")
+    func stopDuringTheSplit() async {
+        let stub = WorkoutHealthKitStub()
+        let (store, motion) = await startedSession(as: .walking, stub: stub)
+        detect(.running, from: motion, at: 60)
+        await waitUntil { self.activity(of: store) == .running }
+        // The walk's save, the change's first step, waits: the next leg is
+        // not open yet when « Arrêter » lands.
+        let (held, hold) = AsyncStream<Void>.makeStream()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        stub.finishHold = { [stub] in
+            stub.finishHold = nil
+            hold.yield()
+            for await _ in gate { break }
+        }
+
+        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)) }
+        for await _ in held { break }
+        let stop = Task { await store.stop() }
+        // Room for « Arrêter » to run as far as it goes before the walk's
+        // save answers: to the end of the outing, without #1007.
+        for _ in 0..<100 { await Task.yield() }
+        release.yield()
+        await split.value
+        await stop.value
+
+        #expect(stub.startedLegs.count == 2)
+        #expect(stub.finishCalls == 2, "the leg opened by the change is saved too")
+        #expect(store.sessionHandle == nil)
+    }
 }
