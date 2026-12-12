@@ -42,10 +42,8 @@ nonisolated extension MirroredWorkoutClient {
             },
             send: { command in try await bridge.send(command) },
             startWatchSession: { activity in
-                let configuration = HKWorkoutConfiguration()
-                configuration.activityType = activity.hkActivityType
-                configuration.locationType = .outdoor
-                try await store.startWatchApp(toHandle: configuration)
+                // The watch's own configuration, indoors or out (#1013).
+                try await store.startWatchApp(toHandle: WorkoutEngine.configuration(for: activity))
             },
             // `WCSession` rather than HealthKit: it is the only one that knows
             // whether there is an app to wake, and `PhoneWatchSync` already
