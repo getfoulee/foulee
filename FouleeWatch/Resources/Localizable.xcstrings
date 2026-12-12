@@ -2091,6 +2091,16 @@
           }
         }
       }
+    },
+    "Séance arrêtée par la montre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session stopped by the watch."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

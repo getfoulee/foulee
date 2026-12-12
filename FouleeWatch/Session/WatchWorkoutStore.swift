@@ -268,6 +268,7 @@ final class WatchWorkoutStore: NSObject {
     /// Return to idle so a new session can start.
     func reset() {
         detection.stop()
+        climb.stop()
         finishTrace()
         route.reset()
         sessionHandle = nil
@@ -408,6 +409,7 @@ extension WatchWorkoutStore {
         // streams go.
         detection.stop()
         route.stop()
+        climb.stop()
         finishTrace()
         guard case .active(let metrics) = state else { return }
         state = .ended(metrics, saveFailed: true)

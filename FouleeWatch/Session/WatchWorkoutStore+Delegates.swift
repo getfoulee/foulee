@@ -15,7 +15,10 @@ extension WatchWorkoutStore: HKWorkoutSessionDelegate {
         from fromState: HKWorkoutSessionState,
         date: Date
     ) {
-        // No-op: state transitions are driven from start/stop on the store.
+        let session = ObjectIdentifier(workoutSession)
+        Task { @MainActor [weak self] in
+            self?.follow(toState, from: session)
+        }
     }
 
     /// The session is named, not just the error (issue #290).
@@ -53,6 +56,25 @@ extension WatchWorkoutStore: HKWorkoutSessionDelegate {
             for command in commands {
                 await self?.handle(command, from: session)
             }
+        }
+    }
+}
+
+extension WatchWorkoutStore {
+    /// What HealthKit did to the session on its own (#1010): a pause or a
+    /// resume from the watch itself, or an end nothing here asked for. The
+    /// store's own calls come back here too, and change nothing, since the
+    /// store is already where they put it.
+    func follow(_ sessionState: HKWorkoutSessionState, from session: ObjectIdentifier? = nil) {
+        FouleeLog.session.notice("séance HealthKit : état \(sessionState.rawValue, privacy: .public)")
+        // A closed leg ends when the next one opens; the store's own stop
+        // ends the session while it saves.
+        guard isCurrentLeg(session: session), legChange == nil, !isSaving, case .active = state else { return }
+        switch sessionState {
+        case .paused where !isPaused: pause()
+        case .running where isPaused: resume()
+        case .ended: handleSessionFailure(String(localized: "Séance arrêtée par la montre."), from: session)
+        default: break
         }
     }
 }
