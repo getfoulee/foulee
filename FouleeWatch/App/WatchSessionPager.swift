@@ -145,7 +145,7 @@ struct WatchSessionPager: View {
         // come, and whatever page is on screen has to say the tap was heard.
         .overlay {
             if isSaving {
-                WatchSavingView()
+                WatchSavingView(activity: metrics.activity)
                     .transition(.opacity)
             }
         }

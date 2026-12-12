@@ -32,6 +32,11 @@ nonisolated public extension SportDescriptor {
         family == .swimming ? .per100m : speedDisplay
     }
 
+    /// Whether a session of this sport is an outing, « sortie », or a
+    /// session, « séance » (#1023, #906): outdoors or not. A gym or a pool
+    /// never says « sortie ».
+    var isOuting: Bool { location == .outdoor }
+
     /// Whether a live screen draws a route, and so asks for the GPS.
     var tracksRoute: Bool { capabilities.contains(.route) }
 

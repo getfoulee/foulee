@@ -95,4 +95,13 @@ struct WatchLowBatteryTests {
         let ordinary = WatchFinishedView(metrics: .zero, saveFailed: false, onRetry: {}, onDone: {})
         #expect(ordinary.reasonText == nil)
     }
+
+    @Test("A strength session stopped by the battery says « séance » (#1023)")
+    func strengthWord() {
+        var metrics = WatchWorkoutMetrics.zero
+        metrics.activity = .strength
+        let view = WatchFinishedView(metrics: metrics, saveFailed: false, endedOnLowBattery: true, onRetry: {}, onDone: {})
+        #expect(view.reasonText?.contains("séance") == true)
+        #expect(view.reasonText?.contains("sortie") == false)
+    }
 }

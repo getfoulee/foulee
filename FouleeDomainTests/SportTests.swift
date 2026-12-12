@@ -263,4 +263,13 @@ struct SportTests {
         // 20 minutes a kilometre is 2 minutes a 100 m.
         #expect(pacePer100mText(secondsPerKm: 1_250) == "2'05\"/100\u{00A0}m")
     }
+
+    @Test("A gym or a pool session is a « séance », never a « sortie » (#1023)")
+    func outingWord() {
+        #expect(SportID.walking.descriptor.isOuting)
+        #expect(SportID.cycling.descriptor.isOuting)
+        #expect(!SportID.strength.descriptor.isOuting)
+        #expect(!SportID.poolSwimming.descriptor.isOuting)
+        #expect(!SportID.yoga.descriptor.isOuting)
+    }
 }

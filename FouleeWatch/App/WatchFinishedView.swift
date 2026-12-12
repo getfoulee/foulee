@@ -45,10 +45,9 @@ struct WatchFinishedView: View {
                     .font(.system(size: saveFailed ? 32 : 40, weight: .bold))
                     .foregroundStyle(saveFailed ? AnyShapeStyle(.orange) : AnyShapeStyle(Color("AccentColor")))
                     .accessibilityHidden(true)
-                // "Sortie", the app's single user-facing noun (issue #222), and
-                // exactly as many characters as the "Marche" it replaces — this
-                // line already wraps to two on the smallest watch.
-                Text(saveFailed ? "Sortie non enregistrée dans Santé" : "Bravo")
+                // « Sortie » outdoors, « Séance » in a gym or a pool (#1023):
+                // this line already wraps to two on the smallest watch.
+                Text(saveFailed ? notSavedText : "Bravo")
                     .font(saveFailed ? .caption : .headline)
                     .multilineTextAlignment(.center)
                 VStack(spacing: 2) {
@@ -103,7 +102,17 @@ struct WatchFinishedView: View {
     /// so the guard is load-bearing, not decorative.
     var reasonText: String? {
         if saveFailed { return errorMessage }
-        return endedOnLowBattery ? String(localized: "Batterie presque vide : ta sortie est arrêtée et enregistrée.") : nil
+        guard endedOnLowBattery else { return nil }
+        return isOuting
+            ? String(localized: "Batterie presque vide : ta sortie est arrêtée et enregistrée.")
+            : String(localized: "Batterie presque vide : ta séance est arrêtée et enregistrée.")
+    }
+
+    /// « sortie » outdoors, « séance » in a gym or a pool (#1023).
+    private var isOuting: Bool { metrics.activity.sport.descriptor.isOuting }
+
+    private var notSavedText: LocalizedStringKey {
+        isOuting ? "Sortie non enregistrée dans Santé" : "Séance non enregistrée dans Santé"
     }
 
     /// « 3 100 pas · 2,40 km · ↑ 120 m · ↓ 115 m »: the climb and the
