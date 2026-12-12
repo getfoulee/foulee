@@ -178,13 +178,9 @@ nonisolated private func metricCollection(
         )
         return merged.map { MetricPoint(date: $0.date, value: Double($0.minutes)) }
     }
-    let calendar = Calendar.current
-    let endOfToday = calendar.startOfDay(for: .now).addingTimeInterval(24 * 60 * 60)
-    guard let start = calendar.date(
-        byAdding: .day, value: -(daysBack - 1), to: calendar.startOfDay(for: .now)
-    ) else { return [] }
+    guard let days = Calendar.current.recentDays(daysBack, endingOn: .now) else { return [] }
     return try await statisticsCollection(
-        store: store, mapping: hkMapping(for: metric), start: start, end: endOfToday,
+        store: store, mapping: hkMapping(for: metric), start: days.lowerBound, end: days.upperBound,
         interval: DateComponents(day: 1)
     )
 }

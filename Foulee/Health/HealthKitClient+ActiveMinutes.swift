@@ -18,11 +18,8 @@ nonisolated func mergedDailyMinutes(
     daysBack: Int
 ) async throws -> [DailyMinutes] {
     let calendar = Calendar.current
-    let startOfToday = calendar.startOfDay(for: .now)
-    let endOfToday = startOfToday.addingTimeInterval(24 * 60 * 60)
-    guard let start = calendar.date(byAdding: .day, value: -(daysBack - 1), to: startOfToday) else {
-        return []
-    }
+    guard let days = calendar.recentDays(daysBack, endingOn: .now) else { return [] }
+    let (start, endOfToday) = (days.lowerBound, days.upperBound)
     async let appleTask = appleMinutesByBucket(
         store: store, type: minutesType, start: start, end: endOfToday, bucket: .day
     )
