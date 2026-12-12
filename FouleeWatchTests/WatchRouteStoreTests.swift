@@ -1,4 +1,5 @@
 import CoreLocation
+import Foundation
 import FouleeHealth
 import Testing
 @testable import FouleeWatch
@@ -53,7 +54,7 @@ struct WatchRouteStoreTests {
     func recordsFixes() async {
         let fake = FakeRouteSource()
         let store = WatchRouteStore(source: fake.source)
-        store.start()
+        store.start(outing: UUID())
         await waitUntil { fake.openedStreams == 1 }
 
         fake.deliver(latitude: 48.8634, longitude: 2.3270)
@@ -72,7 +73,7 @@ struct WatchRouteStoreTests {
         let fake = FakeRouteSource()
         fake.granted = false
         let store = WatchRouteStore(source: fake.source)
-        store.start()
+        store.start(outing: UUID())
 
         await waitUntil { store.isDenied }
         #expect(fake.openedStreams == 0)
@@ -84,7 +85,7 @@ struct WatchRouteStoreTests {
     func stopKeepsRoute() async {
         let fake = FakeRouteSource()
         let store = WatchRouteStore(source: fake.source)
-        store.start()
+        store.start(outing: UUID())
         await waitUntil { fake.openedStreams == 1 }
         fake.deliver(latitude: 48.8634, longitude: 2.3270)
         await waitUntil { store.locations.count == 1 }
@@ -101,7 +102,7 @@ struct WatchRouteStoreTests {
         let fake = FakeRouteSource()
         fake.granted = false
         let store = WatchRouteStore(source: fake.source)
-        store.start()
+        store.start(outing: UUID())
         await waitUntil { store.isDenied }
 
         store.reset()
@@ -115,12 +116,12 @@ struct WatchRouteStoreTests {
     func restartClears() async {
         let fake = FakeRouteSource()
         let store = WatchRouteStore(source: fake.source)
-        store.start()
+        store.start(outing: UUID())
         await waitUntil { fake.openedStreams == 1 }
         fake.deliver(latitude: 48.8634, longitude: 2.3270)
         await waitUntil { store.locations.count == 1 }
 
-        store.start()
+        store.start(outing: UUID())
 
         #expect(store.locations.isEmpty)
         await waitUntil { fake.openedStreams == 2 && fake.terminatedStreams == 1 }
@@ -269,5 +270,61 @@ struct WatchWorkoutRouteSaveTests {
         await store.retrySave()
 
         #expect(stub.finishedRoutes.map(\.count) == [1, 1])
+    }
+}
+
+/// The route through a crash (#1015).
+@Suite("Watch route journal")
+struct RouteJournalTests {
+    private func journal() -> RouteJournal {
+        RouteJournal(directory: FileManager.default.temporaryDirectory.appending(path: "RouteJournal-\(UUID().uuidString)"))
+    }
+
+    @Test("A session picked up after a crash keeps the fixes walked before it")
+    func resumesTheRoute() async {
+        let journal = journal()
+        defer { journal.clear() }
+        let outing = UUID()
+        let fake = FakeRouteSource()
+        let before = WatchRouteStore(source: fake.source, journal: journal)
+        before.start(outing: outing)
+        await waitUntil { fake.openedStreams == 1 }
+        fake.deliver(latitude: 48.8634, longitude: 2.3270)
+        fake.deliver(latitude: 48.8638, longitude: 2.3285)
+        await waitUntil { before.locations.count == 2 }
+
+        let after = WatchRouteStore(source: FakeRouteSource().source, journal: journal)
+        after.start(outing: outing, resuming: true)
+        #expect(after.locations.map(\.coordinate.latitude) == [48.8634, 48.8638])
+    }
+
+    @Test("A fresh outing, or one put away, keeps nothing")
+    func freshStartForgets() async {
+        let journal = journal()
+        defer { journal.clear() }
+        let outing = UUID()
+        journal.append(CLLocation(latitude: 48.86, longitude: 2.33), to: outing)
+
+        let store = WatchRouteStore(source: FakeRouteSource().source, journal: journal)
+        store.start(outing: UUID())
+        #expect(journal.fixes(of: outing).isEmpty)
+
+        journal.append(CLLocation(latitude: 48.86, longitude: 2.33), to: outing)
+        store.reset()
+        #expect(journal.fixes(of: outing).isEmpty)
+    }
+
+    @Test("A line cut short by the crash is skipped, the others kept")
+    func truncatedLine() throws {
+        let journal = journal()
+        defer { journal.clear() }
+        let outing = UUID()
+        journal.append(CLLocation(latitude: 48.86, longitude: 2.33), to: outing)
+        let file = journal.directory.appending(path: "\(outing.uuidString).jsonl")
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data(#"{"latitude":48."#.utf8))
+        try handle.close()
+        #expect(journal.fixes(of: outing).count == 1)
     }
 }
