@@ -28,6 +28,37 @@ struct StrengthSetTrackerTests {
         #expect(tracker.restRemaining(at: at(100)) == 30)
     }
 
+    @Test("Closing the session records the set under way, with what it carries (#1004)")
+    func closeRecordsTheSetUnderWay() throws {
+        let chest = StrengthExerciseID(rawValue: "bench-press")
+        var tracker = StrengthSetTracker(start: start)
+        tracker.open(with: StrengthSetDetails(exercise: chest, reps: 10, loadKilograms: 40))
+        tracker.startSet(at: at(10))
+
+        let recorded = tracker.close(at: at(50))
+        let closed = try #require(recorded)
+        #expect(closed.start == at(10))
+        #expect(closed.end == at(50))
+        #expect(closed.exercise == chest)
+        #expect(closed.reps == 10)
+        #expect(tracker.sets == [closed])
+        let again = tracker.close(at: at(60))
+        #expect(again == nil, "a second close records nothing")
+    }
+
+    @Test("Closing the session outside a set records nothing (#1004)")
+    func closeOutsideASet() {
+        var tracker = StrengthSetTracker(start: start)
+        let early = tracker.close(at: at(30))
+        #expect(early == nil)
+        tracker.startSet(at: at(30))
+        tracker.finishSet(at: at(70), rest: .standard)
+        tracker.rest(.standard)
+        let resting = tracker.close(at: at(80))
+        #expect(resting == nil)
+        #expect(tracker.sets.count == 1)
+    }
+
     @Test("« Autre exercice » waits for the next set without a rest, on that exercise")
     func switchExercise() throws {
         let chest = StrengthExerciseID(rawValue: "bench-press")

@@ -90,6 +90,27 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     /// or « Autre exercice » (#981).
     public mutating func finishSet(at now: Date, rest: RestDuration) {
         guard case .effort(let since) = phase else { return }
+        let target = plan?.current
+        recordSet(from: since, to: now)
+        guard plan != nil else { return }
+        plan?.advance()
+        let duration = (target?.rest ?? rest).clamped.seconds
+        phase = .rest(since: now, until: now.addingTimeInterval(duration))
+    }
+
+    /// The session ends at `now` (#1004): a set still under way is recorded,
+    /// as « Série terminée » would, with no rest after it. Returns that set,
+    /// `nil` outside a set — the last one is most often stopped this way.
+    @discardableResult
+    public mutating func close(at now: Date) -> StrengthSet? {
+        guard case .effort(let since) = phase else { return nil }
+        recordSet(from: since, to: now)
+        return sets.last
+    }
+
+    /// Records the set under way, from `since` to `now`, with the routine's
+    /// target or the details it carries, and waits for what comes next.
+    private mutating func recordSet(from since: Date, to now: Date) {
         let previous = carried
         let target = plan?.current
         session.sets.append(
@@ -102,13 +123,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
             )
         )
         next = nil
-        guard plan != nil else {
-            phase = .done(at: now)
-            return
-        }
-        plan?.advance()
-        let duration = (target?.rest ?? rest).clamped.seconds
-        phase = .rest(since: now, until: now.addingTimeInterval(duration))
+        phase = .done(at: now)
     }
 
     /// « Repos » (#981): the rest of `rest` counts from the end of the set,
