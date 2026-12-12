@@ -135,11 +135,13 @@ struct WatchAbandonedLegCallbackTests {
     @Test("Every leg is offered to the phone, not just the first")
     func everyLegIsOffered() async {
         let stub = WorkoutHealthKitStub()
-        let store = await splitOuting(stub)
-        await store.mirrorOffer?.value
+        _ = await splitOuting(stub)
+        // Each offer runs in a task of its own, bounded by `Deadline` since
+        // #1007: the first leg's may still be on its way when the second's
+        // returns, so wait for the count rather than for one task.
+        await waitUntil { stub.mirrorOffers == 2 }
 
         #expect(stub.startedLegs.count == 2)
-        #expect(stub.mirrorOffers == 2)
     }
 
     // MARK: - The same hole on the metrics path
