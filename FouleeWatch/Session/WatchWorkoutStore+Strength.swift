@@ -165,6 +165,7 @@ extension WatchWorkoutStore {
     }
 
     static let routinePlanKey = "session.routinePlan"
+    static let strengthKey = "session.strength"
 
     /// Starts `routine` (#884): a strength routine guides the sets, an
     /// interval routine runs its plan.
@@ -202,6 +203,18 @@ extension WatchWorkoutStore {
     func savedRoutinePlan() -> RoutinePlan? {
         (strengthPreferences.object(forKey: Self.routinePlanKey) as? Data)
             .flatMap { try? JSONDecoder().decode(RoutinePlan.self, from: $0) }
+    }
+
+    /// Keeps the whole session under way for a relaunch (#1005), with the
+    /// start of its leg to tell it from another; clears it without one.
+    func saveStrength() {
+        let saved = strength.map { SavedStrength(startedAt: legStartedAt, tracker: $0) }
+        strengthPreferences.set(saved.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.strengthKey)
+    }
+
+    func savedStrength() -> SavedStrength? {
+        (strengthPreferences.object(forKey: Self.strengthKey) as? Data)
+            .flatMap { try? JSONDecoder().decode(SavedStrength.self, from: $0) }
     }
 
     /// « Objectif » (#997): the reps and load aimed at for the next set.
@@ -293,14 +306,26 @@ extension WatchWorkoutStore {
         last.write(to: strengthPreferences)
     }
 
-    /// A strength session picked up after a relaunch: its sets from the
-    /// segments HealthKit kept.
+    /// A strength session picked up after a relaunch: as the watch kept it,
+    /// when it kept this one (#1005); otherwise its sets from the segments
+    /// HealthKit kept, without their details.
     ///
     /// Its routine too, saved before `adopt` cleared it (#884).
-    func restoreStrength(startedAt: Date, sets: [DateInterval], plan: RoutinePlan?) {
+    func restoreStrength(startedAt: Date, sets: [DateInterval], plan: RoutinePlan?, saved: SavedStrength?) {
         guard strength != nil else { return }
-        strength = StrengthSetTracker(start: startedAt, restoring: sets)
-        strength?.follow(plan)
+        if let saved, saved.startedAt == startedAt {
+            strength = saved.tracker
+        } else {
+            strength = StrengthSetTracker(start: startedAt, restoring: sets)
+            strength?.follow(plan)
+        }
         saveRoutinePlan()
     }
+}
+
+/// A strength session kept for a relaunch (#1005), with the start of the leg
+/// it belongs to.
+nonisolated struct SavedStrength: Codable, Sendable {
+    var startedAt: Date
+    var tracker: StrengthSetTracker
 }
