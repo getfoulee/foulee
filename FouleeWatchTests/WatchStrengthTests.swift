@@ -424,3 +424,24 @@ extension WatchStrengthTests {
         #expect(try #require(status(store)).emptyWeight == nil)
     }
 }
+
+/// A set under way when the session stops (#1004).
+extension WatchStrengthTests {
+    @Test("« Arrêter » during a set keeps it: segment, detail and summary (#1004)")
+    func stopDuringASet() async throws {
+        let (stub, store) = await strength()
+        let sent = Sent()
+        store.sendDetail = { sent.details.append($0) }
+        let start = stub.clock.now
+        stub.clock.advance(by: 45)
+        await store.stop()
+
+        #expect(stub.segments == [DateInterval(start: start, end: stub.clock.now)])
+        #expect(try #require(sent.details.first).strength?.sets.count == 1)
+        guard case .ended(let metrics, _) = store.state else {
+            Issue.record("expected an ended session, got \(store.state)")
+            return
+        }
+        #expect(metrics.strength?.sets == 1)
+    }
+}

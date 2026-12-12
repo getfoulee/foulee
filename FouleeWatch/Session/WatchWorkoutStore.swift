@@ -199,6 +199,11 @@ final class WatchWorkoutStore: NSObject {
         climb.stop()
         let end = clock()
         finishTrace()
+        // The set under way when « Arrêter » is touched is a set (#1004).
+        if let closed = strength?.close(at: end) {
+            metrics.strength = strengthStatus(at: end)
+            await markSegment(DateInterval(start: closed.start, end: closed.end))
+        }
         let detail = sendSessionDetail(endingAt: end)
         // Close the leg in flight so every leg of the outing has an end, and
         // the summary can give each sport its own figures (issue #265).
