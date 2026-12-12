@@ -31,7 +31,7 @@ nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
         [
             String(localized: "Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))"),
             activityText,
-            MetricID.steps.spokenText(Double(steps)),
+            steps > 0 ? MetricID.steps.spokenText(Double(steps)) : nil,
             spokenCadenceText(steps: steps, over: duration)
         ]
         .compactMap { $0 }

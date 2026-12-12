@@ -167,4 +167,21 @@ struct SplitRecorderTests {
         let split = KilometreSplit(kilometre: 3, duration: 372)
         #expect(split.paceText == "6'12\"/km")
     }
+
+    @Test("Only kilometres run on foot are announced (#1020)")
+    func onlyPacedKilometresAreAnnounced() {
+        var metrics = WatchWorkoutMetrics(elapsed: 850, steps: 0, distanceMeters: 3_000, activeCalories: 0)
+        metrics.splits = [
+            KilometreSplit(kilometre: 1, duration: 120, activities: [.cycling]),
+            KilometreSplit(kilometre: 2, duration: 330, activities: [.walking, .running]),
+            KilometreSplit(kilometre: 3, duration: 400, activities: [.openWaterSwimming])
+        ]
+        #expect(metrics.announcedSplits.map(\.kilometre) == [2])
+    }
+
+    @Test("A kilometre without steps says none (#1020)")
+    func noStepsSaid() {
+        let split = KilometreSplit(kilometre: 1, duration: 300, activities: [.running])
+        #expect(!split.spokenText.contains("pas"))
+    }
 }
