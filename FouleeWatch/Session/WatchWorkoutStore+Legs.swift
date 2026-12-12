@@ -72,9 +72,10 @@ extension WatchWorkoutStore {
     ///
     /// Takes the session's `startMirroring` rather than the handle: run in a
     /// task beside the start (#912), it must not keep the session alive.
-    func offerMirror(_ startMirroring: @MainActor () async throws -> Void) async {
+    func offerMirror(_ startMirroring: @escaping @MainActor () async throws -> Void) async {
         do {
-            try await startMirroring()
+            // Bounded (#1007): a change of sport awaits it, and `stop()` the change.
+            try await bounded(Self.sideDeadline) { try await startMirroring() }
             FouleeLog.session.notice("miroir offert à l'iPhone")
         } catch {
             FouleeLog.session.error(
@@ -108,7 +109,7 @@ extension WatchWorkoutStore {
     /// Internal so a test can drive it with an explicit clock — `ingest` takes
     /// an `HKLiveWorkoutBuilder`, which no test can build.
     func splitIfDue(at now: Date) async {
-        guard case .active = state,
+        guard case .active = state, !isSaving,
               let pending = pendingSplit,
               // From the decision, never from the back-dated boundary: a
               // switch noticed late would otherwise be cut on arrival, before
@@ -120,7 +121,10 @@ extension WatchWorkoutStore {
         guard pending.activity != .running || isPlausibleRun(since: pending.date, until: now) else {
             return dropImplausibleRun(at: now)
         }
-        await splitLeg(to: pending.activity, at: pending.date)
+        let change = Task { await splitLeg(to: pending.activity, at: pending.date) }
+        legChange = change
+        await change.value
+        legChange = nil
     }
 
     /// Every leg of the outing: those already saved, plus the one in flight —
