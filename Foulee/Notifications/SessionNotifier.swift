@@ -26,7 +26,9 @@ nonisolated struct SessionNotifier {
     func outingsChanged(now: Date = .now, defaults: UserDefaults = .standard) async {
         // A refused read (locked phone) keeps the register as it was: the
         // next wake reads the same outings.
-        guard let workouts = try? await healthKit.recentWorkouts(Self.daysBack) else { return }
+        guard let workouts = await FouleeLog.session.fallback("lecture des sorties pour les annonces", {
+            try await healthKit.recentWorkouts(Self.daysBack)
+        }) else { return }
         // A first session from a watch or another app: the next foreground
         // may ask for notifications (#757).
         if !workouts.isEmpty { NotificationPromptGate.open(defaults) }
@@ -36,7 +38,7 @@ nonisolated struct SessionNotifier {
         for notice in notices {
             // Denied or failed: nothing to tell anyone, the outing is in the
             // app regardless.
-            try? await notifications.scheduleSessionNotice(notice)
+            await FouleeLog.session.fallback("annonce de sortie") { try await notifications.scheduleSessionNotice(notice) }
         }
     }
 
