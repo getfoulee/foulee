@@ -1,4 +1,5 @@
 import FouleeDomain
+import FouleeHealth
 import Foundation
 import Testing
 @testable import FouleeWatch
@@ -30,6 +31,24 @@ struct WatchSaveDeadlineTests {
         let store = stub.makeStore()
         await store.start(activity: .walking)
         stub.sendHold = never
+        await store.stop()
+        #expect(store.isSaving == false)
+        #expect(ended(store) == false)
+        #expect(stub.finishCalls == 1)
+    }
+
+    @Test("A metadata write that never answers does not hold the save, runs included (#1006)", .timeLimit(.minutes(1)))
+    func hungMetadataDoesNotHoldTheSave() async {
+        let stub = WorkoutHealthKitStub()
+        stub.deadline = { limit in
+            guard limit == WatchWorkoutStore.sideDeadline else { return await never() }
+        }
+        let store = stub.makeStore()
+        await store.start(activity: .downhillSkiing)
+        store.climb.record(Elevation(ascent: 0, descent: 300), at: stub.clock.now)
+        store.climb.record(Elevation(ascent: 280, descent: 300), at: stub.clock.now)
+        store.climb.record(Elevation(ascent: 280, descent: 560), at: stub.clock.now)
+        stub.metadataHold = never
         await store.stop()
         #expect(store.isSaving == false)
         #expect(ended(store) == false)

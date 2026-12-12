@@ -27,7 +27,7 @@ final class WorkoutHealthKitStub {
     /// Awaited by the last snapshot's send and by the save before they answer:
     /// a continuation HealthKit never resumes (issue #972).
     var sendHold: (() async -> Void)?
-    var finishHold: (() async -> Void)?
+    var finishHold, metadataHold: (() async -> Void)?
     /// When the store gives up on a call (issue #972): never, unless a test says so.
     var deadline: @Sendable (Duration) async -> Void = { _ in await never() }
 
@@ -197,6 +197,7 @@ final class WorkoutHealthKitStub {
             pause: { self.pauseCalls += 1 },
             resume: { self.resumeCalls += 1 },
             addMetadata: { metadata in
+                await self.metadataHold?()
                 let tag = metadata[FouleeWorkoutMetadata.sport] as? String, detail = SessionDetail(workoutMetadata: metadata)
                 if let tag { self.sportTags.append(tag) } else if let detail { self.stampedDetails.append(detail) }
                 if tag == nil, detail == nil { self.climbs.append(Elevation(metadata: metadata)) }
