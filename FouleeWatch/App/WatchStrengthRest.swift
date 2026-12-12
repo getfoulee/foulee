@@ -7,14 +7,12 @@ import WatchKit
 /// or « Autre exercice » (#981); the rest counted down, large, the set to
 /// come, and « Commencer la série » to cut it short.
 ///
-/// Buzzes ten seconds before the end of the rest and at the end, when it
-/// hands back to the store, which then waits for the next set (#994) even
-/// between two batches from HealthKit.
+/// The buzz at the end of the rest is the pager's, so it sounds whatever page
+/// is up (#1009): see `restAlert(until:onEnd:)`.
 struct WatchStrengthRest: View {
     let status: StrengthStatus
     var isPaused = false
     var onStart: () -> Void
-    var onEnd: () -> Void
     /// « Exercice »: names the set just done (#878).
     var onPickExercise: () -> Void = {}
     /// « Fait : 10 × 40 kg »: its reps and load (#877).
@@ -74,10 +72,6 @@ struct WatchStrengthRest: View {
                     .accessibilityHint(Text("Lance la série suivante"))
             }
         }
-        .task(id: status.restUntil) {
-            guard let restUntil = status.restUntil else { return }
-            await countDown(to: restUntil)
-        }
     }
 
     /// The set just done, or the rest left.
@@ -131,18 +125,31 @@ struct WatchStrengthRest: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func countDown(to restUntil: Date) async {
-        let warning = restUntil.addingTimeInterval(-10).timeIntervalSinceNow
-        if warning > 0 {
-            guard (try? await Task.sleep(for: .seconds(warning))) != nil else { return }
-            WKInterfaceDevice.current().play(.directionUp)
+}
+
+extension View {
+    /// Buzzes ten seconds before the end of the rest and at the end, when it
+    /// hands back to the store, which then waits for the next set (#994) even
+    /// between two batches from HealthKit.
+    ///
+    /// On the pager, not on « Séance » (#1009): a page's task is cancelled
+    /// when the person swipes to « Musique » or the `TabView` lets the page go,
+    /// and the rest then ended in silence, against ADR 0028 D1.
+    func restAlert(until restUntil: Date?, onEnd: @escaping () -> Void) -> some View {
+        task(id: restUntil) {
+            guard let restUntil else { return }
+            let warning = restUntil.addingTimeInterval(-10).timeIntervalSinceNow
+            if warning > 0 {
+                guard (try? await Task.sleep(for: .seconds(warning))) != nil else { return }
+                WKInterfaceDevice.current().play(.directionUp)
+            }
+            let end = restUntil.timeIntervalSinceNow
+            if end > 0 {
+                guard (try? await Task.sleep(for: .seconds(end))) != nil else { return }
+            }
+            WKInterfaceDevice.current().play(.notification)
+            onEnd()
         }
-        let end = restUntil.timeIntervalSinceNow
-        if end > 0 {
-            guard (try? await Task.sleep(for: .seconds(end))) != nil else { return }
-        }
-        WKInterfaceDevice.current().play(.notification)
-        onEnd()
     }
 }
 
