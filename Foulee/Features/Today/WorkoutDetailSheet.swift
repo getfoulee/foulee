@@ -38,9 +38,9 @@ struct WorkoutDetailSheet: View {
                 let wait = FluidityInterval("Session detail")
                 // Kept on this iPhone: no reason to wait for Santé to show them.
                 sessionDetails = SessionDetailStore.details(of: summary.outingLegs)
-                // Let the push animation finish before hitting HealthKit so
-                // the query doesn't compete with the slide on the MainActor.
-                try? await Task.sleep(for: .milliseconds(300))
+                // At once (#1042, ADR 0026): the HealthKit queries run off the
+                // main actor, so they do not hold up the push; the summary is
+                // drawn meanwhile.
                 await load()
                 wait.end()
             }
