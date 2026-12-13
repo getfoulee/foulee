@@ -163,6 +163,14 @@ watch itself reaches the screen. A watch showing an iPhone outing gives its
 home back after a minute without news (fifteen when paused), or at once with
 « Masquer »: see [ADR 0029](docs/adr/0029-seances-fiables.md) (French).
 
+**The everyday gestures of a session** ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md), French):
+- A Watch session started by mistake is dropped with « Annuler la séance »: nothing reaches Santé.
+- A session Foulée wrote, on the iPhone or the Watch, is deleted from its detail with « Supprimer la séance ». The samples taken during it stay in Santé.
+- The iPhone pauses and resumes an Apple Watch session it mirrors.
+- The « Démarrer » complication starts the last sport picked, from the watch face.
+- « Partager » in a session's detail makes a square or story picture: sport, day, two or three figures, and the route's shape with no map.
+- With « Annoncer chaque kilomètre » (off by default), the Watch says each kilometre and its time in the earphones, running or walking.
+
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
 « Ouvrir Santé » or « Ouvrir les réglages ». A watch outing under 5 % battery

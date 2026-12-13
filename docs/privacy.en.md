@@ -25,6 +25,16 @@ workouts, with their route when they are recorded on the Apple Watch) and the
 water you log in the hydration tracker. When you **undo a glass**, Foulée
 deletes from Health the entry it has just written, and only that one: Health
 does not let an app delete data written by another.
+Likewise, "Supprimer la séance" in a session's detail exists only for a
+session Foulée wrote, on the iPhone or the Apple Watch: the workout itself
+leaves Health and Foulée's screens; the samples taken during it (steps,
+distance, heart rate) stay in Health. A session
+cancelled on the watch before it is saved is never written to Health.
+
+When you **share a session** or your Bilan, Foulée draws the picture on
+your iPhone and sends it only to whom you pick in the iOS share sheet. A
+session's picture carries its sport, its day, two or three figures and the
+shape of its route, with no map, no place name and no coordinates.
 
 This health data **never leaves your device**: it is neither passed on to a
 third party nor stored anywhere other than Apple's Health app, which you fully

@@ -1,0 +1,73 @@
+# ADR 0032 — Les gestes de base d'une séance : annuler, supprimer, mettre en pause, démarrer, partager, entendre
+
+- **Statut** : acceptée (2026-12)
+- **Issues** : épic [#1045](https://github.com/getfoulee/foulee/issues/1045) — [#1047](https://github.com/getfoulee/foulee/issues/1047) à [#1052](https://github.com/getfoulee/foulee/issues/1052)
+- **Complète** : ADR 0003 (séance partagée iPhone ↔ Watch), ADR 0004 (Bilan partagé en image), ADR 0029 (séances fiables)
+
+## Contexte
+
+L'audit du 12/12/2026 a relevé des gestes qu'on attend de toute app de course ou de marche et que Foulée n'avait pas :
+
+- une séance lancée par erreur sur la montre devenait un entraînement définitif ;
+- une séance ne pouvait pas être supprimée depuis Foulée ;
+- l'iPhone montrait une séance montre sans pouvoir la mettre en pause ;
+- rien ne démarrait une séance depuis le cadran ;
+- seul le Bilan se partageait, pas une séance ;
+- aucune annonce vocale pendant l'effort.
+
+Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Santé.
+
+## Décisions
+
+### D1 — Annuler une séance montre tant qu'elle n'a rien enregistré (#1047)
+
+- La page des commandes de la montre propose « Annuler la séance » tant que la séance tourne, n'est pas en train d'être enregistrée et n'a fini aucune étape d'un enchaînement multisport.
+- Une confirmation (« Annuler la séance ? », « Rien ne sera enregistré dans Santé. ») précède l'abandon : « Poursuivre » revient à la séance.
+- L'abandon arrête la séance HealthKit sans l'enregistrer, prévient l'iPhone qui la montrait et rend l'accueil de la montre.
+- Après une étape finie, la séance contient déjà un entraînement écrit : elle s'arrête et s'enregistre comme avant.
+
+### D2 — Supprimer seulement ce que Foulée a écrit (#1048)
+
+- « Supprimer la séance » apparaît dans le détail d'une séance dont la source est Foulée, sur l'iPhone ou sur l'Apple Watch (identifiant de bundle `com.eno33.foulee…`). Une séance d'une autre app ou d'une montre Garmin ne se supprime pas depuis Foulée : Santé le refuserait.
+- Une confirmation précède la suppression (« Supprimer », « Garder »). Une séance fusionnée (ADR 0011) supprime ses deux moitiés.
+- Seule la séance (`HKWorkout`) est supprimée. Les mesures prises pendant (pas, distance, énergie, fréquence cardiaque) restent dans Santé.
+- Les détails gardés sur l'iPhone (séries, tracé) partent avec elle. Si Santé refuse, le détail le dit (« Santé n'a pas supprimé la séance. ») et la séance reste.
+
+### D3 — Mettre en pause une séance Apple Watch depuis l'iPhone (#1049)
+
+- L'écran miroir de l'iPhone propose « Mettre en pause » puis « Reprendre la séance » pour une séance lancée sur l'Apple Watch. La demande part dans le canal du miroir (`MirrorCommand.pause` et `.resume`).
+- La montre reste le moteur (ADR 0003) : elle applique la demande, et l'écran de l'iPhone suit l'état que la montre lui renvoie.
+- Une séance Garmin n'a pas ce bouton : l'iPhone n'a pas de canal pour commander la montre Garmin pendant une activité.
+
+### D4 — Démarrer le dernier sport depuis le cadran (#1050)
+
+- La complication « Démarrer » (circulaire, coin, en ligne) montre le sport choisi en dernier, sur la montre ou l'iPhone, et le démarre d'un appui : elle ouvre `foulee://start`.
+- Le lien n'est reconnu que tel quel. Il ne porte aucun paramètre, et ne démarre rien si une séance tourne déjà sur la montre ou si l'iPhone y montre la sienne.
+- La complication se recharge quand le sport choisi change.
+
+### D5 — Partager une séance en image (#1052)
+
+- « Partager » dans le détail d'une séance propose une image carrée ou au format story. L'image porte le sport, le jour, deux ou trois chiffres du sport (ADR 0027) et la signature Foulée.
+- Le parcours est dessiné sans carte (`RouteSketch`) : une ligne nord en haut, ses proportions gardées. Sans tuiles, sans nom de lieu ni coordonnées. Une séance sans parcours montre l'icône de son sport.
+- L'image est dessinée sur l'iPhone et ne part que par la feuille de partage d'iOS. Le Bilan partagé (ADR 0004) et la séance partagée utilisent le même rendu.
+
+### D6 — Annoncer chaque kilomètre à voix haute, sur la montre (#1051)
+
+- Réglages › Objectifs › « Annonces vocales » › « Annoncer chaque kilomètre ». C'est désactivé par défaut, et le réglage passe à la montre avec les autres.
+- À chaque kilomètre de course ou de marche, la montre dit le kilomètre et son temps (« Kilomètre 2 en … »), dans les écouteurs. La musique baisse le temps de l'annonce.
+- La montre parle elle-même, sans l'iPhone. Les annonces d'une séance iPhone, de la pause, de la reprise et des intervalles viendront plus tard (#1143).
+
+## Hors de cette épic
+
+- Enregistrer dans Santé le parcours d'une sortie iPhone (#1046) : il faut une nouvelle autorisation d'écriture, donc l'accord du propriétaire.
+- Import vers Strava : impossible (Strava n'importe pas une séance tierce depuis Santé).
+- Live Activity pour rafraîchir les widgets : refusée.
+
+## Conséquences
+
+- Supprimer une séance laisse ses mesures dans Santé. Les retirer aussi demanderait d'écrire les types de mesures depuis l'iPhone, donc de nouvelles autorisations (#1145).
+- Ces gestes restent à vérifier sur appareil :
+  - l'annonce dans les écouteurs ;
+  - l'appui sur la complication ;
+  - la suppression depuis l'iPhone d'une séance écrite par la montre ;
+  - la pause demandée par l'iPhone pendant une vraie sortie.
