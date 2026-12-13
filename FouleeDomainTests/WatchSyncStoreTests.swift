@@ -35,6 +35,18 @@ struct WatchSyncStoreTests {
         }
     }
 
+    @Test("The same payload again is not kept a second time (#1039)")
+    func keepsOnlyAChange() throws {
+        try withDefaults { defaults in
+            var payload = WatchSyncPayload(streak: 3, minutesGoal: 30, stepsGoal: 8_000)
+            #expect(WatchSyncStore.keep(payload, in: defaults))
+            #expect(WatchSyncStore.keep(payload, in: defaults) == false)
+            payload.streak = 4
+            #expect(WatchSyncStore.keep(payload, in: defaults))
+            #expect(WatchSyncStore.read(from: defaults)?.streak == 4)
+        }
+    }
+
     @Test("Reading before any sync returns nil, not a default payload")
     func emptyReadsNil() throws {
         try withDefaults { defaults in

@@ -5,7 +5,7 @@ import Foundation
 /// a few days of history, so recomputing there undercounts long streaks. The
 /// goals ride along for the watch UI. Sent via WatchConnectivity application
 /// context; persisted on the watch so it survives relaunches.
-nonisolated public struct WatchSyncPayload: Codable, Sendable {
+nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     public var streak: Int
     public var minutesGoal: Int
     public var stepsGoal: Int
@@ -121,6 +121,16 @@ nonisolated public enum WatchSyncStore {
     public static func write(_ payload: WatchSyncPayload, to defaults: UserDefaults = Self.sharedDefaults) {
         guard let data = try? JSONEncoder().encode(payload) else { return }
         defaults.set(data, forKey: key)
+    }
+
+    /// Keeps `payload` unless it is the one already kept (#1039): `false`
+    /// when nothing changed, so nothing is notified or reloaded. The iPhone
+    /// resends its whole context at every change of its own.
+    @discardableResult
+    public static func keep(_ payload: WatchSyncPayload, in defaults: UserDefaults = Self.sharedDefaults) -> Bool {
+        guard read(from: defaults) != payload else { return false }
+        write(payload, to: defaults)
+        return true
     }
 
     public static func read(from defaults: UserDefaults = Self.sharedDefaults) -> WatchSyncPayload? {

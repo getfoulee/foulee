@@ -40,10 +40,14 @@ extension ActiveSessionStore {
     }
 
     /// Retell a session in flight once `watchInterval` has passed. Called on
-    /// every tick of the clock.
+    /// every tick of the clock. Live only (#1039): the phase has not changed,
+    /// so the context the wrist reads later stays as it is.
     func tellWatchIfDue() {
-        if let last = lastWatchUpdateAt, date.now.timeIntervalSince(last) < Self.watchInterval { return }
-        tellWatch()
+        guard let last = lastWatchUpdateAt else { return tellWatch() }
+        guard date.now.timeIntervalSince(last) >= Self.watchInterval,
+              let snapshot = watchSnapshot(at: date.now) else { return }
+        lastWatchUpdateAt = date.now
+        watchLive.retell(snapshot)
     }
 
     /// The session as the wrist shows it, or `nil` when there is none.

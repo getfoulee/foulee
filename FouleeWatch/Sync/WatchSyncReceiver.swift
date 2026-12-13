@@ -55,21 +55,22 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
 
     private func store(_ context: [String: Any]) {
         receivePhoneSession(context)
-        // The routines prepared on the iPhone (#883), the newest kept.
-        if let book = RoutineBook(transferUserInfo: context) {
-            RoutineBookPreference.keep(book, in: WatchSyncStore.sharedDefaults)
-        }
-        // The gyms and their empty weights (#982), the newest kept.
-        if let book = GymBook(transferUserInfo: context) {
-            GymBookPreference.keep(book, in: WatchSyncStore.sharedDefaults)
-        }
-        guard let data = context["payload"] as? Data,
-              let payload = try? JSONDecoder().decode(WatchSyncPayload.self, from: data) else { return }
+        // The routines prepared on the iPhone (#883) and the gyms with their
+        // empty weights (#982), the newest kept.
+        let routines = RoutineBook(transferUserInfo: context)
+            .map { RoutineBookPreference.keep($0, in: WatchSyncStore.sharedDefaults) } ?? false
+        let gyms = GymBook(transferUserInfo: context)
+            .map { GymBookPreference.keep($0, in: WatchSyncStore.sharedDefaults) } ?? false
+        let payload = (context["payload"] as? Data)
+            .flatMap { try? JSONDecoder().decode(WatchSyncPayload.self, from: $0) }
         Task { @MainActor in
-            WatchSyncStore.write(payload)
+            // The iPhone resends its whole context at each change, its
+            // session's included (#1039): only what changed is told.
+            let changed = payload.map { WatchSyncStore.keep($0) } ?? false
+            guard changed || routines || gyms else { return }
             NotificationCenter.default.post(name: .watchSyncReceived, object: nil)
-            // Refresh the Série complication with the new goal / active days.
-            WidgetCenter.shared.reloadAllTimelines()
+            // The complications read the payload only: goal, streak, water.
+            if changed { WidgetCenter.shared.reloadAllTimelines() }
         }
     }
 
