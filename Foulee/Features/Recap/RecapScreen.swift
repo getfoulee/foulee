@@ -39,6 +39,7 @@ struct RecapScreen: View {
     @State private var pendingOuting: DateInterval?
     /// A sheet presented from a sheet doesn't inherit the theme.
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(UserPreferences.self) private var preferences
     /// A page slides in from the side it was swiped to, or fades in place
     /// with « Réduire les animations » (issue #598).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -106,11 +107,6 @@ struct RecapScreen: View {
                                 .redacted(reason: .placeholder)
                                 .accessibilityHidden(true)
                         }
-                        // A challenge for the days to come, under the streak
-                        // it feeds (#756).
-                        SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
-                            isPlanningChallenge = true
-                        }
                         Picker("Période", selection: $kind.animation(.snappy)) {
                             ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
                         }
@@ -144,6 +140,13 @@ struct RecapScreen: View {
                         // The year doesn't page with the period: it stays put.
                         if let streak = store.streak {
                             RecapYear(streak: streak)
+                        }
+                        // A challenge for the days to come (#756), under what the
+                        // period says and only with a watch to send it to (#1029).
+                        if challenges.isSupported {
+                            SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
+                                isPlanningChallenge = true
+                            }
                         }
                         // Once the read is in, not while a seeded or kept
                         // Bilan is refreshed underneath (#914): the link closes
@@ -185,8 +188,8 @@ struct RecapScreen: View {
         .sheet(isPresented: $isPlanningChallenge) {
             ChallengeSheet(
                 store: challenges,
-                sports: StreakChallenge.sports(favorites: FavoriteSportsPreference.favoriteSports(in: UserDefaults.standard))
-                    .filter { StreakChallenge(sport: $0, date: .now).isSupportedByWorkoutKit }
+                sports: StreakChallenge.sports(favorites: preferences.favoriteSports)
+                    .filter { StreakChallenge(sport: $0, date: date.now).isSupportedByWorkoutKit }
             ) { isPlanningChallenge = false }
             .preferredColorScheme(colorScheme)
         }
