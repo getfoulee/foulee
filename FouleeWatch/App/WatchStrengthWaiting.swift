@@ -3,12 +3,10 @@ import FouleeDomain
 import SwiftUI
 
 /// The wait for a set (#994): nothing runs, so nothing on screen moves. The
-/// exercise, the set and its target, large, then « Commencer la série » — a
-/// set never starts on its own (#977).
+/// exercise, the set and its target, large; « Commencer la série », pinned
+/// below (#1033), is the only way a set starts (#977).
 struct WatchStrengthWaiting: View {
     let status: StrengthStatus
-    var isPaused = false
-    var onStart: () -> Void
     /// « Changer d'exercice »: the set to come, done on another (#994).
     var onChangeExercise: () -> Void
     /// The objective, tapped to change it (#997).
@@ -34,10 +32,6 @@ struct WatchStrengthWaiting: View {
             .disabled(status.planned != nil)
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text("Règle l'objectif de la série"))
-            Button("Commencer la série", systemImage: "play.fill", action: onStart)
-                .tint(SessionActivity.strength.tint)
-                .disabled(isPaused)
-                .accessibilityHint(Text("Lance la série quand tu es en place"))
             if status.planned == nil {
                 Button("Changer d'exercice", systemImage: "arrow.left.arrow.right", action: onChangeExercise)
                     .accessibilityHint(Text("Choisis l'exercice de la série à venir"))
