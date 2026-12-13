@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.65",
+    "items": [
+      {
+        "icon": "dumbbell",
+        "title": {
+          "fr": "Le renfo en moins de gestes",
+          "en": "Strength in fewer taps"
+        },
+        "text": {
+          "fr": "Le bouton de la phase reste en bas, « Sans exercice » arrive en tête.",
+          "en": "The phase's button stays at the bottom, “No exercise” comes first."
+        }
+      },
+      {
+        "icon": "battery.100percent",
+        "title": {
+          "fr": "Plus d'autonomie",
+          "en": "Longer battery life"
+        },
+        "text": {
+          "fr": "Moins de capteurs et de rechargements : ta montre et tes widgets durent plus.",
+          "en": "Fewer sensors and reloads: your watch and widgets last longer."
+        }
+      },
+      {
+        "icon": "bolt",
+        "title": {
+          "fr": "Plus rapide",
+          "en": "Faster"
+        },
+        "text": {
+          "fr": "Le détail d'une séance s'ouvre sans attendre.",
+          "en": "A session's detail opens without waiting."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.64",
     "items": [
       {
