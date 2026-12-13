@@ -33,6 +33,10 @@ private struct WatchPinnedAction<Action: View>: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contentMargins(.bottom, height, for: .scrollContent)
+            // The whole screen, whatever the content's own size (#1080): over
+            // a short recap the overlay took the content's narrow width, and
+            // « Terminer » wrapped onto two lines over the figures.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) {
                 action
                     .padding(.horizontal, 2)
