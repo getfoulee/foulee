@@ -10,16 +10,12 @@ import SwiftUI
 ///
 /// The copy is activity-neutral on purpose (#222): the card is read every
 /// day, and naming one activity is what made a runner feel the app wasn't
-/// for them. Only the ring glyph follows `activityMode` — it can say
-/// "course" in one symbol without a sentence having to commit to it.
+/// for them. Only the ring glyph names a sport, the last one done (#1027) —
+/// it can say "course" in one symbol without a sentence having to commit to
+/// it.
 /// "Sortie" is the app's single user-facing noun for the thing you go and
 /// do; "séance" is kept for the HealthKit record it produces.
 struct TodayHeroCard: View {
-    /// Read from the environment rather than passed in: `RootView` injects it
-    /// app-wide, and the alternative was threading a purely cosmetic value
-    /// through `TodayScreen` and `TodaySnapshot`.
-    @Environment(UserPreferences.self) private var preferences
-
     var snapshot: TodaySnapshot
     /// The wrist an outing is already running on (issue #279). The card offers
     /// to *watch* it rather than to start a second one — the watch is the only
@@ -133,7 +129,9 @@ struct TodayHeroCard: View {
                     .font(FouleeFont.footnote.weight(.semibold))
             }
         } else {
-            Image(systemName: preferences.activityMode.icon)
+            // The sport « Démarrer » starts, the last one done (#1027): a
+            // strength or cycling user no longer sees a walker.
+            Image(systemName: sport.icon)
                 .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(FouleeColor.accentMid)
         }
