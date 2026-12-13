@@ -167,7 +167,9 @@ struct TodayHeroCard: View {
                     tint: ReadablePalette.indigoText,
                     fill: FouleeColor.accentSecondary.opacity(0.16)
                 )
-                Text("Pas de sortie prévue aujourd'hui — profite de ta pause.")
+                Text(snapshot.movedOnRestDay
+                    ? "Pas de sortie prévue, et tu bouges quand même : bravo."
+                    : "Pas de sortie prévue aujourd'hui — profite de ta pause.")
                     .font(FouleeFont.title3)
                 if snapshot.weather.isAvailable {
                     weatherButton
@@ -183,62 +185,10 @@ struct TodayHeroCard: View {
                 )
                 // Same shape as « Bravo » once done: what the day is at, then
                 // the weather on one line.
-                Text("Encore \(Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.tint)) d'activité")
+                minutesToGoText
                     .font(FouleeFont.title3)
-                    .accessibilityLabel("Encore \(spokenDurationText(minutes: minutesToGo)) d'activité")
                 windowDetail
             }
-        }
-    }
-
-    // MARK: - Window countdown
-
-    /// Minutes between `Date.now` and `snapshot.walkWindowStart` (today).
-    /// Negative when the window already opened today, `nil` without one.
-    private var minutesUntilWindow: Int? {
-        guard let start = snapshot.walkWindowStart else { return nil }
-        let calendar = Calendar.current
-        var components = calendar.dateComponents([.year, .month, .day], from: .now)
-        components.hour = start.hour
-        components.minute = start.minute
-        guard let windowStart = calendar.date(from: components) else { return nil }
-        return Int(windowStart.timeIntervalSinceNow / 60)
-    }
-
-    /// "Départ dans …" rather than the old "Marche dans …" / "Marche du midi":
-    /// the chip counts down to the window, and the window is the same one
-    /// whatever the user does inside it (#222).
-    ///
-    /// Without a time slot (#931) there is nothing to count down to: the chip
-    /// names the day's goal, which the line below spells out.
-    private var countdownLabel: LocalizedStringResource {
-        guard let minutes = minutesUntilWindow else { return "Objectif du jour" }
-        if minutes <= 0 { return "C'est l'heure de bouger" }
-        return "Départ dans \(durationText(minutes: minutes))"
-    }
-
-    /// What is left of the day's activity goal — never below zero.
-    private var minutesToGo: Int {
-        max(snapshot.minutesGoal - snapshot.minutes, 0)
-    }
-
-    /// Under the countdown: the weather for the outing, on one line.
-    ///
-    /// It replaced « Ta fenêtre est ouverte », which only repeated the chip.
-    /// The forecast is for the window's start (`WeatherClient.forecast`), so
-    /// here it is the weather the user will go out in.
-    ///
-    /// Without a forecast (location refused, WeatherKit down), the opening
-    /// time takes the line before the window; once it is open, the chip
-    /// already says everything.
-    @ViewBuilder
-    private var windowDetail: some View {
-        if snapshot.weather.isAvailable {
-            weatherButton
-        } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
-            Text("Fenêtre à \(start.clockText)")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -374,5 +324,74 @@ extension TodayHeroCard {
     fileprivate func snooze(_ interval: TimeInterval) {
         snoozes += 1
         onSnooze(interval)
+    }
+}
+
+// MARK: - What is left, and the window countdown
+
+extension TodayHeroCard {
+    /// What is left of the activity goal, and that the steps are already in
+    /// when they are: the streak counts the minutes alone (#1083).
+    private var minutesToGoText: some View {
+        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.tint)
+        let spoken = spokenDurationText(minutes: minutesToGo)
+        return Group {
+            if snapshot.stepsMetMinutesLeft {
+                Text("Pas atteints · encore \(left) pour la série")
+                    .accessibilityLabel("Objectif de pas atteint, encore \(spoken) d'activité pour la série")
+            } else {
+                Text("Encore \(left) d'activité")
+                    .accessibilityLabel("Encore \(spoken) d'activité")
+            }
+        }
+    }
+
+    /// Minutes between `Date.now` and `snapshot.walkWindowStart` (today).
+    /// Negative when the window already opened today, `nil` without one.
+    private var minutesUntilWindow: Int? {
+        guard let start = snapshot.walkWindowStart else { return nil }
+        let calendar = Calendar.current
+        var components = calendar.dateComponents([.year, .month, .day], from: .now)
+        components.hour = start.hour
+        components.minute = start.minute
+        guard let windowStart = calendar.date(from: components) else { return nil }
+        return Int(windowStart.timeIntervalSinceNow / 60)
+    }
+
+    /// "Départ dans …" rather than the old "Marche dans …" / "Marche du midi":
+    /// the chip counts down to the window, and the window is the same one
+    /// whatever the user does inside it (#222).
+    ///
+    /// Without a time slot (#931) there is nothing to count down to: the chip
+    /// names the day's goal, which the line below spells out.
+    private var countdownLabel: LocalizedStringResource {
+        guard let minutes = minutesUntilWindow else { return "Objectif du jour" }
+        if minutes <= 0 { return "C'est l'heure de bouger" }
+        return "Départ dans \(durationText(minutes: minutes))"
+    }
+
+    /// What is left of the day's activity goal — never below zero.
+    private var minutesToGo: Int {
+        max(snapshot.minutesGoal - snapshot.minutes, 0)
+    }
+
+    /// Under the countdown: the weather for the outing, on one line.
+    ///
+    /// It replaced « Ta fenêtre est ouverte », which only repeated the chip.
+    /// The forecast is for the window's start (`WeatherClient.forecast`), so
+    /// here it is the weather the user will go out in.
+    ///
+    /// Without a forecast (location refused, WeatherKit down), the opening
+    /// time takes the line before the window; once it is open, the chip
+    /// already says everything.
+    @ViewBuilder
+    private var windowDetail: some View {
+        if snapshot.weather.isAvailable {
+            weatherButton
+        } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
+            Text("Fenêtre à \(start.clockText)")
+                .font(FouleeFont.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }

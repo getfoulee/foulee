@@ -7292,6 +7292,36 @@
           }
         }
       }
+    },
+    "Pas de sortie prévue, et tu bouges quand même : bravo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No outing planned, and you are moving anyway: well done."
+          }
+        }
+      }
+    },
+    "Pas atteints · encore %@ pour la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps done · %@ more for the streak"
+          }
+        }
+      }
+    },
+    "Objectif de pas atteint, encore %@ d'activité pour la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps goal met, %@ more activity for the streak"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
