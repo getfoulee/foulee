@@ -2481,6 +2481,36 @@
           }
         }
       }
+    },
+    "Ta séance part dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is going to Health"
+          }
+        }
+      }
+    },
+    "Séance non enregistrée dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session not saved in Health"
+          }
+        }
+      }
+    },
+    "Batterie presque vide : ta séance est arrêtée et enregistrée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery almost empty: your session is stopped and saved."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

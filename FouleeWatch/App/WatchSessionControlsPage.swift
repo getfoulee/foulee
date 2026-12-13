@@ -161,12 +161,15 @@ struct WatchControlButton: View {
 /// takes a few seconds, and a screen that does not move in the meantime reads
 /// as a tap that was missed.
 struct WatchSavingView: View {
+    /// The sport being saved, for its word (#1023).
+    var activity: SessionActivity
+
     var body: some View {
         VStack(spacing: 8) {
             ProgressView()
             Text("Enregistrement…")
                 .font(.headline)
-            Text("Ta sortie part dans Santé")
+            Text(activity.sport.descriptor.isOuting ? "Ta sortie part dans Santé" : "Ta séance part dans Santé")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
