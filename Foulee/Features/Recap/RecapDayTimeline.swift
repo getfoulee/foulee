@@ -102,8 +102,7 @@ struct RecapDayTimeline: View {
     /// decides (#905), then the source. On two lines it breaks between
     /// figures, never inside one: no « 310 » left above its « kcal » (issue
     /// #594).
-    private func figures(of workout: WorkoutSummary, spoken: Bool = false) -> String {
-        let headline = SessionFigures.headline(of: workout, details: SessionDetailStore.details(of: workout.outingLegs))
+    private func figures(of workout: WorkoutSummary, headline: [SessionFigure], spoken: Bool = false) -> String {
         let figures = headline.map { spoken ? $0.spokenValue : $0.text }
         return (figures + [workout.sourceName])
             .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }
@@ -111,7 +110,9 @@ struct RecapDayTimeline: View {
     }
 
     private func card(_ workout: WorkoutSummary, tint: Color) -> some View {
-        HStack(spacing: 12) {
+        // Read once for the text and its spoken twin (#1041).
+        let headline = SessionFigures.headline(of: workout, details: SessionDetailStore.details(of: workout.outingLegs))
+        return HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(tint.opacity(0.18))
                 .frame(width: 40, height: 40)
@@ -124,8 +125,8 @@ struct RecapDayTimeline: View {
                 Text(workout.activityLabel)
                     .font(FouleeFont.headline)
                     .foregroundStyle(.primary)
-                Text(figures(of: workout))
-                    .accessibilityLabel(figures(of: workout, spoken: true))
+                Text(figures(of: workout, headline: headline))
+                    .accessibilityLabel(figures(of: workout, headline: headline, spoken: true))
                     .font(FouleeFont.caption)
                     .foregroundStyle(.secondary)
                     // Two lines: with a climb and a source, one line cut the

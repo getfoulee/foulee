@@ -32,6 +32,40 @@ struct SessionDetailStoreTests {
         }
     }
 
+    /// Counts what is written under the details' key.
+    nonisolated final class CountingDefaults: UserDefaults, @unchecked Sendable {
+        var writes = 0
+        override func set(_ value: Any?, forKey defaultName: String) {
+            if defaultName == "watch.sessionDetails" { writes += 1 }
+            super.set(value, forKey: defaultName)
+        }
+    }
+
+    @Test("Santé's details already kept are not written again (#1041)")
+    func addMissingWritesOnlyNews() throws {
+        let suiteName = "SessionDetailStoreTests-\(UUID().uuidString)"
+        let defaults = try #require(CountingDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let leg = OutingLeg(outingID: UUID(), index: 0)
+        SessionDetailStore.addMissing([detail(leg, reps: 8)], to: defaults)
+        SessionDetailStore.addMissing([detail(leg, reps: 8)], to: defaults)
+        SessionDetailStore.addMissing([detail(leg, reps: 9)], to: defaults)
+        #expect(defaults.writes == 1)
+    }
+
+    @Test("A list written since the last read is read anew (#1041)")
+    func keptListFollowsWrites() throws {
+        try withDefaults { defaults in
+            let first = OutingLeg(outingID: UUID(), index: 0)
+            let second = OutingLeg(outingID: UUID(), index: 0)
+            SessionDetailStore.add(detail(first, reps: 8), to: defaults)
+            #expect(SessionDetailStore.all(in: defaults).count == 1)
+            let written = try JSONEncoder().encode([detail(first, reps: 8), detail(second, reps: 6)])
+            defaults.set(written, forKey: "watch.sessionDetails")
+            #expect(SessionDetailStore.all(in: defaults).count == 2)
+        }
+    }
+
     @Test("A list that will not decode is never overwritten (#1011)")
     func unreadableStaysIntact() throws {
         try withDefaults { defaults in

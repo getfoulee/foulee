@@ -12,12 +12,22 @@ import os
 ///
 /// Behind a lock: WatchConnectivity delivers on its own queue while the
 /// detail screen reads.
+///
+/// The list is decoded once and kept with the bytes it came from (#1041):
+/// the Bilan and the session detail read it for every row, and up to 1 000
+/// details decoded each time made scrolling stutter. The bytes compared
+/// tell a list written since, here or in a test's own defaults.
 nonisolated enum SessionDetailStore {
     private static let key = "watch.sessionDetails"
     /// A copy of a list that would not decode (#1011), kept for a later
     /// version to read rather than lost.
     static let unreadableKey = "watch.sessionDetails.unreadable"
-    private static let lock = OSAllocatedUnfairLock<Void>()
+    private static let decoded = OSAllocatedUnfairLock<Decoded?>(initialState: nil)
+
+    private struct Decoded {
+        var data: Data
+        var details: [SessionDetail]
+    }
 
     /// Keeps `detail`, replacing an earlier one of the same leg.
     static func add(_ detail: SessionDetail, to defaults: UserDefaults = .standard) {
@@ -33,26 +43,27 @@ nonisolated enum SessionDetailStore {
 
     /// The details of the workouts of an outing, first leg first.
     static func details(of legs: [OutingLeg], in defaults: UserDefaults = .standard) -> [SessionDetail] {
-        lock.withLockUnchecked {
-            SessionDetails.details(of: legs, in: read(from: defaults))
-        }
+        SessionDetails.details(of: legs, in: all(in: defaults))
     }
 
     /// Every detail kept, newest first: the progress reads them all (#885).
     static func all(in defaults: UserDefaults = .standard) -> [SessionDetail] {
-        lock.withLockUnchecked { read(from: defaults) }
+        decoded.withLockUnchecked { read(from: defaults, kept: &$0) }
     }
 
     /// Writes what `change` makes of the list kept — **only when that list
     /// was read** (#1011). A list that will not decode, after a change to
     /// `SessionDetail` say, would otherwise be replaced by the new detail
     /// alone, and every session's sets lost: it stays as it is, copied aside,
-    /// and the new detail is dropped.
+    /// and the new detail is dropped. Nothing is written when nothing
+    /// changed (#1041): Santé's details are offered again at every read.
     private static func update(_ defaults: UserDefaults, _ change: ([SessionDetail]) -> [SessionDetail]) {
-        lock.withLockUnchecked {
-            switch stored(in: defaults) {
+        decoded.withLockUnchecked { kept in
+            switch stored(in: defaults, kept: &kept) {
             case .success(let details):
-                write(change(details), to: defaults)
+                let changed = change(details)
+                guard changed != details else { return }
+                write(changed, to: defaults)
             case .failure(let error):
                 if defaults.data(forKey: unreadableKey) == nil {
                     defaults.set(defaults.data(forKey: key), forKey: unreadableKey)
@@ -64,15 +75,22 @@ nonisolated enum SessionDetailStore {
         }
     }
 
-    private static func stored(in defaults: UserDefaults) -> Result<[SessionDetail], any Error> {
+    /// The list kept, decoded only when its bytes changed since the last
+    /// decoding.
+    private static func stored(in defaults: UserDefaults, kept: inout Decoded?) -> Result<[SessionDetail], any Error> {
         guard let data = defaults.data(forKey: key) else { return .success([]) }
-        return Result { try JSONDecoder().decode([SessionDetail].self, from: data) }
+        if let kept, kept.data == data { return .success(kept.details) }
+        return Result {
+            let details = try JSONDecoder().decode([SessionDetail].self, from: data)
+            kept = Decoded(data: data, details: details)
+            return details
+        }
     }
 
     /// The list kept, empty when it will not decode: a screen shows nothing
     /// rather than fail.
-    private static func read(from defaults: UserDefaults) -> [SessionDetail] {
-        (try? stored(in: defaults).get()) ?? []
+    private static func read(from defaults: UserDefaults, kept: inout Decoded?) -> [SessionDetail] {
+        (try? stored(in: defaults, kept: &kept).get()) ?? []
     }
 
     private static func write(_ details: [SessionDetail], to defaults: UserDefaults) {
