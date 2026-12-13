@@ -115,7 +115,8 @@ nonisolated extension HealthKitClient {
                 try await metricHourlyToday(store: store, metric: metric)
             },
             observeChanges: {
-                healthChangeStream(store: store, types: dayTypes)
+                // The home refreshes itself as it opens (#783).
+                healthChangeStream(store: store, types: dayTypes, skipsFirstCall: true)
             },
             observeWaterChanges: {
                 healthChangeStream(store: store, types: [waterType])

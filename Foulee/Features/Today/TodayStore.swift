@@ -56,6 +56,7 @@ final class TodayStore {
     /// of issue #235, can pin the day the screen thinks it is.
     @ObservationIgnored
     @Dependency(\.date) private var date
+    @ObservationIgnored @Dependency(\.continuousClock) var continuousClock
 
     /// Mirror of the user's preferences. TodayScreen calls
     /// `apply(preferences:)` on mount and on every change so the hero
@@ -96,7 +97,7 @@ final class TodayStore {
     @ObservationIgnored private(set) var isMetricsKnown = false
 
     /// Long-lived subscription to HealthKit changes (live step updates).
-    @ObservationIgnored private var observerTask: Task<Void, Never>?
+    @ObservationIgnored var observerTask: Task<Void, Never>?
 
     /// Optimistic overlay applied right after a walk so the home + widgets show
     /// it instantly. The iPhone takes up to a minute to flush a walk's steps and
@@ -223,22 +224,10 @@ final class TodayStore {
             authError = error.localizedDescription
         }
         await refresh(seedError: authError)
-        startObservingHealthChanges()
+        startObservingHealthChanges { healthKit.observeChanges() }
         // Hourly background wakes keep the widget snapshot fresh even when
         // the app stays closed all day.
         await healthKit.enableBackgroundDelivery()
-    }
-
-    /// Refresh the dashboard whenever HealthKit reports new data, so passive
-    /// steps/distance/calories show up live without reopening the app.
-    private func startObservingHealthChanges() {
-        guard observerTask == nil else { return }
-        let changes = healthKit.observeChanges()
-        observerTask = Task { [weak self] in
-            for await _ in changes {
-                await self?.refresh()
-            }
-        }
     }
 
     /// Snapshot today's totals just before a walk begins, so when it finishes
