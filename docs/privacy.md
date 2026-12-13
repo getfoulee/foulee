@@ -1,6 +1,6 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 12 décembre 2026_
+_Dernière mise à jour : 13 décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à entretenir une série de
 sorties, quel que soit le sport, à partir de tes données d'activité. **Aucune
@@ -14,11 +14,13 @@ suivre tes autres iPhone (voir « iCloud »).
 
 Avec ton autorisation, Foulée **lit** depuis l'app Santé : tes pas, ta distance
 (à pied, à vélo, à la nage et sur les pistes), tes minutes d'exercice, tes calories actives, ta fréquence
-cardiaque, l'eau que tu as bue, tes séances et leur parcours. Pendant une sortie
+cardiaque, l'eau que tu as bue, ton poids, tes séances et leur parcours. Pendant une sortie
 à vélo sur l'Apple Watch, elle enregistre aussi la vitesse, la cadence et la
 puissance qu'envoie un capteur Bluetooth, si tu en as un ; pendant une séance
 en piscine, tes longueurs et tes mouvements de bras. Ces données servent uniquement à
-afficher tes statistiques et tes sorties dans l'app, et à calculer ta série.
+afficher tes statistiques et tes sorties dans l'app, et à calculer ta série. Ton
+poids sert seulement à estimer les calories d'une séance lancée sur l'iPhone ; sans
+lui, l'estimation suppose 70 kg.
 L'écran Hydratation affiche aussi chaque verre du jour avec le nom de l'app qui
 l'a enregistré dans Santé.
 

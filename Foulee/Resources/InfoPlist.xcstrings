@@ -41,13 +41,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée reads your steps, distance, exercise minutes, active calories, the water you drank, and your workouts with their heart rate and route, to show your day. Foulée never sends them anywhere."
+            "value" : "Foulée reads your steps, distance, exercise minutes, active calories, the water you drank, your weight, and your workouts with their heart rate and route, to show your day and estimate your calories. Foulée never sends them anywhere."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée. Foulée ne les envoie nulle part."
+            "value" : "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ton poids, ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée et estimer tes calories. Foulée ne les envoie nulle part."
           }
         }
       }

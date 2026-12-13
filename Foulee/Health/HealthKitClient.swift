@@ -108,6 +108,12 @@ nonisolated struct HealthKitClient: Sendable {
     var waterWriteDenied: @Sendable () async -> Bool
         = { false }
 
+    /// The latest weight recorded in Santé, in kilograms, asking to read it
+    /// the first time (#1030). `nil` when refused or never recorded: the
+    /// calorie estimate then keeps its 70 kg. Defaulted to `nil`.
+    var latestBodyMassKg: @Sendable () async -> Double?
+        = { nil }
+
     /// Today's `dietaryWater` samples, oldest first — the Hydratation screen's
     /// glass-by-glass timeline (issue #355). Defaulted to none.
     var waterToday: @Sendable () async throws -> [WaterSample]

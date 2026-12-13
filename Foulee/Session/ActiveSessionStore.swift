@@ -34,6 +34,8 @@ final class ActiveSessionStore {
     /// Fixes recorded since the walk started, drawn by the route map. Keeps
     /// recording across pauses — a pause just leaves a straight gap.
     private(set) var route: [Coordinate] = []
+    /// Read before the clock starts, for the calorie estimate (#1030).
+    var bodyMassKg: Double?
     /// What this outing goes without — a route, live steps — because iOS
     /// refused it (issue #611). Read once, when it starts.
     private(set) var degradedStates: [DegradedState] = []
@@ -48,7 +50,7 @@ final class ActiveSessionStore {
     @Dependency(\.location) var location
 
     @ObservationIgnored
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthKit) var healthKit
 
     /// The outing's `HKWorkoutSession` (#729), when HealthKit grants one.
     @ObservationIgnored
@@ -120,7 +122,7 @@ final class ActiveSessionStore {
     /// gets the app's historical behaviour.
     func start(minutesGoal: Int = 20, activity: SessionActivity = .walking) {
         guard case .idle = state else { return }
-        let session = SessionRecord(startedAt: date.now, activity: activity)
+        let session = SessionRecord(startedAt: date.now, activity: activity, bodyMassKg: bodyMassKg)
         bankedElapsed = 0
         bankedSteps = 0
         bankedDistance = 0

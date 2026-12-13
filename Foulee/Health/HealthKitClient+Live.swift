@@ -141,6 +141,7 @@ nonisolated extension HealthKitClient {
             waterWriteDenied: {
                 store.authorizationStatus(for: waterType) == .sharingDenied
             },
+            latestBodyMassKg: { await latestBodyMass(store: store) },
             waterToday: { try await waterSamplesToday(store: store) },
             waterSeries: { try await dailyWater(store: store, daysBack: $0) },
             garminStatus: {
