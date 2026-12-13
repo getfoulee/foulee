@@ -60,6 +60,14 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
         if restUntil == nil, setStartedAt != nil { return .finishSet }
         return .startSet
     }
+
+    /// The next set as VoiceOver says it (#1035): « Presse à cuisses, série 3 »,
+    /// or « Série 3 » without an exercise.
+    var spokenNextSet: String {
+        let number = sets + 1
+        guard let exerciseName else { return String(localized: "Série \(number)") }
+        return String(localized: "\(exerciseName), série \(number)")
+    }
 }
 
 /// One exercise of the summary (#997): « Presse à cuisses », « 10·10·8 × 90 kg ».

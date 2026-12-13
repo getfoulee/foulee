@@ -3,8 +3,8 @@ import FouleeDomain
 import SwiftUI
 
 /// A figure set at the gym (#997): large enough to read at arm's length,
-/// turned with the crown, or nudged with « − » and « + » big enough for a
-/// thumb. Reps, a load, the plates added.
+/// turned with the crown, or nudged with « − » and « + » 44 pt high, big
+/// enough for a gloved thumb (#1035). Reps, a load, the plates added.
 struct WatchCrownNumber: View {
     let label: LocalizedStringKey
     /// The value as written: « 12 », « + 40 kg ».
@@ -56,10 +56,10 @@ struct WatchCrownNumber: View {
         Button { move(by: delta) } label: {
             Image(systemName: symbol)
                 .font(.footnote.weight(.bold))
-                .frame(width: 24, height: 24)
+                .frame(width: 24, height: 44)
         }
         .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
+        .buttonBorderShape(.capsule)
         .tint(SessionActivity.strength.tint)
         .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
     }

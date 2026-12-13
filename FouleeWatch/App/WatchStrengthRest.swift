@@ -168,7 +168,7 @@ struct WatchStrengthSetHeading: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(Text("\(status.sets) séries terminées"))
+                .accessibilityLabel(Text(status.spokenNextSet))
             if let target = setText(reps: status.reps, loadKilograms: status.loadKilograms) {
                 // The objective set before the set (#997).
                 Text("Objectif \(target)")
