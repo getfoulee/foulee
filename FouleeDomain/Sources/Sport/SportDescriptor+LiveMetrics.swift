@@ -37,6 +37,13 @@ nonisolated public extension SportDescriptor {
     /// never says « sortie ».
     var isOuting: Bool { location == .outdoor }
 
+    /// Whether the watch records this sport with more than the iPhone can
+    /// (#1081): sets, strokes, a bike's sensors, runs down the slope. Started
+    /// from the iPhone with the watch app installed, it asks where to run.
+    var countsMoreOnWrist: Bool {
+        !capabilities.isDisjoint(with: [.sets, .swimStrokes, .cyclingSensors, .runs])
+    }
+
     /// Whether a live screen draws a route, and so asks for the GPS.
     var tracksRoute: Bool { capabilities.contains(.route) }
 
