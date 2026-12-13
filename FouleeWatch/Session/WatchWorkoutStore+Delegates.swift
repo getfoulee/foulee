@@ -111,9 +111,13 @@ extension WatchWorkoutStore {
     /// and they cost nothing new: these are the counters already driving the
     /// screen. Both feed the same detector, so nothing about the decision
     /// depends on which noticed first.
+    ///
+    /// Only for a sport that reads the motion, or while a trace records what
+    /// the detection hears (#1043): no CoreMotion stream at the gym.
     func beginActivityDetection(from activity: SessionActivity) {
         let now = clock()
         currentActivity = activity
+        guard activity.sport.descriptor.readsMotion || recordsTraces() else { return detection.stop() }
         detection.start(from: activity, at: now) { [weak self] confirmed in
             self?.applySwitch(confirmed)
         }

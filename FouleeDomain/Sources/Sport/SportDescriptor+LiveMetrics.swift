@@ -40,6 +40,16 @@ nonisolated public extension SportDescriptor {
     /// Whether a live screen draws a route, and so asks for the GPS.
     var tracksRoute: Bool { capabilities.contains(.route) }
 
+    /// Whether a session listens to CoreMotion's activity and pedometer
+    /// (#1043): to follow a change between walking and running, or to show
+    /// the cadence of the steps. A gym, yoga, pool or rowing session does
+    /// not, and leaves both closed.
+    var readsMotion: Bool { followsGaitChanges || capabilities.contains(.steps) }
+
+    /// Whether a session reads the barometer (#1043): for a route, a climb
+    /// or the runs down a slope.
+    var readsAltitude: Bool { !capabilities.isDisjoint(with: [.route, .elevation, .runs]) }
+
     /// Whether a live screen shows a distance: with a route, or on a
     /// treadmill without one (#746).
     var measuresDistance: Bool { capabilities.contains(.distance) }
