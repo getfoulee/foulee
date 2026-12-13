@@ -38,7 +38,9 @@ final class HydrationStore {
         let changes = healthKit.observeWaterChanges()
         observerTask = Task { [weak self] in
             for await _ in changes {
-                await self?.refresh()
+                // Gone with the screen (#783): the stream ends here.
+                guard let self else { return }
+                await refresh()
             }
         }
     }

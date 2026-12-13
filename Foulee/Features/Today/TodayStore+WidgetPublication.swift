@@ -33,9 +33,14 @@ extension TodayStore {
     /// exists at all — it is at the length limit — and it belongs next to the
     /// projection it publishes.
     func publishToWidgets() {
-        guard let publication = widgetPublication(stored: SharedStore.read()) else { return }
-        SharedStore.write(publication.snapshot)
-        WidgetCenter.shared.reloadAllTimelines()
+        let stored = SharedStore.read()
+        guard let publication = widgetPublication(stored: stored) else { return }
+        // Nothing new measured, nothing written or reloaded (#783): the
+        // reload budget is spent on figures that changed.
+        if !publication.snapshot.isUnchanged(from: stored) {
+            SharedStore.write(publication.snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
 
         // Push the phone-computed streak (+ goals) to the watches. The Apple
         // Watch's local HealthKit only keeps a few days of history, and a

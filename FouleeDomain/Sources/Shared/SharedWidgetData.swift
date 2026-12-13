@@ -8,7 +8,7 @@ import Foundation
 /// whenever it refreshes, and the widgets read it. The app-group container is
 /// readable from the widget process and stays available after the first unlock,
 /// so the Lock Screen keeps showing the last known values.
-nonisolated public struct WidgetSnapshot: Codable, Sendable {
+nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var steps: Int
     public var stepsGoal: Int
     public var minutes: Int
@@ -114,6 +114,16 @@ nonisolated public struct WidgetSnapshot: Codable, Sendable {
     /// A copy with the daily counters zeroed when the snapshot was written on
     /// another day (or carries no day stamp). Goals, streak and the hydration
     /// toggle survive midnight — only the "today" totals go stale.
+    /// Whether writing `self` over `stored` would change nothing (#783):
+    /// the same figures, already written today. A refresh that measured
+    /// nothing new then reloads no widget.
+    public func isUnchanged(from stored: WidgetSnapshot?, today: Date = Calendar.current.startOfDay(for: .now)) -> Bool {
+        guard let stored, stored.day == today else { return false }
+        var stamped = self
+        stamped.day = stored.day
+        return stamped == stored
+    }
+
     public func zeroedIfStale(today: Date = Calendar.current.startOfDay(for: .now)) -> WidgetSnapshot {
         guard day != today else { return self }
         var copy = self
