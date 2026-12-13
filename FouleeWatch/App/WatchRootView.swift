@@ -1,5 +1,6 @@
 import FouleeDomain
 import SwiftUI
+import WidgetKit
 
 /// Owns the workout store and routes to home / active / ended screens.
 struct WatchRootView: View {
@@ -158,6 +159,11 @@ struct WatchRootView: View {
             store.forgetStrengthReferences()
         }
         .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
+        // « Démarrer » on the watch face (#1050): what the home's would start.
+        .onOpenURL { url in
+            guard WatchStartLink.isStart(url) else { return }
+            pendingStart.request(Self.sportChoice().activity)
+        }
     }
 
     /// Never in capture mode, whose boards show the home (issue #239).
@@ -276,10 +282,7 @@ struct WatchRootView: View {
     static func sportChoice(
         syncedTo defaults: UserDefaults = WatchSyncStore.sharedDefaults
     ) -> SportChoice.Resolved {
-        let payload = WatchSyncStore.read(from: defaults)
-        let favorites = payload?.favorites ?? [.walking]
-        let last = LastSportPreference.newest(payload?.lastSport, in: defaults)
-        return SportChoice.resolve(last: last, favorites: favorites)
+        SportChoice.synced(from: defaults)
     }
 
     /// Remembers a sport started on the wrist, in the App Group beside the
@@ -294,5 +297,7 @@ struct WatchRootView: View {
         let last = LastSport(activity, at: date)
         LastSportPreference.write(last, to: defaults)
         send(last)
+        // The watch face's « Démarrer » names it now (#1050).
+        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.start)
     }
 }

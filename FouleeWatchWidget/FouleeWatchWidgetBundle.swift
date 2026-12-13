@@ -7,5 +7,6 @@ struct FouleeWatchWidgetBundle: WidgetBundle {
         StreakComplication()
         WatchStatComplication()
         WatchHydrationComplication()
+        WatchStartComplication()
     }
 }

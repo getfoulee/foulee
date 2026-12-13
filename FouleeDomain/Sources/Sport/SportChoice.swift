@@ -90,6 +90,15 @@ nonisolated public enum SportChoice {
         return favorites.count > 1 ? favorites.subtracting([sport]) : favorites
     }
 
+    /// The watch's choice from the App Group (#1050): the phone's favourites
+    /// and the newest last sport, the phone's or the wrist's. One reading for
+    /// the app's « Démarrer » and the watch face's « Démarrer ».
+    public static func synced(from defaults: UserDefaults) -> Resolved {
+        let payload = WatchSyncStore.read(from: defaults)
+        let last = LastSportPreference.newest(payload?.lastSport, in: defaults)
+        return resolve(last: last, favorites: payload?.favorites ?? [.walking])
+    }
+
     /// What « Démarrer » starts and what « Autre sport » lists, together.
     public static func resolve(last: LastSport?, favorites: Set<SportID>, on device: Device = .watch) -> Resolved {
         Resolved(
