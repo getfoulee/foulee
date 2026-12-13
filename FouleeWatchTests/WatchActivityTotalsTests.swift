@@ -184,6 +184,8 @@ struct WatchActivityTotalsTests {
         )
         metrics.recentPaceSecondsPerKm = 455
         #expect(metrics.activityHeadlineText == "Course · 7'35\"/km")
+        // The pace tile's figure, its unit on the label (#1019).
+        #expect(metrics.recentPaceFigure == "7'35\"")
         // One decimal, not two: this line refreshes with the session, and the
         // second decimal would flicker without adding anything readable at a
         // glance.
