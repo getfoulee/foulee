@@ -86,7 +86,8 @@ final class HydrationStore {
         // logged here is the habit Siri should suggest.
         _ = try? await LogWaterIntent().donate()
         await refresh()
-        WidgetCenter.shared.reloadAllTimelines()
+        // The water only (#787).
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetKind.hydration)
         let previous = await HydrationReminderScheduler().recordDrinkAndReschedule()
         HydrationNotification.confirm(
             kind: "drank",
@@ -105,7 +106,8 @@ final class HydrationStore {
             return false
         }
         await refresh()
-        WidgetCenter.shared.reloadAllTimelines()
+        // The water only (#787).
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetKind.hydration)
         await HydrationReminderScheduler().restoreDrinkAndReschedule(previous: glass.previousDrinkAt)
         return true
     }

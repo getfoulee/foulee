@@ -35,7 +35,7 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
 }
 
 struct StreakWidget: Widget {
-    static let kind = "com.eno33.foulee.streakWidget"
+    static let kind = WidgetKind.streak
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: StreakSnapshotProvider()) { entry in

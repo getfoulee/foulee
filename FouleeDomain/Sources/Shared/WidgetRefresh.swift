@@ -5,16 +5,17 @@ import Foundation
 /// waking hours, asleep overnight.
 ///
 /// During the active window the next refresh lands on a rounded N-minute
-/// boundary (08:00, 08:10, …) rather than `now + N`, so the iPhone widgets and
+/// boundary (08:00, 08:20, …) rather than `now + N`, so the iPhone widgets and
 /// the Watch complications — which refresh at different instants — converge on
 /// the *same* wall-clock slots and appear to move together. Outside the window
 /// a single wake is requested at the next window start, so none of the budget
 /// is burnt overnight when nobody is looking.
 nonisolated public enum WidgetRefresh {
-    /// Daytime cadence in minutes. The realistic floor is ~10-15: asking for
-    /// less just gets throttled once the daily budget runs out. Tunable in one
-    /// place if end-of-day gaps show up.
-    public static let daytimeStepMinutes = 10
+    /// Daytime cadence in minutes: 36 reloads between 08:00 and 20:00, under
+    /// the ~40 a day WidgetKit grants with room for the reloads a glass of
+    /// water or a session asks for (#787). Ten minutes made 72, and the
+    /// widgets froze in the evening once the budget ran out.
+    public static let daytimeStepMinutes = 20
     public static let windowStartHour = 8
     public static let windowEndHour = 20
 
