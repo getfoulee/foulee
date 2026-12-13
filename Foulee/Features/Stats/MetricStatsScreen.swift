@@ -63,7 +63,7 @@ struct MetricStatsScreen: View {
                     .tracking(1.1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(metric.title)
+                Text(metric.fullTitle)
                     .font(FouleeFont.largeTitle)
             }
         }
@@ -119,7 +119,7 @@ struct MetricStatsScreen: View {
             ForEach(store.points) { point in
                 BarMark(
                     x: .value("Temps", point.date, unit: chartUnit),
-                    y: .value(metric.title, point.value)
+                    y: .value(metric.fullTitle, point.value)
                 )
                 .foregroundStyle(barStyle(for: point.value))
                 .opacity(selectedPoint == nil || selectedPoint?.id == point.id ? 1 : 0.4)
@@ -240,8 +240,8 @@ struct MetricStatsScreen: View {
 
     private var chartTitle: LocalizedStringResource {
         switch store.shownRange {
-        case .today: "\(metric.title) par heure"
-        case .week, .month, .year: "\(metric.title) par jour"
+        case .today: "\(metric.fullTitle) par heure"
+        case .week, .month, .year: "\(metric.fullTitle) par jour"
         }
     }
 

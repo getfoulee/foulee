@@ -990,6 +990,16 @@
           }
         }
       }
+    },
+    "Distance à pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance on foot"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

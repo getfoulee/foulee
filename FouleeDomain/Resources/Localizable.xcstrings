@@ -3058,6 +3058,26 @@
           }
         }
       }
+    },
+    "À pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On foot"
+          }
+        }
+      }
+    },
+    "Distance à pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance on foot"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

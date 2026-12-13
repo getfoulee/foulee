@@ -22,7 +22,7 @@ nonisolated enum StatMetric: String, AppEnum {
         [
             .steps: DisplayRepresentation(title: "Pas"),
             .minutes: DisplayRepresentation(title: "Activité"),
-            .distance: DisplayRepresentation(title: "Distance"),
+            .distance: DisplayRepresentation(title: "Distance à pied"),
             .calories: DisplayRepresentation(title: "Calories")
         ]
     }
