@@ -43,6 +43,9 @@ struct MirroredSessionScreen: View {
                         clock
                         figures
                         routeButton
+                        if device == .appleWatch, let figures = store.figures {
+                            pauseButton(isPaused: figures.isPaused)
+                        }
                         stopButton
                         origin
                     }
@@ -230,6 +233,21 @@ struct MirroredSessionScreen: View {
                 .padding(.vertical, 6)
         }
         .buttonStyle(.borderedProminent)
+    }
+
+    /// « Pause » or « Reprendre » on the Apple Watch (#1049). The label
+    /// follows the watch's next snapshot, not the tap: until then it has
+    /// not paused.
+    private func pauseButton(isPaused: Bool) -> some View {
+        Button {
+            Task { await store.requestPause(!isPaused) }
+        } label: {
+            Label(isPaused ? "Reprendre la séance" : "Mettre en pause", systemImage: isPaused ? "play.fill" : "pause.fill")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
     }
 
     /// Says where the session lives, so « pourquoi ça s'arrête depuis ma
