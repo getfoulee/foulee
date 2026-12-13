@@ -35,7 +35,25 @@ struct WatchSessionMetricsPage: View {
     /// « Autre exercice » chose one: its objective comes next (#997).
     @State private var isSettingNextTarget = false
 
-    private var page: some View {
+    /// A strength phase's action is pinned at the bottom (#1033); the other
+    /// sports' pages have none.
+    @ViewBuilder private var page: some View {
+        if let status = metrics.strength {
+            scroll.pinnedAction {
+                WatchStrengthPrimaryAction(
+                    status: status,
+                    isPaused: metrics.isPaused,
+                    onStart: strength.startSet,
+                    onFinishSet: strength.finishSet,
+                    onRest: strength.takeRest
+                )
+            }
+        } else {
+            scroll
+        }
+    }
+
+    private var scroll: some View {
         ScrollView {
             VStack(spacing: 6) {
                 if metrics.strength != nil {
@@ -71,7 +89,8 @@ struct WatchSessionMetricsPage: View {
                     Label("En pause", systemImage: "pause.fill")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.yellow)
-                } else {
+                } else if metrics.strength == nil {
+                    // A strength set needs no « Renfo » line (#1033).
                     currentActivity
                 }
 
@@ -398,27 +417,20 @@ extension WatchSessionMetricsPage {
             // The rest measures nothing worth a tile (#876).
             WatchStrengthRest(
                 status: status,
-                isPaused: metrics.isPaused,
-                onStart: strength.startSet,
                 onPickExercise: { isPickingExercise = true },
                 onEnterSet: { isEnteringSet = true },
                 // The next set: its machine first, then its objective (#997).
                 onSetTarget: { isPickingNextExercise = true },
-                onRest: strength.takeRest,
                 onOtherExercise: { isPickingNextExercise = true }
             )
         } else if let since = status.setStartedAt {
             WatchStrengthSetClock(since: since)
             figures
-            if !metrics.isPaused {
-                WatchStrengthSetButton(status: status, onFinishSet: strength.finishSet)
-            }
+            WatchStrengthSetHeading(status: status)
         } else {
             // Waiting for a set: nothing runs, nothing moves (#994).
             WatchStrengthWaiting(
                 status: status,
-                isPaused: metrics.isPaused,
-                onStart: strength.startSet,
                 onChangeExercise: { isPickingNextExercise = true },
                 onSetTarget: { isSettingTarget = true }
             )

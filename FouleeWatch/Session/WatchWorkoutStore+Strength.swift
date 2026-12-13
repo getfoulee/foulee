@@ -44,6 +44,22 @@ nonisolated struct StrengthStatus: Equatable, Sendable {
     var isBetweenSets: Bool {
         awaitsChoice || restUntil != nil
     }
+
+    /// The phase's one action, pinned at the bottom of the page (#1033).
+    enum PrimaryAction: Equatable {
+        /// « Repos », once a set of a free session is done.
+        case rest
+        /// « Série terminée », during a set.
+        case finishSet
+        /// « Commencer la série », during a rest or the wait for a set.
+        case startSet
+    }
+
+    var primaryAction: PrimaryAction {
+        if awaitsChoice { return .rest }
+        if restUntil == nil, setStartedAt != nil { return .finishSet }
+        return .startSet
+    }
 }
 
 /// One exercise of the summary (#997): « Presse à cuisses », « 10·10·8 × 90 kg ».

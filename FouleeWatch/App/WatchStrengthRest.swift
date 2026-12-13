@@ -4,24 +4,20 @@ import SwiftUI
 import WatchKit
 
 /// Between two sets (#876): once a set of a free session is done, « Repos »
-/// or « Autre exercice » (#981); the rest counted down, large, the set to
-/// come, and « Commencer la série » to cut it short.
+/// or « Autre exercice » (#981); the rest counted down, large, and the set to
+/// come. « Repos » and « Commencer la série » are pinned below (#1033).
 ///
 /// The buzz at the end of the rest is the pager's, so it sounds whatever page
 /// is up (#1009): see `restAlert(until:onEnd:)`.
 struct WatchStrengthRest: View {
     let status: StrengthStatus
-    var isPaused = false
-    var onStart: () -> Void
     /// « Exercice »: names the set just done (#878).
     var onPickExercise: () -> Void = {}
     /// « Fait : 10 × 40 kg »: its reps and load (#877).
     var onEnterSet: () -> Void = {}
     /// « Ensuite : série 2 · 10 × 40 kg »: the next set's objective (#997).
     var onSetTarget: () -> Void = {}
-    /// « Repos » and « Autre exercice », once a set of a free session is
-    /// done (#981).
-    var onRest: () -> Void = {}
+    /// « Autre exercice », once a set of a free session is done (#981).
     var onOtherExercise: () -> Void = {}
 
     var body: some View {
@@ -57,19 +53,10 @@ struct WatchStrengthRest: View {
                         .multilineTextAlignment(.center)
                 }
             }
+            // « Repos » or « Commencer la série » is pinned below (#1033).
             if status.awaitsChoice {
-                Button(action: onRest) {
-                    Label(String(localized: "Repos \(status.rest.label())"), systemImage: "timer")
-                }
-                .tint(SessionActivity.strength.tint)
-                .accessibilityHint(Text("Lance le repos avant la série suivante"))
                 Button("Autre exercice", systemImage: "arrow.left.arrow.right", action: onOtherExercise)
                     .accessibilityHint(Text("Passe à un autre exercice sans repos"))
-            } else {
-                Button("Commencer la série", systemImage: "play.fill", action: onStart)
-                    .tint(SessionActivity.strength.tint)
-                    .disabled(isPaused)
-                    .accessibilityHint(Text("Lance la série suivante"))
             }
         }
     }
@@ -153,17 +140,14 @@ extension View {
     }
 }
 
-/// Under the figures of a set under way (#876): what it is, and the one
-/// action of the page, « Série terminée ».
-struct WatchStrengthSetButton: View {
+/// Under the figures of a set under way (#876): what it is. Its action,
+/// « Série terminée », is pinned below (#1033).
+struct WatchStrengthSetHeading: View {
     let status: StrengthStatus
-    var onFinishSet: () -> Void
 
     var body: some View {
         VStack(spacing: 4) {
             heading
-            Button("Série terminée", systemImage: "checkmark", action: onFinishSet)
-                .tint(SessionActivity.strength.tint)
         }
     }
 
