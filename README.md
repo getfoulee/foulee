@@ -88,6 +88,16 @@ runs. Nothing reads « 0,0 km » where there is no distance, in the detail, the
 Bilan's rows, the shared image or the notification: see
 [ADR 0027](docs/adr/0027-chiffres-de-seance-par-sport.md) (French).
 
+**Every screen speaks of the sport being done.**
+- The end of a session shows the sport's own figures on the iPhone. The Watch summary adds calories, average heart rate and, for a paced sport, average pace.
+- The Watch offers a pace tile, the kilometre alert and the Plan page only to sports that use them. It calls a gym or pool session a « séance », never a « sortie ».
+- The home's distance reads « À pied ». « Semaine » and « Mois » mean the calendar week and month on every screen.
+- When the steps are in but the minutes are not, the home says what the streak still needs.
+- The iPhone offers the Watch card and « Planifier un défi » only when they can work. It asks « Où lancer ta séance ? » for a sport the wrist measures better.
+- It asks for motion and location before the clock starts, never during a session. Réglages › Autorisations counts a permission never asked as « à autoriser ».
+
+See [ADR 0030](docs/adr/0030-chaque-ecran-parle-du-sport.md) (French).
+
 The **Bilan** opens on the streak and its record, then reviews the week or
 the month in progress — minutes, steps, distance, sessions, the days the goal
 was met, the change from the period before, and the water drunk when hydration
