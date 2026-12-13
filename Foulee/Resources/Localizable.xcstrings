@@ -7262,6 +7262,36 @@
           }
         }
       }
+    },
+    "Lance ta sortie sur ta montre pour le rythme cardiaque, la puissance et la cadence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your workout on your watch for heart rate, power and cadence"
+          }
+        }
+      }
+    },
+    "Lance ta sortie sur ta montre pour le rythme cardiaque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your workout on your watch for heart rate"
+          }
+        }
+      }
+    },
+    "Lance ta séance sur ta montre pour le rythme cardiaque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your session on your watch for heart rate"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
