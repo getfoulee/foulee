@@ -27,6 +27,7 @@ struct WorkoutDetailSheet: View {
     @State private var detail: WorkoutDetail?
     @State private var isLoading = true
     @State private var lastError: String?
+    @State private var isSharing = false
     /// What the watch counted beyond Santé (#881): the sets and the interval
     /// steps, which the figures and the sets section both read.
     @State private var sessionDetails: [SessionDetail] = []
@@ -39,6 +40,19 @@ struct WorkoutDetailSheet: View {
         content
             .navigationTitle("Détail")
             .navigationBarTitleDisplayMode(.inline)
+            // One session as a picture (#1052).
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Partager", systemImage: "square.and.arrow.up") { isSharing = true }
+                }
+            }
+            .sheet(isPresented: $isSharing) {
+                SessionShareSheet(
+                    summary: shown.summary,
+                    figures: SessionFigures.headline(of: shown.summary, details: sessionDetails),
+                    route: shown.route.map(\.coordinates)
+                ) { isSharing = false }
+            }
             .task {
                 let wait = FluidityInterval("Session detail")
                 // Kept on this iPhone: no reason to wait for Santé to show them.

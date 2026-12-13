@@ -26,7 +26,7 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    fileprivate var isStory: Bool { self == .story }
+    var isStory: Bool { self == .story }
 }
 
 /// The picture of a Bilan sent to friends (issue #410): the period, its
@@ -140,6 +140,13 @@ struct RecapShareImage: View {
     }
 
     private var footer: some View {
+        ShareSignature()
+    }
+}
+
+/// « Foulée » in the corner of every shared picture.
+struct ShareSignature: View {
+    var body: some View {
         HStack(spacing: 6) {
             Image(systemName: FouleeIcon.mixedCardio)
                 .foregroundStyle(FouleeColor.accentGradient)
@@ -221,13 +228,14 @@ private struct RecapShareDays: View {
     }
 }
 
-/// Turns a Bilan into the picture that is shared (issue #410).
-enum RecapShareRenderer {
+/// Turns a shared picture's view into the image sent: a Bilan (issue #410)
+/// or a session (#1052).
+enum ShareRenderer {
     /// Light, default text size, ×3, opaque: the image looks the same from
     /// every device and every setting, and a PNG with no alpha weighs less.
-    static func image(of recap: Recap, card: RecapShareCard, as format: RecapShareFormat) -> UIImage? {
+    static func image(of content: some View) -> UIImage? {
         let renderer = ImageRenderer(
-            content: RecapShareImage(recap: recap, card: card, format: format)
+            content: content
                 .environment(\.colorScheme, .light)
                 .environment(\.dynamicTypeSize, .large)
         )

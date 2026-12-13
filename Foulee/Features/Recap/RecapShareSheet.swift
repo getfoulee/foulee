@@ -36,7 +36,7 @@ struct RecapShareSheet: View {
         .padding(.bottom, 20)
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationBackground { SheetBackground() }
-        .task(id: format) { image = RecapShareRenderer.image(of: recap, card: card, as: format) }
+        .task(id: format) { image = ShareRenderer.image(of: RecapShareImage(recap: recap, card: card, format: format)) }
     }
 
     @ViewBuilder
@@ -56,21 +56,39 @@ struct RecapShareSheet: View {
     @ViewBuilder
     private var shareButton: some View {
         if let image {
-            let picture = Image(uiImage: image)
-            ShareLink(
-                item: picture,
-                subject: Text(card.heading),
-                message: Text(card.message),
-                preview: SharePreview("\(card.heading) · \(card.periodTitle)", image: picture)
-            ) {
-                Label("Partager", systemImage: "square.and.arrow.up")
-                    .font(FouleeFont.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(FouleeColor.buttonGradient, in: Capsule())
-                    .shadow(color: FouleeColor.accentMid.opacity(0.35), radius: 12, x: 0, y: 8)
-            }
-            .buttonStyle(.pressable)
+            SharePictureLink(
+                image: image,
+                subject: card.heading,
+                message: card.message,
+                previewTitle: "\(card.heading) · \(card.periodTitle)"
+            )
         }
+    }
+}
+
+/// « Partager » under a shared picture: the system share sheet, with its
+/// subject and one-line message (issue #410, #1052).
+struct SharePictureLink: View {
+    let image: UIImage
+    let subject: String
+    let message: String
+    let previewTitle: String
+
+    var body: some View {
+        let picture = Image(uiImage: image)
+        ShareLink(
+            item: picture,
+            subject: Text(subject),
+            message: Text(message),
+            preview: SharePreview(previewTitle, image: picture)
+        ) {
+            Label("Partager", systemImage: "square.and.arrow.up")
+                .font(FouleeFont.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(FouleeColor.buttonGradient, in: Capsule())
+                .shadow(color: FouleeColor.accentMid.opacity(0.35), radius: 12, x: 0, y: 8)
+        }
+        .buttonStyle(.pressable)
     }
 }
