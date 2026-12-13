@@ -1,9 +1,8 @@
 import FouleeDomain
 import Foundation
 
-/// « Annuler » in an outing's first seconds (#916): a sport picked in
-/// « Quel sport ? » starts at once, as on the watch, so a wrong pick must be
-/// undone without leaving a workout in Santé.
+/// « Annuler » in an outing's first seconds (#916): a start tapped by mistake
+/// is undone without leaving a workout in Santé.
 extension ActiveSessionStore {
     /// How long « Annuler » stays on the session screen (#916): long enough to
     /// undo a sport picked by mistake, short enough not to lose a real outing.

@@ -40,7 +40,7 @@ L'ADR 0027 avait réglé le détail d'une séance dans le Bilan. L'audit du 12/1
 
 - La carte « Lance ta sortie sur ta montre » n'apparaît que si l'app montre est installée.
 - « Planifier un défi » n'apparaît que si WorkoutKit peut le transmettre.
-- Un sport que la montre mesure mieux (séries, mouvements de nage, capteurs vélo, descentes) lancé depuis l'iPhone demande « Où lancer ta séance ? » quand l'app montre est installée.
+- Sur l'iPhone, un sport choisi dans « Quel sport ? » est seulement sélectionné (#1120), comme le voulait l'ADR 0020 (D2) avant #916 : les boutons de l'accueil le lancent ensuite sur l'iPhone ou sur la montre. Il devient aussitôt le dernier sport, que l'iPhone envoie à la montre : les deux nomment le même sport, et un sport lancé sur la montre revient sur l'iPhone (#830). La question « Où lancer ta séance ? » de #1081 n'a donc plus lieu d'être.
 - Réglages › Autorisations compte à part une autorisation jamais demandée (« 1 à autoriser ») avec un bouton « Autoriser ». « Tout est autorisé » n'apparaît que si tout a été accordé.
 - Une séance iPhone demande Mouvements et forme, et la position pour un sport avec parcours, avant de lancer le chrono : aucune feuille système ne s'ouvre sur une séance en cours.
 

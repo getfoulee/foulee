@@ -3,8 +3,8 @@ import FouleeDomain
 import SwiftUI
 
 /// « Autre sport » (issue #743): the favourites first, then every other sport
-/// Foulée records. Choosing one starts it on the iPhone, as on the watch
-/// (#916); the session screen offers « Annuler » for its first seconds.
+/// Foulée records. Choosing one makes it the sport the home's buttons start
+/// (#1120); nothing starts until one of them is tapped.
 struct SportPickerSheet: View {
     var sections: SportChoice.Sections
     /// The sport « Démarrer » starts now, checked.
@@ -22,7 +22,7 @@ struct SportPickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    SheetHeader(eyebrow: "Démarrer", title: "Quel sport ?")
+                    SheetHeader(eyebrow: "Choisir", title: "Quel sport ?")
                     routineGroup
                     group("Favoris", sports: sections.favorites)
                     group("Autres sports", sports: sections.others)
@@ -112,7 +112,7 @@ struct SportPickerRow: View {
             isSelected: isCurrent,
             select: select
         )
-        .accessibilityHint(Text("Démarre une séance de ce sport"))
+        .accessibilityHint(Text("Choisit ce sport pour ta prochaine séance"))
     }
 }
 

@@ -45,6 +45,14 @@ extension TodayStore {
         WatchSyncBroadcast.send(payload)
     }
 
+    /// Sends the watches the payload alone, the widgets untouched: a sport
+    /// picked on the iPhone must reach the wrist's « Démarrer » now (#1120),
+    /// and the widgets show nothing of it, so their reload budget is spared.
+    func publishToWatch() {
+        guard let payload = widgetPublication(stored: SharedStore.read())?.watchPayload else { return }
+        WatchSyncBroadcast.send(payload)
+    }
+
     /// Project the current snapshot onto `stored` — the app group as it stands
     /// right now. Pure (and internal) so the rules below are testable without
     /// racing on the process-global app group.

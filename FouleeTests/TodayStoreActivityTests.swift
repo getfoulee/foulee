@@ -100,6 +100,24 @@ struct TodayStoreActivityTests {
         }
     }
 
+    @Test("Picking a sport in « Quel sport ? » selects it for both devices' buttons, and starts nothing (#1120)")
+    func pickingSelects() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        try await withDependencies {
+            $0.date = .constant(now)
+        } operation: {
+            try await withPreferences { preferences in
+                preferences.activityMode = .walking
+                let store = TodayStore()
+                store.apply(preferences: preferences)
+                store.select(.rowing, preferences: preferences)
+                #expect(store.startActivity == .rowing)
+                // The last sport at once: the payload carries it to the watch.
+                #expect(preferences.lastSport == LastSport(.rowing, at: now))
+            }
+        }
+    }
+
     @Test("A start, on the iPhone or the watch, records the sport once (#832)")
     func oneStartRecordsOnce() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -111,7 +129,7 @@ struct TodayStoreActivityTests {
                 let store = TodayStore()
                 store.apply(preferences: preferences)
 
-                // A sport picked in « Quel sport ? » starts at once (#916).
+                // A sport the shortcut or the watch names.
                 #expect(store.beginStart(requested: .rowing, preferences: preferences) == .rowing)
                 #expect(preferences.lastSport == LastSport(.rowing, at: now))
                 // The last sport now names it on the buttons.
