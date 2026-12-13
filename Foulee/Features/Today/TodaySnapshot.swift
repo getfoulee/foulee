@@ -37,3 +37,17 @@ nonisolated struct WeatherSnapshot: Equatable {
     /// when location isn't authorised). Drives the Apple Weather attribution.
     var isAvailable: Bool { condition != "—" }
 }
+
+extension TodaySnapshot {
+    /// The steps ring is full but the day does not count yet: the streak counts
+    /// the activity minutes, so the hero says what is left for it (#1083).
+    var stepsMetMinutesLeft: Bool {
+        !hasWalkedToday && stepsGoal > 0 && steps >= stepsGoal && minutes < minutesGoal
+    }
+
+    /// A rest day the user moved anyway: the hero greets it rather than
+    /// « profite de ta pause » beside a full ring (#1083).
+    var movedOnRestDay: Bool {
+        isRestDay && (minutes > 0 || (stepsGoal > 0 && steps >= stepsGoal))
+    }
+}
