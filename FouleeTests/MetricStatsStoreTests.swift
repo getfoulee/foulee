@@ -16,11 +16,37 @@ struct MetricStatsStoreTests {
         }
     }
 
+    /// The last point of `points`, a Friday: Tuesday 14 November 2023 is the
+    /// first.
+    private let friday = Date(timeIntervalSince1970: 1_700_000_000 + 3 * 86_400)
+
+    /// #1026: « Semaine » is the week since Monday, as on the home and in the
+    /// Bilan, so a day before it is not counted.
+    @Test("Week range totals Monday to today, never a day before")
+    func weekIsCalendarWeek() async {
+        let asked = LockedRef(0)
+        let series = [MetricPoint(date: Date(timeIntervalSince1970: 1_700_000_000 - 2 * 86_400), value: 99)] + points([10, 20])
+        await withDependencies {
+            $0.healthKit.metricSeries = { _, daysBack in
+                asked.set(daysBack)
+                return series
+            }
+            $0.date.now = friday
+        } operation: {
+            let store = MetricStatsStore(metric: .steps)
+            store.range = .week
+            await store.load()
+            #expect(asked.value == 5)
+            #expect(store.total == 30)
+        }
+    }
+
     @Test("Week range loads the daily series and derives total / average / best")
     func weekSummary() async {
         let series = points([10, 0, 20, 30])
         await withDependencies {
             $0.healthKit.metricSeries = { _, _ in series }
+            $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .minutes)
             store.range = .week
@@ -41,8 +67,10 @@ struct MetricStatsStoreTests {
         await withDependencies {
             $0.healthKit.metricSeries = { _, daysBack in
                 reads.set(reads.value + 1)
-                return self.points(daysBack == 7 ? [10, 20] : [5])
+                // Friday 17 November: the week's fifth day, the month's 17th.
+                return self.points(daysBack == 5 ? [10, 20] : [5])
             }
+            $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .minutes)
             store.range = .week
@@ -64,6 +92,7 @@ struct MetricStatsStoreTests {
     func emptySummary() async {
         await withDependencies {
             $0.healthKit.metricSeries = { _, _ in [] }
+            $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .steps)
             store.range = .month
@@ -101,6 +130,7 @@ struct MetricStatsStoreTests {
                 if failing.value { throw Boom() }
                 return self.points([12])
             }
+            $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .minutes)
             store.range = .week
