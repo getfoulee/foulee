@@ -14,13 +14,19 @@ import Testing
         calendar.date(from: DateComponents(year: 2026, month: 6, day: 11, hour: hour, minute: minute))!
     }
 
-    @Test func daytimeRoundsUpToNextTenMinuteSlot() {
-        #expect(WidgetRefresh.nextRefresh(after: date(8, 3), calendar: calendar) == date(8, 10))
-        #expect(WidgetRefresh.nextRefresh(after: date(8, 17), calendar: calendar) == date(8, 20))
-        #expect(WidgetRefresh.nextRefresh(after: date(14, 0), calendar: calendar) == date(14, 10))
+    @Test func daytimeRoundsUpToNextTwentyMinuteSlot() {
+        #expect(WidgetRefresh.nextRefresh(after: date(8, 3), calendar: calendar) == date(8, 20))
+        #expect(WidgetRefresh.nextRefresh(after: date(8, 27), calendar: calendar) == date(8, 40))
+        #expect(WidgetRefresh.nextRefresh(after: date(14, 0), calendar: calendar) == date(14, 20))
     }
 
-    @Test func slotAtFiftyFiveRollsIntoNextHour() {
+    /// Under the ~40 reloads a day WidgetKit grants (#787).
+    @Test func daytimeFitsTheBudget() {
+        let hours = WidgetRefresh.windowEndHour - WidgetRefresh.windowStartHour
+        #expect(hours * 60 / WidgetRefresh.daytimeStepMinutes < 40)
+    }
+
+    @Test func lastSlotOfTheHourRollsIntoNextHour() {
         #expect(WidgetRefresh.nextRefresh(after: date(9, 55), calendar: calendar) == date(10, 0))
     }
 

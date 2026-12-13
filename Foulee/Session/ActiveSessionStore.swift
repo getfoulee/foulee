@@ -212,8 +212,8 @@ final class ActiveSessionStore {
 
         // Today's walk just landed in HealthKit — push the streak +
         // exercise-minute widgets to refresh right away rather than
-        // waiting for the next 1 h tick.
-        WidgetCenter.shared.reloadAllTimelines()
+        // waiting for the next tick; the water widget has nothing new (#787).
+        for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
         // Read back from Santé: an outing that failed to save shows none.
         if let workouts = await FouleeLog.session.fallback("relecture", { try await healthKit.recentWorkouts(SessionNotifier.daysBack) }) {
             let end = recorded.endedAt ?? date.now

@@ -118,7 +118,8 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
         if let total = try? await healthKit.todayWaterML() {
             SharedStore.updateWater(intakeML: total)
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        // The water only (#787).
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetKind.hydration)
         // Shift today's reminder grid: next one a full interval from now,
         // not 3 minutes later because a fixed slot was coming up.
         let previous = await HydrationReminderScheduler().recordDrinkAndReschedule(defaults: defaults)
