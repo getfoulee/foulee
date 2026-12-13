@@ -2481,6 +2481,46 @@
           }
         }
       }
+    },
+    "Annuler la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard session"
+          }
+        }
+      }
+    },
+    "Annuler la séance ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard the session?"
+          }
+        }
+      }
+    },
+    "Rien ne sera enregistré dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing will be saved in Health."
+          }
+        }
+      }
+    },
+    "Poursuivre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep going"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

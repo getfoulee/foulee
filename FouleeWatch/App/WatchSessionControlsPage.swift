@@ -27,8 +27,12 @@ struct WatchSessionControlsPage: View {
     var onSkipExercise: () -> Void = {}
     var onAddSet: () -> Void = {}
     var onStop: () -> Void
+    /// « Annuler la séance » (#1047), while nothing of the session is saved
+    /// yet; `nil` hides it.
+    var onDiscard: (() -> Void)?
 
     @State private var isChoosingRest = false
+    @State private var isConfirmingDiscard = false
 
     var body: some View {
         ScrollView {
@@ -107,9 +111,25 @@ struct WatchSessionControlsPage: View {
                     )
                     .disabled(isSaving)
                 }
+
+                // Last, under everything else (#1047): a sport tapped by
+                // mistake leaves no workout behind.
+                if onDiscard != nil {
+                    Button("Annuler la séance", systemImage: "trash", role: .destructive) {
+                        isConfirmingDiscard = true
+                    }
+                    .disabled(isSaving)
+                    .padding(.top, 6)
+                }
             }
             .padding(.horizontal, 6)
             .padding(.top, 8)
+        }
+        .confirmationDialog("Annuler la séance ?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
+            Button("Annuler la séance", role: .destructive) { onDiscard?() }
+            Button("Poursuivre", role: .cancel) {}
+        } message: {
+            Text("Rien ne sera enregistré dans Santé.")
         }
         .sheet(isPresented: $isChoosingRest) {
             if let rest = metrics.strength?.rest {

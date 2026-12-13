@@ -13,10 +13,8 @@ import SwiftUI
 /// in the top corner every watchOS sheet keeps it, taking none of the
 /// answers' room.
 ///
-/// Answering starts the session at once and `WatchWorkoutStore.stop()` saves
-/// unconditionally, so a sport tapped by mistake is still a permanent
-/// workout. Discarding a session already under way would be an action on the
-/// active screen — its own issue.
+/// Answering starts the session at once; a sport tapped by mistake is
+/// dropped with « Annuler la séance » on the controls page (#1047).
 struct WatchActivityChoiceView: View {
     var sections: SportChoice.Sections
     /// The sport « Démarrer » starts now, marked.
