@@ -1,6 +1,7 @@
 import Dependencies
 import FouleeDomain
 import Foundation
+import os
 
 /// WeatherKit façade. `forecast(at:time:)` returns the forecast at the given
 /// coordinate for the hour closest to `time`, mapped to the same
@@ -32,5 +33,19 @@ nonisolated extension DependencyValues {
     var weather: WeatherClient {
         get { self[WeatherClient.self] }
         set { self[WeatherClient.self] = newValue }
+    }
+}
+
+nonisolated extension WeatherClient {
+    /// `base`, asked at most once per half hour for one place and one hour
+    /// (#1040): the home refreshes far more often than the weather changes.
+    static func caching(_ base: WeatherClient, now: @escaping @Sendable () -> Date = { Date() }) -> WeatherClient {
+        let cache = OSAllocatedUnfairLock(initialState: ForecastCache<WeatherSnapshot>())
+        return WeatherClient { coordinate, time in
+            if let kept = cache.withLock({ $0.value(at: coordinate, for: time, now: now()) }) { return kept }
+            let fetched = try await base.forecast(coordinate, time)
+            cache.withLock { $0.keep(fetched, at: coordinate, for: time, now: now()) }
+            return fetched
+        }
     }
 }
