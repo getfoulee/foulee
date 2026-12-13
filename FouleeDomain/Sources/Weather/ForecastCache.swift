@@ -11,26 +11,23 @@ nonisolated public struct ForecastCache<Value: Sendable>: Sendable {
     /// How long a forecast is kept.
     public static var lifetime: TimeInterval { 30 * 60 }
 
-    struct Key: Hashable {
-        var latitude: Int
-        var longitude: Int
-        var hour: Int
-
-        init(_ coordinate: Coordinate, _ time: Date) {
-            latitude = Int((coordinate.latitude * 100).rounded())
-            longitude = Int((coordinate.longitude * 100).rounded())
-            hour = Int((time.timeIntervalSinceReferenceDate / 3_600).rounded(.down))
-        }
+    /// The place, in hundredths of a degree, and the hour since 2001.
+    private static func key(_ coordinate: Coordinate, _ time: Date) -> [Int] {
+        [
+            Int((coordinate.latitude * 100).rounded()),
+            Int((coordinate.longitude * 100).rounded()),
+            Int((time.timeIntervalSinceReferenceDate / 3_600).rounded(.down)),
+        ]
     }
 
-    private var entries: [Key: (fetchedAt: Date, value: Value)] = [:]
+    private var entries: [[Int]: (fetchedAt: Date, value: Value)] = [:]
 
     public init() {}
 
     /// The forecast kept for `coordinate` and `time`, unless it is older
     /// than `lifetime` at `now`.
     public func value(at coordinate: Coordinate, for time: Date, now: Date) -> Value? {
-        guard let entry = entries[Key(coordinate, time)],
+        guard let entry = entries[Self.key(coordinate, time)],
               now.timeIntervalSince(entry.fetchedAt) < Self.lifetime else { return nil }
         return entry.value
     }
@@ -39,6 +36,6 @@ nonisolated public struct ForecastCache<Value: Sendable>: Sendable {
     /// forecasts gone stale are dropped.
     public mutating func keep(_ value: Value, at coordinate: Coordinate, for time: Date, now: Date) {
         entries = entries.filter { now.timeIntervalSince($0.value.fetchedAt) < Self.lifetime }
-        entries[Key(coordinate, time)] = (now, value)
+        entries[Self.key(coordinate, time)] = (now, value)
     }
 }
