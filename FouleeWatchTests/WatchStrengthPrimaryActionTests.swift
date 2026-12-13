@@ -37,3 +37,21 @@ struct WatchStrengthPrimaryActionTests {
         #expect(status().primaryAction == .startSet)
     }
 }
+
+/// VoiceOver names the exercise and the set to come (#1035).
+struct WatchStrengthSpokenSetTests {
+    @Test("The heading says the exercise and the next set's number")
+    func exerciseAndSet() {
+        var status = StrengthStatus(sets: 2, rest: RestDuration(seconds: 90))
+        status.exerciseName = "Presse à cuisses"
+        #expect(status.spokenNextSet == String(localized: "Presse à cuisses, série 3"))
+        #expect(status.spokenNextSet.contains("Presse à cuisses"))
+        #expect(status.spokenNextSet.contains("3"))
+    }
+
+    @Test("Without an exercise the heading says only the set")
+    func setAlone() {
+        let status = StrengthStatus(sets: 0, rest: RestDuration(seconds: 90))
+        #expect(status.spokenNextSet == String(localized: "Série 1"))
+    }
+}

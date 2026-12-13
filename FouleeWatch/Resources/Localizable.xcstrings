@@ -1562,46 +1562,6 @@
         }
       }
     },
-    "%lld séries terminées" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld set done"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sets done"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld série terminée"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld séries terminées"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Série terminée" : {
       "localizations" : {
         "en" : {
@@ -2508,6 +2468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Battery almost empty: your session is stopped and saved."
+          }
+        }
+      }
+    },
+    "%@, série %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, set %lld"
           }
         }
       }
