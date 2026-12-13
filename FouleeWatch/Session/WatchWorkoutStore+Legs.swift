@@ -145,7 +145,8 @@ extension WatchWorkoutStore {
             distanceMeters: currentLeg.distanceMeters,
             activeCalories: currentLeg.activeCalories,
             pausedDuration: legPausedDuration,
-            pausedSince: pausedSince
+            pausedSince: pausedSince,
+            averageHeartRate: currentLegHeartRate
         )
     }
 
@@ -187,6 +188,7 @@ extension WatchWorkoutStore {
             legActivity = activity
             legIdentity = UUID()
             currentLeg = .zero
+            currentLegHeartRate = nil
             resetPause()
         }
     }

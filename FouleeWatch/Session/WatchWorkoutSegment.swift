@@ -31,6 +31,9 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     var pausedDuration: TimeInterval = 0
     /// When the pause in progress began; `nil` while the leg is running.
     var pausedSince: Date?
+    /// The leg's average heart rate, from its builder (#1022): `nil`
+    /// before the first reading, or without a sensor.
+    var averageHeartRate: Double?
 
     /// How long this segment has been recording.
     ///
