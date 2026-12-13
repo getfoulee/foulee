@@ -67,7 +67,7 @@ struct ActivityPickerTests {
         for activity in SessionActivity.allCases {
             let store = ActiveSessionStore()
             await withStubbedSensors {
-                screen(activity, store: store).startSession()
+                await screen(activity, store: store).startSession()
             }
             #expect(session(of: store)?.activity == activity)
             #expect(store.liveActivityAttributes(minutesGoal: 20).activity == activity)

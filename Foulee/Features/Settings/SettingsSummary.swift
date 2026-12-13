@@ -63,10 +63,12 @@ enum SettingsSummary {
     }
 
     /// `nil` before the permissions are read: an empty line rather than a
-    /// guess (issue #611).
-    static func access(refusedCount: Int?) -> String {
+    /// guess (issue #611). A sheet never answered is not a grant (#1082).
+    static func access(refusedCount: Int?, unaskedCount: Int = 0) -> String {
         guard let refusedCount else { return "" }
-        return refusedCount > 0 ? String(localized: "\(refusedCount) refusées") : String(localized: "Tout est autorisé")
+        if refusedCount > 0 { return String(localized: "\(refusedCount) refusées") }
+        if unaskedCount > 0 { return String(localized: "\(unaskedCount) à autoriser") }
+        return String(localized: "Tout est autorisé")
     }
 }
 

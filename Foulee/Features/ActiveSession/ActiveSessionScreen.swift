@@ -52,23 +52,13 @@ struct ActiveSessionScreen: View {
             SheetBackground()
             content
         }
-        .onAppear { startSession() }
+        .task { await startSession() }
         .onDisappear { store.reset() }
         .sheet(isPresented: $showRoute) {
             SessionRouteMapView(route: store.route) { showRoute = false }
         }
         // The session's start, pause, resume and end, felt as on the watch (#919).
         .sessionHaptics(phase)
-    }
-
-    /// Starts the session as soon as the screen appears.
-    ///
-    /// A named method rather than the body of `.onAppear`, and internal rather
-    /// than private, because `.onAppear` never fires in a test process: inlined
-    /// there, the sport could be dropped — every session silently stamped a
-    /// walk again, which is exactly issue #223 — with the whole suite green.
-    func startSession() {
-        store.start(minutesGoal: minutesGoal, activity: activity)
     }
 
     private var phase: SessionPhase {
@@ -105,7 +95,7 @@ struct ActiveSessionScreen: View {
     private var content: some View {
         switch store.state {
         case .idle:
-            // The instant before `onAppear` starts the session: its screen at
+            // The instant before `.task` starts the session: its screen at
             // 00:00 already, not a spinner (#919).
             walkBody(session: SessionRecord(startedAt: .now, activity: activity), paused: false)
         case .active(let session):
@@ -497,3 +487,14 @@ private struct ActiveSessionPreview: View {
 }
 
 #Preview("Active") { ActiveSessionPreview() }
+
+extension ActiveSessionScreen {
+    /// Starts the session once the permission sheets are answered (#1082); a
+    /// screen closed meanwhile starts nothing. Named and internal because a test
+    /// never runs `.task`: inlined, the sport could be dropped unseen (#223).
+    func startSession() async {
+        await store.askPermissions(for: activity)
+        guard !Task.isCancelled else { return }
+        store.start(minutesGoal: minutesGoal, activity: activity)
+    }
+}
