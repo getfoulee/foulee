@@ -25,6 +25,8 @@ struct ActiveSessionScreen: View {
     /// until the first measure says otherwise.
     @State private var layout = LiveSessionLayout(size: LiveSessionLayout.referenceSize)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Whether the card pointing at the watch has a watch app to point at (#1028).
+    @Dependency(\.mirroredWorkout) private var mirroredWorkout
 
     /// The store is a defaulted parameter for the same reason `WatchIdleScreen`
     /// takes its `onStart` from above: built inside the body it is invisible to
@@ -136,7 +138,7 @@ struct ActiveSessionScreen: View {
                         }
                         timer(session: session)
                         ring(session: session)
-                        heartRatePlaceholder
+                        if mirroredWorkout.isWatchAppInstalled() { heartRatePlaceholder }
                     }
                     .screenColumn(gutter: 0)
                 }
@@ -323,11 +325,15 @@ struct ActiveSessionScreen: View {
             Image(systemName: FouleeIcon.heart)
                 .scaledSystemFont(size: 20)
                 .foregroundStyle(FouleeColor.danger)
-            // A ride's bike sensors reach the watch only (#750).
+            // Only with the watch app (#1028): the heart rate comes from a
+            // session started there. A ride's bike sensors reach the watch
+            // only (#750).
             Text(
                 activity.sport.descriptor.family == .cycling
-                    ? "Lance ta sortie sur ta Watch pour le rythme cardiaque, la puissance et la cadence"
-                    : "Connecte ta Watch pour le rythme cardiaque"
+                    ? "Lance ta sortie sur ta montre pour le rythme cardiaque, la puissance et la cadence"
+                    : activity.sport.descriptor.isOuting
+                        ? "Lance ta sortie sur ta montre pour le rythme cardiaque"
+                        : "Lance ta séance sur ta montre pour le rythme cardiaque"
             )
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
