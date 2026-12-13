@@ -4,8 +4,8 @@ import SwiftUI
 
 /// Before a free strength session (#949, #997): the first exercise, at once.
 ///
-/// The gym first when there are some (#984), then the recent exercises, the
-/// catalogue by muscle and a new one. An exercise opens « Objectif »: the
+/// The gym first when there are some (#984), then « Sans exercice » and the
+/// recent exercises (#1034), the catalogue by muscle and a new one. An exercise opens « Objectif »: the
 /// reps and load aimed at, filled in with the last time's. « Prêt » opens the
 /// session, which then waits for « Commencer la série » (#977).
 /// « Sans exercice » opens it with nothing named.
@@ -31,7 +31,6 @@ struct WatchStrengthStartView: View {
         NavigationStack {
             WatchExercisePicker(
                 library: library,
-                noExercise: "Sans exercice",
                 title: "Premier exercice",
                 onChoose: { id in
                     guard let id else { return onStart(nil) }
