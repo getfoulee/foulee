@@ -27,13 +27,15 @@ enum MetricRange: String, CaseIterable, Identifiable, Sendable {
         self == .today ? "Aujourd'hui" : label
     }
 
-    /// Daily history depth for the daily ranges (today uses an hourly query).
-    var daysBack: Int {
+    /// The calendar period a daily range covers (#1026): Monday, the 1st or
+    /// 1 January to today, as on the home and in the Bilan. `nil` for today,
+    /// read by the hour.
+    var period: CalendarPeriod? {
         switch self {
-        case .today: 1
-        case .week: 7
-        case .month: 30
-        case .year: 365
+        case .today: nil
+        case .week: .week
+        case .month: .month
+        case .year: .year
         }
     }
 }
@@ -62,6 +64,8 @@ final class MetricStatsStore {
 
     @ObservationIgnored
     @Dependency(\.healthKit) private var healthKit
+    @ObservationIgnored
+    @Dependency(\.date) private var date
 
     init(metric: MetricID) {
         self.metric = metric
@@ -83,7 +87,11 @@ final class MetricStatsStore {
         case .today:
             loaded = await runOrTrap { try await healthKit.hourlyToday(metric) }
         case .week, .month, .year:
-            loaded = await runOrTrap { try await healthKit.metricSeries(metric, requested.daysBack) }
+            let today = date.now
+            let period = requested.period ?? .week
+            let start = period.start(containing: today)
+            loaded = await runOrTrap { try await healthKit.metricSeries(metric, period.daysSoFar(at: today)) }?
+                .filter { $0.date >= start }
         }
         // A range left meanwhile keeps its read for later, without showing it.
         if let loaded { cache[requested] = loaded }
