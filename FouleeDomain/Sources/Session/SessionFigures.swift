@@ -192,13 +192,13 @@ nonisolated public enum SessionFigures {
         var figures = [descriptor?.family == .swimming
             ? SessionFigure(
                 kind: .distance,
-                title: MetricID.distance.title,
+                title: kitText("Distance", locale: locale),
                 value: "\(Int(meters.rounded()).groupedText(locale: locale))\u{00A0}m",
                 spokenValue: spokenMetersText(meters, locale: locale)
             )
             : SessionFigure(
                 kind: .distance,
-                title: MetricID.distance.title,
+                title: kitText("Distance", locale: locale),
                 value: km.kmText(locale: locale),
                 text: km.kmText(fractionDigits: 1, locale: locale),
                 spokenValue: MetricID.distance.spokenText(km, locale: locale)

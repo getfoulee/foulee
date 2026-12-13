@@ -23,7 +23,7 @@ nonisolated enum WatchStatMetric: String, AppEnum {
         [
             .steps: DisplayRepresentation(title: "Pas"),
             .minutes: DisplayRepresentation(title: "Activité"),
-            .distance: DisplayRepresentation(title: "Distance"),
+            .distance: DisplayRepresentation(title: "Distance à pied"),
             .calories: DisplayRepresentation(title: "Calories")
         ]
     }
@@ -45,7 +45,7 @@ nonisolated enum WatchStatMetric: String, AppEnum {
         switch self {
         case .steps: "Pas"
         case .minutes: "Activité"
-        case .distance: "Distance"
+        case .distance: "À pied"
         case .calories: "Calories"
         }
     }

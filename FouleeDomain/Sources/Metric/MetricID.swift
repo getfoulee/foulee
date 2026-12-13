@@ -56,9 +56,17 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .steps: kitText("Pas")
         case .minutes: kitText("Minutes")
-        case .distance: kitText("Distance")
+        // The day's distance is Santé's walking and running distance alone
+        // (#1025): a ride or a swim is not in it, so the tile says so.
+        case .distance: kitText("À pied")
         case .calories: kitText("Calories")
         }
+    }
+
+    /// The title where there is room for it, a stats screen's: « Distance à
+    /// pied » rather than « À pied » (#1025).
+    public var fullTitle: String {
+        self == .distance ? kitText("Distance à pied") : title
     }
 
     /// Short unit shown after a value (`5 391 pas`, `4,2 km`, …).

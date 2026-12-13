@@ -266,6 +266,26 @@
           }
         }
       }
+    },
+    "Distance à pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance on foot"
+          }
+        }
+      }
+    },
+    "À pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On foot"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
