@@ -7263,6 +7263,26 @@
         }
       }
     },
+    "Où lancer ta séance ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where to start your session?"
+          }
+        }
+      }
+    },
+    "Ta montre compte ce que l'iPhone ne peut pas mesurer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch counts what the iPhone cannot measure."
+          }
+        }
+      }
+    },
     "Lance ta sortie sur ta montre pour le rythme cardiaque, la puissance et la cadence" : {
       "localizations" : {
         "en" : {

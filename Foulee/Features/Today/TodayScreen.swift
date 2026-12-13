@@ -20,6 +20,9 @@ struct TodayScreen: View {
     @State private var isChoosingSport = false
     /// The sport picked in « Quel sport ? », waiting for its sheet to close.
     @State private var pickedSport: SessionActivity?
+    /// A sport the watch counts better, picked with the watch app installed:
+    /// where to run it is asked (#1081).
+    @State private var askingWhere: SessionActivity?
     /// The cards the statistics and the Bilan zoom out of (#918).
     @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
@@ -129,6 +132,7 @@ struct TodayScreen: View {
                     .preferredColorScheme(preferredScheme)
                 }
             )
+            .whereToStart($askingWhere, onWatch: { startOnWatch($0) }, onPhone: { startWalk($0) })
             .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
                 SportPickerSheet(
                     sections: store.sportChoice.sections,
@@ -350,62 +354,6 @@ private struct HydrationDeepLinkScroll: ViewModifier {
     }
 }
 
-private struct TodayPreviewWithData: View {
-    init() {
-        prepareDependencies { $0.healthKit = .previewValue }
-    }
-    var body: some View {
-        TodayScreen()
-            .environment(UserPreferences(defaults: previewDefaults(suite: "preview-today-light")))
-            .preferredColorScheme(.light)
-    }
-}
-
-private struct TodayPreviewLoading: View {
-    init() {
-        prepareDependencies {
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: {
-                    try await Task.sleep(for: .seconds(60))
-                    return true
-                },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
-            )
-        }
-    }
-    var body: some View {
-        TodayScreen()
-            .environment(UserPreferences(defaults: previewDefaults(suite: "preview-today-loading")))
-    }
-}
-
-private struct TodayPreviewDark: View {
-    init() {
-        prepareDependencies { $0.healthKit = .previewValue }
-    }
-    var body: some View {
-        TodayScreen()
-            .environment(UserPreferences(defaults: previewDefaults(suite: "preview-today-dark")))
-            .preferredColorScheme(.dark)
-    }
-}
-
-private func previewDefaults(suite: String) -> UserDefaults {
-    let defaults = UserDefaults(suiteName: suite) ?? .standard
-    defaults.removePersistentDomain(forName: suite)
-    return defaults
-}
-
-#Preview("With data") { TodayPreviewWithData() }
-#Preview("Loading") { TodayPreviewLoading() }
-#Preview("Dark") { TodayPreviewDark() }
-
 private extension TodayScreen {
     /// Push the active walk sheet. Available from the hero even once today's
     /// goal is met (the card then also offers "Voir le bilan"), so a second
@@ -445,7 +393,11 @@ private extension TodayScreen {
     func startPickedSport() {
         guard let sport = pickedSport else { return }
         pickedSport = nil
-        startWalk(sport)
+        if mirroredSession.canStartOnWatch, sport.sport.descriptor.countsMoreOnWrist {
+            askingWhere = sport
+        } else {
+            startWalk(sport)
+        }
     }
 
     /// Starts what « Commencer une sortie » asked for (issue #604). A session
@@ -457,10 +409,10 @@ private extension TodayScreen {
 
     /// The wrist records a better outing (#283), so the phone hands it the
     /// sport the buttons name and the wrist opens the session.
-    func startOnWatch() {
+    func startOnWatch(_ requested: SessionActivity? = nil) {
         guard mirroredSession.watchStart != .starting else { return }
         mirroredSession.clearWatchStartFailure()
-        let activity = store.beginStart(requested: nil, preferences: preferences)
+        let activity = store.beginStart(requested: requested, preferences: preferences)
         Task { await mirroredSession.startOnWatch(activity) }
     }
 
