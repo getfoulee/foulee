@@ -93,9 +93,11 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var strength: StrengthSetTracker? {
         // Kept at every change, so a relaunch finds each set's exercise,
         // reps and load (#1005).
-        didSet { if strength != oldValue { saveStrength() } }
+        didSet { strengthChanged(from: oldValue) }
     }
     @ObservationIgnored var strengthPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
+    /// What a strength session reads on every HealthKit batch, read once (#1036).
+    @ObservationIgnored var strengthReferences: StrengthReferences?
     /// The interval plan under way (#880); nil without one.
     @ObservationIgnored var intervals: IntervalRun?
     /// Whether the iPhone's switch lets a ride pause itself, read as each

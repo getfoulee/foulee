@@ -135,8 +135,9 @@ extension WatchWorkoutStore {
     }
 
     /// Called by the screen when a countdown reaches zero, between two
-    /// batches from HealthKit.
-    func refreshIntervals() {
+    /// batches from HealthKit: a rest or an interval step that is over shows
+    /// what comes next (#1036).
+    func refreshNow() {
         refreshActivityTotals(at: clock())
     }
 

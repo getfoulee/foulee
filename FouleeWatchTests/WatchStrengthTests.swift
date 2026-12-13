@@ -99,7 +99,7 @@ struct WatchStrengthTests {
         store.takeRest()
         let restEnd = stub.clock.now.addingTimeInterval(90)
         stub.clock.advance(by: 95)
-        store.endRestIfDue()
+        store.refreshNow()
         let waiting = try #require(status(store))
         #expect(waiting.restUntil == nil)
         #expect(waiting.readySince == restEnd)
@@ -411,6 +411,8 @@ extension WatchStrengthTests {
         let legPress = StrengthExerciseID(rawValue: "leg-press")
         let gym = Gym(name: "Salle du centre", emptyWeights: [legPress: 50])
         GymBookPreference.write(GymBook(updatedAt: stub.clock.now, gyms: [gym]), to: store.strengthPreferences)
+        // As the iPhone's sync does (#1036).
+        store.forgetStrengthReferences()
         #expect(store.gyms == [gym])
         #expect(store.gym == nil)
 

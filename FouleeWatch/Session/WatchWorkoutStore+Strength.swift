@@ -78,11 +78,6 @@ nonisolated struct StrengthRecapLine: Equatable, Sendable {
 /// sets inside the session and a relaunch finds them again. The rhythm itself
 /// is `StrengthSetTracker`, pure and tested in FouleeDomain.
 extension WatchWorkoutStore {
-    /// The rest the next set will get: the one last chosen.
-    var restDuration: RestDuration {
-        RestDurationPreference.read(from: strengthPreferences)
-    }
-
     /// « Série terminée ». Ignored outside a strength session, while saving,
     /// while paused or during a rest.
     func finishSet() async {
@@ -129,13 +124,7 @@ extension WatchWorkoutStore {
     /// The rest the next sets get, kept for the next session.
     func chooseRest(_ rest: RestDuration) {
         RestDurationPreference.write(rest, to: strengthPreferences)
-        refreshActivityTotals(at: clock())
-    }
-
-    /// Ends a rest that is over: called by the screen when its countdown
-    /// reaches zero, between two batches from HealthKit, so it shows the
-    /// wait for the next set.
-    func endRestIfDue() {
+        strengthReferences = nil
         refreshActivityTotals(at: clock())
     }
 
@@ -247,11 +236,6 @@ extension WatchWorkoutStore {
         refreshActivityTotals(at: clock())
     }
 
-    /// The catalogue, the person's exercises and the recent ones (#878).
-    var exerciseLibrary: StrengthExerciseLibrary {
-        StrengthExerciseLibrary(from: strengthPreferences)
-    }
-
     /// Names the last set's exercise, which the next sets carry; `nil` for
     /// « Exercice libre ». The exercise moves to the head of the recent ones.
     func chooseExercise(_ id: StrengthExerciseID?) {
@@ -273,6 +257,7 @@ extension WatchWorkoutStore {
         var library = exerciseLibrary
         guard let exercise = library.addCustom(named: name) else { return nil }
         library.write(to: strengthPreferences)
+        strengthReferences = nil
         return exercise.id
     }
 
@@ -281,27 +266,14 @@ extension WatchWorkoutStore {
         var library = exerciseLibrary
         library.use(id)
         library.write(to: strengthPreferences)
-    }
-
-    /// The gyms prepared on the iPhone (#982).
-    var gyms: [Gym] {
-        GymBookPreference.read(from: strengthPreferences)?.gyms ?? []
-    }
-
-    /// The gym empty weights are counted from (#984); `nil` for none.
-    var gym: Gym? {
-        GymPreference.read(from: strengthPreferences, in: GymBookPreference.read(from: strengthPreferences))
+        strengthReferences = nil
     }
 
     /// Chosen before a free session, kept for the next ones (#984).
     func chooseGym(_ id: UUID?) {
         GymPreference.write(id, to: strengthPreferences)
+        strengthReferences = nil
         refreshActivityTotals(at: clock())
-    }
-
-    /// The reps and load of each exercise's last set (#949).
-    var lastSets: StrengthLastSets {
-        StrengthLastSets(from: strengthPreferences)
     }
 
     /// The first set of a free session, chosen before it started (#949):
@@ -320,6 +292,7 @@ extension WatchWorkoutStore {
         var last = lastSets
         last.record(sets)
         last.write(to: strengthPreferences)
+        strengthReferences = nil
     }
 
     /// A strength session picked up after a relaunch: as the watch kept it,
