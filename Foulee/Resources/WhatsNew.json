@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.64",
+    "items": [
+      {
+        "icon": "hand.tap",
+        "title": {
+          "fr": "Choisis, puis lance",
+          "en": "Pick, then start"
+        },
+        "text": {
+          "fr": "Choisis ton sport, puis lance-le sur l'iPhone ou sur ta montre.",
+          "en": "Pick your sport, then start it on the iPhone or on your watch."
+        }
+      },
+      {
+        "icon": "chart.bar",
+        "title": {
+          "fr": "Les chiffres de ton sport",
+          "en": "Your sport's figures"
+        },
+        "text": {
+          "fr": "Fin de séance et résumé montre parlent de ton sport : allure, calories, cardio.",
+          "en": "The end of a session and the watch summary speak your sport: pace, calories, heart rate."
+        }
+      },
+      {
+        "icon": "checkmark.shield",
+        "title": {
+          "fr": "Des séances plus solides",
+          "en": "Sturdier sessions"
+        },
+        "text": {
+          "fr": "Parcours et séries retrouvés après un plantage, jamais deux séances pour une.",
+          "en": "Route and sets found again after a crash, never two sessions for one."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.63",
     "items": [
       {
