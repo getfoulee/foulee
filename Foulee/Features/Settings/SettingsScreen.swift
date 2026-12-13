@@ -48,7 +48,9 @@ struct SettingsScreen: View {
                                 intervalMinutes: preferences.hydrationIntervalMinutes
                             ))
                             Divider()
-                            link(.routines, summary: String(localized: "\(routines.routines.count) routines pour ta montre"))
+                            link(.routines, summary: routines.routines.isEmpty
+                                ? String(localized: "Aucune routine")
+                                : String(localized: "\(routines.routines.count) routines pour ta montre"))
                             Divider()
                             link(.gyms, summary: gyms.items.isEmpty
                                 ? String(localized: "Poids à vide des machines")

@@ -74,7 +74,9 @@ struct MetricStatsScreen: View {
     private var rangePicker: some View {
         Picker("Période", selection: $store.range) {
             ForEach(MetricRange.allCases) { range in
-                Text(range.label).tag(range)
+                Text(range.label)
+                    .accessibilityLabel(Text(range.spokenLabel))
+                    .tag(range)
             }
         }
         .pickerStyle(.segmented)

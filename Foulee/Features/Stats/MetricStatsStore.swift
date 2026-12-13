@@ -21,6 +21,12 @@ enum MetricRange: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// What VoiceOver says for `label` (#1024): « Auj. » is read letter by
+    /// letter.
+    var spokenLabel: LocalizedStringResource {
+        self == .today ? "Aujourd'hui" : label
+    }
+
     /// Daily history depth for the daily ranges (today uses an hourly query).
     var daysBack: Int {
         switch self {
