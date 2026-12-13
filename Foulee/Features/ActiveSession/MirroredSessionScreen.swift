@@ -242,12 +242,14 @@ struct MirroredSessionScreen: View {
         Button {
             Task { await store.requestPause(!isPaused) }
         } label: {
-            Label(isPaused ? "Reprendre la séance" : "Mettre en pause", systemImage: isPaused ? "play.fill" : "pause.fill")
+            Label(isPaused ? "Reprendre la séance" : "Mettre en pause", systemImage: isPaused ? FouleeIcon.play : FouleeIcon.pause)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
         .buttonStyle(.bordered)
+        // The accent itself is too light on its own tinted fill (#599).
+        .tint(ReadablePalette.purpleText)
     }
 
     /// Says where the session lives, so « pourquoi ça s'arrête depuis ma
