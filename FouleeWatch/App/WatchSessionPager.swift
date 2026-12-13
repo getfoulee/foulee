@@ -94,6 +94,8 @@ struct WatchSessionPager: View {
     /// An interval plan's « Suivant » and countdown (#880).
     var interval = WatchIntervalActions()
     var onStop: () -> Void
+    /// « Annuler la séance » (#1047); `nil` once a leg is saved.
+    var onDiscard: (() -> Void)?
 
     @State private var page: WatchSessionPage = .session
 
@@ -108,7 +110,8 @@ struct WatchSessionPager: View {
                 onNextInterval: interval.next,
                 onSkipExercise: strength.skipExercise,
                 onAddSet: strength.addSet,
-                onStop: onStop
+                onStop: onStop,
+                onDiscard: onDiscard
             )
             .tag(WatchSessionPage.controls)
             WatchSessionMetricsPage(

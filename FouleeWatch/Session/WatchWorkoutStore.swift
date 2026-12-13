@@ -27,8 +27,9 @@ final class WatchWorkoutStore: NSObject {
     private(set) var state: State = .idle
     private(set) var lastError: String?
     /// From the tap on « Arrêter » until the summary: saving takes seconds, and
-    /// the screen has to say so — and ignore a second tap (issue #380).
-    private(set) var isSaving = false
+    /// the screen has to say so — and ignore a second tap (issue #380). Set
+    /// by « Annuler la séance » too (#1047), in its own file.
+    var isSaving = false
     /// From launch until a session left running is picked up, or found absent
     /// (issue #554): a second launch signal must not recover it twice.
     @ObservationIgnored var isRecovering = false

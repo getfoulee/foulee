@@ -80,7 +80,7 @@ final class WorkoutHealthKitStub {
     /// Suspend inside `endCollection`, as HealthKit does.
     var yieldsWhileSaving = false
     /// `HKWorkoutSession.pause()` and `resume()` calls (issue #384).
-    private(set) var pauseCalls = 0
+    private(set) var pauseCalls = 0, discardCalls = 0
     private(set) var resumeCalls = 0
     /// The climb each leg was stamped with, in call order (issue #535).
     private(set) var climbs: [Elevation] = []
@@ -205,7 +205,7 @@ final class WorkoutHealthKitStub {
             beginActivity: { configuration, date in
                 self.begunActivities.append((configuration.activityType, date))
             },
-            addSegment: { self.segments.append($0) }
+            addSegment: { self.segments.append($0) }, discard: { self.discardCalls += 1 }
         )
     }
 }
