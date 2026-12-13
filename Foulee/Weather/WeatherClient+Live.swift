@@ -4,22 +4,26 @@ import WeatherKit
 
 // Read by swift-dependencies from any thread.
 nonisolated extension WeatherClient {
-    /// Real WeatherKit-backed implementation. Asks for the hourly forecast
-    /// and picks the entry closest to `target`.
-    static let liveValue: WeatherClient = WeatherClient(
+    /// Real WeatherKit-backed implementation, kept half an hour per place
+    /// and hour (#1040).
+    static let liveValue = WeatherClient.caching(fetching)
+
+    /// Asks WeatherKit for the current and hourly forecasts only, and picks
+    /// the hour closest to `target`.
+    private static let fetching = WeatherClient(
         forecast: { coordinate, target in
             let location = CLLocation(
                 latitude: coordinate.latitude,
                 longitude: coordinate.longitude
             )
-            let weather = try await WeatherService.shared.weather(for: location)
-            let hour = weather.hourlyForecast.forecast.min { lhs, rhs in
+            let (current, hourly) = try await WeatherService.shared.weather(for: location, including: .current, .hourly)
+            let hour = hourly.forecast.min { lhs, rhs in
                 abs(lhs.date.timeIntervalSince(target)) < abs(rhs.date.timeIntervalSince(target))
-            } ?? weather.hourlyForecast.forecast.first
+            } ?? hourly.forecast.first
 
             let temp = hour?.temperature.converted(to: .celsius).value
-                ?? weather.currentWeather.temperature.converted(to: .celsius).value
-            let condition = hour?.condition ?? weather.currentWeather.condition
+                ?? current.temperature.converted(to: .celsius).value
+            let condition = hour?.condition ?? current.condition
             let summary = WeatherSummary.describe(
                 condition: condition,
                 temperatureCelsius: temp
