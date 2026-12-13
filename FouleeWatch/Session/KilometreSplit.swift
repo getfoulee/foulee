@@ -29,7 +29,7 @@ nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
     /// « 09:12 » alone is read as a time of day.
     var spokenText: String {
         [
-            String(localized: "Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))"),
+            announcement,
             activityText,
             steps > 0 ? MetricID.steps.spokenText(Double(steps)) : nil,
             spokenCadenceText(steps: steps, over: duration)
@@ -37,6 +37,12 @@ nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
         .compactMap { $0 }
         .filter { !$0.isEmpty }
         .joined(separator: ", ")
+    }
+
+    /// What the watch says aloud at the kilometre (#1051): « Kilomètre 2 en
+    /// 5 minutes et 42 secondes », its time being its pace.
+    var announcement: String {
+        String(localized: "Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
     }
 
     /// « Course », « Marche », or « Marche et course » for a kilometre that
