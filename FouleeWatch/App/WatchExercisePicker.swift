@@ -1,17 +1,15 @@
 import FouleeDomain
 import SwiftUI
 
-/// Names the set just done (#878): the recent exercises first, then the
-/// catalogue by muscle group, a new exercise, or none.
+/// Names the set just done (#878): « Sans exercice » and the recent
+/// exercises first, the quickest ways on (#1034), then the catalogue by
+/// muscle group and a new exercise.
 ///
 /// A choice closes the sheet; the system's close button keeps the exercise in
 /// place (ADR 0008). Inside a `NavigationStack` the caller owns: the sheet of
 /// the rest, or the start of a free session (#949).
 struct WatchExercisePicker<Header: View>: View {
     let library: StrengthExerciseLibrary
-    /// The row that names no exercise: « Exercice libre », or at the start
-    /// of a session « Sans exercice » (#997).
-    var noExercise: LocalizedStringKey = "Exercice libre"
     var title: LocalizedStringKey = "Exercice"
     var onChoose: (StrengthExerciseID?) -> Void
     var onCreate: (String) -> Void
@@ -23,6 +21,9 @@ struct WatchExercisePicker<Header: View>: View {
     var body: some View {
         List {
             header()
+            // One tap from the list (#1034), the same words wherever it is
+            // offered; the set it leaves unnamed reads « Exercice libre ».
+            Button("Sans exercice", systemImage: "figure.strengthtraining.traditional") { onChoose(nil) }
             if !library.recent.isEmpty {
                 Section("Récents") {
                     ForEach(library.recent) { row($0) }
@@ -39,7 +40,6 @@ struct WatchExercisePicker<Header: View>: View {
             Section {
                 TextField("Nouvel exercice", text: $newName)
                     .onSubmit { onCreate(newName) }
-                Button(noExercise) { onChoose(nil) }
             }
         }
         .navigationTitle(title)
