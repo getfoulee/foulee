@@ -66,6 +66,18 @@ struct SessionDetailStoreTests {
         }
     }
 
+    @Test("A deleted session's details are forgotten, the others kept (#1048)")
+    func removes() throws {
+        try withDefaults { defaults in
+            let gone = OutingLeg(outingID: UUID(), index: 0)
+            let kept = OutingLeg(outingID: UUID(), index: 0)
+            SessionDetailStore.add(detail(gone, reps: 8), to: defaults)
+            SessionDetailStore.add(detail(kept, reps: 6), to: defaults)
+            SessionDetailStore.remove([gone], from: defaults)
+            #expect(SessionDetailStore.all(in: defaults).map(\.leg) == [kept])
+        }
+    }
+
     @Test("A list that will not decode is never overwritten (#1011)")
     func unreadableStaysIntact() throws {
         try withDefaults { defaults in

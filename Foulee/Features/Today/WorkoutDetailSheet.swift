@@ -16,8 +16,13 @@ struct WorkoutDetailSheet: View {
     let summary: WorkoutSummary
     /// What the outing can be merged with, from the Bilan (issue #552).
     var merging: OutingMergeOptions?
+    /// Called once the session is deleted (#1048): the Bilan reads again.
+    var onDeleted: () -> Void = {}
 
     @Dependency(\.healthKit) private var healthKit
+    @Environment(\.dismiss) private var dismiss
+    @State private var isConfirmingDelete = false
+    @State private var deletions = 0
 
     @State private var detail: WorkoutDetail?
     @State private var isLoading = true
@@ -84,6 +89,9 @@ struct WorkoutDetailSheet: View {
                     }
                     source(of: detail.summary)
                         .padding(.top, 4)
+                    if summary.isDeletable {
+                        deleteButton
+                    }
                     if let lastError {
                         Text(lastError)
                             .font(FouleeFont.footnote)
@@ -169,6 +177,38 @@ struct WorkoutDetailSheet: View {
         } else {
             healthAppLink
         }
+    }
+
+    /// « Supprimer la séance » (#1048), for a session Foulée wrote only.
+    private var deleteButton: some View {
+        Button(role: .destructive) {
+            isConfirmingDelete = true
+        } label: {
+            Label("Supprimer la séance", systemImage: "trash")
+                .font(FouleeFont.footnote.weight(.semibold))
+        }
+        .buttonStyle(.pressable)
+        .foregroundStyle(FouleeColor.danger)
+        .sensoryFeedback(FouleeHaptic.success, trigger: deletions)
+        .confirmationDialog("Supprimer la séance ?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("Supprimer", role: .destructive) { Task { await delete() } }
+            Button("Garder", role: .cancel) {}
+        } message: {
+            Text("Elle disparaît de Santé et du Bilan, avec ses séries.")
+        }
+    }
+
+    private func delete() async {
+        do {
+            try await healthKit.deleteWorkouts(summary.workoutIDs)
+        } catch {
+            lastError = String(localized: "Santé n'a pas supprimé la séance.")
+            return
+        }
+        SessionDetailStore.remove(summary.outingLegs)
+        deletions += 1
+        onDeleted()
+        dismiss()
     }
 
     private var healthAppLink: some View {

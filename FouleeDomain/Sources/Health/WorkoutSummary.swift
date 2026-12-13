@@ -42,6 +42,9 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
     /// Kept rather than folded away: the detail (#318) and the map (#319) show
     /// the outing leg by leg.
     public var legs: [WorkoutSummary] = []
+    /// Whether Foulée wrote it, on the iPhone or the watch (#1048): only
+    /// such a session may be deleted from Foulée.
+    public var isFromFoulee = false
 
     public init(
         id: UUID,
@@ -57,7 +60,8 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         sourceName: String,
         activity: RecordedActivity = .other,
         outing: OutingLeg? = nil,
-        legs: [WorkoutSummary] = []
+        legs: [WorkoutSummary] = [],
+        isFromFoulee: Bool = false
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -73,6 +77,20 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         self.activity = activity
         self.outing = outing
         self.legs = legs
+        self.isFromFoulee = isFromFoulee
+    }
+}
+
+nonisolated public extension WorkoutSummary {
+    /// Whether « Supprimer la séance » is offered (#1048): every workout the
+    /// row stands for was written by Foulée.
+    var isDeletable: Bool {
+        legs.isEmpty ? isFromFoulee : legs.allSatisfy(\.isFromFoulee)
+    }
+
+    /// The workouts to delete with the row: itself, or each of its legs.
+    var workoutIDs: [UUID] {
+        legs.isEmpty ? [id] : legs.map(\.id)
     }
 }
 

@@ -57,7 +57,8 @@ nonisolated extension WorkoutSummary {
             // Already on the workout, and read at last (issue #245): the type
             // was available here all along, it simply went nowhere.
             activity: RecordedActivity(workout.workoutActivityType, metadata: metadata),
-            outing: OutingLeg(metadata: metadata)
+            outing: OutingLeg(metadata: metadata),
+            isFromFoulee: workout.sourceRevision.source.bundleIdentifier.hasPrefix("com.eno33.foulee")
         )
     }
 }
