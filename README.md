@@ -127,8 +127,10 @@ while the goal is not reached. With one, the home counts down to it and the
 reminder comes 10 minutes before it; an install from before keeps its slot.
 
 Nothing is read, resent or measured for nothing ([ADR 0031](docs/adr/0031-sobriete.md),
-French): the weather is fetched at most once per half hour and place, the
-watch reloads its complications only when the iPhone's data changed, a
+French): the weather is fetched at most once per half hour and place, the home
+refreshes once per burst of Santé changes and publishes only what changed,
+the widgets reload every 20 minutes in the day, the watch reloads its
+complications only when the iPhone's data changed, a
 session's sets are decoded once, and the watch opens CoreMotion and the
 barometer only for the sports that read them — none at the gym.
 

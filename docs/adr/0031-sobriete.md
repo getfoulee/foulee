@@ -1,7 +1,7 @@
 # ADR 0031 — Sobriété : ne rien relire, renvoyer ni mesurer pour rien
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : épic [#1038](https://github.com/getfoulee/foulee/issues/1038) — [#1039](https://github.com/getfoulee/foulee/issues/1039) à [#1043](https://github.com/getfoulee/foulee/issues/1043)
+- **Issues** : épic [#1038](https://github.com/getfoulee/foulee/issues/1038) — [#1039](https://github.com/getfoulee/foulee/issues/1039) à [#1043](https://github.com/getfoulee/foulee/issues/1043), [#783](https://github.com/getfoulee/foulee/issues/783), [#787](https://github.com/getfoulee/foulee/issues/787)
 - **Complète** : ADR 0026 (une app fluide), ADR 0003 (miroir de séance)
 
 ## Contexte
@@ -12,7 +12,9 @@ L'audit du 12/12/2026 a relevé du travail fait sans que rien n'ait changé :
 - chaque rafraîchissement de l'accueil demandait à WeatherKit la prévision complète (minutes, jours, alertes) pour en lire une heure ;
 - le Bilan et le détail d'une séance redécodaient jusqu'à 1 000 détails de séance par ligne affichée, et chaque lecture de Santé réécrivait la liste même sans nouveauté ;
 - le détail d'une séance attendait 300 ms avant de lire Santé ;
-- la montre ouvrait la détection d'activité, le podomètre et l'altimètre pour toute séance, renfo, yoga et piscine compris.
+- la montre ouvrait la détection d'activité, le podomètre et l'altimètre pour toute séance, renfo, yoga et piscine compris ;
+- l'accueil se rafraîchissait environ cinq fois de suite au lancement, et chaque passe réécrivait l'instantané des widgets, les rechargeait tous et renvoyait le même payload aux montres, Garmin comprises ;
+- les widgets demandaient 72 rechargements par jour, au-dessus des quelque 40 que WidgetKit accorde, et se figeaient le soir.
 
 ## Décisions
 
@@ -42,8 +44,21 @@ L'audit du 12/12/2026 a relevé du travail fait sans que rien n'ait changé :
 - L'altimètre : pour un sport avec un parcours, un dénivelé ou des descentes (`readsAltitude`).
 - En renfo, yoga, piscine, rameur ou vélo d'appartement, aucun flux CoreMotion n'est ouvert.
 
+### D6 — Un rafraîchissement par changement, une publication par nouveauté (#783)
+
+- L'appel de départ de chaque `HKObserverQuery` est ignoré : l'accueil vient de tout lire. Une rafale de changements Santé donne un seul rafraîchissement, une seconde après le premier ; seul le plus récent attend.
+- Un instantané identique à celui écrit aujourd'hui n'est ni réécrit ni rechargé (`WidgetSnapshot.isUnchanged`).
+- Un payload identique au dernier envoyé ne repart pas vers les montres pendant 15 min ; passé ce délai il repart, pour une montre Garmin restée hors de portée.
+- L'historique est encore relu à chaque passe : les minutes du jour, dont dépend la série, en font partie.
+
+### D7 — Les widgets tiennent dans leur budget (#787)
+
+- Un créneau toutes les 20 min entre 8 h et 20 h, soit 36 rechargements par jour.
+- Un verre d'eau ne recharge que le widget d'eau ; une séance enregistrée sur l'iPhone, les compteurs et la série. Les réveils en arrière-plan rechargent toujours tout.
+
 ## Conséquences
 
 - **À mesurer sur appareil** : la batterie de la montre pendant une séance iPhone et pendant un renfo, avant et après.
-- **Reste dans l'épic** : #783 (rafraîchissements de l'accueil regroupés), #786 (décodage hors main actor), #787 (budget des widgets), #739 (énergie de la montre en séance), #740 (requêtes agrégées de Santé).
+- **À mesurer sur appareil** aussi : le nombre de rechargements de widgets par jour (moins de 40) et des widgets à jour le soir (#787).
+- **Reste dans l'épic**, chacune demandant une mesure Instruments ou de batterie sur appareil : #786 (décodage hors main actor), #739 (énergie de la montre en séance), #740 (requêtes agrégées de Santé).
 - Le client `@Dependency` des détails de séance et le `CodableDefaultsStore` de #790 restent à faire.
