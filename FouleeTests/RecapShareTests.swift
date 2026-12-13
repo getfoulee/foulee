@@ -136,8 +136,32 @@ struct RecapShareTests {
 
     @Test("Each format renders at its pixel size", arguments: RecapShareFormat.allCases)
     func renders(format: RecapShareFormat) throws {
-        let image = try #require(RecapShareRenderer.image(of: week(), card: RecapShareCard(recap: week()), as: format))
+        let picture = RecapShareImage(recap: week(), card: RecapShareCard(recap: week()), format: format)
+        let image = try #require(ShareRenderer.image(of: picture))
         #expect(image.size.width * image.scale == format.size.width * 3)
         #expect(image.size.height * image.scale == format.size.height * 3)
+    }
+}
+
+/// One session as a picture (#1052).
+@MainActor
+@Suite("Session sharing")
+struct SessionShareImageTests {
+    @Test("A session renders at the format's pixel size, with or without a route", arguments: RecapShareFormat.allCases)
+    func renders(format: RecapShareFormat) throws {
+        let summary = WorkoutSummary(
+            id: UUID(), startedAt: Date(timeIntervalSince1970: 1_800_000_000),
+            endedAt: Date(timeIntervalSince1970: 1_800_001_800), durationSeconds: 1_800,
+            distanceKm: 5.2, activeCalories: 320, sourceName: "Foulée", activity: .running
+        )
+        let figures = SessionFigures.headline(of: summary)
+        let route = [[Coordinate(latitude: 44.80, longitude: -0.60), Coordinate(latitude: 44.81, longitude: -0.58)]]
+        for legs in [route, []] {
+            let image = try #require(ShareRenderer.image(
+                of: SessionShareImage(summary: summary, figures: figures, route: legs, format: format)
+            ))
+            #expect(image.size.width * image.scale == format.size.width * 3)
+            #expect(image.size.height * image.scale == format.size.height * 3)
+        }
     }
 }

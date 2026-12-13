@@ -7422,6 +7422,16 @@
           }
         }
       }
+    },
+    "Ma séance de %@ avec Foulée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My %@ session with Foulée."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
