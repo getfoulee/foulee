@@ -11,14 +11,22 @@ import Testing
 struct ActiveSessionStoreWatchTests {
     private let frozen = Date(timeIntervalSince1970: 1_700_000_000)
 
-    private func withStore(_ body: (ActiveSessionStore, LockedRef<[SessionSnapshot?]>) async throws -> Void) async throws {
+    private func withStore(
+        now: LockedRef<Date>? = nil,
+        retold: LockedRef<[SessionSnapshot]> = LockedRef([]),
+        _ body: (ActiveSessionStore, LockedRef<[SessionSnapshot?]>) async throws -> Void
+    ) async throws {
         let told = LockedRef<[SessionSnapshot?]>([])
+        let frozen = frozen
         try await withDependencies {
-            $0.date = .constant(frozen)
+            $0.date = DateGenerator { now?.value ?? frozen }
             $0.pedometer = .testValue
             $0.healthKit = .testValue
             $0.continuousClock = TestClock()
-            $0.watchLive = WatchLiveClient { told.set(told.value + [$0]) }
+            $0.watchLive = WatchLiveClient(
+                publish: { told.set(told.value + [$0]) },
+                retell: { retold.set(retold.value + [$0]) }
+            )
         } operation: {
             try await body(ActiveSessionStore(), told)
         }
@@ -60,6 +68,23 @@ struct ActiveSessionStoreWatchTests {
             store.start()
             store.tellWatchIfDue()
             #expect(told.value.count == 1)
+        }
+    }
+
+    /// The phase is unchanged: the context is left alone, so the wrist
+    /// rewrites and reloads nothing (#1039).
+    @Test("A session in flight is retold live only, the context left as it is")
+    func retellingIsLiveOnly() async throws {
+        let now = LockedRef(frozen)
+        let retold = LockedRef<[SessionSnapshot]>([])
+        try await withStore(now: now, retold: retold) { store, told in
+            store.start()
+            now.set(frozen.addingTimeInterval(ActiveSessionStore.watchInterval))
+            store.tellWatchIfDue()
+            store.tellWatchIfDue()
+            #expect(told.value.count == 1)
+            #expect(retold.value.count == 1)
+            #expect(retold.value.first?.sentAt == now.value)
         }
     }
 

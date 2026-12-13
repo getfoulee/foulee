@@ -120,7 +120,17 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         guard !Self.isMuted else { return }
         #endif
         update { $0.session = snapshot }
-        guard let snapshot, WCSession.isSupported(), WCSession.default.isReachable,
+        if let snapshot { send(session: snapshot) }
+    }
+
+    /// The session live to a wrist listening right now, the context left
+    /// alone (#1039): retelling it every few seconds through the context
+    /// made the watch rewrite its settings and reload its complications.
+    func send(session snapshot: SessionSnapshot) {
+        #if DEBUG
+        guard !Self.isMuted else { return }
+        #endif
+        guard WCSession.isSupported(), WCSession.default.isReachable,
               let data = try? JSONEncoder().encode(snapshot) else { return }
         WCSession.default.sendMessage([PhoneSessionKey.snapshot: data], replyHandler: nil) { error in
             FouleeLog.session.notice(
