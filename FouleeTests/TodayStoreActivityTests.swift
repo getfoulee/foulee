@@ -100,7 +100,7 @@ struct TodayStoreActivityTests {
         }
     }
 
-    @Test("Picking a sport in « Quel sport ? » selects it for the buttons, and starts nothing (#1120)")
+    @Test("Picking a sport in « Quel sport ? » selects it for both devices' buttons, and starts nothing (#1120)")
     func pickingSelects() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         try await withDependencies {
@@ -110,13 +110,10 @@ struct TodayStoreActivityTests {
                 preferences.activityMode = .walking
                 let store = TodayStore()
                 store.apply(preferences: preferences)
-                store.select(.rowing)
+                store.select(.rowing, preferences: preferences)
                 #expect(store.startActivity == .rowing)
-                // Not the last sport until it starts (ADR 0020, D2).
-                #expect(preferences.lastSport == nil)
-                #expect(store.beginStart(requested: nil, preferences: preferences) == .rowing)
+                // The last sport at once: the payload carries it to the watch.
                 #expect(preferences.lastSport == LastSport(.rowing, at: now))
-                #expect(store.selectedSport == nil)
             }
         }
     }

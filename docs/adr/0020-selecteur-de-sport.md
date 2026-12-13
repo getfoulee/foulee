@@ -21,7 +21,7 @@ Avec deux sports, un réglage suffisait : « Marche », « Course » ou « Les d
 ### D2 — « Autre sport » ouvre une liste, favoris en tête
 
 - « Autre sport » ouvre « Quel sport ? » : « Favoris », puis « Autres sports ». Sur l'iPhone, c'est une ligne sous les boutons qui ouvre une feuille ; sur la montre, il remplace « Marche ou course ? ».
-- **Sur l'iPhone, choisir ne démarre pas** : le choix change le sport que les boutons nomment, pour pouvoir ensuite démarrer sur l'iPhone ou sur la montre (#832). Il ne devient le dernier sport qu'au départ. (#916 l'avait fait démarrer aussitôt ; #1120 revient à cette règle.) **Sur la montre, choisir démarre** : il n'y a qu'un endroit où lancer la séance.
+- **Sur l'iPhone, choisir ne démarre pas** : le choix change le sport que les boutons nomment, pour pouvoir ensuite démarrer sur l'iPhone ou sur la montre (#832). Depuis #1120, il devient aussitôt le dernier sport, pour que la montre nomme le même (choix du propriétaire) ; #916 l'avait fait démarrer aussitôt, #1120 revient au simple choix. **Sur la montre, choisir démarre** : il n'y a qu'un endroit où lancer la séance.
 - Les favoris remplacent le mode (ADR 0019, D6). Ils se cochent dans Réglages › Activité, « Sports favoris », et dès la première ouverture (« Quels sont tes sports ? », la marche cochée par défaut, choix du propriétaire). Il en reste toujours au moins un. L'iPhone les envoie à la montre (#831).
 - Les favoris ne changent rien à la série : elle compte toutes les activités de Santé, quel que soit ce choix.
 

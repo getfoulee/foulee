@@ -134,7 +134,7 @@ struct TodayScreen: View {
                     // Choosing only selects (#1120): the home's buttons then
                     // start it on the iPhone or the watch.
                     onChoose: { sport in
-                        store.select(sport)
+                        store.select(sport, preferences: preferences)
                         isChoosingSport = false
                     },
                     onClose: { isChoosingSport = false }
