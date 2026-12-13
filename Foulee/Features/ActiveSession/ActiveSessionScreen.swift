@@ -425,7 +425,7 @@ private extension ActiveSessionScreen {
                     .symbolEffect(.bounce, value: phase == .ended)
             }
             .accessibilityHidden(true)
-            Text("Sortie terminée")
+            Text(session.finishedTitle)
                 .font(FouleeFont.title2)
             VStack(spacing: 4) {
                 Text(session.elapsed.walkClockText)
@@ -468,17 +468,13 @@ private extension ActiveSessionScreen {
         .padding(.horizontal, 32)
     }
 
-    /// « 4 321 pas · 3,20 km · ↑ 42 m » — or, `spoken`, the duration first
-    /// and the climb in words, since the arrows are read as arrows.
+    /// The sport's own figures (#1018): « 3,20 km · 9:30 /km · ↑ 42 m ·
+    /// 4 321 pas » for a walk, never « 0 pas » under a strength session. Or,
+    /// `spoken`, the duration first and each figure in words.
     func finishedSummary(session: SessionRecord, spoken: Bool = false) -> String {
-        let elevation = Elevation(ascent: session.elevationGainMeters, descent: session.elevationLossMeters)
-        let parts = [
-            spoken ? spokenDurationText(seconds: session.elapsed) : nil,
-            String(localized: "\(session.steps.groupedText()) pas"),
-            session.distanceKm.kmText(),
-            spoken ? elevation.spokenText : elevation.text
-        ]
-        return parts.compactMap(\.self).joined(separator: spoken ? ", " : " · ")
+        let figures = session.finishedFigures()
+        guard spoken else { return figures.map(\.text).joined(separator: " · ") }
+        return ([spokenDurationText(seconds: session.elapsed)] + figures.map(\.spokenValue)).joined(separator: ", ")
     }
 }
 
