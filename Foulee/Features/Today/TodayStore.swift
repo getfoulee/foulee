@@ -74,6 +74,9 @@ final class TodayStore {
     /// them to start its own sessions (issues #223, #743).
     private(set) var favoriteSports: Set<SportID> = [.walking]
     private(set) var lastSport: LastSport?
+    /// Picked in « Quel sport ? », not yet started: it becomes the last sport
+    /// only when it starts (ADR 0020, D2; #1120).
+    var selectedSport: SessionActivity?
 
     /// Last fetched history, kept so `apply(preferences:)` can re-derive the
     /// streaks immediately when the goal or active days change.

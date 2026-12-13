@@ -3,8 +3,8 @@ import FouleeDomain
 import SwiftUI
 
 /// The session's « EN COURS » / « EN PAUSE » chip, and « Annuler » beside it
-/// (#916). A sport picked by mistake starts at once, as on the watch: the
-/// button undoes it for the first seconds, then leaves.
+/// (#916). A start tapped by mistake is undone by the button for the first
+/// seconds, then it leaves.
 struct SessionStatusRow: View {
     var session: SessionRecord
     var paused: Bool

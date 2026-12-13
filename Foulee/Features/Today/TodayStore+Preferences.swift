@@ -19,8 +19,8 @@ extension TodayStore {
     }
 
     /// The sport the home's buttons name and start: the last one or the first
-    /// favourite. A sport picked in « Quel sport ? » starts at once (#916).
-    var startActivity: SessionActivity { sportChoice.activity }
+    /// favourite, unless one was picked in « Quel sport ? » (#1120).
+    var startActivity: SessionActivity { selectedSport ?? sportChoice.activity }
 
     /// What « Commencer une sortie » starts (#604): the sport the shortcut
     /// names, or exactly what the home button would.
@@ -33,8 +33,16 @@ extension TodayStore {
     func beginStart(requested activity: SessionActivity?, preferences: UserPreferences) -> SessionActivity {
         let started = startActivity(requested: activity)
         preferences.recordStart(of: started)
+        selectedSport = nil
         apply(preferences: preferences)
         return started
+    }
+
+    /// Makes `activity` the sport the home's buttons name and start, without
+    /// starting it (#1120): « Quel sport ? » only chooses, the user then starts
+    /// on the iPhone or the watch when ready (ADR 0020, D2).
+    func select(_ activity: SessionActivity) {
+        selectedSport = activity
     }
 
     /// The time slot's start as the mirrored copy stores it — hour and minute

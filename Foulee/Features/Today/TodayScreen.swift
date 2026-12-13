@@ -18,11 +18,6 @@ struct TodayScreen: View {
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
     @State private var isChoosingSport = false
-    /// The sport picked in « Quel sport ? », waiting for its sheet to close.
-    @State private var pickedSport: SessionActivity?
-    /// A sport the watch counts better, picked with the watch app installed:
-    /// where to run it is asked (#1081).
-    @State private var askingWhere: SessionActivity?
     /// The cards the statistics and the Bilan zoom out of (#918).
     @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
@@ -132,17 +127,14 @@ struct TodayScreen: View {
                     .preferredColorScheme(preferredScheme)
                 }
             )
-            .whereToStart($askingWhere, onWatch: { startOnWatch($0) }, onPhone: { startWalk($0) })
-            .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
+            .sheet(isPresented: $isChoosingSport) {
                 SportPickerSheet(
                     sections: store.sportChoice.sections,
                     current: store.startActivity,
-                    // Choosing starts the sport, as on the watch (#916); the
-                    // session screen offers « Annuler » for its first seconds.
-                    // Started once the sheet is gone: a cover cannot rise
-                    // while a sheet is still going down.
+                    // Choosing only selects (#1120): the home's buttons then
+                    // start it on the iPhone or the watch.
                     onChoose: { sport in
-                        pickedSport = sport
+                        store.select(sport)
                         isChoosingSport = false
                     },
                     onClose: { isChoosingSport = false }
@@ -387,17 +379,6 @@ private extension TodayScreen {
         // right baseline (see TodayStore.registerFinishedWalk).
         store.walkWillStart()
         isWalking = true
-    }
-
-    /// The sport picked in « Quel sport ? », started once its sheet is down.
-    func startPickedSport() {
-        guard let sport = pickedSport else { return }
-        pickedSport = nil
-        if mirroredSession.canStartOnWatch, sport.sport.descriptor.countsMoreOnWrist {
-            askingWhere = sport
-        } else {
-            startWalk(sport)
-        }
     }
 
     /// Starts what « Commencer une sortie » asked for (issue #604). A session
