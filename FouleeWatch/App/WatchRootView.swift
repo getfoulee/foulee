@@ -62,7 +62,7 @@ struct WatchRootView: View {
                         takeRest: { store.takeRest() },
                         switchExercise: { store.switchExercise(to: $0) },
                         switchToNewExercise: { store.switchToNewExercise(named: $0) },
-                        endRest: { store.endRestIfDue() },
+                        endRest: { store.refreshNow() },
                         chooseRest: { store.chooseRest($0) },
                         library: { store.exerciseLibrary },
                         chooseExercise: { store.chooseExercise($0) },
@@ -74,7 +74,7 @@ struct WatchRootView: View {
                     ),
                     interval: WatchIntervalActions(
                         next: { Task { await store.nextIntervalStep() } },
-                        refresh: { store.refreshIntervals() }
+                        refresh: { store.refreshNow() }
                     ),
                     onStop: { Task { await store.stop() } }
                 )
@@ -153,6 +153,10 @@ struct WatchRootView: View {
             startIfAsked()
         }
         .onChange(of: recovery.requests) { _, _ in Task { await store.recover() } }
+        // The iPhone may send new exercises or gyms mid-session (#1036).
+        .onReceive(NotificationCenter.default.publisher(for: .watchSyncReceived)) { _ in
+            store.forgetStrengthReferences()
+        }
         .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
     }
 

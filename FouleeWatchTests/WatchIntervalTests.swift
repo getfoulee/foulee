@@ -48,7 +48,7 @@ struct WatchIntervalTests {
     func handsOver() async throws {
         let (stub, store) = await session(circuit)
         stub.clock.advance(by: 45)
-        store.refreshIntervals()
+        store.refreshNow()
         let status = try #require(status(store))
         #expect(status.step?.kind == .recovery)
         #expect(status.remaining == .time(15))
@@ -61,7 +61,7 @@ struct WatchIntervalTests {
         stub.clock.advance(by: 10)
         store.pause()
         stub.clock.advance(by: 300)
-        store.refreshIntervals()
+        store.refreshNow()
         let status = try #require(status(store))
         #expect(status.step?.kind == .work)
         #expect(status.remaining == .time(30))
@@ -100,7 +100,7 @@ struct WatchIntervalTests {
         let preferences = Preferences()
         let (stub, store) = await session(circuit, preferences: preferences)
         stub.clock.advance(by: 45)
-        store.refreshIntervals()
+        store.refreshNow()
         let saved = try #require(store.savedIntervalRun())
         #expect(saved.progress.currentStep?.kind == .recovery)
 
@@ -121,7 +121,7 @@ struct WatchIntervalTests {
         let sent = Sent()
         store.sendDetail = { sent.details.append($0) }
         stub.clock.advance(by: 45)
-        store.refreshIntervals()
+        store.refreshNow()
         stub.clock.advance(by: 5)
         await store.stop()
 
