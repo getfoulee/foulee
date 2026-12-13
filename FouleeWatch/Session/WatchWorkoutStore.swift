@@ -347,7 +347,8 @@ final class WatchWorkoutStore: NSObject {
         beginActivityDetection(from: activity)
         // No GPS, no prompt, without a route (#745).
         if activity.sport.descriptor.tracksRoute { route.start(outing: outingID, resuming: resumingRoute) }
-        climb.start(clock: clock)
+        // The barometer only where it is read (#1043).
+        climb.start(clock: clock, measuring: activity.sport.descriptor.readsAltitude)
     }
 
     func ingest(builder: HKLiveWorkoutBuilder) {

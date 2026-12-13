@@ -23,11 +23,13 @@ final class WatchClimbStore {
         self.source = source
     }
 
-    /// Start a fresh climb, each reading dated by `clock`.
-    func start(clock: @escaping @MainActor () -> Date) {
+    /// Start a fresh climb, each reading dated by `clock`; without
+    /// `measuring`, the climb stays at zero and the barometer closed (#1043).
+    func start(clock: @escaping @MainActor () -> Date, measuring: Bool = true) {
         stop()
         trail = ClimbTrail()
         runs = SkiRunCounter()
+        guard measuring else { return }
         recording = Task { [weak self, source] in
             for await elevation in source.updates() {
                 self?.record(elevation, at: clock())
