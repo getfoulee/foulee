@@ -86,6 +86,15 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.access(refusedCount: count) == expected)
     }
 
+    @Test("A permission never asked is to allow, never « tout est autorisé », and a refusal outranks it", arguments: [
+        (0, 1, "1 à autoriser"),
+        (0, 2, "2 à autoriser"),
+        (1, 1, "1 refusée")
+    ])
+    func unaskedAccess(refused: Int, unasked: Int, expected: String) {
+        #expect(SettingsSummary.access(refusedCount: refused, unaskedCount: unasked) == expected)
+    }
+
     /// Water reminders only fire while hydration tracking is on, so they only
     /// count then — the summary must not promise a reminder that never comes.
     @Test("Water reminders count only while hydration is on")

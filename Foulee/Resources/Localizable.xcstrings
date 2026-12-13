@@ -7342,6 +7342,36 @@
           }
         }
       }
+    },
+    "%lld à autoriser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to allow"
+          }
+        }
+      }
+    },
+    "Mouvements et forme compte tes pas pendant une séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion & Fitness counts your steps during a session."
+          }
+        }
+      }
+    },
+    "La position trace tes sorties et donne la météo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location draws your outings and brings the weather."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -45,7 +45,7 @@ final class ActiveSessionStore {
     @Dependency(\.altitude) private var altitude
 
     @ObservationIgnored
-    @Dependency(\.location) private var location
+    @Dependency(\.location) var location
 
     @ObservationIgnored
     @Dependency(\.healthKit) private var healthKit
@@ -318,10 +318,9 @@ final class ActiveSessionStore {
         // Build the stream on the main actor (we're @MainActor here), then
         // drain it off the hot path, appending each fix back on the main actor.
         let updates = location.routeUpdates()
-        let (requestLocation, locationAccess) = (location.requestWhenInUse, location.access)
+        let locationAccess = location.access
         let motionAccess = motionActivity.access
         return Task {
-            _ = await requestLocation() // at the first outing with a route (#757)
             let missing = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             await MainActor.run { self.degradedStates = missing }
             for await coordinate in updates {

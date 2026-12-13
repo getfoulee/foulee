@@ -62,7 +62,10 @@ struct SettingsScreen: View {
                                 blockedByIOS: permission.permission == .denied
                             ))
                             Divider()
-                            link(.access, summary: SettingsSummary.access(refusedCount: access.refused?.count))
+                            link(.access, summary: SettingsSummary.access(
+                                refusedCount: access.refused?.count,
+                                unaskedCount: access.unasked.count
+                            ))
                             Divider()
                             link(.appearance, summary: preferences.themeMode.label)
                         }

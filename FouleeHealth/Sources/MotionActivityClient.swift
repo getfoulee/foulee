@@ -31,19 +31,24 @@ nonisolated public struct MotionActivityClient: Sendable {
     /// What the system allows under « Mouvements et forme », which also gates
     /// the pedometer (issue #611). Granted by default so a double says nothing.
     public var access: @Sendable () -> Access
+    /// Raises the « Mouvements et forme » sheet when it was never answered and
+    /// returns the answer, so a session can ask before its clock runs (#1082).
+    public var requestAccess: @Sendable () async -> Access
 
     public init(
         isAvailable: @escaping @MainActor () -> Bool,
         openStream: @escaping @MainActor (@escaping @Sendable (MotionActivityEstimate) -> Void) -> Void,
         closeStream: @escaping @MainActor () -> Void,
         history: @escaping @Sendable (Date, Date) async -> [MotionHistorySample] = { _, _ in [] },
-        access: @escaping @Sendable () -> Access = { .granted }
+        access: @escaping @Sendable () -> Access = { .granted },
+        requestAccess: (@Sendable () async -> Access)? = nil
     ) {
         self.isAvailable = isAvailable
         self.openStream = openStream
         self.closeStream = closeStream
         self.history = history
         self.access = access
+        self.requestAccess = requestAccess ?? { access() }
     }
 
     /// The real one. Allocating the manager prompts nothing and starts
@@ -81,15 +86,33 @@ nonisolated public struct MotionActivityClient: Sendable {
                     }
                 }
             },
-            access: {
-                switch CMMotionActivityManager.authorizationStatus() {
-                case .notDetermined: .notDetermined
-                case .denied, .restricted: .denied
-                case .authorized: .granted
-                @unknown default: .unknown
+            access: { motionAccess() },
+            requestAccess: {
+                guard CMMotionActivityManager.isActivityAvailable(),
+                      CMMotionActivityManager.authorizationStatus() == .notDetermined else { return motionAccess() }
+                // Nothing asks for the permission alone: a one-minute query
+                // raises the sheet, and its handler runs once it is answered.
+                let askingManager = CMMotionActivityManager()
+                await withCheckedContinuation { continuation in
+                    let queue = OperationQueue()
+                    queue.maxConcurrentOperationCount = 1
+                    askingManager.queryActivityStarting(from: .now.addingTimeInterval(-60), to: .now, to: queue) { _, _ in
+                        _ = askingManager
+                        continuation.resume()
+                    }
                 }
+                return motionAccess()
             }
         )
+    }
+
+    private static func motionAccess() -> Access {
+        switch CMMotionActivityManager.authorizationStatus() {
+        case .notDetermined: .notDetermined
+        case .denied, .restricted: .denied
+        case .authorized: .granted
+        @unknown default: .unknown
+        }
     }
 }
 
