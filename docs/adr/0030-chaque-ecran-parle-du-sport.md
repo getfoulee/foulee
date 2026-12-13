@@ -51,4 +51,4 @@ L'ADR 0027 avait réglé le détail d'une séance dans le Bilan. L'audit du 12/1
   - la fréquence cardiaque moyenne d'une séance à plusieurs portions ;
   - la détection de l'app montre installée ;
   - la feuille Mouvements et forme, ouverte par une requête d'activité d'une minute dont la réponse n'arrive qu'une fois la feuille fermée.
-- **En attente** : #1030 (calories iPhone selon le poids) demande une nouvelle autorisation de lecture Santé, décision du propriétaire.
+- **Poids** (#1030, accepté par le propriétaire) : l'iPhone lit le dernier poids de Santé avant le chrono de la séance, et l'estimation de calories (taux fixés pour 70 kg) est multipliée par poids / 70. Sans autorisation ou sans poids enregistré, ou pour un poids hors de 30–250 kg, elle garde 70 kg.

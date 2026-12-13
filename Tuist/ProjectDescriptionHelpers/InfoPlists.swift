@@ -61,9 +61,9 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // answered "Course". "Séance" stays only where the thing really is an
     // HKWorkout record.
     "NSHealthShareUsageDescription": .string(
-        "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, "
-            + "ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée. "
-            + "Foulée ne les envoie nulle part."
+        "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ton poids, "
+            + "ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée "
+            + "et estimer tes calories. Foulée ne les envoie nulle part."
     ),
     "NSHealthUpdateUsageDescription":
         "Foulée enregistre tes sorties comme séances dans Santé, ainsi que l'eau que tu bois.",

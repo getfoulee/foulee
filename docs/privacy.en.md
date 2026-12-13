@@ -1,6 +1,6 @@
 # Privacy Policy — Foulée
 
-_Last updated: December 12, 2026_
+_Last updated: December 13, 2026_
 
 Foulée is a **local** app. It helps you keep up a streak of outings, whatever the
 sport, from your activity data. **No data is sent to any server of ours, and
@@ -13,8 +13,10 @@ iCloud**, at Apple, to follow your other iPhones (see "iCloud").
 
 With your permission, Foulée **reads** from the Health app: your steps, your
 distance, your exercise minutes, your active calories, your heart rate, the
-water you drank, your workouts and their routes. This data is used only to show
-your statistics and your outings in the app, and to work out your streak. The
+water you drank, your weight, your workouts and their routes. This data is used
+only to show your statistics and your outings in the app, and to work out your
+streak. Your weight is used only to estimate the calories of a session started
+on the iPhone; without it, the estimate assumes 70 kg. The
 Hydration screen also shows each of the day's glasses with the name of the app
 that logged it in Health.
 

@@ -74,6 +74,19 @@ struct ActivityPickerTests {
         }
     }
 
+    @Test("The weight read in Santé before the clock prices the session's calories (#1030)")
+    func weightIsReadBeforeTheClock() async {
+        await withStubbedSensors {
+            await withDependencies {
+                $0.healthKit.latestBodyMassKg = { 105 }
+            } operation: {
+                let store = ActiveSessionStore()
+                await screen(.walking, store: store).startSession()
+                #expect(session(of: store)?.bodyMassKg == 105)
+            }
+        }
+    }
+
     // MARK: - What the device measured prices, never relabels
 
     /// A history the test writes: `walking` for the first `runningAfter`

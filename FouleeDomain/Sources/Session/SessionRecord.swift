@@ -27,6 +27,20 @@ nonisolated public struct SessionRecord: Equatable, Sendable {
     /// The estimate below then falls back to exactly what it always was.
     public var stepsByActivity: [SessionActivity: Int]?
 
+    /// The weight read in Santé when the session started (#1030); `nil` when
+    /// refused or never recorded, and the estimate keeps its 70 kg.
+    public var bodyMassKg: Double?
+
+    /// The weight every rate below was set for.
+    public static let referenceBodyMassKg = 70.0
+
+    /// The estimate's scale: energy spent moving grows with the mass moved.
+    /// A weight outside 30–250 kg is taken for a typing slip and ignored.
+    var bodyMassFactor: Double {
+        guard let bodyMassKg, (30...250).contains(bodyMassKg) else { return 1 }
+        return bodyMassKg / Self.referenceBodyMassKg
+    }
+
     /// Quick estimate while a Watch HR feed isn't connected — kilocalories per
     /// step, at the rate of the activity those steps were taken at (see
     /// `SessionActivity.kcalPerStep`).
@@ -45,18 +59,24 @@ nonisolated public struct SessionRecord: Equatable, Sendable {
     /// help: ten minutes of walking then twenty of running is neither.
     ///
     /// A homogeneous outing lands on exactly the figure it always did — one
-    /// stretch, one rate, the same multiplication.
+    /// stretch, one rate, the same multiplication — scaled by the weight read
+    /// in Santé since #1030.
     public var estimatedCalories: Int {
         // A sport without steps is priced by the minute (#745).
+        Int(referenceCalories * bodyMassFactor)
+    }
+
+    /// The estimate for a 70 kg body.
+    private var referenceCalories: Double {
         if let perMinute = activity.sport.descriptor.kcalPerMinute {
-            return Int(elapsed / 60 * perMinute)
+            return elapsed / 60 * perMinute
         }
         guard let stepsByActivity, !stepsByActivity.isEmpty else {
-            return Int(Double(steps) * activity.kcalPerStep)
+            return Double(steps) * activity.kcalPerStep
         }
-        return Int(stepsByActivity.reduce(0) { total, entry in
+        return stepsByActivity.reduce(0) { total, entry in
             total + Double(entry.value) * entry.key.kcalPerStep
-        })
+        }
     }
 
     public var distanceKm: Double {
@@ -71,7 +91,8 @@ nonisolated public struct SessionRecord: Equatable, Sendable {
         distanceMeters: Double = 0,
         elevationGainMeters: Double = 0,
         activity: SessionActivity = .walking,
-        stepsByActivity: [SessionActivity: Int]? = nil
+        stepsByActivity: [SessionActivity: Int]? = nil,
+        bodyMassKg: Double? = nil
     ) {
         self.startedAt = startedAt
         self.endedAt = endedAt
@@ -81,5 +102,6 @@ nonisolated public struct SessionRecord: Equatable, Sendable {
         self.elevationGainMeters = elevationGainMeters
         self.activity = activity
         self.stepsByActivity = stepsByActivity
+        self.bodyMassKg = bodyMassKg
     }
 }
