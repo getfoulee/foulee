@@ -41,6 +41,12 @@ nonisolated enum SessionDetailStore {
         update(defaults) { SessionDetails.addingMissing(found, to: $0) }
     }
 
+    /// Forgets the details of `legs` (#1048): the session they belong to was
+    /// deleted.
+    static func remove(_ legs: [OutingLeg], from defaults: UserDefaults = .standard) {
+        update(defaults) { $0.filter { !legs.contains($0.leg) } }
+    }
+
     /// The details of the workouts of an outing, first leg first.
     static func details(of legs: [OutingLeg], in defaults: UserDefaults = .standard) -> [SessionDetail] {
         SessionDetails.details(of: legs, in: all(in: defaults))

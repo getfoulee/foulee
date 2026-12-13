@@ -65,6 +65,21 @@ nonisolated func deleteWaterSample(store: HKHealthStore, id: UUID) async throws 
     }
 }
 
+/// Delete the workouts `ids` (#1048). The samples a watch builder tied to
+/// them stay: the iPhone may not write those types.
+nonisolated func deleteWorkoutObjects(store: HKHealthStore, ids: [UUID]) async throws {
+    let predicate = HKQuery.predicateForObjects(with: Set(ids))
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        store.deleteObjects(of: HKObjectType.workoutType(), predicate: predicate) { _, _, error in
+            if let error {
+                continuation.resume(throwing: error)
+            } else {
+                continuation.resume()
+            }
+        }
+    }
+}
+
 /// Writes a glass at `date`, unless Santé already holds one with
 /// `syncIdentifier`.
 ///

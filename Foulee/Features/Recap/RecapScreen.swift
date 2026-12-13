@@ -166,7 +166,9 @@ struct RecapScreen: View {
             }
             .overlay(alignment: .topTrailing) { cornerButtons }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: WorkoutSummary.self) { WorkoutDetailSheet(summary: $0, merging: mergeOptions(for: $0)) }
+            .navigationDestination(for: WorkoutSummary.self) { WorkoutDetailSheet(summary: $0, merging: mergeOptions(for: $0)) {
+                Task { await reload() }
+            } }
         }
         .onChange(of: content?.outings, initial: true) { _, days in openPendingOuting(in: days) }
         .presentationBackground { SheetBackground() }

@@ -96,6 +96,10 @@ nonisolated struct HealthKitClient: Sendable {
     /// no-op.
     var deleteWater: @Sendable (_ sample: UUID) async throws -> Void
         = { _ in }
+    /// Deletes the workouts `ids` from Santé (#1048): only ones Foulée wrote
+    /// can be, HealthKit refuses the others.
+    var deleteWorkouts: @Sendable (_ ids: [UUID]) async throws -> Void
+        = { _ in }
 
     /// Total `dietaryWater` logged today, in millilitres. Defaulted to 0.
     var todayWaterML: @Sendable () async throws -> Int

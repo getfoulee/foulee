@@ -135,6 +135,7 @@ nonisolated extension HealthKitClient {
                 try await logWaterOnce(store: store, milliliters: milliliters, date: date, syncIdentifier: syncIdentifier)
             },
             deleteWater: { try await deleteWaterSample(store: store, id: $0) },
+            deleteWorkouts: { try await deleteWorkoutObjects(store: store, ids: $0) },
             todayWaterML: {
                 let milliliters = try await HealthKitTodaySums.sum(.dietaryWater, unit: .literUnit(with: .milli), store: store)
                 return Int(milliliters)
