@@ -1,8 +1,8 @@
 # ADR 0028 — Le renfo en salle : séries lancées à la main, salles, repos ou autre exercice
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : [#977](https://github.com/getfoulee/foulee/issues/977), épic [#979](https://github.com/getfoulee/foulee/issues/979) — [#980](https://github.com/getfoulee/foulee/issues/980) à [#985](https://github.com/getfoulee/foulee/issues/985), [#994](https://github.com/getfoulee/foulee/issues/994) à [#997](https://github.com/getfoulee/foulee/issues/997)
-- **Complète** : ADR 0023 (renfo, intervalles, routines)
+- **Issues** : [#977](https://github.com/getfoulee/foulee/issues/977), épic [#979](https://github.com/getfoulee/foulee/issues/979) — [#980](https://github.com/getfoulee/foulee/issues/980) à [#985](https://github.com/getfoulee/foulee/issues/985), [#994](https://github.com/getfoulee/foulee/issues/994) à [#997](https://github.com/getfoulee/foulee/issues/997) ; parcours à la montre : épic [#1032](https://github.com/getfoulee/foulee/issues/1032) — [#1033](https://github.com/getfoulee/foulee/issues/1033) à [#1036](https://github.com/getfoulee/foulee/issues/1036)
+- **Complète** : ADR 0023 (renfo, intervalles, routines) ; **remplace** ADR 0023, D3, pour le départ d'un renfo libre (« Planifier » et « Exercice libre »)
 
 ## Contexte
 
@@ -49,7 +49,16 @@ Une vraie séance en salle a montré quatre défauts. La série démarrait toute
 - Le récap de fin liste chaque exercice et ses séries.
 - La montre inscrit aussi le détail dans la séance Santé (`com.eno33.foulee.workout.sessionDetail`, #995) : l'iPhone le relit si le transfert n'est jamais arrivé, sans écraser une correction faite sur l'iPhone.
 
+### D7 — Une action principale par phase, épinglée en bas ; le chemin le plus fréquent en premier (#1033 à #1036)
+
+- Chaque phase a un seul bouton principal, épinglé en bas de la page comme le veut l'ADR 0008 : « Repos » une fois une série d'une séance libre terminée, « Série terminée » pendant une série, « Commencer la série » pendant un repos ou l'attente d'une série. « Autre exercice », « Fait » et « Objectif » restent dans la page, au-dessus.
+- La liste des exercices commence par « Sans exercice », puis les exercices récents, puis « Par muscle » et « Nouvel exercice ». « Sans exercice » est le même libellé partout où il est proposé ; la série qu'il laisse sans nom se lit « Exercice libre ».
+- VoiceOver lit l'en-tête de série « Presse à cuisses, série 3 » (« Série 3 » sans exercice), et non le nombre de séries terminées.
+- Les boutons « − » et « + » des chiffres font 44 pt de haut, assez pour un doigt ganté.
+- La bibliothèque d'exercices, les dernières séries, les salles et le repos choisi sont lus une fois par séance, et relus après une écriture de la montre ou une synchro de l'iPhone, plutôt qu'à chaque mise à jour de Santé.
+- Le mot « enchaîner » n'apparaît pas.
+
 ## Conséquences
 
-- **Ce qui ne se vérifie qu'en salle** : le geste « Commencer la série » au bon moment, la vibration de fin de repos, la lecture des disques sur une vraie machine.
+- **Ce qui ne se vérifie qu'en salle** : le geste « Commencer la série » au bon moment, la vibration de fin de repos, la lecture des disques sur une vraie machine, les boutons épinglés et « − » / « + » avec des gants, sur un écran de 40 mm.
 - **Hors périmètre** : superséries dans une routine, modification d'une salle depuis la montre, détection de la salle par la position.

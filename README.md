@@ -50,15 +50,19 @@ WorkoutKit for the Watch's Workout app, with no training engine of Foulée's
 own: see [ADR 0022](docs/adr/0022-seances-avancees.md) (French).
 
 **At the gym**, a strength session on the Watch counts its sets. « Démarrer
-Renfo » opens « Premier exercice » (the gym, the recent exercises, by muscle,
-a new one, or none) from a catalogue of sixty-five; each exercise then asks its
+Renfo » opens « Premier exercice » (« Sans exercice » first, then the recent
+exercises, by muscle, or a new one; the gym above) from a catalogue of
+sixty-five; each exercise then asks its
 « Objectif », reps and load filled in with last time's. Each set starts on
 « Commencer la série », never on its own; after it, what was done and the
 next set's objective are two separate entries, and the wrist offers a rest
-counted down or another exercise at once. One clock per phase: nothing runs
+counted down or another exercise at once. Each phase has one main button
+pinned at the bottom: « Repos », « Série terminée » or « Commencer la
+série ». One clock per phase: nothing runs
 while waiting, the set counts from 0:00, the rest counts down, and the
 session's time stays small at the top. Reps and load are large figures set
-with the Digital Crown or « − » and « + », and the summary lists each
+with the Digital Crown or « − » and « + » 44 pt high; VoiceOver names the
+exercise and the set to come (« Presse à cuisses, série 3 »). The summary lists each
 exercise and its sets. The sets are also written into the Health workout, so
 the iPhone finds them even when the transfer never arrived. **Gyms** prepared on the iPhone (Réglages › Salles) know what
 their bars and machines weigh empty: the wrist counts the plates added and
