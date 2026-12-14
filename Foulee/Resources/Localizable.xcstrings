@@ -7463,22 +7463,22 @@
         }
       }
     },
-    "Annoncer chaque kilomètre" : {
+    "Annoncer les kilomètres et les étapes" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Announce each kilometre"
+            "value" : "Announce kilometres and steps"
           }
         }
       }
     },
-    "Ta montre te dit ton temps au kilomètre dans tes écouteurs, en course et en marche." : {
+    "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your watch tells you your time per kilometre in your earphones, when running or walking."
+            "value" : "In your earphones, your watch says your time per kilometre, the pause, the resume and your interval steps."
           }
         }
       }

@@ -168,9 +168,21 @@ struct WatchSessionPager: View {
         .restAlert(until: metrics.strength?.restUntil, onEnd: strength.endRest)
         // A new interval step (#880): back to « Séance », the effort and the
         // recovery told apart on the wrist.
-        .onChange(of: metrics.intervals?.stepIndex) { page = .session }
+        .onChange(of: metrics.intervals?.stepIndex) {
+            page = .session
+            // Aloud too, with the kilometres, when the iPhone's setting says
+            // so (#1143).
+            guard let step = metrics.intervals?.step else { return }
+            Task { await WatchSpeech.shared.say(step.announcement()) }
+        }
         .sensoryFeedback(trigger: metrics.intervals?.stepIndex) { _, _ in
             metrics.intervals?.step?.kind.feedback ?? .success
+        }
+        // The pause and the resume aloud (#1143). Not while saving: the end
+        // is not a pause.
+        .onChange(of: metrics.isPaused) { _, paused in
+            guard !isSaving else { return }
+            Task { await WatchSpeech.shared.say(paused ? SpokenCue.paused() : SpokenCue.resumed()) }
         }
         // Only while « Journée » is the page on screen (issue #280). Attached
         // to the pager rather than to the page, and keyed on the selection, so

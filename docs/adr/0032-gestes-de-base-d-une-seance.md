@@ -53,9 +53,10 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 
 ### D6 — Annoncer chaque kilomètre à voix haute, sur la montre (#1051)
 
-- Réglages › Objectifs › « Annonces vocales » › « Annoncer chaque kilomètre ». C'est désactivé par défaut, et le réglage passe à la montre avec les autres.
+- Réglages › Objectifs › « Annonces vocales » › « Annoncer les kilomètres et les étapes » (« Annoncer chaque kilomètre » en 1.66). C'est désactivé par défaut, et le réglage passe à la montre avec les autres.
 - À chaque kilomètre de course ou de marche, la montre dit le kilomètre et son temps (« Kilomètre 2 en … »), dans les écouteurs. La musique baisse le temps de l'annonce.
-- La montre parle elle-même, sans l'iPhone. Les annonces d'une séance iPhone, de la pause, de la reprise et des intervalles viendront plus tard (#1143).
+- La montre annonce aussi la pause (« Séance en pause »), la reprise (« Reprise ») et chaque étape d'intervalle, son nom et son but (« Effort, 1 minute et 30 secondes », « Récup, 400 m ») : même réglage (#1143). Une étape ouverte, qui finit sur « Suivant », ne dit que son nom.
+- La montre parle elle-même, sans l'iPhone. Les kilomètres d'une séance iPhone viendront plus tard (#1143).
 
 ## Hors de cette épic
 

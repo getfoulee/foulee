@@ -169,7 +169,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - The iPhone pauses and resumes an Apple Watch session it mirrors.
 - The « Démarrer » complication starts the last sport picked, from the watch face.
 - « Partager » in a session's detail makes a square or story picture: sport, day, two or three figures, and the route's shape with no map.
-- With « Annoncer chaque kilomètre » (off by default), the Watch says each kilometre and its time in the earphones, running or walking.
+- With « Annoncer les kilomètres et les étapes » (off by default), the Watch says in the earphones each kilometre and its time, running or walking, the pause, the resume and each interval step.
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
