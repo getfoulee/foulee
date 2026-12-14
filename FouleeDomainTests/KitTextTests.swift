@@ -28,6 +28,8 @@ struct KitTextTests {
         #expect(kitText("Pense à boire un verre.", locale: french) == "Pense à boire un verre.")
         #expect(kitText("Pense à boire un verre.", locale: american) == "Time for a glass of water.")
         #expect(kitText("Petit rappel : pense à boire 💧", locale: american) == "Quick reminder: time to drink 💧")
+        #expect(kitText("J'ai bu", locale: american) == "Had a glass")
+        #expect(kitText("Rappelle-moi dans \(15) min", locale: american) == "Remind me in 15 min")
     }
 
     @Test("Arguments keep their place when the sentence reorders them")

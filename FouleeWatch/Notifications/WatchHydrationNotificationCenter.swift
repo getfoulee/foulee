@@ -1,4 +1,5 @@
 import FouleeDomain
+import FouleeHealth
 @preconcurrency import HealthKit
 @preconcurrency import UserNotifications
 
@@ -29,28 +30,22 @@ nonisolated final class WatchHydrationNotificationCenter: NSObject, UNUserNotifi
     private let store = HKHealthStore()
 
     func configure() {
-        let center = UNUserNotificationCenter.current()
-        center.delegate = self
-        // Register the same category + action identifiers as the phone, so
-        // watchOS knows it can deliver the tap here instead of only opening
-        // the app. Titles mirror the phone's.
-        let drank = UNNotificationAction(
-            identifier: HydrationNotification.drankAction,
-            title: String(localized: "J'ai bu"),
-            options: [.foreground]
-        )
-        let snooze = UNNotificationAction(
-            identifier: HydrationNotification.snoozeAction,
-            title: String(localized: "Rappelle-moi"),
-            options: [.foreground]
-        )
-        let category = UNNotificationCategory(
-            identifier: HydrationNotification.category,
-            actions: [drank, snooze],
-            intentIdentifiers: [],
-            options: []
-        )
-        center.setNotificationCategories([category])
+        UNUserNotificationCenter.current().delegate = self
+        configureCategory()
+    }
+
+    /// Register the phone's own category (#1068), so watchOS can deliver the
+    /// tap here instead of only opening the app, with the snooze delay the
+    /// iPhone last sent. Again whenever that delay changes.
+    func configureCategory() {
+        UNUserNotificationCenter.current().setNotificationCategories([
+            HydrationNotificationCategory.make(snoozeMinutes: Self.snoozeMinutes)
+        ])
+    }
+
+    /// The iPhone's delay, 15 minutes until it has sent one.
+    private static var snoozeMinutes: Int {
+        WatchSyncStore.read()?.hydrationSnoozeMinutes ?? 15
     }
 
     /// Show the banner if the watch app is already frontmost when it fires.
@@ -86,8 +81,9 @@ nonisolated final class WatchHydrationNotificationCenter: NSObject, UNUserNotifi
         }
     }
 
-    /// "Rappelle-moi" → a one-off local reminder on the watch after ~15 min
-    /// (the phone owns the recurring schedule; this is just the snooze).
+    /// « Rappelle-moi » → a one-off local reminder on the watch after the
+    /// iPhone's delay (the phone owns the recurring schedule; this is just the
+    /// snooze).
     private func scheduleSnooze() async {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
@@ -96,7 +92,7 @@ nonisolated final class WatchHydrationNotificationCenter: NSObject, UNUserNotifi
         content.body = HydrationNotification.snoozeBody
         content.categoryIdentifier = HydrationNotification.category
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 15 * 60, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(Self.snoozeMinutes * 60), repeats: false)
         let request = UNNotificationRequest(
             identifier: HydrationNotification.snoozePrefix + "watch",
             content: content,

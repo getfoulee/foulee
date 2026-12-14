@@ -17,6 +17,9 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     public var hydrationEnabled: Bool
     public var hydrationGoalML: Int
     public var hydrationGlassML: Int
+    /// The delay of « Rappelle-moi dans 15 min », the same on the wrist as on
+    /// the iPhone (#1068); 15 for a payload from an iPhone older than it.
+    public var hydrationSnoozeMinutes: Int
     /// The user's walk/run choice. The watch has no settings screen of its
     /// own, so this is the only way it can know what to stamp a session with
     /// (issue #223) — without it every watch session stays a walk, whatever
@@ -56,6 +59,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         hydrationEnabled: Bool = false,
         hydrationGoalML: Int = 2_000,
         hydrationGlassML: Int = 250,
+        hydrationSnoozeMinutes: Int = 15,
         activityMode: ActivityMode = .walking,
         favoriteSports: Set<SportID>? = nil,
         lastSport: LastSport? = nil,
@@ -71,6 +75,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.hydrationEnabled = hydrationEnabled
         self.hydrationGoalML = hydrationGoalML
         self.hydrationGlassML = hydrationGlassML
+        self.hydrationSnoozeMinutes = hydrationSnoozeMinutes
         self.activityMode = activityMode
         self.favoriteSports = favoriteSports
         self.lastSport = lastSport
@@ -92,6 +97,9 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         hydrationEnabled = try container.decodeIfPresent(Bool.self, forKey: .hydrationEnabled) ?? false
         hydrationGoalML = try container.decodeIfPresent(Int.self, forKey: .hydrationGoalML) ?? 2_000
         hydrationGlassML = try container.decodeIfPresent(Int.self, forKey: .hydrationGlassML) ?? 250
+        // A delay out of any sane range would crash the snooze's trigger.
+        hydrationSnoozeMinutes = try container.decodeIfPresent(Int.self, forKey: .hydrationSnoozeMinutes)
+            .flatMap { (1...240).contains($0) ? $0 : nil } ?? 15
         activityMode = try container.decodeIfPresent(ActivityMode.self, forKey: .activityMode) ?? .walking
         // A sport only a newer build of the iPhone knows is skipped; none
         // left reads as absent, and the mode stands for the favourites.

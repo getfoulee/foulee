@@ -71,6 +71,7 @@ final class TodayStore {
     private(set) var hydrationEnabled = false
     private(set) var hydrationGoalML = 2_000
     private(set) var hydrationGlassML = 250
+    private(set) var hydrationSnoozeMinutes = 15
     /// Mirrored for the same reason as the hydration prefs: the Watch needs
     /// them to start its own sessions (issues #223, #743).
     private(set) var favoriteSports: Set<SportID> = [.walking]
@@ -163,6 +164,7 @@ final class TodayStore {
         hydrationEnabled = preferences.hydrationEnabled
         hydrationGoalML = preferences.hydrationGoalML
         hydrationGlassML = preferences.hydrationGlassML
+        hydrationSnoozeMinutes = preferences.hydrationSnoozeMinutes
         favoriteSports = preferences.favoriteSports
         lastSport = preferences.lastSport
         // Re-derive from the cached history: changing the goal or the active

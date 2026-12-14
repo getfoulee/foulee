@@ -19,6 +19,9 @@ nonisolated public enum HydrationNotification {
     public static var title: String { kitText("Hydratation 💧") }
     public static var body: String { kitText("Pense à boire un verre.") }
     public static var snoozeBody: String { kitText("Petit rappel : pense à boire 💧") }
+    /// The two actions' titles, the same on both devices (#1068).
+    public static var drankActionTitle: String { kitText("J'ai bu") }
+    public static func snoozeActionTitle(minutes: Int) -> String { kitText("Rappelle-moi dans \(minutes) min") }
 
     /// UserDefaults stamp written when an action was handled, so the home can
     /// confirm it to the user (toast) — without it, nothing tells them the tap
