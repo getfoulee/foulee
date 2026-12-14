@@ -1,9 +1,10 @@
 import AVFoundation
 import FouleeDomain
 
-/// Says a line aloud during a session (#1051): in the earphones when they
-/// are connected, the other audio lowered meanwhile. Only when the iPhone's
-/// « Annoncer chaque kilomètre » is on.
+/// Says a line aloud during a session: each kilometre (#1051), the pause,
+/// the resume and each interval step (#1143). In the earphones when they are
+/// connected, the other audio lowered meanwhile. Only when the iPhone's
+/// « Annoncer les kilomètres et les étapes » is on.
 @MainActor
 final class WatchSpeech {
     static let shared = WatchSpeech()

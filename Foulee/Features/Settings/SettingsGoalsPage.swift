@@ -34,11 +34,12 @@ struct SettingsGoalsPage: View {
             )
         }
         .onChange(of: preferences.pausesRidesAtStops) { PhoneWatchSync.shared.resendLocalSettings() }
-        // Each kilometre said aloud on the watch (#1051), off by default.
+        // Said aloud on the watch, off by default: each kilometre (#1051),
+        // the pause, the resume and each interval step (#1143).
         GlassSection("Annonces vocales") {
             SettingsToggle(
-                "Annoncer chaque kilomètre",
-                detail: "Ta montre te dit ton temps au kilomètre dans tes écouteurs, en course et en marche.",
+                "Annoncer les kilomètres et les étapes",
+                detail: "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles.",
                 isOn: $preferences.announcesKilometres
             )
         }

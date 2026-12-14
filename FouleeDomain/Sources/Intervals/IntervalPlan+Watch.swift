@@ -44,12 +44,14 @@ nonisolated public extension IntervalPlan.Goal {
 
 nonisolated public extension IntervalStep.Kind {
     /// « Échauffement », « Effort », « Récup », « Retour au calme ».
-    var label: String {
+    var label: String { label() }
+
+    func label(locale: Locale = .app) -> String {
         switch self {
-        case .warmUp: kitText("Échauffement")
-        case .work: kitText("Effort")
-        case .recovery: kitText("Récup")
-        case .coolDown: kitText("Retour au calme")
+        case .warmUp: kitText("Échauffement", locale: locale)
+        case .work: kitText("Effort", locale: locale)
+        case .recovery: kitText("Récup", locale: locale)
+        case .coolDown: kitText("Retour au calme", locale: locale)
         }
     }
 }
