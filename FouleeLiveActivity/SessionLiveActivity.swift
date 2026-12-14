@@ -5,9 +5,11 @@ import FouleeLiveActivityModel
 import SwiftUI
 import WidgetKit
 
-/// Live Activity rendered while a session is active. Three surfaces:
+/// Live Activity rendered while a session is active. Its surfaces:
 /// - Lock Screen / banner: full row with timer + ring + counters
-/// - Dynamic Island compact: activity icon left, elapsed right
+/// - Watch Smart Stack and CarPlay (`.small`, #1058): glyph, timer, first figure
+/// - Dynamic Island compact: activity icon left, elapsed right; the icon
+///   alone when iOS 27 narrows the island in landscape (#1058)
 /// - Dynamic Island expanded: timer + km and climb + steps + kcal
 /// - Dynamic Island minimal: activity icon
 ///
@@ -24,24 +26,13 @@ struct SessionLiveActivity<Attributes: ActivityAttributes & SessionActivityConte
 where Attributes.ContentState == SessionActivityState {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: Attributes.self) { context in
-            LockScreenView(
-                state: context.state,
-                attributes: context.attributes
-            )
-            .padding(14)
+            SessionActivityContentView(state: context.state, attributes: context.attributes)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Label {
-                        Text(
-                            timerInterval: context.state.timerBasis...Date(timeIntervalSinceNow: 86_400),
-                            pauseTime: context.state.pausedAt,
-                            countsDown: false,
-                            showsHours: true
-                        )
-                        .font(.system(.title2, design: .rounded, weight: .semibold))
-                        .monospacedDigit()
-                        .sessionClockAccessibility(context.state)
+                        SessionClock(state: context.state)
+                            .font(.system(.title2, design: .rounded, weight: .semibold))
                     } icon: {
                         Image(systemName: context.state.isPaused ? "pause.fill" : context.attributes.glyph)
                             .foregroundStyle(.tint)
@@ -96,21 +87,12 @@ where Attributes.ContentState == SessionActivityState {
             } compactLeading: {
                 sessionGlyph(context)
             } compactTrailing: {
-                Text(
-                    timerInterval: context.state.timerBasis...Date(timeIntervalSinceNow: 86_400),
-                    pauseTime: context.state.pausedAt,
-                    countsDown: false,
-                    showsHours: true
-                )
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(context.state.isPaused ? .secondary : .primary)
-                .frame(maxWidth: 60)
-                .sessionClockAccessibility(context.state)
+                CompactSessionClock(state: context.state)
             } minimal: {
                 sessionGlyph(context)
             }
         }
+        .supplementalActivityFamilies([.small])
     }
 
     /// The activity's glyph, or pause, named for VoiceOver by the session's
@@ -160,16 +142,9 @@ struct LockScreenView: View {
                 )
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(.primary)
-                Text(
-                    timerInterval: state.timerBasis...Date(timeIntervalSinceNow: 86_400),
-                    pauseTime: state.pausedAt,
-                    countsDown: false,
-                    showsHours: true
-                )
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(state.isPaused ? .secondary : .primary)
-                .sessionClockAccessibility(state)
+                SessionClock(state: state)
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(state.isPaused ? .secondary : .primary)
                 // The sport's first two figures: « 5 391 pas · 2,48 km »
                 // for a walk, the calories alone for a sport without either.
                 // A ride adds its average speed: « 12,4 km · 24 km/h » (#750).
@@ -212,7 +187,7 @@ struct LockScreenView: View {
     }
 }
 
-private extension View {
+extension View {
     /// The session clock for VoiceOver (issue #601): « 18:24 » is read as a
     /// time of day. Running, a `.relative` text the system ticks like the
     /// timer itself, « 18 min 24 s »; paused, the frozen duration in words.
