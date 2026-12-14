@@ -60,22 +60,6 @@
         }
       }
     },
-    "%@ pas  %@  %@ kcal" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ pas  %2$@  %3$@ kcal"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ steps  %2$@  %3$@ kcal"
-          }
-        }
-      }
-    },
     "%@ pas · %@" : {
       "localizations" : {
         "fr" : {
@@ -948,16 +932,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Walk"
-          }
-        }
-      }
-    },
-    "Marche et course" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Walk and run"
           }
         }
       }

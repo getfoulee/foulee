@@ -1,4 +1,3 @@
-import FouleeDomain
 import Foundation
 
 /// One recorded stretch of an outing — its own `HKWorkout` (issues #250, #265).
@@ -13,27 +12,53 @@ import Foundation
 /// own builder had collected when it closed. The aggregation below stayed
 /// exactly as it was, which is the point of having made it a pure function over
 /// values in the first place.
-nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
+nonisolated public struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// Identifies the leg. Carried because `merged(_:)` folds lists that may
     /// describe the same one.
-    var id: UUID
-    var activity: SessionActivity
-    var start: Date
+    public var id: UUID
+    public var activity: SessionActivity
+    public var start: Date
     /// Nil for the segment in flight.
-    var end: Date?
-    var steps: Int
-    var distanceMeters: Double
-    var activeCalories: Int
+    public var end: Date?
+    public var steps: Int
+    public var distanceMeters: Double
+    public var activeCalories: Int
     /// Steps per second from the pedometer, for the leg in flight only
     /// (issue #331). `nil` on a closed leg, whose average is the honest figure.
-    var liveCadence: Double?
+    public var liveCadence: Double?
     /// Time spent paused and since resumed (issue #384).
-    var pausedDuration: TimeInterval = 0
+    public var pausedDuration: TimeInterval = 0
     /// When the pause in progress began; `nil` while the leg is running.
-    var pausedSince: Date?
+    public var pausedSince: Date?
     /// The leg's average heart rate, from its builder (#1022): `nil`
     /// before the first reading, or without a sensor.
-    var averageHeartRate: Double?
+    public var averageHeartRate: Double?
+
+    public init(
+        id: UUID,
+        activity: SessionActivity,
+        start: Date,
+        end: Date?,
+        steps: Int,
+        distanceMeters: Double,
+        activeCalories: Int,
+        liveCadence: Double? = nil,
+        pausedDuration: TimeInterval = 0,
+        pausedSince: Date? = nil,
+        averageHeartRate: Double? = nil
+    ) {
+        self.id = id
+        self.activity = activity
+        self.start = start
+        self.end = end
+        self.steps = steps
+        self.distanceMeters = distanceMeters
+        self.activeCalories = activeCalories
+        self.liveCadence = liveCadence
+        self.pausedDuration = pausedDuration
+        self.pausedSince = pausedSince
+        self.averageHeartRate = averageHeartRate
+    }
 
     /// How long this segment has been recording.
     ///
@@ -45,13 +70,13 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// **Paused stretches are left out** (issue #384), as `duration` leaves
     /// them out: the time already paused, and the pause still in progress up
     /// to the instant read. A clock read during a pause therefore stands still.
-    func elapsed(at now: Date) -> TimeInterval {
+    public func elapsed(at now: Date) -> TimeInterval {
         let until = end ?? now
         let pausing = pausedSince.map { max(0, until.timeIntervalSince($0)) } ?? 0
         return max(0, until.timeIntervalSince(start) - pausedDuration - pausing)
     }
 
-    var distanceKm: Double { distanceMeters / 1_000 }
+    public var distanceKm: Double { distanceMeters / 1_000 }
 
     /// « 12:04 · 1,2 km · 6'10"/km » — this leg, on one line (issue #276).
     ///
@@ -65,7 +90,7 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// too short to divide (see `paceText(overKm:)`): a line that ends after
     /// the distance reads as a leg that has not gone far yet, which is true,
     /// while « —'—"/km » reads as a broken counter.
-    func lineText(at now: Date) -> String {
+    public func lineText(at now: Date) -> String {
         [effortText(at: now), rhythmText(at: now)]
             .compactMap { $0 }
             .joined(separator: " · ")
@@ -74,7 +99,7 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// `lineText(at:)` as VoiceOver says it (issue #600): « 12 minutes et
     /// 4 secondes, 1 kilomètre, 7 minutes et 37 secondes par kilomètre,
     /// 165 pas par minute ». The written line is read symbol by symbol.
-    func spokenLineText(at now: Date) -> String {
+    public func spokenLineText(at now: Date) -> String {
         let duration = elapsed(at: now)
         let cadence = liveCadence.flatMap { spokenCadenceText(stepsPerSecond: $0) }
             ?? spokenCadenceText(steps: steps, over: duration)
@@ -87,7 +112,7 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// **mid-unit**: the first capture of this row read « 7'37"/ » then « km »,
     /// and « pas/ » then « min ». That is the « pa/s » of issue #261 by another
     /// route. Two short lines each fit; one long line does not.
-    func effortText(at now: Date) -> String {
+    public func effortText(at now: Date) -> String {
         "\(elapsed(at: now).walkClockText) · \(distanceKm.kmText(fractionDigits: 1))"
     }
 
@@ -99,7 +124,7 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// steps came from HealthKit's last batch while its duration ticked every
     /// second. A closed leg keeps the average — over a finished stretch it is
     /// exact.
-    func rhythmText(at now: Date) -> String? {
+    public func rhythmText(at now: Date) -> String? {
         let duration = elapsed(at: now)
         let cadence = liveCadence.flatMap(cadenceText(stepsPerSecond:)) ?? cadenceText(steps: steps, over: duration)
         let parts = [duration.paceText(overKm: distanceKm), cadence].compactMap { $0 }
@@ -115,7 +140,7 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
     /// be incomplete on its own. Nothing here bets on which: a fresher copy of
     /// a segment simply replaces an older one, and a segment only one source
     /// knows about survives.
-    static func merged(_ lists: [[WatchWorkoutSegment]]) -> [WatchWorkoutSegment] {
+    public static func merged(_ lists: [[WatchWorkoutSegment]]) -> [WatchWorkoutSegment] {
         var byID: [UUID: WatchWorkoutSegment] = [:]
         for list in lists {
             for segment in list { byID[segment.id] = segment }
@@ -132,15 +157,22 @@ nonisolated struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
 /// « Course : 2 min » permanently, resetting every time it got interesting.
 /// « Course : 12 min depuis le départ » is the number someone actually wants
 /// mid-outing.
-nonisolated struct WatchActivityTotals: Equatable, Sendable {
-    var elapsed: TimeInterval = 0
-    var steps: Int = 0
-    var distanceMeters: Double = 0
-    var activeCalories: Int = 0
+nonisolated public struct WatchActivityTotals: Equatable, Sendable {
+    public var elapsed: TimeInterval = 0
+    public var steps: Int = 0
+    public var distanceMeters: Double = 0
+    public var activeCalories: Int = 0
 
-    var distanceKm: Double { distanceMeters / 1_000 }
+    public init(elapsed: TimeInterval = 0, steps: Int = 0, distanceMeters: Double = 0, activeCalories: Int = 0) {
+        self.elapsed = elapsed
+        self.steps = steps
+        self.distanceMeters = distanceMeters
+        self.activeCalories = activeCalories
+    }
 
-    static let zero = WatchActivityTotals()
+    public var distanceKm: Double { distanceMeters / 1_000 }
+
+    public static let zero = WatchActivityTotals()
 
     /// « 1480 pas  1,8 km  136 kcal ».
     ///
@@ -156,8 +188,8 @@ nonisolated struct WatchActivityTotals: Equatable, Sendable {
     ///
     /// One decimal for the distance, not two: this line refreshes with the
     /// session and a second decimal would flicker without saying anything.
-    var countersText: String {
-        String(localized: "\(steps.groupedText()) pas  \(distanceKm.kmText(fractionDigits: 1))  \(activeCalories.groupedText()) kcal")
+    public var countersText: String {
+        kitText("\(steps.groupedText()) pas  \(distanceKm.kmText(fractionDigits: 1))  \(activeCalories.groupedText()) kcal")
     }
 
     /// Sum every leg, whatever its sport — the outing's own figures.
@@ -165,7 +197,7 @@ nonisolated struct WatchActivityTotals: Equatable, Sendable {
     /// The leg in flight has its own builder counting from its own start, so a
     /// screen reading the builder alone would reset to zero the instant the
     /// sport changed (issue #265).
-    static func of(_ segments: [WatchWorkoutSegment], at now: Date) -> WatchActivityTotals {
+    public static func of(_ segments: [WatchWorkoutSegment], at now: Date) -> WatchActivityTotals {
         segments.reduce(into: .zero) { totals, segment in
             totals.elapsed += segment.elapsed(at: now)
             totals.steps += segment.steps
@@ -176,7 +208,7 @@ nonisolated struct WatchActivityTotals: Equatable, Sendable {
 
     /// Sum every segment of `activity`. Segments of the other one are skipped,
     /// so the two totals never overlap and never double-count.
-    static func of(
+    public static func of(
         _ activity: SessionActivity,
         in segments: [WatchWorkoutSegment],
         at now: Date
@@ -193,7 +225,7 @@ nonisolated struct WatchActivityTotals: Equatable, Sendable {
 /// A stretch of an outing — a leg, a sport's share — as VoiceOver says it
 /// (issue #600): duration, distance, pace and cadence in words, the pace left
 /// out where `paceText(overKm:)` would be.
-nonisolated func spokenStretchText(duration: TimeInterval, distanceKm: Double, cadence: String?) -> String {
+nonisolated public func spokenStretchText(duration: TimeInterval, distanceKm: Double, cadence: String?) -> String {
     [
         spokenDurationText(seconds: duration),
         MetricID.distance.spokenText(distanceKm),

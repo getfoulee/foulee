@@ -1,33 +1,39 @@
-import FouleeDomain
 import Foundation
 
 /// One kilometre of an outing, and what it cost (issue #301).
-nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
+nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
     /// 1 for the first kilometre, 2 for the second — the boundary that was
     /// crossed, not an index.
-    var kilometre: Int
+    public var kilometre: Int
     /// This kilometre's own time. What « temps intermédiaire » means.
-    var duration: TimeInterval
+    public var duration: TimeInterval
     /// The steps taken over this kilometre, interpolated at both ends like its
     /// time (issue #382).
-    var steps = 0
+    public var steps = 0
     /// Every sport recorded while this kilometre was run — both, when it
     /// straddles a change (issue #382).
-    var activities: Set<SessionActivity> = []
+    public var activities: Set<SessionActivity> = []
 
-    var id: Int { kilometre }
+    public init(kilometre: Int, duration: TimeInterval, steps: Int = 0, activities: Set<SessionActivity> = []) {
+        self.kilometre = kilometre
+        self.duration = duration
+        self.steps = steps
+        self.activities = activities
+    }
+
+    public var id: Int { kilometre }
 
     /// « 6'12"/km ». A kilometre's pace is its own time, said the way runners
     /// read it.
-    var paceText: String? { duration.paceText(overKm: 1) }
+    public var paceText: String? { duration.paceText(overKm: 1) }
 
     /// « 160 pas/min », or `nil` when no step was counted.
-    var cadenceText: String? { FouleeDomain.cadenceText(steps: steps, over: duration) }
+    public var cadenceText: String? { FouleeDomain.cadenceText(steps: steps, over: duration) }
 
     /// The kilometre as VoiceOver says it (issue #600): « Kilomètre 2 en
     /// 9 minutes et 12 secondes, Marche, 1 180 pas, 125 pas par minute ».
     /// « 09:12 » alone is read as a time of day.
-    var spokenText: String {
+    public var spokenText: String {
         [
             announcement,
             activityText,
@@ -41,22 +47,22 @@ nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
 
     /// What the watch says aloud at the kilometre (#1051): « Kilomètre 2 en
     /// 5 minutes et 42 secondes », its time being its pace.
-    var announcement: String {
-        String(localized: "Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
+    public var announcement: String {
+        kitText("Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
     }
 
     /// « Course », « Marche », or « Marche et course » for a kilometre that
     /// changed sport on the way.
-    var activityText: String {
+    public var activityText: String {
         switch activities.count {
         case 0: ""
         case 1: activities.first?.label ?? ""
-        default: String(localized: "Marche et course")
+        default: kitText("Marche et course")
         }
     }
 
     /// The sport's figure, or `nil` for a mixed kilometre.
-    var activity: SessionActivity? { activities.count == 1 ? activities.first : nil }
+    public var activity: SessionActivity? { activities.count == 1 ? activities.first : nil }
 }
 
 /// Notes each kilometre as the outing's distance grows past it (issue #301).
@@ -68,8 +74,8 @@ nonisolated struct KilometreSplit: Equatable, Sendable, Identifiable {
 ///
 /// A pure value, driven by the caller's clock: every rule below is arithmetic
 /// over the two numbers `applyOutingTotals` already computes.
-nonisolated struct SplitRecorder: Equatable, Sendable {
-    private(set) var splits: [KilometreSplit] = []
+nonisolated public struct SplitRecorder: Equatable, Sendable {
+    public private(set) var splits: [KilometreSplit] = []
     /// One reading of the outing's counters.
     private struct Reading: Equatable, Sendable {
         var distanceMeters: Double
@@ -87,7 +93,9 @@ nonisolated struct SplitRecorder: Equatable, Sendable {
     /// The sports seen since that boundary.
     private var activitiesSinceBoundary: Set<SessionActivity> = []
 
-    static func == (lhs: SplitRecorder, rhs: SplitRecorder) -> Bool {
+    public init() {}
+
+    public static func == (lhs: SplitRecorder, rhs: SplitRecorder) -> Bool {
         lhs.splits == rhs.splits && lhs.lastBoundaryElapsed == rhs.lastBoundaryElapsed
     }
 
@@ -103,7 +111,7 @@ nonisolated struct SplitRecorder: Equatable, Sendable {
     /// doing at this reading (issue #382): a kilometre's steps come from the
     /// same interpolation as its time, and its sport is every sport seen
     /// between its two boundaries.
-    mutating func record(
+    public mutating func record(
         distanceMeters: Double,
         elapsed: TimeInterval,
         steps: Int = 0,
