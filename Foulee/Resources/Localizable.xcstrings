@@ -1531,46 +1531,6 @@
         }
       }
     },
-    "%lld verres de retard" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "One glass behind"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld glasses behind"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un verre de retard"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld verres de retard"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -2695,16 +2655,6 @@
         }
       }
     },
-    "Bouteille" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bottle"
-          }
-        }
-      }
-    },
     "Bravo, %@ d'activité" : {
       "localizations" : {
         "en" : {
@@ -3205,16 +3155,6 @@
         }
       }
     },
-    "En avance sur ton rythme" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahead of your pace"
-          }
-        }
-      }
-    },
     "En baisse de %lld %%" : {
       "localizations" : {
         "en" : {
@@ -3573,16 +3513,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slide along the timeline for the details of a part"
-          }
-        }
-      }
-    },
-    "Grand verre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large glass"
           }
         }
       }
@@ -4149,16 +4079,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goal"
-          }
-        }
-      }
-    },
-    "Objectif atteint" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal reached"
           }
         }
       }
@@ -4785,26 +4705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause"
-          }
-        }
-      }
-    },
-    "Petit verre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small glass"
-          }
-        }
-      }
-    },
-    "Pile dans ton rythme" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right on pace"
           }
         }
       }
@@ -5523,16 +5423,6 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "Ta journée d'hydratation commence à %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your hydration day starts at %@"
-          }
-        }
-      }
-    },
     "Ta montre envoie ses données à Santé par rafales, quand tu ouvres l'app Garmin Connect." : {
       "localizations" : {
         "en" : {
@@ -5889,16 +5779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windy"
-          }
-        }
-      }
-    },
-    "Verre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass"
           }
         }
       }

@@ -1,5 +1,6 @@
 import Dependencies
 import FouleeDesignSystem
+import FouleeDomain
 import SwiftUI
 
 /// The Hydratation screen (issue #355), opened from the home card: today as a
