@@ -10,9 +10,9 @@ extension MirroredRoutePortion {
     /// Identities derived from the position, not drawn at random: the route is
     /// resent whole at every wake, and a stroke that changed identity each time
     /// would be torn down and redrawn instead of simply growing.
-    static func strokes(_ portions: [MirroredRoutePortion]) -> [RouteLines.Stroke] {
+    static func strokes(_ portions: [MirroredRoutePortion]) -> [RouteLine.Stroke] {
         portions.enumerated().map { index, portion in
-            RouteLines.Stroke(
+            RouteLine.Stroke(
                 id: strokeID(at: index),
                 coordinates: portion.coordinates.map(\.locationCoordinate),
                 tint: portion.activity.tint

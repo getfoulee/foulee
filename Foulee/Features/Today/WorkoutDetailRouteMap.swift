@@ -31,7 +31,7 @@ struct WorkoutDetailRouteMap: View {
     @State private var heading: Double = 0
 
     /// Built once: the conversion walks every point of the route.
-    private let strokes: [RouteLines.Stroke]
+    private let strokes: [RouteLine.Stroke]
     private let activities: [RecordedActivity]
     private let kilometres: [RouteMarks.Mark]
     private let arrows: [RouteMarks.Mark]
@@ -39,7 +39,7 @@ struct WorkoutDetailRouteMap: View {
     init(route: [RouteSegment], legs: [WorkoutSummary]) {
         self.legs = legs
         self.strokes = route.map { segment in
-            RouteLines.Stroke(
+            RouteLine.Stroke(
                 id: segment.id,
                 coordinates: segment.coordinates.map(\.locationCoordinate),
                 tint: segment.activity.tint
@@ -77,7 +77,7 @@ struct WorkoutDetailRouteMap: View {
 
     private func map(interactive: Bool) -> some View {
         Map(initialPosition: .automatic, interactionModes: interactive ? .all : []) {
-            RouteLines(strokes: strokes, highlighted: interactive ? selectedID : nil)
+            RouteLine(strokes: strokes, startLabel: String(localized: "Départ"), highlighted: interactive ? selectedID : nil)
             ForEach(Array(arrows.enumerated()), id: \.offset) { _, arrow in
                 Annotation("", coordinate: arrow.coordinate.locationCoordinate, anchor: .center) {
                     RouteArrow(bearing: arrow.bearing - (interactive ? heading : 0))

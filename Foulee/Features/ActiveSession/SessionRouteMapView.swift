@@ -10,7 +10,7 @@ import SwiftUI
 /// phone's own walk, one per portion for an outing mirrored from the wrist
 /// (issue #334).
 struct SessionRouteMapView: View {
-    let strokes: [RouteLines.Stroke]
+    let strokes: [RouteLine.Stroke]
     var onClose: () -> Void
 
     init(route: [Coordinate], onClose: @escaping () -> Void) {
@@ -18,7 +18,7 @@ struct SessionRouteMapView: View {
         self.onClose = onClose
     }
 
-    init(strokes: [RouteLines.Stroke], onClose: @escaping () -> Void) {
+    init(strokes: [RouteLine.Stroke], onClose: @escaping () -> Void) {
         self.strokes = strokes
         self.onClose = onClose
     }
@@ -35,7 +35,7 @@ struct SessionRouteMapView: View {
 /// sheet's content, and the map beside the figures on a screen wider than
 /// tall (#662).
 struct SessionRouteMap: View {
-    let strokes: [RouteLines.Stroke]
+    let strokes: [RouteLine.Stroke]
     /// The map runs under the bars and the screen's margins; the wait stays
     /// in the safe area, clear of the camera and the hinge (#663).
     var isFullBleed = false
@@ -45,8 +45,8 @@ struct SessionRouteMap: View {
 
     /// The phone's own walk: one stroke, in the accent colour — the phone
     /// cannot tell a walk from a run while it records (issue #246).
-    static func strokes(route: [Coordinate]) -> [RouteLines.Stroke] {
-        [RouteLines.Stroke(id: strokeID, coordinates: route.map(\.locationCoordinate), tint: FouleeColor.accentMid)]
+    static func strokes(route: [Coordinate]) -> [RouteLine.Stroke] {
+        [RouteLine.Stroke(id: strokeID, coordinates: route.map(\.locationCoordinate), tint: FouleeColor.accentMid)]
     }
 
     private var isDrawable: Bool {
@@ -64,7 +64,7 @@ struct SessionRouteMap: View {
 
     private var map: some View {
         Map(initialPosition: .automatic) {
-            RouteLines(strokes: strokes)
+            RouteLine(strokes: strokes, startLabel: String(localized: "Départ"))
             if let last = strokes.last?.coordinates.last {
                 Annotation("Position", coordinate: last) {
                     // Neutral glyph (#222): the map is drawn from a route, and
