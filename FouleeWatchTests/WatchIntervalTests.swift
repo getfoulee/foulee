@@ -89,10 +89,7 @@ struct WatchIntervalTests {
         let status = try #require(status(store))
         #expect(status.step == nil)
         #expect(status.effortsDone == 1)
-        guard case .active = store.state else {
-            Issue.record("the session must go on")
-            return
-        }
+        _ = try #require(store.state.activeMetrics)
     }
 
     @Test("A plan under way survives a relaunch, and a new session starts without it")

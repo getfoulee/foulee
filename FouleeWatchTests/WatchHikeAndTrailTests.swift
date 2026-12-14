@@ -25,7 +25,7 @@ struct WatchHikeAndTrailTests {
     }
 
     @Test("A hike that breaks into a run on the flat stays one hike")
-    func aHikeIgnoresTheGait() async {
+    func aHikeIgnoresTheGait() async throws {
         let stub = WorkoutHealthKitStub()
         let motion = FakeMotionSource()
         motion.isAvailable = true
@@ -38,10 +38,7 @@ struct WatchHikeAndTrailTests {
         for _ in 0..<20 { await Task.yield() }
         await store.splitIfDue(at: base.addingTimeInterval(600))
 
-        guard case .active(let metrics) = store.state else {
-            Issue.record("expected the hike still under way, got \(store.state)")
-            return
-        }
+        let metrics = try #require(store.state.activeMetrics)
         #expect(metrics.activity == .hiking)
         #expect(stub.startedLegs.count == 1)
     }

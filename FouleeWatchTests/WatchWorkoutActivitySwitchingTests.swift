@@ -193,7 +193,7 @@ struct WatchWorkoutActivitySwitchingTests {
     /// « Bravo » path, so the reason never even reached the screen. The wearer
     /// was still walking.
     @Test("A leg that cannot be reopened leaves the outing running")
-    func aFailedReopenKeepsTheOutingAlive() async {
+    func aFailedReopenKeepsTheOutingAlive() async throws {
         let stub = WorkoutHealthKitStub()
         let (store, motion) = await startedSession(as: .walking, stub: stub)
 
@@ -206,10 +206,7 @@ struct WatchWorkoutActivitySwitchingTests {
         // and the outing carries on. Nothing more will be measured, which is a
         // loss; ending the sortie would have been a bigger one.
         #expect(stub.finishCalls == 1)
-        guard case .active = store.state else {
-            Issue.record("only « Terminer » may end an outing")
-            return
-        }
+        _ = try #require(store.state.activeMetrics)
         // And the reason is on record rather than swallowed.
         #expect(store.lastError == "boom")
     }
@@ -217,7 +214,7 @@ struct WatchWorkoutActivitySwitchingTests {
     /// Even with no session left, « Terminer » must work — otherwise the outing
     /// could never be ended at all, which is worse than ending it early.
     @Test("« Terminer » still ends an outing whose session is gone")
-    func stopWorksWithoutASession() async {
+    func stopWorksWithoutASession() async throws {
         let stub = WorkoutHealthKitStub()
         let (store, motion) = await startedSession(as: .walking, stub: stub)
 
@@ -227,16 +224,13 @@ struct WatchWorkoutActivitySwitchingTests {
         await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
         await store.stop()
 
-        guard case .ended(_, let saveFailed) = store.state else {
-            Issue.record("« Terminer » must end the outing")
-            return
-        }
+        let saveFailed = try #require(store.state.ended).saveFailed
         // Nothing to retry: every leg recorded is already saved.
         #expect(saveFailed == false)
     }
 
     @Test("A leg that cannot be closed leaves the outing running too")
-    func aFailedCloseKeepsTheOutingAlive() async {
+    func aFailedCloseKeepsTheOutingAlive() async throws {
         let stub = WorkoutHealthKitStub()
         let (store, motion) = await startedSession(as: .walking, stub: stub)
 
@@ -245,10 +239,7 @@ struct WatchWorkoutActivitySwitchingTests {
         stub.finishError = StubError()
         await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
 
-        guard case .active = store.state else {
-            Issue.record("only « Terminer » may end an outing")
-            return
-        }
+        _ = try #require(store.state.activeMetrics)
         // The builder is still alive, so « Terminer » can still finish the leg
         // that would not close.
         #expect(stub.handleToken != nil)

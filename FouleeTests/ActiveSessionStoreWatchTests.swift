@@ -119,13 +119,13 @@ struct ActiveSessionStoreWatchTests {
             #expect(ActiveSessionStore.current === store)
 
             #expect(await store.perform(.pause))
-            guard case .paused = store.state else { Issue.record("expected paused"); return }
+            _ = try #require(store.state.pausedSession)
 
             #expect(await store.perform(.resume))
-            guard case .active = store.state else { Issue.record("expected active"); return }
+            _ = try #require(store.state.activeSession)
 
             #expect(await store.perform(.stop))
-            guard case .finished = store.state else { Issue.record("expected finished"); return }
+            _ = try #require(store.state.finishedSession)
         }
     }
 

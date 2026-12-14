@@ -440,10 +440,7 @@ extension WatchStrengthTests {
 
         #expect(stub.segments == [DateInterval(start: start, end: stub.clock.now)])
         #expect(try #require(sent.details.first).strength?.sets.count == 1)
-        guard case .ended(let metrics, _) = store.state else {
-            Issue.record("expected an ended session, got \(store.state)")
-            return
-        }
+        let metrics = try #require(store.state.ended).metrics
         #expect(metrics.strength?.sets == 1)
     }
 }

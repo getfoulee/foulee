@@ -220,17 +220,14 @@ struct WatchMirrorSnapshotTests {
     /// the phone it is over. Ending the session from the command handler would
     /// leave the wrist holding an outing nobody finished.
     @Test("A stop from the phone ends the outing the way the wrist would")
-    func aStopCommandStops() async {
+    func aStopCommandStops() async throws {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
         await store.start(activity: .walking)
 
         await store.handle(.stop, from: stub.handleIDs[0])
 
-        guard case .ended(_, let saveFailed) = store.state else {
-            Issue.record("a stop from the phone must end the outing")
-            return
-        }
+        let saveFailed = try #require(store.state.ended).saveFailed
         #expect(saveFailed == false)
         #expect(stub.endCollectionCalls == 1)
         #expect(stub.finishCalls == 1)
@@ -242,7 +239,7 @@ struct WatchMirrorSnapshotTests {
     /// arrives on a leg we have already abandoned is not about the outing we
     /// are recording now.
     @Test("A stop addressed to an abandoned leg is ignored")
-    func aStopFromAnAbandonedLegIsIgnored() async {
+    func aStopFromAnAbandonedLegIsIgnored() async throws {
         let stub = WorkoutHealthKitStub()
         let motion = FakeMotionSource()
         motion.isAvailable = true
@@ -258,10 +255,7 @@ struct WatchMirrorSnapshotTests {
 
         await store.handle(.stop, from: stub.handleIDs[0])
 
-        guard case .active = store.state else {
-            Issue.record("the outing must survive a command aimed at a closed leg")
-            return
-        }
+        _ = try #require(store.state.activeMetrics)
     }
 
     // MARK: - A phone that is not there
