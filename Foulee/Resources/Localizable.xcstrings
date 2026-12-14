@@ -7542,6 +7542,16 @@
           }
         }
       }
+    },
+    "Temps par zone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time in zones"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

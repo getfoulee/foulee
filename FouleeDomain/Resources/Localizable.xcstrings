@@ -3128,6 +3128,86 @@
           }
         }
       }
+    },
+    "Zone %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld"
+          }
+        }
+      }
+    },
+    "%lld-%lld bpm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld-%2$lld bpm"
+          }
+        }
+      }
+    },
+    "< %lld bpm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "< %lld bpm"
+          }
+        }
+      }
+    },
+    "> %lld bpm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "> %lld bpm"
+          }
+        }
+      }
+    },
+    "Zone %lld, de %lld à %lld battements par minute, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %1$lld, %2$lld to %3$lld beats per minute, %4$@"
+          }
+        }
+      }
+    },
+    "Zone %lld, sous %lld battements par minute, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %1$lld, under %2$lld beats per minute, %3$@"
+          }
+        }
+      }
+    },
+    "Zone %lld, au-dessus de %lld battements par minute, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %1$lld, above %2$lld beats per minute, %3$@"
+          }
+        }
+      }
+    },
+    "Zone %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %1$lld, %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

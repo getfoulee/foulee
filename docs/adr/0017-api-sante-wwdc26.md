@@ -39,6 +39,7 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
 - iOS 27 et watchOS 27 ajoutent les zones aux séances : `HKWorkoutZoneGroup`, `HKWorkoutZoneConfiguration`, `zoneGroupsByType` sur `HKWorkout` et sur chaque `HKWorkoutActivity` (donc par discipline d'un multisport), et des mises à jour en direct dans le builder (`setCustomZoneConfiguration(_:for:)` avant `beginCollection`, `workoutBuilder(_:didUpdateWorkoutZone:)`).
 - Cette API demande le SDK de Xcode 27. Elle n'entre pas dans le socle : elle fera l'objet d'une issue à part, derrière `if #available(iOS 27, watchOS 27, *)`, et ne doit rien changer au moteur.
 - Le nom exact de l'accès aux zones préférées de l'utilisateur est à vérifier dans le SDK : la documentation et le code de la session ne citent pas la même méthode.
+- **Amendé (2026-12, #1056)** : sur iOS 27, le détail d'une séance lit `HKWorkout.zoneGroup(for:)` pour la fréquence cardiaque et montre « Temps par zone » sous la courbe : une ligne par zone, sa plage (« 120-140 bpm »), sa part du temps et sa durée. VoiceOver lit chaque zone en entier (« Zone 2, de 120 à 140 battements par minute, 10 minutes »). Rien sur iOS 26, ni pour une sortie regroupée (#317), qui n'est pas une seule séance. Les zones par discipline d'un triathlon et les zones de puissance attendent : Foulée ne lit pas la puissance, et le détail d'un triathlon n'a pas encore de section par discipline.
 
 ### D6 — WorkoutKit, multisport et Smart Stack : rien de neuf, tout est faisable en 26
 

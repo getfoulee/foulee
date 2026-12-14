@@ -60,7 +60,7 @@ struct RecapStreakHeader: View {
                             )
                     }
                 }
-                RecordBar(progress: streak.recordProgress)
+                ProgressCapsule(progress: streak.recordProgress, fill: FouleeColor.streakGradient)
                     .frame(height: 8)
             }
         }
@@ -109,22 +109,5 @@ struct RecapYear: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(value)
-    }
-}
-
-/// Track and fill toward the record.
-private struct RecordBar: View {
-    var progress: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.gray.opacity(0.16))
-                Capsule()
-                    .fill(FouleeColor.streakGradient)
-                    .frame(width: proxy.size.width * progress)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

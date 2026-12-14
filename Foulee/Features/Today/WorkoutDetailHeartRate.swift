@@ -62,6 +62,10 @@ struct WorkoutDetailHeartRate: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Courbe de fréquence cardiaque")
                 .accessibilityValue(Text(heartRateSummary))
+            if let zones = detail.heartRateZones {
+                WorkoutDetailZones(zones: zones)
+                    .padding(.top, 4)
+            }
         }
         .padding(18)
         .fouleeGlass(cornerRadius: 22)

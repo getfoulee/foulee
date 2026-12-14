@@ -91,6 +91,8 @@ speed in km/h, a swim its metres and pace per 100 m, skis and a board their
 runs. Nothing reads « 0,0 km » where there is no distance, in the detail, the
 Bilan's rows, the shared image or the notification: see
 [ADR 0027](docs/adr/0027-chiffres-de-seance-par-sport.md) (French).
+On iOS 27, the detail also shows the time spent in each heart-rate zone, as
+Santé computed it: see [ADR 0017](docs/adr/0017-api-sante-wwdc26.md) D5 (French).
 
 **Every screen speaks of the sport being done.**
 - The end of a session shows the sport's own figures on the iPhone. The Watch summary adds calories, average heart rate and, for a paced sport, average pace.
