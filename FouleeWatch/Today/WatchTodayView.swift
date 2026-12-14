@@ -61,7 +61,7 @@ struct WatchTodayView: View {
                 Image(systemName: "flame.fill")
                     .scaledSystemFont(size: 20, weight: .bold)
                     .foregroundStyle(.orange)
-                Text("\(store.streak)")
+                Text(verbatim: StreakText.figure(store.streak, isAtLeast: store.streakIsAtLeast))
                     .scaledNumericFont(size: 34, weight: .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -76,7 +76,7 @@ struct WatchTodayView: View {
         // « 12 j série » read as written says neither « jours » nor what the
         // figure counts (issue #600).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenStreakText(days: store.streak))
+        .accessibilityLabel(spokenStreakText(days: store.streak, isAtLeast: store.streakIsAtLeast))
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

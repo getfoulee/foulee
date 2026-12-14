@@ -116,7 +116,8 @@ evening and every 1st of the month: see
 [ADR 0004](docs/adr/0004-recap-semaine-mois.md) (French).
 When Santé shares only part of the history (iOS 27), a streak that reaches
 back to its first day reads « au moins », the record is the best of what is
-shared, and the Bilan says so with « Ouvrir Santé »: see
+shared, and the Bilan says so with « Ouvrir Santé ». The widgets, the
+complications and the watch write such a streak « 30+ »: see
 [ADR 0017](docs/adr/0017-api-sante-wwdc26.md) D7 (French).
 
 **Hydration** is logged to Santé one glass per tap, or another amount with a

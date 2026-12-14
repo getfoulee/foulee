@@ -224,14 +224,15 @@ nonisolated private let recomputeInFlight = OSAllocatedUnfairLock(initialState: 
 ///
 /// Same history window, same merge and the same `StreakCalculator` entry point
 /// as `TodayStore.makeSnapshot`, so the background value can't drift from the
-/// one the app shows.
+/// one the app shows; and the same « at least » when Santé shares only part
+/// of the history (#1149).
 nonisolated func recomputedBackgroundStreak(
     store: HKHealthStore,
     storedDay: Date?,
     storedMinutes: Int,
     todayMinutes: Int,
     wake: BackgroundStreakRefresh.Wake
-) async -> Int? {
+) async -> (days: Int, isAtLeast: Bool)? {
     let defaults = UserDefaults.standard
     let preferences = BackgroundStreakRefresh.preferences(defaults: defaults)
     let now = Date.now
@@ -262,12 +263,24 @@ nonisolated func recomputedBackgroundStreak(
     guard let history = await historyWithinDeadline(store: store) else { return nil }
     BackgroundStreakRefresh.markRecomputed(at: .now, defaults: defaults)
     BackgroundStreakRefresh.clearGoalCrossing(defaults: defaults)
-    return StreakCalculator.current(
+    let days = StreakCalculator.current(
         history: history,
         goalMinutes: preferences.goalMinutes,
         activeDays: preferences.activeDays,
         today: .now
     )
+    let readsFrom = await limitedHistoryStart(
+        store: store,
+        types: [MetricID.minutes.quantityType, HKWorkoutType.workoutType()]
+    )
+    let isAtLeast = StreakCalculator.reachesHistoryStart(
+        history: history,
+        goalMinutes: preferences.goalMinutes,
+        activeDays: preferences.activeDays,
+        today: .now,
+        readsFrom: readsFrom
+    )
+    return (days, isAtLeast)
 }
 
 /// The streak history, given up on past `recomputeDeadline` so the wake hands

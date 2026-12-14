@@ -7,6 +7,9 @@ import Foundation
 /// context; persisted on the watch so it survives relaunches.
 nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     public var streak: Int
+    /// The streak runs back to the first day Santé shares (#1149): at least
+    /// that long. False from an iPhone before it.
+    public var streakIsAtLeast: Bool
     public var minutesGoal: Int
     public var stepsGoal: Int
     // Hydration: whether the feature is on, and the goal / glass size so the
@@ -58,9 +61,11 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         lastSport: LastSport? = nil,
         recordsDetectionTraces: Bool = false,
         pausesRidesAtStops: Bool = true,
-        announcesKilometres: Bool = false
+        announcesKilometres: Bool = false,
+        streakIsAtLeast: Bool = false
     ) {
         self.streak = streak
+        self.streakIsAtLeast = streakIsAtLeast
         self.minutesGoal = minutesGoal
         self.stepsGoal = stepsGoal
         self.hydrationEnabled = hydrationEnabled
@@ -81,6 +86,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         streak = try container.decode(Int.self, forKey: .streak)
+        streakIsAtLeast = try container.decodeIfPresent(Bool.self, forKey: .streakIsAtLeast) ?? false
         minutesGoal = try container.decode(Int.self, forKey: .minutesGoal)
         stepsGoal = try container.decode(Int.self, forKey: .stepsGoal)
         hydrationEnabled = try container.decodeIfPresent(Bool.self, forKey: .hydrationEnabled) ?? false

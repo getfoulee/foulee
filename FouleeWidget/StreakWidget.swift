@@ -29,7 +29,8 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
         return StreakEntry(
             date: .now,
             streak: snapshot?.streak ?? 0,
-            activityMode: snapshot?.activityMode ?? .walking
+            activityMode: snapshot?.activityMode ?? .walking,
+            isAtLeast: snapshot?.streakIsAtLeast ?? false
         )
     }
 }
@@ -91,7 +92,7 @@ struct StreakWidgetView: View {
 
     /// « Série de 12 jours » (issue #601): the flame, the bare « 12 » and « j »
     /// were three elements, and « j » is read as a letter.
-    private var spokenStreak: Text { Text(spokenStreakText(days: entry.streak)) }
+    private var spokenStreak: Text { Text(entry.spokenText) }
 
     // MARK: - Lock Screen (accessory families)
 
@@ -101,7 +102,7 @@ struct StreakWidgetView: View {
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(.orange)
                 .widgetAccentable()
-            Text("\(entry.streak)")
+            Text(verbatim: entry.figure)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
             Text("j")
@@ -117,7 +118,7 @@ struct StreakWidgetView: View {
                 .foregroundStyle(.orange)
                 .widgetAccentable()
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(entry.streak) j")
+                Text(entry.daysText)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text("série Foulée")
@@ -128,7 +129,7 @@ struct StreakWidgetView: View {
     }
 
     private var accessoryInlineView: some View {
-        Label("\(entry.streak) j d'affilée", systemImage: "flame.fill")
+        Label(entry.inARowText, systemImage: "flame.fill")
     }
 
     // MARK: - Home Screen (system families)
@@ -147,7 +148,7 @@ struct StreakWidgetView: View {
             }
             Spacer(minLength: 4)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(entry.streak)")
+                Text(verbatim: entry.figure)
                     .font(.system(size: 56, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
@@ -168,7 +169,7 @@ struct StreakWidgetView: View {
                     .foregroundStyle(.orange)
                     .widgetAccentable()
                 Spacer(minLength: 0)
-                Text("\(entry.streak)")
+                Text(verbatim: entry.figure)
                     .font(.system(size: 56, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)

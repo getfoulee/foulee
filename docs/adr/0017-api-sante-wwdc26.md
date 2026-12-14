@@ -55,7 +55,7 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
   - une série qui remonte jusqu'au premier jour partagé s'affiche « au moins » (« 30+ » sur l'accueil, « au moins 30 jours » dans le Bilan) ;
   - le record est celui de l'historique partagé (« Record sur l'historique partagé ») ;
   - le Bilan l'explique sous la série (« Historique limité »), avec « Ouvrir Santé ».
-- Les requêtes ne sont pas bornées à cette date : Santé ne rend rien avant, et les jours vides comptent déjà comme non faits. Les widgets et la montre affichent encore la série sans « au moins » : #1149.
+- Les requêtes ne sont pas bornées à cette date : Santé ne rend rien avant, et les jours vides comptent déjà comme non faits. - **Amendé (2026-12, #1149)** : l'instantané des widgets et le payload de la montre portent la même nuance (`streakIsAtLeast`, faux pour un iPhone plus ancien). Les widgets, les complications et la montre écrivent « 30+ », « 30+ j », « 30+ j d'affilée » ; VoiceOver lit « Série d'au moins 30 jours ». Le recalcul en arrière-plan de la série relit la date limite à chaque fois.
 
 ## Conséquences
 

@@ -44,7 +44,7 @@ struct StreakComplicationView: View {
         }
         // « 12 j » is read « 12 j » (issue #600).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenStreakText(days: entry.streak))
+        .accessibilityLabel(entry.spokenText)
     }
 
     private var circularView: some View {
@@ -52,7 +52,7 @@ struct StreakComplicationView: View {
             Image(systemName: "flame.fill")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(.orange)
-            Text("\(entry.streak)")
+            Text(verbatim: entry.figure)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
             Text("j")
@@ -67,7 +67,7 @@ struct StreakComplicationView: View {
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(entry.streak) j")
+                Text(entry.daysText)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text("série Foulée")
@@ -78,6 +78,6 @@ struct StreakComplicationView: View {
     }
 
     private var inlineView: some View {
-        Label("\(entry.streak) j d'affilée", systemImage: "flame.fill")
+        Label(entry.inARowText, systemImage: "flame.fill")
     }
 }
