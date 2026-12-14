@@ -37,6 +37,9 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
     public var distanceMeters: Double
     public var activeCalories: Int
     public var heartRate: Int?
+    /// The heart-rate zone HealthKit states live (#1057), 1 for the lowest;
+    /// `nil` before watchOS 27, before a zone, and from an older build.
+    public var heartRateZone: Int?
     /// The outing's climb and descent so far, in metres (#535); 0 when the
     /// device has no barometer or did not send them.
     public var climbMeters: Double
@@ -54,6 +57,7 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
         distanceMeters: Double,
         activeCalories: Int,
         heartRate: Int? = nil,
+        heartRateZone: Int? = nil,
         climbMeters: Double = 0,
         descentMeters: Double = 0,
         route: [MirroredRoutePortion] = []
@@ -66,6 +70,7 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
         self.distanceMeters = distanceMeters
         self.activeCalories = activeCalories
         self.heartRate = heartRate
+        self.heartRateZone = heartRateZone
         self.climbMeters = climbMeters
         self.descentMeters = descentMeters
         self.route = route
@@ -142,7 +147,7 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
 nonisolated extension SessionSnapshot: Codable {
     private enum CodingKeys: String, CodingKey {
         case sentAt, outingStartedAt, elapsed, activity, phase, isEnded, isPaused
-        case steps, distanceMeters, activeCalories, heartRate, climbMeters, descentMeters, route
+        case steps, distanceMeters, activeCalories, heartRate, heartRateZone, climbMeters, descentMeters, route
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -158,6 +163,7 @@ nonisolated extension SessionSnapshot: Codable {
         try container.encode(distanceMeters, forKey: .distanceMeters)
         try container.encode(activeCalories, forKey: .activeCalories)
         try container.encodeIfPresent(heartRate, forKey: .heartRate)
+        try container.encodeIfPresent(heartRateZone, forKey: .heartRateZone)
         try container.encode(climbMeters, forKey: .climbMeters)
         try container.encode(descentMeters, forKey: .descentMeters)
         try container.encode(route, forKey: .route)
@@ -192,6 +198,9 @@ nonisolated extension SessionSnapshot: Codable {
         distanceMeters = try container.decodeIfPresent(Double.self, forKey: .distanceMeters) ?? 0
         activeCalories = try container.decodeIfPresent(Int.self, forKey: .activeCalories) ?? 0
         heartRate = try container.decodeIfPresent(Int.self, forKey: .heartRate)
+        // A zone out of any sensible range is no zone, not a figure to draw.
+        heartRateZone = (try? container.decodeIfPresent(Int.self, forKey: .heartRateZone))
+            .flatMap { (1...9).contains($0) ? $0 : nil }
         climbMeters = try container.decodeIfPresent(Double.self, forKey: .climbMeters) ?? 0
         descentMeters = try container.decodeIfPresent(Double.self, forKey: .descentMeters) ?? 0
         route = (try? container.decodeIfPresent([MirroredRoutePortion].self, forKey: .route)) ?? []

@@ -2651,16 +2651,6 @@
         }
       }
     },
-    "battements par minute" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "beats per minute"
-          }
-        }
-      }
-    },
     "Boire" : {
       "localizations" : {
         "en" : {
@@ -6066,10 +6056,6 @@
           }
         }
       }
-    },
-    "bpm" : {
-      "localizations" : {},
-      "shouldTranslate" : false
     },
     "chapeau + eau" : {
       "localizations" : {

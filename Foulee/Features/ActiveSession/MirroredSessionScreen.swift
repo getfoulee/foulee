@@ -147,7 +147,7 @@ struct MirroredSessionScreen: View {
                     // The Garmin watch states no calories: a dash, not a
                     // measured zero.
                     tile(device == .garmin ? "—" : "\(figures.activeCalories)", "kcal")
-                    tile(figures.heartRate.map { "\($0)" } ?? "—", "bpm", spokenUnit: "battements par minute")
+                    heartRateTile(figures)
                 }
                 // The outing's average, the only pace honest enough to state:
                 // over a whole sortie the relative error of a wrist-estimated
@@ -201,17 +201,29 @@ struct MirroredSessionScreen: View {
         return String(localized: "Relevé il y a \(Int(age / 60)) min")
     }
 
-    /// `spokenUnit` when the written one is an abbreviation VoiceOver spells
-    /// out letter by letter — « bpm ».
-    private func tile(_ value: String, _ label: LocalizedStringResource, spokenUnit: LocalizedStringResource? = nil) -> some View {
+    private func tile(_ value: String, _ label: LocalizedStringResource) -> some View {
+        tile(value, title: String(localized: label), spoken: "\(value) \(String(localized: label))")
+    }
+
+    /// The heart rate, and the zone the watch states beside it (#1057).
+    /// Spoken in words: VoiceOver spells « bpm » letter by letter.
+    private func heartRateTile(_ figures: SessionSnapshot) -> some View {
+        tile(
+            figures.heartRate.map { "\($0)" } ?? "—",
+            title: HeartRateZones.liveUnitText(zone: figures.heartRateZone),
+            spoken: spokenHeartRateText(figures.heartRate, zone: figures.heartRateZone)
+        )
+    }
+
+    private func tile(_ value: String, title: String, spoken: String) -> some View {
         MetricTile(
-            title: String(localized: label),
+            title: title,
             value: value,
             icon: nil,
             tint: .secondary,
             shape: .compact,
             size: .large,
-            speech: .spoken(label: "\(value) \(String(localized: spokenUnit ?? label))", value: nil)
+            speech: .spoken(label: spoken, value: nil)
         )
         .padding(.vertical, 14)
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

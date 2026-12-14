@@ -92,6 +92,22 @@ extension WatchWorkoutStore: HKLiveWorkoutBuilderDelegate {
     nonisolated func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {
         // No event-specific UI; ignore.
     }
+
+    /// The wearer's heart-rate zone changed (#1057, watchOS 27): the zones
+    /// are the user's own, as Santé configures them. Shown from the next
+    /// batch, which comes within seconds; a zone from another builder, a
+    /// closed leg or an earlier session, is never shown.
+    @available(watchOS 27, *)
+    nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didUpdateWorkoutZone zoneUpdate: HKLiveWorkoutZoneUpdate) {
+        guard let group = zoneUpdate.zoneGroup, group.configuration.quantityType == HKQuantityType(.heartRate),
+              let current = zoneUpdate.currentZoneDuration?.zone,
+              let number = HeartRateZones.number(ofIndex: current.index, among: group.configuration.zones.map(\.index))
+        else { return }
+        let builder = ObjectIdentifier(workoutBuilder)
+        Task { @MainActor [weak self] in
+            self?.liveZone = (builder, number)
+        }
+    }
 }
 
 /// Automatic walk/run detection during a live session (issue #249).
