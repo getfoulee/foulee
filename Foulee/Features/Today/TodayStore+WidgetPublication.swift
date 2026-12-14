@@ -95,7 +95,10 @@ extension TodayStore {
             // the mode is a preference this object mirrors, not a leg that can
             // fail to be measured. It rides the same pass as the Watch payload
             // just under here, so the two surfaces switch glyph together.
-            activityMode: activityMode
+            activityMode: activityMode,
+            // At least that long when Santé shares only part of the history
+            // (#1149): no widget states it as exact.
+            streakIsAtLeast: snapshot.streakLimit.isAtLeast
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.
@@ -110,7 +113,7 @@ extension TodayStore {
                 published.distanceKm = carried.distanceKm
                 published.calories = carried.calories
             }
-            if !isHistoryKnown { published.streak = carried.streak }
+            if !isHistoryKnown { (published.streak, published.streakIsAtLeast) = (carried.streak, carried.streakIsAtLeast) }
         }
         // How much of those counters the widget process cannot re-measure rides
         // along with them (#214), so it can apply the same `max` the background
@@ -162,7 +165,8 @@ extension TodayStore {
             hydrationGlassML: hydrationGlassML,
             activityMode: activityMode,
             favoriteSports: favoriteSports,
-            lastSport: lastSport
+            lastSport: lastSport,
+            streakIsAtLeast: snapshot.streakLimit.isAtLeast
         ))
     }
 }

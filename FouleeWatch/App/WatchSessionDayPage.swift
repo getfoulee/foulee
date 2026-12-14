@@ -63,7 +63,7 @@ struct WatchSessionDayPage: View {
             Image(systemName: "flame.fill")
                 .scaledSystemFont(size: 15, weight: .bold)
                 .foregroundStyle(.orange)
-            Text("\(today.streak)")
+            Text(verbatim: StreakText.figure(today.streak, isAtLeast: today.streakIsAtLeast))
                 .scaledNumericFont(size: 24, weight: .bold)
             Text("j de série")
                 .font(.caption2)
@@ -71,7 +71,7 @@ struct WatchSessionDayPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(spokenStreakText(days: today.streak))
+        .accessibilityLabel(spokenStreakText(days: today.streak, isAtLeast: today.streakIsAtLeast))
     }
 
     /// « 8 240 / 10 000 pas » over a bar.

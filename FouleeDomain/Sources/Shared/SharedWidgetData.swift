@@ -16,6 +16,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var distanceKm: Double
     public var calories: Int
     public var streak: Int
+    /// The streak runs back to the first day Santé shares (#1149): at least
+    /// that long. False from a build before it.
+    public var streakIsAtLeast: Bool
     // Hydration (added after 1.18 — tolerant decoding below keeps snapshots
     // written by older builds readable, so widgets never blank on update).
     public var waterML: Int
@@ -91,7 +94,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         floorSteps: Int? = nil,
         floorMinutes: Int? = nil,
         floorDistanceKm: Double? = nil,
-        activityMode: ActivityMode = .walking
+        activityMode: ActivityMode = .walking,
+        streakIsAtLeast: Bool = false
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -109,6 +113,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.floorMinutes = floorMinutes
         self.floorDistanceKm = floorDistanceKm
         self.activityMode = activityMode
+        self.streakIsAtLeast = streakIsAtLeast
     }
 
     /// A copy with the daily counters zeroed when the snapshot was written on
@@ -211,6 +216,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         distanceKm = try container.decode(Double.self, forKey: .distanceKm)
         calories = try container.decode(Int.self, forKey: .calories)
         streak = try container.decode(Int.self, forKey: .streak)
+        streakIsAtLeast = try container.decodeIfPresent(Bool.self, forKey: .streakIsAtLeast) ?? false
         waterML = try container.decodeIfPresent(Int.self, forKey: .waterML) ?? 0
         waterGoalML = try container.decodeIfPresent(Int.self, forKey: .waterGoalML) ?? 2_000
         hydrationEnabled = try container.decodeIfPresent(Bool.self, forKey: .hydrationEnabled) ?? false

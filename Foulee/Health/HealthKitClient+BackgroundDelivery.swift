@@ -175,7 +175,7 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     }
     if let calories = measured.calories { snapshot.calories = calories }
     if let waterML = measured.waterML { snapshot.waterML = waterML }
-    if let streak { snapshot.streak = streak }
+    if let streak { (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast) }
     SharedStore.write(snapshot)
     await EveningReminderSkip.run(minutes: snapshot.minutes, now: now, defaults: defaults)
     // The watch complication reads what the phone pushed (`WatchSyncStore`),
@@ -199,7 +199,8 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
         favoriteSports: FavoriteSportsPreference.migratedFavoriteSports(in: defaults),
         // Same reason: a payload without it would hide the iPhone's last
         // sport from the watch until the app is opened (#743).
-        lastSport: LastSportPreference.read(from: defaults)
+        lastSport: LastSportPreference.read(from: defaults),
+        streakIsAtLeast: snapshot.streakIsAtLeast
     ))
 }
 

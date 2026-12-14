@@ -14,12 +14,27 @@ nonisolated public struct StreakEntry: Sendable {
     /// activity figure at all: only the iPhone widget passes it, from the
     /// app-group snapshot.
     public var activityMode: ActivityMode
+    /// At least `streak` days: Santé shares only part of the history (#1149).
+    public var isAtLeast: Bool
 
-    public init(date: Date, streak: Int, activityMode: ActivityMode = .walking) {
+    public init(date: Date, streak: Int, activityMode: ActivityMode = .walking, isAtLeast: Bool = false) {
         self.date = date
         self.streak = streak
         self.activityMode = activityMode
+        self.isAtLeast = isAtLeast
     }
+
+    /// « 12 », or « 30+ ».
+    public var figure: String { StreakText.figure(streak, isAtLeast: isAtLeast) }
+
+    /// « 12 j », or « 30+ j ».
+    public var daysText: String { StreakText.days(streak, isAtLeast: isAtLeast) }
+
+    /// « 12 j d'affilée », or « 30+ j d'affilée ».
+    public var inARowText: String { StreakText.inARow(streak, isAtLeast: isAtLeast) }
+
+    /// « Série de 12 jours », or « Série d'au moins 30 jours ».
+    public var spokenText: String { spokenStreakText(days: streak, isAtLeast: isAtLeast) }
 
     public static let placeholder = StreakEntry(date: .now, streak: 0)
 }

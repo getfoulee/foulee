@@ -16,6 +16,8 @@ final class WatchTodayStore {
     private(set) var distanceKm = 0.0
     private(set) var calories = 0
     private(set) var streak = 0
+    /// At least `streak` days: the iPhone reads only part of Santé (#1149).
+    private(set) var streakIsAtLeast = false
     private(set) var stepsGoal = WatchSyncPayload.defaultStepsGoal
     private(set) var minutesGoal = WatchSyncPayload.defaultMinutesGoal
     private(set) var waterML = 0
@@ -160,6 +162,7 @@ final class WatchTodayStore {
         let sync = WatchSyncStore.read()
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
+        streakIsAtLeast = sync?.streakIsAtLeast ?? false
         stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
         minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
         hydrationEnabled = sync?.hydrationEnabled ?? false
@@ -197,6 +200,7 @@ final class WatchTodayStore {
         let sync = WatchSyncStore.read()
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
+        streakIsAtLeast = sync?.streakIsAtLeast ?? false
         stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
         minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
 

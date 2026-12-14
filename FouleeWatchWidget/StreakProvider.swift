@@ -12,16 +12,17 @@ nonisolated struct StreakProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StreakEntry) -> Void) {
-        completion(StreakEntry(date: .now, streak: Self.syncedStreak()))
+        completion(Self.syncedEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
-        let entry = StreakEntry(date: .now, streak: Self.syncedStreak())
+        let entry = Self.syncedEntry()
         completion(Timeline(entries: [entry], policy: .after(WidgetRefresh.nextRefresh(after: .now))))
     }
 
-    private static func syncedStreak() -> Int {
-        WatchSyncStore.read()?.streak ?? 0
+    private static func syncedEntry() -> StreakEntry {
+        let sync = WatchSyncStore.read()
+        return StreakEntry(date: .now, streak: sync?.streak ?? 0, isAtLeast: sync?.streakIsAtLeast ?? false)
     }
 }
 
