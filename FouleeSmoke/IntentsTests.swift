@@ -14,6 +14,14 @@ import XCTest
 final class IntentsTests: XCTestCase {
     private let definitions = IntentDefinitions(bundleIdentifier: "com.eno33.foulee")
 
+    /// The system learns the app's intents when the app first launches: on a
+    /// fresh install they are « not present » until then.
+    override func setUp() async throws {
+        try await super.setUp()
+        let app = launchInCaptureMode()
+        app.terminate()
+    }
+
     /// « J'ai bu un verre », the widget's and the control's button. Without
     /// Santé's permission it answers with a dialog rather than a glass; either
     /// way it runs to its end.
