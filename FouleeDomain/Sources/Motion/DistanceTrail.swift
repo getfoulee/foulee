@@ -8,7 +8,7 @@ import Foundation
 /// was said to begin to the moment it is about to be recorded. Two distances
 /// and two dates — the plainest measure there is, and the one a sensor cannot
 /// argue with.
-nonisolated struct DistanceTrail: Equatable, Sendable {
+nonisolated public struct DistanceTrail: Equatable, Sendable {
     /// Longer than any stretch that is still waiting to be recorded.
     static let horizon: TimeInterval = 600
     /// Under this, two readings say more about how they were delivered than
@@ -17,7 +17,9 @@ nonisolated struct DistanceTrail: Equatable, Sendable {
 
     private var samples: [MovementSample] = []
 
-    mutating func record(_ sample: MovementSample) {
+    public init() {}
+
+    public mutating func record(_ sample: MovementSample) {
         if let last = samples.last, sample.date <= last.date { return }
         samples.append(sample)
         let cutoff = sample.date.addingTimeInterval(-Self.horizon)
@@ -30,7 +32,7 @@ nonisolated struct DistanceTrail: Equatable, Sendable {
 
     /// Metres per second between two instants, or `nil` when the trail cannot
     /// say: a span too short, or one that began before anything was recorded.
-    func speed(from start: Date, to end: Date) -> Double? {
+    public func speed(from start: Date, to end: Date) -> Double? {
         let span = end.timeIntervalSince(start)
         guard span >= Self.shortestSpan,
               let from = distance(at: start),
