@@ -6,7 +6,8 @@
 # Runs the FouleeSmoke scheme on an iPhone Duo simulator, created by
 # tools/newest_iphone_simulator.sh under the name « Foulee Duo », the same way
 # on a Mac and in CI: main screens and their way back, then an outing started
-# and ended. The simulator stays unfolded — neither simctl nor XCTest can fold
+# and ended, then the App Intents that run without opening the app, through
+# AppIntentsTesting (#1059). The simulator stays unfolded — neither simctl nor XCTest can fold
 # it — so the outer screen is checked by hand.
 
 set -euo pipefail
