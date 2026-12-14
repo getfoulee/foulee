@@ -79,7 +79,7 @@ struct MetricStatsScreen: View {
                     .tag(range)
             }
         }
-        .pickerStyle(.segmented)
+        .periodPickerStyle()
     }
 
     private var chartCard: some View {

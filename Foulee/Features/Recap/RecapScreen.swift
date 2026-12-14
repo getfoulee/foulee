@@ -112,7 +112,7 @@ struct RecapScreen: View {
                         Picker("Période", selection: $kind.animation(.snappy)) {
                             ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .periodPickerStyle()
                         RecapPeriodNavigator(
                             title: period.title,
                             earlier: period.hasEarlier(at: date.now) ? { page(by: -1) } : nil,
