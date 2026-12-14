@@ -67,6 +67,12 @@ extension WatchWorkoutStore {
         case .stop:
             FouleeLog.session.notice("arrêt demandé par l'iPhone")
             await stop()
+        case .pause:
+            FouleeLog.session.notice("pause demandée par l'iPhone")
+            pause()
+        case .resume:
+            FouleeLog.session.notice("reprise demandée par l'iPhone")
+            resume()
         }
     }
 

@@ -7,12 +7,9 @@ import Foundation
 /// is the only device HealthKit lets mirror — so everything here is a request
 /// the wrist carries out, never something the phone does itself.
 ///
-/// One case, and the list will stay short. A pause is *not* coming: Foulée has
-/// none on the wrist either, and adding one breaks three invariants that are
-/// wall-clock throughout (`splitIfDue` compares 15 s of wall time and back-dates
-/// the boundary, `MovementClassifier` divides by wall time,
-/// `WatchWorkoutSegment.elapsed(at:)` is wall time). That is a session-engine
-/// change, not a button.
+/// The list stays short: stop, pause and resume (#1049), the wrist's own
+/// controls. A watch from before the pause ignores a command it cannot
+/// decode, so a new phone never breaks an old wrist.
 nonisolated public enum MirrorCommand: String, Codable, Sendable {
     /// End the outing, save it, and show the recap — the whole of
     /// `WatchWorkoutStore.stop()`.
@@ -23,4 +20,8 @@ nonisolated public enum MirrorCommand: String, Codable, Sendable {
     /// Ending the session from the phone's side would skip all of that and
     /// leave the wrist holding an outing nobody finished.
     case stop
+    /// Pause the session, as the wrist's « Pause » does (#1049).
+    case pause
+    /// Resume it, as the wrist's « Reprendre » does (#1049).
+    case resume
 }

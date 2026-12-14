@@ -252,6 +252,22 @@ final class MirroredSessionStore {
     }
 }
 
+extension MirroredSessionStore {
+    /// « Pause » or « Reprendre » on the iPhone (#1049): asked of the Apple
+    /// Watch, which pauses and says so in its next snapshot. A Garmin watch
+    /// has no such command.
+    func requestPause(_ pausing: Bool) async {
+        guard session?.device != .garmin else { return }
+        do {
+            try await client.send(pausing ? .pause : .resume)
+        } catch {
+            FouleeLog.session.notice(
+                "pause non transmise : \(error.localizedDescription, privacy: .public)"
+            )
+        }
+    }
+}
+
 /// Where a start asked of the watch from the iPhone stands (#911).
 nonisolated enum WatchStart: Equatable, Sendable {
     case idle
