@@ -21,6 +21,10 @@ struct TodayStatusIntent: AppIntent {
     // periphery:ignore - read by the AppIntents runtime, never from code.
     /// Health figures: Siri does not read them to whoever holds a locked phone.
     static var authenticationPolicy: IntentAuthenticationPolicy { .requiresLocalDeviceAuthentication }
+    // periphery:ignore - read by the AppIntents runtime, never from code.
+    /// The app alone (#1060): it reads Santé with the app's own access.
+    @available(iOS 27, *)
+    static var allowedExecutionTargets: ExecutionTargets { .main }
 
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         let snapshot = await WidgetLiveMetrics.freshSnapshot()

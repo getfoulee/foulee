@@ -380,7 +380,7 @@ Each one only calls the existing stores ([ADR 0013](docs/adr/0013-raccourcis-et-
 |---|---|---|---|
 | « Commencer une sortie » | Opens Foulée and starts an outing: the last sport, or any sport by name | Siri, Raccourcis, Spotlight, Control Center, Lock Screen, Action button (iPhone and Apple Watch Ultra), Siri on the watch | `Foulee/Shared/StartOutingIntent.swift`, `FouleeWatch/App/StartOutingIntent.swift` |
 | « Où j'en suis aujourd'hui » | Answers with the streak, minutes and steps, without opening the app; unlocked iPhone only | Siri, Raccourcis, Spotlight | `Foulee/App/TodayStatusIntent.swift` |
-| « J'ai bu un verre » | Logs a glass of water to Santé, without opening the app | Siri, Raccourcis, Spotlight, hydration widget, Control Center, Action button, Siri on the watch | `Foulee/Shared/LogWaterIntent.swift`, `FouleeWatch/Health/LogWaterIntent.swift` |
+| « J'ai bu un verre » | Logs a glass of water to Santé, without opening the app; on the iPhone the system's « Annuler » takes it back out | Siri, Raccourcis, Spotlight, hydration widget, Control Center, Action button, Siri on the watch | `FouleeIntents/Sources/LogWaterIntent.swift`, `FouleeWatch/Health/LogWaterIntent.swift` |
 
 - Siri phrases and Raccourcis tiles: `Foulee/App/FouleeShortcuts.swift`
   and `FouleeWatch/App/FouleeWatchShortcuts.swift`.

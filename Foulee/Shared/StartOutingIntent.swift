@@ -24,6 +24,10 @@ struct StartOutingIntent: AppIntent {
     }
     // periphery:ignore - read by the AppIntents runtime, never from code.
     static var supportedModes: IntentModes { .foreground }
+    // periphery:ignore - read by the AppIntents runtime, never from code.
+    /// The app alone, even from the control (#1060): the app owns the session.
+    @available(iOS 27, *)
+    static var allowedExecutionTargets: ExecutionTargets { .main }
 
     /// Left empty, the last sport starts, as on the home button (#743).
     @Parameter(title: "Sport")
