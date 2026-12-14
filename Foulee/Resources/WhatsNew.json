@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.67",
+    "items": [
+      {
+        "icon": "figure.run",
+        "title": {
+          "fr": "Marche puis course",
+          "en": "Walk, then run"
+        },
+        "text": {
+          "fr": "Ta sortie continue quand ta montre change de sport.",
+          "en": "Your outing goes on when your watch changes sport."
+        }
+      },
+      {
+        "icon": "heart.text.square",
+        "title": {
+          "fr": "Tes zones cardiaques",
+          "en": "Your heart-rate zones"
+        },
+        "text": {
+          "fr": "Le temps par zone, et la zone en cours sur ta montre (iOS 27).",
+          "en": "Time per zone, and the current zone on your watch (iOS 27)."
+        }
+      },
+      {
+        "icon": "arrow.uturn.backward",
+        "title": {
+          "fr": "Annuler un verre",
+          "en": "Undo a glass"
+        },
+        "text": {
+          "fr": "Un verre enregistré par erreur se retire avec « Annuler ».",
+          "en": "A glass logged by mistake comes back out with “Undo”."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.66",
     "items": [
       {
