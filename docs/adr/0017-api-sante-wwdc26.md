@@ -1,6 +1,6 @@
 # ADR 0017 — Les API santé de la WWDC26 ne changent pas le socle : on reste sur iOS 26 et watchOS 26
 
-- **Statut** : acceptée (2026-11)
+- **Statut** : acceptée (2026-11), amendée (2026-12, épic [#1054](https://github.com/getfoulee/foulee/issues/1054))
 - **Issues** : [#719](https://github.com/getfoulee/foulee/issues/719), épic [#798](https://github.com/getfoulee/foulee/issues/798)
 
 ## Contexte
@@ -34,7 +34,7 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
 - Sur iPhone, un ingénieur Apple l'a écrit sur les forums : les capteurs vélo ne se connectent pas à iOS 26 ; seule la montre les gère. Les notes d'iOS 27 n'annoncent pas de changement. Une ceinture cardiaque, elle, se connecte bien à l'iPhone.
 - Le vélo sur iPhone (#750) reste donc **GPS seul**, comme prévu. On n'écrit pas de client Core Bluetooth pour les profils de puissance et de vitesse/cadence : ce serait du code de capteur à maintenir pour un cas que la montre couvre déjà.
 
-### D5 — Les zones de 27 viendront plus tard, derrière `#available`
+### D5 — Les zones de 27 : lues derrière `#available`, sans toucher au moteur
 
 - iOS 27 et watchOS 27 ajoutent les zones aux séances : `HKWorkoutZoneGroup`, `HKWorkoutZoneConfiguration`, `zoneGroupsByType` sur `HKWorkout` et sur chaque `HKWorkoutActivity` (donc par discipline d'un multisport), et des mises à jour en direct dans le builder (`setCustomZoneConfiguration(_:for:)` avant `beginCollection`, `workoutBuilder(_:didUpdateWorkoutZone:)`).
 - Cette API demande le SDK de Xcode 27. Elle n'entre pas dans le socle : elle fera l'objet d'une issue à part, derrière `if #available(iOS 27, watchOS 27, *)`, et ne doit rien changer au moteur.
@@ -57,13 +57,23 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
   - une série qui remonte jusqu'au premier jour partagé s'affiche « au moins » (« 30+ » sur l'accueil, « au moins 30 jours » dans le Bilan) ;
   - le record est celui de l'historique partagé (« Record sur l'historique partagé ») ;
   - le Bilan l'explique sous la série (« Historique limité »), avec « Ouvrir Santé ».
-- Les requêtes ne sont pas bornées à cette date : Santé ne rend rien avant, et les jours vides comptent déjà comme non faits. - **Amendé (2026-12, #1149)** : l'instantané des widgets et le payload de la montre portent la même nuance (`streakIsAtLeast`, faux pour un iPhone plus ancien). Les widgets, les complications et la montre écrivent « 30+ », « 30+ j », « 30+ j d'affilée » ; VoiceOver lit « Série d'au moins 30 jours ». Le recalcul en arrière-plan de la série relit la date limite à chaque fois.
+- Les requêtes ne sont pas bornées à cette date : Santé ne rend rien avant, et les jours vides comptent déjà comme non faits.
+- **Amendé (2026-12, #1149)** : l'instantané des widgets et le payload de la montre portent la même nuance (`streakIsAtLeast`, faux pour un iPhone plus ancien). Les widgets, les complications et la montre écrivent « 30+ », « 30+ j », « 30+ j d'affilée » ; VoiceOver lit « Série d'au moins 30 jours ». Le recalcul en arrière-plan de la série relit la date limite à chaque fois.
+
+### D8 — App Intents et SwiftUI 27 : ce qui sert l'app, derrière `#available`
+
+Ajouté en 2026-12 (épic #1054).
+
+- **Annuler un verre (#1060)** : « J'ai bu un verre » adopte `UndoableIntent` (iOS 26). Le geste d'annulation du système supprime l'échantillon d'eau que l'intent vient d'écrire, et rien d'autre. Sur iOS 27, `allowedExecutionTargets` limite l'intent à l'app et à l'extension des widgets ; « Où j'en suis aujourd'hui » et « Démarrer une sortie » restent dans l'app.
+- **Tester les intents (#1059)** : sur iOS 27, le job de fumée lance « J'ai bu un verre » et « Où j'en suis aujourd'hui » par `AppIntentsTesting`, comme le système les lance. Un intent renommé ou retiré fait échouer le test. Le système ne connaît les intents qu'après le premier lancement de l'app : le test la lance d'abord. « Démarrer une sortie » n'y est pas, puisque le lancer démarre une vraie sortie.
+- **Sélecteurs de période (#1061)** : sur iOS 27, le Bilan, l'accueil et le détail d'une mesure passent au style `.tabs` (`TabsPickerStyle`), plus lisible avec VoiceOver ; `.segmented` reste en 26.
+- **Pas retenu** : `alert(error:)` n'existe qu'en iOS 27, sans rétroportage, et les alertes de l'app portent un texte propre à chaque cas. Le nouveau comportement de `TabView.selection` sur watchOS 27 reste à vérifier sur une montre.
 
 ## Conséquences
 
 - #729 et #730 s'écrivent contre iOS 26, sans `#available`.
 - #749, #751 et #752 restent sur la montre ; #750 reste GPS seul sur iPhone.
-- Deux issues de suivi : les zones (D5) et l'historique limité d'iOS 27 (D7).
+- Deux issues de suivi : les zones (D5) et l'historique limité d'iOS 27 (D7). Toutes deux livrées par l'épic #1054, avec D8.
 - Ce document sera relu à la WWDC27 avant tout changement de cible.
 
 ## Sources
