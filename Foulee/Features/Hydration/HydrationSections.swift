@@ -205,12 +205,12 @@ struct HydrationWeekView: View {
     private func ring(_ day: HydrationHistory.Day) -> some View {
         let held = HydrationMath.reachedGoal(intakeML: day.milliliters, goalML: history.goalML)
         return ZStack {
-            Circle()
-                .stroke(Color.gray.opacity(0.18), lineWidth: 4.5)
-            Circle()
-                .trim(from: 0, to: HydrationMath.progress(intakeML: day.milliliters, goalML: history.goalML))
-                .stroke(FouleeColor.water.gradient, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            GoalRing(
+                progress: HydrationMath.progress(intakeML: day.milliliters, goalML: history.goalML),
+                lineWidth: 4.5,
+                arc: FouleeColor.water.gradient,
+                track: Color.gray.opacity(0.18)
+            )
             if held {
                 Circle()
                     .fill(FouleeColor.water.opacity(0.16))

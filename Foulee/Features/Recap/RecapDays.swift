@@ -25,12 +25,7 @@ struct RecapDayRing: View {
     var body: some View {
         ZStack {
             if day.isPlanned || day.minutes > 0 {
-                Circle()
-                    .stroke(Color.gray.opacity(0.18), lineWidth: lineWidth)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(FouleeColor.activityGradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                GoalRing(progress: progress, lineWidth: lineWidth, arc: FouleeColor.activityGradient, track: Color.gray.opacity(0.18))
                 if metGoal, isRevealed {
                     Circle()
                         .fill(FouleeColor.success.opacity(0.16))

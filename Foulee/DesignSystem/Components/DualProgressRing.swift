@@ -26,13 +26,7 @@ struct DualProgressRing<Label: View>: View {
 
     private func ring(progress: Double, gradient: LinearGradient) -> some View {
         let clamped = min(max(progress, 0), 1)
-        return ZStack {
-            Circle().stroke(trackColor, lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: clamped)
-                .stroke(gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .motionAnimation(.easeOut(duration: 0.6), value: clamped)
-        }
+        return GoalRing(progress: clamped, lineWidth: lineWidth, arc: gradient, track: trackColor)
+            .motionAnimation(.easeOut(duration: 0.6), value: clamped)
     }
 }

@@ -21,15 +21,7 @@ struct ProgressRing<Label: View>: View {
 
     var body: some View {
         ZStack {
-            Circle()
-                .stroke(trackColor, lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: clamped)
-                .stroke(
-                    gradient,
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
+            GoalRing(progress: clamped, lineWidth: lineWidth, arc: gradient, track: trackColor)
                 .motionAnimation(.easeOut(duration: 0.6), value: clamped)
             label()
         }

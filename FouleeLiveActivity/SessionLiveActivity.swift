@@ -170,12 +170,7 @@ struct LockScreenView: View {
 
     private var ring: some View {
         ZStack {
-            Circle()
-                .stroke(.tint.opacity(0.15), lineWidth: 7)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(.tint, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            GoalRing(progress: progress, lineWidth: 7, arc: .tint, track: .tint.opacity(0.15))
             Text("\(Int(progress * 100))%")
                 .font(.system(.caption2, design: .rounded, weight: .semibold))
                 .monospacedDigit()
