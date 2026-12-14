@@ -259,6 +259,8 @@ nonisolated private func fetchWorkoutDetail(
     store: HKHealthStore
 ) async throws -> WorkoutDetail {
     let window: DateInterval
+    // A single workout's own zones (#1056); a regrouped outing has none.
+    var zones: HeartRateZones?
     if summary.legs.isEmpty {
         guard !GarminPendingOutings.isPending(summary),
               let workout = try await fetchWorkout(uuid: summary.id, store: store) else {
@@ -269,6 +271,7 @@ nonisolated private func fetchWorkoutDetail(
             return summaryOnlyDetail(of: summary)
         }
         window = DateInterval(start: workout.startDate, end: workout.endDate)
+        zones = heartRateZones(of: workout)
     } else {
         // A regrouped outing (#317) is no single sample: its window is the
         // outing's, first leg to last, so the heart rate and the steps cover
@@ -293,7 +296,8 @@ nonisolated private func fetchWorkoutDetail(
         summary: summary,
         heartRateSamples: try await hrTask,
         stepsCount: steps,
-        route: await routeTask
+        route: await routeTask,
+        heartRateZones: zones
     )
 }
 

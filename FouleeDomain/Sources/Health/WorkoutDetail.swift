@@ -12,6 +12,9 @@ nonisolated public struct WorkoutDetail: Equatable, Sendable {
     /// nothing was recorded or Foulée may not read it — the detail then has no
     /// map. Defaulted so existing initialisers compile.
     public var route: [RouteSegment] = []
+    /// The time in each heart-rate zone (#1056), `nil` before iOS 27 or when
+    /// HealthKit computed none.
+    public var heartRateZones: HeartRateZones?
 
     /// The top speed along the route (#904), `nil` without one.
     public var maxSpeedKmh: Double? {
@@ -53,12 +56,14 @@ nonisolated public struct WorkoutDetail: Equatable, Sendable {
         summary: WorkoutSummary,
         heartRateSamples: [HeartRateSample],
         stepsCount: Int,
-        route: [RouteSegment] = []
+        route: [RouteSegment] = [],
+        heartRateZones: HeartRateZones? = nil
     ) {
         self.summary = summary
         self.heartRateSamples = heartRateSamples
         self.stepsCount = stepsCount
         self.route = route
+        self.heartRateZones = heartRateZones
     }
 }
 
