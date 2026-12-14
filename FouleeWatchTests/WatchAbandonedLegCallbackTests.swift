@@ -69,6 +69,39 @@ struct WatchAbandonedLegCallbackTests {
         #expect(store.lastError == nil, "an expected failure must not reach the screen")
     }
 
+    /// The second real outing lost to it (#836 opened the window): the next
+    /// leg's session starts, then its sport is stamped, and HealthKit fails
+    /// the superseded leg in between, while it is still the store's own.
+    @Test("A failure from the closing leg, while the next one opens, does not end the outing")
+    func theSupersededLegIsIgnoredMidChange() async throws {
+        let stub = WorkoutHealthKitStub()
+        let motion = FakeMotionSource()
+        motion.isAvailable = true
+        let store = stub.makeStore(detection: WatchActivityDetection(source: motion.source, pedometer: .inert))
+        await store.start(activity: .walking)
+        await waitUntil { motion.isStreaming }
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        stub.metadataHold = {
+            for await _ in gate { break }
+        }
+        motion.deliver(estimate(.running, at: 60))
+        await waitUntil {
+            guard case .active(let metrics) = store.state else { return false }
+            return metrics.activity == .running
+        }
+        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)) }
+        await waitUntil { stub.startedLegs.count == 2 }
+
+        store.handleSessionFailure("another session is starting", from: stub.handleIDs[0])
+        release.yield()
+        release.finish()
+        await split.value
+
+        #expect(isActive(store), "the outing must survive the change of sport")
+        #expect(store.lastError == nil)
+        #expect(store.isCurrentLeg(session: try #require(stub.handleIDs.last)))
+    }
+
     @Test("A failure from the leg in flight still ends the outing")
     func theCurrentLegStillFails() async {
         let stub = WorkoutHealthKitStub()

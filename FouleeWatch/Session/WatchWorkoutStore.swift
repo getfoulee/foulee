@@ -407,7 +407,11 @@ extension WatchWorkoutStore {
     func handleSessionFailure(_ message: String, from session: ObjectIdentifier? = nil) {
         // A closed leg is *expected* to fail when the next one opens. Reading
         // that as the outing's death ended a real sortie (issue #290).
-        guard isCurrentLeg(session: session) else {
+        // So is a failure while the sport changes: the next leg's session is
+        // open before `sessionHandle` names it, and the split's own outcome
+        // says whether the closing leg was saved. Read as the outing's death,
+        // it ended two real sorties at a walk-to-run switch.
+        guard isCurrentLeg(session: session), legChange == nil || session == nil else {
             FouleeLog.session.notice(
                 "échec ignoré, jambe abandonnée : \(message, privacy: .public)"
             )
