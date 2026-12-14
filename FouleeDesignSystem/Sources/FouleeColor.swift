@@ -24,6 +24,29 @@ public enum FouleeColor {
     /// context (issue #405).
     public static let water = Color.teal
 
+    // The system tints the app used spelled out (#1071), kept as they were so
+    // nothing changes colour: a gesture keeps its tint on every screen.
+    /// The streak's flame, and a reminder that cannot fire.
+    public static let flame = Color.orange
+    /// A small warning on the wrist, and a failed glass on the iPhone.
+    public static let attention = Color.orange
+    /// Stopping, and an error said in words.
+    public static let stop = Color.red
+    /// Resuming a paused session.
+    public static let resume = Color.green
+    /// A session on pause.
+    public static let pausing = Color.yellow
+    /// Moving on: the next step, the map.
+    public static let onward = Color(hex: 0x0A84FF)
+    /// The glow under the Bilan's streak.
+    public static let streakGlow = Color(hex: 0xFF6B00)
+    /// Water, filled: the app's teal, the widgets' too (#1071).
+    public static let waterGradient = LinearGradient(
+        colors: [water.opacity(0.7), water],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
     public static let accentGradient = LinearGradient(
         colors: [accentStart, accentMid, accentEnd],
         startPoint: .topLeading,

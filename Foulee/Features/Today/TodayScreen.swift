@@ -294,7 +294,7 @@ struct TodayScreen: View {
                     RecapRouter.shared.open(.month)
                 }
                 Button { isShowingSettings = true } label: {
-                    Image(systemName: "gearshape.fill")
+                    Image(systemName: FouleeIcon.settings)
                         .scaledSystemFont(size: 32)
                         .foregroundStyle(FouleeColor.accentMid)
                         .symbolRenderingMode(.hierarchical)

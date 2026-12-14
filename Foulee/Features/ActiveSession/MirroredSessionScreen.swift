@@ -93,7 +93,7 @@ struct MirroredSessionScreen: View {
             Button {
                 isShowingRoute = true
             } label: {
-                Label("Voir le parcours", systemImage: "map")
+                Label("Voir le parcours", systemImage: FouleeIcon.map)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -153,7 +153,7 @@ struct MirroredSessionScreen: View {
                 // over a whole sortie the relative error of a wrist-estimated
                 // distance averages out and the duration is exact (issue #298).
                 if let pace = figures.averagePaceText {
-                    Label(pace, systemImage: "speedometer")
+                    Label(pace, systemImage: FouleeIcon.speed)
                         .font(.subheadline)
                         .monospacedDigit()
                         .accessibilityLabel("Allure moyenne \(figures.averagePaceSpokenText ?? pace)")
@@ -239,7 +239,7 @@ struct MirroredSessionScreen: View {
         Button(role: .destructive) {
             Task { await store.requestStop() }
         } label: {
-            Label("Arrêter la séance", systemImage: "stop.fill")
+            Label("Arrêter la séance", systemImage: FouleeIcon.stop)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)

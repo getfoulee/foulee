@@ -43,7 +43,7 @@ struct WeatherAttributionView: View {
         HStack(spacing: 5) {
             Text("Sources des données")
                 .font(FouleeFont.caption)
-            Image(systemName: "arrow.up.right")
+            Image(systemName: FouleeIcon.external)
                 .scaledSystemFont(size: 9, weight: .bold)
         }
     }

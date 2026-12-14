@@ -84,7 +84,7 @@ struct HydrationTimeline: View {
     var body: some View {
         if samples.isEmpty {
             HStack(spacing: 12) {
-                Image(systemName: "drop")
+                Image(systemName: FouleeIcon.waterOutline)
                     .scaledSystemFont(size: 18)
                     .foregroundStyle(.secondary)
                 Text("Pas encore de verre aujourd'hui")
@@ -184,7 +184,7 @@ struct HydrationWeekView: View {
                 }
             }
             HStack(spacing: 6) {
-                Label("Objectif tenu \(history.goalDaysMet)/\(history.days.count)", systemImage: "checkmark.circle.fill")
+                Label("Objectif tenu \(history.goalDaysMet)/\(history.days.count)", systemImage: FouleeIcon.done)
                     .foregroundStyle(FouleeColor.water)
                 Text("· \(litres(history.averageML)) L par jour en moyenne")
                     .foregroundStyle(.secondary)

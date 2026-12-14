@@ -69,7 +69,7 @@ struct GymsScreen: View {
     }
 
     private var newGymButton: some View {
-        Button("Ajouter une salle", systemImage: "plus") {
+        Button("Ajouter une salle", systemImage: FouleeIcon.add) {
             editing = Gym(name: String(localized: "Ma salle"))
         }
     }

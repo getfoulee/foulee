@@ -35,7 +35,7 @@ struct WatchIntervalPlanView: View {
                 .accessibilityLabel(Text("Répétitions"))
                 .accessibilityValue(Text("\(plan.repeats)"))
                 goalRow(.coolDown, goal: $plan.coolDown)
-                Button("Démarrer", systemImage: "play.fill") { onStart(plan) }
+                Button("Démarrer", systemImage: FouleeIcon.play) { onStart(plan) }
                     .tint(activity.tint)
             }
             .navigationTitle("Intervalles")

@@ -16,7 +16,7 @@ struct SettingsAboutPage: View {
         GlassSection(footer: "Appui long sur la version pour la copier.") {
             row(label: "Version", value: version)
                 .contextMenu {
-                    Button("Copier la version", systemImage: "doc.on.doc") {
+                    Button("Copier la version", systemImage: FouleeIcon.copy) {
                         UIPasteboard.general.string = version
                     }
                 }
@@ -29,13 +29,13 @@ struct SettingsAboutPage: View {
             row(label: "Licence", value: "MIT")
         }
         GlassSection {
-            link("Politique de confidentialité", icon: "hand.raised.fill", url: AppLinks.privacyPolicy)
+            link("Politique de confidentialité", icon: FouleeIcon.privacy, url: AppLinks.privacyPolicy)
             Divider()
-            link("Assistance", icon: "lifepreserver.fill", url: AppLinks.support)
+            link("Assistance", icon: FouleeIcon.support, url: AppLinks.support)
             Divider()
-            link("FAQ Garmin", icon: "questionmark.circle.fill", url: AppLinks.garminFAQ)
+            link("FAQ Garmin", icon: FouleeIcon.help, url: AppLinks.garminFAQ)
             Divider()
-            link("Code source", icon: "chevron.left.forwardslash.chevron.right", url: AppLinks.sourceCode)
+            link("Code source", icon: FouleeIcon.sourceCode, url: AppLinks.sourceCode)
         }
         GlassSection(
             "Signaler un problème",
@@ -57,11 +57,11 @@ struct SettingsAboutPage: View {
                 .font(FouleeFont.body)
             }
             Divider()
-            link("Ouvrir un signalement", icon: "exclamationmark.bubble.fill", url: issueURL)
+            link("Ouvrir un signalement", icon: FouleeIcon.feedback, url: issueURL)
             if let report {
                 Divider()
                 ShareLink(item: report.fullReport, preview: SharePreview("Rapport de diagnostic Foulée")) {
-                    label("Partager le rapport complet", icon: "square.and.arrow.up", trailing: "chevron.right")
+                    label("Partager le rapport complet", icon: FouleeIcon.share, trailing: FouleeIcon.chevron)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityHint("Avec les traces techniques, pour un envoi privé")
@@ -101,7 +101,7 @@ struct SettingsAboutPage: View {
                 Divider()
                 ShareLink(item: url) {
                     HStack(spacing: 12) {
-                        Image(systemName: "waveform.path.ecg")
+                        Image(systemName: FouleeIcon.heartRate)
                             .foregroundStyle(FouleeColor.accentMid)
                             .frame(width: 24)
                             .accessibilityHidden(true)
@@ -109,7 +109,7 @@ struct SettingsAboutPage: View {
                             .font(FouleeFont.body.monospacedDigit())
                             .foregroundStyle(.primary)
                         Spacer(minLength: 0)
-                        Image(systemName: "square.and.arrow.up")
+                        Image(systemName: FouleeIcon.share)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
@@ -121,7 +121,7 @@ struct SettingsAboutPage: View {
             }
             if !traces.isEmpty {
                 Divider()
-                Button("Supprimer les traces", systemImage: "trash", role: .destructive) {
+                Button("Supprimer les traces", systemImage: FouleeIcon.delete, role: .destructive) {
                     DetectionTraceFiles.deleteAll()
                     traces = []
                 }
@@ -149,7 +149,7 @@ struct SettingsAboutPage: View {
     /// shows it outside the app.
     private func link(_ title: LocalizedStringResource, icon: String, url: URL) -> some View {
         Link(destination: url) {
-            label(title, icon: icon, trailing: "arrow.up.right")
+            label(title, icon: icon, trailing: FouleeIcon.external)
         }
         .buttonStyle(.pressable)
         .accessibilityHint("S'ouvre dans le navigateur")

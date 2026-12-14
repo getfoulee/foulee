@@ -98,9 +98,9 @@ struct StreakWidgetView: View {
 
     private var accessoryCircularView: some View {
         VStack(spacing: 0) {
-            Image(systemName: "flame.fill")
+            Image(systemName: FouleeIcon.flame)
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.orange)
+                .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
             Text(verbatim: entry.figure)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
@@ -113,9 +113,9 @@ struct StreakWidgetView: View {
 
     private var accessoryRectangularView: some View {
         HStack(spacing: 8) {
-            Image(systemName: "flame.fill")
+            Image(systemName: FouleeIcon.flame)
                 .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(.orange)
+                .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
             VStack(alignment: .leading, spacing: 0) {
                 Text(entry.daysText)
@@ -129,7 +129,7 @@ struct StreakWidgetView: View {
     }
 
     private var accessoryInlineView: some View {
-        Label(entry.inARowText, systemImage: "flame.fill")
+        Label(entry.inARowText, systemImage: FouleeIcon.flame)
     }
 
     // MARK: - Home Screen (system families)
@@ -141,9 +141,9 @@ struct StreakWidgetView: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.white.opacity(0.9))
                 Spacer()
-                Image(systemName: "flame.fill")
+                Image(systemName: FouleeIcon.flame)
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(FouleeColor.flame)
                     .widgetAccentable()
             }
             Spacer(minLength: 4)
@@ -164,9 +164,9 @@ struct StreakWidgetView: View {
     private var systemMediumView: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "flame.fill")
+                Image(systemName: FouleeIcon.flame)
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(FouleeColor.flame)
                     .widgetAccentable()
                 Spacer(minLength: 0)
                 Text(verbatim: entry.figure)

@@ -35,13 +35,13 @@ enum SettingsPage: Hashable {
         switch self {
         case .goals: FouleeIcon.target
         case .schedule: "calendar"
-        case .hydration: "drop.fill"
+        case .hydration: FouleeIcon.water
         case .routines: SessionActivity.strength.icon
         case .gyms: FouleeIcon.gym
         case .notifications: FouleeIcon.bell
-        case .access: "hand.raised.fill"
-        case .appearance: "circle.lefthalf.filled"
-        case .about: "info.circle.fill"
+        case .access: FouleeIcon.privacy
+        case .appearance: FouleeIcon.appearance
+        case .about: FouleeIcon.info
         }
     }
 

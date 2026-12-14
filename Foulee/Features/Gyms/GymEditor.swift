@@ -53,7 +53,7 @@ struct GymEditor: View {
                     .accessibilityValue(Text(spokenLoadText(kilograms: row.kilograms)))
                 }
                 .onDelete { weights.remove(atOffsets: $0) }
-                Button("Ajouter une machine", systemImage: "plus", action: add)
+                Button("Ajouter une machine", systemImage: FouleeIcon.add, action: add)
             } header: {
                 Text("Poids à vide")
             } footer: {

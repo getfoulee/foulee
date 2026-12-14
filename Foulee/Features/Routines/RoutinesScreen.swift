@@ -64,10 +64,10 @@ struct NewRoutineButtons: View {
     var create: (Routine) -> Void
 
     var body: some View {
-        Button("Créer une routine de renfo", systemImage: "plus") {
+        Button("Créer une routine de renfo", systemImage: FouleeIcon.add) {
             create(Routine(name: String(localized: "Ma routine"), content: .strength([])))
         }
-        Button("Créer des intervalles", systemImage: "plus") {
+        Button("Créer des intervalles", systemImage: FouleeIcon.add) {
             create(Routine(name: String(localized: "Mes intervalles"), content: .intervals(sport: .running, plan: .standard)))
         }
     }

@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import AppIntents
 import FouleeDomain
 import FouleeIntents
@@ -14,7 +15,7 @@ struct StartOutingControl: ControlWidget {
         AppIntentControlConfiguration(kind: Self.kind, intent: StartOutingControlConfiguration.self) { configuration in
             ControlWidgetButton(action: StartOutingIntent(activity: configuration.activity)) {
                 Label(configuration.activity?.controlTitle ?? "Commencer une sortie",
-                      systemImage: configuration.activity?.symbolName ?? "figure.walk")
+                      systemImage: configuration.activity?.symbolName ?? ActivityGlyph.walk)
             }
         }
         .displayName("Commencer une sortie")
@@ -38,7 +39,7 @@ struct LogWaterControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: LogWaterIntent()) {
-                Label("J'ai bu un verre", systemImage: "drop.fill")
+                Label("J'ai bu un verre", systemImage: FouleeIcon.water)
             }
         }
         .displayName("J'ai bu un verre")

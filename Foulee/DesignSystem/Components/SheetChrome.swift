@@ -30,7 +30,7 @@ struct SheetCloseButton: View {
     var action: () -> Void
 
     var body: some View {
-        SheetRoundButton(systemImage: "xmark", accessibilityLabel: accessibilityLabel, action: action)
+        SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: accessibilityLabel, action: action)
             .padding(20)
     }
 }

@@ -28,7 +28,7 @@ struct HydrationCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Image(systemName: "drop.fill")
+                Image(systemName: FouleeIcon.water)
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(FouleeColor.water)
                 Text("Hydratation").font(FouleeFont.headline)
@@ -65,7 +65,7 @@ struct HydrationCard: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: 8)
                 Button { onDrink(glassML) } label: {
-                    Label("J'ai bu", systemImage: "drop.fill")
+                    Label("J'ai bu", systemImage: FouleeIcon.water)
                         .font(FouleeFont.footnote.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)

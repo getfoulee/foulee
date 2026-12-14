@@ -158,7 +158,7 @@ struct SettingsScreen: View {
     private var resetRow: some View {
         Button { isConfirmingReset = true } label: {
             SettingsRow(
-                icon: "arrow.counterclockwise",
+                icon: FouleeIcon.reset,
                 tint: FouleeColor.danger,
                 title: "Réinitialiser Foulée",
                 summary: String(localized: "Réglages et fusions, ici et sur iCloud")

@@ -64,3 +64,29 @@ file_length:
 cyclomatic_complexity:
   warning: 15
   error: 25
+
+# A symbol or a colour is spelled in the design system only (#1071): the same
+# gesture then keeps the same glyph and tint on every screen. App Intents and
+# App Shortcuts are exempt: the system reads their images as literals.
+custom_rules:
+  hard_coded_symbol:
+    name: "Hard-coded SF Symbol"
+    regex: '(systemName|systemImage|icon):\s*"'
+    excluded:
+      - "FouleeDesignSystem/"
+      - "Foulee/DesignSystem/"
+      - "FouleeDomain/"
+      - "Tests/"
+      - "Shortcuts\\.swift$"
+      - "StartOutingIntent\\.swift$"
+    message: "Name the symbol in FouleeIcon"
+    severity: error
+  hard_coded_colour:
+    name: "Hard-coded colour"
+    regex: 'Color\((hex|red):'
+    excluded:
+      - "FouleeDesignSystem/"
+      - "Foulee/DesignSystem/"
+      - "Tests/"
+    message: "Name the colour in FouleeColor"
+    severity: error

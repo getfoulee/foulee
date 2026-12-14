@@ -140,7 +140,7 @@ struct WatchActivityCancelButton: View {
     var cancel: () -> Void
 
     var body: some View {
-        Button("Annuler", systemImage: "xmark", role: .cancel, action: cancel)
+        Button("Annuler", systemImage: FouleeIcon.close, role: .cancel, action: cancel)
     }
 }
 

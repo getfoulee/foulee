@@ -135,7 +135,7 @@ struct RecapScreen: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, 60)
                         } else if store.lastError != nil {
-                            Label("Impossible de lire tes données Santé pour le moment.", systemImage: "exclamationmark.triangle")
+                            Label("Impossible de lire tes données Santé pour le moment.", systemImage: FouleeIcon.warningOutline)
                                 .font(FouleeFont.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -146,7 +146,7 @@ struct RecapScreen: View {
                         // A challenge for the days to come (#756), under what the
                         // period says and only with a watch to send it to (#1029).
                         if challenges.isSupported {
-                            SecondaryButton(title: "Planifier un défi", systemIcon: "calendar.badge.plus") {
+                            SecondaryButton(title: "Planifier un défi", systemIcon: FouleeIcon.calendarAdd) {
                                 isPlanningChallenge = true
                             }
                         }
@@ -245,7 +245,7 @@ struct RecapScreen: View {
         Button {
             UIApplication.shared.open(AppLinks.health)
         } label: {
-            Label("Voir dans Santé", systemImage: "heart.fill")
+            Label("Voir dans Santé", systemImage: FouleeIcon.heart)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(FouleeColor.accentMid)
         }
@@ -257,12 +257,12 @@ struct RecapScreen: View {
     private var cornerButtons: some View {
         HStack(spacing: 12) {
             if shareable != nil {
-                SheetRoundButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Partager le bilan") {
+                SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager le bilan") {
                     isSharing = true
                 }
                 .transition(.opacity)
             }
-            SheetRoundButton(systemImage: "xmark", accessibilityLabel: "Fermer", action: onClose)
+            SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: "Fermer", action: onClose)
         }
         .padding(20)
     }
@@ -278,13 +278,13 @@ private struct RecapPeriodNavigator: View {
 
     var body: some View {
         HStack {
-            chevron("chevron.left", label: "Période précédente", action: earlier)
+            chevron(FouleeIcon.back, label: "Période précédente", action: earlier)
             Spacer(minLength: 0)
             Text(title)
                 .font(FouleeFont.headline)
                 .contentTransition(.opacity)
             Spacer(minLength: 0)
-            chevron("chevron.right", label: "Période suivante", action: later)
+            chevron(FouleeIcon.chevron, label: "Période suivante", action: later)
         }
     }
 
@@ -365,7 +365,7 @@ private struct RecapContent: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label { Text(emptyTitle) } icon: { Image(systemName: "figure.walk") }
+            Label { Text(emptyTitle) } icon: { Image(systemName: ActivityGlyph.walk) }
         } description: {
             Text(isInProgress
                 ? "Une sortie, même courte, et ton bilan prend vie, jour après jour."
@@ -406,9 +406,9 @@ private struct RecapContent: View {
 
     private var legend: some View {
         HStack(spacing: 14) {
-            Label("Objectif de \(recap.goalMinutes) min tenu", systemImage: "circle.inset.filled")
+            Label("Objectif de \(recap.goalMinutes) min tenu", systemImage: FouleeIcon.selected)
                 .foregroundStyle(FouleeColor.success)
-            Label("Jour de repos", systemImage: "circle.dashed")
+            Label("Jour de repos", systemImage: FouleeIcon.unselected)
                 .foregroundStyle(.secondary)
         }
         .font(FouleeFont.caption)

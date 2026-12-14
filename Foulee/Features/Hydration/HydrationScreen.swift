@@ -41,7 +41,7 @@ struct HydrationScreen: View {
                             HydrationWeekView(history: history)
                         }
                     } else if detail.lastError != nil {
-                        Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: "exclamationmark.triangle")
+                        Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: FouleeIcon.warningOutline)
                             .font(FouleeFont.callout)
                             .foregroundStyle(.secondary)
                     }

@@ -60,7 +60,7 @@ struct HydrationHomeCard: View {
     /// letting the glass vanish. Cleared on the next successful log.
     private var failureBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: FouleeIcon.warning)
                 .font(.system(size: 14))
                 .foregroundStyle(FouleeColor.warning)
             Text("Verre non enregistré — réessaie")

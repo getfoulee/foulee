@@ -55,7 +55,7 @@ struct WatchStrengthRest: View {
             }
             // « Repos » or « Commencer la série » is pinned below (#1033).
             if status.awaitsChoice {
-                Button("Autre exercice", systemImage: "arrow.left.arrow.right", action: onOtherExercise)
+                Button("Autre exercice", systemImage: FouleeIcon.swap, action: onOtherExercise)
                     .accessibilityHint(Text("Passe à un autre exercice sans repos"))
             }
         }
@@ -64,7 +64,7 @@ struct WatchStrengthRest: View {
     /// The set just done, or the rest left.
     @ViewBuilder private var timer: some View {
         if status.awaitsChoice {
-            Label("Série \(status.sets) terminée", systemImage: "checkmark")
+            Label("Série \(status.sets) terminée", systemImage: FouleeIcon.check)
                 .font(.headline)
                 .foregroundStyle(SessionActivity.strength.tint)
         } else if let restUntil = status.restUntil {
@@ -104,7 +104,7 @@ struct WatchStrengthRest: View {
                         .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "pencil")
+                Image(systemName: FouleeIcon.edit)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
@@ -214,7 +214,7 @@ struct WatchRestPicker: View {
                     Text(rest.label())
                     Spacer()
                     if rest == current {
-                        Image(systemName: "checkmark")
+                        Image(systemName: FouleeIcon.check)
                             .foregroundStyle(SessionActivity.strength.tint)
                     }
                 }

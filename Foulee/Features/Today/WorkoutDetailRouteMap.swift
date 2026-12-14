@@ -92,7 +92,7 @@ struct WorkoutDetailRouteMap: View {
             }
             if let end = strokes.last?.coordinates.last {
                 Annotation(String(localized: "Arrivée"), coordinate: end) {
-                    Image(systemName: "flag.checkered")
+                    Image(systemName: FouleeIcon.finish)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(6)
@@ -225,7 +225,7 @@ private struct RouteArrow: View {
     let bearing: Double
 
     var body: some View {
-        Image(systemName: "arrowtriangle.up.fill")
+        Image(systemName: FouleeIcon.rising)
             .font(.system(size: 9, weight: .bold))
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.45), radius: 1.5)

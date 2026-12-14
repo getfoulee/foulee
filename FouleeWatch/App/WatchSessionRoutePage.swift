@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import MapKit
 import SwiftUI
@@ -70,7 +71,7 @@ struct WatchSessionRoutePage: View {
     /// never will — the wearer has to know where to undo it.
     private var emptyState: some View {
         VStack(spacing: 6) {
-            Image(systemName: route.isDenied ? "location.slash" : "location")
+            Image(systemName: route.isDenied ? FouleeIcon.locationOff : "location")
                 .font(.title2)
                 .foregroundStyle(.tint)
             Text(route.isDenied ? "Position désactivée" : "Tracé en attente")

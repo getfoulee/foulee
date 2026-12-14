@@ -138,7 +138,7 @@ struct RecapDayTimeline: View {
                 .scaledNumericFont(size: 18, weight: .semibold)
                 .accessibilityLabel(spokenDurationText(seconds: workout.durationSeconds))
                 .foregroundStyle(.primary)
-            Image(systemName: "chevron.right")
+            Image(systemName: FouleeIcon.chevron)
                 .font(FouleeFont.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -153,8 +153,8 @@ struct RecapDayTimeline: View {
     }
 
     private var emptyIcon: String {
-        guard ring.isPlanned else { return "cup.and.saucer" }
-        return isToday ? FouleeIcon.mixedCardio : "moon.zzz"
+        guard ring.isPlanned else { return FouleeIcon.morning }
+        return isToday ? FouleeIcon.mixedCardio : FouleeIcon.night
     }
 
     /// Today is still open: it is « pas encore », not « aucune ».

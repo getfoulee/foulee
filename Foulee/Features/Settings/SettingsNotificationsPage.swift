@@ -60,7 +60,7 @@ struct SettingsNotificationsPage: View {
         case .denied:
             SettingsBanner(
                 message: "Les notifications de Foulée sont coupées dans iOS : aucun rappel ne peut arriver.",
-                icon: "bell.slash.fill",
+                icon: FouleeIcon.notificationsOff,
                 action: "Ouvrir les réglages"
             ) {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
@@ -68,7 +68,7 @@ struct SettingsNotificationsPage: View {
         case .notDetermined:
             SettingsBanner(
                 message: "Foulée n'a pas encore la permission de t'envoyer des rappels.",
-                icon: "bell.slash.fill",
+                icon: FouleeIcon.notificationsOff,
                 action: "Autoriser"
             ) {
                 Task { await store.request() }
@@ -92,7 +92,7 @@ struct SettingsNotificationsPage: View {
                 isOn: $preferences.hydrationRemindersEnabled
             )
             NavigationLink(value: SettingsPage.hydration) {
-                Label("Régler la plage et la fréquence", systemImage: "slider.horizontal.3")
+                Label("Régler la plage et la fréquence", systemImage: FouleeIcon.adjust)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(FouleeColor.water)
             }

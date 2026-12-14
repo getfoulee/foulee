@@ -86,9 +86,9 @@ struct WatchSessionMetricsPage: View {
                 } else if metrics.isPaused {
                     // The clock stands still above: say why, in the line that
                     // otherwise names the sport (issue #384).
-                    Label("En pause", systemImage: "pause.fill")
+                    Label("En pause", systemImage: FouleeIcon.pause)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.yellow)
+                        .foregroundStyle(FouleeColor.pausing)
                 } else if metrics.strength == nil {
                     // A strength set needs no « Renfo » line (#1033).
                     currentActivity
@@ -123,7 +123,7 @@ struct WatchSessionMetricsPage: View {
                         value: metrics.heartRate.map { "\($0)" } ?? "—",
                         label: HeartRateZones.liveUnitText(zone: metrics.heartRateZone),
                         spoken: spokenHeartRateText(metrics.heartRate, zone: metrics.heartRateZone),
-                        icon: "heart.fill",
+                        icon: FouleeIcon.heart,
                         tint: MetricPalette.heartRate
                     )
                 }
@@ -453,9 +453,9 @@ extension WatchSessionMetricsPage {
     /// the pace are stale the moment measurement stops, so there is nothing to
     /// lose by replacing them and a line of height to gain.
     fileprivate func warning(_ message: String) -> some View {
-        Label(message, systemImage: "exclamationmark.triangle.fill")
+        Label(message, systemImage: FouleeIcon.warning)
             .font(.caption2)
-            .foregroundStyle(.orange)
+            .foregroundStyle(FouleeColor.attention)
             .multilineTextAlignment(.center)
     }
 }

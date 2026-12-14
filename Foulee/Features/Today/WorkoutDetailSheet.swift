@@ -43,7 +43,7 @@ struct WorkoutDetailSheet: View {
             // One session as a picture (#1052).
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Partager", systemImage: "square.and.arrow.up") { isSharing = true }
+                    Button("Partager", systemImage: FouleeIcon.share) { isSharing = true }
                 }
             }
             .sheet(isPresented: $isSharing) {
@@ -198,7 +198,7 @@ struct WorkoutDetailSheet: View {
         Button(role: .destructive) {
             isConfirmingDelete = true
         } label: {
-            Label("Supprimer la séance", systemImage: "trash")
+            Label("Supprimer la séance", systemImage: FouleeIcon.delete)
                 .font(FouleeFont.footnote.weight(.semibold))
         }
         .buttonStyle(.pressable)
@@ -230,7 +230,7 @@ struct WorkoutDetailSheet: View {
             UIApplication.shared.open(AppLinks.health)
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "heart.fill")
+                Image(systemName: FouleeIcon.heart)
                 Text("Ouvrir dans Santé")
             }
             .font(FouleeFont.footnote.weight(.semibold))
