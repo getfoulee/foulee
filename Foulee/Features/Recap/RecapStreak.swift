@@ -28,6 +28,12 @@ struct RecapStreakHeader: View {
                         .foregroundStyle(.secondary)
                         .tracking(1)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        // The days before the streak began are hidden (#1055).
+                        if streak.currentIsAtLeast {
+                            Text("au moins")
+                                .font(FouleeFont.title3)
+                                .foregroundStyle(.secondary)
+                        }
                         Text("\(streak.current)")
                             .scaledNumericFont(size: 36)
                         Text(streak.current == 1 ? "jour" : "jours")
@@ -47,7 +53,11 @@ struct RecapStreakHeader: View {
                         Text("\(streak.current) / \(streak.best)")
                             .scaledNumericFont(size: 15, weight: .semibold)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel(Text("Record : \(streak.best) jours"))
+                            .accessibilityLabel(
+                                streak.isHistoryLimited
+                                    ? Text("Record d'au moins \(streak.best) jours")
+                                    : Text("Record : \(streak.best) jours")
+                            )
                     }
                 }
                 RecordBar(progress: streak.recordProgress)
@@ -60,6 +70,8 @@ struct RecapStreakHeader: View {
 
     private var recordTitle: LocalizedStringResource {
         if streak.best == 0 { return "Lance ta première série 🔥" }
+        // Santé hides the older days: the record is only the best it shares.
+        if streak.isHistoryLimited { return "Record sur l'historique partagé" }
         guard let remaining = streak.daysToRecord else { return "🔥 Nouveau record !" }
         return "Plus que \(remaining) jours pour ton record"
     }

@@ -30,6 +30,9 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
     case weatherUnavailable
     /// Santé holds nothing for the period shown.
     case noData
+    /// The user opened only part of their Santé history (#1055, iOS 27): the
+    /// streak and its record may be longer than they read.
+    case historyLimited
 
     /// Where the fix lives.
     public enum Remedy: Equatable, Sendable {
@@ -50,7 +53,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
     /// `nil` when nothing the user does fixes it: waiting is the only answer.
     public var remedy: Remedy? {
         switch self {
-        case .healthUnreadable, .waterWriteDenied, .noData: .openHealth
+        case .healthUnreadable, .waterWriteDenied, .noData, .historyLimited: .openHealth
         case .locationDenied, .motionDenied: .openSettings
         case .weatherUnavailable: nil
         }
@@ -64,6 +67,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .motionDenied: kitText("Mouvements refusés")
         case .weatherUnavailable: kitText("Météo indisponible")
         case .noData: kitText("Pas encore de données")
+        case .historyLimited: kitText("Historique limité")
         }
     }
 
@@ -82,6 +86,8 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
             kitText("La météo n'a pas répondu. Réessaie dans un moment.")
         case .noData:
             kitText("Rien n'est enregistré dans Santé sur cette période. Vérifie que Foulée peut lire tes données dans Santé.")
+        case .historyLimited:
+            kitText("Santé ne partage qu'une partie de ton historique : ta série et ton record peuvent être plus longs.")
         }
     }
 }

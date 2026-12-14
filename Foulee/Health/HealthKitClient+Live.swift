@@ -102,6 +102,9 @@ nonisolated extension HealthKitClient {
             dailyMinutes: { daysBack in
                 try await mergedDailyMinutes(store: store, minutesType: minutesType, daysBack: daysBack)
             },
+            historyStart: {
+                await limitedHistoryStart(store: store, types: [minutesType, workoutType])
+            },
             recentWorkouts: { daysBack in
                 try await recentWorkoutSummaries(store: store, daysBack: daysBack)
             },

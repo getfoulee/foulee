@@ -7482,6 +7482,66 @@
           }
         }
       }
+    },
+    "%lld+" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld+"
+          }
+        }
+      }
+    },
+    "%lld jours, record d'au moins %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld days, record of at least %2$lld days"
+          }
+        }
+      }
+    },
+    "Au moins %lld jours, record d'au moins %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %1$lld days, record of at least %2$lld days"
+          }
+        }
+      }
+    },
+    "au moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at least"
+          }
+        }
+      }
+    },
+    "Record d'au moins %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record of at least %lld days"
+          }
+        }
+      }
+    },
+    "Record sur l'historique partagé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record over the shared history"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

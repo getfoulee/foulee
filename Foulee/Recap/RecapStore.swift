@@ -65,6 +65,8 @@ final class RecapStore {
         let daysBack = withHistory ? max(covered, StreakCalculator.historyWindowDays) : covered
         // Alongside the recap's own read, and never in its way.
         async let waterSeries = Self.readWater(from: healthKit, daysBack: daysBack, isEnabled: waterGoalML != nil)
+        // Where a history opened only in part begins (#1055).
+        async let readsFrom = withHistory ? healthKit.historyStart() : nil
         do {
             var inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
             // A ride, a swim or a day on the slopes seen for the first time
@@ -87,8 +89,11 @@ final class RecapStore {
             water = Dictionary(uniqueKeysWithValues: contents.compactMap { content in
                 content.water.map { (content.recap.period.kind, $0) }
             })
+            let historyStart = await readsFrom
             streak = withHistory
-                ? StreakSummary.make(history: inputs.minutes, goalMinutes: goalMinutes, activeDays: activeDays, today: now)
+                ? StreakSummary.make(
+                    history: inputs.minutes, goalMinutes: goalMinutes, activeDays: activeDays, today: now, readsFrom: historyStart
+                )
                 : nil
             lastError = nil
         } catch {
