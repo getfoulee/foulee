@@ -38,6 +38,9 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     /// (#843). On unless turned off in Réglages, and on for a payload from an
     /// iPhone older than the switch.
     public var pausesRidesAtStops: Bool
+    /// Whether the watch says each kilometre aloud (#1051). Off unless turned
+    /// on in Réglages, and off for a payload from an iPhone older than it.
+    public var announcesKilometres: Bool
 
     /// The goals the watch uses until the iPhone has synced its own.
     public static let defaultStepsGoal = 6_000
@@ -54,7 +57,8 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         favoriteSports: Set<SportID>? = nil,
         lastSport: LastSport? = nil,
         recordsDetectionTraces: Bool = false,
-        pausesRidesAtStops: Bool = true
+        pausesRidesAtStops: Bool = true,
+        announcesKilometres: Bool = false
     ) {
         self.streak = streak
         self.minutesGoal = minutesGoal
@@ -67,6 +71,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.lastSport = lastSport
         self.recordsDetectionTraces = recordsDetectionTraces
         self.pausesRidesAtStops = pausesRidesAtStops
+        self.announcesKilometres = announcesKilometres
     }
 
     // Tolerant decoding: payloads written before hydration (or before the
@@ -91,6 +96,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         lastSport = try? container.decodeIfPresent(LastSport.self, forKey: .lastSport)
         recordsDetectionTraces = try container.decodeIfPresent(Bool.self, forKey: .recordsDetectionTraces) ?? false
         pausesRidesAtStops = try container.decodeIfPresent(Bool.self, forKey: .pausesRidesAtStops) ?? true
+        announcesKilometres = try container.decodeIfPresent(Bool.self, forKey: .announcesKilometres) ?? false
     }
 }
 

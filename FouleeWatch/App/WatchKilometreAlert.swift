@@ -35,6 +35,8 @@ struct WatchKilometreAlertModifier: ViewModifier {
                 guard let latest else { return }
                 shown = latest
                 WKInterfaceDevice.current().play(.notification)
+                // Aloud too, when the iPhone's setting says so (#1051).
+                Task { await WatchSpeech.shared.say(latest.announcement) }
             }
             .task(id: shown?.kilometre) {
                 guard shown != nil else { return }

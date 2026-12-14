@@ -106,6 +106,7 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
     private static func stampLocalSettings(on payload: inout WatchSyncPayload) {
         payload.recordsDetectionTraces = UserDefaults.standard.bool(forKey: DetectionTrace.recordingSettingKey)
         payload.pausesRidesAtStops = UserPreferences.pausesRidesAtStops(in: .standard)
+        payload.announcesKilometres = UserDefaults.standard.bool(forKey: UserPreferences.announcesKilometresKey)
     }
 
     /// The phone's session in flight, or `nil` once there is none (#342).

@@ -34,6 +34,15 @@ struct SettingsGoalsPage: View {
             )
         }
         .onChange(of: preferences.pausesRidesAtStops) { PhoneWatchSync.shared.resendLocalSettings() }
+        // Each kilometre said aloud on the watch (#1051), off by default.
+        GlassSection("Annonces vocales") {
+            SettingsToggle(
+                "Annoncer chaque kilomètre",
+                detail: "Ta montre te dit ton temps au kilomètre dans tes écouteurs, en course et en marche.",
+                isOn: $preferences.announcesKilometres
+            )
+        }
+        .onChange(of: preferences.announcesKilometres) { PhoneWatchSync.shared.resendLocalSettings() }
         // The session duration that drives the ring and the « démarrer ta
         // sortie » flow.
         GlassSection("Objectif d'activité") {

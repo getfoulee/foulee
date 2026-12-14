@@ -7452,6 +7452,36 @@
           }
         }
       }
+    },
+    "Annonces vocales" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements"
+          }
+        }
+      }
+    },
+    "Annoncer chaque kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announce each kilometre"
+          }
+        }
+      }
+    },
+    "Ta montre te dit ton temps au kilomètre dans tes écouteurs, en course et en marche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch tells you your time per kilometre in your earphones, when running or walking."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
