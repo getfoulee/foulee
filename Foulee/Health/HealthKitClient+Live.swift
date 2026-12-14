@@ -125,13 +125,10 @@ nonisolated extension HealthKitClient {
                 healthChangeStream(store: store, types: [waterType])
             },
             logWater: { milliliters in
-                let sample = HKQuantitySample(
-                    type: waterType,
-                    quantity: HKQuantity(unit: .literUnit(with: .milli), doubleValue: Double(milliliters)),
-                    start: .now,
-                    end: .now
-                )
-                try await store.save(sample)
+                // The one write both devices share (#1067); the app asked
+                // for access when it opened.
+                let written = await WaterLog.logGlassSample(milliliters, store: store, asksAccess: false)
+                guard let sample = written.sample else { throw WaterWriteError(outcome: written.outcome) }
                 return sample.uuid
             },
             logSyncedWater: { milliliters, date, syncIdentifier in
@@ -424,4 +421,11 @@ nonisolated func healthKitWorkoutSummaries(
         }
         store.execute(query)
     }
+}
+
+/// Why a glass did not reach Santé: denied, never asked, or a failed save.
+nonisolated private struct WaterWriteError: LocalizedError {
+    let outcome: WaterLogOutcome
+
+    var errorDescription: String? { "water not saved: \(outcome)" }
 }

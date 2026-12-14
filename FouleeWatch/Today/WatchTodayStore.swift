@@ -46,6 +46,8 @@ final class WatchTodayStore {
     private(set) var hydrationError: String?
 
     @ObservationIgnored private let store = HKHealthStore()
+    /// Santé is asked once per launch, not at every load and every glass (#1067).
+    @ObservationIgnored private var accessRequested = false
     /// Guards against an older in-flight `load()` overwriting a newer one (the
     /// same race the phone's HydrationStore has — see its `refreshGeneration`).
     @ObservationIgnored private var loadGeneration = 0
@@ -127,7 +129,7 @@ final class WatchTodayStore {
         applySync()
 
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        _ = try? await store.requestAuthorization(toShare: [Self.waterType], read: Self.readTypes)
+        await requestAccessOnce()
         waterDenied = store.authorizationStatus(for: Self.waterType) == .sharingDenied
 
         async let stepsValue = sumToday(.steps)
@@ -220,7 +222,7 @@ final class WatchTodayStore {
     }
 
     /// Log one glass (the phone-synced glass size) to Health, then re-read and
-    /// refresh the complication. Requests authorization itself so it works
+    /// refresh the complication. Asks for access itself, once, so it works
     /// even when `load()` hasn't run yet, and surfaces denial / a failed save
     /// instead of silently dropping the glass.
     func logGlass() async {
@@ -232,24 +234,31 @@ final class WatchTodayStore {
         guard !WatchScreenshotMode.isActive else { return }
         #endif
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        _ = try? await store.requestAuthorization(toShare: [Self.waterType], read: Self.readTypes)
-        waterDenied = store.authorizationStatus(for: Self.waterType) == .sharingDenied
-        guard !waterDenied else { return }
-        let sample = HKQuantitySample(
-            type: Self.waterType,
-            quantity: HKQuantity(unit: .literUnit(with: .milli), doubleValue: Double(hydrationGlassML)),
-            start: .now,
-            end: .now
-        )
-        do {
-            try await store.save(sample)
+        await requestAccessOnce()
+        // The one write both devices share (#1067).
+        switch await WaterLog.logGlass(hydrationGlassML, store: store, asksAccess: false) {
+        case .logged:
+            waterDenied = false
             hydrationError = nil
-        } catch {
+        case .denied:
+            waterDenied = true
+            return
+        case .unavailable:
+            return
+        case .notDetermined, .failed:
             hydrationError = Self.saveFailedMessage
             return
         }
         WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.hydration)
         await refreshWater()
+    }
+
+    /// Raises the authorization question the first time only: once answered,
+    /// asking again changes nothing and costs a round trip to Santé.
+    private func requestAccessOnce() async {
+        guard !accessRequested else { return }
+        accessRequested = true
+        _ = try? await store.requestAuthorization(toShare: [Self.waterType], read: Self.readTypes)
     }
 
     /// Re-read today's water, and nothing else.
