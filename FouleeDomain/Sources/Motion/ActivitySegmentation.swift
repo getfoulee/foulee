@@ -1,11 +1,10 @@
-import FouleeDomain
 import Foundation
 
 /// A stretch of one activity inside a session.
-nonisolated struct ActivitySegment: Equatable, Sendable {
-    var activity: SessionActivity
-    var start: Date
-    var end: Date
+nonisolated public struct ActivitySegment: Equatable, Sendable {
+    public var activity: SessionActivity
+    public var start: Date
+    public var end: Date
 
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
@@ -23,7 +22,7 @@ nonisolated struct ActivitySegment: Equatable, Sendable {
 /// battery for the rest. The history query returns the complete list of
 /// transitions after the fact, so the segmentation is *more* exact than a live
 /// one, for no background work at all.
-nonisolated enum ActivitySegmentation {
+nonisolated public enum ActivitySegmentation {
     /// Readings below this are not evidence. Same floor as the watch.
     static let minimumConfidence: MotionActivityConfidence = .medium
 
@@ -45,7 +44,7 @@ nonisolated enum ActivitySegmentation {
     /// A partial covering would make the durations below add up to less than
     /// the session, and the energy would then be priced over something other
     /// than the outing.
-    static func segments(
+    public static func segments(
         _ samples: [MotionHistorySample],
         from: Date,
         to: Date
