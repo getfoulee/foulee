@@ -30,6 +30,17 @@ l'Apple Watch) et l'eau que tu enregistres dans le suivi d'hydratation.
 Quand tu **annules un verre**, Foulée supprime de Santé l'enregistrement
 qu'elle vient d'écrire, et seulement celui-là : Santé ne permet pas à une app
 de supprimer les données écrites par une autre.
+De même, « Supprimer la séance » dans le détail d'une séance n'existe que
+pour une séance que Foulée a écrite, sur l'iPhone ou l'Apple Watch : la
+séance elle-même part de Santé et des écrans de Foulée ; les mesures prises
+pendant (pas, distance, fréquence cardiaque) restent dans Santé. Une séance annulée sur la montre avant d'être enregistrée n'est
+jamais écrite dans Santé.
+
+Quand tu **partages une séance** ou ton Bilan, Foulée dessine l'image sur
+ton iPhone et ne l'envoie qu'à qui tu choisis dans la feuille de partage
+d'iOS. L'image d'une séance porte son sport, son jour, deux ou trois
+chiffres et la forme de son parcours, sans carte, sans nom de lieu ni
+coordonnées.
 
 Ces données de santé **ne quittent jamais ton appareil** : elles ne sont ni
 transmises à un tiers, ni stockées ailleurs que dans l'app Santé d'Apple, que tu
