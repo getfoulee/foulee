@@ -1,7 +1,7 @@
 # ADR 0007 — FouleeDomain : la logique pure dans un framework testé sur macOS
 
 - **Statut** : acceptée (2026-10)
-- **Issues** : [#425](https://github.com/getfoulee/foulee/issues/425)
+- **Issues** : [#425](https://github.com/getfoulee/foulee/issues/425), épic [#1063](https://github.com/getfoulee/foulee/issues/1063)
 - **Mise à jour** : le framework s'appelait FouleeKit jusqu'à [#725](https://github.com/getfoulee/foulee/issues/725). Les adaptateurs système vivent désormais dans FouleeHealth, l'interface partagée dans FouleeDesignSystem (ADR 0019, D7).
 
 ## Contexte
@@ -56,15 +56,31 @@ Les fichiers qui restaient listés dans `Project.swift`, parce qu'ils dépendaie
 
 Seul `StartOutingIntent` reste compilé par deux cibles : Siri doit trouver son `AppEnum` dans chaque processus.
 
+### D5 — Ce qui restait de pur dans les apps (2026-12, épic #1063)
+
+L'audit du 12/12/2026 a trouvé du code pur encore testé dans les simulateurs, et des doublons entre l'iPhone et la montre. L'épic les a déplacés, une PR par dossier.
+
+- **Montre → FouleeDomain** (#1064) : l'allure récente et la trace de distance (`PaceEstimator`, `DistanceTrail`), les temps au kilomètre (`KilometreSplit`, `SplitRecorder`), les jambes d'une sortie et leurs totaux (`WatchWorkoutSegment`, `WatchActivityTotals`), les métriques de séance (`WatchWorkoutMetrics`) et les états qu'elles portent (renfo, fractionné, triathlon). Leurs textes passent dans le catalogue du kit, lus par `kitText`.
+- **iPhone → FouleeDomain** (#1065) : l'hydratation (rythme, quantités, semaine), les anneaux d'objectifs (`DailyGoals`, construit depuis les compteurs ; l'app garde l'initialiseur qui lit son instantané), la segmentation marche/course d'une séance, et la règle de recalcul de la série en arrière-plan. Le recalcul HealthKit lui-même reste dans l'app.
+- **Tests au bon endroit** (#1066) : la fusion Connect IQ, le décodage et l'ordre des instantanés Garmin, l'allègement du parcours miroir tournent dans `FouleeDomainTests`. Les tests qui ont besoin de l'app (ingestion, configuration, portions) restent où ils sont.
+- **Un seul chemin** : l'eau s'écrit dans Santé par `WaterLog` sur les deux appareils, et la montre ne demande l'autorisation qu'une fois par lancement (#1067) ; la catégorie du rappel d'hydratation se construit par `HydrationNotificationCategory`, avec le délai de l'iPhone envoyé à la montre (#1068) ; les métadonnées facultatives d'une séance s'inscrivent par `addMetadataBestEffort`, borné quand l'appelant l'attend avant d'enregistrer (#1072) ; la montre démarre une séance par `WatchWorkoutStore.start(_:)`, qui ignore un second appui (#1073).
+- **Dessiné une fois** : un anneau d'objectif est un `GoalRing` (l'arc, `RingArc`, garde le minimum visible des widgets) (#1069) ; un parcours est un `RouteLine`, avec la caméra qui le cadre (#1070). Les deux vivent dans FouleeDesignSystem.
+- **Jetons partout** (#1071) : un symbole se nomme dans `FouleeIcon`, une couleur dans `FouleeColor`, à la valeur qu'il avait. L'eau du widget prend le sarcelle de l'app. Une règle SwiftLint refuse un symbole ou une couleur écrits dans un écran ; les App Intents et les App Shortcuts en sont exemptés, car le système lit leurs images comme des littéraux.
+- **`Sport.swift`** se sépare du catalogue des sports (`SportDescriptor+Catalog.swift`) avant d'atteindre la limite de longueur (#1074).
+- **Tests déterministes** : les tests de `TodayStore` tournent à `referenceNoon`, jamais à l'heure réelle (#1075) ; une précondition est un `try #require` (#1076) ; aucun test ne dort, il attend la condition qu'il vérifie (#1077).
+- **Outils** : `tools/check_build.sh --periphery` lance le scan de code mort de la CI, sur un index à lui (#1078). SwiftLint applique toutes les règles ; `.swift-format` ne sert qu'à la mise en page dans Xcode (#734). En CI, les tests montre se relancent une fois quand le simulateur ne lance pas l'app hôte, et seulement dans ce cas (#1192).
+
 ## Règle pour le code à venir
 
 - **Un modèle, un calcul ou un format qui ne dépend que de Foundation** : dans `FouleeDomain/Sources/`, avec ses tests dans `FouleeDomainTests/`.
 - **Un client système partagé (HealthKit, CoreMotion, CoreLocation)** : dans FouleeHealth.
 - **Une couleur, une police ou une vue partagée** : dans FouleeDesignSystem.
+- **Un symbole ou une couleur** : nommé dans `FouleeIcon` ou `FouleeColor`, jamais écrit dans un écran (règle SwiftLint).
 - **Un store ou un écran propre à un appareil** : dans l'app ou la montre.
 - **Avant d'ajouter un fichier à une liste de `Project.swift`**, trouver le module qui l'accueille.
 - **En déplaçant un fichier vers le kit** :
   - retirer son `import FouleeDomain`, sinon il s'importe lui-même ;
+  - lire ses textes par `kitText`, et déplacer leurs clés dans le catalogue du kit ;
   - ne rendre `public` que ce que l'app utilise, sinon Periphery le signale ;
   - une valeur par défaut d'une fonction publique ne peut nommer qu'un membre `public` ou `@usableFromInline`, jamais un membre `private`.
 
