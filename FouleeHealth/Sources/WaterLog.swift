@@ -16,7 +16,17 @@ nonisolated public enum WaterLog {
         store: HKHealthStore,
         asksAccess: Bool
     ) async -> WaterLogOutcome {
-        guard HKHealthStore.isHealthDataAvailable() else { return .unavailable }
+        await logGlassSample(milliliters, store: store, asksAccess: asksAccess).outcome
+    }
+
+    /// The same, with the sample written, so the phone's intent can take it
+    /// back (#1060); `nil` when nothing was written.
+    public static func logGlassSample(
+        _ milliliters: Int,
+        store: HKHealthStore,
+        asksAccess: Bool
+    ) async -> (outcome: WaterLogOutcome, sample: HKQuantitySample?) {
+        guard HKHealthStore.isHealthDataAvailable() else { return (.unavailable, nil) }
         let waterType = HKQuantityType(.dietaryWater)
         if asksAccess {
             _ = try? await store.requestAuthorization(toShare: [waterType], read: [waterType])
@@ -24,8 +34,8 @@ nonisolated public enum WaterLog {
         // A denied write is said, not swallowed: the widget button would
         // otherwise look broken.
         switch store.authorizationStatus(for: waterType) {
-        case .sharingDenied: return .denied
-        case .notDetermined: return .notDetermined
+        case .sharingDenied: return (.denied, nil)
+        case .notDetermined: return (.notDetermined, nil)
         default: break
         }
         let sample = HKQuantitySample(
@@ -37,8 +47,14 @@ nonisolated public enum WaterLog {
         do {
             try await store.save(sample)
         } catch {
-            return .failed
+            return (.failed, nil)
         }
-        return .logged(milliliters: milliliters)
+        return (.logged(milliliters: milliliters), sample)
+    }
+
+    /// Takes back a glass this app wrote (#1060). Santé only lets an app
+    /// delete its own samples, so nothing else can go.
+    public static func remove(_ sample: HKQuantitySample, store: HKHealthStore) async -> Bool {
+        (try? await store.delete(sample)) != nil
     }
 }
