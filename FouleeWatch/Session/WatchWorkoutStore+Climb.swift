@@ -42,12 +42,7 @@ extension WatchWorkoutStore {
         lost: String,
         _ metadata: @escaping @Sendable () -> [String: Any]
     ) async {
-        do {
-            try await bounded(Self.sideDeadline) { try await handle.addMetadata(metadata()) }
-        } catch {
-            FouleeLog.session.error(
-                "\(lost, privacy: .public) non inscrit dans Santé : \(error.localizedDescription, privacy: .public)"
-            )
-        }
+        let wait = deadline
+        await handle.addMetadataBestEffort(what: lost, expiringAfter: { await wait(Self.sideDeadline) }, metadata)
     }
 }
