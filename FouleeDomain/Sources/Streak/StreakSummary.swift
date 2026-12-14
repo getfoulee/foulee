@@ -31,6 +31,15 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
     public let rate: Int
     /// Monday → Sunday.
     public let weekdays: [WeekdayStat]
+    /// The first day Santé shares when the user opened only part of their
+    /// history (#1055, iOS 27); `nil` with the whole of it.
+    public var readsFrom: Date?
+    /// The streak runs back to `readsFrom`: it is at least `current` days.
+    public var currentIsAtLeast = false
+
+    /// Santé hides older days: the streak may be longer and the record is
+    /// only the best of what it shares.
+    public var isHistoryLimited: Bool { readsFrom != nil }
 
     /// Zeros, for a header drawn redacted while the history is read (#914).
     public static let placeholder = StreakSummary(current: 0, best: 0, walks: 0, minutes: 0, rate: 0, weekdays: [])
@@ -56,6 +65,7 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
         goalMinutes: Int,
         activeDays: Set<Weekday>,
         today: Date,
+        readsFrom: Date? = nil,
         calendar: Calendar = .iso8601Monday
     ) -> StreakSummary {
         let start = RecapPeriod.earliest(.month, at: today, calendar: calendar).start
@@ -84,7 +94,15 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
                     rate: percent(met: those.filter { $0.minutes >= goalMinutes }.count, of: those.count),
                     isActive: activeDays.contains(weekday)
                 )
-            }
+            },
+            readsFrom: readsFrom,
+            currentIsAtLeast: StreakCalculator.reachesHistoryStart(
+                history: history,
+                goalMinutes: goalMinutes,
+                activeDays: activeDays,
+                today: today,
+                readsFrom: readsFrom
+            )
         )
     }
 

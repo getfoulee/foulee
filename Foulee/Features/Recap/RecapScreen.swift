@@ -102,6 +102,8 @@ struct RecapScreen: View {
                         // placeholder of the same height, so nothing below moves.
                         if let streak = store.streak {
                             RecapStreakHeader(streak: streak)
+                            // Santé shares only part of the history (#1055).
+                            if streak.isHistoryLimited { DegradedBanner(state: .historyLimited) }
                         } else {
                             RecapStreakHeader(streak: .placeholder)
                                 .redacted(reason: .placeholder)

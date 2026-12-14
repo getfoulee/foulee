@@ -12,6 +12,8 @@ import SwiftUI
 struct TodayStreakBadge: View {
     var streak: Int
     var bestStreak: Int
+    /// « 30+ » when Santé hides the days before the streak began (#1055).
+    var limit = StreakLimit.none
     var onTap: () -> Void
 
     var body: some View {
@@ -20,7 +22,7 @@ struct TodayStreakBadge: View {
                 Image(systemName: FouleeIcon.flame)
                     .scaledSystemFont(size: 20, weight: .semibold)
                     .foregroundStyle(FouleeColor.warning)
-                Text("\(streak)")
+                Text(limit.isAtLeast ? "\(streak)+" : "\(streak)")
                     .scaledNumericFont(size: 22, weight: .semibold)
             }
         }
@@ -29,10 +31,18 @@ struct TodayStreakBadge: View {
         // the button's own element for a plain one, and VoiceOver — like the
         // App Store capture querying `buttons` — no longer finds a button.
         .accessibilityLabel("Série")
-        .accessibilityValue("\(streak) jours, record \(bestStreak) jours")
+        .accessibilityValue(spokenValue)
         .accessibilityHint("Ouvre le bilan du mois et ta série")
         // Same handle the old streak card carried: the App Store capture
         // (issue #235) waits on it as the home's sentinel, then taps it.
         .accessibilityIdentifier(TodayAccessibility.streakCard)
+    }
+
+    private var spokenValue: LocalizedStringResource {
+        switch limit {
+        case .none: "\(streak) jours, record \(bestStreak) jours"
+        case .recordOnly: "\(streak) jours, record d'au moins \(bestStreak) jours"
+        case .streakAndRecord: "Au moins \(streak) jours, record d'au moins \(bestStreak) jours"
+        }
     }
 }

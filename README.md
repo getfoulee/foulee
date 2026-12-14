@@ -112,6 +112,10 @@ square or story — with the period's headline figures and nothing that says
 where or when you go out. A notification announces it every Sunday
 evening and every 1st of the month: see
 [ADR 0004](docs/adr/0004-recap-semaine-mois.md) (French).
+When Santé shares only part of the history (iOS 27), a streak that reaches
+back to its first day reads « au moins », the record is the best of what is
+shared, and the Bilan says so with « Ouvrir Santé »: see
+[ADR 0017](docs/adr/0017-api-sante-wwdc26.md) D7 (French).
 
 **Hydration** is logged to Santé one glass per tap, or another amount with a
 long press. The home card draws the goal as a row of glasses filling up, and

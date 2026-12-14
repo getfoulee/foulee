@@ -79,6 +79,8 @@ final class TodayStore {
     /// Last fetched history, kept so `apply(preferences:)` can re-derive the
     /// streaks immediately when the goal or active days change.
     @ObservationIgnored private var cachedHistory: [DailyMinutes] = []
+    /// The first day Santé shares, when only part of the history is (#1055).
+    @ObservationIgnored var historyStart: Date?
 
     /// Whether the streak currently on screen was measured at all: the history
     /// was read, or an earlier read left a cache to carry forward. False on a
@@ -188,6 +190,7 @@ final class TodayStore {
                     goalMinutes: minutesGoal,
                     activeWeekdays: activeDays.calendarWeekdays
                 ),
+                streakLimit: streakLimit(history: cachedHistory, today: date.now),
                 weather: snapshot.weather,
                 weekMinutes: snapshot.weekMinutes,
                 walkWindowStart: walkWindowStart,
@@ -290,6 +293,7 @@ final class TodayStore {
         // Non-throwing by design: a missing verdict only means "no adapted
         // hint", never a data error worth showing the user.
         async let garminTask = healthKit.garminStatus()
+        async let historyStartTask = healthKit.historyStart()
 
         let fetchedMetrics = await metricsTask
         let metrics = metricsWithGarminOverlay(fetchedMetrics)
@@ -316,6 +320,7 @@ final class TodayStore {
         }
         let fetchedHistory = await historyTask
         let garmin = await garminTask
+        historyStart = await historyStartTask
         // A newer refresh() started while these fetches were in flight — let
         // it publish; this pass's data (and error verdict) is already stale.
         guard generation == refreshGeneration else { return }
@@ -430,6 +435,7 @@ final class TodayStore {
             calories: metrics.activeCalories,
             streak: currentStreak,
             bestStreak: bestStreak,
+            streakLimit: streakLimit(history: history, today: date.now),
             weather: weather ?? snapshot?.weather ?? Self.unavailableWeather,
             weekMinutes: currentWeekMinutes(history: history),
             walkWindowStart: walkWindowStart,

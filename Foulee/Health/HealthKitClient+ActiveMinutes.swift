@@ -163,3 +163,14 @@ nonisolated private func workoutIntervals(
     let pending = GarminPendingOutingStore.remaining(healthKitWorkouts: healthKit)
     return healthKit + GarminPendingOutings.intervals(pending, startingIn: start..<end)
 }
+
+/// The latest of the first readable dates of `types` (#1055): the streak
+/// needs both its minutes and its workouts. `nil` with the whole history,
+/// before iOS 27, or when Santé fails to say: an unknown limit draws nothing.
+nonisolated func limitedHistoryStart(store: HKHealthStore, types: Set<HKObjectType>) async -> Date? {
+    guard #available(iOS 27, *) else { return nil }
+    let dates = await FouleeLog.background.fallback("historique limité") {
+        try await store.earliestAuthorizedSampleDate(for: types)
+    }
+    return dates?.values.max()
+}

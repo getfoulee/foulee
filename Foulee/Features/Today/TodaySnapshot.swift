@@ -13,6 +13,8 @@ nonisolated struct TodaySnapshot: Equatable {
     var calories: Int
     var streak: Int
     var bestStreak: Int
+    /// What a history opened only in part does to the streak (#1055).
+    var streakLimit = StreakLimit.none
     var weather: WeatherSnapshot
     var weekMinutes: [Int]
     /// The start of the time slot, `nil` without one (#931): the hero then
@@ -50,4 +52,16 @@ extension TodaySnapshot {
     var movedOnRestDay: Bool {
         isRestDay && (minutes > 0 || (stepsGoal > 0 && steps >= stepsGoal))
     }
+}
+
+/// The streak against a Santé history opened only in part (#1055).
+nonisolated enum StreakLimit: Equatable {
+    /// The whole history: the streak and the record are exact.
+    case none
+    /// Older days are hidden: the record is the best of what Santé shares.
+    case recordOnly
+    /// The streak runs back to the first shared day: at least that long.
+    case streakAndRecord
+
+    var isAtLeast: Bool { self == .streakAndRecord }
 }

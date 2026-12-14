@@ -290,7 +290,7 @@ struct TodayScreen: View {
             .accessibilityAddTraits(.isHeader)
             HStack(spacing: 12) {
                 // The streak lives in the Bilan, on the month in progress (#445).
-                TodayStreakBadge(streak: snapshot.streak, bestStreak: snapshot.bestStreak) {
+                TodayStreakBadge(streak: snapshot.streak, bestStreak: snapshot.bestStreak, limit: snapshot.streakLimit) {
                     RecapRouter.shared.open(.month)
                 }
                 Button { isShowingSettings = true } label: {

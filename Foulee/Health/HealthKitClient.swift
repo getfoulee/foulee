@@ -38,6 +38,11 @@ nonisolated struct HealthKitClient: Sendable {
     /// minutes for days that had no exercise (so charts/streaks see gaps).
     var dailyMinutes: @Sendable (_ daysBack: Int) async throws -> [DailyMinutes]
 
+    /// The first day Santé lets Foulée read the streak's minutes and workouts
+    /// from, when the user opened only part of their history (#1055, iOS 27);
+    /// `nil` with the whole of it, before iOS 27, or when Santé does not say.
+    var historyStart: @Sendable () async -> Date? = { nil }
+
     /// Workouts of a `WorkoutActivityFilter` type (walk, run, hike) started
     /// in the last `daysBack` days (today included), newest first. Covers
     /// sessions from Foulée, Forme and the Apple Watch — anything in

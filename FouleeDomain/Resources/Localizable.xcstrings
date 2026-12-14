@@ -3108,6 +3108,26 @@
           }
         }
       }
+    },
+    "Historique limité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limited history"
+          }
+        }
+      }
+    },
+    "Santé ne partage qu'une partie de ton historique : ta série et ton record peuvent être plus longs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health shares only part of your history: your streak and your record may be longer."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
