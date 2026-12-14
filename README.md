@@ -462,7 +462,7 @@ secrets the workflows need.
 
 - **Commits** — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:`, `ci:`)
 - **PRs** — small, focused, one PR per task
-- **Style** — SwiftLint + `swift-format` (CI-enforced)
+- **Style** — SwiftLint enforces every rule, in CI and in `tools/check_build.sh`; `.swift-format` only lays code out (Xcode's « Format File »), at SwiftLint's 140 columns, with its own rules off so no rule is applied by both
 - **Errors** — no `try`/`catch` blocks; use `throws` + propagation, `Result`, or `do { try await … }` at the highest sensible boundary only
 - **Shared code** — models and pure logic go in `FouleeDomain`, tested on macOS; what other targets use is `public` ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md))
 - **Sports and metrics** — a sport is a `SportDescriptor`, a day metric a `MetricID`, both in `FouleeDomain`; adding one never adds a `switch` to a view. System clients go in `FouleeHealth` (one `WorkoutEngine` for the iPhone and the watch), shared UI in `FouleeDesignSystem` ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md))
