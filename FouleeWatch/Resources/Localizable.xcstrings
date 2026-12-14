@@ -2446,16 +2446,6 @@
         }
       }
     },
-    "%@, série %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, set %lld"
-          }
-        }
-      }
-    },
     "Annuler la séance" : {
       "localizations" : {
         "en" : {

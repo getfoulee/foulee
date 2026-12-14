@@ -56,7 +56,7 @@ nonisolated public extension TimeInterval {
 ///
 /// A free function like `litres`, because there is no natural receiver — the
 /// argument is already the answer, only unformatted.
-nonisolated public func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval) -> String {
+nonisolated func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval) -> String {
     let rounded = Int((secondsPerKm / step).rounded() * step)
     return String(format: "%d'%02d\"/km", rounded / 60, rounded % 60)
 }
@@ -97,7 +97,7 @@ nonisolated public func cadenceText(stepsPerSecond: Double) -> String? {
 /// The cadence as VoiceOver says it: « 165 pas par minute », `nil` where
 /// `cadenceText(steps:over:)` is. « pas/min » is read out symbol by symbol
 /// (issue #600).
-nonisolated public func spokenCadenceText(steps: Int, over elapsed: TimeInterval, locale: Locale = .app) -> String? {
+nonisolated func spokenCadenceText(steps: Int, over elapsed: TimeInterval, locale: Locale = .app) -> String? {
     stepsPerSecond(steps: steps, over: elapsed).flatMap { spokenCadenceText(stepsPerSecond: $0, locale: locale) }
 }
 
@@ -137,7 +137,7 @@ nonisolated public extension Double {
 
 /// « 24 km/h » from a speed given as seconds per kilometre (#749): a ride's
 /// speed, to the kilometre per hour, which is all a wrist claims honestly.
-nonisolated public func speedText(secondsPerKm: TimeInterval) -> String {
+nonisolated func speedText(secondsPerKm: TimeInterval) -> String {
     kitText("\(Int((3_600 / secondsPerKm).rounded()))\u{00A0}km/h")
 }
 

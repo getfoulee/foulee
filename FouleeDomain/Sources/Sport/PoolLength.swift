@@ -51,7 +51,7 @@ nonisolated public enum PoolLengthPreference {
 
 /// SWOLF, a swim's efficiency (#751): the seconds and the strokes a length
 /// takes, added. Lower is better. `nil` before a first length.
-nonisolated public func swolf(duration: TimeInterval, strokes: Int, laps: Int) -> Int? {
+nonisolated func swolf(duration: TimeInterval, strokes: Int, laps: Int) -> Int? {
     guard laps > 0 else { return nil }
     return Int(((duration + Double(strokes)) / Double(laps)).rounded())
 }
