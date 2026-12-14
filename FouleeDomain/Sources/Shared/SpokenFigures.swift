@@ -16,7 +16,7 @@ nonisolated public func spokenStreakText(days: Int, locale: Locale = .app) -> St
 
 /// « 128 battements par minute », or « Fréquence cardiaque indisponible »
 /// before the first reading — a bare « — » is read « tiret ».
-nonisolated public func spokenHeartRateText(_ beatsPerMinute: Int?, locale: Locale = .app) -> String {
+nonisolated func spokenHeartRateText(_ beatsPerMinute: Int?, locale: Locale = .app) -> String {
     guard let beatsPerMinute else { return kitText("Fréquence cardiaque indisponible", locale: locale) }
     return kitText("\(beatsPerMinute) battements par minute", locale: locale)
 }
