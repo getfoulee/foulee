@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.66",
+    "items": [
+      {
+        "icon": "xmark.circle",
+        "title": {
+          "fr": "Annuler une séance",
+          "en": "Discard a session"
+        },
+        "text": {
+          "fr": "Lancée par erreur sur la montre ? Rien ne part dans Santé.",
+          "en": "Started by mistake on the watch? Nothing reaches Health."
+        }
+      },
+      {
+        "icon": "square.and.arrow.up",
+        "title": {
+          "fr": "Partager une séance",
+          "en": "Share a session"
+        },
+        "text": {
+          "fr": "Une image avec tes chiffres et ton parcours, sans carte.",
+          "en": "A picture with your figures and your route, with no map."
+        }
+      },
+      {
+        "icon": "speaker.wave.2",
+        "title": {
+          "fr": "Chaque kilomètre annoncé",
+          "en": "Each kilometre announced"
+        },
+        "text": {
+          "fr": "Ta montre te dit ton temps dans tes écouteurs.",
+          "en": "Your watch tells you your time in your earphones."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.65",
     "items": [
       {
