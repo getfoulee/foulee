@@ -1,7 +1,6 @@
-import FouleeDomain
 import Foundation
 import Testing
-@testable import Foulee
+@testable import FouleeDomain
 
 /// Where the day's intake stands against the hydration window (issue #353).
 @Suite("Hydration pace")

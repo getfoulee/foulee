@@ -1,10 +1,9 @@
-import FouleeDomain
 import Foundation
 
 /// Where today's intake stands against the hydration window (issue #353): the
 /// goal spread evenly from the window's start to its end, compared with what
 /// was drunk so far. Pure, so the card only has to say it.
-nonisolated enum HydrationPace: Equatable, Sendable {
+nonisolated public enum HydrationPace: Equatable, Sendable {
     /// Before the window, nothing drunk yet: the day has not started.
     case notStarted(TimeOfDay)
     /// Within a glass of the expected intake.
@@ -18,12 +17,17 @@ nonisolated enum HydrationPace: Equatable, Sendable {
 
     /// The hours the goal is spread over — the reminders' own window. Not a
     /// `ClosedRange`: nothing stops Réglages from ending it before it starts.
-    struct Window: Equatable, Sendable {
-        var start: TimeOfDay
-        var end: TimeOfDay
+    public struct Window: Equatable, Sendable {
+        public var start: TimeOfDay
+        public var end: TimeOfDay
+
+        public init(start: TimeOfDay, end: TimeOfDay) {
+            self.start = start
+            self.end = end
+        }
     }
 
-    static func evaluate(
+    public static func evaluate(
         intakeML: Int,
         goalML: Int,
         glassML: Int,
@@ -43,7 +47,7 @@ nonisolated enum HydrationPace: Equatable, Sendable {
 
     /// Share of the window behind `now`, `0...1`. A window that ends where it
     /// starts, or before, counts as over once its start has passed.
-    static func elapsedFraction(of window: Window, at now: Date, calendar: Calendar = .current) -> Double {
+    public static func elapsedFraction(of window: Window, at now: Date, calendar: Calendar = .current) -> Double {
         let parts = calendar.dateComponents([.hour, .minute], from: now)
         let minutes = Double((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
         let start = Double(window.start.rawMinutes)
@@ -53,13 +57,13 @@ nonisolated enum HydrationPace: Equatable, Sendable {
     }
 
     /// What the card says.
-    var text: String {
+    public var text: String {
         switch self {
-        case .notStarted(let start): String(localized: "Ta journée d'hydratation commence à \(Self.clock(start))")
-        case .onTrack: String(localized: "Pile dans ton rythme")
-        case .ahead: String(localized: "En avance sur ton rythme")
-        case .behind(let glasses): String(localized: "\(glasses) verres de retard")
-        case .reached: String(localized: "Objectif atteint")
+        case .notStarted(let start): kitText( "Ta journée d'hydratation commence à \(Self.clock(start))")
+        case .onTrack: kitText( "Pile dans ton rythme")
+        case .ahead: kitText( "En avance sur ton rythme")
+        case .behind(let glasses): kitText( "\(glasses) verres de retard")
+        case .reached: kitText( "Objectif atteint")
         }
     }
 
@@ -69,7 +73,7 @@ nonisolated enum HydrationPace: Equatable, Sendable {
         return time.minute == 0 ? "\(time.hour) h" : String(format: "%d h %02d", time.hour, time.minute)
     }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .notStarted: "sunrise"
         case .onTrack: "checkmark.circle"
