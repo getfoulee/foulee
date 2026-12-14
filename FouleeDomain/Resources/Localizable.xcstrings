@@ -3209,6 +3209,26 @@
         }
       }
     },
+    "bpm · Z%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bpm · Z%lld"
+          }
+        }
+      }
+    },
+    "%@, zone %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, zone %lld"
+          }
+        }
+      }
+    },
     "%lld j" : {
       "localizations" : {
         "fr" : {

@@ -78,6 +78,8 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var currentLeg = WatchActivityTotals.zero
     /// The average heart rate of the leg in flight (#1022).
     @ObservationIgnored var currentLegHeartRate: Double?
+    /// The live heart-rate zone and the builder that stated it (#1057).
+    @ObservationIgnored var liveZone: (builder: ObjectIdentifier, number: Int)?
     /// A confirmed change waiting to become a leg (#265): a leg shorter than
     /// `minimumLegDuration` is noise, and each costs a permanent workout.
     /// Dated from the boundary, timed from the decision (#331).
@@ -351,7 +353,9 @@ final class WatchWorkoutStore: NSObject {
         // The barometer only where it is read (#1043).
         climb.start(clock: clock, measuring: activity.sport.descriptor.readsAltitude)
     }
+}
 
+extension WatchWorkoutStore {
     func ingest(builder: HKLiveWorkoutBuilder) {
         // A closed leg's builder can still deliver one last batch. `currentLeg`
         // now stands for the *new* leg, so writing the old one's totals into it
@@ -378,6 +382,7 @@ final class WatchWorkoutStore: NSObject {
         applyOutingTotals(to: &metrics, at: now)
         metrics.heartRate = builder.mostRecent(of: .heartRate, in: HKUnit(from: "count/min")).map(Int.init)
         currentLegHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
+        metrics.heartRateZone = liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0.number : nil }
         // A bike sensor's, `nil` without one (#749).
         metrics.power = builder.mostRecent(of: .cyclingPower, in: .watt()).map(Int.init)
         metrics.cadence = builder.mostRecent(of: .cyclingCadence, in: HKUnit(from: "count/min")).map(Int.init)

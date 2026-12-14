@@ -9,6 +9,8 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     var distanceMeters: Double
     var activeCalories: Int
     var heartRate: Int?
+    /// The live heart-rate zone (#1057), `nil` before watchOS 27 or a zone.
+    var heartRateZone: Int?
     /// A bike sensor's last power in watts and cadence in turns a minute
     /// (#749), `nil` without one.
     var power: Int?
@@ -315,6 +317,7 @@ nonisolated extension WatchWorkoutMetrics {
             distanceMeters: distanceMeters,
             activeCalories: activeCalories,
             heartRate: heartRate,
+            heartRateZone: heartRateZone,
             climbMeters: climbMeters,
             descentMeters: descentMeters
         )

@@ -66,3 +66,27 @@ nonisolated public struct HeartRateZones: Equatable, Sendable {
         totalSeconds > 0 ? zone.seconds / totalSeconds : 0
     }
 }
+
+// MARK: - Live zone (#1057)
+
+public extension HeartRateZones {
+    /// The zone's number, 1 for the lowest, from HealthKit's `index` among
+    /// those of its configuration: the indices need not start at 1.
+    static func number(ofIndex index: Int, among indices: [Int]) -> Int? {
+        indices.sorted().firstIndex(of: index).map { $0 + 1 }
+    }
+
+    /// « bpm · Z2 », under the live heart rate; « bpm » before a zone.
+    static func liveUnitText(zone: Int?, locale: Locale = .app) -> String {
+        guard let zone else { return "bpm" }
+        return kitText("bpm · Z\(zone)", locale: locale)
+    }
+}
+
+/// « 142 battements par minute, zone 2 » for VoiceOver; the zone left out
+/// before HealthKit states one.
+nonisolated public func spokenHeartRateText(_ beatsPerMinute: Int?, zone: Int?, locale: Locale = .app) -> String {
+    let rate = spokenHeartRateText(beatsPerMinute, locale: locale)
+    guard let zone, beatsPerMinute != nil else { return rate }
+    return kitText("\(rate), zone \(zone)", locale: locale)
+}
