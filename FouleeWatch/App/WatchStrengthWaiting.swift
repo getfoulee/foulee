@@ -33,7 +33,7 @@ struct WatchStrengthWaiting: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text("Règle l'objectif de la série"))
             if status.planned == nil {
-                Button("Changer d'exercice", systemImage: "arrow.left.arrow.right", action: onChangeExercise)
+                Button("Changer d'exercice", systemImage: FouleeIcon.swap, action: onChangeExercise)
                     .accessibilityHint(Text("Choisis l'exercice de la série à venir"))
             }
         }

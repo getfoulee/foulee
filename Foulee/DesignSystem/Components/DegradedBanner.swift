@@ -10,7 +10,7 @@ struct DegradedBanner: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: FouleeIcon.warning)
                 .font(.callout)
                 .foregroundStyle(FouleeColor.warning)
                 .accessibilityHidden(true)

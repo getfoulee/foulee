@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import Foundation
 
@@ -41,7 +42,7 @@ nonisolated enum MirroredDevice: Equatable, Sendable {
     var icon: String {
         switch self {
         case .appleWatch: "applewatch"
-        case .garmin: "watch.analog"
+        case .garmin: FouleeIcon.watchFace
         }
     }
 }

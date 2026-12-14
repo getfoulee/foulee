@@ -34,7 +34,7 @@ where Attributes.ContentState == SessionActivityState {
                         SessionClock(state: context.state)
                             .font(.system(.title2, design: .rounded, weight: .semibold))
                     } icon: {
-                        Image(systemName: context.state.isPaused ? "pause.fill" : context.attributes.glyph)
+                        Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
                             .foregroundStyle(.tint)
                     }
                 }
@@ -79,7 +79,7 @@ where Attributes.ContentState == SessionActivityState {
                         statCell(
                             value: "\(context.attributes.goalMinutes)",
                             label: String(localized: "min objectif"),
-                            icon: "target",
+                            icon: FouleeIcon.target,
                             spoken: spokenGoalText(minutes: context.attributes.goalMinutes)
                         )
                     }
@@ -98,7 +98,7 @@ where Attributes.ContentState == SessionActivityState {
     /// The activity's glyph, or pause, named for VoiceOver by the session's
     /// title: « Ta marche », « Ta course · En pause » (issue #601).
     private func sessionGlyph(_ context: ActivityViewContext<Attributes>) -> some View {
-        Image(systemName: context.state.isPaused ? "pause.fill" : context.attributes.glyph)
+        Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
             .foregroundStyle(.tint)
             .accessibilityLabel(context.attributes.title(isPaused: context.state.isPaused))
     }
@@ -138,7 +138,7 @@ struct LockScreenView: View {
                     // `SessionActivityContent` so the Dynamic Island above
                     // draws the same figure this row does.
                     attributes.title(isPaused: state.isPaused),
-                    systemImage: state.isPaused ? "pause.fill" : attributes.glyph
+                    systemImage: state.isPaused ? FouleeIcon.pause : attributes.glyph
                 )
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(.primary)

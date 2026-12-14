@@ -23,7 +23,7 @@ struct WatchExercisePicker<Header: View>: View {
             header()
             // One tap from the list (#1034), the same words wherever it is
             // offered; the set it leaves unnamed reads « Exercice libre ».
-            Button("Sans exercice", systemImage: "figure.strengthtraining.traditional") { onChoose(nil) }
+            Button("Sans exercice", systemImage: ActivityGlyph.strength) { onChoose(nil) }
             if !library.recent.isEmpty {
                 Section("Récents") {
                     ForEach(library.recent) { row($0) }

@@ -93,7 +93,7 @@ struct WeatherDetailSheet: View {
 
     private var unavailable: some View {
         VStack(spacing: 16) {
-            Image(systemName: "cloud.fill")
+            Image(systemName: FouleeIcon.cloud)
                 .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)

@@ -82,7 +82,7 @@ struct WatchKilometreAlert: View {
                     .padding(.top, 2)
             }
             if !split.activityText.isEmpty {
-                Label(split.activityText, systemImage: split.activity?.icon ?? "figure.mixed.cardio")
+                Label(split.activityText, systemImage: split.activity?.icon ?? FouleeIcon.mixedCardio)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(split.activity?.tint ?? .secondary)
             }

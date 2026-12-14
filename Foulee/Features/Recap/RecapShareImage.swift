@@ -60,7 +60,7 @@ struct RecapShareImage: View {
             Spacer(minLength: 14)
             stats
             if let bestDay = card.bestDay {
-                Label(bestDay, systemImage: "trophy.fill")
+                Label(bestDay, systemImage: FouleeIcon.record)
                     .font(.system(size: format.isStory ? 15 : 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(FouleeColor.warning)
                     .padding(.top, 10)

@@ -33,7 +33,7 @@ struct HydrationActionToast: View {
         ZStack(alignment: .top) {
             if let message {
                 HStack(spacing: 12) {
-                    Label(message, systemImage: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    Label(message, systemImage: isError ? FouleeIcon.warning : FouleeIcon.done)
                     if let undo {
                         Button("Annuler") { take(back: undo) }
                             .font(FouleeFont.footnote.weight(.bold))
@@ -85,7 +85,7 @@ struct HydrationActionToast: View {
     }
 
     private var tint: Color {
-        isError ? .orange : .teal
+        isError ? FouleeColor.attention : FouleeColor.water
     }
 
     /// Delete the glass, then say how it went in the same toast.

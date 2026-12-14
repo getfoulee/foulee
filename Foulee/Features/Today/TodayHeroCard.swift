@@ -161,7 +161,7 @@ struct TodayHeroCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Chip(
                     label: "Jour de repos",
-                    systemIcon: "moon.stars.fill",
+                    systemIcon: FouleeIcon.evening,
                     tint: ReadablePalette.indigoText,
                     fill: FouleeColor.accentSecondary.opacity(0.16)
                 )
@@ -270,19 +270,19 @@ struct TodayHeroCard: View {
                 Button {
                     snooze(30 * 60)
                 } label: {
-                    Label("Dans 30 minutes", systemImage: "clock")
+                    Label("Dans 30 minutes", systemImage: FouleeIcon.clock)
                 }
                 Button {
                     snooze(60 * 60)
                 } label: {
-                    Label("Dans 1 heure", systemImage: "clock")
+                    Label("Dans 1 heure", systemImage: FouleeIcon.clock)
                 }
             }
             if remindersBlocked {
                 Button {
                     onOpenNotificationSettings()
                 } label: {
-                    Label("Autoriser dans Réglages", systemImage: "gear")
+                    Label("Autoriser dans Réglages", systemImage: FouleeIcon.settingsOutline)
                 }
             }
             Button(role: notificationsEnabled ? .destructive : nil) {
@@ -290,11 +290,11 @@ struct TodayHeroCard: View {
             } label: {
                 Label(
                     notificationsEnabled ? "Désactiver les rappels" : "Activer les rappels",
-                    systemImage: notificationsEnabled ? "bell.slash" : "bell"
+                    systemImage: notificationsEnabled ? FouleeIcon.notificationsOffOutline : "bell"
                 )
             }
         } label: {
-            Image(systemName: notificationsEnabled && !remindersBlocked ? "bell.fill" : "bell.slash.fill")
+            Image(systemName: notificationsEnabled && !remindersBlocked ? FouleeIcon.bell : FouleeIcon.notificationsOff)
                 .font(.system(size: 20))
                 .foregroundStyle(bellStyle)
                 .frame(width: 50, height: 50)
@@ -307,7 +307,7 @@ struct TodayHeroCard: View {
     }
 
     private var bellStyle: some ShapeStyle {
-        if remindersBlocked { return AnyShapeStyle(.orange) }
+        if remindersBlocked { return AnyShapeStyle(FouleeColor.flame) }
         return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
     }
 

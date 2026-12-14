@@ -24,13 +24,6 @@ struct HydrationWidget: Widget {
         .description("Ton eau bue du jour, par rapport à ton objectif.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
     }
-
-    static let waterGradient = LinearGradient(
-        colors: [Color(red: 0x5A / 255, green: 0xC8 / 255, blue: 0xFA / 255),
-                 Color(red: 0x32 / 255, green: 0xAD / 255, blue: 0xE6 / 255),
-                 Color(red: 0x00 / 255, green: 0x78 / 255, blue: 0xA8 / 255)],
-        startPoint: .topLeading, endPoint: .bottomTrailing
-    )
 }
 
 nonisolated struct HydrationEntry: TimelineEntry, Sendable {
@@ -121,14 +114,14 @@ struct HydrationWidgetView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                Image(systemName: "drop").font(.system(size: 13, weight: .semibold))
+                Image(systemName: FouleeIcon.waterOutline).font(.system(size: 13, weight: .semibold))
             }
         case .accessoryRectangular:
-            Label("Hydratation à activer", systemImage: "drop")
+            Label("Hydratation à activer", systemImage: FouleeIcon.waterOutline)
                 .font(.system(size: 13, weight: .semibold))
         case .systemSmall:
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "drop")
+                Image(systemName: FouleeIcon.waterOutline)
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
                 Text("Hydratation").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
@@ -138,7 +131,7 @@ struct HydrationWidgetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
         default:
-            Label("Hydratation à activer", systemImage: "drop")
+            Label("Hydratation à activer", systemImage: FouleeIcon.waterOutline)
         }
     }
 
@@ -147,7 +140,7 @@ struct HydrationWidgetView: View {
             AccessoryWidgetBackground()
             ring(lineWidth: 5)
                 .padding(3)
-            Image(systemName: "drop.fill").font(.system(size: 11, weight: .bold))
+            Image(systemName: FouleeIcon.water).font(.system(size: 11, weight: .bold))
         }
     }
 
@@ -156,7 +149,7 @@ struct HydrationWidgetView: View {
             HStack(spacing: 8) {
                 ring(lineWidth: 4).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 1) {
-                    Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: "drop.fill")
+                    Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
                     Text("\(Int((progress * 100).rounded())) % de l'objectif")
                 }
                 .font(.system(size: 12, weight: .semibold))
@@ -172,7 +165,7 @@ struct HydrationWidgetView: View {
     private var rectangularAddButton: some View {
         addGlassButton { glassML in
             VStack(spacing: 0) {
-                Image(systemName: "drop.fill").font(.system(size: 11, weight: .bold))
+                Image(systemName: FouleeIcon.water).font(.system(size: 11, weight: .bold))
                 Text("+\(glassML)").font(.system(size: 10, weight: .bold, design: .rounded))
             }
             .padding(.horizontal, 6)
@@ -182,16 +175,16 @@ struct HydrationWidgetView: View {
     }
 
     private var inlineView: some View {
-        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: "drop.fill")
+        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
     }
 
     private var smallView: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack {
                 ring(lineWidth: 9)
-                Image(systemName: "drop.fill")
+                Image(systemName: FouleeIcon.water)
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(Color(red: 0x5A / 255, green: 0xC8 / 255, blue: 0xFA / 255))
+                    .foregroundStyle(FouleeColor.water)
                     .widgetAccentable()
             }
             .frame(width: 60, height: 60)
@@ -212,7 +205,7 @@ struct HydrationWidgetView: View {
 
     private var smallAddButton: some View {
         addGlassButton { glassML in
-            Label("+\(glassML) ml", systemImage: "drop.fill")
+            Label("+\(glassML) ml", systemImage: FouleeIcon.water)
                 .font(.system(size: 11, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 9)
@@ -236,6 +229,6 @@ struct HydrationWidgetView: View {
     }
 
     private func ring(lineWidth: CGFloat) -> some View {
-        WidgetRing(progress: progress, lineWidth: lineWidth, gradient: HydrationWidget.waterGradient)
+        WidgetRing(progress: progress, lineWidth: lineWidth, gradient: FouleeColor.waterGradient)
     }
 }

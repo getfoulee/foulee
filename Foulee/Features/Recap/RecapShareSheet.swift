@@ -82,7 +82,7 @@ struct SharePictureLink: View {
             message: Text(message),
             preview: SharePreview(previewTitle, image: picture)
         ) {
-            Label("Partager", systemImage: "square.and.arrow.up")
+            Label("Partager", systemImage: FouleeIcon.share)
                 .font(FouleeFont.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 50)

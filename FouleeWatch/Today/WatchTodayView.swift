@@ -33,7 +33,7 @@ struct WatchTodayView: View {
                 if let errorMessage {
                     Text(errorMessage)
                         .font(.caption2)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(FouleeColor.stop)
                         .multilineTextAlignment(.center)
                 }
                 WatchOtherSportButton(choose: onChooseSport)
@@ -58,9 +58,9 @@ struct WatchTodayView: View {
     private var streakHero: some View {
         VStack(spacing: 2) {
             HStack(spacing: 6) {
-                Image(systemName: "flame.fill")
+                Image(systemName: FouleeIcon.flame)
                     .scaledSystemFont(size: 20, weight: .bold)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(FouleeColor.flame)
                 Text(verbatim: StreakText.figure(store.streak, isAtLeast: store.streakIsAtLeast))
                     .scaledNumericFont(size: 34, weight: .bold)
                     .lineLimit(1)

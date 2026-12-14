@@ -39,7 +39,7 @@ struct ChallengeSheet: View {
                     form
                     if !store.upcoming.isEmpty { upcoming }
                 } else {
-                    Label("Il faut une Apple Watch jumelée pour planifier un défi.", systemImage: "applewatch.slash")
+                    Label("Il faut une Apple Watch jumelée pour planifier un défi.", systemImage: FouleeIcon.noWatch)
                         .font(FouleeFont.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -85,7 +85,7 @@ struct ChallengeSheet: View {
                 RemedyButton(remedy: .openSettings)
             }
         }
-        PrimaryButton(title: "Planifier", systemIcon: "calendar.badge.plus") {
+        PrimaryButton(title: "Planifier", systemIcon: FouleeIcon.calendarAdd) {
             Task {
                 if await store.schedule(challenge) { scheduledCount += 1 }
             }
@@ -112,7 +112,7 @@ struct ChallengeSheet: View {
                     Button {
                         Task { await store.remove(scheduled) }
                     } label: {
-                        Image(systemName: "trash")
+                        Image(systemName: FouleeIcon.delete)
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.pressable)

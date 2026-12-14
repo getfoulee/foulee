@@ -41,9 +41,9 @@ struct WatchFinishedView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Image(systemName: saveFailed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                Image(systemName: saveFailed ? FouleeIcon.warning : FouleeIcon.done)
                     .font(.system(size: saveFailed ? 32 : 40, weight: .bold))
-                    .foregroundStyle(saveFailed ? AnyShapeStyle(.orange) : AnyShapeStyle(Color("AccentColor")))
+                    .foregroundStyle(saveFailed ? AnyShapeStyle(FouleeColor.attention) : AnyShapeStyle(Color("AccentColor")))
                     .accessibilityHidden(true)
                 // « Sortie » outdoors, « Séance » in a gym or a pool (#1023):
                 // this line already wraps to two on the smallest watch.

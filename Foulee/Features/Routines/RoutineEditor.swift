@@ -91,7 +91,7 @@ private struct StrengthRoutineFields: View {
         .onDelete { exercises.remove(atOffsets: $0) }
         .onMove { exercises.move(fromOffsets: $0, toOffset: $1) }
         Section {
-            Button("Ajouter un exercice", systemImage: "plus") {
+            Button("Ajouter un exercice", systemImage: FouleeIcon.add) {
                 let last = exercises.last
                 exercises.append(RoutineExercise(
                     exercise: last?.exercise ?? StrengthCatalog.all[0].id,

@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeHealth
 import FouleeDomain
 @preconcurrency import HealthKit
@@ -105,20 +106,20 @@ struct WatchHydrationView: View {
     private var circular: some View {
         Gauge(
             value: progress,
-            label: { Image(systemName: "drop.fill") },
+            label: { Image(systemName: FouleeIcon.water) },
             currentValueLabel: {
                 Text(litres(entry.waterML)).minimumScaleFactor(0.5)
             }
         )
         .gaugeStyle(.accessoryCircular)
-        .tint(.teal)
+        .tint(FouleeColor.water)
     }
 
     private var rectangular: some View {
         HStack(spacing: 8) {
-            Image(systemName: "drop.fill")
+            Image(systemName: FouleeIcon.water)
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.teal)
+                .foregroundStyle(FouleeColor.water)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(litres(entry.waterML)) / \(litres(entry.goalML)) L")
                     .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
@@ -130,6 +131,6 @@ struct WatchHydrationView: View {
     }
 
     private var inline: some View {
-        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: "drop.fill")
+        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
     }
 }

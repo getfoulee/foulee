@@ -30,7 +30,7 @@ struct StrengthSetsEditor: View {
                 }
                 .onDelete { sets.remove(atOffsets: $0) }
                 Section {
-                    Button("Ajouter une série", systemImage: "plus") { addSet() }
+                    Button("Ajouter une série", systemImage: FouleeIcon.add) { addSet() }
                 }
             }
             .navigationTitle("Séries")

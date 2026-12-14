@@ -129,7 +129,7 @@ struct GarminSetupSheet: View {
     private var caveatsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             caveat(
-                icon: "clock.arrow.circlepath",
+                icon: FouleeIcon.history,
                 title: "Deux semaines d'historique",
                 detail: """
                     À l'activation, Santé importe tes données Garmin des deux semaines précédentes. \
@@ -137,7 +137,7 @@ struct GarminSetupSheet: View {
                     """
             )
             caveat(
-                icon: "arrow.triangle.2.circlepath",
+                icon: FouleeIcon.sync,
                 title: "Garmin Connect doit être ouverte",
                 detail: """
                     Le transfert vers Santé n'a lieu que quand l'app est au premier plan. Fermée, il se \
@@ -200,7 +200,7 @@ struct GarminSetupLink: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
+                Image(systemName: FouleeIcon.chevron)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }

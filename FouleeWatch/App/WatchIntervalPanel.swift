@@ -28,13 +28,13 @@ struct WatchIntervalPanel: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 if case .open? = status.remaining {
-                    Button("Suivant", systemImage: "forward.end.fill", action: onNext)
+                    Button("Suivant", systemImage: FouleeIcon.skip, action: onNext)
                         .tint(step.kind.tint)
                 }
             }
             .task(id: status.endsAt) { await countDown() }
         } else {
-            Label("Intervalles terminés", systemImage: "checkmark")
+            Label("Intervalles terminés", systemImage: FouleeIcon.check)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(FouleeColor.success)
         }

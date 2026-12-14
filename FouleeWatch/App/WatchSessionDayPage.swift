@@ -60,9 +60,9 @@ struct WatchSessionDayPage: View {
     /// would make every future change to the home a change to a session screen.
     private var streak: some View {
         HStack(spacing: 5) {
-            Image(systemName: "flame.fill")
+            Image(systemName: FouleeIcon.flame)
                 .scaledSystemFont(size: 15, weight: .bold)
-                .foregroundStyle(.orange)
+                .foregroundStyle(FouleeColor.flame)
             Text(verbatim: StreakText.figure(today.streak, isAtLeast: today.streakIsAtLeast))
                 .scaledNumericFont(size: 24, weight: .bold)
             Text("j de série")

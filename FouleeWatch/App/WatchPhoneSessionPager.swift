@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import MapKit
 import SwiftUI
@@ -61,7 +62,7 @@ private struct WatchPhoneSessionControlsPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Label("Séance de l'iPhone", systemImage: "iphone")
+                Label("Séance de l'iPhone", systemImage: FouleeIcon.phone)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 WatchSessionClock(metrics: metrics, size: 22)
@@ -70,15 +71,15 @@ private struct WatchPhoneSessionControlsPage: View {
                 HStack(alignment: .top, spacing: 16) {
                     WatchControlButton(
                         title: "Terminer",
-                        systemImage: "xmark",
-                        tint: .red,
+                        systemImage: FouleeIcon.close,
+                        tint: FouleeColor.stop,
                         role: .destructive,
                         action: { onCommand(.stop) }
                     )
                     WatchControlButton(
                         title: isPaused ? "Reprendre" : "Pause",
-                        systemImage: isPaused ? "play.fill" : "pause.fill",
-                        tint: isPaused ? .green : .yellow,
+                        systemImage: isPaused ? FouleeIcon.play : FouleeIcon.pause,
+                        tint: isPaused ? FouleeColor.resume : FouleeColor.pausing,
                         action: { onCommand(isPaused ? .resume : .pause) }
                     )
                 }
@@ -122,7 +123,7 @@ private struct WatchPhoneSessionRoutePage: View {
                 }
             } else {
                 VStack(spacing: 6) {
-                    Image(systemName: "location")
+                    Image(systemName: FouleeIcon.locationOutline)
                         .font(.title2)
                         .foregroundStyle(.tint)
                     Text("Tracé en attente")

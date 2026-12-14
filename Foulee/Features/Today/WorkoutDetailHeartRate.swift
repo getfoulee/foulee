@@ -73,7 +73,7 @@ struct WorkoutDetailHeartRate: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Image(systemName: "heart.fill")
+            Image(systemName: FouleeIcon.heart)
                 .font(.system(.callout, weight: .bold))
                 .foregroundStyle(FouleeColor.danger)
             Text("Fréquence cardiaque")

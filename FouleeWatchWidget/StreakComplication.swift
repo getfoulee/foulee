@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 import WidgetKit
@@ -49,9 +50,9 @@ struct StreakComplicationView: View {
 
     private var circularView: some View {
         VStack(spacing: 0) {
-            Image(systemName: "flame.fill")
+            Image(systemName: FouleeIcon.flame)
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.orange)
+                .foregroundStyle(FouleeColor.flame)
             Text(verbatim: entry.figure)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
@@ -63,9 +64,9 @@ struct StreakComplicationView: View {
 
     private var rectangularView: some View {
         HStack(spacing: 8) {
-            Image(systemName: "flame.fill")
+            Image(systemName: FouleeIcon.flame)
                 .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(.orange)
+                .foregroundStyle(FouleeColor.flame)
             VStack(alignment: .leading, spacing: 0) {
                 Text(entry.daysText)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
@@ -78,6 +79,6 @@ struct StreakComplicationView: View {
     }
 
     private var inlineView: some View {
-        Label(entry.inARowText, systemImage: "flame.fill")
+        Label(entry.inARowText, systemImage: FouleeIcon.flame)
     }
 }

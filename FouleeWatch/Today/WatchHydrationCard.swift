@@ -16,14 +16,14 @@ struct WatchHydrationCard: View {
         VStack(spacing: 6) {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
-                    Image(systemName: "drop.fill")
+                    Image(systemName: FouleeIcon.water)
                         .scaledSystemFont(size: 13, weight: .bold)
-                        .foregroundStyle(.teal)
+                        .foregroundStyle(FouleeColor.water)
                     Text("\(litres(store.waterML)) / \(litres(store.hydrationGoalML)) L")
                         .scaledNumericFont(size: 15, weight: .semibold)
                     Spacer()
                 }
-                ProgressView(value: progress).tint(.teal)
+                ProgressView(value: progress).tint(FouleeColor.water)
             }
             // One element, read as the iPhone's card says it: « 0,9 / 2 L »
             // came out as « 0,9 barre oblique 2 L », then a bare percentage
@@ -42,17 +42,17 @@ struct WatchHydrationCard: View {
                 Button {
                     Task { await store.logGlass() }
                 } label: {
-                    Label("J'ai bu", systemImage: "drop.fill")
+                    Label("J'ai bu", systemImage: FouleeIcon.water)
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.teal)
+                .tint(FouleeColor.water)
             }
             if let hydrationError = store.hydrationError {
                 Text(hydrationError)
                     .font(.caption2)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(FouleeColor.stop)
                     .multilineTextAlignment(.center)
             }
         }

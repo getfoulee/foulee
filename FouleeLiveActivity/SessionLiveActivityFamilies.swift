@@ -32,7 +32,7 @@ private struct SmallSessionView: View {
                 SessionClock(state: state)
                     .font(.system(.headline, design: .rounded, weight: .semibold))
             } icon: {
-                Image(systemName: state.isPaused ? "pause.fill" : attributes.glyph)
+                Image(systemName: state.isPaused ? FouleeIcon.pause : attributes.glyph)
                     .foregroundStyle(.tint)
                     .accessibilityLabel(attributes.title(isPaused: state.isPaused))
             }

@@ -74,7 +74,7 @@ struct RecapChangeChip: View {
             Label {
                 Text(percent == 0 ? "=" : "\(abs(percent)) %")
             } icon: {
-                Image(systemName: percent == 0 ? "equal" : (isUp ? "arrow.up" : "arrow.down"))
+                Image(systemName: percent == 0 ? "equal" : (isUp ? FouleeIcon.up : FouleeIcon.down))
             }
             .font(FouleeFont.caption.weight(.bold))
             .foregroundStyle(isUp ? FouleeColor.success : Color.secondary)

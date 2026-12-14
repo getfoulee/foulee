@@ -191,7 +191,7 @@ struct RecapHighlights: View {
         HStack(spacing: 12) {
             if let best = recap.bestDay {
                 tile(
-                    icon: "trophy.fill",
+                    icon: FouleeIcon.record,
                     tint: FouleeColor.warning,
                     title: "Meilleur jour",
                     value: durationText(minutes: best.minutes),
@@ -240,7 +240,7 @@ struct RecapHydration: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "drop.fill")
+                Image(systemName: FouleeIcon.water)
                     .foregroundStyle(FouleeColor.water)
                 Text("\(litres(water.averageML)) L")
                     .scaledNumericFont(size: 26)

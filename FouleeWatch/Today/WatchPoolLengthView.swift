@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -69,7 +70,7 @@ struct WatchPoolLengthButton: View {
                 Text(pool.label)
                 Spacer()
                 if isCurrent {
-                    Image(systemName: "checkmark")
+                    Image(systemName: FouleeIcon.check)
                         .accessibilityHidden(true)
                 }
             }

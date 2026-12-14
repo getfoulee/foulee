@@ -43,15 +43,15 @@ struct WatchSessionControlsPage: View {
                 HStack(alignment: .top, spacing: 16) {
                     WatchControlButton(
                         title: "Arrêter",
-                        systemImage: "xmark",
-                        tint: .red,
+                        systemImage: FouleeIcon.close,
+                        tint: FouleeColor.stop,
                         role: .destructive,
                         action: onStop
                     )
                     WatchControlButton(
                         title: metrics.isPaused ? "Reprendre" : "Pause",
-                        systemImage: metrics.isPaused ? "play.fill" : "pause.fill",
-                        tint: metrics.isPaused ? .green : .yellow,
+                        systemImage: metrics.isPaused ? FouleeIcon.play : FouleeIcon.pause,
+                        tint: metrics.isPaused ? FouleeColor.resume : FouleeColor.pausing,
                         action: onTogglePause
                     )
                 }
@@ -64,8 +64,8 @@ struct WatchSessionControlsPage: View {
                 if let next = metrics.triathlon?.stage.next {
                     WatchControlButton(
                         title: "Suivant : \(next.label)",
-                        systemImage: "forward.end.fill",
-                        tint: .blue,
+                        systemImage: FouleeIcon.skip,
+                        tint: FouleeColor.onward,
                         action: onNextStage
                     )
                     .disabled(isSaving)
@@ -75,7 +75,7 @@ struct WatchSessionControlsPage: View {
                 if let step = metrics.intervals?.step {
                     WatchControlButton(
                         title: "Étape suivante",
-                        systemImage: "forward.end.fill",
+                        systemImage: FouleeIcon.skip,
                         tint: step.kind.tint,
                         action: onNextInterval
                     )
@@ -87,13 +87,13 @@ struct WatchSessionControlsPage: View {
                     HStack(alignment: .top, spacing: 16) {
                         WatchControlButton(
                             title: "Passer l'exercice",
-                            systemImage: "forward.fill",
+                            systemImage: FouleeIcon.next,
                             tint: SessionActivity.strength.tint,
                             action: onSkipExercise
                         )
                         WatchControlButton(
                             title: "Ajouter une série",
-                            systemImage: "plus",
+                            systemImage: FouleeIcon.add,
                             tint: SessionActivity.strength.tint,
                             action: onAddSet
                         )
@@ -105,7 +105,7 @@ struct WatchSessionControlsPage: View {
                 if let rest = metrics.strength?.rest {
                     WatchControlButton(
                         title: "Repos : \(rest.label())",
-                        systemImage: "timer",
+                        systemImage: FouleeIcon.timer,
                         tint: SessionActivity.strength.tint,
                         action: { isChoosingRest = true }
                     )
@@ -115,7 +115,7 @@ struct WatchSessionControlsPage: View {
                 // Last, under everything else (#1047): a sport tapped by
                 // mistake leaves no workout behind.
                 if onDiscard != nil {
-                    Button("Annuler la séance", systemImage: "trash", role: .destructive) {
+                    Button("Annuler la séance", systemImage: FouleeIcon.delete, role: .destructive) {
                         isConfirmingDiscard = true
                     }
                     .disabled(isSaving)

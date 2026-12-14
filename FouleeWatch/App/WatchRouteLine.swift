@@ -47,7 +47,7 @@ struct WatchRouteLine: MapContent {
         if let start = portions.first?.coordinates.first {
             Annotation(String(localized: "Départ"), coordinate: start) {
                 Circle()
-                    .fill(.green)
+                    .fill(FouleeColor.success)
                     .frame(width: 10, height: 10)
                     .overlay(Circle().stroke(.white, lineWidth: 2))
             }

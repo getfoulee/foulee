@@ -357,7 +357,7 @@ private extension ActiveSessionScreen {
             // The map is already on screen beside the figures; an indoor
             // session has none (#745).
             if !layout.isSideBySide, activity.sport.descriptor.tracksRoute {
-                controlButton(icon: FouleeIcon.location, color: Color(hex: 0x0A84FF), label: "Carte") {
+                controlButton(icon: FouleeIcon.location, color: FouleeColor.onward, label: "Carte") {
                     showRoute = true
                 }
             }

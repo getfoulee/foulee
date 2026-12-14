@@ -12,7 +12,7 @@ import SwiftUI
 struct GarminSyncHintCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "arrow.triangle.2.circlepath")
+            Image(systemName: FouleeIcon.sync)
                 .font(.callout)
                 .foregroundStyle(FouleeColor.accentMid)
                 .accessibilityHidden(true)

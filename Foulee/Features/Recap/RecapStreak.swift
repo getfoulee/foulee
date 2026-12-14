@@ -20,7 +20,7 @@ struct RecapStreakHeader: View {
                             .font(.system(size: 28, weight: .bold))
                             .foregroundStyle(.white)
                     }
-                    .shadow(color: Color(hex: 0xFF6B00).opacity(0.35), radius: 14, y: 6)
+                    .shadow(color: FouleeColor.streakGlow.opacity(0.35), radius: 14, y: 6)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("SÉRIE ACTUELLE")

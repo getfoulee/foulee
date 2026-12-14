@@ -26,7 +26,7 @@ struct RecapHomeCard: View {
             Button { onOpen(.month) } label: {
                 HStack(spacing: 4) {
                     Text("Voir le récap du mois")
-                    Image(systemName: "chevron.right")
+                    Image(systemName: FouleeIcon.chevron)
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(FouleeColor.accentMid)
@@ -54,11 +54,11 @@ struct RecapHomeCard: View {
     private var weekPreview: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Ta semaine", systemImage: "chart.bar.doc.horizontal")
+                Label("Ta semaine", systemImage: FouleeIcon.report)
                     .font(FouleeFont.headline)
                     .foregroundStyle(.primary)
                 Spacer()
-                Image(systemName: "chevron.right")
+                Image(systemName: FouleeIcon.chevron)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -174,7 +174,7 @@ private struct LastOutingRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
+                Image(systemName: FouleeIcon.chevron)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
