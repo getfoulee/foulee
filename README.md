@@ -333,8 +333,10 @@ check as CI.
 inner screen, in capture mode: the home, the Bilan, the settings and back, then
 an outing started and ended. A button out of reach in one posture is a
 rejection under Guideline 2.1(a). Neither `simctl` nor XCTest can fold the
-simulator, so the outer screen is checked by hand. `tools/smoke_test.sh` runs
-the same test as CI.
+simulator, so the outer screen is checked by hand. The same job runs
+« J'ai bu un verre » and « Où j'en suis aujourd'hui » through AppIntentsTesting,
+the way Siri and the widgets do: an intent renamed or dropped fails there.
+`tools/smoke_test.sh` runs the same test as CI.
 
 Dependencies update themselves: Dependabot for the GitHub Actions, and the
 **Swift packages** workflow for the packages in `Project.swift` — every Monday,
