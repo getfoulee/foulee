@@ -227,7 +227,7 @@ hangs the iPhone kept, only if you choose to attach it: see
 - **CoreMotion** — pedometer during a session (live cadence and pace on the
   Watch), and activity recognition to tell a walk from a run (live on the
   Watch, post-hoc on the iPhone)
-- **ActivityKit** — Live Activity for the session in progress (Dynamic Island + Lock Screen)
+- **ActivityKit** — Live Activity for the session in progress (Dynamic Island + Lock Screen); it also fits the watch's Smart Stack (`.small`) and, on iOS 27, a Dynamic Island narrowed in landscape: see [ADR 0017](docs/adr/0017-api-sante-wwdc26.md) D6 (French)
 - **WeatherKit** — local weather card
 - **WidgetKit** — iPhone + Watch streak widgets and complications; Control Center and Action button controls (start an outing, log a glass)
 - **UserNotifications** — pre-walk reminder, weekly and monthly recap, the
