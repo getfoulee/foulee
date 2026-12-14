@@ -256,7 +256,9 @@ Then pick the **Foulee** scheme and run on an iOS 26 simulator.
 
 Before pushing, `tools/check_build.sh` compiles what CI compiles — SwiftLint,
 the FouleeDomain tests on macOS, the iPhone app with its extensions and tests, the
-watch app with its tests — and prints only the errors.
+watch app with its tests — and prints only the errors. With `--periphery` it
+also runs CI's dead-code scan, when Periphery is installed, from an index of
+its own.
 
 ### Signing (required for WeatherKit)
 
