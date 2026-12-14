@@ -32,7 +32,7 @@ struct TodayStatsGrid: View {
                 Text("Jour").tag(Period.day)
                 Text("Semaine").tag(Period.week)
             }
-            .pickerStyle(.segmented)
+            .periodPickerStyle()
             AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 18) {
                 tiles
             }
