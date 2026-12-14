@@ -42,7 +42,7 @@ struct TodayStoreHistoryFailureTests {
     func failedHistoryKeepsLastKnownValues() async throws {
         let failing = LockedRef(false)
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = Self.failableHistory(failing, offsets: Array(0...10))
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -66,7 +66,7 @@ struct TodayStoreHistoryFailureTests {
     func failedHistoryKeepsTodaysMetrics() async throws {
         let failing = LockedRef(false)
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = Self.failableHistory(failing, offsets: Array(0...10))
             $0.healthKit.todayMetrics = {
                 HealthMetrics(steps: 8_120, distanceKm: 5.4, activeMinutes: 32, activeCalories: 240)
@@ -89,7 +89,7 @@ struct TodayStoreHistoryFailureTests {
     func failedHistoryKeepsCacheForPreferenceChanges() async throws {
         let failing = LockedRef(false)
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = Self.failableHistory(failing, offsets: Array(0...10))
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -109,7 +109,7 @@ struct TodayStoreHistoryFailureTests {
     @Test("First launch with no cache and a failing history yields an honest zero")
     func firstLaunchWithoutCacheYieldsZero() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = { _ in throw HistoryDown() }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -127,7 +127,7 @@ struct TodayStoreHistoryFailureTests {
     @Test("A cold launch with a failing history publishes no streak of its own")
     func coldLaunchWithFailingHistoryKeepsPublishedStreak() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = { _ in throw HistoryDown() }
         } operation: {
             // Fresh process: the cache is empty and the very first read is
@@ -154,7 +154,7 @@ struct TodayStoreHistoryFailureTests {
     @Test("A read history publishes its own streak, over the stored one, and to the Watch")
     func readHistoryPublishesItsOwnStreak() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays(Array(0...10))
             }
@@ -176,7 +176,7 @@ struct TodayStoreHistoryFailureTests {
         let failing = LockedRef(false)
         let windowed = StreakTestSupport.windowed { history.value }
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = { daysBack in
                 if failing.value { throw HistoryDown() }
                 return try await windowed(daysBack)
@@ -203,7 +203,7 @@ struct TodayStoreHistoryFailureTests {
     func successfulEmptyHistoryStillZeroes() async throws {
         let history = LockedRef(StreakTestSupport.walkedDays(Array(0...10)))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()

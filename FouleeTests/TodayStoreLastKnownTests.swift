@@ -8,7 +8,7 @@ import Testing
 /// Santé's figures before the weather.
 @Suite("Today at once")
 struct TodayStoreLastKnownTests {
-    private static let now = Date(timeIntervalSince1970: 1_716_897_600) // 2024-05-28 12:00 UTC
+    private static let instant = Date(timeIntervalSince1970: 1_716_897_600) // 2024-05-28 12:00 UTC
 
     private func stored(day: Date) -> WidgetSnapshot {
         WidgetSnapshot(
@@ -20,28 +20,28 @@ struct TodayStoreLastKnownTests {
     @Test("The last known day shows its figures, marked as still to refresh")
     func lastKnownToday() throws {
         withDependencies {
-            $0.date = .constant(Self.now)
+            $0.date = .constant(Self.instant)
         } operation: {
             let store = TodayStore()
-            let today = Calendar.current.startOfDay(for: Self.now)
+            let today = Calendar.current.startOfDay(for: Self.instant)
 
-            let shown = store.lastKnownSnapshot(stored(day: today), now: Self.now)
+            let shown = store.lastKnownSnapshot(stored(day: today), now: Self.instant)
 
             #expect(shown?.steps == 4_200)
             #expect(shown?.minutes == 25)
             #expect(shown?.streak == 12)
             #expect(shown?.hasWalkedToday == true)
             #expect(shown?.isLastKnown == true)
-            #expect(store.lastKnownSnapshot(nil, now: Self.now) == nil)
+            #expect(store.lastKnownSnapshot(nil, now: Self.instant) == nil)
         }
     }
 
     @Test("Yesterday's figures read as zeros, the streak stands")
     func lastKnownYesterday() throws {
-        let store = withDependencies { $0.date = .constant(Self.now) } operation: { TodayStore() }
-        let yesterday = Calendar.current.startOfDay(for: Self.now.addingTimeInterval(-86_400))
+        let store = withDependencies { $0.date = .constant(Self.instant) } operation: { TodayStore() }
+        let yesterday = Calendar.current.startOfDay(for: Self.instant.addingTimeInterval(-86_400))
 
-        let shown = try #require(store.lastKnownSnapshot(stored(day: yesterday), now: Self.now))
+        let shown = try #require(store.lastKnownSnapshot(stored(day: yesterday), now: Self.instant))
 
         #expect(shown.steps == 0)
         #expect(shown.minutes == 0)
@@ -52,7 +52,7 @@ struct TodayStoreLastKnownTests {
     func figuresBeforeWeather() async throws {
         let (gate, release) = AsyncStream<Void>.makeStream()
         try await withDependencies {
-            $0.date = .constant(Self.now)
+            $0.date = .constant(Self.instant)
             $0.healthKit = .previewValue
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, _ in

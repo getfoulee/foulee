@@ -22,7 +22,7 @@ struct TodayStoreGarminOverlayTests {
 
     /// Local noon today — the fixed clock every case runs against, so the
     /// day-stamp assertions can't flake near midnight.
-    private static var noon: Date { calendar.startOfDay(for: .now).addingTimeInterval(12 * 60 * 60) }
+    private static var noon: Date { calendar.startOfDay(for: referenceNoon).addingTimeInterval(12 * 60 * 60) }
 
     /// The overlay the Connect IQ store would hand this pass, built the way
     /// ingestion builds it — through the freshness gate, on the same clock the
@@ -48,7 +48,7 @@ struct TodayStoreGarminOverlayTests {
         WidgetSnapshot(
             steps: 4_200, stepsGoal: 6_000, minutes: 21, minutesGoal: 20,
             distanceKm: 3.1, calories: 180, streak: 12, waterML: 750,
-            day: calendar.startOfDay(for: .now)
+            day: calendar.startOfDay(for: referenceNoon)
         )
     }
 

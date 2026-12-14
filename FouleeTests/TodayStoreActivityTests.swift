@@ -178,7 +178,7 @@ struct TodayStoreActivityTests {
     func watchPayloadCarriesTheActivityMode() async throws {
         try await withDependencies {
             // Publication reads the clock unconditionally since #214.
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays([0])
             }
@@ -204,7 +204,7 @@ struct TodayStoreActivityTests {
     @Test("The app-group snapshot carries the mode, so the widgets can draw it")
     func widgetSnapshotCarriesTheActivityMode() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays([0])
             }

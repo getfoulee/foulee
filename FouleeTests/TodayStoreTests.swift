@@ -9,7 +9,7 @@ struct TodayStoreTests {
     @Test("Refresh maps HealthMetrics into the snapshot")
     func refreshPopulatesSnapshot() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {
@@ -43,7 +43,7 @@ struct TodayStoreTests {
     @Test("hasWalkedToday flips once activeMinutes reaches the goal")
     func hasWalkedTodayFlips() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {
@@ -77,7 +77,7 @@ struct TodayStoreTests {
         await withDependencies {
             // Publication reads the clock unconditionally since #214 (the
             // Garmin floor is day-scoped), so every pass needs one pinned.
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: { throw Boom() },
@@ -103,7 +103,7 @@ struct TodayStoreTests {
     @Test("Refresh fills weather when location is granted and WeatherKit responds")
     func refreshPopulatesWeather() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {
@@ -139,7 +139,7 @@ struct TodayStoreTests {
     @Test("Refresh still completes when location is denied — weather stays on fallback")
     func refreshSkipsWeatherWithoutLocation() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {
@@ -172,7 +172,7 @@ struct TodayStoreTests {
     func weekMinutesAlignedToCurrentWeek() async throws {
         var calendar = Calendar(identifier: .iso8601)
         calendar.firstWeekday = 2
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: referenceNoon)
         let weekday = calendar.component(.weekday, from: today)
         let mondayOffset = -((weekday + 5) % 7)
         let monday = try #require(calendar.date(byAdding: .day, value: mondayOffset, to: today))
@@ -189,7 +189,7 @@ struct TodayStoreTests {
             )
         ]
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: { .zero },
@@ -216,7 +216,7 @@ struct TodayStoreTests {
     @Test("Bootstrap still populates the snapshot when authorization is denied")
     func bootstrapPopulatesEvenWhenDenied() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { false },
                 todayMetrics: { .zero },
@@ -245,7 +245,7 @@ struct TodayStoreStreakWindowTests {
     func refreshFetchesFullHistoryWindow() async {
         let captured = LockedRef(0)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = { daysBack in
                 captured.set(daysBack)
                 return []
@@ -263,7 +263,7 @@ struct TodayStoreStreakWindowTests {
         // 23-day run ending ~40 days ago, then a fresh 12-day run up to today.
         let crafted = StreakTestSupport.walkedDays(Array(40...62) + Array(0...11))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { crafted }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -278,7 +278,7 @@ struct TodayStoreStreakWindowTests {
     func longCurrentStreakNotCapped() async throws {
         let crafted = StreakTestSupport.walkedDays(Array(0...34))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { crafted }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -292,8 +292,8 @@ struct TodayStoreStreakWindowTests {
     @Test("A year of history doesn't disturb the current week's bars")
     func weekBarsUnaffectedByDeepHistory() async {
         let calendar = Calendar.iso8601Monday
-        let today = calendar.startOfDay(for: .now)
-        let week = ISOWeek.days(containing: .now, calendar: calendar)
+        let today = calendar.startOfDay(for: referenceNoon)
+        let week = ISOWeek.days(containing: referenceNoon, calendar: calendar)
         // A year of 25-minute days, with distinct values on this week's
         // elapsed days so a misaligned lookup would be caught.
         var byDay: [Date: Int] = [:]
@@ -307,7 +307,7 @@ struct TodayStoreStreakWindowTests {
         let crafted = byDay.map { DailyMinutes(date: $0.key, minutes: $0.value) }
         let expected = week.enumerated().map { index, day in day <= today ? (index + 1) * 10 : 0 }
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = { _ in crafted }
         } operation: {
             let store = TodayStore()
@@ -326,7 +326,7 @@ struct TodayStoreWalkOverlayTests {
         // until iOS flushes the walk, then jumps past them.
         let hkSteps = LockedRef(3_000)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {
@@ -351,7 +351,7 @@ struct TodayStoreWalkOverlayTests {
 
             // Walk 1 200 steps / 1 km while HealthKit still reports 3 000.
             store.walkWillStart()
-            var session = SessionRecord(startedAt: .now)
+            var session = SessionRecord(startedAt: referenceNoon)
             session.steps = 1_200
             session.distanceMeters = 1_000
             await store.registerFinishedWalk(session)
@@ -376,7 +376,7 @@ struct TodayStoreWeatherTests {
     func weatherFailureDoesNotSetLastError() async {
         nonisolated struct WeatherDown: Error {}
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = HealthKitClient(
                 requestAuthorization: { true },
                 todayMetrics: {

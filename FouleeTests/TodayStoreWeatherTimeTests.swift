@@ -19,7 +19,7 @@ struct TodayStoreWeatherTimeTests {
         var all: [Date] { lock.withLock { values } }
     }
 
-    private static let now = Date(timeIntervalSince1970: 1_716_897_600) // 2024-05-28 12:00 UTC
+    private static let instant = Date(timeIntervalSince1970: 1_716_897_600) // 2024-05-28 12:00 UTC
 
     private func hourAndMinute(_ date: Date) -> [Int] {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
@@ -35,7 +35,7 @@ struct TodayStoreWeatherTimeTests {
         let preferences = UserPreferences(defaults: defaults)
 
         try await withDependencies {
-            $0.date = .constant(Self.now)
+            $0.date = .constant(Self.instant)
             $0.healthKit = .previewValue
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, time in
@@ -51,7 +51,7 @@ struct TodayStoreWeatherTimeTests {
 
             let first = try #require(asked.all.last)
             #expect(hourAndMinute(first) == [12, 30])
-            #expect(Calendar.current.isDate(first, inSameDayAs: Self.now))
+            #expect(Calendar.current.isDate(first, inSameDayAs: Self.instant))
 
             preferences.walkWindowStart = TimeOfDay(hour: 18, minute: 30)
             store.apply(preferences: preferences)
@@ -73,7 +73,7 @@ struct TodayStoreWeatherTimeTests {
         preferences.timeSlotEnabled = false
 
         try await withDependencies {
-            $0.date = .constant(Self.now)
+            $0.date = .constant(Self.instant)
             $0.healthKit = .previewValue
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, time in
@@ -86,7 +86,7 @@ struct TodayStoreWeatherTimeTests {
             await store.refresh()
 
             let time = try #require(asked.all.last)
-            #expect(time == Self.now)
+            #expect(time == Self.instant)
             #expect(store.snapshot?.walkWindowStart == nil)
         }
     }

@@ -7,11 +7,11 @@ import Testing
 /// The home's streak against a Santé history opened only in part (#1055).
 @Suite("TodayStore limited history")
 struct TodayStoreLimitedHistoryTests {
-    private static let now = Date(timeIntervalSince1970: 1_716_984_000)
+    private static let instant = Date(timeIntervalSince1970: 1_716_984_000)
 
     /// Every day of the last `days` met, today included.
     private static func metEveryDay(_ days: Int) -> [DailyMinutes] {
-        let today = Calendar.current.startOfDay(for: now)
+        let today = Calendar.current.startOfDay(for: instant)
         return (0..<days).map { back in
             DailyMinutes(date: Calendar.current.date(byAdding: .day, value: -back, to: today) ?? today, minutes: 60)
         }
@@ -19,7 +19,7 @@ struct TodayStoreLimitedHistoryTests {
 
     private func snapshot(historyStart: Date?, history: [DailyMinutes]) async throws -> TodaySnapshot {
         try await withDependencies {
-            $0.date = .constant(Self.now)
+            $0.date = .constant(Self.instant)
             $0.healthKit.dailyMinutes = { _ in history }
             $0.healthKit.historyStart = { historyStart }
         } operation: {

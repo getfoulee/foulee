@@ -37,7 +37,7 @@ struct TodayStoreLateDataTests {
         // flushed it yet, so the streak reads as "today only".
         let history = LockedRef(StreakTestSupport.walkedDays([0] + Array(2...10)))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -59,7 +59,7 @@ struct TodayStoreLateDataTests {
         // is the day Garmin hasn't synced.
         let history = LockedRef(StreakTestSupport.walkedDays(Array(2...10)))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -78,7 +78,7 @@ struct TodayStoreLateDataTests {
         // Two 10-day runs separated by a single unsynced day at J-11.
         let history = LockedRef(StreakTestSupport.walkedDays(Array(0...10) + Array(12...21)))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -102,7 +102,7 @@ struct TodayStoreLateDataTests {
         // keep showing 11 here.
         let history = LockedRef(StreakTestSupport.walkedDays(Array(0...10)))
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -134,7 +134,7 @@ struct TodayVerdictRevisabilityTests {
             HealthMetrics(steps: 3_100, distanceKm: 2.1, activeMinutes: 4, activeCalories: 45)
         )
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { metrics.value }
         } operation: {
             let store = TodayStore()
@@ -156,7 +156,7 @@ struct TodayVerdictRevisabilityTests {
             HealthMetrics(steps: 6_400, distanceKm: 4.6, activeMinutes: 28, activeCalories: 190)
         )
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { metrics.value }
         } operation: {
             let store = TodayStore()
@@ -180,7 +180,7 @@ struct RecapStreakLateDataTests {
         let calendar = Calendar.current
         // One instant for the fixture and for the store, so "yesterday" means
         // the same day on both sides even if the suite straddles midnight.
-        let now = Date.now
+        let now = referenceNoon
         let today = calendar.startOfDay(for: now)
         let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
         let history = LockedRef<[DailyMinutes]>([])
