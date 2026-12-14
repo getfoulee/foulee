@@ -44,6 +44,7 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
 
 - `WorkoutPlan` décrit les objectifs, les allures, les intervalles et les séances multisport depuis iOS 17 / watchOS 10. La WWDC26 n'ajoute rien à WorkoutKit. Les défis programmés (#756) et le triathlon (#754) se font en 26.
 - Les Live Activities apparaissent dans la Smart Stack de la montre depuis 2024. La WWDC26 n'apporte aucune API propre aux séances pour les Live Activities ou la Smart Stack (#732, #758).
+- **Amendé (2026-12, #1058)** : la Live Activity de séance déclare la famille `.small` (Smart Stack de la montre, CarPlay) : l'icône du sport, le chrono, puis le premier chiffre (« 2,48 km »), sans anneau. Sur iOS 27, quand la Dynamic Island est étroite (`isDynamicIslandLimitedInWidth`, iPhone en paysage sur un guidon), la vue compacte garde l'icône seule plutôt qu'un chrono tronqué.
 
 ### D7 — Une nouveauté d'iOS 27 touche déjà l'app : l'historique limité
 
