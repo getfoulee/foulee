@@ -14,10 +14,17 @@ nonisolated func heartRateZones(of workout: HKWorkout) -> HeartRateZones? {
         .map { offset, zone in
             HeartRateZones.Zone(
                 number: offset + 1,
-                lowerBPM: zone.minimum.map { Int($0.doubleValue(for: bpm).rounded()) },
-                upperBPM: zone.maximum.map { Int($0.doubleValue(for: bpm).rounded()) },
+                lowerBPM: zone.minimum.flatMap { wholeBPM($0, unit: bpm) },
+                upperBPM: zone.maximum.flatMap { wholeBPM($0, unit: bpm) },
                 seconds: durations[zone.index] ?? 0
             )
         }
     return HeartRateZones(zones: zones)
+}
+
+/// A bound in whole beats per minute; `nil` for a value another app wrote
+/// that no `Int` can hold, rather than a crash.
+nonisolated private func wholeBPM(_ quantity: HKQuantity, unit: HKUnit) -> Int? {
+    let value = quantity.doubleValue(for: unit).rounded()
+    return value.isFinite && abs(value) < 10_000 ? Int(value) : nil
 }
