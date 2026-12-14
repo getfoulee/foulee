@@ -54,6 +54,10 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var mirrorOffer: Task<Void, Never>?
     /// The change of sport under way, which `stop()` lets end first (#1007).
     @ObservationIgnored var legChange: Task<Void, Never>?
+    /// A start under way, still asking Santé (#1073).
+    @ObservationIgnored var isStarting = false
+    /// Where a start is remembered; a test keeps it off the App Group.
+    @ObservationIgnored var recordsStart: (SessionActivity, Date) -> Void = { LastSportRecord.record(of: $0, at: $1) }
     @ObservationIgnored let detection: WatchActivityDetection
     /// What detection says is happening right now — the source of the sport
     /// named on screen (issue #250).

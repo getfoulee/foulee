@@ -1,0 +1,67 @@
+import FouleeDomain
+import Foundation
+import WidgetKit
+
+/// What a session starts with (#1073): the sport alone, or with what comes
+/// with it — an interval plan, a routine, a first set, a pool.
+nonisolated enum WatchStartRequest: Sendable {
+    case plain(SessionActivity)
+    case intervals(SessionActivity, IntervalPlan)
+    case routine(Routine)
+    case strength(SessionActivity, opening: StrengthSetDetails?)
+    case swim(SessionActivity, PoolLength)
+
+    var activity: SessionActivity {
+        switch self {
+        case .plain(let activity), .intervals(let activity, _), .strength(let activity, _), .swim(let activity, _): activity
+        case .routine(let routine): routine.activity
+        }
+    }
+}
+
+extension WatchWorkoutStore {
+    /// The one way the watch's screens start a session (#1073). A second
+    /// request while the first is still asking Santé is dropped: two taps
+    /// would otherwise open two sessions.
+    func start(_ request: WatchStartRequest) async {
+        guard case .idle = state, !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
+        // It becomes the one « Démarrer » starts next (#743).
+        recordsStart(request.activity, clock())
+        switch request {
+        case .plain(let activity):
+            await start(activity: activity)
+        case .swim(let activity, let pool):
+            await start(activity: activity, pool: pool)
+        case .intervals(let activity, let plan):
+            await start(activity: activity)
+            startIntervals(plan)
+        case .routine(let routine):
+            await start(activity: routine.activity)
+            startRoutine(routine)
+        case .strength(let activity, let opening):
+            await start(activity: activity)
+            if let opening { openStrength(with: opening) }
+        }
+    }
+}
+
+/// The sport last started on the wrist.
+enum LastSportRecord {
+    /// Remembers a sport started on the wrist, in the App Group beside the
+    /// phone's payload, and sends it to the iPhone so that its « Démarrer »
+    /// offers the same sport (#830).
+    static func record(
+        of activity: SessionActivity,
+        at date: Date,
+        in defaults: UserDefaults = WatchSyncStore.sharedDefaults,
+        sending send: (LastSport) -> Void = LastSportTransfer.send
+    ) {
+        let last = LastSport(activity, at: date)
+        LastSportPreference.write(last, to: defaults)
+        send(last)
+        // The watch face's « Démarrer » names it now (#1050).
+        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.start)
+    }
+}
