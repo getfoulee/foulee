@@ -478,7 +478,7 @@ jobs:
               -derivedDataPath build/dd \
               -resultBundlePath build/results/watchos.xcresult \
               -collect-test-diagnostics never \
-              test-without-building | tee build/watchos-test.log | xcbeautify; then
+              test-without-building 2>&1 | tee build/watchos-test.log | xcbeautify; then
               exit 0
             fi
             if [ "$attempt" = 2 ] || ! grep -qE "failed to launch com\.eno33\.foulee\.watchkitapp|test runner hung before establishing connection" build/watchos-test.log; then
