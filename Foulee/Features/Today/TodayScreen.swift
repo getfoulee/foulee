@@ -31,6 +31,10 @@ struct TodayScreen: View {
     @State private var selectedMetric: MetricID?
     @State private var isShowingWeather = false
     @State private var scrollToHydration = false
+    /// Whether the top card is on screen: once it is not, its main button
+    /// stays within reach at the bottom (#1210).
+    @State private var isHeroVisible = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(UserPreferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
@@ -171,34 +175,6 @@ struct TodayScreen: View {
         }
     }
 
-    private func heroCard(snapshot: TodaySnapshot) -> some View {
-        TodayHeroCard(
-            snapshot: snapshot,
-            mirroring: mirroredSession.session?.device,
-            canStartOnWatch: mirroredSession.canStartOnWatch,
-            onStartOnWatch: { startOnWatch() },
-            watchStart: mirroredSession.watchStart,
-            sport: store.startActivity,
-            onChooseSport: { isChoosingSport = true },
-            notificationsEnabled: preferences.notificationsEnabled,
-            notificationsDenied: store.notificationsAuthorizationStatus == .denied,
-            onStart: { startWalk() },
-            onSummary: { RecapRouter.shared.open(.week) },
-            onWeatherTap: { isShowingWeather = true },
-            onSnooze: { interval in
-                Task { await scheduler.snooze(after: interval) }
-            },
-            onToggleNotifications: {
-                preferences.notificationsEnabled.toggle()
-            },
-            onOpenNotificationSettings: {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                    openURL(url)
-                }
-            }
-        )
-    }
-
     private func loaded(snapshot: TodaySnapshot) -> some View {
         ScrollViewReader { proxy in
         ScrollView {
@@ -226,6 +202,7 @@ struct TodayScreen: View {
                         GarminSyncHintCard()
                     }
                     heroCard(snapshot: snapshot)
+                        .onScrollVisibilityChange(threshold: 0.15) { isHeroVisible = $0 }
                     TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
                     HydrationHomeCard(preferences: preferences, store: hydration)
                         .id("hydrationCard")
@@ -242,9 +219,24 @@ struct TodayScreen: View {
                     }
                 }
                 .screenColumn()
-                .padding(.bottom, 40)
+                // Room for the last card above the start capsule (#1210).
+                .padding(.bottom, 100)
             }
         }
+        .overlay(alignment: .bottom) {
+            if !isHeroVisible, mirroredSession.session == nil {
+                StartCapsule(
+                    sport: store.startActivity,
+                    canStartOnWatch: mirroredSession.canStartOnWatch,
+                    watchStart: mirroredSession.watchStart,
+                    hasWalkedToday: snapshot.hasWalkedToday,
+                    onStartOnWatch: { startOnWatch() },
+                    onStart: { startWalk() }
+                )
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: isHeroVisible)
         .refreshable { await store.refresh() }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))
         }
@@ -428,5 +420,35 @@ private extension TodayScreen {
         guard !isWalking, let walk = await ActiveSessionStore.recovered(minutesGoal: store.minutesGoal) else { return }
         recoveredWalk = walk
         isWalking = true
+    }
+}
+
+extension TodayScreen {
+    fileprivate func heroCard(snapshot: TodaySnapshot) -> some View {
+        TodayHeroCard(
+            snapshot: snapshot,
+            mirroring: mirroredSession.session?.device,
+            canStartOnWatch: mirroredSession.canStartOnWatch,
+            onStartOnWatch: { startOnWatch() },
+            watchStart: mirroredSession.watchStart,
+            sport: store.startActivity,
+            onChooseSport: { isChoosingSport = true },
+            notificationsEnabled: preferences.notificationsEnabled,
+            notificationsDenied: store.notificationsAuthorizationStatus == .denied,
+            onStart: { startWalk() },
+            onSummary: { RecapRouter.shared.open(.week) },
+            onWeatherTap: { isShowingWeather = true },
+            onSnooze: { interval in
+                Task { await scheduler.snooze(after: interval) }
+            },
+            onToggleNotifications: {
+                preferences.notificationsEnabled.toggle()
+            },
+            onOpenNotificationSettings: {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        )
     }
 }
