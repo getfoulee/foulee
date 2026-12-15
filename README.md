@@ -177,7 +177,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A session Foulée wrote, on the iPhone or the Watch, is deleted from its detail with « Supprimer la séance ». The samples taken during it stay in Santé.
 - The iPhone pauses and resumes an Apple Watch session it mirrors.
 - The « Démarrer » complication starts the last sport picked, from the watch face.
-- « Partager » in a session's detail makes a square or story picture: sport, day, two or three figures, and the route's shape with no map.
+- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Apparence › « Parcours partagé » shows the full map, hides the first and last 200 m, or draws the route alone; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
 When something is **missing** — Santé unreadable, location or motion refused,
