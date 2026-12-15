@@ -244,15 +244,21 @@ struct WatchSessionClock: View {
     var size: CGFloat
 
     var body: some View {
-        reading
+        WatchSessionClockText(metrics: metrics)
             .scaledNumericFont(size: size, weight: .semibold)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityLabel("Durée")
             .accessibilityValue(spokenDurationText(seconds: metrics.elapsed(at: .now)))
     }
+}
 
-    @ViewBuilder private var reading: some View {
+/// The session's clock as text, to be styled by its caller: the system runs
+/// it while the session runs (#458), it stands still while paused.
+struct WatchSessionClockText: View {
+    let metrics: WatchWorkoutMetrics
+
+    var body: some View {
         switch metrics.clockReading {
         case .running(let start):
             Text(timerInterval: start...start.addingTimeInterval(WatchWorkoutMetrics.clockSpan), countsDown: false)

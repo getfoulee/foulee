@@ -24,16 +24,4 @@ nonisolated public extension WatchWorkoutMetrics {
         case .stopped(let elapsed): elapsed
         }
     }
-
-    /// The top of the page as VoiceOver says it: « Course, 12 minutes et
-    /// 40 secondes, allure 5 minutes et 32 secondes par kilomètre,
-    /// 1,84 kilomètre ».
-    func paceBoardSpokenText(at now: Date, locale: Locale = .app) -> String {
-        var parts = [activity.label, spokenDurationText(seconds: activityElapsed(at: now), locale: locale)]
-        if let pace = recentPaceSecondsPerKm {
-            parts.append(kitText("allure \(spokenPaceText(secondsPerKm: pace, locale: locale))", locale: locale))
-        }
-        parts.append(MetricID.distance.spokenText(activityTotals.distanceKm, locale: locale))
-        return parts.joined(separator: ", ")
-    }
 }
