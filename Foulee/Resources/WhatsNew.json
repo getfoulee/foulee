@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.68",
+    "items": [
+      {
+        "icon": "speaker.wave.2",
+        "title": {
+          "fr": "Ta musique remonte",
+          "en": "Your music comes back"
+        },
+        "text": {
+          "fr": "Après chaque annonce vocale, la musique remonte seule sur ta montre.",
+          "en": "After each spoken announcement, the music rises again on your watch."
+        }
+      },
+      {
+        "icon": "drop",
+        "title": {
+          "fr": "Rappel d'hydratation",
+          "en": "Hydration reminder"
+        },
+        "text": {
+          "fr": "« Rappelle-moi » sur ta montre suit le délai choisi sur ton iPhone.",
+          "en": "“Remind me” on your watch follows the delay chosen on your iPhone."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.67",
     "items": [
       {
