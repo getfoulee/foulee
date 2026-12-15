@@ -36,7 +36,7 @@ extension WatchWorkoutStore {
     /// Starts `plan` from where the session stands.
     func startIntervals(_ plan: IntervalPlan) {
         guard case .active = state else { return }
-        let now = clock()
+        let now = date.now
         let outing = WatchActivityTotals.of(allLegs(at: now), at: now)
         intervals = IntervalRun(
             progress: IntervalProgress(plan: plan, elapsed: outing.elapsed, distance: outing.distanceMeters),
@@ -51,7 +51,7 @@ extension WatchWorkoutStore {
     func nextIntervalStep() async {
         guard case .active = state, !isSaving, var run = intervals, !run.progress.isFinished else { return }
         if isPaused { resume() }
-        let now = clock()
+        let now = date.now
         let outing = WatchActivityTotals.of(allLegs(at: now), at: now)
         let interval = DateInterval(start: run.stepStartedAt, end: max(now, run.stepStartedAt))
         run.record(endingAt: now, distance: outing.distanceMeters, measuresDistance: measuresDistance)
@@ -125,7 +125,7 @@ extension WatchWorkoutStore {
     /// batches from HealthKit: a rest or an interval step that is over shows
     /// what comes next (#1036).
     func refreshNow() {
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// The plan of a session the watch relaunches, kept until then.

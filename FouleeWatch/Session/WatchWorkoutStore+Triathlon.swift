@@ -39,6 +39,6 @@ extension WatchWorkoutStore {
     func advanceTriathlon() {
         guard case .active = state, !isSaving, let next = triathlon?.stage.next else { return }
         if isPaused { resume() }
-        enter(next, at: clock())
+        enter(next, at: date.now)
     }
 }

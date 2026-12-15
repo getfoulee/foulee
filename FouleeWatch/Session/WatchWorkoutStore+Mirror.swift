@@ -85,7 +85,7 @@ extension WatchWorkoutStore {
     /// newest-wins rule — the send would look done and change nothing.
     func mirrorSwitch() async {
         guard let metrics = mirrorableMetrics else { return }
-        await mirrorNow(metrics, at: clock(), isEnded: false)
+        await mirrorNow(metrics, at: date.now, isEnded: false)
     }
 
     /// Send regardless of the interval — for the moments that carry something a

@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import FouleeHealth
 import HealthKit
@@ -13,6 +14,10 @@ private final class ConfigurationRecorder {
     private(set) var startedConfiguration: HKWorkoutConfiguration?
 
     func makeStore() -> WatchWorkoutStore {
+        withDependencies { $0.date = .constant(ManualClock.origin) } operation: { makeLiveStore() }
+    }
+
+    private func makeLiveStore() -> WatchWorkoutStore {
         WatchWorkoutStore(engine: WorkoutEngine(
             isAvailable: { true },
             requestAuthorization: { _, _ in },

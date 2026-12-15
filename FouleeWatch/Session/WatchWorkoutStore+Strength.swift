@@ -14,7 +14,7 @@ extension WatchWorkoutStore {
     /// while paused or during a rest.
     func finishSet() async {
         guard case .active = state, !isSaving, !isPaused, var tracker = strength else { return }
-        let now = clock()
+        let now = date.now
         let count = tracker.sets.count
         tracker.finishSet(at: now, rest: restDuration)
         guard tracker.sets.count > count, let set = tracker.sets.last else { return }
@@ -28,14 +28,14 @@ extension WatchWorkoutStore {
     /// under way. Ignored while saving or paused.
     func startSet() {
         guard case .active = state, !isSaving, !isPaused, strength != nil else { return }
-        strength?.startSet(at: clock())
-        refreshActivityTotals(at: clock())
+        strength?.startSet(at: date.now)
+        refreshActivityTotals(at: date.now)
     }
 
     /// « Repos » after a set of a free session (#981).
     func takeRest() {
         strength?.rest(restDuration)
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// « Autre exercice » after a set of a free session (#981): the next set
@@ -44,7 +44,7 @@ extension WatchWorkoutStore {
     func switchExercise(to id: StrengthExerciseID?) {
         strength?.switchExercise(to: id, earlier: id.flatMap { lastSets.firstSet(of: $0) })
         if let id { markUsed(id) }
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// « Nouvel exercice » from « Autre exercice »: created, kept, and next.
@@ -57,7 +57,7 @@ extension WatchWorkoutStore {
     func chooseRest(_ rest: RestDuration) {
         RestDurationPreference.write(rest, to: strengthPreferences)
         strengthReferences = nil
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// The tracker at `now`, a rest that is over handed to the wait for the
@@ -112,7 +112,7 @@ extension WatchWorkoutStore {
             guard strength != nil else { return }
             strength?.follow(RoutinePlan(routine: routine.name, exercises: exercises))
             saveRoutinePlan()
-            refreshActivityTotals(at: clock())
+            refreshActivityTotals(at: date.now)
         case .intervals(_, let plan):
             startIntervals(plan)
         }
@@ -122,14 +122,14 @@ extension WatchWorkoutStore {
     func skipExercise() {
         strength?.skipExercise()
         saveRoutinePlan()
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// « Ajouter une série » (#884).
     func addPlannedSet() {
         strength?.addSet()
         saveRoutinePlan()
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// Keeps the routine under way for a relaunch; clears it without one.
@@ -157,7 +157,7 @@ extension WatchWorkoutStore {
     /// « Objectif » (#997): the reps and load aimed at for the next set.
     func setTarget(reps: Int, loadKilograms: Double?) {
         strength?.setTarget(reps: reps, loadKilograms: loadKilograms)
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// The reps and load of the set just done (#877), entered during the
@@ -165,7 +165,7 @@ extension WatchWorkoutStore {
     func enterSet(reps: Int, loadKilograms: Double?) {
         guard let last = strength?.sets.last else { return }
         strength?.updateLastSet(exercise: last.exercise, reps: reps, loadKilograms: loadKilograms)
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// Names the last set's exercise, which the next sets carry; `nil` for
@@ -174,7 +174,7 @@ extension WatchWorkoutStore {
         guard let last = strength?.sets.last else { return }
         strength?.updateLastSet(exercise: id, reps: last.reps, loadKilograms: last.loadKilograms)
         if let id { markUsed(id) }
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// « Nouvel exercice »: created, kept, and chosen.
@@ -205,7 +205,7 @@ extension WatchWorkoutStore {
     func chooseGym(_ id: UUID?) {
         GymPreference.write(id, to: strengthPreferences)
         strengthReferences = nil
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// The first set of a free session, chosen before it started (#949):
@@ -214,7 +214,7 @@ extension WatchWorkoutStore {
         guard strength != nil else { return }
         strength?.open(with: details)
         if let id = details.exercise { markUsed(id) }
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
     }
 
     /// Keeps the last set of each exercise of the session ending, for the

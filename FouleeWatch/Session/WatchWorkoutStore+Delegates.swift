@@ -131,7 +131,7 @@ extension WatchWorkoutStore {
     /// Only for a sport that reads the motion, or while a trace records what
     /// the detection hears (#1043): no CoreMotion stream at the gym.
     func beginActivityDetection(from activity: SessionActivity) {
-        let now = clock()
+        let now = date.now
         currentActivity = activity
         guard activity.sport.descriptor.readsMotion || recordsTraces() else { return detection.stop() }
         detection.start(from: activity, at: now) { [weak self] confirmed in
@@ -157,7 +157,7 @@ extension WatchWorkoutStore {
     func applySwitch(_ confirmed: ActivitySwitchDetector.Switch) {
         guard case .active = state, legActivity.sport.descriptor.followsGaitChanges else { return }
         currentActivity = confirmed.activity
-        refreshActivityTotals(at: clock())
+        refreshActivityTotals(at: date.now)
         // Back to what the leg is already recording: whatever was queued is
         // moot, and no workout was created — which is the whole point of
         // waiting.
