@@ -94,6 +94,8 @@ nonisolated public enum FouleeIcon {
     public static let settings = "gearshape.fill"
     public static let settingsOutline = "gear"
     public static let share = "square.and.arrow.up"
+    /// A photo chosen as the shared picture's background (#1238).
+    public static let photo = "photo"
     public static let skip = "forward.end.fill"
     public static let sourceCode = "chevron.left.forwardslash.chevron.right"
     public static let support = "lifepreserver.fill"

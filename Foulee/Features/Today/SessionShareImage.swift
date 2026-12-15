@@ -15,6 +15,8 @@ struct SessionShareImage: View {
     let route: [[Coordinate]]
     let format: RecapShareFormat
     var map: ShareRouteMap?
+    /// A photo chosen for the frame instead of the map (#1238).
+    var photo: UIImage?
 
     /// The distance, said big beside the title (#1236).
     private var lead: SessionFigure? { figures.first { $0.kind == .distance } }
@@ -84,7 +86,24 @@ struct SessionShareImage: View {
         let size = Self.sketchSize(in: format)
         let (width, height) = (size.width, size.height)
         let lines = RouteSketch.lines(of: route, fitting: CGSize(width: width - 24, height: height - 24))
-        if let map {
+        if let photo {
+            // The photo fills the frame, darkened so the white route reads.
+            ZStack {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: width, height: height)
+                LinearGradient(colors: [.black.opacity(0.05), .black.opacity(0.45)], startPoint: .top, endPoint: .bottom)
+                Path { path in
+                    for line in lines where line.count > 1 { path.addLines(line) }
+                }
+                .stroke(.white, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                .shadow(color: .black.opacity(0.4), radius: 3)
+                .padding(12)
+            }
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else if let map {
             ZStack {
                 Image(uiImage: map.image)
                     .resizable()
@@ -118,66 +137,5 @@ struct SessionShareImage: View {
                 .frame(width: width, height: height)
                 .background(Color.gray.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-    }
-}
-
-/// « Partager » from a session's detail (#1052): pick the shape, see the
-/// picture, send it.
-struct SessionShareSheet: View {
-    let summary: WorkoutSummary
-    let figures: [SessionFigure]
-    let route: [RouteSegment]
-    var onClose: () -> Void
-
-    @State private var format = RecapShareFormat.square
-    @State private var image: UIImage?
-
-    var body: some View {
-        VStack(spacing: 18) {
-            SheetHeader(eyebrow: "Partager", title: .verbatim(summary.activityLabel))
-            Picker("Format", selection: $format) {
-                ForEach(RecapShareFormat.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
-                    .frame(maxHeight: .infinity)
-                    .accessibilityLabel(Text("Aperçu de l'image partagée : \(spokenSummary)"))
-                SharePictureLink(
-                    image: image,
-                    subject: summary.activityLabel,
-                    message: String(localized: "Ma séance de \(summary.activityLabel.lowercased()) avec Foulée."),
-                    previewTitle: summary.activityLabel
-                )
-            } else {
-                ProgressView()
-                    .frame(maxHeight: .infinity)
-            }
-        }
-        .screenColumn()
-        .padding(.top, 28)
-        .padding(.bottom, 20)
-        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
-        .task(id: format) {
-            image = nil
-            // What the picture may show of the route, from Réglages (#1237).
-            let display = SharedRouteDisplay.stored()
-            let size = SessionShareImage.sketchSize(in: format)
-            let map = display == .routeOnly ? nil : await ShareRouteMap.make(of: route, size: size, hidingEnds: display == .hiddenEnds)
-            let sketch = display == .hiddenEnds ? SharedRoute.hidingEnds(of: route.map(\.coordinates)) : route.map(\.coordinates)
-            image = ShareRenderer.image(
-                of: SessionShareImage(summary: summary, figures: figures, route: sketch, format: format, map: map)
-            )
-        }
-    }
-
-    private var spokenSummary: String {
-        ([summary.activityLabel, spokenDurationText(seconds: summary.durationSeconds)]
-            + figures.map { "\($0.spokenValue) \($0.spokenTitle)" }).joined(separator: ", ")
     }
 }
