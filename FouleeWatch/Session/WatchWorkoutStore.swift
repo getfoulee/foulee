@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import FouleeHealth
 @preconcurrency import HealthKit
@@ -38,11 +39,11 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored let engine: WorkoutEngine
     /// The legs of an outing Santé already holds (issue #554).
     @ObservationIgnored let savedLegs: @MainActor (_ outingID: UUID) async -> [WatchWorkoutSegment]
-    /// The time every pause, leg and batch is dated with. Injected so tests
-    /// drive it instead of racing the runner's clock (issue #406): a pause
-    /// test once failed because a slow machine took over a second to start a
-    /// session.
-    @ObservationIgnored let clock: @MainActor () -> Date
+    /// The time every pause, leg and batch is dated with, injected as on the
+    /// iPhone (#723) so tests drive it instead of racing the runner's clock
+    /// (issue #406): a pause test once failed because a slow machine took over
+    /// a second to start a session.
+    @ObservationIgnored @Dependency(\.date) var date
     /// How a call to the system is given up on (issue #972): a wait of the
     /// given length, which a test returns at once or never.
     @ObservationIgnored let deadline: @Sendable (Duration) async -> Void
@@ -145,7 +146,6 @@ final class WatchWorkoutStore: NSObject {
         route: WatchRouteStore = WatchRouteStore(journal: .live),
         climb: WatchClimbStore = WatchClimbStore(),
         battery: @escaping @MainActor () -> BatteryReading = BatteryReading.watch,
-        clock: @escaping @MainActor () -> Date = { .now },
         deadline: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.engine = engine
@@ -154,9 +154,9 @@ final class WatchWorkoutStore: NSObject {
         self.route = route
         self.climb = climb
         self.battery = battery
-        self.clock = clock
         self.deadline = deadline
-        legStartedAt = clock()
+        // Not `date`: self is not ready before super.init.
+        legStartedAt = Dependency(\.date).wrappedValue.now
         super.init()
         route.onFix = { [weak self] fix in self?.hear(fix) }
     }
@@ -219,7 +219,7 @@ final class WatchWorkoutStore: NSObject {
         detection.stop()
         route.stop()
         climb.stop()
-        let end = clock()
+        let end = date.now
         finishTrace()
         // The set under way when « Arrêter » is touched is a set (#1004).
         if let closed = strength?.close(at: end) {
@@ -264,7 +264,7 @@ final class WatchWorkoutStore: NSObject {
         let locations = route.locations
         let saved = await runOrTrap("nouvel essai d'enregistrement") {
             if handle.collectionEndDate() == nil {
-                let end = clock()
+                let end = date.now
                 try await bounded(Self.saveDeadline) { try await handle.endCollection(end) }
             }
             try await bounded(Self.saveDeadline) { try await handle.finishWorkout(locations) }
@@ -305,7 +305,7 @@ final class WatchWorkoutStore: NSObject {
     #endif
 
     private func beginSession(activity: SessionActivity) async {
-        let now = clock()
+        let now = date.now
         outingID = UUID()
         let leg = OutingLeg(outingID: outingID, index: 0)
         startTrace(activity: activity, at: now)
@@ -355,7 +355,7 @@ final class WatchWorkoutStore: NSObject {
         // No GPS, no prompt, without a route (#745).
         if activity.sport.descriptor.tracksRoute { route.start(outing: outingID, resuming: resumingRoute) }
         // The barometer only where it is read (#1043).
-        climb.start(clock: clock, measuring: activity.sport.descriptor.readsAltitude)
+        climb.start(clock: { [date] in date.now }, measuring: activity.sport.descriptor.readsAltitude)
     }
 }
 
@@ -370,7 +370,7 @@ extension WatchWorkoutStore {
             return
         }
         guard case .active(var metrics) = state else { return }
-        let now = clock()
+        let now = date.now
         // The builder counts **this leg**. Every leg before it is already a
         // saved workout with its own builder, so the outing's figures are the
         // sum — the screen must never fall back to the leg's own counters, or
@@ -435,7 +435,7 @@ extension WatchWorkoutStore {
         guard case .active(let metrics) = state else { return }
         state = .ended(metrics, saveFailed: true)
         // Same debt again — a session that died on its own (issue #278).
-        let now = clock()
+        let now = date.now
         Task { await mirrorNow(metrics, at: now, isEnded: true) }
     }
 

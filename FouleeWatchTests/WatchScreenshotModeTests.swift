@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import FouleeHealth
 import Foundation
@@ -17,6 +18,10 @@ private final class TrapHealthKit {
     var calls: Int { availabilityChecks + authorizationRequests + sessionStarts }
 
     func makeStore() -> WatchWorkoutStore {
+        withDependencies { $0.date = .constant(ManualClock.origin) } operation: { makeLiveStore() }
+    }
+
+    private func makeLiveStore() -> WatchWorkoutStore {
         WatchWorkoutStore(engine: WorkoutEngine(
             isAvailable: {
                 self.availabilityChecks += 1

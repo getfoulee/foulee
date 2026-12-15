@@ -19,7 +19,7 @@ extension WatchWorkoutStore {
         defer { isSaving = false }
         await legChange?.value
         guard case .active(var metrics) = state, finishedLegs.isEmpty else { return }
-        let end = clock()
+        let end = date.now
         metrics.timerBasis = nil
         await mirrorNow(metrics, at: end, isEnded: true)
         sessionHandle?.discard()

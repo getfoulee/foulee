@@ -28,7 +28,7 @@ extension WatchWorkoutStore {
         isStarting = true
         defer { isStarting = false }
         // It becomes the one « Démarrer » starts next (#743).
-        recordsStart(request.activity, clock())
+        recordsStart(request.activity, date.now)
         switch request {
         case .plain(let activity):
             await start(activity: activity)

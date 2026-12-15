@@ -282,7 +282,8 @@ let project = Project(
                 .target(name: "FouleeDomain"),
                 .target(name: "FouleeDesignSystem"),
                 .target(name: "FouleeHealth"),
-                .target(name: "FouleeWatchWidget")
+                .target(name: "FouleeWatchWidget"),
+                .package(product: "Dependencies")
             ],
             settings: .settings(base: mainActorByDefault)
         ),

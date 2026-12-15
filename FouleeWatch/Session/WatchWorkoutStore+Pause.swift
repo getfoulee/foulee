@@ -24,13 +24,13 @@ extension WatchWorkoutStore {
     func resume() {
         guard isPaused else { return }
         applyResume()
-        if !isPaused { autoPause?.restart(at: clock()) }
+        if !isPaused { autoPause?.restart(at: date.now) }
     }
 
     func applyPause() {
         // Not while saving: the outing is already over (issue #380).
         guard case .active = state, pausedSince == nil, !isSaving else { return }
-        let now = clock()
+        let now = date.now
         pausedSince = now
         trace?.record(.paused(at: now))
         sessionHandle?.pause()
@@ -43,7 +43,7 @@ extension WatchWorkoutStore {
     /// Resume where the outing stopped. No-op when it is not paused.
     func applyResume() {
         guard case .active = state, let since = pausedSince else { return }
-        let now = clock()
+        let now = date.now
         legPausedDuration += max(0, now.timeIntervalSince(since))
         pausedSince = nil
         trace?.record(.resumed(at: now))

@@ -43,7 +43,7 @@ extension WatchWorkoutStore {
             outing: recovered.leg?.outingID ?? UUID(),
             resumingRoute: recovered.leg != nil
         )
-        let now = clock()
+        let now = date.now
         // The builder's clock is the truth: whatever it has not counted since
         // the leg began was paused.
         legPausedDuration = max(0, now.timeIntervalSince(recovered.startedAt) - recovered.elapsed)

@@ -1,14 +1,11 @@
 import CoreLocation
+import Dependencies
 import FouleeDomain
 import FouleeHealth
 import Foundation
 import HealthKit
 import Testing
 @testable import FouleeWatch
-
-struct StubError: LocalizedError {
-    var errorDescription: String? { "boom" }
-}
 
 /// Scriptable stand-in for `WorkoutEngine.live`: records every call,
 /// throws on demand, and tracks the handle's lifetime so tests can assert
@@ -111,6 +108,14 @@ final class WorkoutHealthKitStub {
         route: WatchRouteStore = WatchRouteStore(source: .inert),
         climb: WatchClimbStore = WatchClimbStore(source: .inert)
     ) -> WatchWorkoutStore {
+        withDependencies { $0.date = clock.date } operation: { makeStore(detection, route, climb) }
+    }
+
+    private func makeStore(
+        _ detection: WatchActivityDetection,
+        _ route: WatchRouteStore,
+        _ climb: WatchClimbStore
+    ) -> WatchWorkoutStore {
         WatchWorkoutStore(engine: WorkoutEngine(
             isAvailable: { self.isAvailable },
             requestAuthorization: { toShare, read in
@@ -144,7 +149,7 @@ final class WorkoutHealthKitStub {
         ), savedLegs: { outingID in
             self.savedLegsAsked.append(outingID)
             return self.savedLegs
-        }, detection: detection, route: route, climb: climb, battery: { self.battery }, clock: clock.read, deadline: deadline)
+        }, detection: detection, route: route, climb: climb, battery: { self.battery }, deadline: deadline)
     }
 
     /// What the phone receives through the mirror (issue #278).
@@ -213,18 +218,6 @@ final class WorkoutHealthKitStub {
 /// A wait that never ends, with no clock behind it: a cancelled task leaves it.
 @Sendable func never() async {
     for await _ in AsyncStream<Never> { _ in } {}
-}
-
-/// What a stub session left running says about itself (issue #554): a
-/// `RecoveredWorkoutSession` without its handle, which the stub makes.
-struct RecoverableSession {
-    var activity: SessionActivity
-    var startedAt: Date
-    var leg: OutingLeg?
-    var elapsed: TimeInterval
-    var isPaused = false
-    var activitiesBegun = 0
-    var segments: [DateInterval] = []
 }
 
 @Suite("WatchWorkoutStore state machine")
@@ -485,16 +478,5 @@ extension WatchWorkoutStoreTests {
     func ended(_ store: WatchWorkoutStore) -> Bool? {
         guard case .ended(_, let saveFailed) = store.state else { return nil }
         return saveFailed
-    }
-}
-
-extension Elevation {
-    /// The climb a stub leg was stamped with, read back from the metadata
-    /// `Elevation.metadata` writes.
-    init(metadata: [String: Any]) {
-        func metres(_ key: String) -> Double {
-            (metadata[key] as? HKQuantity)?.doubleValue(for: .meter()) ?? 0
-        }
-        self.init(ascent: metres(HKMetadataKeyElevationAscended), descent: metres(HKMetadataKeyElevationDescended))
     }
 }
