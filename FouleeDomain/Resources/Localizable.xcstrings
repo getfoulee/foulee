@@ -3638,6 +3638,26 @@
           }
         }
       }
+    },
+    "dont %lld mètres de course à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including %1$lld meters running at %2$@"
+          }
+        }
+      }
+    },
+    "dont %lld mètres de marche à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including %1$lld meters walking at %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
