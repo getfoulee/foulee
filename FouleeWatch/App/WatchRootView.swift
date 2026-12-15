@@ -1,6 +1,5 @@
 import FouleeDomain
 import SwiftUI
-import WidgetKit
 
 /// Owns the workout store and routes to home / active / ended screens.
 struct WatchRootView: View {
@@ -224,8 +223,7 @@ struct WatchRootView: View {
             strengthWaitingForStart = activity
             return
         }
-        Self.recordStart(of: activity, at: .now)
-        Task { await store.start(activity: activity) }
+        Task { await store.start(.plain(activity)) }
     }
 
     /// A session with intervals (#880): the plan chosen, kept for the next
@@ -233,39 +231,26 @@ struct WatchRootView: View {
     private func beginIntervals(_ activity: SessionActivity, plan: IntervalPlan) {
         intervalsWaitingForPlan = nil
         IntervalPlanPreference.write(plan, for: activity.sport, to: WatchSyncStore.sharedDefaults)
-        Self.recordStart(of: activity, at: .now)
-        Task {
-            await store.start(activity: activity)
-            store.startIntervals(plan)
-        }
+        Task { await store.start(.intervals(activity, plan)) }
     }
 
     /// A routine prepared on the iPhone (#884), guided from the first set.
     private func beginRoutine(_ routine: Routine) {
         isChoosingActivity = false
-        Self.recordStart(of: routine.activity, at: .now)
-        Task {
-            await store.start(activity: routine.activity)
-            store.startRoutine(routine)
-        }
+        Task { await store.start(.routine(routine)) }
     }
 
     /// A free strength session (#949), on the set chosen before it, if any.
     private func beginStrength(_ activity: SessionActivity, opening: StrengthSetDetails?) {
         strengthWaitingForStart = nil
-        Self.recordStart(of: activity, at: .now)
-        Task {
-            await store.start(activity: activity)
-            if let opening { store.openStrength(with: opening) }
-        }
+        Task { await store.start(.strength(activity, opening: opening)) }
     }
 
     /// The swim starts in the pool chosen, which the next one offers first.
     private func beginSwim(_ activity: SessionActivity, in pool: PoolLength) {
         swimWaitingForPool = nil
         PoolLengthPreference.write(pool, to: WatchSyncStore.sharedDefaults)
-        Self.recordStart(of: activity, at: .now)
-        Task { await store.start(activity: activity, pool: pool) }
+        Task { await store.start(.swim(activity, pool)) }
     }
 
     /// What « Démarrer » starts and « Autre sport » lists (issues #223,
@@ -284,21 +269,5 @@ struct WatchRootView: View {
         syncedTo defaults: UserDefaults = WatchSyncStore.sharedDefaults
     ) -> SportChoice.Resolved {
         SportChoice.synced(from: defaults)
-    }
-
-    /// Remembers a sport started on the wrist, in the App Group beside the
-    /// phone's payload, and sends it to the iPhone so that its « Démarrer »
-    /// offers the same sport (#830).
-    static func recordStart(
-        of activity: SessionActivity,
-        at date: Date,
-        in defaults: UserDefaults = WatchSyncStore.sharedDefaults,
-        sending send: (LastSport) -> Void = LastSportTransfer.send
-    ) {
-        let last = LastSport(activity, at: date)
-        LastSportPreference.write(last, to: defaults)
-        send(last)
-        // The watch face's « Démarrer » names it now (#1050).
-        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.start)
     }
 }

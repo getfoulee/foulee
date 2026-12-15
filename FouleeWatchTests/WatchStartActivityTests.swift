@@ -63,7 +63,7 @@ struct WatchStartActivityTests {
         try withDefaults { defaults in
             WatchSyncStore.write(payload(.both, last: LastSport(sport: .running, startedAt: Self.earlier)), to: defaults)
             var sent: [LastSport] = []
-            WatchRootView.recordStart(of: .walking, at: Self.later, in: defaults) { sent.append($0) }
+            LastSportRecord.record(of: .walking, at: Self.later, in: defaults) { sent.append($0) }
             #expect(WatchRootView.sportChoice(syncedTo: defaults).activity == .walking)
             // The iPhone hears of it too (#830).
             #expect(sent == [LastSport(sport: .walking, startedAt: Self.later)])
