@@ -124,7 +124,7 @@ final class ActiveSessionStore {
     /// (issue #223): the sport the user started (#743). It defaults to
     /// `.walking` like the rest of this path, so a caller that doesn't care
     /// gets the app's historical behaviour.
-    func start(minutesGoal: Int = 20, activity: SessionActivity = .walking) {
+    func start(minutesGoal: Int = DailyGoals.Defaults.minutes, activity: SessionActivity = .walking) {
         guard case .idle = state else { return }
         let session = SessionRecord(startedAt: date.now, activity: activity, bodyMassKg: bodyMassKg)
         bankedElapsed = 0

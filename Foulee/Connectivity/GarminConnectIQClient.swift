@@ -165,14 +165,11 @@ nonisolated enum GarminDeviceStore {
     private static let key = "garmin.connectiq.devices"
 
     static func write(_ devices: [GarminDevice], to defaults: UserDefaults = .standard) {
-        guard let data = try? JSONEncoder().encode(devices) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(devices, forKey: key)
     }
 
     static func read(from defaults: UserDefaults = .standard) -> [GarminDevice] {
-        guard let data = defaults.data(forKey: key),
-              let devices = try? JSONDecoder().decode([GarminDevice].self, from: data) else { return [] }
-        return devices
+        defaults.decoded([GarminDevice].self, forKey: key) ?? []
     }
 }
 

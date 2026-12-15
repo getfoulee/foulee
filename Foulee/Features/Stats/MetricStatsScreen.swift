@@ -314,7 +314,7 @@ private extension MetricStatsScreen {
 private struct MetricStatsPreview: View {
     init() { prepareDependencies { $0.healthKit = .previewValue } }
     var body: some View {
-        MetricStatsScreen(metric: .steps, dailyGoal: 6_000, onClose: {})
+        MetricStatsScreen(metric: .steps, dailyGoal: Double(DailyGoals.Defaults.steps), onClose: {})
     }
 }
 

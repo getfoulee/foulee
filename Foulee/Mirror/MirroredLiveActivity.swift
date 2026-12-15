@@ -146,7 +146,7 @@ final class MirroredLiveActivity {
     /// Read straight from the defaults: a mirror wake mounts no UI, so the
     /// `UserPreferences` the screens share does not exist on this path.
     private static var goalMinutes: Int {
-        UserDefaults.standard.object(forKey: "preferences.minutesGoal") as? Int ?? 20
+        UserDefaults.standard.object(forKey: PreferenceKeys.minutesGoal) as? Int ?? DailyGoals.Defaults.minutes
     }
 
     /// Past this the system greys the figures as stale; the clock keeps

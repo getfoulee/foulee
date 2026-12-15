@@ -35,12 +35,11 @@ nonisolated public struct StrengthLastSets: Equatable, Sendable {
 
     /// What `store` keeps; an unreadable value reads as empty.
     public init(from store: SettingsKeyValueStore) {
-        byExercise = (store.object(forKey: Self.key) as? Data)
-            .flatMap { try? JSONDecoder().decode([String: StrengthSetDetails].self, from: $0) } ?? [:]
+        byExercise = store.decoded([String: StrengthSetDetails].self, forKey: Self.key) ?? [:]
     }
 
     public func write(to store: SettingsKeyValueStore) {
-        store.set(try? JSONEncoder().encode(byExercise), forKey: Self.key)
+        store.setEncoded(byExercise, forKey: Self.key)
     }
 
     /// Keeps the last set of each exercise among `sets`, in the order they

@@ -20,8 +20,7 @@ nonisolated enum OutingMergeStore {
     /// The merges still within reach of a read; older ones are dropped from
     /// the store on the way.
     static func read(now: Date = .now, from defaults: UserDefaults = .standard) -> [OutingMerge] {
-        guard let data = defaults.data(forKey: key),
-              let stored = try? JSONDecoder().decode([OutingMerge].self, from: data) else { return [] }
+        guard let stored = defaults.decoded([OutingMerge].self, forKey: key) else { return [] }
         let kept = OutingMerges.kept(stored, now: now)
         // Dropped here only: every iPhone forgets the same merges on its own,
         // so this is no change to send.
@@ -38,8 +37,7 @@ nonisolated enum OutingMergeStore {
         cloud: SettingsKeyValueStore? = nil,
         now: Date = .now
     ) {
-        guard let data = try? JSONEncoder().encode(merges) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(merges, forKey: key)
         guard let cloud else { return }
         CloudSettingsSync.localDidChange([key], local: defaults, cloud: cloud, now: now, stamp: modifiedAtKey)
     }

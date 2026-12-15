@@ -134,24 +134,22 @@ extension WatchWorkoutStore {
 
     /// Keeps the routine under way for a relaunch; clears it without one.
     func saveRoutinePlan() {
-        strengthPreferences.set(strength?.plan.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.routinePlanKey)
+        strengthPreferences.setEncoded(strength?.plan, forKey: Self.routinePlanKey)
     }
 
     func savedRoutinePlan() -> RoutinePlan? {
-        (strengthPreferences.object(forKey: Self.routinePlanKey) as? Data)
-            .flatMap { try? JSONDecoder().decode(RoutinePlan.self, from: $0) }
+        strengthPreferences.decoded(RoutinePlan.self, forKey: Self.routinePlanKey)
     }
 
     /// Keeps the whole session under way for a relaunch (#1005), with the
     /// start of its leg to tell it from another; clears it without one.
     func saveStrength() {
         let saved = strength.map { SavedStrength(startedAt: legStartedAt, tracker: $0) }
-        strengthPreferences.set(saved.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.strengthKey)
+        strengthPreferences.setEncoded(saved, forKey: Self.strengthKey)
     }
 
     func savedStrength() -> SavedStrength? {
-        (strengthPreferences.object(forKey: Self.strengthKey) as? Data)
-            .flatMap { try? JSONDecoder().decode(SavedStrength.self, from: $0) }
+        strengthPreferences.decoded(SavedStrength.self, forKey: Self.strengthKey)
     }
 
     /// « Objectif » (#997): the reps and load aimed at for the next set.

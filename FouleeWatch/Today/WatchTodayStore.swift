@@ -22,8 +22,8 @@ final class WatchTodayStore {
     private(set) var minutesGoal = WatchSyncPayload.defaultMinutesGoal
     private(set) var waterML = 0
     private(set) var hydrationEnabled = false
-    private(set) var hydrationGoalML = 2_000
-    private(set) var hydrationGlassML = 250
+    private(set) var hydrationGoalML = DailyGoals.Defaults.waterML
+    private(set) var hydrationGlassML = DailyGoals.Defaults.glassML
     /// Whether the phone ever synced a payload — false means "never paired /
     /// phone app never opened", which the UI surfaces instead of hiding
     /// phone-derived content silently.
@@ -168,8 +168,8 @@ final class WatchTodayStore {
         stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
         minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
         hydrationEnabled = sync?.hydrationEnabled ?? false
-        hydrationGoalML = sync?.hydrationGoalML ?? 2_000
-        hydrationGlassML = sync?.hydrationGlassML ?? 250
+        hydrationGoalML = sync?.hydrationGoalML ?? DailyGoals.Defaults.waterML
+        hydrationGlassML = sync?.hydrationGlassML ?? DailyGoals.Defaults.glassML
         sportChoice = WatchRootView.sportChoice()
         routines = RoutineBookPreference.read(from: WatchSyncStore.sharedDefaults)?.routines ?? []
     }

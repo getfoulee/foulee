@@ -50,8 +50,8 @@ nonisolated public enum ScreenshotSeed {
 
     public static let stepsGoal = 10_000
     public static let minutesGoal = 30
-    public static let hydrationGoalML = 2_000
-    public static let hydrationGlassML = 250
+    public static let hydrationGoalML = DailyGoals.Defaults.waterML
+    public static let hydrationGlassML = DailyGoals.Defaults.glassML
 
     // MARK: - Today
 

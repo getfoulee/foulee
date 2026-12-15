@@ -130,13 +130,12 @@ extension WatchWorkoutStore {
 
     /// The plan of a session the watch relaunches, kept until then.
     func savedIntervalRun() -> IntervalRun? {
-        (strengthPreferences.object(forKey: Self.intervalRunKey) as? Data)
-            .flatMap { try? JSONDecoder().decode(IntervalRun.self, from: $0) }
+        strengthPreferences.decoded(IntervalRun.self, forKey: Self.intervalRunKey)
     }
 
     /// Keeps the plan under way for a relaunch; clears it without one.
     func saveIntervals() {
-        strengthPreferences.set(intervals.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.intervalRunKey)
+        strengthPreferences.setEncoded(intervals, forKey: Self.intervalRunKey)
     }
 
     /// Writes a set or a step into the workout. A segment that will not save

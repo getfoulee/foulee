@@ -20,15 +20,13 @@ nonisolated public struct StrengthExerciseLibrary: Equatable, Sendable {
 
     /// What `store` keeps; an unreadable value reads as empty.
     public init(from store: SettingsKeyValueStore) {
-        let decoder = JSONDecoder()
-        custom = (store.object(forKey: Self.customKey) as? Data)
-            .flatMap { try? decoder.decode([CustomStrengthExercise].self, from: $0) } ?? []
+        custom = store.decoded([CustomStrengthExercise].self, forKey: Self.customKey) ?? []
         recentIDs = (store.object(forKey: Self.recentKey) as? [String])?
             .map(StrengthExerciseID.init(rawValue:)) ?? []
     }
 
     public func write(to store: SettingsKeyValueStore) {
-        store.set(try? JSONEncoder().encode(custom), forKey: Self.customKey)
+        store.setEncoded(custom, forKey: Self.customKey)
         store.set(recentIDs.map(\.rawValue), forKey: Self.recentKey)
     }
 

@@ -74,7 +74,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var activityMode: ActivityMode
 
     public static let placeholder = WidgetSnapshot(
-        steps: 0, stepsGoal: 6_000, minutes: 0, minutesGoal: 20,
+        steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes,
         distanceKm: 0, calories: 0, streak: 0
     )
 
@@ -87,9 +87,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         calories: Int,
         streak: Int,
         waterML: Int = 0,
-        waterGoalML: Int = 2_000,
+        waterGoalML: Int = DailyGoals.Defaults.waterML,
         hydrationEnabled: Bool = false,
-        hydrationGlassML: Int = 250,
+        hydrationGlassML: Int = DailyGoals.Defaults.glassML,
         day: Date? = nil,
         floorSteps: Int? = nil,
         floorMinutes: Int? = nil,
@@ -218,9 +218,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         streak = try container.decode(Int.self, forKey: .streak)
         streakIsAtLeast = try container.decodeIfPresent(Bool.self, forKey: .streakIsAtLeast) ?? false
         waterML = try container.decodeIfPresent(Int.self, forKey: .waterML) ?? 0
-        waterGoalML = try container.decodeIfPresent(Int.self, forKey: .waterGoalML) ?? 2_000
+        waterGoalML = try container.decodeIfPresent(Int.self, forKey: .waterGoalML) ?? DailyGoals.Defaults.waterML
         hydrationEnabled = try container.decodeIfPresent(Bool.self, forKey: .hydrationEnabled) ?? false
-        hydrationGlassML = try container.decodeIfPresent(Int.self, forKey: .hydrationGlassML) ?? 250
+        hydrationGlassML = try container.decodeIfPresent(Int.self, forKey: .hydrationGlassML) ?? DailyGoals.Defaults.glassML
         day = try container.decodeIfPresent(Date.self, forKey: .day)
         // Absent on pre-#214 payloads only, and deliberately left nil there
         // rather than defaulted to 0 — see `mergingLiveCounters`.
@@ -271,13 +271,11 @@ nonisolated public enum SharedStore {
         // yesterday's leftovers after midnight.
         var snapshot = snapshot
         snapshot.day = Calendar.current.startOfDay(for: .now)
-        guard let defaults, let data = try? JSONEncoder().encode(snapshot) else { return }
-        defaults.set(data, forKey: key)
+        defaults?.setEncoded(snapshot, forKey: key)
     }
 
     public static func read() -> WidgetSnapshot? {
-        guard let defaults, let data = defaults.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
+        defaults?.decoded(WidgetSnapshot.self, forKey: key)
     }
 
     /// Update only today's water intake, preserving the rest of the snapshot —

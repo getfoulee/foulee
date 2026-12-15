@@ -64,12 +64,10 @@ nonisolated enum GarminWaterStore {
     }
 
     static func read(from defaults: UserDefaults = .standard) -> [GarminWaterGlass] {
-        guard let data = defaults.data(forKey: key) else { return [] }
-        return (try? JSONDecoder().decode([GarminWaterGlass].self, from: data)) ?? []
+        defaults.decoded([GarminWaterGlass].self, forKey: key) ?? []
     }
 
     private static func write(_ glasses: [GarminWaterGlass], to defaults: UserDefaults) {
-        guard let data = try? JSONEncoder().encode(glasses) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(glasses, forKey: key)
     }
 }
