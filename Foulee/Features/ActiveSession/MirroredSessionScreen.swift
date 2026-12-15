@@ -76,7 +76,7 @@ struct MirroredSessionScreen: View {
         }
     }
 
-    private var routeStrokes: [RouteLines.Stroke] {
+    private var routeStrokes: [RouteLine.Stroke] {
         MirroredRoutePortion.strokes(store.figures?.route ?? [])
     }
 
