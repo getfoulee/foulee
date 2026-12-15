@@ -107,6 +107,12 @@ nonisolated func spokenCadenceText(stepsPerSecond: Double, locale: Locale = .app
     return kitText("\(cadence) pas par minute", locale: locale)
 }
 
+/// The average cadence over `elapsed`, rounded to five like its text: the
+/// figure the watch's board shows on its own (#1228).
+nonisolated func cadencePerMinute(steps: Int, over elapsed: TimeInterval) -> Int? {
+    stepsPerSecond(steps: steps, over: elapsed).flatMap(roundedCadence(stepsPerSecond:))
+}
+
 /// `nil` for a stretch too short to divide: nothing under ten seconds.
 nonisolated private func stepsPerSecond(steps: Int, over elapsed: TimeInterval) -> Double? {
     guard elapsed >= 10, steps > 0 else { return nil }
@@ -156,12 +162,12 @@ nonisolated public extension TimeInterval {
 
 /// « 2'05"/100 m » from a pace in seconds per kilometre (#752): a swim's,
 /// rounded to `step` seconds a 100 metres.
-nonisolated public func pacePer100mText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1) -> String {
+nonisolated func pacePer100mText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1) -> String {
     let rounded = Int((secondsPerKm / 10 / step).rounded() * step)
     return String(format: "%d'%02d\"/100\u{00A0}m", rounded / 60, rounded % 60)
 }
 
 /// The same pace as VoiceOver says it: « 2 minutes et 5 secondes aux 100 mètres ».
-nonisolated public func spokenPacePer100mText(secondsPerKm: TimeInterval, locale: Locale = .app) -> String {
+nonisolated func spokenPacePer100mText(secondsPerKm: TimeInterval, locale: Locale = .app) -> String {
     kitText("\(spokenDurationText(seconds: secondsPerKm / 10, locale: locale)) aux 100 mètres", locale: locale)
 }

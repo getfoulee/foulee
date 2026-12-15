@@ -5,7 +5,6 @@ import Testing
 @Suite("Watch pace board")
 struct WatchPaceBoardTests {
     private let now = Date(timeIntervalSince1970: 1_754_000_000)
-    private let french = Locale(identifier: "fr_FR")
 
     /// A 24:18 outing, 12:40 of it running, the clock running.
     private func running() -> WatchWorkoutMetrics {
@@ -37,13 +36,5 @@ struct WatchPaceBoardTests {
         var metrics = running()
         metrics.timerBasis = nil
         #expect(metrics.activityElapsed(at: now.addingTimeInterval(300)) == 12 * 60 + 40)
-    }
-
-    @Test("VoiceOver hears the sport, its time, its pace and its kilometres")
-    func spoken() {
-        let said = running().paceBoardSpokenText(at: now, locale: french)
-        #expect(said.hasPrefix(SessionActivity.running.label))
-        #expect(said.contains("allure 5 minutes"))
-        #expect(said.hasSuffix(MetricID.distance.spokenText(1.84, locale: french)))
     }
 }

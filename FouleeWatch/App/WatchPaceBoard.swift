@@ -17,6 +17,8 @@ import WatchKit
 /// the sport's: the system runs both between batches.
 struct WatchPaceBoard: View {
     let metrics: WatchWorkoutMetrics
+    /// What the top shows for this sport (#1228).
+    let board: WatchBoard
     /// The kilometre just run, shown in place of the session for 8 s (#1180).
     var kilometre: KilometreSplit?
     var onCloseKilometre: () -> Void = {}
@@ -62,13 +64,20 @@ struct WatchPaceBoard: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             HStack(alignment: .firstTextBaseline) {
-                figure(metrics.recentPaceFigure ?? "—", unit: "/km", alignment: .leading)
+                figure(board.leading, alignment: .leading)
                 Spacer(minLength: 4)
-                figure(metrics.activityTotals.distanceKm.kmValue(), unit: MetricID.distance.unit, alignment: .trailing)
+                figure(board.trailing, alignment: .trailing)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(metrics.paceBoardSpokenText(at: .now))
+        .accessibilityLabel(spokenTop)
+    }
+
+    /// « Course, 12 minutes et 40 secondes, allure …, 1,84 kilomètre ».
+    private var spokenTop: String {
+        var parts = [board.header]
+        if board.showsSportClock { parts.append(spokenDurationText(seconds: metrics.activityElapsed(at: .now))) }
+        return (parts + [board.leading.spoken, board.trailing.spoken]).joined(separator: ", ")
     }
 
     /// « COURSE · 12:40 » in the sport's colour, or « En pause » while the
@@ -80,8 +89,11 @@ struct WatchPaceBoard: View {
                     .foregroundStyle(FouleeColor.pausing)
             } else {
                 HStack(spacing: 0) {
-                    Text(verbatim: "\(metrics.activity.label) · ")
-                    sportClock
+                    Text(verbatim: board.header)
+                    if board.showsSportClock {
+                        Text(verbatim: " · ")
+                        sportClock
+                    }
                 }
                 .foregroundStyle(metrics.activity.tint)
             }
@@ -103,13 +115,18 @@ struct WatchPaceBoard: View {
         }
     }
 
-    private func figure(_ value: String, unit: String, alignment: HorizontalAlignment) -> some View {
+    private func figure(_ figure: WatchBoard.Figure, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
-            Text(value)
-                .scaledNumericFont(size: sportFigureSize, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(unit)
+            Group {
+                switch figure.value {
+                case .text(let value): Text(value)
+                case .sessionClock: WatchSessionClockText(metrics: metrics)
+                }
+            }
+            .scaledNumericFont(size: sportFigureSize, weight: .semibold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            Text(figure.unit)
                 .scaledSystemFont(size: captionSize)
                 .foregroundStyle(.secondary)
         }
@@ -125,26 +142,41 @@ struct WatchPaceBoard: View {
                 .tracking(0.6)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
-            HStack(alignment: .firstTextBaseline) {
-                WatchSessionClock(metrics: metrics, size: sessionFigureSize)
-                Spacer(minLength: 4)
-                sessionFigure(
-                    metrics.distanceKm.kmValue(),
-                    unit: MetricID.distance.unit,
-                    tint: MetricPalette.distance,
-                    spoken: MetricID.distance.spokenText(metrics.distanceKm)
-                )
-            }
-            HStack(alignment: .firstTextBaseline) {
-                sessionFigure(
-                    "\(metrics.activeCalories)",
-                    unit: MetricID.calories.unit,
-                    tint: MetricPalette.calories,
-                    spoken: MetricID.calories.spokenText(Double(metrics.activeCalories))
-                )
-                Spacer(minLength: 4)
+            switch board.session {
+            case .heartRateOnly:
                 heartRate
+            case .full(let distanceUnit):
+                HStack(alignment: .firstTextBaseline) {
+                    WatchSessionClock(metrics: metrics, size: sessionFigureSize)
+                    Spacer(minLength: 4)
+                    if let distanceUnit { distance(unit: distanceUnit) }
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    sessionFigure(
+                        "\(metrics.activeCalories)",
+                        unit: MetricID.calories.unit,
+                        tint: MetricPalette.calories,
+                        spoken: MetricID.calories.spokenText(Double(metrics.activeCalories))
+                    )
+                    Spacer(minLength: 4)
+                    heartRate
+                }
             }
+        }
+    }
+
+    /// The session's distance: kilometres, or metres in a pool.
+    @ViewBuilder private func distance(unit: String) -> some View {
+        if unit == "m" {
+            let meters = Int(metrics.distanceMeters.rounded())
+            sessionFigure("\(meters)", unit: unit, tint: MetricPalette.distance, spoken: String(localized: "\(meters) mètres"))
+        } else {
+            sessionFigure(
+                metrics.distanceKm.kmValue(),
+                unit: unit,
+                tint: MetricPalette.distance,
+                spoken: MetricID.distance.spokenText(metrics.distanceKm)
+            )
         }
     }
 
