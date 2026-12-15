@@ -3,89 +3,96 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Glass card holding the day's or the week's 4 stat blocks (pas / minutes /
-/// distance / calories). Each block is a button that opens the metric's stats.
+/// Glass card holding the day's 4 stat blocks (pas / minutes / distance /
+/// calories), each with its week below (#1206). Each block is a button that
+/// opens the metric's stats.
 ///
-/// **Two tabs, one card** (issue #327). « Semaine » took the place of the
-/// separate « Cette semaine » card: the same four tiles summed from Monday.
-/// The day by day lives in the Bilan (#350), not under them. And the tabs are « Jour » / « Semaine » rather than
-/// « Aujourd'hui », which the screen's own title already says.
+/// **The day and the week together** (#1206). They were two tabs of one card
+/// (#327), so the week stayed hidden until switched to, and the switch took a
+/// line. Now each figure of the day carries « Semaine 38 912 » under it, the
+/// week summed from Monday; the day by day lives in the Bilan (#350).
 struct TodayStatsGrid: View {
-    enum Period: Hashable {
-        case day
-        case week
-    }
-
     var snapshot: TodaySnapshot
     /// Where each tile's statistics screen zooms from (#918).
     var zoom: Namespace.ID?
     var onSelectMetric: (MetricID) -> Void
 
     @Dependency(\.healthKit) private var healthKit
-    @State private var period: Period = .day
     /// Pas, distance and calories since Monday; `nil` until read.
     @State private var weekTotals: WeekTotals?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Picker("Période", selection: $period) {
-                Text("Jour").tag(Period.day)
-                Text("Semaine").tag(Period.week)
-            }
-            .periodPickerStyle()
-            AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 18) {
-                tiles
-            }
-            // The week is not known before Santé answers (#910): its tiles
-            // hold their place, same size, until it does.
-            .redacted(reason: period == .week && snapshot.isLastKnown ? .placeholder : [])
+        AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 18) {
+            tiles
         }
         .padding(18)
         .fouleeGlass(cornerRadius: 24)
-        // Only while « Semaine » is shown, and again whenever the day's
-        // figures move: today is part of the week, so a step taken now has to
-        // reach its total too. Nothing is read for a tab nobody opened.
-        .task(id: period == .week ? snapshot : nil) {
-            guard period == .week else { return }
+        // Again whenever the day's figures move: today is part of the week, so
+        // a step taken now has to reach its total too.
+        .task(id: snapshot) {
             weekTotals = await loadWeekTotals()
         }
     }
 
     @ViewBuilder
     private var tiles: some View {
-        switch period {
-        case .day:
-            tile(
-                .steps,
-                snapshot.steps.groupedText(),
-                sub: "/ \(snapshot.stepsGoal.groupedText())",
-                spoken: String(localized: "\(snapshot.steps.groupedText()) sur \(snapshot.stepsGoal.groupedText())")
-            )
-            tile(
-                .minutes,
-                "\(snapshot.minutes)",
-                sub: "/ \(snapshot.minutesGoal)",
-                spoken: String(localized: "\(snapshot.minutes) minutes sur \(snapshot.minutesGoal)")
-            )
-            tile(.distance, snapshot.distanceKm.kmText(fractionDigits: 1))
-            tile(.calories, snapshot.calories.groupedText(), sub: "kcal")
-        case .week:
-            // Minutes are known at once — the snapshot already holds the
-            // week's — and read as a duration, « 6 h » rather than
-            // « 360 min » (#366). The three others wait for HealthKit, and say
-            // « — » rather than a zero that would read as a real total.
-            tile(.steps, weekTotals.map { $0.steps.groupedText() } ?? "—")
-            let weekMinutes = snapshot.weekMinutes.reduce(0, +)
-            tile(.minutes, durationText(minutes: weekMinutes), spoken: spokenDurationText(minutes: weekMinutes))
-            tile(.distance, weekTotals.map { $0.distanceKm.kmText(fractionDigits: 1) } ?? "—")
-            tile(.calories, weekTotals.map { $0.calories.groupedText() } ?? "—", sub: "kcal")
-        }
+        // Minutes are known at once — the snapshot already holds the week's —
+        // and read as a duration, « 1 h 05 » rather than « 65 min » (#366).
+        // The three others wait for HealthKit, and say « — » rather than a
+        // zero that would read as a real total.
+        let weekMinutes = snapshot.weekMinutes.reduce(0, +)
+        tile(
+            .steps,
+            snapshot.steps.groupedText(),
+            sub: "/ \(snapshot.stepsGoal.groupedText())",
+            spoken: String(localized: "\(snapshot.steps.groupedText()) sur \(snapshot.stepsGoal.groupedText())"),
+            week: weekTotals.map { $0.steps.groupedText() }
+        )
+        tile(
+            .minutes,
+            "\(snapshot.minutes)",
+            sub: "/ \(snapshot.minutesGoal)",
+            spoken: String(localized: "\(snapshot.minutes) minutes sur \(snapshot.minutesGoal)"),
+            week: durationText(minutes: weekMinutes),
+            spokenWeek: spokenDurationText(minutes: weekMinutes)
+        )
+        tile(
+            .distance,
+            snapshot.distanceKm.kmText(fractionDigits: 1),
+            week: weekTotals.map { $0.distanceKm.kmText(fractionDigits: 1) }
+        )
+        tile(.calories, snapshot.calories.groupedText(), sub: "kcal", week: weekTotals.map { $0.calories.groupedText() })
     }
 
-    /// A metric's tile, in its ring's colour (#366).
-    private func tile(_ metric: MetricID, _ value: String, sub: String? = nil, spoken: String? = nil) -> some View {
-        metricButton(metric) {
-            MetricTile(metric, value: value, unit: sub, spokenValue: spoken)
+    /// A metric's tile, its week under it (#1206): « Semaine 38 912 », the
+    /// figure in semibold. « — » until Santé answers, never a zero.
+    private func tile(
+        _ metric: MetricID,
+        _ value: String,
+        sub: String? = nil,
+        spoken: String? = nil,
+        week: String?,
+        spokenWeek: String? = nil
+    ) -> some View {
+        let weekText = week ?? "—"
+        let day = spoken ?? [value, sub].compactMap(\.self).joined(separator: " ")
+        return metricButton(metric) {
+            VStack(alignment: .leading, spacing: 4) {
+                MetricTile(metric, value: value, unit: sub, spokenValue: spoken)
+                HStack(spacing: 4) {
+                    Text("Semaine")
+                        .foregroundStyle(.secondary)
+                    Text(weekText)
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                }
+                .font(.footnote)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(metric.title))
+            .accessibilityValue(Text("\(day), \(spokenWeek ?? weekText) cette semaine"))
         }
     }
 
