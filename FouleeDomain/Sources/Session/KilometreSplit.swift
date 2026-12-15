@@ -33,6 +33,14 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         public var paceSecondsPerKm: TimeInterval? {
             meters > 0 ? duration / meters * 1_000 : nil
         }
+
+        /// « 520 m · 5'32" » under the kilometre's bar (#1180); the metres
+        /// alone when the stretch is too short for a pace.
+        public var shareText: String {
+            let distance = "\(Int(meters.rounded())) m"
+            guard let pace = duration.paceText(overKm: meters / 1_000) else { return distance }
+            return "\(distance) · \(pace.replacingOccurrences(of: "/km", with: ""))"
+        }
     }
 
     public init(

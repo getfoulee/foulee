@@ -27,6 +27,8 @@ struct WatchSessionMetricsPage: View {
     var strength = WatchStrengthActions()
     /// An interval plan's « Suivant » and countdown (#880).
     var interval = WatchIntervalActions()
+    /// The kilometre just run, shown in place on a walk or a run (#1180).
+    var kilometre: Binding<KilometreSplit?> = .constant(nil)
 
     @State private var isPickingExercise = false
     @State private var isPickingNextExercise = false
@@ -81,7 +83,7 @@ struct WatchSessionMetricsPage: View {
                     // A walk or a run (#1176): the sport above, the session
                     // below; the session's clock moves into the board.
                     if let errorMessage { warning(errorMessage) }
-                    WatchPaceBoard(metrics: metrics)
+                    WatchPaceBoard(metrics: metrics, kilometre: kilometre.wrappedValue) { kilometre.wrappedValue = nil }
                 } else {
                     figures
                 }

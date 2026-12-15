@@ -17,6 +17,11 @@ import WatchKit
 /// the sport's: the system runs both between batches.
 struct WatchPaceBoard: View {
     let metrics: WatchWorkoutMetrics
+    /// The kilometre just run, shown in place of the session for 8 s (#1180).
+    var kilometre: KilometreSplit?
+    var onCloseKilometre: () -> Void = {}
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// A 40 mm or a 41 mm: the same content, smaller (maquette, « Tailles »).
     private static let isCompact = WKInterfaceDevice.current().screenBounds.width < 180
@@ -29,7 +34,18 @@ struct WatchPaceBoard: View {
         VStack(alignment: .leading, spacing: 3) {
             sport
             Divider()
+            // The kilometre takes the session's place at the same height, so
+            // the curve below never moves (#1180).
             session
+                .opacity(kilometre == nil ? 1 : 0)
+                .overlay(alignment: .topLeading) {
+                    if let kilometre {
+                        WatchKilometreDetail(split: kilometre, figureSize: sessionFigureSize, captionSize: captionSize)
+                            .onTapGesture(perform: onCloseKilometre)
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6)))
+                    }
+                }
+                .animation(.easeOut(duration: 0.35), value: kilometre)
             WatchHeartRateCurve(
                 readings: metrics.heartRateTrace,
                 bands: metrics.heartRateZoneBands,
