@@ -56,7 +56,9 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 - Réglages › Objectifs › « Annonces vocales » › « Annoncer les kilomètres et les étapes » (« Annoncer chaque kilomètre » en 1.66). C'est désactivé par défaut, et le réglage passe à la montre avec les autres.
 - À chaque kilomètre de course ou de marche, la montre dit le kilomètre et son temps (« Kilomètre 2 en … »), dans les écouteurs. La musique baisse le temps de l'annonce.
 - La montre annonce aussi la pause (« Séance en pause »), la reprise (« Reprise ») et chaque étape d'intervalle, son nom et son but (« Effort, 1 minute et 30 secondes », « Récup, 400 m ») : même réglage (#1143). Une étape ouverte, qui finit sur « Suivant », ne dit que son nom.
-- La montre parle elle-même, sans l'iPhone. Les kilomètres d'une séance iPhone viendront plus tard (#1143).
+- La montre parle elle-même, sans l'iPhone.
+- **Une séance iPhone parle aussi** (#1143) : chaque kilomètre, la pause et la reprise, avec les mêmes mots et le même réglage. Le mode d'arrière-plan `audio` laisse entendre les annonces écran verrouillé ; l'app ne joue rien d'autre. Une séance reprise après un relancement de l'app n'annonce pas ses kilomètres, car le début lui manque.
+- **Un seul appareil parle** : celui qui enregistre la séance. Pendant une séance de la montre, l'iPhone n'en montre que le miroir et ne parle pas ; pendant une séance de l'iPhone, la montre n'est qu'une télécommande. La voix passe par les écouteurs Bluetooth connectés à cet appareil quand il y en a. Les deux apps partagent la même voix (`SpokenAnnouncer`, dans FouleeHealth), qui rend le son aux autres apps après chaque annonce (#1182).
 
 ## Hors de cette épic
 
