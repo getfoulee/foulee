@@ -171,6 +171,26 @@
         }
       }
     },
+    "Bravo, %lld min d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Well done, %lld min of activity"
+          }
+        }
+      }
+    },
+    "C'est l'heure de bouger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time to move"
+          }
+        }
+      }
+    },
     "C'est l'occasion de démarrer une série." : {
       "localizations" : {
         "en" : {
@@ -187,6 +207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noted: +%lld ml of water."
+          }
+        }
+      }
+    },
+    "Ce qu'il te reste à faire aujourd'hui, et de quoi démarrer une sortie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's left for today, and a way to start a workout."
           }
         }
       }
@@ -277,6 +307,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a yoga session"
+          }
+        }
+      }
+    },
+    "Démarrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Démarrer · Course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start · Run"
+          }
+        }
+      }
+    },
+    "Démarrer · Marche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start · Walk"
+          }
+        }
+      }
+    },
+    "Départ dans %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts in %@"
+          }
+        }
+      }
+    },
+    "Encore %lld min d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more min of activity"
+          }
+        }
+      }
+    },
+    "Série : %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak: %lld days"
+          }
+        }
+      }
+    },
+    "Ta journée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your day"
           }
         }
       }

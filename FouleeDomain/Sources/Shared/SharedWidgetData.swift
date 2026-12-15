@@ -72,6 +72,13 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// snapshot written before this shipped belongs to an install that had no
     /// choice to make, and walking is what it was showing.
     public var activityMode: ActivityMode
+    /// The day's outing window, in minutes after midnight, for « Départ dans
+    /// 25 min » in « Ta journée » (#1216); `nil` without one, or from a build
+    /// before it.
+    public var walkWindowMinutes: Int?
+    /// « 8° · Ensoleillé », the weather the home's top card shows (#1216);
+    /// `nil` without a forecast.
+    public var weatherText: String?
 
     public static let placeholder = WidgetSnapshot(
         steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes,
@@ -95,7 +102,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         floorMinutes: Int? = nil,
         floorDistanceKm: Double? = nil,
         activityMode: ActivityMode = .walking,
-        streakIsAtLeast: Bool = false
+        streakIsAtLeast: Bool = false,
+        walkWindowMinutes: Int? = nil,
+        weatherText: String? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -114,6 +123,13 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.floorDistanceKm = floorDistanceKm
         self.activityMode = activityMode
         self.streakIsAtLeast = streakIsAtLeast
+        self.walkWindowMinutes = walkWindowMinutes
+        self.weatherText = weatherText
+    }
+
+    /// When the day's window opens on `date`'s day, `nil` without one.
+    public func walkWindowStart(on date: Date, calendar: Calendar = .current) -> Date? {
+        walkWindowMinutes.map { calendar.startOfDay(for: date).addingTimeInterval(TimeInterval($0 * 60)) }
     }
 
     /// A copy with the daily counters zeroed when the snapshot was written on
@@ -234,6 +250,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         // case this build doesn't know, both mean "show the default figure".
         let rawActivityMode = try container.decodeIfPresent(String.self, forKey: .activityMode)
         activityMode = rawActivityMode.flatMap(ActivityMode.init(rawValue:)) ?? .walking
+        walkWindowMinutes = try container.decodeIfPresent(Int.self, forKey: .walkWindowMinutes)
+        weatherText = try container.decodeIfPresent(String.self, forKey: .weatherText)
     }
 }
 

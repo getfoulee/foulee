@@ -1,0 +1,168 @@
+import AppIntents
+import FouleeDesignSystem
+import FouleeDomain
+import FouleeIntents
+import SwiftUI
+import WidgetKit
+
+/// « Ta journée » (#1216, maquette `docs/design/iphone`, « Widget »): the two
+/// rings and when they were read, what is left of the day's minutes with the
+/// window and the weather the home's top card gives, then « Démarrer » — the
+/// Control Center's intent (#606) — and a glass of water when hydration is
+/// on. Once the goal is met: « Bravo », the minutes and the streak, no button.
+struct DayWidget: Widget {
+    static let kind = WidgetKind.day
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: Self.kind, provider: DayProvider()) { entry in
+            DayWidgetView(entry: entry)
+                .containerBackground(FouleeColor.nightGradient, for: .widget)
+        }
+        .configurationDisplayName("Ta journée")
+        .description("Ce qu'il te reste à faire aujourd'hui, et de quoi démarrer une sortie.")
+        .supportedFamilies([.systemMedium])
+    }
+}
+
+nonisolated struct DayEntry: TimelineEntry, Sendable {
+    let date: Date
+    let snapshot: WidgetSnapshot
+    let fetchedAt: Date
+}
+
+/// The snapshot the app writes, refreshed on the home widgets' cadence; one
+/// entry a quarter of an hour so the window's countdown moves.
+nonisolated struct DayProvider: TimelineProvider {
+    func placeholder(in context: Context) -> DayEntry {
+        DayEntry(date: .now, snapshot: .placeholder, fetchedAt: .now)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) {
+        completion(DayEntry(date: .now, snapshot: (SharedStore.read() ?? .placeholder).zeroedIfStale(), fetchedAt: .now))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
+        let now = Date.now
+        let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
+        let nextRefresh = WidgetRefresh.nextRefresh(after: now)
+        let entries = stride(from: now, to: nextRefresh, by: 15 * 60).map {
+            DayEntry(date: $0, snapshot: snapshot, fetchedAt: now)
+        }
+        completion(Timeline(entries: entries.isEmpty ? [DayEntry(date: now, snapshot: snapshot, fetchedAt: now)] : entries,
+                            policy: .after(nextRefresh)))
+    }
+}
+
+struct DayWidgetView: View {
+    let entry: DayEntry
+
+    private var snapshot: WidgetSnapshot { entry.snapshot }
+    private var minutesLeft: Int { max(snapshot.minutesGoal - snapshot.minutes, 0) }
+    private var isGoalMet: Bool { snapshot.minutesGoal > 0 && minutesLeft == 0 }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(spacing: 6) {
+                rings
+                    .frame(width: 76, height: 76)
+                FreshnessStamp(fetchedAt: entry.fetchedAt)
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                summary
+                Spacer(minLength: 0)
+                if !isGoalMet { buttons }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(4)
+    }
+
+    private var rings: some View {
+        ZStack {
+            WidgetRing(progress: progress(snapshot.steps, snapshot.stepsGoal), lineWidth: 10, gradient: FouleeColor.accentGradient)
+            WidgetRing(
+                progress: progress(snapshot.minutes, snapshot.minutesGoal), lineWidth: 10,
+                gradient: FouleeColor.activityGradientOnNight, accentable: false
+            )
+            .padding(13)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func progress(_ value: Int, _ goal: Int) -> Double {
+        goal > 0 ? min(Double(value) / Double(goal), 1) : 0
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(isGoalMet ? "Bravo, \(snapshot.minutes) min d'activité" : "Encore \(minutesLeft) min d'activité")
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            if isGoalMet {
+                if snapshot.streak > 0 {
+                    Label("Série : \(snapshot.streak) jours", systemImage: FouleeIcon.flame)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+            } else if let detail {
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// « Départ dans 25 min · 8° · Ensoleillé ».
+    private var detail: String? {
+        var parts: [String] = []
+        if let start = snapshot.walkWindowStart(on: entry.date) {
+            let minutes = Int(start.timeIntervalSince(entry.date) / 60)
+            parts.append(minutes > 0
+                ? String(localized: "Départ dans \(durationText(minutes: minutes))")
+                : String(localized: "C'est l'heure de bouger"))
+        }
+        if let weather = snapshot.weatherText { parts.append(weather) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 8) {
+            Button(intent: StartOutingIntent()) {
+                Label(startTitle, systemImage: FouleeIcon.play)
+                    .font(.system(size: 14, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(FouleeColor.buttonGradient, in: Capsule())
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            if snapshot.hydrationEnabled {
+                Button(intent: LogWaterIntent()) {
+                    Image(systemName: FouleeIcon.water)
+                        .font(.system(size: 15, weight: .semibold))
+                        .frame(width: 38, height: 36)
+                        .background(.white.opacity(0.15), in: Capsule())
+                        .foregroundStyle(FouleeColor.water)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("J'ai bu un verre")
+            }
+        }
+    }
+
+    /// « Démarrer · Marche » with the sport the app would start.
+    private var startTitle: String {
+        switch snapshot.activityMode {
+        case .walking: String(localized: "Démarrer · Marche")
+        case .running: String(localized: "Démarrer · Course")
+        case .both: String(localized: "Démarrer")
+        }
+    }
+}
