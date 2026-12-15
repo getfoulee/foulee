@@ -99,3 +99,30 @@ Un widget moyen pour l'écran d'accueil :
 - **À droite**, « Encore 18 min d'activité », le compte à rebours du créneau et la météo.
 - **En bas**, « Démarrer · Marche », qui passe par la même intention que le Centre de contrôle (`StartOutingIntent`, #606), et la goutte « J'ai bu un verre », seulement si l'hydratation est activée.
 - **Après la sortie**, « Bravo, 44 min d'activité » et la série, sans bouton.
+
+## 9. Chaque sport
+
+![Chaque sport](09-chaque-sport.png)
+
+L'anneau reste l'objectif, en violet. Le bloc du haut de la sortie en cours prend la couleur et les chiffres du sport, comme sur la montre :
+
+| Sport (enregistré sur l'iPhone) | Chiffres du haut | Sous l'anneau | En bas |
+| --- | --- | --- | --- |
+| Marche, course | allure · km | pas, kcal, montée, descente | carte |
+| Randonnée, trail | montée · km | allure, descente, pas, kcal | carte |
+| Vélo | vitesse · km | montée, descente, kcal, vitesse max | carte |
+| Renfo, HIIT, yoga, rameur, elliptique | kcal estimées | rien | une carte « Avec une montre : FC et zones » à la place de la carte |
+
+- **Fin de sortie :** les tuiles prennent les chiffres que le sport décide (#1018). Pas de carte pour une séance en salle.
+- **Détail :** « Kilomètres » pour les sports à pied et la course du triathlon seulement. Le vélo et le ski se lisent en vitesse, la natation a ses longueurs. Les zones de FC pour tous les sports.
+- **Écran verrouillé :** la couleur et les chiffres du sport (km et km/h pour le vélo, montée pour la randonnée, kcal en salle).
+- **Accueil, Bilan, widget :** l'icône et la couleur de chaque sport, « Démarrer · » le dernier sport (#743).
+
+## 10. Renfo
+
+![Détail d'une séance de renfo](10-renfo-detail.png)
+
+- **En haut du détail :** séries, volume (kg), kcal et FC moyenne, les chiffres de `SessionFigures.headline` pour le renfo.
+- **Les séries par exercice,** les records et la progression restent comme aujourd'hui (#881, #885).
+- **Les zones** aux couleurs communes.
+- **Une séance de renfo lancée sur l'iPhone** n'a pas de séries, car la montre seule les compte. Son écran est celui de « Chaque sport ».

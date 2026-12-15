@@ -4,7 +4,7 @@ La page « Séance » de la montre, refaite : un liseré entier dans la couleur 
 
 Les images sont des rendus de la maquette, pas des captures de la montre. Les tailles sont celles d'un cadre de 220 × 268 (un 45 mm agrandi d'environ 1,1) : elles donnent les proportions, et les valeurs finales se calent sur la planche de captures (`FouleeWatchScreenshots`).
 
-Le périmètre est la marche et la course (`speedDisplay == .pace`). Les autres sports gardent la page actuelle.
+La marche et la course d'abord ; chaque autre sport prend la même forme (voir « Chaque sport »), et le renfo garde son parcours (voir « Renfo »).
 
 ## Marche et course
 
@@ -82,6 +82,56 @@ Contenu du détail :
 - Un km d'un seul sport : barre pleine, nom du sport, une seule part.
 
 À voix haute, quand l'annonce est activée : « Kilomètre 4 en 7 minutes 48, dont 520 mètres de course à 5 minutes 32 par kilomètre ».
+
+## Chaque sport
+
+![Chaque sport](06-chaque-sport.png)
+
+La même règle pour tous les sports :
+
+- le liseré dans la couleur du sport (`ActivityPalette`) ;
+- en haut, les deux chiffres qui comptent pour ce sport ;
+- en bas, « Séance » (durée, distance si mesurée, kcal, FC), puis la courbe des zones.
+
+**Le bloc du haut ne répète jamais « Séance ».** Une séance d'un seul sport n'a pas de cumul par sport distinct de la séance (#299). Le bloc montre alors les chiffres propres au sport :
+
+| Sport | Liseré | Chiffres du haut |
+| --- | --- | --- |
+| Marche, course, tant qu'un seul sport | cyan / orange | allure · cadence (pas/min) |
+| Marche et course, après un changement | couleur du sport en cours | allure · km du sport, et son temps dans l'en-tête |
+| Randonnée, trail | vert / orange | montée · allure |
+| Course sur tapis | orange | allure · cadence |
+| Vélo | bleu | vitesse · puissance (avec un capteur), sinon vitesse · montée |
+| Vélo d'intérieur | bleu | puissance · cadence |
+| Natation en piscine | violet | longueurs · SWOLF |
+| Natation en eau libre | violet | allure aux 100 m · mouvements |
+| Ski alpin, snowboard | cyan | descentes · dénivelé descendu |
+| Ski de fond | cyan | vitesse · montée |
+| Triathlon | couleur de l'étape | les chiffres du sport de l'étape ; « Séance » garde le total |
+| HIIT, yoga, rameur, elliptique | indigo | durée · kcal ; « Séance » se réduit à la FC |
+| Renfo | indigo | voir « Renfo » |
+
+- **Le liseré s'illumine et l'haptique montée / descente** ne concernent que les changements automatiques entre marche et course. Au triathlon, le liseré prend la couleur de chaque étape, s'illumine à chaque passage et garde l'haptique d'étape actuelle (#754).
+- **Le kilomètre n'est annoncé** que pour les sports à pied, comme aujourd'hui (`announcedSplits`).
+- **Deux couleurs de zone sont proches d'une couleur de sport :** Z2 et la randonnée en vert, Z1 et l'entraînement en indigo. Les zones ne sont que dans la courbe, toujours avec leur « Z ».
+
+## Renfo
+
+![Renfo](07-renfo.png)
+
+Le parcours ne change pas : exercice et objectif, attente, « Commencer la série », série, repos, routines, haptique de fin de repos (#1009). Les écrans prennent la forme de la séance :
+
+| Phase | En-tête | En haut | Bouton fixé en bas |
+| --- | --- | --- | --- |
+| Attente | « Renfo · série 3/4 » | l'exercice · l'objectif (« 10 × 40 », « kg visés »), et « La dernière fois : 10 × 37,5 kg » | « Commencer la série » |
+| Série | « Série 3 · squat » | le chrono de la série en indigo · l'objectif | « Série terminée » |
+| Repos | « Repos » | le rebours **en blanc** · la série faite (« fait ✎ ») | « Commencer la série » |
+
+- **Sous le haut :** « Séance » sur une ligne (durée, kcal, ♥ FC), puis la courbe des zones.
+- **Pendant le repos,** la courbe affiche la récupération : la baisse de FC depuis la fin de la série (« −28 bpm »), en vert, à la place de « Z2 ».
+- **Le liseré indigo** s'illumine au départ de chaque série, avec une haptique de départ.
+- **Le rebours du repos** passe du rouge au blanc : sur la montre, le rouge veut dire FC.
+- **Les feuilles** (exercice, objectif, série faite) ne changent pas.
 
 ## Tailles
 
