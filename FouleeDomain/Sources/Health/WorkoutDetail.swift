@@ -16,6 +16,19 @@ nonisolated public struct WorkoutDetail: Equatable, Sendable {
     /// HealthKit computed none.
     public var heartRateZones: HeartRateZones?
 
+    /// What measured most of the heart rate (#1219): the device with the
+    /// most readings, the first one met on a tie. `nil` when Santé named
+    /// none.
+    public var heartRateDevice: String? {
+        var counts: [String: Int] = [:]
+        var order: [String] = []
+        for device in heartRateSamples.compactMap(\.device) {
+            if counts[device] == nil { order.append(device) }
+            counts[device, default: 0] += 1
+        }
+        return order.max { counts[$0, default: 0] < counts[$1, default: 0] }
+    }
+
     /// The top speed along the route (#904), `nil` without one.
     public var maxSpeedKmh: Double? {
         route.compactMap(\.maxSpeedKmh).max()
@@ -72,14 +85,19 @@ nonisolated public struct HeartRateSample: Equatable, Sendable, Identifiable {
     public var id: UUID
     public var date: Date
     public var bpm: Int
+    /// What measured it, as Santé names it (#1219): « Apple Watch », a strap,
+    /// an armband. `nil` when Santé does not say.
+    public var device: String?
 
     public init(
         id: UUID,
         date: Date,
-        bpm: Int
+        bpm: Int,
+        device: String? = nil
     ) {
         self.id = id
         self.date = date
         self.bpm = bpm
+        self.device = device
     }
 }

@@ -357,7 +357,8 @@ nonisolated private func fetchHeartRateSamples(
                 HeartRateSample(
                     id: $0.uuid,
                     date: $0.startDate,
-                    bpm: Int($0.quantity.doubleValue(for: bpmUnit).rounded())
+                    bpm: Int($0.quantity.doubleValue(for: bpmUnit).rounded()),
+                    device: $0.device?.displayName
                 )
             }
             continuation.resume(returning: mapped)

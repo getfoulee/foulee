@@ -1651,6 +1651,16 @@
         }
       }
     },
+    "Mesurée par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measured by %@"
+          }
+        }
+      }
+    },
     "Prévision actuelle à ton emplacement" : {
       "localizations" : {
         "en" : {
