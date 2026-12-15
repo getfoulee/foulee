@@ -35,6 +35,11 @@ struct WatchSessionMetricsPage: View {
     /// « Autre exercice » chose one: its objective comes next (#997).
     @State private var isSettingNextTarget = false
 
+    /// A walk or a run, outside a triathlon's transition (#1176).
+    private var showsPaceBoard: Bool {
+        metrics.showsPaceBoard && metrics.triathlon?.stage.isTransition != true
+    }
+
     /// A strength phase's action is pinned at the bottom (#1033); the other
     /// sports' pages have none.
     @ViewBuilder private var page: some View {
@@ -59,7 +64,7 @@ struct WatchSessionMetricsPage: View {
                 if metrics.strength != nil {
                     // The large figure is the set's or the rest's (#994).
                     WatchStrengthSessionClock(metrics: metrics)
-                } else {
+                } else if !showsPaceBoard {
                     WatchSessionClock(metrics: metrics, size: 34)
                 }
 
@@ -72,6 +77,11 @@ struct WatchSessionMetricsPage: View {
                     WatchTriathlonTransition(progress: triathlon, onNext: onNextStage)
                 } else if let status = metrics.strength {
                     strengthContent(status)
+                } else if showsPaceBoard {
+                    // A walk or a run (#1176): the sport above, the session
+                    // below; the session's clock moves into the board.
+                    if let errorMessage { warning(errorMessage) }
+                    WatchPaceBoard(metrics: metrics)
                 } else {
                     figures
                 }

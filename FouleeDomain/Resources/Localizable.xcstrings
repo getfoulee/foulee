@@ -3628,6 +3628,16 @@
           }
         }
       }
+    },
+    "allure %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pace %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
