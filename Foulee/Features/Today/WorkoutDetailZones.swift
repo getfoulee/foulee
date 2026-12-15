@@ -28,7 +28,8 @@ struct WorkoutDetailZones: View {
                     .foregroundStyle(.secondary)
             }
             .frame(width: 84, alignment: .leading)
-            ProgressCapsule(progress: zones.share(of: zone), fill: Self.tint(of: zone, among: zones.zones.count))
+            // The watch's colours (#1178, #1213): the same zone, the same colour.
+            ProgressCapsule(progress: zones.share(of: zone), fill: HeartRateZonePalette.color(of: zone.number))
                 .frame(height: 8)
             Text(verbatim: shortDurationText(seconds: zone.seconds))
                 .font(FouleeFont.caption.monospacedDigit())
@@ -37,10 +38,5 @@ struct WorkoutDetailZones: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: zone.spokenText()))
-    }
-
-    /// The heart rate's red, paler for the easier zones.
-    private static func tint(of zone: HeartRateZones.Zone, among count: Int) -> Color {
-        MetricPalette.heartRate.opacity(0.35 + 0.65 * Double(zone.number) / Double(max(count, 1)))
     }
 }
