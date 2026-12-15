@@ -323,6 +323,20 @@ private struct RecapContent: View {
     private var isWeek: Bool { recap.period.kind == .week }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            sections
+                // A ring picked scrolls the list to its day (#1215); not the
+                // day the Bilan opens on.
+                .onChange(of: selectedDay) { old, day in
+                    guard old != nil, let day, periodOutings.days.contains(where: { $0.day == day }) else { return }
+                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(day, anchor: .top) }
+                }
+        }
+    }
+
+    private var periodOutings: PeriodOutings { PeriodOutings(days: outings) }
+
+    private var sections: some View {
         VStack(alignment: .leading, spacing: 16) {
             RecapHero(recap: recap, isRevealed: isRevealed)
             if recap.isEmpty {
@@ -334,11 +348,16 @@ private struct RecapContent: View {
                     RecapDaysView(recap: recap, selection: $selectedDay, isRevealed: isRevealed)
                     legend
                 }
-                if let day = outings.first(where: { $0.day == selectedDay }),
+                // A day without an outing says so, and what is left today
+                // (#443); the outings are all in the list below (#1215).
+                if let day = outings.first(where: { $0.day == selectedDay }), day.workouts.isEmpty,
                    let ring = recap.days.first(where: { $0.date == day.day }) {
-                    RecapDayTimeline(outings: day, ring: ring, goalMinutes: recap.goalMinutes)
+                    RecapEmptyDay(outings: day, ring: ring, goalMinutes: recap.goalMinutes)
                         .id(day.day)
                         .transition(.opacity)
+                }
+                if !periodOutings.days.isEmpty {
+                    RecapPeriodOutings(outings: periodOutings, recap: recap, selectedDay: selectedDay)
                 }
                 GlassSection(comparisonTitle) {
                     RecapComparison(recap: recap, isInProgress: isInProgress, isRevealed: isRevealed)

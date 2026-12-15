@@ -8,6 +8,11 @@ nonisolated public struct OutingDay: Identifiable, Equatable, Sendable {
 
     public var id: Date { day }
 
+    public init(day: Date, workouts: [WorkoutSummary]) {
+        self.day = day
+        self.workouts = workouts
+    }
+
     /// Every day of `period`, in order, each holding the deduplicated outings
     /// that began on it, newest first (issue #361).
     ///
@@ -50,5 +55,36 @@ nonisolated public struct OutingDay: Identifiable, Equatable, Sendable {
         calendar: Calendar = .iso8601Monday
     ) -> Date? {
         days.first { calendar.isDate($0, inSameDayAs: today) } ?? days.last
+    }
+}
+
+/// « Sorties de la semaine » in the Bilan (#1215): every outing of the period,
+/// grouped by day, the newest day on top, with their count and total.
+nonisolated public struct PeriodOutings: Equatable, Sendable {
+    /// The days that hold an outing, newest first, each keeping its outings
+    /// newest first.
+    public let days: [OutingDay]
+
+    public init(days: [OutingDay]) {
+        self.days = days.filter { !$0.workouts.isEmpty }.sorted { $0.day > $1.day }
+    }
+
+    public var count: Int { days.reduce(0) { $0 + $1.workouts.count } }
+
+    public var totalSeconds: TimeInterval {
+        days.reduce(0) { $0 + $1.workouts.reduce(0) { $0 + $1.durationSeconds } }
+    }
+
+    /// The first `limit` outings, still grouped by day: a month shows its
+    /// five newest before « Voir les N sorties ».
+    public func prefix(_ limit: Int) -> [OutingDay] {
+        var left = limit
+        var kept: [OutingDay] = []
+        for day in days where left > 0 {
+            let workouts = Array(day.workouts.prefix(left))
+            left -= workouts.count
+            kept.append(OutingDay(day: day.day, workouts: workouts))
+        }
+        return kept
     }
 }

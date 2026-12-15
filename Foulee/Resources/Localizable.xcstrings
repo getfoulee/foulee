@@ -792,6 +792,16 @@
         }
       }
     },
+    "%lld sorties · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld workouts · %2$@"
+          }
+        }
+      }
+    },
     "%lld / %lld min d'activité, dont %lld min pour cette sortie" : {
       "localizations" : {
         "en" : {
@@ -2281,6 +2291,26 @@
         }
       }
     },
+    "Sorties de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week's workouts"
+          }
+        }
+      }
+    },
+    "Sorties du mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month's workouts"
+          }
+        }
+      }
+    },
     "Sur ma %@" : {
       "localizations" : {
         "en" : {
@@ -2357,6 +2387,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route only"
+          }
+        }
+      }
+    },
+    "Voir les %lld sorties" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all %lld workouts"
           }
         }
       }
@@ -6691,6 +6731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· %@ L a day on average"
+          }
+        }
+      }
+    },
+    "· objectif tenu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· goal met"
           }
         }
       }
