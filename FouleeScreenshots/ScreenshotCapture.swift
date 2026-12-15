@@ -131,6 +131,14 @@ extension XCUIElementQuery {
         guard ScreenshotCapture.isPseudo else { return self[label] }
         return matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
+
+    /// The last element with `label`: the one on the screen presented last,
+    /// when the screen under it says the same (#1208: the home's « Dernière
+    /// sortie » card under the Bilan's row).
+    func lastLabeled(_ label: String) -> XCUIElement {
+        let query = matching(NSPredicate(format: ScreenshotCapture.isPseudo ? "label CONTAINS %@" : "label == %@", label))
+        return query.element(boundBy: max(query.count - 1, 0))
+    }
 }
 
 @MainActor

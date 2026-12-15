@@ -122,7 +122,7 @@ final class ScreenshotCaptureTests: XCTestCase {
         // The link only shows once the Bilan has loaded (issues #348, #350).
         waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
         capture("04_summary")
-        tapWhenReady(app.staticTexts.labeled(ScreenshotCapture.label.walkAndRun).firstMatch, "Today's outing")
+        tapWhenReady(app.staticTexts.lastLabeled(ScreenshotCapture.label.walkAndRun), "Today's outing")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.portions), "Outing detail")
         capture("03_outing")
         // The detail is pushed over the Bilan, whose close button it hides.

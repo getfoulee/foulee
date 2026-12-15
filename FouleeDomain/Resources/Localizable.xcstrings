@@ -4098,6 +4098,66 @@
           }
         }
       }
+    },
+    "Ce matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This morning"
+          }
+        }
+      }
+    },
+    "Cet après-midi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This afternoon"
+          }
+        }
+      }
+    },
+    "Ce soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This evening"
+          }
+        }
+      }
+    },
+    "Hier matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday morning"
+          }
+        }
+      }
+    },
+    "Hier après-midi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday afternoon"
+          }
+        }
+      }
+    },
+    "Hier soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday evening"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

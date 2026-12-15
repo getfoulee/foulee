@@ -23,6 +23,12 @@ final class RecapStore {
     private(set) var recaps: [RecapPeriod.Kind: Recap] = [:]
     /// Each period's days with their outings, in the order of its recap's days.
     private(set) var outings: [RecapPeriod.Kind: [OutingDay]] = [:]
+
+    /// The latest outing of the month so far (#913), the one most often
+    /// looked at again: the home's « Dernière sortie » (#1208).
+    var lastOuting: WorkoutSummary? {
+        outings[.month]?.flatMap(\.workouts).max { $0.startedAt < $1.startedAt }
+    }
     /// Each period's water (issue #356); empty while hydration is off, or when
     /// the water could not be read — the recap stands without it.
     private(set) var water: [RecapPeriod.Kind: RecapWater] = [:]
