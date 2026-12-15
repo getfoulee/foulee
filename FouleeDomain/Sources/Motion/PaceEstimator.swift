@@ -2,9 +2,14 @@ import Foundation
 
 /// The session's distance at one instant, as `HKLiveWorkoutBuilder` hands it
 /// over — cumulative, not a delta.
-nonisolated struct MovementSample: Equatable, Sendable {
+nonisolated public struct MovementSample: Equatable, Sendable {
     var date: Date
     var distanceMeters: Double
+
+    public init(date: Date, distanceMeters: Double) {
+        self.date = date
+        self.distanceMeters = distanceMeters
+    }
 }
 
 /// The wearer's recent speed, smoothed enough to be worth reading (issue #300).
@@ -39,7 +44,7 @@ nonisolated struct MovementSample: Equatable, Sendable {
 ///
 /// Total lag, stated rather than hidden: about **15 s** at 5'00"/km — half the
 /// window plus the filter. That is what « récente » in the name is admitting.
-nonisolated struct PaceEstimator: Equatable, Sendable {
+nonisolated public struct PaceEstimator: Equatable, Sendable {
     /// The shortest distance worth dividing.
     static let windowDistance: Double = 30
     /// And the longest we will wait for it.
@@ -85,8 +90,10 @@ nonisolated struct PaceEstimator: Equatable, Sendable {
     /// same thing as the last sample: samples keep arriving while standing.
     private var movedAt: Date?
 
+    public init() {}
+
     /// Take one cumulative reading of the session's counters.
-    mutating func record(_ sample: MovementSample) {
+    public mutating func record(_ sample: MovementSample) {
         // A reading that does not advance the clock — a duplicate stamp, or a
         // clock that stepped back — is not evidence about speed.
         if let lastReadingAt, sample.date <= lastReadingAt { return }
@@ -155,7 +162,7 @@ nonisolated struct PaceEstimator: Equatable, Sendable {
     /// slow that it describes a pause. A dash reads as information; « 47'12" »
     /// reads as a bug and takes the credibility of the figures beside it with
     /// it.
-    func pace(at now: Date) -> TimeInterval? {
+    public func pace(at now: Date) -> TimeInterval? {
         guard let movedAt, now.timeIntervalSince(movedAt) <= Self.staleAfter else { return nil }
         guard let speed, speed > 0 else { return nil }
         let secondsPerKm = 1_000 / speed

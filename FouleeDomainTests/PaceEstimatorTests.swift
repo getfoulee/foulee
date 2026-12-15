@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import FouleeWatch
+@testable import FouleeDomain
 
 /// The arithmetic behind « allure récente » (issue #300).
 ///
