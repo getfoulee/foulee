@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.69",
+    "items": [
+      {
+        "icon": "applewatch",
+        "title": {
+          "fr": "Ta séance, en un coup d'œil",
+          "en": "Your session at a glance"
+        },
+        "text": {
+          "fr": "Sur ta montre : le sport en couleur, la séance en blanc, et tes zones en direct.",
+          "en": "On your watch: the sport in colour, the session in white, and your zones live."
+        }
+      },
+      {
+        "icon": "map",
+        "title": {
+          "fr": "Partage avec la carte",
+          "en": "Share with the map"
+        },
+        "text": {
+          "fr": "L'image de ta séance montre son parcours sur la carte, ou une photo à toi.",
+          "en": "Your session's picture shows its route on the map, or a photo of yours."
+        }
+      },
+      {
+        "icon": "heart.text.square",
+        "title": {
+          "fr": "D'où vient ta FC",
+          "en": "Where your heart rate comes from"
+        },
+        "text": {
+          "fr": "Le détail d'une séance dit quel appareil a mesuré ta FC.",
+          "en": "A session's detail says which device measured your heart rate."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.68",
     "items": [
       {
