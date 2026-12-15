@@ -510,6 +510,16 @@
         }
       }
     },
+    "Fréquence cardiaque des trois dernières minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate over the last three minutes"
+          }
+        }
+      }
+    },
     "Masquer" : {
       "localizations" : {
         "en" : {
@@ -526,6 +536,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Returns to your watch's home screen"
+          }
+        }
+      }
+    },
+    "Zone %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld"
           }
         }
       }

@@ -26,11 +26,16 @@ struct WatchPaceBoard: View {
     private var captionSize: CGFloat { Self.isCompact ? 10 : 11 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             sport
             Divider()
-                .padding(.vertical, 2)
             session
+            WatchHeartRateCurve(
+                readings: metrics.heartRateTrace,
+                bands: metrics.heartRateZoneBands,
+                zone: metrics.heartRateZone
+            )
+            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -96,7 +101,7 @@ struct WatchPaceBoard: View {
     // MARK: - The session
 
     private var session: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Séance")
                 .font(.system(size: captionSize, weight: .semibold))
                 .textCase(.uppercase)

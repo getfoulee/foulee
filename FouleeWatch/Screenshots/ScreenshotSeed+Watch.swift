@@ -93,8 +93,27 @@ extension ScreenshotSeed {
         // is, so the planche cannot claim a resolution the screen does not.
         metrics.recentPaceSecondsPerKm = WatchWorkoutStore.quantised(pace: sessionRunElapsed / (830 / 1_000), for: .running)
         metrics.legs = sessionLegs
+        // The curve under the session (#1178): three minutes climbing gently
+        // into zone 2 with the run, over bounds a 40-year-old's would have.
+        metrics.heartRateZone = 2
+        metrics.heartRateZoneBands = sessionZoneBands
+        metrics.heartRateTrace = (0..<30).map { index in
+            HeartRateReading(
+                date: instant.addingTimeInterval(Double(index - 29) * HeartRateTrace.spacing),
+                bpm: 106 + index * 12 / 29 + (index % 4 == 1 ? 1 : 0)
+            )
+        }
         return metrics
     }
+
+    /// The five zones' bounds the board's curve is drawn over (#1178).
+    private static let sessionZoneBands: [HeartRateZones.Zone] = [
+        .init(number: 1, lowerBPM: nil, upperBPM: 104, seconds: 0),
+        .init(number: 2, lowerBPM: 104, upperBPM: 122, seconds: 0),
+        .init(number: 3, lowerBPM: 122, upperBPM: 140, seconds: 0),
+        .init(number: 4, lowerBPM: 140, upperBPM: 158, seconds: 0),
+        .init(number: 5, lowerBPM: 158, upperBPM: nil, seconds: 0)
+    ]
 
     /// The two legs the « Jambes » page shows (issue #276): a walk of 12:04 that
     /// became a run of 06:20 — the outing the detection exists to recognise, and

@@ -84,7 +84,9 @@ final class WatchWorkoutStore: NSObject {
     /// The average heart rate of the leg in flight (#1022).
     @ObservationIgnored var currentLegHeartRate: Double?
     /// The live heart-rate zone and the builder that stated it (#1057).
-    @ObservationIgnored var liveZone: (builder: ObjectIdentifier, number: Int)?
+    @ObservationIgnored var liveZone: LiveHeartRateZone?
+    /// The curve's last three minutes (#1178), kept across legs.
+    @ObservationIgnored var heartRateTrace = HeartRateTrace()
     /// A confirmed change waiting to become a leg (#265): a leg shorter than
     /// `minimumLegDuration` is noise, and each costs a permanent workout.
     /// Dated from the boundary, timed from the decision (#331).
@@ -333,6 +335,7 @@ final class WatchWorkoutStore: NSObject {
         paceEstimator = PaceEstimator()
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
+        heartRateTrace = HeartRateTrace()
         // Beside the start (#912): a locked or distant iPhone must not hold it.
         mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
@@ -386,7 +389,11 @@ extension WatchWorkoutStore {
         applyOutingTotals(to: &metrics, at: now)
         metrics.heartRate = builder.mostRecent(of: .heartRate, in: HKUnit(from: "count/min")).map(Int.init)
         currentLegHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
-        metrics.heartRateZone = liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0.number : nil }
+        let zone = liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0 : nil }
+        metrics.heartRateZone = zone?.number
+        metrics.heartRateZoneBands = zone?.bands ?? []
+        if let bpm = metrics.heartRate { heartRateTrace.record(bpm, at: now) }
+        metrics.heartRateTrace = heartRateTrace.readings
         // A bike sensor's, `nil` without one (#749).
         metrics.power = builder.mostRecent(of: .cyclingPower, in: .watt()).map(Int.init)
         metrics.cadence = builder.mostRecent(of: .cyclingCadence, in: HKUnit(from: "count/min")).map(Int.init)

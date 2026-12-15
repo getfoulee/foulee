@@ -10,6 +10,11 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     public var heartRate: Int?
     /// The live heart-rate zone (#1057), `nil` before watchOS 27 or a zone.
     public var heartRateZone: Int?
+    /// The heart rate of the last three minutes, for the curve (#1178).
+    public var heartRateTrace: [HeartRateReading] = []
+    /// The zones' bounds of the session (#1178), empty before watchOS 27 or
+    /// HealthKit's first zone update.
+    public var heartRateZoneBands: [HeartRateZones.Zone] = []
     /// A bike sensor's last power in watts and cadence in turns a minute
     /// (#749), `nil` without one.
     public var power: Int?
