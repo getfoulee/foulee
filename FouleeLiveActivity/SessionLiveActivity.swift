@@ -46,6 +46,14 @@ where Attributes.ContentState == SessionActivityState {
                                 .monospacedDigit()
                                 .accessibilityLabel(context.state.spokenText(for: headline))
                         }
+                        // A run's pace under its distance (#1214).
+                        if context.attributes.showsPace {
+                            Text(context.state.paceText ?? "—")
+                                .font(.caption2)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(context.state.spokenPaceText)
+                        }
                         // A ride's average speed under its distance (#750).
                         if context.attributes.showsSpeed, let speed = context.state.averageSpeedText {
                             Text(speed)
@@ -68,7 +76,16 @@ where Attributes.ContentState == SessionActivityState {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
-                        ForEach(context.attributes.cellMetrics) { metric in
+                        // A run's pace in the steps' place (#1214).
+                        if context.attributes.showsPace {
+                            statCell(
+                                value: context.state.paceText?.replacingOccurrences(of: "/km", with: "") ?? "—",
+                                label: String(localized: "allure /km"),
+                                icon: SessionFigure.Kind.pace.icon,
+                                spoken: context.state.spokenPaceText
+                            )
+                        }
+                        ForEach(context.attributes.cellMetrics.filter { !context.attributes.showsPace || $0 != .steps }) { metric in
                             statCell(
                                 value: context.state.valueText(for: metric),
                                 label: metric.unit,
@@ -76,12 +93,7 @@ where Attributes.ContentState == SessionActivityState {
                                 spoken: context.state.spokenText(for: metric)
                             )
                         }
-                        statCell(
-                            value: "\(context.attributes.goalMinutes)",
-                            label: String(localized: "min objectif"),
-                            icon: FouleeIcon.target,
-                            spoken: spokenGoalText(minutes: context.attributes.goalMinutes)
-                        )
+                        GoalCountdownCell(state: context.state, attributes: context.attributes)
                     }
                 }
             } compactLeading: {
@@ -128,6 +140,9 @@ struct LockScreenView: View {
         return min(state.elapsed / goalSeconds, 1)
     }
 
+    /// The sport's colour, on its glyph and its title (#1214).
+    private var sportTint: Color { attributes.activity?.tint ?? .primary }
+
     var body: some View {
         HStack(spacing: 14) {
             ring
@@ -141,7 +156,7 @@ struct LockScreenView: View {
                     systemImage: state.isPaused ? FouleeIcon.pause : attributes.glyph
                 )
                 .font(.system(.callout, weight: .semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(sportTint)
                 SessionClock(state: state)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(state.isPaused ? .secondary : .primary)
@@ -168,17 +183,27 @@ struct LockScreenView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The minutes left to the goal in the ring (#1214), « 9 » over « min »,
+    /// then a check; counted down by the system, frozen by a pause.
     private var ring: some View {
         ZStack {
             GoalRing(progress: progress, lineWidth: 7, arc: .tint, track: .tint.opacity(0.15))
-            Text("\(Int(progress * 100))%")
-                .font(.system(.caption2, design: .rounded, weight: .semibold))
-                .monospacedDigit()
+            if attributes.isGoalReached(state) {
+                Image(systemName: FouleeIcon.check)
+                    .font(.system(.title3, weight: .bold))
+            } else {
+                VStack(spacing: -2) {
+                    GoalMinutesLeft(state: state, attributes: attributes)
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                    Text("min")
+                        .font(.system(.caption2, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .frame(width: 62, height: 62)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenGoalText(minutes: attributes.goalMinutes))
-        .accessibilityValue(Text("\(Int(progress * 100)) %"))
+        .accessibilityLabel(goalSpokenText(state: state, attributes: attributes))
     }
 }
 

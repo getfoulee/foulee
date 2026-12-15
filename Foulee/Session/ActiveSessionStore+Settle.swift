@@ -89,7 +89,8 @@ extension ActiveSessionStore {
             distanceKm: session.distanceKm,
             activeCalories: session.estimatedCalories,
             climbMeters: session.elevationGainMeters,
-            descentMeters: session.elevationLossMeters
+            descentMeters: session.elevationLossMeters,
+            recentPaceSecondsPerKm: recentPace
         )
     }
 

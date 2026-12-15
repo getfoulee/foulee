@@ -100,3 +100,63 @@ struct SessionClock: View {
         .sessionClockAccessibility(state)
     }
 }
+
+/// The whole minutes left to the goal (#1214): a countdown the system keeps
+/// to `goalReachedAt` between two updates, like the clock; the paused
+/// outing's count, frozen.
+struct GoalMinutesLeft: View {
+    let state: SessionActivityState
+    let attributes: any SessionActivityContent
+
+    var body: some View {
+        let goal = attributes.goalReachedAt(state)
+        if state.isPaused || goal <= .now {
+            Text(verbatim: "\(attributes.minutesLeft(state))")
+                .monospacedDigit()
+        } else {
+            Text(
+                .currentDate,
+                format: .timer(countingDownIn: Date.now..<goal, showsHours: false, maxFieldCount: 1, maxPrecision: .seconds(60))
+            )
+            .monospacedDigit()
+        }
+    }
+}
+
+/// « 9 min » over « avant l'objectif » in the expanded Dynamic Island
+/// (#1214), « Objectif atteint » past it.
+struct GoalCountdownCell: View {
+    let state: SessionActivityState
+    let attributes: any SessionActivityContent
+
+    var body: some View {
+        VStack(spacing: 2) {
+            if attributes.isGoalReached(state) {
+                Image(systemName: FouleeIcon.check)
+                    .font(.system(.headline, weight: .bold))
+                Text("Objectif atteint")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else {
+                HStack(spacing: 3) {
+                    GoalMinutesLeft(state: state, attributes: attributes)
+                    Text("min")
+                }
+                .font(.system(.headline, design: .rounded, weight: .semibold))
+                Text("avant l'objectif")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(goalSpokenText(state: state, attributes: attributes))
+    }
+}
+
+/// « 9 minutes avant ton objectif », « Objectif atteint ».
+func goalSpokenText(state: SessionActivityState, attributes: any SessionActivityContent) -> String {
+    attributes.isGoalReached(state)
+        ? String(localized: "Objectif atteint")
+        : String(localized: "\(attributes.minutesLeft(state)) minutes avant ton objectif")
+}

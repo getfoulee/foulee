@@ -118,20 +118,46 @@ nonisolated extension SessionActivityContent {
         metrics.filter { $0 != headlineMetric }
     }
 
-    /// The Lock Screen row: the first two figures.
+    /// The Lock Screen row: the first two figures; a run's distance alone,
+    /// its pace taking the steps' place (#1214).
     public var rowMetrics: [MetricID] {
-        Array(metrics.prefix(2))
+        showsPace ? [.distance] : Array(metrics.prefix(2))
     }
 
-    /// The Lock Screen row as drawn: its figures, and a ride's average speed
-    /// once it has one (#750).
+    /// A run tells its pace, not its steps (#1214).
+    public var showsPace: Bool {
+        !showsSpeed && activity?.sport.descriptor.gait == .run
+    }
+
+    /// The Lock Screen row as drawn: its figures, a run's pace, and a ride's
+    /// average speed once it has one (#750).
     public func rowTexts(_ state: SessionActivityState) -> [String] {
-        rowMetrics.map(state.text(for:)) + (showsSpeed ? [state.averageSpeedText].compactMap(\.self) : [])
+        rowMetrics.map(state.text(for:))
+            + (showsPace ? [state.paceText ?? "—"] : [])
+            + (showsSpeed ? [state.averageSpeedText].compactMap(\.self) : [])
     }
 
     /// The same row for VoiceOver.
     public func rowSpokenTexts(_ state: SessionActivityState) -> [String] {
-        rowMetrics.map(state.spokenText(for:)) + (showsSpeed ? [state.spokenAverageSpeedText].compactMap(\.self) : [])
+        rowMetrics.map(state.spokenText(for:))
+            + (showsPace ? [state.spokenPaceText] : [])
+            + (showsSpeed ? [state.spokenAverageSpeedText].compactMap(\.self) : [])
+    }
+
+    /// When the minutes goal is reached if the outing goes on (#1214): the
+    /// system counts down to it between two updates, as it runs the clock.
+    public func goalReachedAt(_ state: SessionActivityState) -> Date {
+        state.timerBasis.addingTimeInterval(TimeInterval(goalMinutes * 60))
+    }
+
+    /// Whole minutes still to the goal at the last update, for a paused
+    /// outing whose countdown stands still.
+    public func minutesLeft(_ state: SessionActivityState) -> Int {
+        max(0, Int(((TimeInterval(goalMinutes * 60) - state.elapsed) / 60).rounded(.up)))
+    }
+
+    public func isGoalReached(_ state: SessionActivityState) -> Bool {
+        goalMinutes > 0 && state.elapsed >= TimeInterval(goalMinutes * 60)
     }
 }
 
@@ -156,6 +182,10 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
     /// states none live. Optional, so a state written before them decodes.
     public var climbMeters: Double?
     public var descentMeters: Double?
+    /// The live pace over the last few hundred metres, as the outing's screen
+    /// shows it (#1211, #1214); `nil` before, or from a source without one.
+    /// Optional, so a state written before it decodes.
+    public var recentPaceSecondsPerKm: Double?
 
     public init(
         timerBasis: Date,
@@ -165,7 +195,8 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
         distanceKm: Double,
         activeCalories: Int? = nil,
         climbMeters: Double? = nil,
-        descentMeters: Double? = nil
+        descentMeters: Double? = nil,
+        recentPaceSecondsPerKm: Double? = nil
     ) {
         self.timerBasis = timerBasis
         self.pausedAt = pausedAt
@@ -175,6 +206,7 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
         self.activeCalories = activeCalories
         self.climbMeters = climbMeters
         self.descentMeters = descentMeters
+        self.recentPaceSecondsPerKm = recentPaceSecondsPerKm
     }
 
     public var isPaused: Bool { pausedAt != nil }
@@ -190,6 +222,16 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
     /// A ride's average speed, « 24 km/h » (#750); `nil` before 50 m.
     public var averageSpeedText: String? {
         elapsed.speedText(overKm: distanceKm)
+    }
+
+    /// A run's live pace, « 5'32" /km » (#1214); `nil` before it has one.
+    public var paceText: String? {
+        recentPaceSecondsPerKm.flatMap { $0.paceText(overKm: 1) }
+    }
+
+    /// The same pace for VoiceOver.
+    public var spokenPaceText: String {
+        recentPaceSecondsPerKm.map { FouleeDomain.spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")
     }
 
     /// The same speed for VoiceOver.

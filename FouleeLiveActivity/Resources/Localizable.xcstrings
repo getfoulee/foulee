@@ -35,9 +35,29 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "%lld minutes avant ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes to your goal"
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "Allure inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace unknown"
+          }
+        }
+      }
     },
     "Calories indisponibles" : {
       "localizations" : {
@@ -59,9 +79,49 @@
         }
       }
     },
+    "Objectif atteint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        }
+      }
+    },
+    "allure /km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pace /km"
+          }
+        }
+      }
+    },
+    "avant l'objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to your goal"
+          }
+        }
+      }
+    },
     "kcal" : {
       "localizations" : {},
       "shouldTranslate" : false
+    },
+    "min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        }
+      }
     },
     "min objectif" : {
       "localizations" : {

@@ -47,7 +47,7 @@ nonisolated public func spokenDayText(
 
 /// « Objectif de 30 minutes » — the session's goal, which the Live Activity
 /// draws as a ring around a bare percentage (issue #601).
-nonisolated public func spokenGoalText(minutes: Int, locale: Locale = .app) -> String {
+nonisolated func spokenGoalText(minutes: Int, locale: Locale = .app) -> String {
     kitText("Objectif de \(spokenDurationText(minutes: minutes, locale: locale))", locale: locale)
 }
 
