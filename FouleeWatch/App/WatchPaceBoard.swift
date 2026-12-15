@@ -86,7 +86,8 @@ struct WatchPaceBoard: View {
                 .foregroundStyle(metrics.activity.tint)
             }
         }
-        .font(.system(size: captionSize, weight: .semibold).monospacedDigit())
+        .scaledSystemFont(size: captionSize, weight: .semibold)
+        .monospacedDigit()
         .textCase(.uppercase)
         .tracking(0.6)
         .lineLimit(1)
@@ -109,7 +110,7 @@ struct WatchPaceBoard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(unit)
-                .font(.system(size: captionSize))
+                .scaledSystemFont(size: captionSize)
                 .foregroundStyle(.secondary)
         }
     }
@@ -119,7 +120,7 @@ struct WatchPaceBoard: View {
     private var session: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Séance")
-                .font(.system(size: captionSize, weight: .semibold))
+                .scaledSystemFont(size: captionSize, weight: .semibold)
                 .textCase(.uppercase)
                 .tracking(0.6)
                 .foregroundStyle(.secondary)
@@ -152,7 +153,7 @@ struct WatchPaceBoard: View {
             Text(value)
                 .scaledNumericFont(size: sessionFigureSize, weight: .semibold)
             Text(unit)
-                .font(.system(size: captionSize + 1, weight: .semibold))
+                .scaledSystemFont(size: captionSize + 1, weight: .semibold)
                 .foregroundStyle(tint)
         }
         .lineLimit(1)
@@ -164,7 +165,7 @@ struct WatchPaceBoard: View {
     private var heartRate: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             WatchBeatingHeart(bpm: metrics.heartRate)
-                .font(.system(size: captionSize + 2))
+                .scaledSystemFont(size: captionSize + 2)
             Text(metrics.heartRate.map { "\($0)" } ?? "—")
                 .scaledNumericFont(size: sessionFigureSize, weight: .semibold)
         }

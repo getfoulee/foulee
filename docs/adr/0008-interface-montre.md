@@ -1,7 +1,7 @@
 # ADR 0008 — Interface de la montre : l'action principale à portée, l'ordre d'Exercice
 
 - **Statut** : acceptée (2026-10)
-- **Issues** : [#438](https://github.com/getfoulee/foulee/issues/438)
+- **Issues** : [#438](https://github.com/getfoulee/foulee/issues/438), épic [#1175](https://github.com/getfoulee/foulee/issues/1175) (D5–D8)
 
 ## Contexte
 
@@ -45,11 +45,40 @@ Le résumé de fin de sortie avait le même défaut que l'accueil : avec le plan
 - **Deux boutons ronds côte à côte, nommés dessous** (`WatchControlButton`) : « Arrêter » à gauche, « Pause » ou « Reprendre » à droite. Même forme pour la séance de l'iPhone (« Terminer », « Pause »).
 - **Le bouton porte son nom pour VoiceOver**, la légende est masquée : le contrôle se lit une fois, et un test d'interface le trouve par ce nom.
 
+### D5 — Couleur = sport, blanc = séance (#1176)
+
+Pour la marche et la course, la page « Séance » suit la maquette de référence ([`docs/design/seance-montre`](https://github.com/getfoulee/foulee/blob/d335856904203b63606f3696716e2436ae847dbc/docs/design/seance-montre/README.md)).
+
+- **En haut, le sport en cours**, dans sa couleur : « COURSE · 12:40 », son temps, son allure et ses km, **cumulés sur la sortie**. Ils ne repartent pas à zéro au changement de sport (#250).
+- **En bas, la séance**, en blanc : la durée (toujours un `Text(timerInterval:)`, #458) · les km, les kcal · la FC avec un cœur qui bat au rythme mesuré.
+- **L'allure n'apparaît qu'une fois.** La ligne « Course · 5:32 » sous l'horloge a disparu.
+- Les autres sports gardent la page d'avant.
+
+### D6 — Le liseré du sport (#1177)
+
+- Un contour de 3 pt fait le tour entier de l'écran, dans la couleur du sport à 50 %. **Il est toujours entier** : il ne part pas d'un point, ne s'allonge pas, ne se remplit pas et ne mesure rien. Il dit seulement quel sport la montre a compris.
+- Au changement de sport confirmé, il passe à la nouvelle couleur en 0,6 s et s'illumine une fois. L'haptique monte vers la course et descend vers la marche.
+- Deux haptiques de séance (sport, kilomètre) sont jouées à au moins 1,5 s d'écart (`WatchHaptics`).
+- « Réduire les animations » garde le fondu sans éclat. L'écran atténué le baisse à 30 %. « Contraste accru » le rend opaque.
+
+### D7 — La FC des 3 dernières minutes sur les zones (#1178)
+
+- En bas de la page, 5 bandes à la hauteur des bornes des zones de HealthKit, celle en cours allumée, et « Z4 » à côté. Sans zones (avant watchOS 27), les bandes sont grises et égales, sans « Z ».
+- Couleurs des zones (`HeartRateZonePalette`) : Z1 indigo, Z2 vert, Z3 jaune, Z4 rouge-orangé, Z5 rose-rouge. Elles ne reprennent ni le cyan de la marche ni l'orange de la course.
+- Les bornes sont lues une seule fois pour l'iPhone et la montre (`HeartRateZones.Zone.zones(of:)`, FouleeHealth).
+
+### D8 — Le kilomètre sur place (#1179, #1180)
+
+- Chaque kilomètre garde la part de chaque sport, chacune avec sa propre allure. L'annonce d'un kilomètre mixte ajoute la part du sport en cours.
+- Pour la marche et la course, le détail du kilomètre se pose sur le bloc Séance pendant 8 s. Le sport et la courbe ne bougent pas, et un tap le referme. **Plus de plein écran.** Sur les autres pages, il ne reste que l'haptique et la voix. Les autres sports gardent l'alerte plein écran.
+
 ## Règle pour les écrans à venir
 
 - **Un écran a au plus une action principale, et elle est fixe en bas** (`pinnedAction`).
 - **Un écran de choix se ferme par la croix du système** (`.cancellationAction`), pas par un bouton dans le contenu.
 - **Une nouvelle page de séance s'ajoute après Plan**, jamais entre Contrôles, Séance et Musique.
+- **Ce qui est en couleur parle du sport, ce qui est en blanc parle de la séance.** La couleur seule ne dit jamais rien : le sport et la zone sont toujours nommés.
+- **Sur un 40 mm, rien ne défile à la taille de texte par défaut** ; aux grandes tailles, la page garde sa vue défilante.
 - **Toute mise en page se vérifie sur la sonde 40 mm** (`tools/capture_screenshots.sh --watch "Apple Watch SE 3 (40mm)" probe-40`).
 
 ## Conséquences

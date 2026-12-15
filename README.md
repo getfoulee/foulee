@@ -95,6 +95,13 @@ On iOS 27, the detail also shows the time spent in each heart-rate zone, as
 Santé computed it, and on watchOS 27 the watch and the iPhone mirror show the
 current zone beside the heart rate (« bpm · Z2 »): see
 [ADR 0017](docs/adr/0017-api-sante-wwdc26.md) D5 (French).
+On a walk or a run, the watch's « Séance » page puts the sport above the
+session: in its colour, the sport's own time, pace and kilometres over the
+whole outing, under a border round the screen that lights up at a change of
+sport; in white, the session's duration, kilometres, calories and heart rate,
+then the last three minutes of heart rate over the zones. A kilometre shows in
+place, each sport's share at its own pace: see
+[ADR 0008](docs/adr/0008-interface-montre.md) D5–D8 (French).
 
 **Every screen speaks of the sport being done.**
 - The end of a session shows the sport's own figures on the iPhone. The Watch summary adds calories, average heart rate and, for a paced sport, average pace.

@@ -27,7 +27,7 @@ struct WatchHeartRateCurve: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
             if let zone {
                 Text(verbatim: "Z\(zone)")
-                    .font(.system(size: Self.isCompact ? 10 : 11, weight: .bold))
+                    .scaledSystemFont(size: Self.isCompact ? 10 : 11, weight: .bold)
                     .foregroundStyle(HeartRateZonePalette.color(of: zone))
             }
         }
