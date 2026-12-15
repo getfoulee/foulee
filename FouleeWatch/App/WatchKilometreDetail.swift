@@ -14,7 +14,7 @@ struct WatchKilometreDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Kilomètre \(split.kilometre)")
-                .font(.system(size: captionSize, weight: .semibold))
+                .scaledSystemFont(size: captionSize, weight: .semibold)
                 .textCase(.uppercase)
                 .tracking(0.6)
                 .foregroundStyle(MetricPalette.distance)
@@ -23,7 +23,7 @@ struct WatchKilometreDetail: View {
                     .scaledNumericFont(size: figureSize, weight: .semibold)
                 Spacer(minLength: 4)
                 Text(split.activityText)
-                    .font(.system(size: captionSize + 1, weight: .semibold))
+                    .scaledSystemFont(size: captionSize + 1, weight: .semibold)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -64,7 +64,8 @@ struct WatchKilometreDetail: View {
                     .foregroundStyle(part.activity.tint)
             }
         }
-        .font(.system(size: captionSize + 1, weight: .semibold).monospacedDigit())
+        .scaledSystemFont(size: captionSize + 1, weight: .semibold)
+        .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.6)
     }
