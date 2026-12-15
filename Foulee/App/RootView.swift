@@ -85,6 +85,7 @@ struct RootView: View {
     private func syncWithCloud() {
         preferences.syncWithCloud()
         if let cloud { OutingMergeStore.syncWithCloud(cloud) }
+        OutingMergeStore.forgetOld()
     }
 
     /// Reschedule whenever any input that affects the notification schedule

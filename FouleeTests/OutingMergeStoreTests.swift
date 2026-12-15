@@ -39,6 +39,11 @@ struct OutingMergeStoreTests {
             let later = Self.noon.addingTimeInterval(OutingMerges.retention + 60)
 
             #expect(OutingMergeStore.read(now: later, from: defaults).isEmpty)
+            // A read leaves the store as it was (#789)…
+            #expect(OutingMergeStore.read(now: Self.noon, from: defaults) == [old])
+
+            // …the launch's clean-up drops it.
+            OutingMergeStore.forgetOld(now: later, in: defaults)
             #expect(OutingMergeStore.read(now: Self.noon, from: defaults).isEmpty)
         }
     }

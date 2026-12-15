@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import Foundation
 import HealthKit
@@ -16,8 +17,9 @@ nonisolated func recentWorkoutSummaries(
     store: HKHealthStore,
     daysBack: Int
 ) async throws -> [WorkoutSummary] {
+    @Dependency(\.outingMerges) var outingMerges
     let healthKit = OutingMerges.applying(
-        OutingMergeStore.read(),
+        outingMerges.read(),
         to: try await healthKitWorkoutSummaries(store: store, daysBack: daysBack)
     )
     // Also the window of the Garmin outings Santé doesn't have yet.

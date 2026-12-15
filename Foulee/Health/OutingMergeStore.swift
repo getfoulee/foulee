@@ -17,17 +17,19 @@ nonisolated enum OutingMergeStore {
     private static let key = "outings.merges"
     private static let modifiedAtKey = "outings.merges.modifiedAt"
 
-    /// The merges still within reach of a read; older ones are dropped from
-    /// the store on the way.
+    /// The merges still within reach. A read changes nothing (#789): older
+    /// merges are left out here and dropped from the store by `forgetOld`.
     static func read(now: Date = .now, from defaults: UserDefaults = .standard) -> [OutingMerge] {
-        guard let stored = defaults.decoded([OutingMerge].self, forKey: key) else { return [] }
+        OutingMerges.kept(defaults.decoded([OutingMerge].self, forKey: key) ?? [], now: now)
+    }
+
+    /// Drops the merges past their retention from the store, at launch.
+    /// Every iPhone forgets the same merges on its own, so this is no change
+    /// to send to iCloud.
+    static func forgetOld(now: Date = .now, in defaults: UserDefaults = .standard) {
+        guard let stored = defaults.decoded([OutingMerge].self, forKey: key) else { return }
         let kept = OutingMerges.kept(stored, now: now)
-        // Dropped here only: every iPhone forgets the same merges on its own,
-        // so this is no change to send.
-        if kept != stored {
-            write(kept, to: defaults)
-        }
-        return kept
+        if kept != stored { write(kept, to: defaults) }
     }
 
     /// Keeps `merges`, and sends them to `cloud` when there is one.
