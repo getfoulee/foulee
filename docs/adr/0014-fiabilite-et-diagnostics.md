@@ -38,6 +38,7 @@ Foulée n'a pas de serveur, et c'est voulu : rien ne quitte l'appareil sans la p
 - On compare le lancement **le plus rapide** au budget de `FouleeLaunchTime/LaunchTimeBudget.json`, avec 30 % de tolérance : la charge d'un runner ne fait qu'ajouter du temps, alors qu'une vraie régression ralentit tous les lancements.
 - `XCTApplicationLaunchMetric` ne rend rien sur les machines virtuelles de la CI : le test mesure à l'horloge murale (`XCTClockMetric`).
 - C'est un lancement **Debug** (le mode capture n'existe qu'en Debug) sur le simulateur de la CI : le chiffre ne vaut que comparé à lui-même. Il n'est pas un budget d'expérience utilisateur ; MetricKit (D1) remonte les lancements lents réels.
+- **Mise à jour (#1202)** : le job tourne chaque nuit sur main (workflow `nightly.yml`) et à la demande avant une release, plus sur chaque PR. Il prenait 25 à 35 minutes de runner par PR, et sur 60 runs il n'avait jamais échoué sur le budget, seulement sur le simulateur. Une régression se voit le lendemain matin, avec les commits de la veille à relire. L'audit d'accessibilité (#602) suit le même rythme.
 
 ### D5 — Une sortie montre s'arrête avant la batterie (#614)
 

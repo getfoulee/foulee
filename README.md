@@ -305,7 +305,7 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 A first job, **Changes** (`dorny/paths-filter`), sorts the change into the
 app side and the Garmin side, and each job below runs only when its side is
 touched (a change to `ci.yml` itself counts as both). The app side is
-**Lint**, **Kit**, **iOS**, **Accessibility audit**, **Launch time**, **iPhone Duo**, **watchOS** and **Dead code**
+**Lint**, **Kit**, **iOS**, **iPhone Duo**, **watchOS** and **Dead code**
 (**iPhone Duo** only when the iPhone app itself changes); the Garmin side is
 **Connect IQ** and **Connect IQ build**. **Kit** runs the FouleeDomain tests on macOS, with
 no simulator. The two simulator jobs compile once each (`build-for-testing`,
@@ -315,7 +315,12 @@ after the iOS tests. **Build & Test** waits for every job, allows the ones the
 change did not need to skip, and is the required check on `main`; on a push to
 `main`, Dead code is skipped.
 
-**Accessibility audit** runs Xcode's accessibility audit (labels, contrast,
+Two slow checks run once a night on `main`, and by hand before a release
+(Actions › Nightly › Run workflow), rather than on every pull request (#1202):
+each took 25 to 35 minutes of a macOS runner, and neither had failed on a
+finding, only on the simulator.
+
+**Accessibility audit** (nightly) runs Xcode's accessibility audit (labels, contrast,
 hit regions, clipped text, Dynamic Type) on eleven screens of the iPhone app,
 in capture mode so every run sees the same day. A finding fails it unless
 `FouleeAccessibilityAudit/AccessibilityAuditBaseline.json` lists it: that file
@@ -325,7 +330,7 @@ finding, `tools/accessibility_audit.sh --record` rewrites it — or take the
 the diff before committing, since a line added there is a regression accepted.
 `tools/accessibility_audit.sh` alone runs the same check as CI.
 
-**Launch time** launches the iPhone app seven times, cold and in capture mode,
+**Launch time** (nightly) launches the iPhone app seven times, cold and in capture mode,
 and measures each launch until its home is on screen. It fails when the
 fastest launch is more than `tolerancePercent` above the one
 `FouleeLaunchTime/LaunchTimeBudget.json` records (the fastest, because a busy
@@ -409,7 +414,7 @@ where to read it:
 |---|---|---|
 | Crashes, hangs, slow launches, CPU and disk-write exceptions (MetricKit, iPhone only) | On the iPhone, ten payloads and a month at most (`Foulee/Diagnostics/DiagnosticsCollector.swift`) | Réglages › À propos › « Signaler un problème »: the summary in a GitHub issue, or the full report through the share sheet |
 | Background wakes (Health observers, app refresh, Garmin snapshot, watch water observer) | Unified log, `background` category | Console.app or `log stream`: see [docs/BACKGROUND.md](docs/BACKGROUND.md) |
-| Launch time | CI, **Launch time** job, `launch-time` artifact | Fails `Build & Test` when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
+| Launch time | Nightly workflow, **Launch time** job, `launch-time` artifact | Fails the night's run when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
 | Watch outing stopped on low battery | Unified log, `session` category | « batterie critique, sortie arrêtée » |
 | A fallback taken during an iPhone outing (no workout session, no re-read, no notice) | Unified log, `session` category (`Logger.fallback`) | The step that failed and the system's reason: see [ADR 0029](docs/adr/0029-seances-fiables.md) |
 | Watch sets that no longer decode | The watch's preferences, `watch.sessionDetails.unreadable` | Kept once, never overwritten; the `session` category logs it |
