@@ -52,6 +52,10 @@ final class UserPreferences {
     var themeMode: ThemeMode {
         didSet { save(themeMode.rawValue, forKey: PreferenceKeys.themeMode) }
     }
+    /// What a shared session's picture shows of its route (#1237).
+    var sharedRouteDisplay: SharedRouteDisplay {
+        didSet { save(sharedRouteDisplay.rawValue, forKey: PreferenceKeys.sharedRouteDisplay) }
+    }
     /// Hydration tracking. Intake is stored in Apple Health (`dietaryWater`);
     /// these only hold the goal and glass size.
     ///
@@ -173,8 +177,8 @@ final class UserPreferences {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.timeSlotEnabled = Self.timeSlotEnabled(in: defaults, hasCompletedOnboarding: hasCompletedOnboarding)
         self.notificationsEnabled = (defaults.object(forKey: PreferenceKeys.notificationsEnabled) as? Bool) ?? true
-        let rawTheme = defaults.string(forKey: PreferenceKeys.themeMode)
-        self.themeMode = rawTheme.flatMap(ThemeMode.init(rawValue:)) ?? .system
+        self.themeMode = defaults.string(forKey: PreferenceKeys.themeMode).flatMap(ThemeMode.init(rawValue:)) ?? .system
+        self.sharedRouteDisplay = SharedRouteDisplay.stored(in: defaults)
         // A new install starts with hydration on (issue #329); one that has
         // already been through onboarding keeps what it had — off — whether or
         // not its owner ever touched the toggle. « Never written » alone cannot
@@ -321,6 +325,7 @@ extension UserPreferences {
         stepsGoal = fresh.stepsGoal
         notificationsEnabled = fresh.notificationsEnabled
         themeMode = fresh.themeMode
+        sharedRouteDisplay = fresh.sharedRouteDisplay
         hydrationEnabled = fresh.hydrationEnabled
         hydrationGoalML = fresh.hydrationGoalML
         hydrationGlassML = fresh.hydrationGlassML
@@ -377,6 +382,7 @@ nonisolated enum PreferenceKeys {
     static let hasCompletedOnboarding = "preferences.hasCompletedOnboarding"
     static let notificationsEnabled = UserPreferences.notificationsEnabledKey
     static let themeMode = "preferences.themeMode"
+    static let sharedRouteDisplay = "preferences.sharedRouteDisplay"
     static let hydrationEnabled = "preferences.hydrationEnabled"
     static let hydrationGoalML = "preferences.hydrationGoalML"
     static let hydrationGlassML = "preferences.hydrationGlassML"
@@ -398,7 +404,7 @@ nonisolated enum PreferenceKeys {
     static let synced = [
         activeDays, walkWindowStart, walkWindowEnd, timeSlotEnabled, eveningReminderTime,
         minutesGoal, stepsGoal,
-        notificationsEnabled, themeMode, hydrationEnabled, hydrationGoalML,
+        notificationsEnabled, themeMode, sharedRouteDisplay, hydrationEnabled, hydrationGoalML,
         hydrationGlassML, hydrationRemindersEnabled, hydrationWindowStart,
         hydrationWindowEnd, hydrationIntervalMinutes, hydrationSnoozeMinutes,
         activityMode, favoriteSports, schemaVersion, recapNotificationsEnabled,

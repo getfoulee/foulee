@@ -16,10 +16,14 @@ struct SessionShareImage: View {
     let format: RecapShareFormat
     var map: ShareRouteMap?
 
-    /// The figures under the map: the duration, then the sport's.
+    /// The distance, said big beside the title (#1236).
+    private var lead: SessionFigure? { figures.first { $0.kind == .distance } }
+
+    /// One row under the map: the duration, then the sport's other figures,
+    /// four at most.
     private var shown: [(value: String, title: String)] {
-        [(summary.durationSeconds.walkClockText, String(localized: "Durée"))]
-            + figures.map { ($0.value, $0.title) }
+        Array(([(summary.durationSeconds.walkClockText, String(localized: "Durée"))]
+            + figures.filter { $0.kind != .distance }.map { ($0.value, $0.title) }).prefix(4))
     }
 
     /// The size of the route's frame in `format`.
@@ -29,33 +33,39 @@ struct SessionShareImage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(summary.activityLabel)
-                    .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
-                Text(summary.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(summary.activityLabel)
+                        .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
+                    Text(summary.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if let lead {
+                    Text(lead.value)
+                        .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
             }
             Spacer(minLength: 14)
             sketch
             Spacer(minLength: 14)
-            // The duration first, then the sport's figures (#1236); four make
-            // two rows of two rather than one cramped row.
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: shown.count == 4 ? 2 : max(shown.count, 1)),
-                alignment: .leading,
-                spacing: 12
-            ) {
+            // The duration, then the sport's figures, on one row (#1236).
+            HStack(alignment: .top, spacing: 8) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, figure in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(figure.value)
-                            .font(.system(size: format.isStory ? 30 : 26, weight: .bold, design: .rounded))
+                            .font(.system(size: format.isStory ? 24 : 20, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                         Text(figure.title)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -155,9 +165,13 @@ struct SessionShareSheet: View {
         .presentationBackground { SheetBackground() }
         .task(id: format) {
             image = nil
-            let map = await ShareRouteMap.make(of: route, size: SessionShareImage.sketchSize(in: format))
+            // What the picture may show of the route, from Réglages (#1237).
+            let display = SharedRouteDisplay.stored()
+            let size = SessionShareImage.sketchSize(in: format)
+            let map = display == .routeOnly ? nil : await ShareRouteMap.make(of: route, size: size, hidingEnds: display == .hiddenEnds)
+            let sketch = display == .hiddenEnds ? SharedRoute.hidingEnds(of: route.map(\.coordinates)) : route.map(\.coordinates)
             image = ShareRenderer.image(
-                of: SessionShareImage(summary: summary, figures: figures, route: route.map(\.coordinates), format: format, map: map)
+                of: SessionShareImage(summary: summary, figures: figures, route: sketch, format: format, map: map)
             )
         }
     }
