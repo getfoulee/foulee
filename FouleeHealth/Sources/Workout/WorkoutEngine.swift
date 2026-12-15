@@ -217,11 +217,8 @@ nonisolated public extension WorkoutEngine {
         let handle = try await startSession(Self.configuration(for: activity, pool: pool), date, leg, delegate)
         // Never a reason to lose the session: without it a trail reads back
         // as a run.
-        do {
-            try await handle.addMetadata(activity.sport.workoutMetadata)
-        } catch {
-            FouleeLog.session.error("sport non noté : \(error.localizedDescription, privacy: .public)")
-        }
+        let sport = activity.sport
+        await handle.addMetadataBestEffort(what: "sport") { sport.workoutMetadata }
         return handle
     }
 
@@ -342,18 +339,13 @@ nonisolated public extension WorkoutEngine {
                 builder.delegate = delegate
                 session.startActivity(with: startDate)
                 try await builder.beginCollection(at: startDate)
+                let started = handle(for: session, builder: builder, in: store)
                 if let leg {
                     // Never a reason to lose the leg: without it the phone
                     // falls back to grouping by contiguity (#316).
-                    do {
-                        try await builder.addMetadata(leg.metadata)
-                    } catch {
-                        FouleeLog.session.error(
-                            "jambe \(leg.index, privacy: .public) non reliée : \(error.localizedDescription, privacy: .public)"
-                        )
-                    }
+                    await started.addMetadataBestEffort(what: "jambe \(leg.index)") { leg.metadata }
                 }
-                return handle(for: session, builder: builder, in: store)
+                return started
             },
             recoverSession: { delegate in
                 await recoverSession(in: store, collecting: collection, delegate: delegate)
