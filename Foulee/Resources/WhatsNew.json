@@ -3,6 +3,17 @@
     "version": "1.68",
     "items": [
       {
+        "icon": "iphone.radiowaves.left.and.right",
+        "title": {
+          "fr": "Ton iPhone t'annonce tes km",
+          "en": "Your iPhone calls out your km"
+        },
+        "text": {
+          "fr": "Chaque kilomètre, la pause et la reprise, même écran verrouillé.",
+          "en": "Each kilometre, the pause and the resume, even with the screen locked."
+        }
+      },
+      {
         "icon": "speaker.wave.2",
         "title": {
           "fr": "Ta musique remonte",
