@@ -1,8 +1,7 @@
 import CoreMotion
-import FouleeDomain
 import Foundation
 import Testing
-@testable import Foulee
+@testable import FouleeDomain
 
 /// Cutting a finished session into walking and running (issue #246).
 ///
