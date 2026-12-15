@@ -1,0 +1,189 @@
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+import WatchKit
+
+/// The « Séance » page of a walk or a run (#1176, maquette
+/// `docs/design/seance-montre`): what is in colour speaks of the sport, what is
+/// in white speaks of the session.
+///
+/// At the top, the sport under way with its own time, pace and kilometres,
+/// counted over the whole outing so they never restart at a change of sport
+/// (#250). Below a rule, the session: its duration, kilometres, calories and a
+/// heart that beats at the measured rate. The pace is said once, up there; the
+/// line « Course · 5:32 » and the tiles it doubled are gone.
+///
+/// The session's duration stays a `Text(timerInterval:)` (#458), and so does
+/// the sport's: the system runs both between batches.
+struct WatchPaceBoard: View {
+    let metrics: WatchWorkoutMetrics
+
+    /// A 40 mm or a 41 mm: the same content, smaller (maquette, « Tailles »).
+    private static let isCompact = WKInterfaceDevice.current().screenBounds.width < 180
+
+    private var sportFigureSize: CGFloat { Self.isCompact ? 31 : 38 }
+    private var sessionFigureSize: CGFloat { Self.isCompact ? 17 : 20 }
+    private var captionSize: CGFloat { Self.isCompact ? 10 : 11 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            sport
+            Divider()
+                .padding(.vertical, 2)
+            session
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - The sport
+
+    private var sport: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            HStack(alignment: .firstTextBaseline) {
+                figure(metrics.recentPaceFigure ?? "—", unit: "/km", alignment: .leading)
+                Spacer(minLength: 4)
+                figure(metrics.activityTotals.distanceKm.kmValue(), unit: MetricID.distance.unit, alignment: .trailing)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(metrics.paceBoardSpokenText(at: .now))
+    }
+
+    /// « COURSE · 12:40 » in the sport's colour, or « En pause » while the
+    /// clocks stand still (#384).
+    @ViewBuilder private var header: some View {
+        Group {
+            if metrics.isPaused {
+                Text("En pause")
+                    .foregroundStyle(FouleeColor.pausing)
+            } else {
+                HStack(spacing: 0) {
+                    Text(verbatim: "\(metrics.activity.label) · ")
+                    sportClock
+                }
+                .foregroundStyle(metrics.activity.tint)
+            }
+        }
+        .font(.system(size: captionSize, weight: .semibold).monospacedDigit())
+        .textCase(.uppercase)
+        .tracking(0.6)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    @ViewBuilder private var sportClock: some View {
+        switch metrics.activityClockReading {
+        case .running(let since):
+            Text(timerInterval: since...since.addingTimeInterval(WatchWorkoutMetrics.clockSpan), countsDown: false)
+        case .stopped(let elapsed):
+            Text(elapsed.walkClockText)
+        }
+    }
+
+    private func figure(_ value: String, unit: String, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(value)
+                .scaledNumericFont(size: sportFigureSize, weight: .semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(unit)
+                .font(.system(size: captionSize))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - The session
+
+    private var session: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Séance")
+                .font(.system(size: captionSize, weight: .semibold))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline) {
+                WatchSessionClock(metrics: metrics, size: sessionFigureSize)
+                Spacer(minLength: 4)
+                sessionFigure(
+                    metrics.distanceKm.kmValue(),
+                    unit: MetricID.distance.unit,
+                    tint: MetricPalette.distance,
+                    spoken: MetricID.distance.spokenText(metrics.distanceKm)
+                )
+            }
+            HStack(alignment: .firstTextBaseline) {
+                sessionFigure(
+                    "\(metrics.activeCalories)",
+                    unit: MetricID.calories.unit,
+                    tint: MetricPalette.calories,
+                    spoken: MetricID.calories.spokenText(Double(metrics.activeCalories))
+                )
+                Spacer(minLength: 4)
+                heartRate
+            }
+        }
+    }
+
+    private func sessionFigure(_ value: String, unit: String, tint: Color, spoken: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(value)
+                .scaledNumericFont(size: sessionFigureSize, weight: .semibold)
+            Text(unit)
+                .font(.system(size: captionSize + 1, weight: .semibold))
+                .foregroundStyle(tint)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var heartRate: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            WatchBeatingHeart(bpm: metrics.heartRate)
+                .font(.system(size: captionSize + 2))
+            Text(metrics.heartRate.map { "\($0)" } ?? "—")
+                .scaledNumericFont(size: sessionFigureSize, weight: .semibold)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenHeartRateText(metrics.heartRate, zone: metrics.heartRateZone))
+    }
+}
+
+/// A heart that beats at the measured rate (#1176): one pulse every
+/// `60 / bpm` s, up to 1.25 then 1.12. Still with « Réduire les animations »,
+/// on the dimmed screen, or without a reading.
+struct WatchBeatingHeart: View {
+    let bpm: Int?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isLuminanceReduced) private var isDimmed
+
+    var body: some View {
+        if let bpm, bpm > 0, !reduceMotion, !isDimmed {
+            TimelineView(.periodic(from: .now, by: 60 / Double(bpm))) { context in
+                heart.keyframeAnimator(initialValue: 1.0, trigger: context.date) { content, scale in
+                    content.scaleEffect(scale)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        CubicKeyframe(1.25, duration: 0.1)
+                        CubicKeyframe(1.0, duration: 0.1)
+                        CubicKeyframe(1.12, duration: 0.08)
+                        CubicKeyframe(1.0, duration: 0.14)
+                    }
+                }
+            }
+        } else {
+            heart
+        }
+    }
+
+    private var heart: some View {
+        Image(systemName: FouleeIcon.heart)
+            .foregroundStyle(MetricPalette.heartRate)
+            .accessibilityHidden(true)
+    }
+}
