@@ -39,8 +39,10 @@ jamais écrite dans Santé.
 Quand tu **partages une séance** ou ton Bilan, Foulée dessine l'image sur
 ton iPhone et ne l'envoie qu'à qui tu choisis dans la feuille de partage
 d'iOS. L'image d'une séance porte son sport, son jour, deux ou trois
-chiffres et la forme de son parcours, sans carte, sans nom de lieu ni
-coordonnées.
+chiffres et son parcours sur la carte d'Apple Plans, comme dans le
+détail de la séance : on y voit où elle a eu lieu, départ et arrivée
+compris. Pour dessiner cette carte, ton iPhone demande à Apple Plans les
+tuiles du quartier parcouru, comme pour toute carte de l'app.
 
 Ces données de santé **ne quittent jamais ton appareil** : elles ne sont ni
 transmises à un tiers, ni stockées ailleurs que dans l'app Santé d'Apple, que tu

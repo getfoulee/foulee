@@ -49,6 +49,7 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 
 - « Partager » dans le détail d'une séance propose une image carrée ou au format story. L'image porte le sport, le jour, deux ou trois chiffres du sport (ADR 0027) et la signature Foulée.
 - Le parcours est dessiné sans carte (`RouteSketch`) : une ligne nord en haut, ses proportions gardées. Sans tuiles, sans nom de lieu ni coordonnées. Une séance sans parcours montre l'icône de son sport.
+- **Mise à jour (#1236, décision du propriétaire du 15/12/2026)** : l'image montre maintenant le parcours sur la carte, comme le détail d'une séance. C'est un instantané d'Apple Plans (`MKMapSnapshotter`), cadré comme le détail (`RouteLine.rect(fitting:)`), avec chaque portion dans la couleur de son sport. Départ et arrivée y figurent par défaut ; un réglage pour les masquer, ou pour revenir au tracé seul, suit (#1237). Sans réseau, l'image retombe sur le tracé seul.
 - L'image est dessinée sur l'iPhone et ne part que par la feuille de partage d'iOS. Le Bilan partagé (ADR 0004) et la séance partagée utilisent le même rendu.
 
 ### D6 — Annoncer chaque kilomètre à voix haute, sur la montre (#1051)

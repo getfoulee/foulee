@@ -107,8 +107,14 @@ public struct RouteLine: MapContent {
     /// the automatic camera was measured to frame nothing — the whole route
     /// collapsed into a dot on an empty grid.
     public static func camera(fitting coordinates: [CLLocationCoordinate2D]) -> MapCameraPosition {
+        rect(fitting: coordinates).map { .rect($0) } ?? .automatic
+    }
+
+    /// The map area that frames every point, as the detail and the shared
+    /// image both show it (#1236); `nil` without a point.
+    public static func rect(fitting coordinates: [CLLocationCoordinate2D]) -> MKMapRect? {
         let points = coordinates.map(MKMapPoint.init)
-        guard let first = points.first else { return .automatic }
+        guard let first = points.first else { return nil }
         var rect = MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))
         for point in points.dropFirst() {
             rect = rect.union(MKMapRect(origin: point, size: MKMapSize(width: 0, height: 0)))
@@ -116,6 +122,6 @@ public struct RouteLine: MapContent {
         // A quarter of the larger side on every edge, and never less than about
         // 150 m across, so a short walk is not drawn at street-sign scale.
         let side = max(rect.width, rect.height, 150 * MKMapPointsPerMeterAtLatitude(first.coordinate.latitude))
-        return .rect(rect.insetBy(dx: -side / 4, dy: -side / 4))
+        return rect.insetBy(dx: -side / 4, dy: -side / 4)
     }
 }

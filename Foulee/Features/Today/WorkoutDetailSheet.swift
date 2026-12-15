@@ -50,7 +50,7 @@ struct WorkoutDetailSheet: View {
                 SessionShareSheet(
                     summary: shown.summary,
                     figures: SessionFigures.headline(of: shown.summary, details: sessionDetails),
-                    route: shown.route.map(\.coordinates)
+                    route: shown.route
                 ) { isSharing = false }
             }
             .task {
