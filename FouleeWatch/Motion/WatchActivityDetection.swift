@@ -36,7 +36,8 @@ final class WatchActivityDetection {
     /// Hears every reading the detection hears, for a trace (#727).
     var onReading: ((DetectionTrace.Event) -> Void)?
     private var onSwitch: ((ActivitySwitchDetector.Switch) -> Void)?
-    private var opening: Task<Void, Never>?
+    /// The streams' opening, retried; a test awaits its end.
+    private(set) var opening: Task<Void, Never>?
     private var sessionStart = Date.distantPast
     private var isStreamingActivity = false
     private var isStreamingPedometer = false

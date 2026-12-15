@@ -20,6 +20,11 @@ struct WatchActivityDetectionTests {
         func record(_ confirmed: ActivitySwitchDetector.Switch) { switches.append(confirmed) }
     }
 
+    /// How many readings the detection has taken in (#1077).
+    final class ReadingCount {
+        var count = 0
+    }
+
     private let base = Date(timeIntervalSince1970: 1_754_000_000)
 
     private func running(at offset: TimeInterval) -> MotionActivityEstimate {
@@ -61,7 +66,7 @@ struct WatchActivityDetectionTests {
         // And the retry gives up: availability is a property of the hardware,
         // so a loop that kept asking would tick for the whole hour a session
         // lasts, learning nothing.
-        try? await Task.sleep(for: .milliseconds(120))
+        await detection.opening?.value
         #expect(motion.reads == 3)
     }
 
@@ -231,9 +236,11 @@ struct WatchActivityDetectionTests {
 
         detection.start(from: .walking, at: base, retryInterval: .milliseconds(10)) { log.record($0) }
         await waitUntil { motion.isStreaming && pedometer.isStreaming }
+        let readings = ReadingCount()
+        detection.onReading = { _ in readings.count += 1 }
         motion.deliver(running(at: 60))
         motion.deliver(running(at: 90))
-        try? await Task.sleep(for: .milliseconds(50))
+        await waitUntil { readings.count >= 2 }
         #expect(log.switches.isEmpty)
 
         // The pedometer agreeing is what makes it a run — dated from CoreMotion.

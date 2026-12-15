@@ -278,8 +278,9 @@ struct WatchWorkoutActivitySwitchingTests {
         motion.isAvailable = true
         let store = stub.makeStore(detection: WatchActivityDetection(source: motion.source, pedometer: .inert))
 
+        // Santé unavailable: `start` returns before any session, so nothing
+        // is left running to open a stream later.
         await store.start(activity: .walking)
-        try? await Task.sleep(for: .milliseconds(120))
 
         #expect(store.state == .idle)
         #expect(motion.opens == 0)
