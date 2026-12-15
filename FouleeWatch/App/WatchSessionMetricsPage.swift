@@ -351,6 +351,10 @@ struct WatchSessionMetricsPage: View {
 extension WatchSessionMetricsPage {
     var body: some View {
         page
+            // The sport's colour around the screen (#1177), for a walk or a run.
+            .background {
+                if showsPaceBoard { WatchSportBorder(activity: metrics.activity) }
+            }
             .sheet(isPresented: $isPickingExercise) {
                 NavigationStack {
                     WatchExercisePicker(

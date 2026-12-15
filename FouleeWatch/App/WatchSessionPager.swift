@@ -158,6 +158,13 @@ struct WatchSessionPager: View {
         // The session is on: say so on the wrist (#912), the mirror may still
         // be on its way to the iPhone.
         .onAppear { WKInterfaceDevice.current().play(.start) }
+        // A confirmed change of sport (#1177): up into a run, down into a
+        // walk, spaced from a kilometre's tap. `onChange` skips the sport the
+        // session opens with, and the detection only changes it once sure.
+        .onChange(of: metrics.activity) { old, new in
+            guard let direction = new.changeDirection(from: old) else { return }
+            Task { await WatchHaptics.shared.play(direction) }
+        }
         // A triathlon's new stage (#754): back to its figures, with a tap.
         .onChange(of: metrics.triathlon?.stage) { page = .session }
         .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)
