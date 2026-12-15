@@ -34,7 +34,8 @@ struct WatchKilometreAlertModifier: ViewModifier {
             .onChange(of: splits.last) { _, latest in
                 guard let latest else { return }
                 shown = latest
-                WKInterfaceDevice.current().play(.notification)
+                // Spaced from a change of sport's haptic (#1177).
+                Task { await WatchHaptics.shared.play(.notification) }
                 // Aloud too, when the iPhone's setting says so (#1051).
                 Task { await WatchSpeech.say(latest.announcement) }
             }
