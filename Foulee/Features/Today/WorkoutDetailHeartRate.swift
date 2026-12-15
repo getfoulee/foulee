@@ -66,6 +66,13 @@ struct WorkoutDetailHeartRate: View {
                 WorkoutDetailZones(zones: zones)
                     .padding(.top, 4)
             }
+            // What measured the curve (#1219): the wrist or a strap, as Santé
+            // names it. Nothing when Santé does not say.
+            if let device = detail.heartRateDevice {
+                Text("Mesurée par \(device)")
+                    .font(FouleeFont.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(18)
         .fouleeGlass(cornerRadius: 22)
