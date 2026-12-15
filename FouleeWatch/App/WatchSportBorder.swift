@@ -12,6 +12,8 @@ import SwiftUI
 /// colour, peaking at 30 %, back to half in 0.9 s.
 struct WatchSportBorder: View {
     let activity: SessionActivity
+    /// A strength set's start (#1229): the border lights up for it too.
+    var pulse: Date?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isLuminanceReduced) private var isDimmed
@@ -31,7 +33,7 @@ struct WatchSportBorder: View {
                 edge(opacity: resting)
             } else {
                 edge(opacity: resting)
-                    .keyframeAnimator(initialValue: Glow(opacity: resting), trigger: activity) { content, glow in
+                    .keyframeAnimator(initialValue: Glow(opacity: resting), trigger: lightUp) { content, glow in
                         content
                             .opacity(glow.opacity / resting)
                             .shadow(color: activity.tint, radius: glow.radius)
@@ -58,6 +60,9 @@ struct WatchSportBorder: View {
             .inset(by: 1.5)
             .stroke(activity.tint.opacity(opacity), lineWidth: 3)
     }
+
+    /// What lights the border up: a change of sport, or a set's start.
+    private var lightUp: [AnyHashable] { [activity, pulse] }
 
     private struct Glow {
         var opacity: Double
