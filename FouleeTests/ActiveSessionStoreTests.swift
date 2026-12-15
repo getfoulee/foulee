@@ -43,10 +43,10 @@ struct ActiveSessionStoreTests {
     }
 
     @Test("stop finalises the session and saves it through HealthKit")
-    func stopSavesWorkout() async {
+    func stopSavesWorkout() async throws {
         let frozen = Date(timeIntervalSince1970: 1_700_000_000)
         let saved = LockedRef<SessionRecord?>(nil)
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
@@ -65,10 +65,7 @@ struct ActiveSessionStoreTests {
             store.start()
             await store.stop()
 
-            guard case .finished(let session) = store.state else {
-                Issue.record("expected .finished state, got \(store.state)")
-                return
-            }
+            let session = try #require(store.state.finishedSession)
             #expect(session.endedAt == frozen)
             #expect(saved.value?.startedAt == frozen)
             #expect(store.lastError == nil)
@@ -141,12 +138,12 @@ struct ActiveSessionStoreTests {
     }
 
     @Test("save failure surfaces lastError but still ends the session")
-    func saveFailureSurfaces() async {
+    func saveFailureSurfaces() async throws {
         let frozen = Date(timeIntervalSince1970: 1_700_000_000)
         nonisolated struct Boom: Error, LocalizedError {
             var errorDescription: String? { "Sauvegarde KO" }
         }
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
@@ -166,11 +163,7 @@ struct ActiveSessionStoreTests {
             await store.stop()
 
             #expect(store.lastError == "Sauvegarde KO")
-            if case .finished = store.state {
-                // expected
-            } else {
-                Issue.record("expected .finished state, got \(store.state)")
-            }
+            _ = try #require(store.state.finishedSession)
         }
     }
 
@@ -248,10 +241,10 @@ struct ActiveSessionStoreTests {
     }
 
     @Test("stop from a paused session still finalises and saves it")
-    func stopFromPausedSaves() async {
+    func stopFromPausedSaves() async throws {
         let frozen = Date(timeIntervalSince1970: 1_700_000_000)
         let saved = LockedRef<SessionRecord?>(nil)
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
@@ -271,10 +264,7 @@ struct ActiveSessionStoreTests {
             await store.pause()
             await store.stop()
 
-            guard case .finished(let session) = store.state else {
-                Issue.record("expected .finished state, got \(store.state)")
-                return
-            }
+            let session = try #require(store.state.finishedSession)
             #expect(session.endedAt == frozen)
             #expect(saved.value?.startedAt == frozen)
             #expect(store.lastError == nil)

@@ -8,7 +8,7 @@ import Testing
 @Suite("Watch climb")
 struct WatchClimbTests {
     @Test("A leg is stamped with what the outing climbed and descended while it ran")
-    func stampedOnSave() async {
+    func stampedOnSave() async throws {
         let stub = WorkoutHealthKitStub()
         let climb = WatchClimbStore(source: .inert)
         let store = stub.makeStore(climb: climb)
@@ -18,12 +18,9 @@ struct WatchClimbTests {
         stub.clock.advance(by: 600)
         climb.record(Elevation(ascent: 85.4, descent: 42), at: stub.clock.now)
         store.refreshActivityTotals(at: stub.clock.now)
-        if case .active(let metrics) = store.state {
-            #expect(metrics.climbMeters == 85.4)
-            #expect(metrics.descentMeters == 42)
-        } else {
-            Issue.record("expected an active outing, got \(store.state)")
-        }
+        let metrics = try #require(store.state.activeMetrics)
+        #expect(metrics.climbMeters == 85.4)
+        #expect(metrics.descentMeters == 42)
         await store.stop()
         #expect(stub.climbs == [Elevation(ascent: 85.4, descent: 42)])
     }

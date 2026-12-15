@@ -9,7 +9,7 @@ import Testing
 @Suite("Pool swims on the watch")
 struct WatchPoolSwimTests {
     @Test("A pool swim is a swim in a pool of the chosen length, and locks the water out")
-    func configuredInThePool() async {
+    func configuredInThePool() async throws {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore(route: WatchRouteStore(source: .inert))
         var locked = 0
@@ -19,10 +19,7 @@ struct WatchPoolSwimTests {
         #expect(stub.startedConfiguration?.swimmingLocationType == .pool)
         #expect(stub.startedConfiguration?.lapLength?.doubleValue(for: .meter()) == 50)
         #expect(locked == 1)
-        guard case .active(let metrics) = store.state else {
-            Issue.record("expected the swim under way, got \(store.state)")
-            return
-        }
+        let metrics = try #require(store.state.activeMetrics)
         #expect(metrics.pool == PoolLength(meters: 50))
     }
 
@@ -49,7 +46,7 @@ struct WatchPoolSwimTests {
     }
 
     @Test("An open-water swim is a swim in open water, with its route and the water locked out (#752)")
-    func openWater() async {
+    func openWater() async throws {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
         var locked = 0
@@ -60,10 +57,7 @@ struct WatchPoolSwimTests {
         #expect(stub.startedConfiguration?.lapLength == nil)
         #expect(stub.sportTags == ["openWaterSwimming"])
         #expect(locked == 1)
-        guard case .active(let metrics) = store.state else {
-            Issue.record("expected the swim under way, got \(store.state)")
-            return
-        }
+        let metrics = try #require(store.state.activeMetrics)
         #expect(metrics.pool == nil)
     }
 

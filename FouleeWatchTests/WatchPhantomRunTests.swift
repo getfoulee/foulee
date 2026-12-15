@@ -56,7 +56,7 @@ struct WatchPhantomRunTests {
     }
 
     @Test("The phantom: a « run » at a walking pace is dropped, and the walk goes on")
-    func aRunAtWalkingPaceIsDropped() async {
+    func aRunAtWalkingPaceIsDropped() async throws {
         let stub = WorkoutHealthKitStub()
         let (store, motion) = await runningSession(stub: stub)
         // 60 m in 79 s — the outing that prompted the issue.
@@ -65,10 +65,7 @@ struct WatchPhantomRunTests {
         await store.splitIfDue(at: at(100 + WatchWorkoutStore.minimumRunDuration))
 
         #expect(stub.startedLegs.count == 1, "no workout for a run nobody ran")
-        guard case .active(let metrics) = store.state else {
-            Issue.record("the outing must go on")
-            return
-        }
+        let metrics = try #require(store.state.activeMetrics)
         #expect(metrics.activity == .walking)
     }
 

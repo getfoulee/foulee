@@ -57,13 +57,13 @@ struct ActiveSessionStoreSessionTests {
 
     /// #916: a sport picked by mistake starts at once, and « Annuler » drops it.
     @Test("Cancelling in the first seconds discards the session and saves nothing")
-    func cancelDiscards() async {
+    func cancelDiscards() async throws {
         let finished = LockedRef<SessionRecord?>(nil)
         let saved = LockedRef<SessionRecord?>(nil)
         let discarded = LockedRef(false)
         var client = session(saves: true, started: LockedRef([]), finished: finished)
         client.discard = { discarded.set(true) }
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.healthKit = healthKit(saved: saved)
@@ -72,10 +72,7 @@ struct ActiveSessionStoreSessionTests {
         } operation: {
             let store = ActiveSessionStore()
             store.start(activity: .yoga)
-            guard case .active(let live) = store.state else {
-                Issue.record("The session did not start")
-                return
-            }
+            let live = try #require(store.state.activeSession)
             #expect(ActiveSessionStore.canCancel(live))
 
             await store.cancel()
@@ -213,7 +210,7 @@ struct ActiveSessionStoreSessionTests {
             elapsed: 540,
             isPaused: false
         )
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             var pedometer = PedometerClient.testValue
             pedometer.steps = { _, _ in 1_200 }
@@ -225,10 +222,7 @@ struct ActiveSessionStoreSessionTests {
             )
         } operation: {
             let store = await ActiveSessionStore.recovered(minutesGoal: 20)
-            guard case .active(let session) = store?.state else {
-                Issue.record("expected an active outing, got \(String(describing: store?.state))")
-                return
-            }
+            let session = try #require(store?.state.activeSession)
             #expect(session.startedAt == recovered.startedAt)
             #expect(session.activity == .running)
             #expect(session.elapsed == 540)
@@ -237,14 +231,14 @@ struct ActiveSessionStoreSessionTests {
     }
 
     @Test("A session recovered while paused comes back paused")
-    func adoptPausedSession() async {
+    func adoptPausedSession() async throws {
         let recovered = RecoveredPhoneWorkout(
             startedAt: frozen.addingTimeInterval(-600),
             activity: .walking,
             elapsed: 300,
             isPaused: true
         )
-        await withDependencies {
+        try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.healthKit = .testValue
@@ -254,10 +248,7 @@ struct ActiveSessionStoreSessionTests {
             )
         } operation: {
             let store = await ActiveSessionStore.recovered(minutesGoal: 20)
-            guard case .paused(let session) = store?.state else {
-                Issue.record("expected a paused outing, got \(String(describing: store?.state))")
-                return
-            }
+            let session = try #require(store?.state.pausedSession)
             #expect(session.elapsed == 300)
         }
     }
