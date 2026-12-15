@@ -202,8 +202,9 @@ struct WorkoutDetailRouteMap: View {
     }
 }
 
-/// A kilometre's number on the route (#452), in the finish flag's colours.
-private struct KilometrePastille: View {
+/// A kilometre's number on the route (#452), in the finish flag's colours:
+/// on the detail's map and the shared picture's (#1236).
+struct KilometrePastille: View {
     let number: Int
 
     var body: some View {

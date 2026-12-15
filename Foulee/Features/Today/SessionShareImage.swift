@@ -3,15 +3,29 @@ import FouleeDomain
 import SwiftUI
 
 /// The picture of one session sent to friends (#1052): its sport and day,
-/// the route drawn without a map, its two or three figures, signed Foulée.
+/// the route on its map like the session's detail (#1236), its two or three
+/// figures, signed Foulée.
 ///
 /// Drawn for `ImageRenderer`, like `RecapShareImage`: fixed sizes, solid
-/// fills, no map tiles (they never load off screen).
+/// fills; the map is a snapshot made beforehand (`ShareRouteMap`), since
+/// `ImageRenderer` never loads map tiles. Without it, the route alone.
 struct SessionShareImage: View {
     let summary: WorkoutSummary
     let figures: [SessionFigure]
     let route: [[Coordinate]]
     let format: RecapShareFormat
+    var map: ShareRouteMap?
+
+    /// The figures under the map: the duration, then the sport's.
+    private var shown: [(value: String, title: String)] {
+        [(summary.durationSeconds.walkClockText, String(localized: "Durée"))]
+            + figures.map { ($0.value, $0.title) }
+    }
+
+    /// The size of the route's frame in `format`.
+    static func sketchSize(in format: RecapShareFormat) -> CGSize {
+        CGSize(width: format.size.width - (format.isStory ? 56 : 48), height: format.isStory ? 300 : 190)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -25,8 +39,14 @@ struct SessionShareImage: View {
             Spacer(minLength: 14)
             sketch
             Spacer(minLength: 14)
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(figures) { figure in
+            // The duration first, then the sport's figures (#1236); four make
+            // two rows of two rather than one cramped row.
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: shown.count == 4 ? 2 : max(shown.count, 1)),
+                alignment: .leading,
+                spacing: 12
+            ) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, figure in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(figure.value)
                             .font(.system(size: format.isStory ? 30 : 26, weight: .bold, design: .rounded))
@@ -51,10 +71,27 @@ struct SessionShareImage: View {
     /// The route, or the sport's glyph for a session without one.
     @ViewBuilder
     private var sketch: some View {
-        let height: CGFloat = format.isStory ? 300 : 190
-        let width = format.size.width - (format.isStory ? 56 : 48)
+        let size = Self.sketchSize(in: format)
+        let (width, height) = (size.width, size.height)
         let lines = RouteSketch.lines(of: route, fitting: CGSize(width: width - 24, height: height - 24))
-        if lines.contains(where: { $0.count > 1 }) {
+        if let map {
+            ZStack {
+                Image(uiImage: map.image)
+                    .resizable()
+                ForEach(Array(map.strokes.enumerated()), id: \.offset) { _, stroke in
+                    Path { $0.addLines(stroke.points) }
+                        .stroke(.white, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+                    Path { $0.addLines(stroke.points) }
+                        .stroke(stroke.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                }
+                ForEach(Array(map.kilometres.enumerated()), id: \.offset) { index, point in
+                    KilometrePastille(number: index + 1)
+                        .position(point)
+                }
+            }
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else if lines.contains(where: { $0.count > 1 }) {
             Path { path in
                 for line in lines where line.count > 1 {
                     path.addLines(line)
@@ -79,7 +116,7 @@ struct SessionShareImage: View {
 struct SessionShareSheet: View {
     let summary: WorkoutSummary
     let figures: [SessionFigure]
-    let route: [[Coordinate]]
+    let route: [RouteSegment]
     var onClose: () -> Void
 
     @State private var format = RecapShareFormat.square
@@ -117,11 +154,16 @@ struct SessionShareSheet: View {
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationBackground { SheetBackground() }
         .task(id: format) {
-            image = ShareRenderer.image(of: SessionShareImage(summary: summary, figures: figures, route: route, format: format))
+            image = nil
+            let map = await ShareRouteMap.make(of: route, size: SessionShareImage.sketchSize(in: format))
+            image = ShareRenderer.image(
+                of: SessionShareImage(summary: summary, figures: figures, route: route.map(\.coordinates), format: format, map: map)
+            )
         }
     }
 
     private var spokenSummary: String {
-        ([summary.activityLabel] + figures.map { "\($0.spokenValue) \($0.spokenTitle)" }).joined(separator: ", ")
+        ([summary.activityLabel, spokenDurationText(seconds: summary.durationSeconds)]
+            + figures.map { "\($0.spokenValue) \($0.spokenTitle)" }).joined(separator: ", ")
     }
 }
