@@ -13,12 +13,40 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
     /// Every sport recorded while this kilometre was run — both, when it
     /// straddles a change (issue #382).
     public var activities: Set<SessionActivity> = []
+    /// Each sport's share of the kilometre, in the order they were done
+    /// (#1179): its metres and its time, so each has its own pace.
+    public var parts: [Part] = []
 
-    public init(kilometre: Int, duration: TimeInterval, steps: Int = 0, activities: Set<SessionActivity> = []) {
+    /// One sport's stretch of a kilometre (#1179).
+    public struct Part: Equatable, Sendable {
+        public var activity: SessionActivity
+        public var meters: Double
+        public var duration: TimeInterval
+
+        public init(activity: SessionActivity, meters: Double, duration: TimeInterval) {
+            self.activity = activity
+            self.meters = meters
+            self.duration = duration
+        }
+
+        /// The stretch's own pace, its time over its distance.
+        public var paceSecondsPerKm: TimeInterval? {
+            meters > 0 ? duration / meters * 1_000 : nil
+        }
+    }
+
+    public init(
+        kilometre: Int,
+        duration: TimeInterval,
+        steps: Int = 0,
+        activities: Set<SessionActivity> = [],
+        parts: [Part] = []
+    ) {
         self.kilometre = kilometre
         self.duration = duration
         self.steps = steps
         self.activities = activities
+        self.parts = parts
     }
 
     public var id: Int { kilometre }
@@ -46,9 +74,21 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
     }
 
     /// What the watch says aloud at the kilometre (#1051): « Kilomètre 2 en
-    /// 5 minutes et 42 secondes », its time being its pace.
+    /// 5 minutes et 42 secondes », its time being its pace. A kilometre that
+    /// changed sport adds the stretch of the sport under way, at its own pace
+    /// (#1179): « …, dont 520 mètres de course à 5 minutes et 32 secondes par
+    /// kilomètre ».
     public var announcement: String {
-        kitText("Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
+        let base = kitText("Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
+        guard parts.count > 1, let last = parts.last, let pace = last.paceSecondsPerKm else { return base }
+        let meters = Int(last.meters.rounded())
+        let spokenPace = spokenPaceText(secondsPerKm: pace)
+        let share: String? = switch last.activity {
+        case .running: kitText("dont \(meters) mètres de course à \(spokenPace)")
+        case .walking: kitText("dont \(meters) mètres de marche à \(spokenPace)")
+        default: nil
+        }
+        return share.map { "\(base), \($0)" } ?? base
     }
 
     /// « Course », « Marche », or « Marche et course » for a kilometre that
@@ -92,6 +132,13 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     private var lastBoundarySteps: Double = 0
     /// The sports seen since that boundary.
     private var activitiesSinceBoundary: Set<SessionActivity> = []
+    /// Each sport's stretch since that boundary (#1179).
+    private var partsSinceBoundary: [KilometreSplit.Part] = []
+    /// How far the stretches reach: a distance that dips and climbs again is
+    /// never shared out twice.
+    private var sharedUpTo: Double = 0
+    /// The sport of the last reading, for a reading that names none.
+    private var lastActivity: SessionActivity?
 
     public init() {}
 
@@ -119,6 +166,8 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     ) {
         defer { previous = Reading(distanceMeters: distanceMeters, elapsed: elapsed, steps: steps) }
         if let activity { activitiesSinceBoundary.insert(activity) }
+        let stretchActivity = activity ?? lastActivity
+        if let activity { lastActivity = activity }
         guard let previous else { return }
         let covered = distanceMeters - previous.distanceMeters
         let took = elapsed - previous.elapsed
@@ -134,18 +183,45 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
             let fraction = (boundary - previous.distanceMeters) / covered
             let reached = previous.elapsed + fraction * took
             let stepsAtBoundary = Double(previous.steps) + fraction * stepped
+            share(previous, covered: covered, took: took, upTo: boundary, as: stretchActivity)
             splits.append(
                 KilometreSplit(
                     kilometre: splits.count + 1,
                     duration: reached - lastBoundaryElapsed,
                     steps: max(Int((stepsAtBoundary - lastBoundarySteps).rounded()), 0),
-                    activities: activitiesSinceBoundary
+                    activities: activitiesSinceBoundary,
+                    parts: partsSinceBoundary
                 )
             )
+            partsSinceBoundary = []
             lastBoundaryElapsed = reached
             lastBoundarySteps = stepsAtBoundary
             // The reading that crossed the line is already in the next one.
             activitiesSinceBoundary = activity.map { [$0] } ?? []
+        }
+        share(previous, covered: covered, took: took, upTo: distanceMeters, as: stretchActivity)
+    }
+
+    /// Gives `activity` the stretch of this reading from where the stretches
+    /// reach up to `end`, its time interpolated like the kilometre's (#1179).
+    private mutating func share(
+        _ previous: Reading,
+        covered: Double,
+        took: TimeInterval,
+        upTo end: Double,
+        as activity: SessionActivity?
+    ) {
+        let start = max(sharedUpTo, previous.distanceMeters)
+        guard end > start else { return }
+        sharedUpTo = end
+        guard let activity else { return }
+        let meters = end - start
+        let duration = meters / covered * took
+        if let last = partsSinceBoundary.last, last.activity == activity {
+            partsSinceBoundary[partsSinceBoundary.count - 1].meters += meters
+            partsSinceBoundary[partsSinceBoundary.count - 1].duration += duration
+        } else {
+            partsSinceBoundary.append(KilometreSplit.Part(activity: activity, meters: meters, duration: duration))
         }
     }
 }
