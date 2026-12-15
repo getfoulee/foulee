@@ -21,7 +21,11 @@ struct ShareRouteMap {
 
     /// The map for `segments` at `size`, or `nil` without a route or when Plans
     /// cannot draw it (offline): the picture then draws the route alone.
-    static func make(of segments: [RouteSegment], size: CGSize) async -> ShareRouteMap? {
+    static func make(of segments: [RouteSegment], size: CGSize, hidingEnds: Bool = false) async -> ShareRouteMap? {
+        let full = segments.map(\.coordinates)
+        let pastilles = hidingEnds ? SharedRoute.visibleKilometres(of: full) : Int.max
+        // The ends left out of the line and of the frame alike (#1237).
+        let segments = hidingEnds ? Self.hidingEnds(of: segments) : segments
         let coordinates = segments.flatMap(\.coordinates).map(\.locationCoordinate)
         guard coordinates.count > 1, let rect = RouteLine.rect(fitting: coordinates) else { return nil }
         let options = MKMapSnapshotter.Options()
@@ -34,9 +38,18 @@ struct ShareRouteMap {
         let strokes = segments.map { segment in
             Stroke(tint: segment.activity.tint, points: segment.coordinates.map { snapshot.point(for: $0.locationCoordinate) })
         }
-        let kilometres = RouteMarks.kilometres(along: segments.map(\.coordinates)).map {
+        let kilometres = RouteMarks.kilometres(along: full).prefix(pastilles).map {
             snapshot.point(for: $0.coordinate.locationCoordinate)
         }
-        return ShareRouteMap(image: snapshot.image, strokes: strokes, kilometres: kilometres)
+        return ShareRouteMap(image: snapshot.image, strokes: strokes, kilometres: Array(kilometres))
+    }
+
+    /// Each leg without the route's first and last 200 m, its sport kept.
+    private static func hidingEnds(of segments: [RouteSegment]) -> [RouteSegment] {
+        zip(segments, SharedRoute.hidingEnds(of: segments.map(\.coordinates))).compactMap { segment, kept in
+            var shown = segment
+            shown.coordinates = kept
+            return kept.count > 1 ? shown : nil
+        }
     }
 }

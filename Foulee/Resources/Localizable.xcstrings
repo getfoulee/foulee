@@ -1107,6 +1107,26 @@
         }
       }
     },
+    "Carte complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full map"
+          }
+        }
+      }
+    },
+    "Ce que montre l'image d'une séance que tu partages. « Départ et arrivée masqués » retire les 200 premiers et derniers mètres, du tracé comme de la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the picture of a session you share shows. “Start and finish hidden” leaves out the first and last 200 meters, from the route and the map alike."
+          }
+        }
+      }
+    },
     "Chaque sport compte pour ta série" : {
       "localizations" : {
         "en" : {
@@ -1651,12 +1671,32 @@
         }
       }
     },
+    "Départ et arrivée masqués" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start and finish hidden"
+          }
+        }
+      }
+    },
     "Mesurée par %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Measured by %@"
+          }
+        }
+      }
+    },
+    "Parcours partagé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared route"
           }
         }
       }
@@ -1987,6 +2027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your streak counts all your workouts, at any time."
+          }
+        }
+      }
+    },
+    "Tracé seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route only"
           }
         }
       }

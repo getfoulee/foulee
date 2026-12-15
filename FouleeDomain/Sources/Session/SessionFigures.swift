@@ -138,6 +138,18 @@ nonisolated public enum SessionFigures {
         .sets, .volume, .repetitions, .distance, .speed, .swimPace, .runs, .climb, .descent, .calories
     ]
 
+    /// What a shared picture states after the duration (#1236): the detail's
+    /// figures that say how the session went — its distance, its pace or
+    /// speed, its climb, its calories — four at most. The steps stay out, a
+    /// picture is not a pedometer.
+    static let shareKinds: Set<SessionFigure.Kind> = [
+        .sets, .volume, .repetitions, .distance, .pace, .speed, .swimPace, .runs, .climb, .calories
+    ]
+
+    public static func share(of summary: WorkoutSummary, details: [SessionDetail] = [], locale: Locale = .app) -> [SessionFigure] {
+        Array(figures(of: summary, details: details, locale: locale).filter { shareKinds.contains($0.kind) }.prefix(4))
+    }
+
     /// The two or three figures a line of the Bilan says of `summary` (#905):
     /// « 18 séries · 4 200 kg · 210 kcal », « 5,2 km · ↑ 120 m · ↓ 115 m ».
     public static func headline(of summary: WorkoutSummary, details: [SessionDetail] = [], locale: Locale = .app) -> [SessionFigure] {

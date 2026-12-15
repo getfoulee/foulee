@@ -49,7 +49,7 @@ struct WorkoutDetailSheet: View {
             .sheet(isPresented: $isSharing) {
                 SessionShareSheet(
                     summary: shown.summary,
-                    figures: SessionFigures.headline(of: shown.summary, details: sessionDetails),
+                    figures: SessionFigures.share(of: shown.summary, details: sessionDetails),
                     route: shown.route
                 ) { isSharing = false }
             }
