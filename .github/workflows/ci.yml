@@ -528,18 +528,31 @@ jobs:
             -derivedDataPath build/dd \
             build-for-testing | xcbeautify
 
+      # The watch simulator often fails to launch the test host, whatever the
+      # tests (#1192). That failure, and only that one, gets one more attempt
+      # on fresh simulators; a red test fails at once.
       - name: Test (watchOS)
         run: |
           set -o pipefail
-          xcodebuild \
-            -workspace Foulee.xcworkspace \
-            -scheme FouleeWatch \
-            -destination "$WATCH_DESTINATION" \
-            -configuration Debug \
-            -derivedDataPath build/dd \
-            -resultBundlePath build/results/watchos.xcresult \
-            -collect-test-diagnostics never \
-            test-without-building | xcbeautify
+          for attempt in 1 2; do
+            rm -rf build/results/watchos.xcresult
+            if xcodebuild \
+              -workspace Foulee.xcworkspace \
+              -scheme FouleeWatch \
+              -destination "$WATCH_DESTINATION" \
+              -configuration Debug \
+              -derivedDataPath build/dd \
+              -resultBundlePath build/results/watchos.xcresult \
+              -collect-test-diagnostics never \
+              test-without-building | tee build/watchos-test.log | xcbeautify; then
+              exit 0
+            fi
+            if [ "$attempt" = 2 ] || ! grep -qE "failed to launch com\.eno33\.foulee\.watchkitapp|test runner hung before establishing connection" build/watchos-test.log; then
+              exit 1
+            fi
+            echo "::warning::The watch simulator did not launch the test host; trying once more on fresh simulators (#1192)."
+            xcrun simctl shutdown all || true
+          done
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
