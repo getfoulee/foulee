@@ -12,16 +12,19 @@ import WatchKit
 /// session comes back without a gesture.
 struct WatchKilometreAlertModifier: ViewModifier {
     let splits: [KilometreSplit]
+    /// A walk or a run shows the kilometre in place, on « Séance » (#1180):
+    /// no full screen, only the tap and the voice on the other pages.
+    let inPlace: Bool
+    @Binding var shown: KilometreSplit?
 
-    /// Long enough to raise the wrist after the tap and read four figures.
-    static let shownFor: Duration = .seconds(10)
-
-    @State private var shown: KilometreSplit?
+    /// Long enough to raise the wrist after the tap and read four figures; a
+    /// little less in place, where the pace and the heart stay in view.
+    private var shownFor: Duration { inPlace ? .seconds(8) : .seconds(10) }
 
     func body(content: Content) -> some View {
         content
             .overlay {
-                if let shown {
+                if let shown, !inPlace {
                     WatchKilometreAlert(split: shown)
                         .onTapGesture { self.shown = nil }
                         .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -41,16 +44,17 @@ struct WatchKilometreAlertModifier: ViewModifier {
             }
             .task(id: shown?.kilometre) {
                 guard shown != nil else { return }
-                try? await Task.sleep(for: Self.shownFor)
+                try? await Task.sleep(for: shownFor)
                 if !Task.isCancelled { shown = nil }
             }
     }
 }
 
 extension View {
-    /// Announce each new kilometre of `splits` (issue #382).
-    func kilometreAlert(_ splits: [KilometreSplit]) -> some View {
-        modifier(WatchKilometreAlertModifier(splits: splits))
+    /// Announce each new kilometre of `splits` (issue #382), in place on
+    /// « Séance » for a walk or a run (#1180), `shown` while it is up.
+    func kilometreAlert(_ splits: [KilometreSplit], inPlace: Bool, shown: Binding<KilometreSplit?>) -> some View {
+        modifier(WatchKilometreAlertModifier(splits: splits, inPlace: inPlace, shown: shown))
     }
 }
 

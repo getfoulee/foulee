@@ -98,6 +98,12 @@ struct WatchSessionPager: View {
     var onDiscard: (() -> Void)?
 
     @State private var page: WatchSessionPage = .session
+    /// The kilometre just run, while it is shown (#382, #1180).
+    @State private var kilometre: KilometreSplit?
+
+    private var shownKilometre: Binding<KilometreSplit?> {
+        Binding { kilometre } set: { kilometre = $0 }
+    }
 
     var body: some View {
         TabView(selection: $page) {
@@ -119,7 +125,8 @@ struct WatchSessionPager: View {
                 errorMessage: errorMessage,
                 onNextStage: onNextStage,
                 strength: strength,
-                interval: interval
+                interval: interval,
+                kilometre: shownKilometre
             )
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
@@ -143,7 +150,7 @@ struct WatchSessionPager: View {
         }
         .tabViewStyle(.page)
         // Each kilometre, over whatever page is up (issue #382).
-        .kilometreAlert(metrics.announcedSplits)
+        .kilometreAlert(metrics.announcedSplits, inPlace: metrics.showsPaceBoard, shown: shownKilometre)
         // Over every page, not only « Contrôles »: the summary takes seconds to
         // come, and whatever page is on screen has to say the tap was heard.
         .overlay {
