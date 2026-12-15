@@ -65,10 +65,7 @@ struct WatchSessionMetricsPage: View {
     private var scroll: some View {
         ScrollView {
             VStack(spacing: 6) {
-                if metrics.strength != nil {
-                    // The large figure is the set's or the rest's (#994).
-                    WatchStrengthSessionClock(metrics: metrics)
-                } else if board == nil {
+                if metrics.strength == nil, board == nil {
                     WatchSessionClock(metrics: metrics, size: 34)
                 }
 
@@ -128,7 +125,10 @@ extension WatchSessionMetricsPage {
         page
             // The sport's colour around the screen (#1177), for a walk or a run.
             .background {
-                if board != nil { WatchSportBorder(activity: metrics.activity) }
+                if board != nil || metrics.strength != nil {
+                    // Strength's lights up at each set's start (#1229).
+                    WatchSportBorder(activity: metrics.activity, pulse: metrics.strength?.setStartedAt)
+                }
             }
             .sheet(isPresented: $isPickingExercise) {
                 NavigationStack {
@@ -198,32 +198,20 @@ extension WatchSessionMetricsPage {
         }
     }
 
-    /// A strength session's page (#876, #994): the set just done or the
-    /// rest, the wait for a set, or the set under way with its own clock.
-    @ViewBuilder
+    /// A strength session's page (#876, #994, #1229): the wait, the set or
+    /// the rest, in the shape of every sport's page.
     fileprivate func strengthContent(_ status: StrengthStatus) -> some View {
-        if status.isBetweenSets {
-            // The rest measures nothing worth a tile (#876).
-            WatchStrengthRest(
-                status: status,
-                onPickExercise: { isPickingExercise = true },
-                onEnterSet: { isEnteringSet = true },
-                // The next set: its machine first, then its objective (#997).
-                onSetTarget: { isPickingNextExercise = true },
-                onOtherExercise: { isPickingNextExercise = true }
-            )
-        } else if let since = status.setStartedAt {
-            WatchStrengthSetClock(since: since)
-            figures
-            WatchStrengthSetHeading(status: status)
-        } else {
-            // Waiting for a set: nothing runs, nothing moves (#994).
-            WatchStrengthWaiting(
-                status: status,
-                onChangeExercise: { isPickingNextExercise = true },
-                onSetTarget: { isSettingTarget = true }
-            )
-        }
+        WatchStrengthBoard(
+            metrics: metrics,
+            status: status,
+            onChangeExercise: { isPickingNextExercise = true },
+            onSetTarget: { isSettingTarget = true },
+            onPickExercise: { isPickingExercise = true },
+            onEnterSet: { isEnteringSet = true },
+            // The next set: its machine first, then its objective (#997).
+            onNextTarget: { isPickingNextExercise = true },
+            onOtherExercise: { isPickingNextExercise = true }
+        )
     }
 
     fileprivate func metric(value: String, label: String, spoken: String, icon: String, tint: Color) -> some View {

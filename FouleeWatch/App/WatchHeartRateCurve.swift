@@ -1,7 +1,6 @@
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
-import WatchKit
 
 /// The heart rate of the last three minutes over the zones' bands (#1178,
 /// maquette `docs/design/seance-montre`, « Anatomie »): whether the effort is
@@ -15,8 +14,11 @@ struct WatchHeartRateCurve: View {
     let readings: [HeartRateReading]
     let bands: [HeartRateZones.Zone]
     let zone: Int?
+    /// What replaces « Z4 » beside the curve: a rest's recovery, « −28 bpm »
+    /// (#1229).
+    var recovery: Int?
 
-    private static let isCompact = WKInterfaceDevice.current().screenBounds.width < 180
+    private static var isCompact: Bool { WatchBoardSize.isCompact }
 
     var body: some View {
         HStack(spacing: 6) {
@@ -25,7 +27,11 @@ struct WatchHeartRateCurve: View {
             }
             .frame(height: Self.isCompact ? 18 : 30)
             .clipShape(RoundedRectangle(cornerRadius: 4))
-            if let zone {
+            if let recovery {
+                Text(verbatim: "−\(recovery) bpm")
+                    .scaledSystemFont(size: Self.isCompact ? 10 : 11, weight: .bold)
+                    .foregroundStyle(FouleeColor.success)
+            } else if let zone {
                 Text(verbatim: "Z\(zone)")
                     .scaledSystemFont(size: Self.isCompact ? 10 : 11, weight: .bold)
                     .foregroundStyle(HeartRateZonePalette.color(of: zone))
@@ -33,7 +39,12 @@ struct WatchHeartRateCurve: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Fréquence cardiaque des trois dernières minutes"))
-        .accessibilityValue(zone.map { Text("Zone \($0)") } ?? Text(""))
+        .accessibilityValue(spokenValue)
+    }
+
+    private var spokenValue: Text {
+        if let recovery { return Text("Récupération : \(recovery) battements de moins") }
+        return zone.map { Text("Zone \($0)") } ?? Text("")
     }
 
     /// The bpm range the bands span: the zones' bounds when known, else the

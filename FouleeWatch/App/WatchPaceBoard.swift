@@ -1,7 +1,6 @@
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
-import WatchKit
 
 /// The « Séance » page of a walk or a run (#1176, maquette
 /// `docs/design/seance-montre`): what is in colour speaks of the sport, what is
@@ -25,12 +24,9 @@ struct WatchPaceBoard: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// A 40 mm or a 41 mm: the same content, smaller (maquette, « Tailles »).
-    private static let isCompact = WKInterfaceDevice.current().screenBounds.width < 180
-
-    private var sportFigureSize: CGFloat { Self.isCompact ? 31 : 38 }
-    private var sessionFigureSize: CGFloat { Self.isCompact ? 17 : 20 }
-    private var captionSize: CGFloat { Self.isCompact ? 10 : 11 }
+    private var sportFigureSize: CGFloat { WatchBoardSize.sportFigure }
+    private var sessionFigureSize: CGFloat { WatchBoardSize.sessionFigure }
+    private var captionSize: CGFloat { WatchBoardSize.caption }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {

@@ -178,6 +178,10 @@ struct WatchSessionPager: View {
         // A set done (#876): its rest is on « Séance », whatever page was up.
         .onChange(of: metrics.strength?.sets) { page = .session }
         .sensoryFeedback(.success, trigger: metrics.strength?.sets)
+        // A set's start (#1229), felt with the border's light.
+        .sensoryFeedback(trigger: metrics.strength?.setStartedAt) { old, new in
+            new != nil && new != old ? .start : nil
+        }
         // The end of a rest, felt whatever page is up (#1009).
         .restAlert(until: metrics.strength?.restUntil, onEnd: strength.endRest)
         // A new interval step (#880): back to « Séance », the effort and the
