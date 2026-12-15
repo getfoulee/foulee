@@ -8,6 +8,9 @@ import Foundation
 extension ActiveSessionStore {
     /// Records the outing's counters and announces a kilometre just crossed.
     func noteKilometres(of session: SessionRecord) {
+        // The live pace takes the same readings (#1211).
+        paceEstimator.record(MovementSample(date: date.now, distanceMeters: session.distanceMeters))
+        recentPace = paceEstimator.pace(at: date.now).map { session.activity.quantised(pace: $0) }
         guard var recorder = splitRecorder else { return }
         let crossed = recorder.splits.count
         recorder.record(

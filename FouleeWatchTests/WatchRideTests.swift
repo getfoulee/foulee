@@ -29,8 +29,8 @@ struct WatchRideTests {
         var metrics = WatchWorkoutMetrics.empty(for: .cycling)
         metrics.recentPaceSecondsPerKm = 150
         #expect(metrics.activityHeadlineText == "\(SessionActivity.cycling.label) · 24\u{00A0}km/h")
-        #expect(WatchWorkoutStore.quantised(pace: 147, for: .cycling) == 147)
-        #expect(WatchWorkoutStore.quantised(pace: 303, for: .running) == 305)
+        #expect(SessionActivity.cycling.quantised(pace: 147) == 147)
+        #expect(SessionActivity.running.quantised(pace: 303) == 305)
     }
 
     @Test("A ride sums its distance under the cycling type")

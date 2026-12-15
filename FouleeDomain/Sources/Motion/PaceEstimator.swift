@@ -208,3 +208,18 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
         return (start, end)
     }
 }
+
+nonisolated public extension SessionActivity {
+    /// A live pace rounded to the step its sport can honestly claim, on the
+    /// watch and the iPhone alike (#1211). A ride's is left alone: it is shown
+    /// in whole km/h (#749), which rounds it already.
+    func quantised(pace secondsPerKm: TimeInterval) -> TimeInterval {
+        guard sport.descriptor.speedDisplay != .speed else { return secondsPerKm }
+        // A swim's to 5 s a 100 m (#752), 50 s a kilometre.
+        let step: TimeInterval = switch sport.descriptor.speedDisplay {
+        case .per100m: 50
+        default: sport.descriptor.gait == .run ? 5 : 10
+        }
+        return (secondsPerKm / step).rounded() * step
+    }
+}

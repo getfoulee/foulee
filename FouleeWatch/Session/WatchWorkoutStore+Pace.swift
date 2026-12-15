@@ -52,19 +52,6 @@ extension WatchWorkoutStore {
     /// flicking between 5'07", 5'12" and 5'04" would be showing noise in the
     /// typography of certainty.
     func recentPace(at now: Date) -> TimeInterval? {
-        paceEstimator.pace(at: now).map { Self.quantised(pace: $0, for: currentActivity) }
-    }
-
-    /// The live pace rounded to the step its sport can honestly claim.
-    /// A ride's is left alone: it is shown in whole km/h (#749), which rounds
-    /// it already.
-    nonisolated static func quantised(pace secondsPerKm: TimeInterval, for activity: SessionActivity) -> TimeInterval {
-        guard activity.sport.descriptor.speedDisplay != .speed else { return secondsPerKm }
-        // A swim's to 5 s a 100 m (#752), 50 s a kilometre.
-        let step: TimeInterval = switch activity.sport.descriptor.speedDisplay {
-        case .per100m: 50
-        default: activity.sport.descriptor.gait == .run ? 5 : 10
-        }
-        return (secondsPerKm / step).rounded() * step
+        paceEstimator.pace(at: now).map { currentActivity.quantised(pace: $0) }
     }
 }
