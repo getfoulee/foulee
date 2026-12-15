@@ -1,0 +1,85 @@
+name: Nightly
+
+# The two slow checks of the iPhone app, run once a night on main rather than
+# on every pull request (#1202): the accessibility audit (#602) and the cold
+# launch time (#613). Each took 25 to 35 minutes of a macOS runner per PR, and
+# in the 60 runs before the move neither had failed on a finding or on the
+# budget, only on the simulator. A regression shows the next morning, with
+# the day's commits to look at. Run them by hand before a release
+# (Actions › Nightly › Run workflow).
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 3:00, Paris, after the day's merges.
+    - cron: '0 2 * * *'
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Xcode's accessibility audit on the iPhone app's main screens (issue #602),
+  # beside the unit tests rather than inside them: it launches the app eleven
+  # times. Fails on a finding FouleeAccessibilityAudit/AccessibilityAuditBaseline.json
+  # does not list; the script creates its own simulator, the same way as on a
+  # Mac, because the findings depend on the screen and the iOS version.
+  accessibility:
+    name: Accessibility audit
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/prepare-project
+
+      - name: Audit (iOS)
+        run: tools/accessibility_audit.sh
+
+      # What the baseline would be after this run, to refresh it from the CI
+      # simulator once a finding is fixed.
+      - name: Upload the findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: accessibility-audit
+          path: build/accessibility/AccessibilityAuditBaseline.json
+          if-no-files-found: ignore
+
+      - uses: ./.github/actions/report-test-failure
+        if: failure()
+        with:
+          name: accessibility
+
+  # The iPhone app's cold launch time (issue #613), in its own job for the
+  # same reason as the audit: it launches the app seven times. Fails when the
+  # fastest launch is more than FouleeLaunchTime/LaunchTimeBudget.json allows.
+  launch:
+    name: Launch time
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/prepare-project
+
+      - name: Launch time (iOS)
+        run: tools/launch_time.sh
+
+      # What the budget would be after this run, to record it from the CI
+      # simulator rather than from a faster Mac.
+      - name: Upload the measurement
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: launch-time
+          path: build/launch/
+          if-no-files-found: ignore
+
+      - uses: ./.github/actions/report-test-failure
+        if: failure()
+        with:
+          name: launch

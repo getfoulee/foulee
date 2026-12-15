@@ -94,7 +94,7 @@ The background log is one of three measurements, all kept without a server
   and stay on the device. They reach the maintainer only when the user sends
   them from Réglages › À propos › « Signaler un problème ». A failed write of
   those reports is logged here, as `diagnostics : écriture impossible : …`.
-- **Launch time** is measured in CI by the **Launch time** job, against
+- **Launch time** is measured each night on `main` by the **Launch time** job (#1202), against
   `FouleeLaunchTime/LaunchTimeBudget.json` (see the README's CI section). It is
   a Debug launch on CI's simulator, so it only catches regressions; a slow
   launch on a real phone shows up in MetricKit's reports.
