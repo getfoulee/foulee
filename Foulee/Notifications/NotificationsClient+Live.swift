@@ -1,4 +1,5 @@
 import FouleeDomain
+import FouleeHealth
 import Foundation
 @preconcurrency import UserNotifications
 
@@ -47,27 +48,7 @@ nonisolated extension NotificationsClient {
                 try await center.add(request)
             },
             configureHydrationCategory: { snoozeMinutes in
-                // .foreground: the action brings the app up with a valid window
-                // scene. Without it iOS handles the tap in a "Non UI" background
-                // launch, then asserts trying to snapshot the (sceneless) app for
-                // state restoration → SIGABRT. Foreground sidesteps that entirely.
-                let drank = UNNotificationAction(
-                    identifier: HydrationNotification.drankAction,
-                    title: String(localized: "J'ai bu"),
-                    options: [.foreground]
-                )
-                let snooze = UNNotificationAction(
-                    identifier: HydrationNotification.snoozeAction,
-                    title: String(localized: "Rappelle-moi dans \(snoozeMinutes) min"),
-                    options: [.foreground]
-                )
-                let category = UNNotificationCategory(
-                    identifier: HydrationNotification.category,
-                    actions: [drank, snooze],
-                    intentIdentifiers: [],
-                    options: []
-                )
-                center.setNotificationCategories([category])
+                center.setNotificationCategories([HydrationNotificationCategory.make(snoozeMinutes: snoozeMinutes)])
             },
             replaceHydrationReminders: { times in
                 let existing = await center.pendingNotificationRequests()

@@ -190,6 +190,7 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
         hydrationEnabled: snapshot.hydrationEnabled,
         hydrationGoalML: snapshot.waterGoalML,
         hydrationGlassML: snapshot.hydrationGlassML,
+        hydrationSnoozeMinutes: defaults.object(forKey: "preferences.hydrationSnoozeMinutes") as? Int ?? 15,
         // Read from the defaults rather than the snapshot: the widget snapshot
         // carries no activity mode (no widget shows one), and defaulting the
         // field here would push `.walking` over a running user's mode on every

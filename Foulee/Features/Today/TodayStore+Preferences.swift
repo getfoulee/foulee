@@ -81,6 +81,7 @@ extension TodayStore {
             || preferences.hydrationEnabled != hydrationEnabled
             || preferences.hydrationGoalML != hydrationGoalML
             || preferences.hydrationGlassML != hydrationGlassML
+            || preferences.hydrationSnoozeMinutes != hydrationSnoozeMinutes
             || preferences.favoriteSports != favoriteSports
     }
 }
@@ -98,6 +99,7 @@ func todayPreferencesKey(_ preferences: UserPreferences) -> String {
     let slot = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) } ?? "none"
     let window = "\(slot)-\(preferences.activeDays.bitmask)"
     let hydration = "\(preferences.hydrationEnabled)-\(preferences.hydrationGoalML)-\(preferences.hydrationGlassML)"
+        + "-\(preferences.hydrationSnoozeMinutes)"
     // The favourites and the last sport decide what « Démarrer » starts and
     // what the wrist is sent (issues #224, #743).
     let favorites = preferences.favoriteSports.map(\.rawValue).sorted().joined(separator: ",")

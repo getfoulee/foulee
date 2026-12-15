@@ -1046,16 +1046,6 @@
         }
       }
     },
-    "Rappelle-moi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remind me"
-          }
-        }
-      }
-    },
     "Relevé il y a %@" : {
       "localizations" : {
         "en" : {

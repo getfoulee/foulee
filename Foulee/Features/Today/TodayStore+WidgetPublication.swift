@@ -163,6 +163,7 @@ extension TodayStore {
             hydrationEnabled: hydrationEnabled,
             hydrationGoalML: hydrationGoalML,
             hydrationGlassML: hydrationGlassML,
+            hydrationSnoozeMinutes: hydrationSnoozeMinutes,
             activityMode: activityMode,
             favoriteSports: favoriteSports,
             lastSport: lastSport,

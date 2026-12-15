@@ -3578,6 +3578,26 @@
           }
         }
       }
+    },
+    "J'ai bu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Had a glass"
+          }
+        }
+      }
+    },
+    "Rappelle-moi dans %lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me in %lld min"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

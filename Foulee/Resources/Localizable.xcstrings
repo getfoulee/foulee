@@ -4909,16 +4909,6 @@
         }
       }
     },
-    "Rappelle-moi dans %lld min" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remind me in %lld min"
-          }
-        }
-      }
-    },
     "Rappels" : {
       "localizations" : {
         "en" : {

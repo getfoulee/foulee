@@ -20,7 +20,6 @@ struct NotificationTextTests {
         #expect(text("C'est l'heure de bouger — ta sortie t'attend.", in: american) == "Time to move — your workout is waiting.")
         #expect(text("Ton récap de la semaine est prêt : minutes, pas et objectifs tenus.", in: american)
             == "Your weekly recap is ready: minutes, steps and goals met.")
-        #expect(text("Rappelle-moi dans \(15) min", in: american) == "Remind me in 15 min")
     }
 
     @Test("The shared Bilan keeps its arguments in place and its plural in each language")

@@ -70,7 +70,11 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
             guard changed || routines || gyms else { return }
             NotificationCenter.default.post(name: .watchSyncReceived, object: nil)
             // The complications read the payload only: goal, streak, water.
-            if changed { WidgetCenter.shared.reloadAllTimelines() }
+            if changed {
+                WidgetCenter.shared.reloadAllTimelines()
+                // The reminder's « Rappelle-moi dans N min » follows the iPhone (#1068).
+                WatchHydrationNotificationCenter.shared.configureCategory()
+            }
         }
     }
 
