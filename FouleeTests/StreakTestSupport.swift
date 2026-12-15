@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import Foundation
 import Testing
@@ -25,15 +26,17 @@ nonisolated enum StreakTestSupport {
     /// history regardless of the window.
     ///
     /// Days are kept as offsets and turned into dates **at fetch time**,
-    /// against the same clock the store reads a moment later. A test that
+    /// against the same injected clock the store reads a moment later. A test that
     /// refreshes twice therefore stays coherent if midnight falls in between —
     /// fixtures and expectations shift together instead of drifting apart.
     static func windowed(
         _ minutesByOffset: @escaping @Sendable () -> [Int: Int]
     ) -> @Sendable (Int) async throws -> [DailyMinutes] {
         { daysBack in
+            // The test's own clock, which the store reads too (#1075).
+            @Dependency(\.date.now) var now
             let calendar = Calendar.current
-            let today = calendar.startOfDay(for: .now)
+            let today = calendar.startOfDay(for: now)
             return minutesByOffset().compactMap { offset, minutes in
                 guard offset < daysBack else { return nil }
                 return calendar.date(byAdding: .day, value: -offset, to: today)

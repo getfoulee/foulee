@@ -24,7 +24,7 @@ struct TodayStoreWalkBaselineTests {
     func failedReadKeepsWalkBaseline() async {
         let failing = LockedRef(false)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = {
                 if failing.value { throw MetricsDown() }
                 return HealthMetrics(
@@ -47,7 +47,7 @@ struct TodayStoreWalkBaselineTests {
             #expect(store.lastError == "Santé verrouillée")
 
             store.walkWillStart()
-            var session = SessionRecord(startedAt: .now)
+            var session = SessionRecord(startedAt: referenceNoon)
             session.steps = 1_200
             session.distanceMeters = 1_000
             await store.registerFinishedWalk(session)
@@ -66,7 +66,7 @@ struct TodayStoreWalkBaselineTests {
     func successfulReadMovesBaselineBothWays() async {
         let hkSteps = LockedRef(3_000)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = {
                 HealthMetrics(
                     steps: hkSteps.value,
@@ -84,7 +84,7 @@ struct TodayStoreWalkBaselineTests {
             // Keeping the baseline on failure is a fallback, never a latch:
             // the walk starts from the freshest measurement.
             store.walkWillStart()
-            var first = SessionRecord(startedAt: .now)
+            var first = SessionRecord(startedAt: referenceNoon)
             first.steps = 1_000
             first.distanceMeters = 800
             await store.registerFinishedWalk(first)
@@ -95,7 +95,7 @@ struct TodayStoreWalkBaselineTests {
             hkSteps.set(2_000)
             await store.refresh()
             store.walkWillStart()
-            var second = SessionRecord(startedAt: .now)
+            var second = SessionRecord(startedAt: referenceNoon)
             second.steps = 1_000
             second.distanceMeters = 800
             await store.registerFinishedWalk(second)
@@ -106,7 +106,7 @@ struct TodayStoreWalkBaselineTests {
     @Test("An overlay from yesterday expires even when today's read fails")
     func overlayExpiresAcrossMidnightWithoutMetrics() async throws {
         let calendar = Calendar.current
-        let midnight = calendar.startOfDay(for: .now)
+        let midnight = calendar.startOfDay(for: referenceNoon)
         let nextMidnight = try #require(calendar.date(byAdding: .day, value: 1, to: midnight))
         let evening = try #require(calendar.date(byAdding: .minute, value: -10, to: nextMidnight))
         let morning = try #require(calendar.date(byAdding: .minute, value: 10, to: nextMidnight))
@@ -154,7 +154,7 @@ struct TodayStoreWalkBaselineTests {
     @Test("A refused read can't retire a short walk's overlay through the tolerance")
     func refusedReadKeepsShortWalkOverlay() async {
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { throw MetricsDown() }
         } operation: {
             // Nothing was ever read, so the baseline is a genuine 0 and the
@@ -164,7 +164,7 @@ struct TodayStoreWalkBaselineTests {
             let store = TodayStore()
             await store.refresh()
             store.walkWillStart()
-            var session = SessionRecord(startedAt: .now)
+            var session = SessionRecord(startedAt: referenceNoon)
             session.steps = 30
             session.distanceMeters = 25
             await store.registerFinishedWalk(session)
@@ -177,7 +177,7 @@ struct TodayStoreWalkBaselineTests {
     func staleBaselineNeverSeedsTodaysWalk() async throws {
         let calendar = Calendar.current
         let nextMidnight = try #require(calendar.date(
-            byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)
+            byAdding: .day, value: 1, to: calendar.startOfDay(for: referenceNoon)
         ))
         let evening = try #require(calendar.date(byAdding: .minute, value: -10, to: nextMidnight))
         let morning = try #require(calendar.date(byAdding: .minute, value: 10, to: nextMidnight))
@@ -240,7 +240,7 @@ struct TodayStoreWalkBaselineTests {
         // the `WidgetSnapshot` level can tell this case from a deleted workout
         // — stored high, live low — which is why it is pinned from the store.
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = {
                 HealthMetrics(steps: 3_000, distanceKm: 2.0, activeMinutes: 12, activeCalories: 90)
             }
@@ -249,7 +249,7 @@ struct TodayStoreWalkBaselineTests {
             let store = TodayStore()
             await store.refresh()
             store.walkWillStart()
-            var session = SessionRecord(startedAt: .now)
+            var session = SessionRecord(startedAt: referenceNoon)
             session.steps = 1_200
             session.distanceMeters = 1_000
             await store.registerFinishedWalk(session)
@@ -259,8 +259,8 @@ struct TodayStoreWalkBaselineTests {
             #expect(published.steps == 4_200)
             // `SharedStore.write` stamps the day; the widget zeroes stale
             // snapshots before merging, so mirror both steps here.
-            published.day = Calendar.current.startOfDay(for: .now)
-            let rendered = published.zeroedIfStale().mergingLiveCounters(
+            published.day = Calendar.current.startOfDay(for: referenceNoon)
+            let rendered = published.zeroedIfStale(today: Calendar.current.startOfDay(for: referenceNoon)).mergingLiveCounters(
                 steps: 3_000, minutes: 12, distanceKm: 2.0, calories: 90, waterML: 0
             )
             #expect(rendered.steps == 4_200)
@@ -274,7 +274,7 @@ struct TodayStoreWalkBaselineTests {
         WidgetSnapshot(
             steps: 4_200, stepsGoal: 6_000, minutes: 21, minutesGoal: 20,
             distanceKm: 3.1, calories: 180, streak: 12, waterML: 750,
-            day: Calendar.current.startOfDay(for: .now)
+            day: Calendar.current.startOfDay(for: referenceNoon)
         )
     }
 }

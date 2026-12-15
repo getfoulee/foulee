@@ -29,7 +29,7 @@ struct TodayStoreErrorFreshnessTests {
         }
         let failing = LockedRef(true)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = healthKitStub {
                 if failing.value { throw Boom() }
                 return HealthMetrics(steps: 2_000, distanceKm: 1.2, activeMinutes: 15, activeCalories: 80)
@@ -58,7 +58,7 @@ struct TodayStoreErrorFreshnessTests {
         let (gate, release) = AsyncStream<Void>.makeStream()
         let parked = LockedRef(false)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = healthKitStub {
                 if !parked.value {
                     parked.set(true)
@@ -97,7 +97,7 @@ struct TodayStoreWalkOverlayStalenessTests {
     @Test("The post-walk overlay is dropped when the day changes")
     func overlayDroppedOnDayChange() async throws {
         let calendar = Calendar.current
-        let midnight = calendar.startOfDay(for: .now)
+        let midnight = calendar.startOfDay(for: referenceNoon)
         let nextMidnight = try #require(calendar.date(byAdding: .day, value: 1, to: midnight))
         let evening = try #require(calendar.date(byAdding: .minute, value: -10, to: nextMidnight))
         let morning = try #require(calendar.date(byAdding: .minute, value: 10, to: nextMidnight))
@@ -132,7 +132,7 @@ struct TodayStoreWalkOverlayStalenessTests {
     @Test("The post-walk overlay expires after an hour even if the target is never reached")
     func overlayExpiresAfterAnHour() async {
         // 10:00 today, so a +61 min jump stays inside the same calendar day.
-        let start = Calendar.current.startOfDay(for: .now).addingTimeInterval(10 * 3_600)
+        let start = Calendar.current.startOfDay(for: referenceNoon).addingTimeInterval(10 * 3_600)
         let now = LockedRef(start)
         let hkSteps = LockedRef(3_000)
         await withDependencies {
@@ -166,7 +166,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         // may never be reached: a 2% / 50-step tolerance absorbs the gap.
         let hkSteps = LockedRef(3_000)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = healthKitStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 2, activeMinutes: 20, activeCalories: 100)
             }
@@ -174,7 +174,7 @@ struct TodayStoreWalkOverlayStalenessTests {
             let store = TodayStore()
             await store.refresh()
             store.walkWillStart()
-            var session = SessionRecord(startedAt: .now)
+            var session = SessionRecord(startedAt: referenceNoon)
             session.steps = 1_000
             session.distanceMeters = 800
             await store.registerFinishedWalk(session)
@@ -195,7 +195,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         // HealthKit never flushes either walk during the test window.
         let hkSteps = LockedRef(1_000)
         await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit = healthKitStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 0.5, activeMinutes: 10, activeCalories: 40)
             }
@@ -204,7 +204,7 @@ struct TodayStoreWalkOverlayStalenessTests {
             await store.refresh()
 
             store.walkWillStart()
-            var first = SessionRecord(startedAt: .now)
+            var first = SessionRecord(startedAt: referenceNoon)
             first.steps = 500
             first.distanceMeters = 250
             await store.registerFinishedWalk(first)
@@ -214,7 +214,7 @@ struct TodayStoreWalkOverlayStalenessTests {
             // (1 000), not the overlay-inflated snapshot (1 500) — otherwise
             // each walk would stack on the previous one's optimism.
             store.walkWillStart()
-            var second = SessionRecord(startedAt: .now)
+            var second = SessionRecord(startedAt: referenceNoon)
             second.steps = 500
             second.distanceMeters = 250
             await store.registerFinishedWalk(second)

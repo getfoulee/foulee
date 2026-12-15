@@ -27,7 +27,7 @@ struct TodayStoreMetricsFailureTests {
         try await withDependencies {
             // Publication reads the clock unconditionally since #214 (the
             // Garmin floor is day-scoped), so every pass needs one pinned.
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { throw MetricsDown() }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -51,7 +51,7 @@ struct TodayStoreMetricsFailureTests {
     @Test("A failing metrics read still pushes the streak to the Watch")
     func failedMetricsStillPushesWatchPayload() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { throw MetricsDown() }
             $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays(Array(0...10))
@@ -71,7 +71,7 @@ struct TodayStoreMetricsFailureTests {
     @Test("A failing metrics read doesn't resurrect yesterday's counters")
     func failedMetricsDoesNotResurrectYesterdaysCounters() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { throw MetricsDown() }
             $0.healthKit.dailyMinutes = { _ in throw MetricsDown() }
         } operation: {
@@ -97,7 +97,7 @@ struct TodayStoreMetricsFailureTests {
     @Test("A read metrics wins over the stored counters, downwards too")
     func measuredMetricsWinOverStoredCounters() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = {
                 HealthMetrics(steps: 1_100, distanceKm: 0.8, activeMinutes: 6, activeCalories: 40)
             }
@@ -119,7 +119,7 @@ struct TodayStoreMetricsFailureTests {
     @Test("Both legs failing on a cold launch invents nothing")
     func bothLegsFailingOnColdLaunchInventsNothing() async throws {
         try await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthKit.todayMetrics = { throw MetricsDown() }
             $0.healthKit.dailyMinutes = { _ in throw MetricsDown() }
         } operation: {
@@ -148,7 +148,7 @@ struct TodayStoreMetricsFailureTests {
         WidgetSnapshot(
             steps: 4_200, stepsGoal: 6_000, minutes: 21, minutesGoal: 20,
             distanceKm: 3.1, calories: 180, streak: 12, waterML: 750,
-            day: Calendar.current.startOfDay(for: .now)
+            day: Calendar.current.startOfDay(for: referenceNoon)
         )
     }
 
@@ -158,7 +158,7 @@ struct TodayStoreMetricsFailureTests {
         snapshot.day = Calendar.current.date(
             byAdding: .day,
             value: -1,
-            to: Calendar.current.startOfDay(for: .now)
+            to: Calendar.current.startOfDay(for: referenceNoon)
         )
         return snapshot
     }

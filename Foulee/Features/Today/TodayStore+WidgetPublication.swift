@@ -75,7 +75,9 @@ extension TodayStore {
         // *for today*". A snapshot stamped yesterday knows nothing about
         // today, so it contributes zeros rather than resurrecting yesterday's
         // totals under today's stamp (issues #144, #152).
-        let carried = stored?.zeroedIfStale()
+        // The store's own clock, as everywhere else in this pass (#1075).
+        @Dependency(\.date) var date
+        let carried = stored?.zeroedIfStale(today: Calendar.current.startOfDay(for: date.now))
         var published = WidgetSnapshot(
             steps: snapshot.steps,
             stepsGoal: snapshot.stepsGoal,
@@ -141,7 +143,6 @@ extension TodayStore {
         // out of a snapshot the app itself is showing as 0 behind its error
         // banner. A floor may hold a total up; it may never invent one.
         @Dependency(\.garminConnectIQ) var garminConnectIQ
-        @Dependency(\.date) var date
         let watch = garminConnectIQ.todayOverlay(date.now)
         let walk = pendingWalkFloor
         published.floorSteps = min(max(watch?.steps ?? 0, walk?.steps ?? 0), published.steps)
