@@ -1157,6 +1157,16 @@
         }
       }
     },
+    "Dernière sortie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last outing"
+          }
+        }
+      }
+    },
     "Démarrage sur ta montre…" : {
       "localizations" : {
         "en" : {

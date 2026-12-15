@@ -227,6 +227,10 @@ struct TodayScreen: View {
                     }
                     heroCard(snapshot: snapshot)
                     TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
+                    // The outing most often opened again (#913, #1208).
+                    if let last = RecapStore.home.lastOuting {
+                        LastOutingCard(outing: last)
+                    }
                     HydrationHomeCard(preferences: preferences, store: hydration)
                         .id("hydrationCard")
                     RecapHomeCard(
