@@ -1127,12 +1127,32 @@
         }
       }
     },
+    "Changer de photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change photo"
+          }
+        }
+      }
+    },
     "Chaque sport compte pour ta série" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every sport counts toward your streak"
+          }
+        }
+      }
+    },
+    "Choisir une photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo"
           }
         }
       }
@@ -1681,6 +1701,16 @@
         }
       }
     },
+    "Fond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background"
+          }
+        }
+      }
+    },
     "Mesurée par %@" : {
       "localizations" : {
         "en" : {
@@ -1697,6 +1727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shared route"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
           }
         }
       }
@@ -2007,6 +2047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tick your favorites: they come first. Your streak counts all your activities."
+          }
+        }
+      }
+    },
+    "Sans carte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No map"
           }
         }
       }
