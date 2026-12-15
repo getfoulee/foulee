@@ -1,7 +1,6 @@
-import FouleeDomain
 import Foundation
 import Testing
-@testable import FouleeWatch
+@testable import FouleeDomain
 
 /// Each kilometre said aloud (#1051), off unless the iPhone turns it on.
 @Suite("Spoken kilometres")

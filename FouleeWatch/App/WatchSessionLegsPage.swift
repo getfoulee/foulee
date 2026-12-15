@@ -1,3 +1,4 @@
+import FouleeDomain
 import SwiftUI
 
 /// What the outing has been split into, while it is still happening

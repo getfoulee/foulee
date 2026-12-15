@@ -3429,6 +3429,36 @@
         }
       }
     },
+    "%@ pas  %@  %@ kcal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ steps  %2$@  %3$@ kcal"
+          }
+        }
+      }
+    },
+    "Kilomètre %lld en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometer %1$lld in %2$@"
+          }
+        }
+      }
+    },
+    "Marche et course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk and run"
+          }
+        }
+      }
+    },
     "Petit verre" : {
       "localizations" : {
         "en" : {
