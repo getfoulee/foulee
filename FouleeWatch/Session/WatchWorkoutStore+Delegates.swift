@@ -104,10 +104,19 @@ extension WatchWorkoutStore: HKLiveWorkoutBuilderDelegate {
               let number = HeartRateZones.number(ofIndex: current.index, among: group.configuration.zones.map(\.index))
         else { return }
         let builder = ObjectIdentifier(workoutBuilder)
+        let bands = HeartRateZones.Zone.zones(of: group.configuration)
         Task { @MainActor [weak self] in
-            self?.liveZone = (builder, number)
+            self?.liveZone = LiveHeartRateZone(builder: builder, number: number, bands: bands)
         }
     }
+}
+
+/// The heart-rate zone HealthKit last gave a builder (#1057), with the
+/// zones' bounds for the live curve (#1178).
+struct LiveHeartRateZone {
+    let builder: ObjectIdentifier
+    let number: Int
+    let bands: [HeartRateZones.Zone]
 }
 
 /// Automatic walk/run detection during a live session (issue #249).
