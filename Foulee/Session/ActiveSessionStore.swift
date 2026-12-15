@@ -69,6 +69,10 @@ final class ActiveSessionStore {
     @ObservationIgnored
     @Dependency(\.date) var date
 
+    /// The announcements' voice and kilometres (#1143); none for an outing picked up after a relaunch.
+    @ObservationIgnored @Dependency(\.speech) var speech
+    @ObservationIgnored var splitRecorder: SplitRecorder?
+
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
     @Dependency(\.watchLive) var watchLive
@@ -128,6 +132,7 @@ final class ActiveSessionStore {
         bankedDistance = 0
         bankedElevation = .zero
         route = []
+        splitRecorder = SplitRecorder()
         countsDistanceAlongRoute = activity.sport.descriptor.measuresDistanceAlongRoute
         beginSegment()
         routeTask = makeRouteTask(for: activity)
@@ -154,6 +159,7 @@ final class ActiveSessionStore {
         session.elevationLossMeters = bankedElevation.descent
         state = .paused(session)
         tellWatch()
+        announce(SpokenCue.paused())
         await sessionOpening?.value
         await workoutSession.pause()
         await pushLiveActivity(session: session, isPaused: true)
@@ -166,6 +172,7 @@ final class ActiveSessionStore {
         state = .active(session)
         tickerTask = makeTickerTask()
         tellWatch()
+        announce(SpokenCue.resumed())
         Task {
             await self.sessionOpening?.value
             await self.workoutSession.resume()
@@ -292,22 +299,8 @@ final class ActiveSessionStore {
                     session.elapsed = self.bankedElapsed
                         + self.date.now.timeIntervalSince(self.segmentStart)
                     self.state = .active(session)
+                    self.noteKilometres(of: session)
                     Task { await self.pushLiveActivity(session: session, isPaused: false) }
-                }
-            }
-        }
-    }
-
-    private func makeAltimeterTask() -> Task<Void, Never> {
-        Task { [altitude] in
-            for await elevation in altitude.updates() {
-                await MainActor.run {
-                    guard case .active(var session) = self.state else { return }
-                    self.segmentElevation = elevation
-                    let total = self.bankedElevation + elevation
-                    session.elevationGainMeters = total.ascent
-                    session.elevationLossMeters = total.descent
-                    self.state = .active(session)
                 }
             }
         }
@@ -329,23 +322,6 @@ final class ActiveSessionStore {
                 await MainActor.run {
                     self.route.append(coordinate)
                     self.countAlongRoute(to: coordinate)
-                }
-            }
-        }
-    }
-
-    // Drives the in-app clock only — the Live Activity runs its own
-    // system timer and is updated on events, not on this tick.
-    private func makeTickerTask() -> Task<Void, Never> {
-        Task { [clock] in
-            while !Task.isCancelled {
-                try? await clock.sleep(for: .seconds(1))
-                await MainActor.run {
-                    guard case .active(var session) = self.state else { return }
-                    session.elapsed = self.bankedElapsed
-                        + self.date.now.timeIntervalSince(self.segmentStart)
-                    self.state = .active(session)
-                    self.tellWatchIfDue()
                 }
             }
         }
@@ -391,6 +367,7 @@ extension ActiveSessionStore {
         session.elapsed = bankedElapsed
         session.steps = bankedSteps
         route = []
+        splitRecorder = nil
         countsDistanceAlongRoute = recovered.activity.sport.descriptor.measuresDistanceAlongRoute
         routeTask = makeRouteTask(for: recovered.activity)
         startLiveActivity(minutesGoal: minutesGoal)
@@ -475,6 +452,38 @@ private extension ActiveSessionStore {
 }
 
 extension ActiveSessionStore {
+    fileprivate func makeAltimeterTask() -> Task<Void, Never> {
+        Task { [altitude] in
+            for await elevation in altitude.updates() {
+                await MainActor.run {
+                    guard case .active(var session) = self.state else { return }
+                    self.segmentElevation = elevation
+                    let total = self.bankedElevation + elevation
+                    session.elevationGainMeters = total.ascent
+                    session.elevationLossMeters = total.descent
+                    self.state = .active(session)
+                }
+            }
+        }
+    }
+
+    // Drives the in-app clock only — the Live Activity runs its own
+    // system timer and is updated on events, not on this tick.
+    fileprivate func makeTickerTask() -> Task<Void, Never> {
+        Task { [clock] in
+            while !Task.isCancelled {
+                try? await clock.sleep(for: .seconds(1))
+                await MainActor.run {
+                    guard case .active(var session) = self.state else { return }
+                    session.elapsed = self.bankedElapsed
+                        + self.date.now.timeIntervalSince(self.segmentStart)
+                    self.state = .active(session)
+                    self.tellWatchIfDue()
+                }
+            }
+        }
+    }
+
     /// Adds the step to `coordinate` to a ride's distance (#750), while the
     /// outing is under way.
     fileprivate func countAlongRoute(to coordinate: Coordinate) {
@@ -483,6 +492,7 @@ extension ActiveSessionStore {
         lastDistanceFix = coordinate
         session.distanceMeters = bankedDistance + segmentDistance
         state = .active(session)
+        noteKilometres(of: session)
         Task { await pushLiveActivity(session: session, isPaused: false) }
     }
 }

@@ -47,8 +47,10 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // HealthKit background deliveries. `bluetooth-central` is the "Uses
     // Bluetooth LE accessories" mode — paired with the SDK's state-restoration
     // identifier it lets iOS relaunch the app when the Garmin watch has data.
+    // `audio` lets a session's announcements be heard with the screen locked
+    // (#1143); the app plays nothing else.
     "BGTaskSchedulerPermittedIdentifiers": ["com.eno33.foulee.refresh"],
-    "UIBackgroundModes": ["fetch", "bluetooth-central"],
+    "UIBackgroundModes": ["fetch", "bluetooth-central", "audio"],
     // Required by App Store review for any CoreBluetooth use. The SDK guide
     // still names the legacy peripheral key; iOS 13+ reads the "Always" one,
     // so declare both.

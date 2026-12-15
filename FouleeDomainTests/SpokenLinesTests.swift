@@ -1,5 +1,5 @@
+import FouleeDomain
 import Testing
-@testable import FouleeWatch
 
 @Suite("Spoken lines")
 struct SpokenLinesTests {
