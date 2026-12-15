@@ -1,3 +1,4 @@
+import FouleeDomain
 @testable import FouleeWatch
 
 /// What a state holds, for `try #require` (#1076): `nil` in any other state.
