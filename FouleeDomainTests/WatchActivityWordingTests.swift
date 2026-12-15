@@ -1,12 +1,6 @@
-import FouleeDomain
 import Foundation
 import Testing
-@testable import FouleeWatch
-
-/// What VoiceOver reads: the system's no-break spaces read as spaces.
-func plain(_ text: String) -> String {
-    text.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
-}
+@testable import FouleeDomain
 
 /// How a sport's totals read on the watch (issue #250).
 @Suite("Watch per-activity wording")
@@ -244,8 +238,8 @@ struct WatchActivityBreakdownTests {
         outing.recentPaceSecondsPerKm = 455
         #expect(outing.activityHeadlineText == "Course · 7'35\"/km")
         #expect(
-            plain(outing.activitySummaryText)
-                .hasPrefix("Course : 7 minutes et 35 secondes par kilomètre, 6 minutes et 20 secondes")
+            plain(outing.activitySummaryText)?
+                .hasPrefix("Course : 7 minutes et 35 secondes par kilomètre, 6 minutes et 20 secondes") == true
         )
     }
 

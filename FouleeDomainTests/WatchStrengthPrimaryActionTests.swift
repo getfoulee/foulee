@@ -1,7 +1,6 @@
 import Foundation
-import FouleeDomain
-@testable import FouleeWatch
 import Testing
+@testable import FouleeDomain
 
 /// Each strength phase has one action, pinned at the bottom (#1033).
 struct WatchStrengthPrimaryActionTests {

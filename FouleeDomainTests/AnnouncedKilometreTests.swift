@@ -1,7 +1,6 @@
-import FouleeDomain
 import Foundation
 import Testing
-@testable import FouleeWatch
+@testable import FouleeDomain
 
 /// Which kilometres the watch announces (#1020).
 @Suite("Announced kilometres")

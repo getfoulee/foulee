@@ -225,7 +225,7 @@ nonisolated public struct WatchActivityTotals: Equatable, Sendable {
 /// A stretch of an outing — a leg, a sport's share — as VoiceOver says it
 /// (issue #600): duration, distance, pace and cadence in words, the pace left
 /// out where `paceText(overKm:)` would be.
-nonisolated public func spokenStretchText(duration: TimeInterval, distanceKm: Double, cadence: String?) -> String {
+nonisolated func spokenStretchText(duration: TimeInterval, distanceKm: Double, cadence: String?) -> String {
     [
         spokenDurationText(seconds: duration),
         MetricID.distance.spokenText(distanceKm),

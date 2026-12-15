@@ -23,19 +23,6 @@ nonisolated struct IntervalRun: Codable, Equatable, Sendable {
     }
 }
 
-/// What the screen shows of an interval plan (#880).
-nonisolated struct IntervalStatus: Equatable, Sendable {
-    /// The step under way; `nil` once the plan is done.
-    var step: IntervalStep?
-    var stepIndex: Int
-    var repeats: Int
-    var remaining: IntervalProgress.Remaining?
-    /// When a timed step ends, for a countdown the screen runs on its own;
-    /// `nil` for any other step, and while paused.
-    var endsAt: Date?
-    var effortsDone: Int
-}
-
 /// Custom intervals on the wrist (#880), as Garmin's « Intervalles » button
 /// builds them: the plan is chosen before the session starts, the steps hand
 /// over on their own at their goal, « Suivant » ends an open one.

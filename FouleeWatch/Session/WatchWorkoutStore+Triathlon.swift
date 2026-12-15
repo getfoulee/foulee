@@ -2,12 +2,6 @@ import FouleeDomain
 import FouleeHealth
 import Foundation
 
-/// A triathlon's stage, and when it began (#754).
-nonisolated struct TriathlonProgress: Equatable, Sendable {
-    var stage: TriathlonStage
-    var since: Date
-}
-
 /// A triathlon on the wrist (#754): one `swimBikeRun` session, and inside it
 /// a swim, a transition, a ride, a transition and a run.
 ///

@@ -78,21 +78,22 @@ extension ScreenshotSeed {
     /// app could not produce — a picture of a feature that did not exist. The
     /// rule has not changed, only which side of it the truth is on.
     static var watchSessionMetrics: WatchWorkoutMetrics {
-        WatchWorkoutMetrics(
+        var metrics = WatchWorkoutMetrics(
             elapsed: sessionElapsed,
             steps: sessionSteps,
             distanceMeters: sessionDistanceMeters,
             activeCalories: sessionCalories,
-            heartRate: sessionHeartRate,
-            activity: .running,
-            activityTotals: WatchActivityTotals.of(.running, in: sessionLegs, at: instant),
-            // The board must show the line the app shows (issue #299 taught
-            // that the hard way). Derived from the run leg — 830 m in 380 s is
-            // 7'37"/km — then quantised to five seconds the way a live figure
-            // is, so the planche cannot claim a resolution the screen does not.
-            recentPaceSecondsPerKm: WatchWorkoutStore.quantised(pace: sessionRunElapsed / (830 / 1_000), for: .running),
-            legs: sessionLegs
+            heartRate: sessionHeartRate
         )
+        metrics.activity = .running
+        metrics.activityTotals = WatchActivityTotals.of(.running, in: sessionLegs, at: instant)
+        // The board must show the line the app shows (issue #299 taught
+        // that the hard way). Derived from the run leg — 830 m in 380 s is
+        // 7'37"/km — then quantised to five seconds the way a live figure
+        // is, so the planche cannot claim a resolution the screen does not.
+        metrics.recentPaceSecondsPerKm = WatchWorkoutStore.quantised(pace: sessionRunElapsed / (830 / 1_000), for: .running)
+        metrics.legs = sessionLegs
+        return metrics
     }
 
     /// The two legs the « Jambes » page shows (issue #276): a walk of 12:04 that

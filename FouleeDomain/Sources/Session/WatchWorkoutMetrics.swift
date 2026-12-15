@@ -1,39 +1,38 @@
-import FouleeDomain
 import Foundation
 
 /// Live snapshot from `HKLiveWorkoutBuilder` — the view binds against
 /// this. Heart rate is `nil` until the first sensor reading lands.
-nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
-    var elapsed: TimeInterval
-    var steps: Int
-    var distanceMeters: Double
-    var activeCalories: Int
-    var heartRate: Int?
+nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
+    public var elapsed: TimeInterval
+    public var steps: Int
+    public var distanceMeters: Double
+    public var activeCalories: Int
+    public var heartRate: Int?
     /// The live heart-rate zone (#1057), `nil` before watchOS 27 or a zone.
-    var heartRateZone: Int?
+    public var heartRateZone: Int?
     /// A bike sensor's last power in watts and cadence in turns a minute
     /// (#749), `nil` without one.
-    var power: Int?
-    var cadence: Int?
+    public var power: Int?
+    public var cadence: Int?
     /// A swim's pool and arm strokes (#751); `nil` and 0 otherwise.
-    var pool: PoolLength?
-    var strokes = 0
+    public var pool: PoolLength?
+    public var strokes = 0
 
     /// The lengths swum, counted from the distance HealthKit adds at each.
-    var laps: Int { pool?.laps(over: distanceMeters) ?? 0 }
+    public var laps: Int { pool?.laps(over: distanceMeters) ?? 0 }
 
     /// The seconds and strokes a length takes, added; `nil` before one.
-    var swolf: Int? { FouleeDomain.swolf(duration: elapsed, strokes: strokes, laps: laps) }
+    public var swolf: Int? { FouleeDomain.swolf(duration: elapsed, strokes: strokes, laps: laps) }
     /// The outing's climb so far, in metres (issue #535); 0 without a
     /// barometer.
-    var climbMeters: Double = 0
+    public var climbMeters: Double = 0
     /// Its descent, measured the same way (issue #565).
-    var descentMeters: Double = 0
+    public var descentMeters: Double = 0
     /// The runs down the slope (#755); `nil` for a sport without them.
-    var runs: Int?
+    public var runs: Int?
 
     /// Both, as one value (issue #535).
-    var elevation: Elevation { Elevation(ascent: climbMeters, descent: descentMeters) }
+    public var elevation: Elevation { Elevation(ascent: climbMeters, descent: descentMeters) }
     /// Virtual start of the session: the instant `elapsed` would have been zero
     /// (issue #266).
     ///
@@ -46,7 +45,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// current value on its own. Recomputed on every ingest, so HealthKit's own
     /// `elapsedTime` — which knows about paused stretches — keeps correcting
     /// any drift.
-    var timerBasis: Date?
+    public var timerBasis: Date?
     /// What the watch says the wearer is doing right now (issue #250).
     ///
     /// Comes from the detection, not from HealthKit's segment list: the two
@@ -54,55 +53,63 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// `beginNewActivity` did not take — in which case naming the sport from
     /// the decision and the numbers from the recording makes the disagreement
     /// visible on screen (« Course » next to zeros) instead of hiding it.
-    var activity: SessionActivity = .walking
+    public var activity: SessionActivity = .walking
     /// Everything measured while doing `activity`, since the session started —
     /// not since the last switch. See `WatchActivityTotals`.
-    var activityTotals: WatchActivityTotals = .zero
+    public var activityTotals: WatchActivityTotals = .zero
     /// A triathlon's stage and when it began (#754).
-    var triathlon: TriathlonProgress?
+    public var triathlon: TriathlonProgress?
     /// A strength session's sets and rest (#876); `nil` for any other sport.
-    var strength: StrengthStatus?
+    public var strength: StrengthStatus?
     /// The interval plan under way (#880); `nil` without one.
-    var intervals: IntervalStatus?
+    public var intervals: IntervalStatus?
     /// The live pace in seconds a kilometre, already quantised, or `nil` when
     /// there is nothing honest to say (issue #300).
     ///
     /// Carried on the snapshot rather than pulled from the store by the view,
     /// so the screen stays a function of one value — and so the withholding
     /// rules can be asserted without a session.
-    var recentPaceSecondsPerKm: TimeInterval?
+    public var recentPaceSecondsPerKm: TimeInterval?
     /// Each kilometre of the outing and what it cost (issue #301). Empty until
     /// the first is crossed.
-    var splits: [KilometreSplit] = []
+    public var splits: [KilometreSplit] = []
 
     /// The kilometres the alert announces (#1020): only those run at a pace,
     /// on foot. A ride, a swim or a day on skis is not told in kilometres
     /// over the whole screen, and a kilometre ridden before a triathlon's run
     /// is never announced when the run starts.
-    var announcedSplits: [KilometreSplit] {
+    public var announcedSplits: [KilometreSplit] {
         splits.filter { split in
             !split.activities.isEmpty && split.activities.allSatisfy { $0.sport.descriptor.speedDisplay == .pace }
         }
     }
     /// The outing is paused: the clock stands still and « Reprendre » takes
     /// the place of « Pause » (issue #384).
-    var isPaused = false
+    public var isPaused = false
     /// Every leg of the outing, oldest first (issue #265).
     ///
     /// A change of sport ends one `HKWorkout` and opens another, so an outing
     /// is a list rather than a single record. The summary reads it to give each
     /// sport its own figures beside the totals.
-    var legs: [WatchWorkoutSegment] = []
+    public var legs: [WatchWorkoutSegment] = []
 
     /// Whether the outing has a « Plan » page (#1021): once a sport that
     /// follows a route has been done in it. Never for strength, a pool or
     /// yoga, and, since legs are only ever added, never taken away under a
     /// reader standing on it.
-    var showsRoute: Bool {
+    public var showsRoute: Bool {
         activity.sport.descriptor.tracksRoute || legs.contains { $0.activity.sport.descriptor.tracksRoute }
     }
 
-    static let zero = WatchWorkoutMetrics(
+    public init(elapsed: TimeInterval, steps: Int, distanceMeters: Double, activeCalories: Int, heartRate: Int? = nil) {
+        self.elapsed = elapsed
+        self.steps = steps
+        self.distanceMeters = distanceMeters
+        self.activeCalories = activeCalories
+        self.heartRate = heartRate
+    }
+
+    public static let zero = WatchWorkoutMetrics(
         elapsed: 0,
         steps: 0,
         distanceMeters: 0,
@@ -118,7 +125,11 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// A swim counts its lengths in `pool`, the standard one when none was
     /// chosen (#751); any other sport has no pool.
     /// A strength session shows its first set at once (#876).
-    static func empty(for activity: SessionActivity, pool: PoolLength? = nil, strength: StrengthStatus? = nil) -> WatchWorkoutMetrics {
+    public static func empty(
+        for activity: SessionActivity,
+        pool: PoolLength? = nil,
+        strength: StrengthStatus? = nil
+    ) -> WatchWorkoutMetrics {
         var metrics = zero
         metrics.activity = activity
         metrics.strength = strength
@@ -126,11 +137,11 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
         return metrics
     }
 
-    var distanceKm: Double { distanceMeters / 1_000 }
+    public var distanceKm: Double { distanceMeters / 1_000 }
 
     /// The outing's average heart rate (#1022): each ended leg's average,
     /// weighted by its active time. `nil` without a reading.
-    var averageHeartRate: Int? {
+    public var averageHeartRate: Int? {
         let measured = legs.compactMap { leg in
             leg.averageHeartRate.map { (rate: $0, seconds: leg.elapsed(at: leg.end ?? leg.start)) }
         }
@@ -141,7 +152,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
 
     /// The outing's average pace, for a sport told by its pace (#1022):
     /// « 6'10"/km ».
-    var averagePaceText: String? {
+    public var averagePaceText: String? {
         guard activity.sport.descriptor.speedDisplay == .pace else { return nil }
         return elapsed.paceText(overKm: distanceKm)
     }
@@ -153,7 +164,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// say everything, and a lone « Marche 18:24 » under an 18:24 clock is a
     /// line that repeats itself. It appears exactly when the outing changed
     /// sport, which is when it has something to add.
-    var perSport: [WatchSportSummary] {
+    public var perSport: [WatchSportSummary] {
         let sports = Set(legs.map(\.activity))
         guard sports.count > 1 else { return [] }
         return SessionActivity.allCases.compactMap { activity in
@@ -178,7 +189,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// Falls back to the pushed snapshot when there is no basis, which is the
     /// finished session and the seeded capture — both of which want a value
     /// that does not move.
-    func elapsed(at date: Date) -> TimeInterval {
+    public func elapsed(at date: Date) -> TimeInterval {
         guard let timerBasis else { return elapsed }
         return max(0, date.timeIntervalSince(timerBasis))
     }
@@ -186,18 +197,18 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// What the session clock shows (issue #458): a clock the system runs from
     /// the basis, or a duration that does not move — paused, finished, or the
     /// seeded capture.
-    enum ClockReading: Equatable {
+    public enum ClockReading: Equatable {
         case running(since: Date)
         case stopped(TimeInterval)
     }
 
-    var clockReading: ClockReading {
+    public var clockReading: ClockReading {
         timerBasis.map { .running(since: $0) } ?? .stopped(elapsed)
     }
 
     /// How far a running clock may count: a day, like the Live Activity's.
     /// No outing comes near it, and the range has to end somewhere.
-    static let clockSpan: TimeInterval = 86_400
+    public static let clockSpan: TimeInterval = 86_400
 
     /// « Course · 7'37"/km » — the sport being done and how fast, right now.
     /// Just « Course » when there is no pace to state (issue #300).
@@ -216,7 +227,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// it is — the sport, named, with no figures claimed.
     /// « 5'25"/km ».
     /// « 24 km/h » for a ride instead (#749).
-    var recentPace: String? {
+    public var recentPace: String? {
         recentPaceSecondsPerKm.map { pace in
             switch activity.sport.descriptor.speedDisplay {
             case .speed: speedText(secondsPerKm: pace)
@@ -228,7 +239,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
 
     /// The pace tile's figure, its unit on the label below: « 5'25" »
     /// (#1019).
-    var recentPaceFigure: String? {
+    public var recentPaceFigure: String? {
         recentPaceSecondsPerKm.map { paceText(secondsPerKm: $0, roundedTo: 1).replacingOccurrences(of: "/km", with: "") }
     }
 
@@ -243,7 +254,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
         }
     }
 
-    var activityHeadlineText: String {
+    public var activityHeadlineText: String {
         guard let recentPace else { return activity.label }
         return "\(activity.label) · \(recentPace)"
     }
@@ -262,7 +273,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// It also buys back the height that let the page overflow a 40 mm. That is
     /// a consequence, not the reason — but it is how the defect was found, once
     /// the capture seed stopped photographing a page shorter than the app.
-    var showsActivityBreakdown: Bool { legs.count > 1 && activityTotals != .zero }
+    public var showsActivityBreakdown: Bool { legs.count > 1 && activityTotals != .zero }
 
     /// One sentence naming the current activity and its running totals, for
     /// VoiceOver (issue #250).
@@ -278,7 +289,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
     /// In words (issue #600): the live pace the line shows, and durations,
     /// distances and energy as VoiceOver should say them — « 12:04 » alone
     /// is read as a time of day, « kcal » letter by letter.
-    var activitySummaryText: String {
+    public var activitySummaryText: String {
         var figures: [String] = []
         if let spokenRecentPace { figures.append(spokenRecentPace) }
         if showsActivityBreakdown {
@@ -291,7 +302,7 @@ nonisolated struct WatchWorkoutMetrics: Equatable, Sendable {
             ]
         }
         guard !figures.isEmpty else { return activity.label }
-        return String(localized: "\(activity.label) : \(figures.joined(separator: ", "))")
+        return kitText("\(activity.label) : \(figures.joined(separator: ", "))")
     }
 }
 
@@ -306,7 +317,7 @@ nonisolated extension WatchWorkoutMetrics {
     /// the outing's clock would have read zero. Falling back to `now - elapsed`
     /// covers the finished session, where the basis is deliberately cleared so
     /// the recap stops counting.
-    func snapshot(at now: Date, isEnded: Bool) -> SessionSnapshot {
+    public func snapshot(at now: Date, isEnded: Bool) -> SessionSnapshot {
         SessionSnapshot(
             sentAt: now,
             outingStartedAt: timerBasis ?? now.addingTimeInterval(-elapsed(at: now)),
@@ -325,11 +336,11 @@ nonisolated extension WatchWorkoutMetrics {
 }
 
 /// One sport's share of an outing, as the summary states it (issue #265).
-nonisolated struct WatchSportSummary: Equatable, Sendable, Identifiable {
-    var activity: SessionActivity
-    var totals: WatchActivityTotals
+nonisolated public struct WatchSportSummary: Equatable, Sendable, Identifiable {
+    public var activity: SessionActivity
+    public var totals: WatchActivityTotals
 
-    var id: SessionActivity { activity }
+    public var id: SessionActivity { activity }
 
     /// « Marche · 12:04 · 1,2 km · 12'04"/km » (issue #297).
     ///
@@ -348,7 +359,7 @@ nonisolated struct WatchSportSummary: Equatable, Sendable, Identifiable {
     /// `String`, so the image renders as
     /// `SwiftUI.Image(SwiftUI.ImageProviderBox<…>)` — which is exactly what the
     /// first capture of this screen showed.
-    var text: String {
+    public var text: String {
         var parts = [
             activity.label,
             totals.elapsed.walkClockText,
@@ -370,7 +381,7 @@ nonisolated struct WatchSportSummary: Equatable, Sendable, Identifiable {
     }
 
     /// `text` as VoiceOver says it (issue #600).
-    var spokenText: String {
+    public var spokenText: String {
         let line = spokenStretchText(
             duration: totals.elapsed,
             distanceKm: totals.distanceKm,
