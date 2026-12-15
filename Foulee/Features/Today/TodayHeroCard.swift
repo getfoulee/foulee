@@ -25,6 +25,10 @@ struct TodayHeroCard: View {
     /// A watch app is installed, so the outing can be measured at the wrist
     /// instead (issue #283).
     var canStartOnWatch = false
+    /// A Garmin watch already known, by its name in Garmin Connect
+    /// (« Forerunner »): « Sur ma Forerunner » says how to start there
+    /// (#1207). `nil` without one.
+    var garminName: String?
     var onStartOnWatch: () -> Void = {}
     /// Where a start asked of the watch stands (#911).
     var watchStart = WatchStart.idle
@@ -49,6 +53,8 @@ struct TodayHeroCard: View {
     @State private var celebrations = 0
     /// Reminders put off, for their haptic (#919).
     @State private var snoozes = 0
+    /// « Sur ma Forerunner »'s sheet (#1207).
+    @State private var isShowingGarminStart = false
 
     /// Step-goal fill (outer ring), clamped so overshoot doesn't wrap.
     private var stepsProgress: Double {
@@ -77,9 +83,11 @@ struct TodayHeroCard: View {
                 ring
                 content
             }
-            actionRow
-            if mirroring == nil {
-                OtherSportButton(action: onChooseSport)
+            VStack(spacing: 6) {
+                actionRow
+                if !links.isEmpty {
+                    HeroLinkRow(links: links)
+                }
             }
         }
         // 22, not more: on an iPhone SE every extra point of margin comes out
@@ -87,6 +95,9 @@ struct TodayHeroCard: View {
         // and wrap.
         .padding(22)
         .fouleeGlass(cornerRadius: 28)
+        .sheet(isPresented: $isShowingGarminStart) {
+            GarminStartSheet(watchName: garminName ?? "") { isShowingGarminStart = false }
+        }
         .sensoryFeedback(.success, trigger: celebrations)
         .sensoryFeedback(FouleeHaptic.success, trigger: snoozes)
         // Only a change counts: a goal already met when the home opens was
@@ -233,32 +244,49 @@ struct TodayHeroCard: View {
         .font(FouleeFont.footnote)
     }
 
+    /// One main gesture on the whole width (#1207), the bell beside it while
+    /// an outing is still to come.
     private var actionRow: some View {
-        // Two side-by-side pills can't fit their labels once text reaches
-        // the accessibility sizes — stack them instead.
-        AdaptiveStack(stacked: VStackLayout(spacing: 10), regular: HStackLayout(spacing: 10)) {
+        HStack(spacing: 10) {
             if let mirroring {
                 PrimaryButton(title: "Séance en cours sur \(mirroring.name)", systemIcon: mirroring.icon, action: onStart)
             } else if canStartOnWatch {
                 // The wrist first, because it records a *better* outing: real
                 // HealthKit samples, heart rate, and the leg-by-leg split of
                 // issue #265, none of which the phone can produce.
-                //
-                // The phone's own start stays, as the secondary. Demoting it
-                // outright would be a behaviour change nobody has been able to
-                // try — nothing about this path is exercisable off a wrist.
                 StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
-                SecondaryButton(title: "Sur l'iPhone", systemIcon: FouleeIcon.play, action: onStart)
             } else if snapshot.hasWalkedToday {
-                // Goal already met: still let the user start another session —
-                // the single summary button used to be the only option.
-                SecondaryButton(title: "Voir le bilan", systemIcon: FouleeIcon.sparkle, action: onSummary)
                 PrimaryButton(title: "Repartir · \(sport.label)", systemIcon: sport.icon, action: onStart)
             } else {
                 PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
                 reminderMenu
             }
         }
+    }
+
+    /// The other actions, as links under the main button (#1207): none while
+    /// an outing already runs.
+    private var links: [HeroLink] {
+        guard mirroring == nil else { return [] }
+        let other = HeroLink(
+            title: String(localized: "Autre sport"),
+            icon: FouleeIcon.otherSport,
+            identifier: TodayAccessibility.otherSport,
+            action: onChooseSport
+        )
+        if canStartOnWatch {
+            return [HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.play, action: onStart), other]
+        }
+        if snapshot.hasWalkedToday {
+            return [HeroLink(title: String(localized: "Voir le bilan"), icon: FouleeIcon.sparkle, action: onSummary), other]
+        }
+        if let garminName {
+            let garmin = HeroLink(title: String(localized: "Sur ma \(garminName)"), icon: FouleeIcon.watch) {
+                isShowingGarminStart = true
+            }
+            return [garmin, other]
+        }
+        return [other]
     }
 
     /// The pref says on, but iOS won't deliver anything.
