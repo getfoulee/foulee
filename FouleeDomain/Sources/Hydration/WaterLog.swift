@@ -5,7 +5,7 @@ import Foundation
 /// widget process cannot read — the app mirrors the preference into the shared
 /// snapshot and every surface resolves it from there.
 nonisolated public enum WaterGlass {
-    public static let defaultML = 250
+    public static let defaultML = DailyGoals.Defaults.glassML
 
     public static func milliliters(from snapshot: WidgetSnapshot?) -> Int {
         snapshot?.hydrationGlassML ?? defaultML

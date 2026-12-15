@@ -49,15 +49,15 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     public var announcesKilometres: Bool
 
     /// The goals the watch uses until the iPhone has synced its own.
-    public static let defaultStepsGoal = 6_000
-    public static let defaultMinutesGoal = 20
+    public static let defaultStepsGoal = DailyGoals.Defaults.steps
+    public static let defaultMinutesGoal = DailyGoals.Defaults.minutes
 
     public init(
         streak: Int,
         minutesGoal: Int,
         stepsGoal: Int,
         hydrationEnabled: Bool = false,
-        hydrationGoalML: Int = 2_000,
+        hydrationGoalML: Int = DailyGoals.Defaults.waterML,
         hydrationGlassML: Int = 250,
         hydrationSnoozeMinutes: Int = 15,
         activityMode: ActivityMode = .walking,
@@ -95,8 +95,8 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         minutesGoal = try container.decode(Int.self, forKey: .minutesGoal)
         stepsGoal = try container.decode(Int.self, forKey: .stepsGoal)
         hydrationEnabled = try container.decodeIfPresent(Bool.self, forKey: .hydrationEnabled) ?? false
-        hydrationGoalML = try container.decodeIfPresent(Int.self, forKey: .hydrationGoalML) ?? 2_000
-        hydrationGlassML = try container.decodeIfPresent(Int.self, forKey: .hydrationGlassML) ?? 250
+        hydrationGoalML = try container.decodeIfPresent(Int.self, forKey: .hydrationGoalML) ?? DailyGoals.Defaults.waterML
+        hydrationGlassML = try container.decodeIfPresent(Int.self, forKey: .hydrationGlassML) ?? DailyGoals.Defaults.glassML
         // A delay out of any sane range would crash the snooze's trigger.
         hydrationSnoozeMinutes = try container.decodeIfPresent(Int.self, forKey: .hydrationSnoozeMinutes)
             .flatMap { (1...240).contains($0) ? $0 : nil } ?? 15
@@ -139,8 +139,7 @@ nonisolated public enum WatchSyncStore {
     // The `defaults` parameter is a test seam: production call sites rely on
     // the default (the app-group suite); tests inject an isolated suite.
     public static func write(_ payload: WatchSyncPayload, to defaults: UserDefaults = Self.sharedDefaults) {
-        guard let data = try? JSONEncoder().encode(payload) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(payload, forKey: key)
     }
 
     /// Keeps `payload` unless it is the one already kept (#1039): `false`
@@ -154,7 +153,6 @@ nonisolated public enum WatchSyncStore {
     }
 
     public static func read(from defaults: UserDefaults = Self.sharedDefaults) -> WatchSyncPayload? {
-        guard let data = defaults.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(WatchSyncPayload.self, from: data)
+        defaults.decoded(WatchSyncPayload.self, forKey: key)
     }
 }

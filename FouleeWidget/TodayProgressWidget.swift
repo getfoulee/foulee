@@ -41,7 +41,7 @@ nonisolated struct TodayEntry: TimelineEntry, Sendable {
     }
 
     static let placeholder = TodayEntry(
-        date: .now, steps: 0, stepsGoal: 6_000, minutes: 0, minutesGoal: 20, fetchedAt: .now
+        date: .now, steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes, fetchedAt: .now
     )
 }
 

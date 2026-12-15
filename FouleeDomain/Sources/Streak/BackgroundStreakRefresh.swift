@@ -82,7 +82,7 @@ nonisolated public enum BackgroundStreakRefresh {
     private static let measuredMinutesDayKey = "streak.lastMeasuredMinutesAt"
 
     public static func preferences(defaults: UserDefaults) -> Preferences {
-        let goal = (defaults.object(forKey: minutesGoalKey) as? Int) ?? 20
+        let goal = (defaults.object(forKey: minutesGoalKey) as? Int) ?? DailyGoals.Defaults.minutes
         let days = (defaults.object(forKey: activeDaysKey) as? Int).map(Set<Weekday>.init(bitmask:))
         let mode = defaults.string(forKey: activityModeKey).flatMap(ActivityMode.init(rawValue:))
         return Preferences(

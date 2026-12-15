@@ -31,8 +31,7 @@ nonisolated enum GarminSnapshotStore {
     private static let outcomeKey = "garmin.connectiq.lastOutcome"
 
     static func write(_ snapshot: GarminDailySnapshot, to defaults: UserDefaults = .standard) {
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(snapshot, forKey: key)
     }
 
     static func read(
@@ -40,8 +39,7 @@ nonisolated enum GarminSnapshotStore {
         from defaults: UserDefaults = .standard,
         calendar: Calendar = .current
     ) -> GarminDailySnapshot? {
-        guard let data = defaults.data(forKey: key),
-              let snapshot = try? JSONDecoder().decode(GarminDailySnapshot.self, from: data),
+        guard let snapshot = defaults.decoded(GarminDailySnapshot.self, forKey: key),
               GarminSnapshotOverlay.isUsable(snapshot, now: now, calendar: calendar)
         else { return nil }
         return snapshot
@@ -60,8 +58,7 @@ nonisolated enum GarminSnapshotStore {
         let raised = GarminSnapshotOverlay.raised(
             storedFloor(from: defaults), with: contribution, now: now, calendar: calendar
         )
-        guard let data = try? JSONEncoder().encode(raised) else { return }
-        defaults.set(data, forKey: floorKey)
+        defaults.setEncoded(raised, forKey: floorKey)
     }
 
     /// What the day's floor still contributes at `now` — nothing once local
@@ -75,8 +72,7 @@ nonisolated enum GarminSnapshotStore {
     }
 
     private static func storedFloor(from defaults: UserDefaults) -> GarminSnapshotOverlay.Floor? {
-        guard let data = defaults.data(forKey: floorKey) else { return nil }
-        return try? JSONDecoder().decode(GarminSnapshotOverlay.Floor.self, from: data)
+        defaults.decoded(GarminSnapshotOverlay.Floor.self, forKey: floorKey)
     }
 
     // MARK: - Why the last snapshot was refused

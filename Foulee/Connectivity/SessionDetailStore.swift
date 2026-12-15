@@ -87,7 +87,7 @@ nonisolated enum SessionDetailStore {
         guard let data = defaults.data(forKey: key) else { return .success([]) }
         if let kept, kept.data == data { return .success(kept.details) }
         return Result {
-            let details = try JSONDecoder().decode([SessionDetail].self, from: data)
+            let details = try JSONStorage.decode([SessionDetail].self, from: data)
             kept = Decoded(data: data, details: details)
             return details
         }
@@ -100,7 +100,6 @@ nonisolated enum SessionDetailStore {
     }
 
     private static func write(_ details: [SessionDetail], to defaults: UserDefaults) {
-        guard let data = try? JSONEncoder().encode(details) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(details, forKey: key)
     }
 }

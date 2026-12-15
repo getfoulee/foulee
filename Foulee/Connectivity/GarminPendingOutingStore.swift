@@ -44,12 +44,10 @@ nonisolated enum GarminPendingOutingStore {
     }
 
     static func read(from defaults: UserDefaults = .standard) -> [GarminSessionSummary] {
-        guard let data = defaults.data(forKey: key) else { return [] }
-        return (try? JSONDecoder().decode([GarminSessionSummary].self, from: data)) ?? []
+        defaults.decoded([GarminSessionSummary].self, forKey: key) ?? []
     }
 
     private static func write(_ outings: [GarminSessionSummary], to defaults: UserDefaults) {
-        guard let data = try? JSONEncoder().encode(outings) else { return }
-        defaults.set(data, forKey: key)
+        defaults.setEncoded(outings, forKey: key)
     }
 }

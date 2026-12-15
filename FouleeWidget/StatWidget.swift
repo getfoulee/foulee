@@ -65,7 +65,7 @@ nonisolated struct StatEntry: TimelineEntry {
 /// Reads the chosen stat from the snapshot the app writes to the app group.
 nonisolated struct StatProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> StatEntry {
-        StatEntry(date: .now, metric: .steps, value: 0, goal: 6_000, fetchedAt: .now)
+        StatEntry(date: .now, metric: .steps, value: 0, goal: Double(DailyGoals.Defaults.steps), fetchedAt: .now)
     }
 
     func snapshot(for configuration: StatWidgetIntent, in context: Context) async -> StatEntry {

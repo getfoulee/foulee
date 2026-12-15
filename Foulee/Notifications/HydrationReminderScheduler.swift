@@ -139,12 +139,12 @@ nonisolated struct HydrationReminderScheduler {
     }
 
     private func reschedule(defaults: UserDefaults, now: Date) async {
-        let enabled = defaults.bool(forKey: "preferences.hydrationEnabled")
-            && defaults.bool(forKey: "preferences.hydrationRemindersEnabled")
+        let enabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
+            && defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
         guard enabled else { return }
-        let startRaw = defaults.object(forKey: "preferences.hydrationWindowStart") as? Int ?? 9 * 60
-        let endRaw = defaults.object(forKey: "preferences.hydrationWindowEnd") as? Int ?? 21 * 60
-        let interval = defaults.object(forKey: "preferences.hydrationIntervalMinutes") as? Int ?? 120
+        let startRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int ?? 9 * 60
+        let endRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int ?? 21 * 60
+        let interval = defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int ?? 120
         let times = Self.reminderTimes(
             start: TimeOfDay(rawMinutes: startRaw),
             end: TimeOfDay(rawMinutes: endRaw),

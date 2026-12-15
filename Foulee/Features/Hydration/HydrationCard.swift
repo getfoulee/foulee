@@ -134,8 +134,9 @@ nonisolated private struct GlassShape: Shape {
 
 #Preview {
     VStack(spacing: 16) {
-        HydrationCard(intakeML: 875, goalML: 2_000, glassML: 250, pace: .behind(glasses: 2)) { _ in }
-        HydrationCard(intakeML: 2_100, goalML: 2_000, glassML: 250, pace: .reached) { _ in }
+        let goals = DailyGoals.Defaults.self
+        HydrationCard(intakeML: 875, goalML: goals.waterML, glassML: goals.glassML, pace: .behind(glasses: 2)) { _ in }
+        HydrationCard(intakeML: 2_100, goalML: goals.waterML, glassML: goals.glassML, pace: .reached) { _ in }
     }
     .padding()
     .background(Color.black)

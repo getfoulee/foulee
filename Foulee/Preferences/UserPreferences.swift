@@ -15,13 +15,13 @@ import Observation
 @Observable
 final class UserPreferences {
     var activeDays: Set<Weekday> {
-        didSet { save(activeDays.bitmask, forKey: Keys.activeDays) }
+        didSet { save(activeDays.bitmask, forKey: PreferenceKeys.activeDays) }
     }
     var walkWindowStart: TimeOfDay {
-        didSet { save(walkWindowStart.rawMinutes, forKey: Keys.walkWindowStart) }
+        didSet { save(walkWindowStart.rawMinutes, forKey: PreferenceKeys.walkWindowStart) }
     }
     var walkWindowEnd: TimeOfDay {
-        didSet { save(walkWindowEnd.rawMinutes, forKey: Keys.walkWindowEnd) }
+        didSet { save(walkWindowEnd.rawMinutes, forKey: PreferenceKeys.walkWindowEnd) }
     }
     /// Whether the outing has a time slot at all (#929). Turning it off keeps
     /// `walkWindowStart` and `walkWindowEnd`, so turning it back on finds the
@@ -30,27 +30,27 @@ final class UserPreferences {
     /// **Off for a new install, on for an existing one**, told apart like
     /// `hydrationEnabled`: see `init`.
     var timeSlotEnabled: Bool {
-        didSet { save(timeSlotEnabled, forKey: Keys.timeSlotEnabled) }
+        didSet { save(timeSlotEnabled, forKey: PreferenceKeys.timeSlotEnabled) }
     }
     /// The hour of the evening reminder that replaces the slot's when there is
     /// none (#932): sent only on an active day whose goal is not reached yet.
     var eveningReminderTime: TimeOfDay {
-        didSet { save(eveningReminderTime.rawMinutes, forKey: Keys.eveningReminderTime) }
+        didSet { save(eveningReminderTime.rawMinutes, forKey: PreferenceKeys.eveningReminderTime) }
     }
     var minutesGoal: Int {
-        didSet { save(minutesGoal, forKey: Keys.minutesGoal) }
+        didSet { save(minutesGoal, forKey: PreferenceKeys.minutesGoal) }
     }
     var stepsGoal: Int {
-        didSet { save(stepsGoal, forKey: Keys.stepsGoal) }
+        didSet { save(stepsGoal, forKey: PreferenceKeys.stepsGoal) }
     }
     var hasCompletedOnboarding: Bool {
-        didSet { defaults.set(hasCompletedOnboarding, forKey: Keys.hasCompletedOnboarding) }
+        didSet { defaults.set(hasCompletedOnboarding, forKey: PreferenceKeys.hasCompletedOnboarding) }
     }
     var notificationsEnabled: Bool {
-        didSet { save(notificationsEnabled, forKey: Keys.notificationsEnabled) }
+        didSet { save(notificationsEnabled, forKey: PreferenceKeys.notificationsEnabled) }
     }
     var themeMode: ThemeMode {
-        didSet { save(themeMode.rawValue, forKey: Keys.themeMode) }
+        didSet { save(themeMode.rawValue, forKey: PreferenceKeys.themeMode) }
     }
     /// Hydration tracking. Intake is stored in Apple Health (`dietaryWater`);
     /// these only hold the goal and glass size.
@@ -58,28 +58,28 @@ final class UserPreferences {
     /// **On for a new install, untouched for an existing one** (issue #329).
     /// See `init` for how the two are told apart. Reminders stay opt-in.
     var hydrationEnabled: Bool {
-        didSet { save(hydrationEnabled, forKey: Keys.hydrationEnabled) }
+        didSet { save(hydrationEnabled, forKey: PreferenceKeys.hydrationEnabled) }
     }
     var hydrationGoalML: Int {
-        didSet { save(hydrationGoalML, forKey: Keys.hydrationGoalML) }
+        didSet { save(hydrationGoalML, forKey: PreferenceKeys.hydrationGoalML) }
     }
     var hydrationGlassML: Int {
-        didSet { save(hydrationGlassML, forKey: Keys.hydrationGlassML) }
+        didSet { save(hydrationGlassML, forKey: PreferenceKeys.hydrationGlassML) }
     }
     var hydrationRemindersEnabled: Bool {
-        didSet { save(hydrationRemindersEnabled, forKey: Keys.hydrationRemindersEnabled) }
+        didSet { save(hydrationRemindersEnabled, forKey: PreferenceKeys.hydrationRemindersEnabled) }
     }
     var hydrationWindowStart: TimeOfDay {
-        didSet { save(hydrationWindowStart.rawMinutes, forKey: Keys.hydrationWindowStart) }
+        didSet { save(hydrationWindowStart.rawMinutes, forKey: PreferenceKeys.hydrationWindowStart) }
     }
     var hydrationWindowEnd: TimeOfDay {
-        didSet { save(hydrationWindowEnd.rawMinutes, forKey: Keys.hydrationWindowEnd) }
+        didSet { save(hydrationWindowEnd.rawMinutes, forKey: PreferenceKeys.hydrationWindowEnd) }
     }
     var hydrationIntervalMinutes: Int {
-        didSet { save(hydrationIntervalMinutes, forKey: Keys.hydrationIntervalMinutes) }
+        didSet { save(hydrationIntervalMinutes, forKey: PreferenceKeys.hydrationIntervalMinutes) }
     }
     var hydrationSnoozeMinutes: Int {
-        didSet { save(hydrationSnoozeMinutes, forKey: Keys.hydrationSnoozeMinutes) }
+        didSet { save(hydrationSnoozeMinutes, forKey: PreferenceKeys.hydrationSnoozeMinutes) }
     }
     /// The sports the app proposes (issue #731). Defaults to walking so
     /// existing installs, which never wrote a choice, stay exactly where they
@@ -88,7 +88,7 @@ final class UserPreferences {
     var favoriteSports: Set<SportID> {
         didSet {
             FavoriteSportsPreference.write(favoriteSports, to: defaults)
-            save(ActivityMode(favorites: favoriteSports).rawValue, forKey: Keys.activityMode)
+            save(ActivityMode(favorites: favoriteSports).rawValue, forKey: PreferenceKeys.activityMode)
         }
     }
     /// The sport of the latest outing started on this iPhone, or on the watch
@@ -110,24 +110,24 @@ final class UserPreferences {
     /// The Monday and 1st-of-the-month recap notifications (issue #344). On
     /// unless turned off: the recap is the point of having one.
     var recapNotificationsEnabled: Bool {
-        didSet { save(recapNotificationsEnabled, forKey: Keys.recapNotificationsEnabled) }
+        didSet { save(recapNotificationsEnabled, forKey: PreferenceKeys.recapNotificationsEnabled) }
     }
     /// The notification of an outing that landed from a watch or another
     /// app (issue #529). On unless turned off.
     var sessionNotificationsEnabled: Bool {
-        didSet { save(sessionNotificationsEnabled, forKey: Keys.sessionNotificationsEnabled) }
+        didSet { save(sessionNotificationsEnabled, forKey: PreferenceKeys.sessionNotificationsEnabled) }
     }
 
     /// Whether a ride on the watch pauses at a stop (#843). On unless turned
     /// off; carried to the watch by `PhoneWatchSync`.
     var pausesRidesAtStops: Bool {
-        didSet { save(pausesRidesAtStops, forKey: Keys.pausesRidesAtStops) }
+        didSet { save(pausesRidesAtStops, forKey: PreferenceKeys.pausesRidesAtStops) }
     }
 
     /// Whether the watch says each kilometre aloud (#1051). Off unless
     /// turned on; carried to the watch by `PhoneWatchSync`.
     var announcesKilometres: Bool {
-        didSet { save(announcesKilometres, forKey: Keys.announcesKilometres) }
+        didSet { save(announcesKilometres, forKey: PreferenceKeys.announcesKilometres) }
     }
 
     /// The hidden recorder of #727: seven taps on the version, in À propos.
@@ -154,26 +154,26 @@ final class UserPreferences {
     init(defaults: UserDefaults = .standard, cloud: SettingsKeyValueStore? = nil) {
         self.defaults = defaults
         self.cloud = cloud
-        let rawDays = defaults.object(forKey: Keys.activeDays) as? Int
+        let rawDays = defaults.object(forKey: PreferenceKeys.activeDays) as? Int
         self.activeDays = rawDays.map(Set<Weekday>.init(bitmask:)) ?? Weekday.workWeek
-        let rawStart = defaults.object(forKey: Keys.walkWindowStart) as? Int
+        let rawStart = defaults.object(forKey: PreferenceKeys.walkWindowStart) as? Int
         let walkWindowStart = rawStart.map(TimeOfDay.init(rawMinutes:)) ?? .middayWindowStart
         self.walkWindowStart = walkWindowStart
-        let rawEnd = defaults.object(forKey: Keys.walkWindowEnd) as? Int
+        let rawEnd = defaults.object(forKey: PreferenceKeys.walkWindowEnd) as? Int
         self.walkWindowEnd = Self.validWindowEnd(
             rawEnd.map(TimeOfDay.init(rawMinutes:)) ?? .middayWindowEnd,
             after: walkWindowStart,
-            key: Keys.walkWindowEnd,
+            key: PreferenceKeys.walkWindowEnd,
             in: defaults
         )
         self.eveningReminderTime = Self.eveningReminderTime(in: defaults)
-        self.minutesGoal = (defaults.object(forKey: Keys.minutesGoal) as? Int) ?? 20
-        self.stepsGoal = (defaults.object(forKey: Keys.stepsGoal) as? Int) ?? 6_000
-        let hasCompletedOnboarding = defaults.bool(forKey: Keys.hasCompletedOnboarding)
+        self.minutesGoal = (defaults.object(forKey: PreferenceKeys.minutesGoal) as? Int) ?? DailyGoals.Defaults.minutes
+        self.stepsGoal = (defaults.object(forKey: PreferenceKeys.stepsGoal) as? Int) ?? DailyGoals.Defaults.steps
+        let hasCompletedOnboarding = defaults.bool(forKey: PreferenceKeys.hasCompletedOnboarding)
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.timeSlotEnabled = Self.timeSlotEnabled(in: defaults, hasCompletedOnboarding: hasCompletedOnboarding)
-        self.notificationsEnabled = (defaults.object(forKey: Keys.notificationsEnabled) as? Bool) ?? true
-        let rawTheme = defaults.string(forKey: Keys.themeMode)
+        self.notificationsEnabled = (defaults.object(forKey: PreferenceKeys.notificationsEnabled) as? Bool) ?? true
+        let rawTheme = defaults.string(forKey: PreferenceKeys.themeMode)
         self.themeMode = rawTheme.flatMap(ThemeMode.init(rawValue:)) ?? .system
         // A new install starts with hydration on (issue #329); one that has
         // already been through onboarding keeps what it had — off — whether or
@@ -183,32 +183,32 @@ final class UserPreferences {
         // Written straight away, not just read: once onboarding completes, the
         // same rule would otherwise read the missing key as « existing
         // install » on the next launch, and switch it back off.
-        if defaults.object(forKey: Keys.hydrationEnabled) == nil, !hasCompletedOnboarding {
-            defaults.set(true, forKey: Keys.hydrationEnabled)
+        if defaults.object(forKey: PreferenceKeys.hydrationEnabled) == nil, !hasCompletedOnboarding {
+            defaults.set(true, forKey: PreferenceKeys.hydrationEnabled)
         }
-        self.hydrationEnabled = defaults.bool(forKey: Keys.hydrationEnabled)
-        self.hydrationGoalML = (defaults.object(forKey: Keys.hydrationGoalML) as? Int) ?? 2_000
-        self.hydrationGlassML = (defaults.object(forKey: Keys.hydrationGlassML) as? Int) ?? 250
-        self.hydrationRemindersEnabled = defaults.bool(forKey: Keys.hydrationRemindersEnabled)
-        let rawHydrationStart = defaults.object(forKey: Keys.hydrationWindowStart) as? Int
+        self.hydrationEnabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
+        self.hydrationGoalML = (defaults.object(forKey: PreferenceKeys.hydrationGoalML) as? Int) ?? DailyGoals.Defaults.waterML
+        self.hydrationGlassML = (defaults.object(forKey: PreferenceKeys.hydrationGlassML) as? Int) ?? DailyGoals.Defaults.glassML
+        self.hydrationRemindersEnabled = defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
+        let rawHydrationStart = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int
         let hydrationWindowStart = rawHydrationStart.map(TimeOfDay.init(rawMinutes:)) ?? TimeOfDay(rawMinutes: 9 * 60)
         self.hydrationWindowStart = hydrationWindowStart
-        let rawHydrationEnd = defaults.object(forKey: Keys.hydrationWindowEnd) as? Int
+        let rawHydrationEnd = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int
         self.hydrationWindowEnd = Self.validWindowEnd(
             rawHydrationEnd.map(TimeOfDay.init(rawMinutes:)) ?? TimeOfDay(rawMinutes: 21 * 60),
             after: hydrationWindowStart,
-            key: Keys.hydrationWindowEnd,
+            key: PreferenceKeys.hydrationWindowEnd,
             in: defaults
         )
-        self.hydrationIntervalMinutes = (defaults.object(forKey: Keys.hydrationIntervalMinutes) as? Int) ?? 120
-        self.hydrationSnoozeMinutes = (defaults.object(forKey: Keys.hydrationSnoozeMinutes) as? Int) ?? 15
+        self.hydrationIntervalMinutes = (defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int) ?? 120
+        self.hydrationSnoozeMinutes = (defaults.object(forKey: PreferenceKeys.hydrationSnoozeMinutes) as? Int) ?? 15
         FavoriteSportsPreference.migrate(defaults)
         self.favoriteSports = FavoriteSportsPreference.favoriteSports(in: defaults)
         self.lastSport = LastSportPreference.read(from: defaults)
-        self.recapNotificationsEnabled = (defaults.object(forKey: Keys.recapNotificationsEnabled) as? Bool) ?? true
+        self.recapNotificationsEnabled = (defaults.object(forKey: PreferenceKeys.recapNotificationsEnabled) as? Bool) ?? true
         self.sessionNotificationsEnabled = SessionNotifier.isEnabled(defaults)
         self.pausesRidesAtStops = Self.pausesRidesAtStops(in: defaults)
-        self.announcesKilometres = defaults.bool(forKey: Keys.announcesKilometres)
+        self.announcesKilometres = defaults.bool(forKey: PreferenceKeys.announcesKilometres)
         self.recordsDetectionTraces = defaults.bool(forKey: DetectionTrace.recordingSettingKey)
     }
 }
@@ -275,7 +275,7 @@ extension UserPreferences {
     func syncWithCloud() {
         guard let cloud else { return }
         let outcome = CloudSettingsSync.reconcile(
-            Keys.synced,
+            PreferenceKeys.synced,
             local: defaults,
             cloud: cloud,
             seeds: hasCompletedOnboarding
@@ -289,13 +289,13 @@ extension UserPreferences {
     /// Nothing in Santé is touched.
     func reset() {
         if let cloud {
-            CloudSettingsSync.reset(Keys.synced, local: defaults, cloud: cloud, now: date.now)
+            CloudSettingsSync.reset(PreferenceKeys.synced, local: defaults, cloud: cloud, now: date.now)
         } else {
-            for key in Keys.synced { defaults.removeObject(forKey: key) }
+            for key in PreferenceKeys.synced { defaults.removeObject(forKey: key) }
         }
         outingMerges.write([])
         // Before the reload: a new install's defaults, hydration on included.
-        defaults.removeObject(forKey: Keys.hasCompletedOnboarding)
+        defaults.removeObject(forKey: PreferenceKeys.hasCompletedOnboarding)
         reload()
         hasCompletedOnboarding = false
     }
@@ -303,7 +303,7 @@ extension UserPreferences {
     private func save(_ value: Any, forKey key: String) {
         defaults.set(value, forKey: key)
         guard let cloud, !isApplyingCloud else { return }
-        CloudSettingsSync.localDidChange(Keys.synced, local: defaults, cloud: cloud, now: date.now)
+        CloudSettingsSync.localDidChange(PreferenceKeys.synced, local: defaults, cloud: cloud, now: date.now)
     }
 
     /// Reads the synced settings back from the defaults, through `init` so
@@ -342,10 +342,10 @@ extension UserPreferences {
     /// completing onboarding does not turn the missing key into « existing
     /// install » on the next launch.
     private static func timeSlotEnabled(in defaults: UserDefaults, hasCompletedOnboarding: Bool) -> Bool {
-        if defaults.object(forKey: Keys.timeSlotEnabled) == nil, !hasCompletedOnboarding {
-            defaults.set(false, forKey: Keys.timeSlotEnabled)
+        if defaults.object(forKey: PreferenceKeys.timeSlotEnabled) == nil, !hasCompletedOnboarding {
+            defaults.set(false, forKey: PreferenceKeys.timeSlotEnabled)
         }
-        return (defaults.object(forKey: Keys.timeSlotEnabled) as? Bool) ?? true
+        return (defaults.object(forKey: PreferenceKeys.timeSlotEnabled) as? Bool) ?? true
     }
 
     /// A stored window end, corrected when it falls before its start (#395) —
@@ -364,7 +364,9 @@ extension UserPreferences {
     }
 }
 
-private enum Keys {
+/// Every key the settings are stored under, for the readers outside this
+/// type that cannot wait for it (#790): notifications, background wakes.
+nonisolated enum PreferenceKeys {
     static let activeDays = "preferences.activeDays"
     static let walkWindowStart = "preferences.walkWindowStart"
     static let walkWindowEnd = "preferences.walkWindowEnd"

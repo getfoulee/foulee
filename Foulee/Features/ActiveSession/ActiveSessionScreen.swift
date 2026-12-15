@@ -482,7 +482,7 @@ private struct ActiveSessionPreview: View {
         }
     }
     var body: some View {
-        ActiveSessionScreen(minutesGoal: 20, activity: .walking, onDismiss: { _ in })
+        ActiveSessionScreen(minutesGoal: DailyGoals.Defaults.minutes, activity: .walking, onDismiss: { _ in })
     }
 }
 

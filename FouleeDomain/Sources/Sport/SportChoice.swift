@@ -131,12 +131,11 @@ nonisolated public enum LastSportPreference {
     /// `nil` when nothing was stored, or when a newer build stored a sport
     /// this one cannot name.
     public static func read(from store: SettingsKeyValueStore) -> LastSport? {
-        (store.object(forKey: key) as? Data).flatMap { try? JSONDecoder().decode(LastSport.self, from: $0) }
+        store.decoded(LastSport.self, forKey: key)
     }
 
     public static func write(_ last: LastSport, to store: SettingsKeyValueStore) {
-        guard let data = try? JSONEncoder().encode(last) else { return }
-        store.set(data, forKey: key)
+        store.setEncoded(last, forKey: key)
     }
 
     /// The newer of `other`, the last sport the other device sent, and this

@@ -56,7 +56,7 @@ nonisolated struct WatchHydrationProvider: TimelineProvider {
         WatchHydrationEntry(
             date: .now,
             waterML: await todayWaterML(),
-            goalML: WatchSyncStore.read()?.hydrationGoalML ?? 2_000
+            goalML: WatchSyncStore.read()?.hydrationGoalML ?? DailyGoals.Defaults.waterML
         )
     }
 

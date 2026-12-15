@@ -50,11 +50,11 @@ nonisolated public protocol WatchItemBook: WatchBook {
 nonisolated public enum WatchBookStore<Book: WatchBook> {
     /// What `store` keeps; `nil` before any.
     public static func read(from store: SettingsKeyValueStore) -> Book? {
-        (store.object(forKey: Book.storageKey) as? Data).flatMap { try? JSONDecoder().decode(Book.self, from: $0) }
+        store.decoded(Book.self, forKey: Book.storageKey)
     }
 
     public static func write(_ book: Book, to store: SettingsKeyValueStore) {
-        store.set(try? JSONEncoder().encode(book), forKey: Book.storageKey)
+        store.setEncoded(book, forKey: Book.storageKey)
     }
 
     /// Keeps `book` unless `store` has a newer one; returns whether it did.

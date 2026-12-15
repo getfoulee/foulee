@@ -64,8 +64,7 @@ nonisolated public enum IntervalPlanPreference {
     }
 
     public static func read(for sport: SportID, from store: SettingsKeyValueStore) -> IntervalPlan {
-        guard let data = store.object(forKey: key(for: sport)) as? Data,
-              let plan = try? JSONDecoder().decode(IntervalPlan.self, from: data),
+        guard let plan = store.decoded(IntervalPlan.self, forKey: key(for: sport)),
               plan.isAllowed(for: sport.descriptor) else {
             return .standard
         }
@@ -73,6 +72,6 @@ nonisolated public enum IntervalPlanPreference {
     }
 
     public static func write(_ plan: IntervalPlan, for sport: SportID, to store: SettingsKeyValueStore) {
-        store.set(try? JSONEncoder().encode(plan), forKey: key(for: sport))
+        store.setEncoded(plan, forKey: key(for: sport))
     }
 }

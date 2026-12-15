@@ -70,13 +70,10 @@ nonisolated struct SessionNotifier {
         _ change: (inout SessionAnnouncements) -> Result
     ) -> Result {
         lock.withLock {
-            var register = defaults.data(forKey: registerKey)
-                .flatMap { try? JSONDecoder().decode(SessionAnnouncements.self, from: $0) }
+            var register = defaults.decoded(SessionAnnouncements.self, forKey: registerKey)
                 ?? SessionAnnouncements(since: now)
             let result = change(&register)
-            if let data = try? JSONEncoder().encode(register) {
-                defaults.set(data, forKey: registerKey)
-            }
+            defaults.setEncoded(register, forKey: registerKey)
             return result
         }
     }

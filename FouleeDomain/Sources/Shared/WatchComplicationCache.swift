@@ -34,8 +34,7 @@ nonisolated public enum WatchComplicationCache {
         to defaults: UserDefaults = Self.sharedDefaults
     ) {
         let stamped = Stamped(value: value, day: Calendar.current.startOfDay(for: now))
-        guard let data = try? JSONEncoder().encode(stamped) else { return }
-        defaults.set(data, forKey: keyPrefix + key)
+        defaults.setEncoded(stamped, forKey: keyPrefix + key)
     }
 
     public static func read(
@@ -43,8 +42,7 @@ nonisolated public enum WatchComplicationCache {
         now: Date = .now,
         from defaults: UserDefaults = Self.sharedDefaults
     ) -> Double? {
-        guard let data = defaults.data(forKey: keyPrefix + key),
-              let stamped = try? JSONDecoder().decode(Stamped.self, from: data),
+        guard let stamped = defaults.decoded(Stamped.self, forKey: keyPrefix + key),
               stamped.day == Calendar.current.startOfDay(for: now)
         else { return nil }
         return stamped.value

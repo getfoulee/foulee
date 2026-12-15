@@ -190,7 +190,7 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
         hydrationEnabled: snapshot.hydrationEnabled,
         hydrationGoalML: snapshot.waterGoalML,
         hydrationGlassML: snapshot.hydrationGlassML,
-        hydrationSnoozeMinutes: defaults.object(forKey: "preferences.hydrationSnoozeMinutes") as? Int ?? 15,
+        hydrationSnoozeMinutes: defaults.object(forKey: PreferenceKeys.hydrationSnoozeMinutes) as? Int ?? 15,
         // Read from the defaults rather than the snapshot: the widget snapshot
         // carries no activity mode (no widget shows one), and defaulting the
         // field here would push `.walking` over a running user's mode on every
@@ -229,8 +229,8 @@ nonisolated private func reshiftHydrationRemindersIfWaterIncreased(store: HKHeal
     let previous = lastObservedWaterToday(defaults: defaults)
     defaults.set(total, forKey: observedWaterTotalKey)
     defaults.set(Date.now.timeIntervalSince1970, forKey: observedWaterDayKey)
-    let enabled = defaults.bool(forKey: "preferences.hydrationEnabled")
-        && defaults.bool(forKey: "preferences.hydrationRemindersEnabled")
+    let enabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
+        && defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
     let lastDrinkStamp = defaults.double(forKey: HydrationReminderScheduler.lastDrinkKey)
     let lastDrinkAge: TimeInterval? = lastDrinkStamp > 0
         ? Date.now.timeIntervalSince1970 - lastDrinkStamp

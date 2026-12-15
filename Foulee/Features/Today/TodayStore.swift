@@ -62,15 +62,15 @@ final class TodayStore {
     /// `apply(preferences:)` on mount and on every change so the hero
     /// card, streak threshold and walk-window countdown stay in sync
     /// with what the user picked in Onboarding / Settings.
-    private(set) var stepsGoal = 6_000
-    private(set) var minutesGoal = 20
+    private(set) var stepsGoal = DailyGoals.Defaults.steps
+    private(set) var minutesGoal = DailyGoals.Defaults.minutes
     private(set) var walkWindowStart: DateComponents? = DateComponents(hour: 12, minute: 0)
     private(set) var activeDays: Set<Weekday> = Weekday.workWeek
     /// Mirrored hydration prefs — only used to keep the Watch in sync (the
     /// home hydration card reads `UserPreferences` directly).
     private(set) var hydrationEnabled = false
-    private(set) var hydrationGoalML = 2_000
-    private(set) var hydrationGlassML = 250
+    private(set) var hydrationGoalML = DailyGoals.Defaults.waterML
+    private(set) var hydrationGlassML = DailyGoals.Defaults.glassML
     private(set) var hydrationSnoozeMinutes = 15
     /// Mirrored for the same reason as the hydration prefs: the Watch needs
     /// them to start its own sessions (issues #223, #743).
