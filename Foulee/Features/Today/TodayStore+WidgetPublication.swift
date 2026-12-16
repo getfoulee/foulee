@@ -103,7 +103,8 @@ extension TodayStore {
             streakIsAtLeast: snapshot.streakLimit.isAtLeast,
             // « Ta journée » says what the home's top card says (#1216).
             walkWindowMinutes: snapshot.walkWindowMinutes,
-            weatherText: snapshot.weatherText
+            weatherText: snapshot.weatherText,
+            startActivity: startActivity
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.

@@ -321,6 +321,16 @@
         }
       }
     },
+    "Démarrer · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start · %@"
+          }
+        }
+      }
+    },
     "Démarrer · Course" : {
       "localizations" : {
         "en" : {

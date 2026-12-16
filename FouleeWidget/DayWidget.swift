@@ -157,9 +157,13 @@ struct DayWidgetView: View {
         }
     }
 
-    /// « Démarrer · Marche » with the sport the app would start.
+    /// « Démarrer · Marche » with the sport the app would start: the last
+    /// one (#743, #1230), or the mode from a snapshot written before it.
     private var startTitle: String {
-        switch snapshot.activityMode {
+        if let activity = snapshot.startActivity {
+            return String(localized: "Démarrer · \(activity.label)")
+        }
+        return switch snapshot.activityMode {
         case .walking: String(localized: "Démarrer · Marche")
         case .running: String(localized: "Démarrer · Course")
         case .both: String(localized: "Démarrer")

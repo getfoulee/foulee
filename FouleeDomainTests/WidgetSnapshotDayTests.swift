@@ -15,6 +15,7 @@ struct WidgetSnapshotDayTests {
         #expect(decoded.walkWindowMinutes == nil)
         #expect(decoded.weatherText == nil)
         #expect(decoded.walkWindowStart(on: .now) == nil)
+        #expect(decoded.startActivity == nil)
     }
 
     @Test("The window and the weather survive the round trip, the window on the day asked")
@@ -23,7 +24,7 @@ struct WidgetSnapshotDayTests {
         calendar.timeZone = .gmt
         let snapshot = WidgetSnapshot(
             steps: 0, stepsGoal: 6_000, minutes: 12, minutesGoal: 30, distanceKm: 0, calories: 0, streak: 4,
-            walkWindowMinutes: 12 * 60 + 30, weatherText: "8° · Ensoleillé"
+            walkWindowMinutes: 12 * 60 + 30, weatherText: "8° · Ensoleillé", startActivity: .hiking
         )
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
         #expect(decoded == snapshot)
