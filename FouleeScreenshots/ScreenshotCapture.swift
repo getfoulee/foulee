@@ -76,6 +76,11 @@ enum ScreenshotCapture {
         let statistics, drankGlass, hydration, glassByGlass, seeSummary: String
         let walkAndRun, portions, settings, inProgress, goAgain, close: String
         let stop, outingFinished, finish: String
+        /// The onboarding's steps and its Santé switch (#737).
+        let next, healthPermission, finishSetup: String
+        /// The Bilan's share sheet (#737); `sharedPicture` begins its
+        /// preview's label.
+        let shareSummary, share, sharedPicture: String
         /// The weather sheet's heading up to the hour: the rest is « 12:00 »
         /// in French and « 12:00 PM » in the US, with a narrow no-break space.
         let forecastAtNoon: String
@@ -88,6 +93,8 @@ enum ScreenshotCapture {
             glassByGlass: "Verre par verre", seeSummary: "Voir le bilan", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "EN COURS", goAgain: "Repartir · Marche",
             close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "Terminer",
+            next: "Continuer", healthPermission: "Santé (HealthKit)", finishSetup: "Terminer l'installation",
+            shareSummary: "Partager le bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
         )
 
@@ -99,6 +106,8 @@ enum ScreenshotCapture {
             glassByGlass: "Glass by glass", seeSummary: "See the recap", walkAndRun: "Walk and run",
             portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Go again · Walk",
             close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "Finish",
+            next: "Continue", healthPermission: "Health (HealthKit)", finishSetup: "Finish setup",
+            shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
             forecastAtNoon: "Forecast at 12:00"
         )
     }

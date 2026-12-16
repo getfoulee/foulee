@@ -384,7 +384,8 @@ let project = Project(
             ]
         ),
         // A walk through the iPhone app on the iPhone Duo's inner screen
-        // (issue #665): main screens, then an outing started and ended. A UI
+        // (issue #665): main screens, then an outing started and ended; the
+        // onboarding and the Bilan shared (#737). A UI
         // test bundle on the capture mode, like `FouleeLaunchTime`, with its
         // own scheme and CI job.
         .target(
