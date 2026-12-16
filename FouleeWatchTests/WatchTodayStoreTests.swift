@@ -1,3 +1,4 @@
+import FouleeDomain
 import Foundation
 import Testing
 @testable import FouleeWatch
@@ -15,14 +16,14 @@ struct WatchTodayStoreTests {
 
     @Test("Init starts with no hydration error and no denial")
     func initIsInert() {
-        let store = WatchTodayStore()
+        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
         #expect(store.hydrationError == nil)
         #expect(!store.waterDenied)
     }
 
     @Test("A failed save signalled by the notification action reaches the card")
     func failureSignalSetsHydrationError() async {
-        let store = WatchTodayStore()
+        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
         NotificationCenter.default.post(name: .watchHydrationActionFailed, object: nil)
         await settle { store.hydrationError != nil }
         #expect(store.hydrationError == "Verre non enregistré — réessaie")
@@ -30,9 +31,147 @@ struct WatchTodayStoreTests {
 
     @Test("A denial signalled by the notification action reaches the card")
     func denialSignalSetsWaterDenied() async {
-        let store = WatchTodayStore()
+        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
         NotificationCenter.default.post(name: .watchHydrationActionDenied, object: nil)
         await settle { store.waterDenied }
         #expect(store.waterDenied)
+    }
+
+    // MARK: - Through the HealthKit facade (#789)
+
+    @Test("Load reads today's figures from Santé")
+    func loadReadsTodaysFigures() async {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 8_421, .minutes: 34, .distance: 6.2, .calories: 412]
+        fake.water = 750
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.load()
+
+        #expect(fake.accessRequests == 1)
+        #expect(store.steps == 8_421)
+        #expect(store.minutes == 34)
+        #expect(store.distanceKm == 6.2)
+        #expect(store.calories == 412)
+        #expect(store.waterML == 750)
+        #expect(store.hasHealthFigures)
+        #expect(!store.isLoading)
+    }
+
+    @Test("A read Santé refuses keeps the figure already on screen")
+    func refusedReadKeepsTheFigure() async {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 5_000, .minutes: 20, .distance: 3.5, .calories: 200]
+        fake.water = 500
+        let store = WatchTodayStore(health: fake.health)
+        await store.load()
+
+        fake.sums = [.minutes: 25]
+        fake.water = nil
+        await store.load()
+
+        #expect(store.steps == 5_000)
+        #expect(store.minutes == 25)
+        #expect(store.distanceKm == 3.5)
+        #expect(store.waterML == 500)
+    }
+
+    @Test("Without Santé, load asks nothing and draws no figures")
+    func unavailableHealthAsksNothing() async {
+        let fake = FakeWatchDayHealth()
+        fake.isAvailable = false
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.load()
+        await store.logGlass()
+
+        #expect(fake.accessRequests == 0)
+        #expect(fake.sumReads.isEmpty)
+        #expect(fake.loggedGlasses.isEmpty)
+        #expect(!store.hasHealthFigures)
+    }
+
+    @Test("A refused water write shows on the card after a load")
+    func writeDenialReachesTheCard() async {
+        let fake = FakeWatchDayHealth()
+        fake.writeDenied = true
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.load()
+
+        #expect(store.waterDenied)
+    }
+
+    @Test("A logged glass writes the synced glass size and re-reads only the water")
+    func loggedGlassRereadsWater() async {
+        let fake = FakeWatchDayHealth()
+        fake.water = 1_000
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.logGlass()
+
+        #expect(fake.loggedGlasses == [store.hydrationGlassML])
+        #expect(fake.waterReads == 1)
+        #expect(fake.sumReads.isEmpty)
+        #expect(store.waterML == 1_000)
+        #expect(store.hydrationError == nil)
+        #expect(!store.waterDenied)
+    }
+
+    @Test("A glass Santé refuses says so on the card")
+    func deniedGlassSetsWaterDenied() async {
+        let fake = FakeWatchDayHealth()
+        fake.logOutcome = .denied
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.logGlass()
+
+        #expect(store.waterDenied)
+        #expect(fake.waterReads == 0)
+    }
+
+    @Test("A glass that fails to save shows the error, and the next one clears it")
+    func failedGlassThenSuccess() async {
+        let fake = FakeWatchDayHealth()
+        fake.logOutcome = .failed
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.logGlass()
+        #expect(store.hydrationError == "Verre non enregistré — réessaie")
+
+        fake.logOutcome = .logged(milliliters: store.hydrationGlassML)
+        await store.logGlass()
+        #expect(store.hydrationError == nil)
+    }
+
+    @Test("The session's day page reads steps and minutes only, without asking for access")
+    func sessionRefreshReadsTwoSums() async {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 3_000, .minutes: 12, .distance: 2]
+        let store = WatchTodayStore(health: fake.health)
+
+        await store.refreshForSession()
+
+        #expect(fake.accessRequests == 0)
+        #expect(Set(fake.sumReads) == [.steps, .minutes])
+        #expect(fake.waterReads == 0)
+        #expect(store.steps == 3_000)
+        #expect(store.minutes == 12)
+        #expect(store.distanceKm == 0)
+    }
+
+    @Test("The water observer is registered once and reloads the day when Santé changes")
+    func waterObserverReloads() async throws {
+        let fake = FakeWatchDayHealth()
+        let store = WatchTodayStore(health: fake.health)
+
+        store.startObserving()
+        store.startObserving()
+        try #require(fake.observers.count == 1)
+
+        fake.water = 1_250
+        fake.waterChanged()
+        await settle { store.waterML == 1_250 }
+        #expect(store.waterML == 1_250)
     }
 }
