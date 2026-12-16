@@ -34,7 +34,9 @@ runs:
     # cached: its point is to see the devices Garmin published since last time.
     - name: Restore the SDK and the device profiles
       id: sdk-cache
-      if: inputs.all-devices != 'true'
+      # Never on a tag (#788): the release build signs with the store key,
+      # and a cache written from another branch could have been poisoned.
+      if: inputs.all-devices != 'true' && github.ref_type != 'tag'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
