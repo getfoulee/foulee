@@ -117,7 +117,9 @@ struct TodayProgressView: View {
     /// which carries `activityMode` alongside the goals.
     private var activityIcon: String { entry.activityMode.icon }
 
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var systemFamily
+    @Environment(\.drawnWidgetFamily) private var drawnFamily
+    private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: TodayEntry
 
     private var stepsProgress: Double {

@@ -1,0 +1,84 @@
+import FouleeDesignSystem
+import FouleeDomain
+import FouleeLiveActivityModel
+import Foundation
+import SwiftUI
+import Testing
+
+/// The outing's Live Activity as drawn (#728): the Lock Screen row, the
+/// expanded Dynamic Island's two regions and the compact island.
+///
+/// Every state is paused: a running clock and countdown are texts the
+/// system ticks against its own clock, a paused one is frozen at its value.
+@MainActor
+@Suite(
+    "Live Activity snapshots",
+    .enabled(if: Snapshot.isComparable(), "No Live Activity references for this iOS: run with SNAPSHOT_RECORD=1")
+)
+struct LiveActivitySnapshotTests {
+    private static let lockScreen = CGSize(width: 360, height: 130)
+    private static let expandedTrailing = CGSize(width: 120, height: 64)
+    private static let expandedBottom = CGSize(width: 340, height: 64)
+    private static let compact = CGSize(width: 126, height: 36)
+
+    private static let start = Date(timeIntervalSinceReferenceDate: 819_000_000)
+
+    /// 18 min 24 s into a walk, paused.
+    private let walk = SessionActivityState(
+        timerBasis: start,
+        pausedAt: start.addingTimeInterval(1_104),
+        elapsed: 1_104,
+        steps: 2_480,
+        distanceKm: 1.83,
+        activeCalories: 108,
+        climbMeters: 24,
+        descentMeters: 12
+    )
+
+    private let attributes = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
+
+    /// The banner's background: the system's, which a picture does not have.
+    private func banner(_ view: some View, look: Snapshot.Look) -> some View {
+        view.frame(maxWidth: .infinity, maxHeight: .infinity).background(look.colorScheme == .dark ? Color.black : Color.white)
+    }
+
+    @Test("Lock Screen, a walk", arguments: Snapshot.Look.all)
+    func lockScreenWalk(_ look: Snapshot.Look) throws {
+        let view = LockScreenView(state: walk, attributes: attributes).padding(14)
+        try Snapshot.check(banner(view, look: look), named: "lockscreen-walk", size: Self.lockScreen, look: look)
+    }
+
+    @Test("Lock Screen, a sport without a distance")
+    func lockScreenWithoutDistance() throws {
+        let caloriesOnly = SessionActivityAttributes(goalMinutes: 30, activity: nil, metrics: [.calories], showsElevation: false)
+        let view = LockScreenView(state: walk, attributes: caloriesOnly).padding(14)
+        try Snapshot.check(banner(view, look: .light), named: "lockscreen-calories", size: Self.lockScreen)
+    }
+
+    @Test("Expanded Dynamic Island", arguments: [Snapshot.Look.dark, .largeText])
+    func expanded(_ look: Snapshot.Look) throws {
+        // The island is black whatever the phone's appearance.
+        let island = Snapshot.Look(colorScheme: .dark, dynamicType: look.dynamicType)
+        try Snapshot.check(
+            ExpandedSessionFigures(state: walk, attributes: attributes).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black),
+            named: "island-expanded-trailing", size: Self.expandedTrailing, look: island
+        )
+        try Snapshot.check(
+            ExpandedSessionCells(state: walk, attributes: attributes).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black),
+            named: "island-expanded-bottom", size: Self.expandedBottom, look: island
+        )
+    }
+
+    @Test("Compact Dynamic Island")
+    func compact() throws {
+        let view = HStack {
+            Image(systemName: FouleeIcon.pause)
+            Spacer()
+            CompactSessionClock(state: walk)
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
+        try Snapshot.check(view, named: "island-compact", size: Self.compact, look: .dark)
+    }
+}

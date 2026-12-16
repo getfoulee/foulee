@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Discreet freshness line ("MAJ 3 min") for the roomier families. The
 /// `.relative` style is re-rendered by the system as time passes — the age
@@ -31,4 +32,11 @@ extension View {
             element
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The family a widget draws outside WidgetKit, in a snapshot test
+    /// (#728): `widgetFamily` is set by WidgetKit alone and stays on its
+    /// default, `.systemMedium`, anywhere else. `nil` in the extension.
+    @Entry var drawnWidgetFamily: WidgetFamily?
 }
