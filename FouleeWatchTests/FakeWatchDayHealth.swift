@@ -1,5 +1,6 @@
 import FouleeDomain
 import Foundation
+import Testing
 @testable import FouleeWatch
 
 /// A Santé that answers what the test says and counts what it was asked (#789).
@@ -42,5 +43,20 @@ final class FakeWatchDayHealth {
     /// Santé tells every observer that the day's water changed.
     func waterChanged() {
         observers.forEach { $0() }
+    }
+}
+
+extension WatchTodayStore {
+    /// A store that shares nothing with the suites running beside it (#1136):
+    /// a fake Santé, an empty defaults suite of its own instead of the App
+    /// Group, and a private notification center for the hydration signals.
+    ///
+    /// The suite is never written to, so it leaves nothing on disk to remove.
+    static func isolated(
+        health: WatchDayHealth = FakeWatchDayHealth().health,
+        notifications: NotificationCenter = NotificationCenter()
+    ) throws -> WatchTodayStore {
+        let suite = try #require(UserDefaults(suiteName: "watch-today-store-\(UUID().uuidString)"))
+        return WatchTodayStore(health: health, defaults: suite, notifications: notifications)
     }
 }

@@ -15,24 +15,26 @@ struct WatchTodayStoreTests {
     }
 
     @Test("Init starts with no hydration error and no denial")
-    func initIsInert() {
-        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
+    func initIsInert() throws {
+        let store = try WatchTodayStore.isolated()
         #expect(store.hydrationError == nil)
         #expect(!store.waterDenied)
     }
 
     @Test("A failed save signalled by the notification action reaches the card")
-    func failureSignalSetsHydrationError() async {
-        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
-        NotificationCenter.default.post(name: .watchHydrationActionFailed, object: nil)
+    func failureSignalSetsHydrationError() async throws {
+        let center = NotificationCenter()
+        let store = try WatchTodayStore.isolated(notifications: center)
+        center.post(name: .watchHydrationActionFailed, object: nil)
         await settle { store.hydrationError != nil }
         #expect(store.hydrationError == "Verre non enregistré — réessaie")
     }
 
     @Test("A denial signalled by the notification action reaches the card")
-    func denialSignalSetsWaterDenied() async {
-        let store = WatchTodayStore(health: FakeWatchDayHealth().health)
-        NotificationCenter.default.post(name: .watchHydrationActionDenied, object: nil)
+    func denialSignalSetsWaterDenied() async throws {
+        let center = NotificationCenter()
+        let store = try WatchTodayStore.isolated(notifications: center)
+        center.post(name: .watchHydrationActionDenied, object: nil)
         await settle { store.waterDenied }
         #expect(store.waterDenied)
     }
@@ -40,11 +42,11 @@ struct WatchTodayStoreTests {
     // MARK: - Through the HealthKit facade (#789)
 
     @Test("Load reads today's figures from Santé")
-    func loadReadsTodaysFigures() async {
+    func loadReadsTodaysFigures() async throws {
         let fake = FakeWatchDayHealth()
         fake.sums = [.steps: 8_421, .minutes: 34, .distance: 6.2, .calories: 412]
         fake.water = 750
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.load()
 
@@ -59,11 +61,11 @@ struct WatchTodayStoreTests {
     }
 
     @Test("A read Santé refuses keeps the figure already on screen")
-    func refusedReadKeepsTheFigure() async {
+    func refusedReadKeepsTheFigure() async throws {
         let fake = FakeWatchDayHealth()
         fake.sums = [.steps: 5_000, .minutes: 20, .distance: 3.5, .calories: 200]
         fake.water = 500
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
         await store.load()
 
         fake.sums = [.minutes: 25]
@@ -77,10 +79,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("Without Santé, load asks nothing and draws no figures")
-    func unavailableHealthAsksNothing() async {
+    func unavailableHealthAsksNothing() async throws {
         let fake = FakeWatchDayHealth()
         fake.isAvailable = false
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.load()
         await store.logGlass()
@@ -92,10 +94,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("A refused water write shows on the card after a load")
-    func writeDenialReachesTheCard() async {
+    func writeDenialReachesTheCard() async throws {
         let fake = FakeWatchDayHealth()
         fake.writeDenied = true
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.load()
 
@@ -103,10 +105,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("A logged glass writes the synced glass size and re-reads only the water")
-    func loggedGlassRereadsWater() async {
+    func loggedGlassRereadsWater() async throws {
         let fake = FakeWatchDayHealth()
         fake.water = 1_000
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.logGlass()
 
@@ -119,10 +121,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("A glass Santé refuses says so on the card")
-    func deniedGlassSetsWaterDenied() async {
+    func deniedGlassSetsWaterDenied() async throws {
         let fake = FakeWatchDayHealth()
         fake.logOutcome = .denied
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.logGlass()
 
@@ -131,10 +133,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("A glass that fails to save shows the error, and the next one clears it")
-    func failedGlassThenSuccess() async {
+    func failedGlassThenSuccess() async throws {
         let fake = FakeWatchDayHealth()
         fake.logOutcome = .failed
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.logGlass()
         #expect(store.hydrationError == "Verre non enregistré — réessaie")
@@ -145,10 +147,10 @@ struct WatchTodayStoreTests {
     }
 
     @Test("The session's day page reads steps and minutes only, without asking for access")
-    func sessionRefreshReadsTwoSums() async {
+    func sessionRefreshReadsTwoSums() async throws {
         let fake = FakeWatchDayHealth()
         fake.sums = [.steps: 3_000, .minutes: 12, .distance: 2]
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         await store.refreshForSession()
 
@@ -163,7 +165,7 @@ struct WatchTodayStoreTests {
     @Test("The water observer is registered once and reloads the day when Santé changes")
     func waterObserverReloads() async throws {
         let fake = FakeWatchDayHealth()
-        let store = WatchTodayStore(health: fake.health)
+        let store = try WatchTodayStore.isolated(health: fake.health)
 
         store.startObserving()
         store.startObserving()

@@ -47,6 +47,9 @@ final class WatchTodayStore {
     /// Santé, behind a facade a test can fake (#789). It asks for access once
     /// per launch, not at every load and every glass (#1067).
     @ObservationIgnored private let health: WatchDayHealth
+    /// Where the phone's state is read: the App Group in the app, a throwaway
+    /// suite in a test, so suites running in parallel never share it (#1136).
+    @ObservationIgnored private let defaults: UserDefaults
     /// Guards against an older in-flight `load()` overwriting a newer one (the
     /// same race the phone's HydrationStore has — see its `refreshGeneration`).
     @ObservationIgnored private var loadGeneration = 0
@@ -55,8 +58,16 @@ final class WatchTodayStore {
     /// message tells the user what matters: it didn't count.
     private static let saveFailedMessage = String(localized: "Verre non enregistré — réessaie")
 
-    init(health: WatchDayHealth = .live) {
+    /// `defaults` and `notifications` are test seams (#1136): the app binds
+    /// the App Group and the default center, a test its own of each, so a
+    /// signal posted by one suite never reaches another suite's store.
+    init(
+        health: WatchDayHealth = .live,
+        defaults: UserDefaults = WatchSyncStore.sharedDefaults,
+        notifications: NotificationCenter = .default
+    ) {
         self.health = health
+        self.defaults = defaults
         // The phone's state is a synchronous read of the App Group: taken
         // here, the first frame already shows the real streak and the
         // hydration card instead of « 0 j » and a card that arrives late (#915).
@@ -66,12 +77,12 @@ final class WatchTodayStore {
         // reaches the card only through these signals. The store lives as
         // long as the app, so the observations are never removed; `weak self`
         // keeps a stray observer inert.
-        _ = NotificationCenter.default.addObserver(
+        _ = notifications.addObserver(
             forName: .watchHydrationActionFailed, object: nil, queue: nil
         ) { [weak self] _ in
             Task { @MainActor in self?.hydrationError = Self.saveFailedMessage }
         }
-        _ = NotificationCenter.default.addObserver(
+        _ = notifications.addObserver(
             forName: .watchHydrationActionDenied, object: nil, queue: nil
         ) { [weak self] _ in
             Task { @MainActor in self?.waterDenied = true }
@@ -79,7 +90,7 @@ final class WatchTodayStore {
         // A confirmed successful save clears the failure — otherwise a
         // banner retry that works would leave « non enregistré » stuck on
         // the card until the next in-app log.
-        _ = NotificationCenter.default.addObserver(
+        _ = notifications.addObserver(
             forName: HydrationNotification.actionHandled, object: nil, queue: nil
         ) { [weak self] _ in
             Task { @MainActor in self?.hydrationError = nil }
@@ -156,7 +167,7 @@ final class WatchTodayStore {
     /// Streak, goals, hydration settings, sports and routines, as the phone
     /// last synced them.
     private func applySync() {
-        let sync = WatchSyncStore.read()
+        let sync = WatchSyncStore.read(from: defaults)
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
         streakIsAtLeast = sync?.streakIsAtLeast ?? false
@@ -165,8 +176,8 @@ final class WatchTodayStore {
         hydrationEnabled = sync?.hydrationEnabled ?? false
         hydrationGoalML = sync?.hydrationGoalML ?? DailyGoals.Defaults.waterML
         hydrationGlassML = sync?.hydrationGlassML ?? DailyGoals.Defaults.glassML
-        sportChoice = WatchRootView.sportChoice()
-        routines = RoutineBookPreference.read(from: WatchSyncStore.sharedDefaults)?.routines ?? []
+        sportChoice = WatchRootView.sportChoice(syncedTo: defaults)
+        routines = RoutineBookPreference.read(from: defaults)?.routines ?? []
     }
 
     /// Refresh only what the session's « Journée » page draws (issue #280).
@@ -194,7 +205,7 @@ final class WatchTodayStore {
             return
         }
         #endif
-        let sync = WatchSyncStore.read()
+        let sync = WatchSyncStore.read(from: defaults)
         hasPhoneSync = sync != nil
         streak = sync?.streak ?? 0
         streakIsAtLeast = sync?.streakIsAtLeast ?? false
