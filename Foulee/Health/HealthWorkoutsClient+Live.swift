@@ -52,7 +52,8 @@ nonisolated extension HealthWorkoutsClient {
             workoutDetail: { summary in
                 try await fetchWorkoutDetail(for: summary, store: store)
             },
-            deleteWorkouts: { try await deleteWorkoutObjects(store: store, ids: $0) }
+            deleteWorkouts: { try await deleteWorkoutObjects(store: store, ids: $0) },
+            workoutChanges: { try await healthKitWorkoutChanges(store: store, anchor: $0) }
         )
     }()
 }
@@ -232,6 +233,27 @@ nonisolated func healthKitWorkoutSummaries(
         }
         store.execute(query)
     }
+}
+
+/// Santé's workouts added and deleted since `anchor` (#890), read with an
+/// anchored query: the deletions come as bare identifiers, the additions
+/// keep only their outing leg. No predicate: a deleted workout keeps
+/// nothing a predicate could match. An anchor that no longer unarchives
+/// reads everything again, which forgets nothing. `@concurrent`: the first
+/// read goes through every workout in Santé.
+@concurrent
+nonisolated private func healthKitWorkoutChanges(store: HKHealthStore, anchor: Data?) async throws -> WorkoutChanges {
+    let start = anchor.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0) }
+    let descriptor = HKAnchoredObjectQueryDescriptor(predicates: [.workout()], anchor: start)
+    let result = try await descriptor.result(for: store)
+    let added = result.addedSamples.compactMap { workout in
+        OutingLeg(metadata: workout.metadata).map { WorkoutLegLink(workoutID: workout.uuid, leg: $0) }
+    }
+    return WorkoutChanges(
+        added: added,
+        deleted: result.deletedObjects.map(\.uuid),
+        anchor: try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
+    )
 }
 
 /// Delete the workouts `ids` (#1048). The samples a watch builder tied to
