@@ -22,8 +22,8 @@ struct RootView: View {
     /// a test can seed an install — one that finished the pre-#221 flow, say —
     /// in a clean suite and check which branch this view actually renders.
     /// Gating onboarding is the one thing here no test could reach before.
-    init(defaults: UserDefaults = .standard, cloud: SettingsKeyValueStore? = nil) {
-        _preferences = State(initialValue: UserPreferences(defaults: defaults, cloud: cloud))
+    init(defaults: UserDefaults = .standard, cloud: SettingsKeyValueStore? = nil, appGroup: UserDefaults? = nil) {
+        _preferences = State(initialValue: UserPreferences(defaults: defaults, cloud: cloud, appGroup: appGroup))
         whatsNew = WhatsNewStore(defaults: defaults)
         self.cloud = cloud
     }

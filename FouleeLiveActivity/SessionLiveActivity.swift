@@ -27,6 +27,7 @@ where Attributes.ContentState == SessionActivityState {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: Attributes.self) { context in
             SessionActivityContentView(state: context.state, attributes: context.attributes)
+                .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -73,6 +74,8 @@ where Attributes.ContentState == SessionActivityState {
                                 .accessibilityLabel(elevation.spokenText ?? text)
                         }
                     }
+                    .lockScreenFigure()
+                    .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
@@ -95,6 +98,7 @@ where Attributes.ContentState == SessionActivityState {
                         }
                         GoalCountdownCell(state: context.state, attributes: context.attributes)
                     }
+                    .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
             } compactLeading: {
                 sessionGlyph(context)
@@ -127,12 +131,14 @@ where Attributes.ContentState == SessionActivityState {
             size: .small,
             speech: .spoken(label: spoken, value: nil)
         )
+        .lockScreenFigure()
     }
 }
 
 struct LockScreenView: View {
     let state: SessionActivityState
     let attributes: any SessionActivityContent
+    @Environment(\.redactionReasons) private var redactionReasons
 
     private var progress: Double {
         let goalSeconds = Double(attributes.goalMinutes * 60)
@@ -160,27 +166,36 @@ struct LockScreenView: View {
                 SessionClock(state: state)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(state.isPaused ? .secondary : .primary)
-                // The sport's first two figures: « 5 391 pas · 2,48 km »
-                // for a walk, the calories alone for a sport without either.
-                // A ride adds its average speed: « 12,4 km · 24 km/h » (#750).
-                Text(attributes.rowTexts(state).joined(separator: " · "))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel(Text(attributes.rowSpokenTexts(state).joined(separator: ", ")))
-                // Its own line: beside the steps and the distance it would
-                // truncate on a small phone (issue #576).
-                if attributes.showsElevation, let elevation = state.elevation, let text = elevation.text {
-                    Text(text)
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(elevation.spokenText ?? text)
+                // The clock alone while the figures are hidden (#717).
+                if !redactionReasons.hidesFigures(of: attributes) {
+                    figures
                 }
             }
             Spacer(minLength: 0)
         }
         // One element for the whole row, read in the order it is drawn.
         .accessibilityElement(children: .combine)
+    }
+
+    /// The sport's first two figures: « 5 391 pas · 2,48 km » for a walk,
+    /// the calories alone for a sport without either. A ride adds its
+    /// average speed: « 12,4 km · 24 km/h » (#750).
+    @ViewBuilder private var figures: some View {
+        Text(attributes.rowTexts(state).joined(separator: " · "))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Text(attributes.rowSpokenTexts(state).joined(separator: ", ")))
+            .lockScreenFigure()
+        // Its own line: beside the steps and the distance it would
+        // truncate on a small phone (issue #576).
+        if attributes.showsElevation, let elevation = state.elevation, let text = elevation.text {
+            Text(text)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(elevation.spokenText ?? text)
+                .lockScreenFigure()
+        }
     }
 
     /// The minutes left to the goal in the ring (#1214), « 9 » over « min »,
@@ -204,6 +219,15 @@ struct LockScreenView: View {
         .frame(width: 62, height: 62)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(goalSpokenText(state: state, attributes: attributes))
+    }
+}
+
+extension RedactionReasons {
+    /// Whether the outing's figures give way to its clock alone (#717): the
+    /// user turned on « Masquer les chiffres » and the system is drawing the
+    /// locked, privacy-redacted Live Activity.
+    func hidesFigures(of attributes: any SessionActivityContent) -> Bool {
+        attributes.hidesFiguresWhenLocked && contains(.privacy)
     }
 }
 

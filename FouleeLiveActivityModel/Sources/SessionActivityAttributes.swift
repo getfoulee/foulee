@@ -26,10 +26,14 @@ nonisolated public struct SessionActivityAttributes: ActivityAttributes, Session
     public var showsElevation: Bool
     /// A ride's average speed beside its figures (#750).
     public var showsSpeed: Bool = false
+    /// « Masquer les chiffres » as it stood when the outing started (#717):
+    /// this extension has no app group to read it from, and the attributes
+    /// are fixed for the activity's life, so a change applies to the next one.
+    public var hidesFiguresWhenLocked: Bool = false
 
     /// The figures `activity`'s sport shows; for an unnamed outing, those of a
     /// walk or a run, the two it can be.
-    public init(goalMinutes: Int, activity: SessionActivity?) {
+    public init(goalMinutes: Int, activity: SessionActivity?, hidesFiguresWhenLocked: Bool = false) {
         let descriptor = (activity?.sport ?? .walking).descriptor
         self.init(
             goalMinutes: goalMinutes,
@@ -38,6 +42,7 @@ nonisolated public struct SessionActivityAttributes: ActivityAttributes, Session
             showsElevation: descriptor.showsElevation
         )
         showsSpeed = descriptor.speedDisplay == .speed
+        self.hidesFiguresWhenLocked = hidesFiguresWhenLocked
     }
 
     public init(goalMinutes: Int, activity: SessionActivity?, metrics: [MetricID], showsElevation: Bool) {
@@ -50,7 +55,7 @@ nonisolated public struct SessionActivityAttributes: ActivityAttributes, Session
 
 nonisolated extension SessionActivityAttributes: Codable {
     private enum CodingKeys: String, CodingKey {
-        case goalMinutes, activity, metrics, showsElevation, showsSpeed
+        case goalMinutes, activity, metrics, showsElevation, showsSpeed, hidesFiguresWhenLocked
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -60,6 +65,7 @@ nonisolated extension SessionActivityAttributes: Codable {
         try container.encode(metrics.map(\.rawValue), forKey: .metrics)
         try container.encode(showsElevation, forKey: .showsElevation)
         try container.encode(showsSpeed, forKey: .showsSpeed)
+        try container.encode(hidesFiguresWhenLocked, forKey: .hidesFiguresWhenLocked)
     }
 
     /// Never fails on what a later build may add: an unknown sport reads as an
@@ -74,6 +80,7 @@ nonisolated extension SessionActivityAttributes: Codable {
         metrics = raw.compactMap(MetricID.init(rawValue:))
         showsElevation = (try? container.decode(Bool.self, forKey: .showsElevation)) ?? false
         showsSpeed = (try? container.decode(Bool.self, forKey: .showsSpeed)) ?? false
+        hidesFiguresWhenLocked = (try? container.decode(Bool.self, forKey: .hidesFiguresWhenLocked)) ?? false
     }
 }
 
@@ -85,6 +92,7 @@ nonisolated public protocol SessionActivityContent {
     var metrics: [MetricID] { get }
     var showsElevation: Bool { get }
     var showsSpeed: Bool { get }
+    var hidesFiguresWhenLocked: Bool { get }
 }
 
 nonisolated extension SessionActivityContent {

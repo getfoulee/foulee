@@ -28,5 +28,13 @@ struct SettingsAppearancePage: View {
             .pickerStyle(.inline)
             .labelsHidden()
         }
+        // #717: the switch the widgets and the Live Activity read.
+        GlassSection("Écran verrouillé") {
+            SettingsToggle(
+                "Masquer les chiffres",
+                detail: "Tant que ton iPhone est verrouillé, les widgets et ta séance en cours cachent tes chiffres.",
+                isOn: $preferences.hidesFiguresWhenLocked
+            )
+        }
     }
 }

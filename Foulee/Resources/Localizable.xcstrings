@@ -4415,6 +4415,16 @@
         }
       }
     },
+    "Masquer les chiffres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the figures"
+          }
+        }
+      }
+    },
     "Max" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -6013,6 +6023,16 @@
         }
       }
     },
+    "Tant que ton iPhone est verrouillé, les widgets et ta séance en cours cachent tes chiffres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While your iPhone is locked, the widgets and your current session hide your figures."
+          }
+        }
+      }
+    },
     "Temps" : {
       "localizations" : {
         "en" : {
@@ -6807,6 +6827,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coming up"
+          }
+        }
+      }
+    },
+    "Écran verrouillé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen"
           }
         }
       }

@@ -103,7 +103,11 @@ final class MirroredLiveActivity {
         // and a mirrored outing can switch from walk to run mid-way (#265).
         // « Ta sortie » stays true; a named sport would go stale at the first
         // switch.
-        let attributes = SessionActivityAttributes(goalMinutes: Self.goalMinutes, activity: nil)
+        let attributes = SessionActivityAttributes(
+            goalMinutes: Self.goalMinutes,
+            activity: nil,
+            hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
+        )
         do {
             let started = try Activity.request(
                 attributes: attributes,

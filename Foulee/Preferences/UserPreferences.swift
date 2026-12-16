@@ -2,6 +2,7 @@ import Dependencies
 import FouleeDomain
 import Foundation
 import Observation
+import WidgetKit
 
 /// Single source of truth for user-tunable settings. Reads/writes
 /// `UserDefaults` synchronously on every mutation so SwiftUI stays
@@ -134,6 +135,18 @@ final class UserPreferences {
         didSet { save(announcesKilometres, forKey: PreferenceKeys.announcesKilometres) }
     }
 
+    /// « Masquer les chiffres » (#717): the widgets and the Live Activity hide
+    /// their figures while the iPhone is locked. Off unless turned on. In the
+    /// app group, where the widgets read it, and never synced: a Lock Screen
+    /// is this iPhone's. See `LockScreenPrivacy`.
+    var hidesFiguresWhenLocked: Bool {
+        didSet {
+            guard hidesFiguresWhenLocked != oldValue else { return }
+            LockScreenPrivacy.write(hidesFiguresWhenLocked, to: appGroup)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     /// The hidden recorder of #727: seven taps on the version, in À propos.
     /// This iPhone's alone, never synced — a trace is wanted from one wrist.
     var recordsDetectionTraces: Bool {
@@ -146,6 +159,10 @@ final class UserPreferences {
     let defaults: UserDefaults
     @ObservationIgnored
     private let cloud: SettingsKeyValueStore?
+    /// Where the settings the widgets read are kept: the app group in the
+    /// app, `defaults` in a test or a preview.
+    @ObservationIgnored
+    private let appGroup: UserDefaults
     /// Set while a set pulled from iCloud is applied, so that applying it is
     /// not taken for a change made here and sent back with a newer stamp.
     @ObservationIgnored
@@ -155,17 +172,17 @@ final class UserPreferences {
     @ObservationIgnored
     @Dependency(\.outingMerges) private var outingMerges
 
-    init(defaults: UserDefaults = .standard, cloud: SettingsKeyValueStore? = nil) {
+    init(defaults: UserDefaults = .standard, cloud: SettingsKeyValueStore? = nil, appGroup: UserDefaults? = nil) {
         self.defaults = defaults
         self.cloud = cloud
+        self.appGroup = appGroup ?? defaults
+        self.hidesFiguresWhenLocked = LockScreenPrivacy.hidesFigures(in: appGroup ?? defaults)
         let rawDays = defaults.object(forKey: PreferenceKeys.activeDays) as? Int
         self.activeDays = rawDays.map(Set<Weekday>.init(bitmask:)) ?? Weekday.workWeek
-        let rawStart = defaults.object(forKey: PreferenceKeys.walkWindowStart) as? Int
-        let walkWindowStart = rawStart.map(TimeOfDay.init(rawMinutes:)) ?? .middayWindowStart
+        let walkWindowStart = Self.storedTime(PreferenceKeys.walkWindowStart, in: defaults) ?? .middayWindowStart
         self.walkWindowStart = walkWindowStart
-        let rawEnd = defaults.object(forKey: PreferenceKeys.walkWindowEnd) as? Int
         self.walkWindowEnd = Self.validWindowEnd(
-            rawEnd.map(TimeOfDay.init(rawMinutes:)) ?? .middayWindowEnd,
+            Self.storedTime(PreferenceKeys.walkWindowEnd, in: defaults) ?? .middayWindowEnd,
             after: walkWindowStart,
             key: PreferenceKeys.walkWindowEnd,
             in: defaults
@@ -194,12 +211,10 @@ final class UserPreferences {
         self.hydrationGoalML = (defaults.object(forKey: PreferenceKeys.hydrationGoalML) as? Int) ?? DailyGoals.Defaults.waterML
         self.hydrationGlassML = (defaults.object(forKey: PreferenceKeys.hydrationGlassML) as? Int) ?? DailyGoals.Defaults.glassML
         self.hydrationRemindersEnabled = defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
-        let rawHydrationStart = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int
-        let hydrationWindowStart = rawHydrationStart.map(TimeOfDay.init(rawMinutes:)) ?? TimeOfDay(rawMinutes: 9 * 60)
+        let hydrationWindowStart = Self.storedTime(PreferenceKeys.hydrationWindowStart, in: defaults) ?? TimeOfDay(rawMinutes: 9 * 60)
         self.hydrationWindowStart = hydrationWindowStart
-        let rawHydrationEnd = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int
         self.hydrationWindowEnd = Self.validWindowEnd(
-            rawHydrationEnd.map(TimeOfDay.init(rawMinutes:)) ?? TimeOfDay(rawMinutes: 21 * 60),
+            Self.storedTime(PreferenceKeys.hydrationWindowEnd, in: defaults) ?? TimeOfDay(rawMinutes: 21 * 60),
             after: hydrationWindowStart,
             key: PreferenceKeys.hydrationWindowEnd,
             in: defaults
@@ -298,6 +313,7 @@ extension UserPreferences {
             for key in PreferenceKeys.synced { defaults.removeObject(forKey: key) }
         }
         outingMerges.write([])
+        hidesFiguresWhenLocked = false
         // Before the reload: a new install's defaults, hydration on included.
         defaults.removeObject(forKey: PreferenceKeys.hasCompletedOnboarding)
         reload()
@@ -315,7 +331,7 @@ extension UserPreferences {
     private func reload() {
         isApplyingCloud = true
         defer { isApplyingCloud = false }
-        let fresh = UserPreferences(defaults: defaults)
+        let fresh = UserPreferences(defaults: defaults, appGroup: appGroup)
         activeDays = fresh.activeDays
         walkWindowStart = fresh.walkWindowStart
         walkWindowEnd = fresh.walkWindowEnd
@@ -351,6 +367,11 @@ extension UserPreferences {
             defaults.set(false, forKey: PreferenceKeys.timeSlotEnabled)
         }
         return (defaults.object(forKey: PreferenceKeys.timeSlotEnabled) as? Bool) ?? true
+    }
+
+    /// A time of day as stored, `nil` when it never was.
+    private static func storedTime(_ key: String, in defaults: UserDefaults) -> TimeOfDay? {
+        (defaults.object(forKey: key) as? Int).map(TimeOfDay.init(rawMinutes:))
     }
 
     /// A stored window end, corrected when it falls before its start (#395) —

@@ -16,6 +16,7 @@ struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: DayProvider()) { entry in
             DayWidgetView(entry: entry)
+                .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Ta journée")
@@ -101,11 +102,13 @@ struct DayWidgetView: View {
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
+                .lockScreenFigure()
             if isGoalMet {
                 if snapshot.streak > 0 {
                     Label("Série : \(snapshot.streak) jours", systemImage: FouleeIcon.flame)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
+                        .lockScreenFigure()
                 }
             } else if let detail {
                 Text(detail)

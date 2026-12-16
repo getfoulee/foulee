@@ -41,6 +41,7 @@ struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: StreakSnapshotProvider()) { entry in
             StreakWidgetView(entry: entry)
+                .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Série Foulée")
@@ -105,6 +106,7 @@ struct StreakWidgetView: View {
             Text(verbatim: entry.figure)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
+                .lockScreenFigure()
             Text("j")
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -121,6 +123,7 @@ struct StreakWidgetView: View {
                 Text(entry.daysText)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
+                    .lockScreenFigure()
                 Text("série Foulée")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -130,6 +133,7 @@ struct StreakWidgetView: View {
 
     private var accessoryInlineView: some View {
         Label(entry.inARowText, systemImage: FouleeIcon.flame)
+            .lockScreenFigure()
     }
 
     // MARK: - Home Screen (system families)
@@ -152,6 +156,7 @@ struct StreakWidgetView: View {
                     .font(.system(size: 56, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
+                    .lockScreenFigure()
                 Text(daysInARow)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.7))
@@ -173,6 +178,7 @@ struct StreakWidgetView: View {
                     .font(.system(size: 56, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
+                    .lockScreenFigure()
                 Text(daysInARow)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.7))

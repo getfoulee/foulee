@@ -40,7 +40,11 @@ struct FouleeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(defaults: Self.preferencesDefaults, cloud: Self.preferencesCloud)
+            RootView(
+                defaults: Self.preferencesDefaults,
+                cloud: Self.preferencesCloud,
+                appGroup: LockScreenPrivacy.appGroup
+            )
                 .onOpenURL(perform: Self.handleGarminDeviceSelection)
         }
     }

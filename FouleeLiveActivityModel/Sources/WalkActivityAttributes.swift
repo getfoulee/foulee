@@ -53,6 +53,8 @@ nonisolated public struct WalkActivityAttributes: ActivityAttributes, SessionAct
     public var showsElevation: Bool { true }
     /// A walk or a run, never a ride.
     public var showsSpeed: Bool { false }
+    /// Started before « Masquer les chiffres » existed (#717).
+    public var hidesFiguresWhenLocked: Bool { false }
 }
 
 // MARK: - Tolerant decoding

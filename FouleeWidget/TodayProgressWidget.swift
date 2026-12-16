@@ -14,6 +14,7 @@ struct TodayProgressWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: TodayProvider()) { entry in
             TodayProgressView(entry: entry)
+                .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Aujourd'hui Foulée")
@@ -169,7 +170,9 @@ struct TodayProgressView: View {
             rings(lineWidth: 4, inset: 5).frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 1) {
                 Label("\(entry.steps.groupedText()) / \(entry.stepsGoal.groupedText())", systemImage: MetricID.steps.glyph)
+                    .lockScreenFigure()
                 Label("\(entry.minutes) / \(entry.minutesGoal) min", systemImage: MetricID.minutes.glyph)
+                    .lockScreenFigure()
                 FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.secondary)
             }
             .font(.system(size: 12, weight: .semibold))
@@ -178,6 +181,7 @@ struct TodayProgressView: View {
 
     private var inlineView: some View {
         Label("\(entry.steps.groupedText()) pas · \(entry.minutes) min", systemImage: MetricID.steps.glyph)
+            .lockScreenFigure()
     }
 
     private var smallView: some View {
@@ -202,6 +206,7 @@ struct TodayProgressView: View {
             Circle().fill(color).frame(width: 7, height: 7).widgetAccentable(accentable)
             Text(value).font(.system(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(.white)
+                .lockScreenFigure()
             Text(unit).font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
         }
     }
