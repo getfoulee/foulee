@@ -14,9 +14,13 @@ module Outbox {
 
     //! A few days of sessions (a summary and an end each) and glasses. Past it
     //! the oldest goes: a phone that has not been seen for that long is better
-    //! served by Garmin Connect, which has every session anyway. A hundred
-    //! bytes a message keeps the whole queue within a few kilobytes of Storage.
+    //! served by Garmin Connect, which has every session anyway.
     const CAPACITY = 32;
+
+    //! A summary carries its route, about a kilobyte (#782): 32 of them would
+    //! not fit the background service's memory once loaded. Past this many,
+    //! the oldest summary goes, whatever else waits.
+    const SUMMARY_CAPACITY = 8;
 
     //! What the outbox holds: a message dictionary, its route included.
     typedef Message as Dictionary<String, Number or String or Array<Number>>;
@@ -27,7 +31,7 @@ module Outbox {
         if (messages.size() > CAPACITY) {
             messages = messages.slice(messages.size() - CAPACITY, null);
         }
-        Storage.setValue(KEY_MESSAGES, messages as Storage.ValueType);
+        store(withoutExtraSummaries(messages));
     }
 
     //! The message to send next, or null when everything got through.
@@ -36,12 +40,59 @@ module Outbox {
         return messages.size() > 0 ? messages[0] : null;
     }
 
-    //! Drops the message `peek` returned, once the phone has it. Messages are
-    //! only ever added at the end, so the head is still that one.
-    function dropHead() as Void {
+    //! Drops `sent` once the phone has it, only if it is still the head: the
+    //! open app and the background service may both have sent and dropped in
+    //! between, and a blind drop would lose a message never sent (#782).
+    function dropHead(sent as Message) as Void {
         var messages = load();
-        if (messages.size() > 0) {
-            Storage.setValue(KEY_MESSAGES, messages.slice(1, null) as Storage.ValueType);
+        if (messages.size() > 0 && isSame(messages[0], sent)) {
+            store(messages.slice(1, null));
+        }
+    }
+
+    //! Same type, same instant or id: what tells two messages apart.
+    function isSame(a as Message, b as Message) as Boolean {
+        var keys = ["t", "start", "sent", "id"] as Array<String>;
+        for (var i = 0; i < keys.size(); i += 1) {
+            var left = a.get(keys[i]);
+            var right = b.get(keys[i]);
+            if (left == null ? right != null : !left.equals(right)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    //! Keeps the newest `SUMMARY_CAPACITY` summaries, every other message.
+    function withoutExtraSummaries(messages as Array<Message>) as Array<Message> {
+        var kept = [] as Array<Message>;
+        var summaries = 0;
+        for (var i = messages.size() - 1; i >= 0; i -= 1) {
+            var isSummary = messages[i].hasKey("route");
+            if (isSummary) {
+                summaries += 1;
+            }
+            if (!isSummary || summaries <= SUMMARY_CAPACITY) {
+                kept.add(messages[i]);
+            }
+        }
+        return kept.reverse();
+    }
+
+    //! Writes the queue; a full Storage drops the oldest message and tries
+    //! again rather than throwing (#782), so ending a session never crashes
+    //! the app after its FIT file is saved.
+    function store(messages as Array<Message>) as Void {
+        while (true) {
+            try {
+                Storage.setValue(KEY_MESSAGES, messages as Storage.ValueType);
+                return;
+            } catch (ex) {
+                if (messages.size() == 0) {
+                    return;
+                }
+                messages = messages.slice(1, null);
+            }
         }
     }
 
@@ -65,7 +116,7 @@ function deliverOutbox(next as (Method() as Void)?) as Boolean {
         return false;
     }
     try {
-        Communications.transmit(message as Communications.TransmitType, null, new $.OutboxListener(next));
+        Communications.transmit(message as Communications.TransmitType, null, new $.OutboxListener(message as Outbox.Message, next));
     } catch (ex) {
         return false;
     }
@@ -75,14 +126,16 @@ function deliverOutbox(next as (Method() as Void)?) as Boolean {
 (:background)
 class OutboxListener extends Communications.ConnectionListener {
     private var _next as (Method() as Void)?;
+    private var _sent as Outbox.Message;
 
-    function initialize(next as (Method() as Void)?) {
+    function initialize(sent as Outbox.Message, next as (Method() as Void)?) {
         ConnectionListener.initialize();
+        _sent = sent;
         _next = next;
     }
 
     function onComplete() as Void {
-        Outbox.dropHead();
+        Outbox.dropHead(_sent);
         if (!$.deliverOutbox(_next)) {
             finish();
         }

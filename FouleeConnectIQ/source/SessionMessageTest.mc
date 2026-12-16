@@ -85,11 +85,38 @@ function outboxKeepsTheNewestWithinCapacity(logger as Logger) as Boolean {
     Test.assertEqual(Outbox.load().size(), Outbox.CAPACITY);
     Test.assertEqual((Outbox.peek() as Dictionary)["start"] as Object, 2);
 
-    Outbox.dropHead();
+    // A message the phone did not get leaves the head alone.
+    Outbox.dropHead({"start" => 7});
+    Test.assertEqual((Outbox.peek() as Dictionary)["start"] as Object, 2);
+
+    Outbox.dropHead(Outbox.peek() as Outbox.Message);
     Test.assertEqual((Outbox.peek() as Dictionary)["start"] as Object, 3);
 
     Storage.deleteValue(Outbox.KEY_MESSAGES);
     Test.assert(Outbox.peek() == null);
+    return true;
+}
+
+(:test)
+function outboxKeepsTheNewestSummaries(logger as Logger) as Boolean {
+    Storage.deleteValue(Outbox.KEY_MESSAGES);
+    for (var i = 0; i < Outbox.SUMMARY_CAPACITY + 3; i += 1) {
+        Outbox.enqueue({"t" => "summary", "start" => i, "route" => [1, 2] as Array<Number>});
+        Outbox.enqueue({"t" => "water", "id" => i.format("%d")});
+    }
+    var messages = Outbox.load();
+    var summaries = 0;
+    for (var i = 0; i < messages.size(); i += 1) {
+        if (messages[i].hasKey("route")) {
+            summaries += 1;
+        }
+    }
+    Test.assertEqual(summaries, Outbox.SUMMARY_CAPACITY);
+    Test.assertEqual(messages.size(), Outbox.SUMMARY_CAPACITY + Outbox.SUMMARY_CAPACITY + 3);
+    // The oldest summaries went, the first glass stayed.
+    Test.assertEqual((Outbox.peek() as Dictionary)["t"] as Object, "water");
+
+    Storage.deleteValue(Outbox.KEY_MESSAGES);
     return true;
 }
 
