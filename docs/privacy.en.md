@@ -182,7 +182,8 @@ In both cases, the reading is used to save your outing under the right sport in
 Health. Nothing is sent, nothing is kept outside the session itself.
 
 During a session, the **barometer** of the iPhone and the Apple Watch measures
-the elevation you climb and the elevation you descend. Only these two totals
+the elevation you climb and the elevation you descend, kept in line with the
+altitude the device derives from GPS when it knows it. Only these two totals
 are kept: they are saved with the session in Health, like its distance.
 
 ## What Foulée does not do

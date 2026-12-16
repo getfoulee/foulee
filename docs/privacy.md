@@ -209,7 +209,8 @@ dans Santé. Rien n'est transmis, rien n'est conservé en dehors de la séance
 elle-même.
 
 Pendant une séance, le **baromètre** de l'iPhone et de l'Apple Watch mesure le
-dénivelé que tu gravis et celui que tu descends. Seuls ces deux totaux sont
+dénivelé que tu gravis et celui que tu descends, recalé sur l'altitude que
+l'appareil déduit du GPS quand il la connaît. Seuls ces deux totaux sont
 gardés : ils sont enregistrés avec la séance dans Santé, comme sa distance.
 
 ## Ce que Foulée ne fait pas

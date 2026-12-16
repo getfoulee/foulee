@@ -8,8 +8,11 @@ import Foundation
 ///
 /// The one adapter of `CMAltimeter` in the repository. `ElevationAccumulator`
 /// turns the relative altitude into a climb and a descent, the barometer's
-/// noise left out. Needs `NSMotionUsageDescription`, which the pedometer
-/// already declares.
+/// noise left out, and where the device has it the GPS-corrected absolute
+/// altitude keeps the barometer from drifting (#1287). Both readings come on
+/// the main queue, so the accumulator they share sees them one at a time, on
+/// one clock (`CMLogItem.timestamp`). Needs `NSMotionUsageDescription`, which
+/// the pedometer already declares.
 nonisolated public struct AltitudeClient: Sendable {
     /// Opens the barometer for one outing. Ending the iteration closes it.
     public var updates: @Sendable () -> AsyncStream<Elevation>
@@ -30,9 +33,18 @@ nonisolated public struct AltitudeClient: Sendable {
             var accumulator = ElevationAccumulator()
             altimeter.startRelativeAltitudeUpdates(to: .main) { data, _ in
                 guard let data else { return }
-                continuation.yield(accumulator.add(relativeAltitude: data.relativeAltitude.doubleValue))
+                continuation.yield(accumulator.add(relativeAltitude: data.relativeAltitude.doubleValue, at: data.timestamp))
             }
-            continuation.onTermination = { _ in altimeter.stopRelativeAltitudeUpdates() }
+            if CMAltimeter.isAbsoluteAltitudeAvailable() {
+                altimeter.startAbsoluteAltitudeUpdates(to: .main) { data, _ in
+                    guard let data else { return }
+                    continuation.yield(accumulator.add(absoluteAltitude: data.altitude, accuracy: data.accuracy, at: data.timestamp))
+                }
+            }
+            continuation.onTermination = { _ in
+                altimeter.stopRelativeAltitudeUpdates()
+                altimeter.stopAbsoluteAltitudeUpdates()
+            }
         }
     }
 
