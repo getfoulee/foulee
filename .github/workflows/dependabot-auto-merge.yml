@@ -14,6 +14,7 @@ jobs:
   auto-merge:
     name: Enable auto-merge
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Both the PR's author and the event's actor: a human pushing to a
     # Dependabot branch must not get their change auto-merged.
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'

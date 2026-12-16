@@ -20,6 +20,7 @@ jobs:
   changes:
     name: Changes
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
@@ -111,6 +112,7 @@ jobs:
     # Same image as the platform jobs: the release scripts are type-checked
     # with this runner's swiftc, which must be the one that ships the app.
     runs-on: xcode-27
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -153,6 +155,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.store == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -172,6 +175,7 @@ jobs:
     # moves the runner image under us without a commit. This job only needs
     # python3, so bumping it is a one-line, deliberate change.
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -237,6 +241,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -273,6 +278,7 @@ jobs:
     # tops out at Xcode 26.6, and Xcode 27 does not run on macos-15 at all
     # (it needs macOS Tahoe 26.6).
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -382,6 +388,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -504,6 +511,7 @@ jobs:
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.apple == 'true'
     runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -546,7 +554,10 @@ jobs:
             --repo peripheryapp/periphery \
             --pattern 'periphery-3.8.0.zip' \
             --dir "$HOME/periphery"
-          (cd "$HOME/periphery" && unzip -o periphery-3.8.0.zip)
+          # The release asset's own digest (#788): a swapped zip fails here.
+          (cd "$HOME/periphery" \
+            && echo "07d4e286e31dd79164df39097e0b59f533c94badbe18158464a455ea88a166d7  periphery-3.8.0.zip" | shasum -a 256 -c - \
+            && unzip -o periphery-3.8.0.zip)
           # The binary loads libIndexStore.dylib from alongside itself.
           echo "$HOME/periphery" >> "$GITHUB_PATH"
 
@@ -573,6 +584,7 @@ jobs:
     needs: [changes, lint, store, connectiq, connectiq-build, kit, ios, duo, watchos, deadcode]
     if: always()
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Every platform passed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0

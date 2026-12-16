@@ -56,6 +56,7 @@ jobs:
     needs: notes
     # Same image and Xcode as CI (issue #404): what ships is what was tested.
     runs-on: xcode-27
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,12 +103,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p fastlane
-          echo "$ASC_KEY_P8_BASE64" | base64 --decode > fastlane/asc_key.p8
-          echo "$DIST_CERT_P12_BASE64" | base64 --decode > fastlane/dist_cert.p12
+          (umask 077 && echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc_key.p8")
+          (umask 077 && echo "$DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist_cert.p12")
           # Optional dev cert: lets cloud signing reuse a persistent identity
           # instead of minting a throwaway one every run (cert-limit leak).
           if [ -n "${DEV_CERT_P12_BASE64:-}" ]; then
-            echo "$DEV_CERT_P12_BASE64" | base64 --decode > fastlane/dev_cert.p12
+            (umask 077 && echo "$DEV_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dev_cert.p12")
           fi
           printf 'DEVELOPMENT_TEAM = %s\n' "$DEVELOPMENT_TEAM" > Local.xcconfig
 
@@ -120,10 +121,10 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_PATH: ${{ github.workspace }}/fastlane/asc_key.p8
-          DIST_CERT_PATH: ${{ github.workspace }}/fastlane/dist_cert.p12
+          ASC_KEY_PATH: ${{ runner.temp }}/asc_key.p8
+          DIST_CERT_PATH: ${{ runner.temp }}/dist_cert.p12
           DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
-          DEV_CERT_PATH: ${{ github.workspace }}/fastlane/dev_cert.p12
+          DEV_CERT_PATH: ${{ runner.temp }}/dev_cert.p12
           DEV_CERT_PASSWORD: ${{ secrets.DEV_CERT_PASSWORD }}
           DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
           FOULEE_MARKETING_VERSION: ${{ steps.ver.outputs.marketing }}
@@ -132,7 +133,7 @@ jobs:
 
       - name: Tidy signing assets
         if: always()
-        run: rm -f fastlane/asc_key.p8 fastlane/dist_cert.p12 fastlane/dev_cert.p12 Local.xcconfig
+        run: rm -f "$RUNNER_TEMP/asc_key.p8" "$RUNNER_TEMP/dist_cert.p12" "$RUNNER_TEMP/dev_cert.p12" Local.xcconfig
 
   # After TestFlight: a version that never built gets no release. Re-running
   # the job rewrites the notes rather than failing on a release that exists.
