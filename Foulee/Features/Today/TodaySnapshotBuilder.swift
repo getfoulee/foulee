@@ -1,0 +1,130 @@
+import FouleeDomain
+import Foundation
+
+/// How the home's day is derived: today's counters and the history, measured
+/// against the goals and active days the user picked, at one instant. Pure, so
+/// `TodayStore` keeps only the reading and the publishing.
+nonisolated struct TodaySnapshotBuilder {
+    var stepsGoal: Int
+    var minutesGoal: Int
+    var activeDays: Set<Weekday>
+    var walkWindowStart: DateComponents?
+    /// The first day Santé shares, when only part of the history is (#1055).
+    var historyStart: Date?
+    /// The instant the whole screen answers for (see `TodayStore.date`).
+    var now: Date
+
+    /// The day from this pass's counters and history.
+    func snapshot(metrics: HealthMetrics, history: [DailyMinutes], weather: WeatherSnapshot) -> TodaySnapshot {
+        day(
+            date: now,
+            counters: metrics,
+            history: history,
+            weather: weather,
+            weekMinutes: currentWeekMinutes(history: history)
+        )
+    }
+
+    /// `shown` measured against new goals or active days: the ring threshold
+    /// and which missed days break the streak both change, so the streaks are
+    /// recomputed from `history` rather than copied. The figures, the weather
+    /// and the week stay as they were read.
+    func rederived(_ shown: TodaySnapshot, history: [DailyMinutes]) -> TodaySnapshot {
+        let counters = HealthMetrics(
+            steps: shown.steps,
+            distanceKm: shown.distanceKm,
+            activeMinutes: shown.minutes,
+            activeCalories: shown.calories
+        )
+        return day(date: shown.date, counters: counters, history: history, weather: shown.weather, weekMinutes: shown.weekMinutes)
+    }
+
+    /// The day as the widgets were last given it (#910), so a cold launch
+    /// shows figures at its first frame instead of « Connexion à Santé… »
+    /// while Santé, the GPS and WeatherKit answer. Yesterday's figures read as
+    /// zeros, as in the widgets; the streak stands. `nil` on the very first
+    /// launch, which has nothing to show yet.
+    func lastKnown(_ stored: WidgetSnapshot?) -> TodaySnapshot? {
+        guard let stored else { return nil }
+        let day = stored.zeroedIfStale(today: Calendar.current.startOfDay(for: now))
+        return TodaySnapshot(
+            date: now,
+            steps: day.steps,
+            stepsGoal: stepsGoal,
+            minutes: day.minutes,
+            minutesGoal: minutesGoal,
+            distanceKm: day.distanceKm,
+            calories: day.calories,
+            streak: day.streak,
+            bestStreak: day.streak,
+            weather: TodayWeatherLoader.unavailable,
+            weekMinutes: [],
+            walkWindowStart: walkWindowStart,
+            hasWalkedToday: day.minutes >= minutesGoal,
+            isRestDay: false,
+            isLastKnown: true
+        )
+    }
+
+    private func day(
+        date: Date,
+        counters: HealthMetrics,
+        history: [DailyMinutes],
+        weather: WeatherSnapshot,
+        weekMinutes: [Int]
+    ) -> TodaySnapshot {
+        TodaySnapshot(
+            date: date,
+            steps: counters.steps,
+            stepsGoal: stepsGoal,
+            minutes: counters.activeMinutes,
+            minutesGoal: minutesGoal,
+            distanceKm: counters.distanceKm,
+            calories: counters.activeCalories,
+            streak: StreakCalculator.current(history: history, goalMinutes: minutesGoal, activeDays: activeDays, today: now),
+            bestStreak: StreakCalculator.best(
+                history: history,
+                goalMinutes: minutesGoal,
+                activeWeekdays: activeDays.calendarWeekdays
+            ),
+            streakLimit: streakLimit(history: history),
+            weather: weather,
+            weekMinutes: weekMinutes,
+            walkWindowStart: walkWindowStart,
+            hasWalkedToday: counters.activeMinutes >= minutesGoal,
+            isRestDay: isTodayRestDay
+        )
+    }
+
+    /// What `historyStart` does to the streak drawn from `history` (#1055).
+    private func streakLimit(history: [DailyMinutes]) -> StreakLimit {
+        guard historyStart != nil else { return .none }
+        let reaches = StreakCalculator.reachesHistoryStart(
+            history: history,
+            goalMinutes: minutesGoal,
+            activeDays: activeDays,
+            today: now,
+            readsFrom: historyStart
+        )
+        return reaches ? .streakAndRecord : .recordOnly
+    }
+
+    /// Today isn't one of the user's active weekdays — no walk is planned.
+    private var isTodayRestDay: Bool {
+        let weekday = Calendar.current.component(.weekday, from: now)
+        return !activeDays.calendarWeekdays.contains(weekday)
+    }
+
+    /// Minutes for Monday → Sunday of the **current** ISO week — the « Semaine »
+    /// tab's minutes tile and the widgets. Days that haven't
+    /// happened yet (and days missing from the history) come out as 0.
+    private func currentWeekMinutes(history: [DailyMinutes]) -> [Int] {
+        let calendar = Calendar.iso8601Monday
+        let byDay = Dictionary(uniqueKeysWithValues: history.map {
+            (calendar.startOfDay(for: $0.date), $0.minutes)
+        })
+        let days = ISOWeek.days(containing: now, calendar: calendar)
+        guard days.count == 7 else { return Array(repeating: 0, count: 7) }
+        return days.map { byDay[$0] ?? 0 }
+    }
+}

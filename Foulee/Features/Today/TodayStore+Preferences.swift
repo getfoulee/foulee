@@ -3,8 +3,7 @@ import Foundation
 
 /// The mirrored copy of the user's preferences: what the store derives from it,
 /// and the gate that decides whether a change is worth re-deriving and
-/// publishing. Split out of `TodayStore.swift` for the same reason
-/// `TodayStore+WidgetPublication.swift` is — that file is at the length limit.
+/// publishing.
 extension TodayStore {
     /// The favourites as the walk / run / both mode the widgets and the Watch
     /// payload still speak in.

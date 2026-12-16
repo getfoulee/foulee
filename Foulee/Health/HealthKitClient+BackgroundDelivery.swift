@@ -155,7 +155,7 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     //
     // Tied to the same `if let` on purpose. A refused leg keeps the stored
     // counter, so it must keep the stored floor too — that number may hold a
-    // post-walk overlay (#158) this process knows nothing about, `pendingWalk`
+    // post-walk overlay (#158) this process knows nothing about, the pending walk
     // living in `TodayStore`'s memory. On a leg HealthKit *did* answer the walk
     // component goes, exactly as the counter itself does: `max(measured,
     // overlay)` has already dropped the walk lift from the total here, and a
