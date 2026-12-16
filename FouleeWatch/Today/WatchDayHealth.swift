@@ -1,0 +1,67 @@
+import FouleeDomain
+import FouleeHealth
+@preconcurrency import HealthKit
+
+/// The watch home's only contact with Santé (#789): today's sums, the water
+/// observer, the glass it writes and the authorization they need.
+///
+/// A struct of closures, like `WorkoutEngine` for the session, so
+/// `WatchTodayStore` is driven by a fake in tests: its reads, its denial and
+/// its failed saves are otherwise reachable only on a wrist.
+nonisolated struct WatchDayHealth: Sendable {
+    var isAvailable: @MainActor () -> Bool
+    /// Raises the authorization question. The live one asks once per process
+    /// (#1067): once answered, asking again changes nothing and costs a round
+    /// trip to Santé.
+    var requestAccess: @MainActor () async -> Void
+    /// The user explicitly refused writing `dietaryWater`. Read denial is not
+    /// detectable (queries just return zeros, by HealthKit design).
+    var waterWriteDenied: @MainActor () -> Bool
+    /// Today's total of a metric, or nil when HealthKit can't answer.
+    var sumToday: @MainActor (_ metric: MetricID) async -> Double?
+    /// Today's water in millilitres, or nil when HealthKit can't answer.
+    var waterToday: @MainActor () async -> Double?
+    /// Writes one glass now, without asking for access first.
+    var logGlass: @MainActor (_ milliliters: Int) async -> WaterLogOutcome
+    /// Registers `onChange` for every change to `dietaryWater` in Santé,
+    /// including water synced in from the iPhone. Never removed.
+    var observeWater: @MainActor (_ onChange: @escaping @Sendable () -> Void) -> Void
+}
+
+extension WatchDayHealth {
+    /// The real one: one `HKHealthStore` and one authorization request for
+    /// the whole process.
+    static let live: WatchDayHealth = {
+        let store = HKHealthStore()
+        let access = AccessOnce()
+        let waterType = HKQuantityType(.dietaryWater)
+        let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union([waterType])
+        return WatchDayHealth(
+            isAvailable: { HKHealthStore.isHealthDataAvailable() },
+            requestAccess: {
+                guard !access.requested else { return }
+                access.requested = true
+                _ = try? await store.requestAuthorization(toShare: [waterType], read: readTypes)
+            },
+            waterWriteDenied: { store.authorizationStatus(for: waterType) == .sharingDenied },
+            sumToday: { metric in await HealthKitTodaySums.sumIfAvailable(metric, store: store) },
+            waterToday: {
+                await HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
+            },
+            // The one write both devices share (#1067).
+            logGlass: { milliliters in await WaterLog.logGlass(milliliters, store: store, asksAccess: false) },
+            observeWater: { onChange in
+                let query = HKObserverQuery(sampleType: waterType, predicate: nil) { _, completion, _ in
+                    onChange()
+                    completion()
+                }
+                store.execute(query)
+            }
+        )
+    }()
+}
+
+/// Whether Santé was already asked in this process.
+private final class AccessOnce {
+    var requested = false
+}

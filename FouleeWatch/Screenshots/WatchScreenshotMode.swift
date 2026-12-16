@@ -12,10 +12,11 @@ import os
 /// launch argument below, which a normal launch never carries.
 ///
 /// What it does, once both locks are open, is *nothing by itself*: it is a flag.
-/// The watch has no dependency container to swap — `WatchTodayStore` reads
-/// `HKHealthStore` directly — so instead of a facade shipped in Release, each
-/// of the watch's HealthKit entry points takes one `#if DEBUG` early return on
-/// this flag:
+/// The watch has no dependency container to swap — `WatchTodayStore` gets
+/// the live `WatchDayHealth` from `WatchRootView`, which no launch argument
+/// reaches — so instead of a seeded facade shipped in Release, each of the
+/// watch's HealthKit entry points takes one `#if DEBUG` early return on this
+/// flag:
 ///
 /// * `WatchTodayStore.load()` — serves `ScreenshotSeed` instead of querying.
 /// * `WatchTodayStore.refreshForSession()` — the same, for the « Journée » page

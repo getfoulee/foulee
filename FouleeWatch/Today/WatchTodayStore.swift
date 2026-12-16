@@ -1,6 +1,5 @@
-import FouleeHealth
 import FouleeDomain
-@preconcurrency import HealthKit
+import Foundation
 import Observation
 import WidgetKit
 
@@ -45,21 +44,19 @@ final class WatchTodayStore {
     /// Set when the last glass failed to save — cleared on the next success.
     private(set) var hydrationError: String?
 
-    @ObservationIgnored private let store = HKHealthStore()
-    /// Santé is asked once per launch, not at every load and every glass (#1067).
-    @ObservationIgnored private var accessRequested = false
+    /// Santé, behind a facade a test can fake (#789). It asks for access once
+    /// per launch, not at every load and every glass (#1067).
+    @ObservationIgnored private let health: WatchDayHealth
     /// Guards against an older in-flight `load()` overwriting a newer one (the
     /// same race the phone's HydrationStore has — see its `refreshGeneration`).
     @ObservationIgnored private var loadGeneration = 0
-    @ObservationIgnored private var waterObserver: HKObserverQuery?
-    private static let waterType = HKQuantityType(.dietaryWater)
+    @ObservationIgnored private var isObservingWater = false
     /// Raw HKError descriptions are technical noise on a watch card — a fixed
     /// message tells the user what matters: it didn't count.
     private static let saveFailedMessage = String(localized: "Verre non enregistré — réessaie")
 
-    private static let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union([waterType])
-
-    init() {
+    init(health: WatchDayHealth = .live) {
+        self.health = health
         // The phone's state is a synchronous read of the App Group: taken
         // here, the first frame already shows the real streak and the
         // hydration card instead of « 0 j » and a card that arrives late (#915).
@@ -99,20 +96,18 @@ final class WatchTodayStore {
         // registration a capture run has no business making.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
-        guard waterObserver == nil, HKHealthStore.isHealthDataAvailable() else { return }
-        let query = HKObserverQuery(sampleType: Self.waterType, predicate: nil) { [weak self] _, completion, _ in
+        guard !isObservingWater, health.isAvailable() else { return }
+        health.observeWater { [weak self] in
             Task { @MainActor in await self?.load() }
-            completion()
         }
-        store.execute(query)
-        waterObserver = query
+        isObservingWater = true
     }
 
     func load() async {
         #if DEBUG
         // Capture mode (issue #239) — the one branch in this file's production
         // path. It returns before the phone payload is read and before
-        // `HKHealthStore` is touched at all: no authorization request, no
+        // Santé is touched at all: no authorization request, no
         // query, nothing written. Split into `applyScreenshotSeed()` so a test
         // can drive it without activating the mode process-wide.
         if WatchScreenshotMode.isActive {
@@ -128,15 +123,15 @@ final class WatchTodayStore {
         // Streak + goals come from the phone (source of truth).
         applySync()
 
-        guard HKHealthStore.isHealthDataAvailable() else { return }
-        await requestAccessOnce()
-        waterDenied = store.authorizationStatus(for: Self.waterType) == .sharingDenied
+        guard health.isAvailable() else { return }
+        await health.requestAccess()
+        waterDenied = health.waterWriteDenied()
 
         async let stepsValue = sumToday(.steps)
         async let minutesValue = sumToday(.minutes)
         async let distanceValue = sumToday(.distance)
         async let caloriesValue = sumToday(.calories)
-        async let waterValue = HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
+        async let waterValue = health.waterToday()
 
         let newSteps = await stepsValue
         let newMinutes = await minutesValue
@@ -206,7 +201,7 @@ final class WatchTodayStore {
         stepsGoal = sync?.stepsGoal ?? WatchSyncPayload.defaultStepsGoal
         minutesGoal = sync?.minutesGoal ?? WatchSyncPayload.defaultMinutesGoal
 
-        guard HKHealthStore.isHealthDataAvailable() else { return }
+        guard health.isAvailable() else { return }
         // Shares `load()`'s generation counter rather than keeping its own: the
         // two write the same properties, and a `load()` triggered by the water
         // observer can land in the middle of this one.
@@ -233,10 +228,9 @@ final class WatchTodayStore {
         // reproducible anyway.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
-        guard HKHealthStore.isHealthDataAvailable() else { return }
-        await requestAccessOnce()
-        // The one write both devices share (#1067).
-        switch await WaterLog.logGlass(hydrationGlassML, store: store, asksAccess: false) {
+        guard health.isAvailable() else { return }
+        await health.requestAccess()
+        switch await health.logGlass(hydrationGlassML) {
         case .logged:
             waterDenied = false
             hydrationError = nil
@@ -253,14 +247,6 @@ final class WatchTodayStore {
         await refreshWater()
     }
 
-    /// Raises the authorization question the first time only: once answered,
-    /// asking again changes nothing and costs a round trip to Santé.
-    private func requestAccessOnce() async {
-        guard !accessRequested else { return }
-        accessRequested = true
-        _ = try? await store.requestAuthorization(toShare: [Self.waterType], read: Self.readTypes)
-    }
-
     /// Re-read today's water, and nothing else.
     ///
     /// Logging a glass changes one number, so `load()` — authorization plus
@@ -272,10 +258,10 @@ final class WatchTodayStore {
     /// No capture-mode guard, and it needs none: the only caller returns before
     /// this line when the mode is on.
     private func refreshWater() async {
-        guard HKHealthStore.isHealthDataAvailable() else { return }
+        guard health.isAvailable() else { return }
         loadGeneration += 1
         let generation = loadGeneration
-        let value = await HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
+        let value = await health.waterToday()
         guard generation == loadGeneration, let value else { return }
         waterML = Int(value)
     }
@@ -316,6 +302,6 @@ final class WatchTodayStore {
 
     /// Today's total of `metric`, or nil when HealthKit can't answer.
     private func sumToday(_ metric: MetricID) async -> Double? {
-        await HealthKitTodaySums.sumIfAvailable(metric, store: store)
+        await health.sumToday(metric)
     }
 }
