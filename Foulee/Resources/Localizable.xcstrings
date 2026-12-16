@@ -1187,6 +1187,16 @@
         }
       }
     },
+    "Appuie sur START" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press START"
+          }
+        }
+      }
+    },
     "Carte complète" : {
       "localizations" : {
         "en" : {
@@ -1233,6 +1243,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a photo"
+          }
+        }
+      }
+    },
+    "Compris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
           }
         }
       }
@@ -1881,6 +1901,16 @@
         }
       }
     },
+    "Ouvre Foulée sur ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Foulée on your watch"
+          }
+        }
+      }
+    },
     "Objectif atteint" : {
       "localizations" : {
         "en" : {
@@ -2251,6 +2281,26 @@
         }
       }
     },
+    "Sur ma %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On my %@"
+          }
+        }
+      }
+    },
+    "Sur ta %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your %@"
+          }
+        }
+      }
+    },
     "Série : %lld jours" : {
       "localizations" : {
         "en" : {
@@ -2267,6 +2317,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your watch records runs, rides, strength, intervals…"
+          }
+        }
+      }
+    },
+    "Ta montre mesure mieux ta sortie : cardio et parcours. L'iPhone ne peut pas la lancer à ta place." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch measures your outing better: heart rate and route. The iPhone can't start it for you."
+          }
+        }
+      }
+    },
+    "Ta sortie s'affiche ici, avec l'heure de sa dernière mise à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your outing shows here, with the time of its last update"
           }
         }
       }

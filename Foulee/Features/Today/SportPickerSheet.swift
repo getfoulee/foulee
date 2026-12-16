@@ -78,26 +78,6 @@ struct SportPickerSheet: View {
     }
 }
 
-/// The way to another sport than the last one (#743): one line under the
-/// home's buttons, so the usual sport stays one tap away.
-struct OtherSportButton: View {
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label("Autre sport", systemImage: FouleeIcon.otherSport)
-                .font(FouleeFont.callout.weight(.semibold))
-                .foregroundStyle(ReadablePalette.purpleText)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                // The whole line takes the tap, not only the glyphs: a plain
-                // button hit-tests its content, which left a thin target.
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(TodayAccessibility.otherSport)
-    }
-}
-
 /// One sport. Internal so a test can reach its tap through the `ForEach`.
 struct SportPickerRow: View {
     var sport: SessionActivity
