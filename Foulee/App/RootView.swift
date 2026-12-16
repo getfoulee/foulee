@@ -76,6 +76,7 @@ struct RootView: View {
                 // Settings, changes no preference either, yet the schedule
                 // must follow. Every sync replaces its requests: idempotent.
                 Task { await syncReminders() }
+                Task { await forgetDeletedWorkouts() }
             default:
                 break
             }
@@ -108,6 +109,13 @@ struct RootView: View {
         let interval = preferences.hydrationIntervalMinutes
         let snooze = preferences.hydrationSnoozeMinutes
         return "\(on):\(start):\(end):\(interval):\(snooze)"
+    }
+
+    /// The sets of the sessions deleted from Santé since the last foreground
+    /// go with them (#890). A failed read leaves them for the next one.
+    private func forgetDeletedWorkouts() async {
+        guard preferences.hasCompletedOnboarding else { return }
+        try? await WorkoutDeletionStore.forgetDeleted(reading: healthWorkouts.workoutChanges)
     }
 
     private func syncReminders() async {

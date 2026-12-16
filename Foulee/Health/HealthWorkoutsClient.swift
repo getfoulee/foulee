@@ -34,6 +34,13 @@ nonisolated struct HealthWorkoutsClient: Sendable {
     /// can be, HealthKit refuses the others.
     var deleteWorkouts: @Sendable (_ ids: [UUID]) async throws -> Void
         = { _ in }
+
+    /// What changed among Santé's workouts since `anchor` (#890): those
+    /// added with an outing leg, those deleted, from any app, and the
+    /// anchor of the next read. `nil` reads every workout. Nothing changes
+    /// by default.
+    var workoutChanges: @Sendable (_ anchor: Data?) async throws -> WorkoutChanges
+        = { WorkoutChanges(added: [], deleted: [], anchor: $0) }
 }
 
 nonisolated extension HealthWorkoutsClient: DependencyKey {

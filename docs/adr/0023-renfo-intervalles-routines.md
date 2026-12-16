@@ -56,4 +56,4 @@ Deux limites des API d'Apple décident de la forme :
 
 - **Ce qui ne se vérifie que sur appareil** : les vibrations du repos et des intervalles, le décompte poignet baissé, les segments tels que Santé les liste, la livraison du détail et des routines par WatchConnectivity.
 - **Hors périmètre** : le comptage automatique des répétitions (l'accéléromètre, sans API publique), et Garmin, dont les montres ont déjà leur app Musculation.
-- **À suivre** : une séance supprimée de Santé garde son détail sur l'iPhone. Rien dans l'app n'observe encore les suppressions (`HKAnchoredObjectQuery`) ; voir #890.
+- **Une séance supprimée de Santé perd son détail** (#890). À chaque retour au premier plan, l'iPhone lit les séances ajoutées et supprimées depuis la dernière lecture (`HKAnchoredObjectQuery`, ancre gardée sur l'iPhone). Santé ne nomme une séance supprimée que par son UUID : l'iPhone garde donc le lien entre l'UUID de chaque séance et sa jambe (`WorkoutLegLedger`, au plus 2 000 séances). Une séance qu'il n'a jamais vue, ou dont la jambe est encore portée par une autre séance, ne fait rien oublier.
