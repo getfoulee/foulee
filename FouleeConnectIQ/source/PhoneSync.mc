@@ -29,6 +29,12 @@ module PhoneSync {
         if (!MESSAGE_TYPE.equals(message.get("t")) || !SCHEMA_VERSION.equals(message.get("v"))) {
             return null;
         }
+        return fields(message);
+    }
+
+    //! Each field forced to its type: a missing or mistyped one becomes zero
+    //! or false, never null, so the screens can compare and negate them.
+    function fields(message as Dictionary<String, Object?>) as Dictionary<String, Number or Boolean or String> {
         return {
             "streak" => DailySnapshot.asCount(message.get("streak")),
             "minutesGoal" => DailySnapshot.asCount(message.get("minutesGoal")),
@@ -55,11 +61,13 @@ module PhoneSync {
     }
 
     //! The last state the phone sent, or null before the first one: the watch
-    //! then says so instead of showing a streak of zero.
+    //! then says so instead of showing a streak of zero. Re-forced field by
+    //! field (#781): a state an older build stored, or one missing a key,
+    //! would otherwise hand the screens a null to compare and crash them.
     function load() as Dictionary<String, Number or Boolean or String>? {
         var stored = Storage.getValue(KEY_STATE);
         if (stored instanceof Lang.Dictionary) {
-            return stored as Dictionary<String, Number or Boolean or String>;
+            return fields(stored as Dictionary<String, Object?>);
         }
         return null;
     }
