@@ -187,6 +187,11 @@ home back after a minute without news (fifteen when paused), or at once with
 - « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Apparence › « Parcours partagé » shows the full map, hides the first and last 200 m, or draws the route alone; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
+**The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): violet says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
+- The home's top card has one main button and the other starts as links; when it scrolls away, a capsule keeps « Démarrer » at the bottom. The « Ta journée » widget starts the last sport and logs a glass.
+- During an outing, the ring counts down to the goal (« 9 min avant ton objectif »), on the Lock Screen too, and the block under the duration leads with the sport's own figure: the live pace on foot, the climb on a hike, the speed on a bike, the estimated calories in a gym. « Arrêter » is held about a second.
+- The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « Terminer » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every outing of the week or the month.
+
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
 « Ouvrir Santé » or « Ouvrir les réglages ». A watch outing under 5 % battery
