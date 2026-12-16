@@ -75,13 +75,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée uses your location to show the weather where you are."
+            "value" : "Foulée uses your location to show the weather where you are and, during your outing, to draw your route on the map."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée utilise ta position pour afficher la météo à ton endroit."
+            "value" : "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur le plan."
           }
         }
       }

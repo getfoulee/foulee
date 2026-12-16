@@ -75,8 +75,11 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // quatre autres alertes (#222) : tutoiement, « sortie », aucun sport nommé.
     "NSMotionUsageDescription":
         "Foulée compte tes pas en direct pendant ta sortie, et reconnaît si tu as marché ou couru.",
+    // Both real uses of the location (#780): the weather, and the route
+    // recorded during an outing (`RouteRecorder`). Same wording as the
+    // watch's prompt below.
     "NSLocationWhenInUseUsageDescription":
-        "Foulée utilise ta position pour afficher la météo à ton endroit.",
+        "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur le plan.",
     "NSSupportsLiveActivities": true,
     // Only standard HTTPS/system crypto — declare export-compliance exemption
     // so TestFlight builds skip the manual encryption question on every upload.
