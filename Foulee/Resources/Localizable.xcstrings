@@ -2331,6 +2331,16 @@
         }
       }
     },
+    "avant l'objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to your goal"
+          }
+        }
+      }
+    },
     "avant ton objectif" : {
       "localizations" : {
         "en" : {

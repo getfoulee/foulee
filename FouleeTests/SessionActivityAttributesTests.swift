@@ -28,7 +28,8 @@ struct SessionActivityAttributesTests {
         #expect(attributes.showsElevation)
         #expect(attributes.headlineMetric == .distance)
         #expect(attributes.cellMetrics == [.steps, .calories])
-        #expect(attributes.rowMetrics == [.steps, .distance])
+        // A run's pace takes the steps' place (#1214).
+        #expect(attributes.rowMetrics == (activity.sport.descriptor.gait == .run ? [.distance] : [.steps, .distance]))
     }
 
     @Test(
@@ -121,5 +122,31 @@ struct SessionActivityAttributesTests {
         #expect(ride.rowTexts(state).last == "24\u{00A0}km/h")
         #expect(SessionActivityAttributes(goalMinutes: 30, activity: .walking).showsSpeed == false)
         #expect(SessionActivityAttributes(goalMinutes: 30, activity: .walking).rowTexts(state).count == 2)
+    }
+
+    @Test("A run tells its pace in its steps' place (#1214)")
+    func runPace() {
+        var paced = state
+        paced.recentPaceSecondsPerKm = 332
+        let run = SessionActivityAttributes(goalMinutes: 30, activity: .running)
+        #expect(run.showsPace)
+        #expect(run.rowMetrics == [.distance])
+        #expect(run.rowTexts(paced).count == 2)
+        #expect(run.rowTexts(state).last == "—")
+        let walk = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
+        #expect(!walk.showsPace)
+        #expect(walk.rowMetrics == [.steps, .distance])
+    }
+
+    @Test("The ring counts the minutes left to the goal (#1214)")
+    func minutesLeft() {
+        let attributes = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
+        #expect(attributes.minutesLeft(state) == 20)
+        #expect(!attributes.isGoalReached(state))
+        #expect(attributes.goalReachedAt(state) == Date(timeIntervalSinceReferenceDate: 1_800))
+        var done = state
+        done.elapsed = 1_830
+        #expect(attributes.minutesLeft(done) == 0)
+        #expect(attributes.isGoalReached(done))
     }
 }
