@@ -18,7 +18,7 @@ nonisolated private let recomputeInFlight = OSAllocatedUnfairLock(initialState: 
 /// publish a zero streak).
 ///
 /// Same history window, same merge and the same `StreakCalculator` entry point
-/// as `TodayStore.makeSnapshot`, so the background value can't drift from the
+/// as `TodaySnapshotBuilder`, so the background value can't drift from the
 /// one the app shows; and the same « at least » when Santé shares only part
 /// of the history (#1149).
 nonisolated func recomputedBackgroundStreak(

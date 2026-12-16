@@ -29,8 +29,8 @@ final class TodayStore {
     /// "refusées dans Réglages" instead of a lying "activés".
     private(set) var notificationsAuthorizationStatus: UNAuthorizationStatus = .notDetermined
 
-    /// Tells the weather sheet a refused location from a silent WeatherKit (#611).
-    private(set) var locationAccess = Access.unknown
+    /// The forecast and the location access the weather sheet explains.
+    let weather = TodayWeatherLoader()
 
     /// Garmin-only setup whose day looks behind — see `GarminFreshness`. The
     /// screen then shows "Ouvre Garmin Connect" instead of Apple-Watch-flavoured
@@ -43,19 +43,13 @@ final class TodayStore {
     @ObservationIgnored
     @Dependency(\.notifications) private var notifications
 
-    @ObservationIgnored
-    @Dependency(\.location) private var location
-
-    @ObservationIgnored
-    @Dependency(\.weather) private var weather
-
     /// The store's only clock. Everything dated — the header's day, which days
     /// the streak counts back over, which ISO week the bars show — reads it, so
     /// the whole screen answers for one instant. Production still gets
     /// `Date.now` (that is the live generator); a test, and the screenshot mode
     /// of issue #235, can pin the day the screen thinks it is.
     @ObservationIgnored
-    @Dependency(\.date) private var date
+    @Dependency(\.date) var date
     @ObservationIgnored @Dependency(\.continuousClock) var continuousClock
 
     /// Mirror of the user's preferences. TodayScreen calls
@@ -81,7 +75,7 @@ final class TodayStore {
     /// streaks immediately when the goal or active days change.
     @ObservationIgnored private var cachedHistory: [DailyMinutes] = []
     /// The first day Santé shares, when only part of the history is (#1055).
-    @ObservationIgnored var historyStart: Date?
+    @ObservationIgnored private var historyStart: Date?
 
     /// Whether the streak currently on screen was measured at all: the history
     /// was read, or an earlier read left a cache to carry forward. False on a
@@ -102,47 +96,12 @@ final class TodayStore {
     /// Long-lived subscription to HealthKit changes (live step updates).
     @ObservationIgnored var observerTask: Task<Void, Never>?
 
-    /// Optimistic overlay applied right after a walk so the home + widgets show
-    /// it instantly. The iPhone takes up to a minute to flush a walk's steps and
-    /// distance into HealthKit, and waiting for that is what made the dashboard
-    /// feel stale. `target` is the total we expect once HealthKit catches up
-    /// (pre-walk baseline + the walk's own measurement); we display
-    /// `max(healthKit, target)`, so the overlay dissolves by itself the moment
-    /// HealthKit reaches it — it can never double-count. Only steps + distance,
-    /// which the walk measures directly; minutes/calories stay HealthKit-driven
-    /// (faking exercise minutes could falsely complete a streak).
-    struct PendingSession {
-        var targetSteps: Int
-        var targetDistanceKm: Double
-        /// startOfDay when the walk was registered — the overlay is only
-        /// meaningful for that day's totals.
-        var day: Date
-        var registeredAt: Date
-    }
-    @ObservationIgnored private(set) var pendingWalk: PendingSession?
+    /// The walk baseline and the post-walk overlay (see `PendingWalkTracker`).
+    @ObservationIgnored private(set) var walk = PendingWalkTracker()
+    @ObservationIgnored let garmin = TodayGarminOverlay()
 
-    @ObservationIgnored private var walkBaselineSteps = 0
     /// The day as the outing started (#1212): the end adds the outing's own.
-    @ObservationIgnored private(set) var walkGoalDay: FinishedOutingGoal.Day?
-    @ObservationIgnored private var walkBaselineDistanceKm = 0.0
-
-    /// Last raw HealthKit totals (no overlay applied), so `walkWillStart`
-    /// baselines on real data — a snapshot-based baseline would compound the
-    /// previous walk's overlay into the next walk's target.
-    @ObservationIgnored private var lastRawMetrics: HealthMetrics = .zero
-
-    /// The day `lastRawMetrics` was measured on. Kept because that baseline
-    /// survives failed reads (issue #203): without a stamp, an evening total
-    /// would baseline a walk taken after midnight and the overlay would show
-    /// yesterday's steps plus the walk as today's — for as long as the reads
-    /// keep failing, and beyond, since a caught-up read can't retire a target
-    /// that high.
-    @ObservationIgnored private var lastRawMetricsDay: Date?
-
-    /// The overlay is a short-lived patch while HealthKit reconciles a walk,
-    /// not a durable state — past this, trust HealthKit even if it never
-    /// reaches the target.
-    private static let pendingWalkLifetime: TimeInterval = 60 * 60
+    var walkGoalDay: FinishedOutingGoal.Day? { walk.goalDay }
 
     /// Copy goal + window from the user's preferences. Re-derives the
     /// snapshot from the cached HealthKit history if any of them changed
@@ -169,38 +128,11 @@ final class TodayStore {
         hydrationSnoozeMinutes = preferences.hydrationSnoozeMinutes
         favoriteSports = preferences.favoriteSports
         lastSport = preferences.lastSport
-        // Re-derive from the cached history: changing the goal or the active
-        // days changes both the ring threshold and which missed days break the
-        // streak, so recompute the streaks rather than copying the old ones.
+        // Re-derive from the cached history (see `TodaySnapshotBuilder.rederived`).
         // Not over the last known day (#910): no history is read behind it
         // yet, and its streak would be recomputed from nothing.
         if changed, let snapshot, !snapshot.isLastKnown {
-            self.snapshot = TodaySnapshot(
-                date: snapshot.date,
-                steps: snapshot.steps,
-                stepsGoal: stepsGoal,
-                minutes: snapshot.minutes,
-                minutesGoal: minutesGoal,
-                distanceKm: snapshot.distanceKm,
-                calories: snapshot.calories,
-                streak: StreakCalculator.current(
-                    history: cachedHistory,
-                    goalMinutes: minutesGoal,
-                    activeDays: activeDays,
-                    today: date.now
-                ),
-                bestStreak: StreakCalculator.best(
-                    history: cachedHistory,
-                    goalMinutes: minutesGoal,
-                    activeWeekdays: activeDays.calendarWeekdays
-                ),
-                streakLimit: streakLimit(history: cachedHistory, today: date.now),
-                weather: snapshot.weather,
-                weekMinutes: snapshot.weekMinutes,
-                walkWindowStart: walkWindowStart,
-                hasWalkedToday: snapshot.minutes >= minutesGoal,
-                isRestDay: isTodayRestDay
-            )
+            self.snapshot = snapshotBuilder.rederived(snapshot, history: cachedHistory)
             publishToWidgets()
         }
         // The forecast is for the window's start, or for now without one: a
@@ -210,8 +142,8 @@ final class TodayStore {
     }
 
     func refreshWeather() async {
-        guard let weather = await fetchWeatherIfAuthorized() else { return }
-        snapshot?.weather = weather
+        guard let forecast = await weather.forecast(windowStart: walkWindowStart) else { return }
+        snapshot?.weather = forecast
     }
 
     /// Ask for HealthKit authorization and trigger an initial refresh. The
@@ -221,7 +153,7 @@ final class TodayStore {
     /// the UI never gets stuck on the placeholder.
     func bootstrap() async {
         // The last known day at the first frame, refreshed below (#910).
-        if snapshot == nil { snapshot = lastKnownSnapshot(SharedStore.read(), now: date.now) }
+        if snapshot == nil { snapshot = snapshotBuilder.lastKnown(SharedStore.read()) }
         // Auth errors are seeded into the refresh below: it starts each pass
         // from a clean slate, which would otherwise wipe them.
         var authError: String?
@@ -239,31 +171,15 @@ final class TodayStore {
 
     /// Snapshot today's totals just before a walk begins, so when it finishes
     /// we can show the walk's contribution on top of the right baseline.
-    ///
-    /// A baseline measured on another day is worth no more than an unmeasured
-    /// one: today starts at 0, and the overlay covers the walk alone.
     func walkWillStart() {
-        walkGoalDay = goalDayNow()
-        guard lastRawMetricsDay == Calendar.current.startOfDay(for: date.now) else {
-            walkBaselineSteps = 0
-            walkBaselineDistanceKm = 0
-            return
-        }
-        walkBaselineSteps = lastRawMetrics.steps
-        walkBaselineDistanceKm = lastRawMetrics.distanceKm
+        walk.walkWillStart(goalDay: goalDayNow(), now: date.now)
     }
 
     /// A walk just finished: overlay its steps + distance immediately (see
-    /// `PendingSession`) and refresh so the home, widgets and Watch reflect it
-    /// without waiting for the iPhone to flush the walk into HealthKit.
+    /// `PendingWalkTracker`) and refresh so the home, widgets and Watch reflect
+    /// it without waiting for the iPhone to flush the walk into HealthKit.
     func registerFinishedWalk(_ session: SessionRecord) async {
-        let now = date.now
-        pendingWalk = PendingSession(
-            targetSteps: walkBaselineSteps + session.steps,
-            targetDistanceKm: walkBaselineDistanceKm + session.distanceKm,
-            day: Calendar.current.startOfDay(for: now),
-            registeredAt: now
-        )
+        walk.walkFinished(steps: session.steps, distanceKm: session.distanceKm, now: date.now)
         await refresh()
     }
 
@@ -291,7 +207,7 @@ final class TodayStore {
         async let metricsTask: HealthMetrics? = runOrTrap(generation: generation) {
             try await healthKit.todayMetrics()
         }
-        async let weatherTask: WeatherSnapshot? = fetchWeatherIfAuthorized()
+        async let weatherTask: WeatherSnapshot? = weather.forecast(windowStart: walkWindowStart)
         async let historyTask: [DailyMinutes]? = runOrTrap(generation: generation) {
             try await healthKit.dailyMinutes(StreakCalculator.historyWindowDays)
         }
@@ -301,7 +217,7 @@ final class TodayStore {
         async let historyStartTask = healthKit.historyStart()
 
         let fetchedMetrics = await metricsTask
-        let metrics = metricsWithGarminOverlay(fetchedMetrics)
+        let metrics = garmin.metrics(fetchedMetrics)
         // Metrics return first (local HealthKit); commit the walk baseline
         // and overlay verdict promptly — weather can take seconds, and
         // walkWillStart() must not read a stale baseline in the meantime.
@@ -312,19 +228,11 @@ final class TodayStore {
             // explain it — but only a leg that answered may rewrite the
             // counters the widgets read.
             isMetricsKnown = fetchedMetrics != nil
-            // …and only such a leg may move the walk baseline (issue #203):
-            // baselining the next walk on an unmeasured 0 would make the
-            // post-walk overlay target far too low, so it would dissolve at
-            // once instead of covering the HealthKit lag it exists for. Stamped
-            // with the day it was measured on, so it can't outlive it.
-            if let fetchedMetrics {
-                lastRawMetrics = fetchedMetrics
-                lastRawMetricsDay = Calendar.current.startOfDay(for: date.now)
-            }
-            dropPendingWalkIfStale(metrics: fetchedMetrics)
+            // …and only such a leg may move the walk baseline (issue #203).
+            walk.measured(fetchedMetrics, now: date.now)
         }
         let fetchedHistory = await historyTask
-        let garmin = await garminTask
+        let garminStatus = await garminTask
         historyStart = await historyStartTask
         // A newer refresh() started while these fetches were in flight — let
         // it publish; this pass's data (and error verdict) is already stale.
@@ -337,13 +245,13 @@ final class TodayStore {
         isHistoryKnown = fetchedHistory != nil || !cachedHistory.isEmpty
         let history = fetchedHistory ?? cachedHistory
         cachedHistory = history
-        // Short-circuited on purpose: the freshness verdict is only computed
-        // once a Garmin source exists, so a refresh on an Apple-only setup
-        // decides nothing from the clock beyond the baseline's day stamp — as
-        // it did before this hint existed.
-        showsGarminSyncHint = garmin.hasGarminSource
-            && GarminFreshness.needsSyncHint(status: garmin, now: date.now)
-        snapshot = makeSnapshot(from: metrics, weather: nil, history: history)
+        showsGarminSyncHint = garmin.needsSyncHint(garminStatus)
+        // The optimistic post-walk overlay rides on top (see `PendingWalkTracker`).
+        snapshot = snapshotBuilder.snapshot(
+            metrics: walk.overlaid(metrics),
+            history: history,
+            weather: snapshot?.weather ?? TodayWeatherLoader.unavailable
+        )
         if fetchedMetrics != nil { FluidityMilestones.endTodayData() }
         publishToWidgets()
         // This pass's verdict, once its figures are out: a transient failure
@@ -356,116 +264,16 @@ final class TodayStore {
         snapshot?.weather = weather
     }
 
-    /// Drop the post-walk overlay once HealthKit's own step count reaches the
-    /// expected total — from there real data is complete, and keeping the
-    /// overlay could mask a later edit/deletion in the Health app. The target
-    /// gets a small tolerance because CMPedometer (which measured the walk)
-    /// usually counts a bit more than the coprocessor total HealthKit reports —
-    /// and the app deliberately never writes steps itself. Also drop it when
-    /// the day changes or after `pendingWalkLifetime`: a stale overlay would
-    /// show yesterday's post-walk totals as today's, in the app and widgets.
-    ///
-    /// `metrics` is nil when the read was refused (issue #203). Only a measured
-    /// total can prove HealthKit caught up — a `.zero` fallback would clear a
-    /// short walk's overlay outright, its target sitting inside the tolerance.
-    /// The two clock-based reasons need no measurement and keep running: an
-    /// overlay from yesterday must expire even if today's read fails, or it
-    /// would ride the new day for as long as the reads keep failing.
-    private func dropPendingWalkIfStale(metrics: HealthMetrics?) {
-        guard let pending = pendingWalk else { return }
-        let now = date.now
-        let tolerance = max(50, pending.targetSteps / 50)
-        let caughtUp = metrics.map { $0.steps >= pending.targetSteps - tolerance } ?? false
-        let dayChanged = Calendar.current.startOfDay(for: now) != pending.day
-        let expired = now.timeIntervalSince(pending.registeredAt) >= Self.pendingWalkLifetime
-        if caughtUp || dayChanged || expired {
-            pendingWalk = nil
-        }
-    }
-
-    /// The hour the forecast is for: today at the start of the time slot, or
-    /// now without one (#931).
-    private var forecastTime: Date {
-        let now = date.now
-        guard let walkWindowStart else { return now }
-        return Calendar.current.date(
-            bySettingHour: walkWindowStart.hour ?? 12,
-            minute: walkWindowStart.minute ?? 0,
-            second: 0,
-            of: now
-        ) ?? now
-    }
-
-    private func fetchWeatherIfAuthorized() async -> WeatherSnapshot? {
-        guard let coordinate = await location.currentLocation() else {
-            // Read only when it matters: a fix already says it is granted.
-            locationAccess = await location.access()
-            return nil
-        }
-        locationAccess = .granted
-        // Weather is non-critical and self-evident — its card just hides when
-        // unavailable. Don't route a transient WeatherKit failure (rate limits,
-        // flaky network) through `lastError`: that raises the Health-data banner
-        // which wrongly tells the user to check their Santé permissions.
-        return try? await weather.forecast(coordinate, forecastTime)
-    }
-
-    private func makeSnapshot(
-        from metrics: HealthMetrics,
-        weather: WeatherSnapshot?,
-        history: [DailyMinutes]
-    ) -> TodaySnapshot {
-        let currentStreak = StreakCalculator.current(
-            history: history,
-            goalMinutes: minutesGoal,
-            activeDays: activeDays,
-            today: date.now
-        )
-        let bestStreak = StreakCalculator.best(
-            history: history,
-            goalMinutes: minutesGoal,
-            activeWeekdays: activeDays.calendarWeekdays
-        )
-        // Apply the optimistic post-walk overlay: show the freshly-walked steps
-        // and distance until HealthKit's own totals reach them (see PendingSession).
-        let displaySteps = max(metrics.steps, pendingWalk?.targetSteps ?? 0)
-        let displayDistanceKm = max(metrics.distanceKm, pendingWalk?.targetDistanceKm ?? 0)
-        return TodaySnapshot(
-            date: date.now,
-            steps: displaySteps,
+    /// The day's derivation, at the store's one instant.
+    private var snapshotBuilder: TodaySnapshotBuilder {
+        TodaySnapshotBuilder(
             stepsGoal: stepsGoal,
-            minutes: metrics.activeMinutes,
             minutesGoal: minutesGoal,
-            distanceKm: displayDistanceKm,
-            calories: metrics.activeCalories,
-            streak: currentStreak,
-            bestStreak: bestStreak,
-            streakLimit: streakLimit(history: history, today: date.now),
-            weather: weather ?? snapshot?.weather ?? Self.unavailableWeather,
-            weekMinutes: currentWeekMinutes(history: history),
+            activeDays: activeDays,
             walkWindowStart: walkWindowStart,
-            hasWalkedToday: metrics.activeMinutes >= minutesGoal,
-            isRestDay: isTodayRestDay
+            historyStart: historyStart,
+            now: date.now
         )
-    }
-
-    /// Today isn't one of the user's active weekdays — no walk is planned.
-    private var isTodayRestDay: Bool {
-        let weekday = Calendar.current.component(.weekday, from: date.now)
-        return !activeDays.calendarWeekdays.contains(weekday)
-    }
-
-    /// Minutes for Monday → Sunday of the **current** ISO week — the « Semaine »
-    /// tab's minutes tile and the widgets. Days that haven't
-    /// happened yet (and days missing from the history) come out as 0.
-    private func currentWeekMinutes(history: [DailyMinutes]) -> [Int] {
-        let calendar = Calendar.iso8601Monday
-        let byDay = Dictionary(uniqueKeysWithValues: history.map {
-            (calendar.startOfDay(for: $0.date), $0.minutes)
-        })
-        let days = ISOWeek.days(containing: date.now, calendar: calendar)
-        guard days.count == 7 else { return Array(repeating: 0, count: 7) }
-        return days.map { byDay[$0] ?? 0 }
     }
 }
 

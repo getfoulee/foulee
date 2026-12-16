@@ -149,7 +149,7 @@ struct TodayScreen: View {
             }
             .sheet(isPresented: $isShowingWeather) {
                 if let weather = store.snapshot?.weather {
-                    WeatherDetailSheet(weather: weather, windowStart: store.walkWindowStart, location: store.locationAccess) {
+                    WeatherDetailSheet(weather: weather, windowStart: store.walkWindowStart, location: store.weather.locationAccess) {
                         isShowingWeather = false
                     }
                         .preferredColorScheme(preferredScheme)

@@ -17,31 +17,34 @@ struct TodayStoreLastKnownTests {
         )
     }
 
+    /// The derivation with the store's default goals, at `instant`.
+    private static let builder = TodaySnapshotBuilder(
+        stepsGoal: DailyGoals.Defaults.steps,
+        minutesGoal: DailyGoals.Defaults.minutes,
+        activeDays: Weekday.workWeek,
+        walkWindowStart: nil,
+        now: instant
+    )
+
     @Test("The last known day shows its figures, marked as still to refresh")
-    func lastKnownToday() throws {
-        withDependencies {
-            $0.date = .constant(Self.instant)
-        } operation: {
-            let store = TodayStore()
-            let today = Calendar.current.startOfDay(for: Self.instant)
+    func lastKnownToday() {
+        let today = Calendar.current.startOfDay(for: Self.instant)
 
-            let shown = store.lastKnownSnapshot(stored(day: today), now: Self.instant)
+        let shown = Self.builder.lastKnown(stored(day: today))
 
-            #expect(shown?.steps == 4_200)
-            #expect(shown?.minutes == 25)
-            #expect(shown?.streak == 12)
-            #expect(shown?.hasWalkedToday == true)
-            #expect(shown?.isLastKnown == true)
-            #expect(store.lastKnownSnapshot(nil, now: Self.instant) == nil)
-        }
+        #expect(shown?.steps == 4_200)
+        #expect(shown?.minutes == 25)
+        #expect(shown?.streak == 12)
+        #expect(shown?.hasWalkedToday == true)
+        #expect(shown?.isLastKnown == true)
+        #expect(Self.builder.lastKnown(nil) == nil)
     }
 
     @Test("Yesterday's figures read as zeros, the streak stands")
     func lastKnownYesterday() throws {
-        let store = withDependencies { $0.date = .constant(Self.instant) } operation: { TodayStore() }
         let yesterday = Calendar.current.startOfDay(for: Self.instant.addingTimeInterval(-86_400))
 
-        let shown = try #require(store.lastKnownSnapshot(stored(day: yesterday), now: Self.instant))
+        let shown = try #require(Self.builder.lastKnown(stored(day: yesterday)))
 
         #expect(shown.steps == 0)
         #expect(shown.minutes == 0)

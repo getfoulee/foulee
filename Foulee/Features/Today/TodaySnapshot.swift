@@ -40,7 +40,7 @@ nonisolated struct WeatherSnapshot: Equatable {
     var isAvailable: Bool { condition != "—" }
 }
 
-extension TodaySnapshot {
+nonisolated extension TodaySnapshot {
     /// The window in minutes after midnight, for « Ta journée » (#1216).
     var walkWindowMinutes: Int? {
         walkWindowStart.flatMap { start in start.hour.map { $0 * 60 + (start.minute ?? 0) } }
