@@ -36,7 +36,7 @@ struct TodayStoreWeatherTimeTests {
 
         try await withDependencies {
             $0.date = .constant(Self.instant)
-            $0.healthKit = .previewValue
+            $0.healthMetrics = .previewValue
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, time in
                 asked.append(time)
@@ -72,7 +72,7 @@ struct TodayStoreWeatherTimeTests {
 
         try await withDependencies {
             $0.date = .constant(Self.instant)
-            $0.healthKit = .previewValue
+            $0.healthMetrics = .previewValue
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, time in
                 asked.append(time)

@@ -22,11 +22,11 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
     /// Injected so the action path is testable. `@Dependency` is unusable
     /// here — iOS launches the app in the background straight into this
     /// delegate, with no dependency context around it.
-    private let healthKit: HealthKitClient
+    private let healthWater: HealthWaterClient
     private let defaults: UserDefaults
 
-    init(healthKit: HealthKitClient = .liveValue, defaults: UserDefaults = .standard) {
-        self.healthKit = healthKit
+    init(healthWater: HealthWaterClient = .liveValue, defaults: UserDefaults = .standard) {
+        self.healthWater = healthWater
         self.defaults = defaults
         super.init()
     }
@@ -102,20 +102,20 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
     /// on success.
     private func handleDrank() async {
         let glassML = defaults.object(forKey: PreferenceKeys.hydrationGlassML) as? Int ?? DailyGoals.Defaults.glassML
-        guard !(await healthKit.waterWriteDenied()) else {
+        guard !(await healthWater.waterWriteDenied()) else {
             HydrationNotification.confirm(kind: "failed", amount: glassML)
             return
         }
         let sample: UUID
         do {
-            sample = try await healthKit.logWater(glassML)
+            sample = try await healthWater.logWater(glassML)
         } catch {
             HydrationNotification.confirm(kind: "failed", amount: glassML)
             return
         }
         // Refresh the widget snapshot's water so the hydration ring is
         // up to date even though the app UI may never come up.
-        if let total = try? await healthKit.todayWaterML() {
+        if let total = try? await healthWater.todayWaterML() {
             SharedStore.updateWater(intakeML: total)
         }
         // The water only (#787).

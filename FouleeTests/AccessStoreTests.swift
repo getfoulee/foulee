@@ -14,7 +14,7 @@ struct AccessStoreTests {
             $0.motionActivity = MotionActivityClient(
                 isAvailable: { true }, openStream: { _ in }, closeStream: {}, access: { .notDetermined }
             )
-            $0.healthKit = .testValue
+            $0.healthWater = .testValue
         } operation: { AccessStore() }
         await store.refresh()
         #expect(store.refused == [])
@@ -36,7 +36,7 @@ struct AccessStoreTests {
                     return .denied
                 }
             )
-            $0.healthKit = .testValue
+            $0.healthWater = .testValue
         } operation: { AccessStore() }
         await store.refresh()
         #expect(store.unasked == [.motion])

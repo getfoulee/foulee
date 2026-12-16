@@ -19,7 +19,7 @@ struct WorkoutDetailSheet: View {
     /// Called once the session is deleted (#1048): the Bilan reads again.
     var onDeleted: () -> Void = {}
 
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthWorkouts) private var healthWorkouts
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingDelete = false
     @State private var deletions = 0
@@ -218,7 +218,7 @@ struct WorkoutDetailSheet: View {
 
     private func delete() async {
         do {
-            try await healthKit.deleteWorkouts(summary.workoutIDs)
+            try await healthWorkouts.deleteWorkouts(summary.workoutIDs)
         } catch {
             lastError = String(localized: "Santé n'a pas supprimé la séance.")
             return
@@ -247,7 +247,7 @@ struct WorkoutDetailSheet: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            detail = try await healthKit.workoutDetail(summary)
+            detail = try await healthWorkouts.workoutDetail(summary)
         } catch {
             lastError = error.localizedDescription
             detail = nil
@@ -257,7 +257,7 @@ struct WorkoutDetailSheet: View {
 
 private struct WorkoutDetailPreview: View {
     init() {
-        prepareDependencies { $0.healthKit = .previewValue }
+        prepareDependencies { $0.healthWorkouts = .previewValue }
     }
     var body: some View {
         let summary = WorkoutSummary(

@@ -153,16 +153,11 @@ struct TodayStoreGarminHintTests {
         Calendar.current.startOfDay(for: .now).addingTimeInterval(14 * 3_600)
     }
 
-    private func healthKitStub(status: GarminStatus) -> HealthKitClient {
-        HealthKitClient(
+    private func healthMetricsStub(status: GarminStatus) -> HealthMetricsClient {
+        HealthMetricsClient(
             requestAuthorization: { true },
             todayMetrics: { .zero },
-            saveWorkout: { _ in },
             dailyMinutes: { _ in [] },
-            recentWorkouts: { _ in [] },
-            workoutDetail: { summary in
-                WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-            },
             garminStatus: { status }
         )
     }
@@ -172,7 +167,7 @@ struct TodayStoreGarminHintTests {
         let status = GarminStatus(hasGarminSource: true, hasAppleWatchData: false, latestGarminSample: nil)
         await withDependencies {
             $0.date = .constant(earlyAfternoon)
-            $0.healthKit = healthKitStub(status: status)
+            $0.healthMetrics = healthMetricsStub(status: status)
         } operation: {
             let store = TodayStore()
             await store.refresh()
@@ -184,7 +179,7 @@ struct TodayStoreGarminHintTests {
     func noDetectionKeepsHintOff() async {
         await withDependencies {
             $0.date = .constant(earlyAfternoon)
-            $0.healthKit = healthKitStub(status: GarminStatus())
+            $0.healthMetrics = healthMetricsStub(status: GarminStatus())
         } operation: {
             let store = TodayStore()
             await store.refresh()

@@ -40,7 +40,7 @@ struct ActivityPickerTests {
         try await withDependencies {
             $0.date = .constant(start)
             $0.pedometer = pedometer
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.motionActivity = history
             $0.continuousClock = TestClock()
         } operation: {
@@ -78,7 +78,7 @@ struct ActivityPickerTests {
     func weightIsReadBeforeTheClock() async {
         await withStubbedSensors {
             await withDependencies {
-                $0.healthKit.latestBodyMassKg = { 105 }
+                $0.healthMetrics.latestBodyMassKg = { 105 }
             } operation: {
                 let store = ActiveSessionStore()
                 await screen(.walking, store: store).startSession()

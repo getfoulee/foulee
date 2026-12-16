@@ -3,8 +3,8 @@ import Foundation
 import HealthKit
 
 // HealthKit side of the soft Garmin detection (issue #185); the rules live in
-// `GarminSource` / `GarminFreshness`. Separate file to keep
-// HealthKitClient+Live.swift within the file-length limit.
+// `GarminSource` / `GarminFreshness`. Behind
+// `HealthMetricsClient.garminStatus`.
 //
 // Every query builds its own `NSPredicate` from plain dates. `NSPredicate`
 // isn't `Sendable`, so handing one to several `async let` branches is a data

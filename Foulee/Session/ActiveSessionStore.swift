@@ -49,8 +49,8 @@ final class ActiveSessionStore {
     @ObservationIgnored
     @Dependency(\.location) var location
 
-    @ObservationIgnored
-    @Dependency(\.healthKit) var healthKit
+    @ObservationIgnored @Dependency(\.healthWorkouts) var healthWorkouts
+    @ObservationIgnored @Dependency(\.healthMetrics) var healthMetrics
 
     /// The outing's `HKWorkoutSession` (#729), when HealthKit grants one.
     @ObservationIgnored
@@ -223,7 +223,8 @@ final class ActiveSessionStore {
         // waiting for the next tick; the water widget has nothing new (#787).
         for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
         // Read back from Santé: an outing that failed to save shows none.
-        if let workouts = await FouleeLog.session.fallback("relecture", { try await healthKit.recentWorkouts(SessionNotifier.daysBack) }) {
+        let readBack = { [healthWorkouts] in try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack) }
+        if let workouts = await FouleeLog.session.fallback("relecture", readBack) {
             let end = recorded.endedAt ?? date.now
             highlight = SessionHighlight.ofOuting(from: recorded.startedAt, to: end, among: workouts)
         }
@@ -350,7 +351,7 @@ extension ActiveSessionStore {
             try await workoutSession.finish(recorded)
         } ?? false
         if !savedBySession {
-            await runOrTrap { try await healthKit.saveWorkout(recorded) }
+            await runOrTrap { try await healthWorkouts.saveWorkout(recorded) }
         }
     }
 

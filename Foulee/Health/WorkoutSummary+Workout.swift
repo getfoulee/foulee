@@ -27,7 +27,7 @@ nonisolated extension WorkoutSummary {
         // estimate could overwrite something HealthKit actually measured, and
         // the estimate is stored in the workout forever. In practice this
         // changes nothing for the sessions already in Santé: the phone writes
-        // no energy samples at all (see `HealthKitClient+Live`), so a workout
+        // no energy samples at all (see `HealthWorkoutsClient+Live`), so a workout
         // carrying our metadata has no statistics to prefer and falls straight
         // through to the same value it has always shown. It only decides the
         // case where both exist — where the measurement is the better answer.

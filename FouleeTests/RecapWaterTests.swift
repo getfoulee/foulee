@@ -42,13 +42,9 @@ struct RecapWaterTests {
         #expect(water == RecapWater(averageML: 0, previousAverageML: 0, goalDaysMet: 0, dayCount: 7, goalML: 2_000))
     }
 
-    private func client(water: @escaping @Sendable (Int) async throws -> [MetricPoint]) -> HealthKitClient {
-        var client = HealthKitClient.testValue
-        client.dailyMinutes = { _ in [] }
-        client.metricSeries = { _, _ in [] }
-        client.recentWorkouts = { _ in [] }
-        client.waterSeries = water
-        return client
+    /// The measures and workouts stay at their empty `testValue`.
+    private func client(water: @escaping @Sendable (Int) async throws -> [MetricPoint]) -> HealthWaterClient {
+        HealthWaterClient(waterSeries: water)
     }
 
     @Test("With hydration on, both periods come with their water")
@@ -56,7 +52,7 @@ struct RecapWaterTests {
         let october6 = day(10, 6)
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = client { _ in [MetricPoint(date: october6, value: 2_100)] }
+            $0.healthWater = client { _ in [MetricPoint(date: october6, value: 2_100)] }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: [], waterGoalML: 2_000)
@@ -75,7 +71,7 @@ struct RecapWaterTests {
         let asked = LockedRef(false)
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = client { _ in
+            $0.healthWater = client { _ in
                 asked.set(true)
                 return []
             }
@@ -93,7 +89,7 @@ struct RecapWaterTests {
     func storeSurvivesARefusedWaterRead() async {
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = client { _ in throw Refused() }
+            $0.healthWater = client { _ in throw Refused() }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: [], waterGoalML: 2_000)

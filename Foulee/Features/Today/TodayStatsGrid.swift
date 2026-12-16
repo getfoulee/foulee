@@ -17,7 +17,7 @@ struct TodayStatsGrid: View {
     var zoom: Namespace.ID?
     var onSelectMetric: (MetricID) -> Void
 
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthMetrics) private var healthMetrics
     /// Pas, distance and calories since Monday; `nil` until read.
     @State private var weekTotals: WeekTotals?
 
@@ -101,9 +101,9 @@ struct TodayStatsGrid: View {
     private func loadWeekTotals() async -> WeekTotals? {
         let today = snapshot.date
         let days = WeekTotals.daysSoFar(at: today)
-        async let steps = healthKit.metricSeries(.steps, days)
-        async let distance = healthKit.metricSeries(.distance, days)
-        async let calories = healthKit.metricSeries(.calories, days)
+        async let steps = healthMetrics.metricSeries(.steps, days)
+        async let distance = healthMetrics.metricSeries(.distance, days)
+        async let calories = healthMetrics.metricSeries(.calories, days)
         guard let steps = try? await steps,
               let distance = try? await distance,
               let calories = try? await calories

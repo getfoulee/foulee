@@ -46,7 +46,13 @@ final class RecapStore {
     @ObservationIgnored private var cache: [RecapPeriod: RecapPeriodContent] = [:]
 
     @ObservationIgnored
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthMetrics) private var healthMetrics
+
+    @ObservationIgnored
+    @Dependency(\.healthWorkouts) private var healthWorkouts
+
+    @ObservationIgnored
+    @Dependency(\.healthWater) private var healthWater
 
     @ObservationIgnored
     @Dependency(\.date) private var date
@@ -70,16 +76,16 @@ final class RecapStore {
         let covered = Self.daysBack(covering: reach, from: now)
         let daysBack = withHistory ? max(covered, StreakCalculator.historyWindowDays) : covered
         // Alongside the recap's own read, and never in its way.
-        async let waterSeries = Self.readWater(from: healthKit, daysBack: daysBack, isEnabled: waterGoalML != nil)
+        async let waterSeries = Self.readWater(from: healthWater, daysBack: daysBack, isEnabled: waterGoalML != nil)
         // Where a history opened only in part begins (#1055).
-        async let readsFrom = withHistory ? healthKit.historyStart() : nil
+        async let readsFrom = withHistory ? healthMetrics.historyStart() : nil
         do {
-            var inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
+            var inputs = try await Self.readInputs(metrics: healthMetrics, workouts: healthWorkouts, daysBack: daysBack)
             // A ride, a swim or a day on the slopes seen for the first time
             // asks to read its distance (#757), then reads again behind it.
             let sports = Set(inputs.workouts.flatMap(\.activities).compactMap(\.sport))
-            if (try? await healthKit.requestSportAuthorization(sports)) == true {
-                inputs = try await Self.readInputs(from: healthKit, daysBack: daysBack)
+            if (try? await healthMetrics.requestSportAuthorization(sports)) == true {
+                inputs = try await Self.readInputs(metrics: healthMetrics, workouts: healthWorkouts, daysBack: daysBack)
             }
             let series = await waterSeries
             source = Source(
@@ -187,24 +193,28 @@ final class RecapStore {
         var activeDays: Set<Weekday>
     }
 
-    private static func readWater(from healthKit: HealthKitClient, daysBack: Int, isEnabled: Bool) async -> [MetricPoint]? {
+    private static func readWater(from healthWater: HealthWaterClient, daysBack: Int, isEnabled: Bool) async -> [MetricPoint]? {
         guard isEnabled else { return nil }
-        return try? await healthKit.waterSeries(daysBack)
+        return try? await healthWater.waterSeries(daysBack)
     }
 
     /// Everything a recap is made of, read from Santé in parallel.
-    private static func readInputs(from healthKit: HealthKitClient, daysBack: Int) async throws -> Recap.Inputs {
-        async let minutes = healthKit.dailyMinutes(daysBack)
-        async let steps = healthKit.metricSeries(.steps, daysBack)
-        async let distance = healthKit.metricSeries(.distance, daysBack)
-        async let calories = healthKit.metricSeries(.calories, daysBack)
-        async let workouts = healthKit.recentWorkouts(daysBack)
+    private static func readInputs(
+        metrics: HealthMetricsClient,
+        workouts: HealthWorkoutsClient,
+        daysBack: Int
+    ) async throws -> Recap.Inputs {
+        async let minutes = metrics.dailyMinutes(daysBack)
+        async let steps = metrics.metricSeries(.steps, daysBack)
+        async let distance = metrics.metricSeries(.distance, daysBack)
+        async let calories = metrics.metricSeries(.calories, daysBack)
+        async let outings = workouts.recentWorkouts(daysBack)
         return try await Recap.Inputs(
             minutes: minutes,
             steps: steps,
             distance: distance,
             calories: calories,
-            workouts: workouts
+            workouts: outings
         )
     }
 

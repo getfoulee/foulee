@@ -14,7 +14,7 @@ struct ActiveSessionStoreDegradedTests {
         await withDependencies {
             $0.date = .constant(Date(timeIntervalSince1970: 1_700_000_000))
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             var location = LocationClient.testValue
             location.access = { .denied }

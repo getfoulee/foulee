@@ -38,7 +38,7 @@ struct TodayStoreLateDataTests {
         let history = LockedRef(StreakTestSupport.walkedDays([0] + Array(2...10)))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -60,7 +60,7 @@ struct TodayStoreLateDataTests {
         let history = LockedRef(StreakTestSupport.walkedDays(Array(2...10)))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -79,7 +79,7 @@ struct TodayStoreLateDataTests {
         let history = LockedRef(StreakTestSupport.walkedDays(Array(0...10) + Array(12...21)))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -103,7 +103,7 @@ struct TodayStoreLateDataTests {
         let history = LockedRef(StreakTestSupport.walkedDays(Array(0...10)))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { history.value }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { history.value }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -135,7 +135,7 @@ struct TodayVerdictRevisabilityTests {
         )
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { metrics.value }
+            $0.healthMetrics.todayMetrics = { metrics.value }
         } operation: {
             let store = TodayStore()
             await store.refresh()
@@ -157,7 +157,7 @@ struct TodayVerdictRevisabilityTests {
         )
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { metrics.value }
+            $0.healthMetrics.todayMetrics = { metrics.value }
         } operation: {
             let store = TodayStore()
             await store.refresh()
@@ -186,7 +186,7 @@ struct RecapStreakLateDataTests {
         let history = LockedRef<[DailyMinutes]>([])
         await withDependencies {
             $0.date = .constant(now)
-            $0.healthKit.dailyMinutes = { _ in history.value }
+            $0.healthMetrics.dailyMinutes = { _ in history.value }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: Set(Weekday.allCases), withHistory: true)

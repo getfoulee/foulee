@@ -28,7 +28,7 @@ struct TodayStoreMetricsFailureTests {
             // Publication reads the clock unconditionally since #214 (the
             // Garmin floor is day-scoped), so every pass needs one pinned.
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -52,8 +52,8 @@ struct TodayStoreMetricsFailureTests {
     func failedMetricsStillPushesWatchPayload() async throws {
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays(Array(0...10))
             }
         } operation: {
@@ -72,8 +72,8 @@ struct TodayStoreMetricsFailureTests {
     func failedMetricsDoesNotResurrectYesterdaysCounters() async throws {
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
-            $0.healthKit.dailyMinutes = { _ in throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.dailyMinutes = { _ in throw MetricsDown() }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -98,7 +98,7 @@ struct TodayStoreMetricsFailureTests {
     func measuredMetricsWinOverStoredCounters() async throws {
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 1_100, distanceKm: 0.8, activeMinutes: 6, activeCalories: 40)
             }
         } operation: {
@@ -120,8 +120,8 @@ struct TodayStoreMetricsFailureTests {
     func bothLegsFailingOnColdLaunchInventsNothing() async throws {
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
-            $0.healthKit.dailyMinutes = { _ in throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.dailyMinutes = { _ in throw MetricsDown() }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()

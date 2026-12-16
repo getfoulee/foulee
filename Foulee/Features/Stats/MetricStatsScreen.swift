@@ -312,7 +312,7 @@ private extension MetricStatsScreen {
 }
 
 private struct MetricStatsPreview: View {
-    init() { prepareDependencies { $0.healthKit = .previewValue } }
+    init() { prepareDependencies { $0.healthMetrics = .previewValue } }
     var body: some View {
         MetricStatsScreen(metric: .steps, dailyGoal: Double(DailyGoals.Defaults.steps), onClose: {})
     }

@@ -50,21 +50,14 @@ struct RecapStoreTests {
         )
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                requestSportAuthorization: { sports in
-                    askedFor.set(sports)
-                    return true
-                },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in
-                    reads.set(reads.value + 1)
-                    return [ride]
-                },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) }
-            )
+            $0.healthMetrics.requestSportAuthorization = { sports in
+                askedFor.set(sports)
+                return true
+            }
+            $0.healthWorkouts.recentWorkouts = { _ in
+                reads.set(reads.value + 1)
+                return [ride]
+            }
         } operation: {
             await RecapStore().load(goalMinutes: 20, activeDays: Set(Weekday.allCases))
             #expect(askedFor.value == [.cycling])
@@ -88,18 +81,11 @@ struct RecapStoreTests {
         )
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { daysBack in
-                    asked.set(asked.value + [daysBack])
-                    return [DailyMinutes(date: calendar.startOfDay(for: thursday), minutes: 30)]
-                },
-                recentWorkouts: { _ in [walk] },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) },
-                metricSeries: { _, _ in [] }
-            )
+            $0.healthMetrics.dailyMinutes = { daysBack in
+                asked.set(asked.value + [daysBack])
+                return [DailyMinutes(date: calendar.startOfDay(for: thursday), minutes: 30)]
+            }
+            $0.healthWorkouts.recentWorkouts = { _ in [walk] }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: Set(Weekday.allCases))
@@ -143,18 +129,10 @@ struct RecapStoreTests {
         let walked = (0..<3).map { DailyMinutes(date: calendar.date(byAdding: .day, value: -$0, to: today)!, minutes: 30) }
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { daysBack in
-                    asked.set(asked.value + [daysBack])
-                    return walked
-                },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) },
-                metricSeries: { _, _ in [] }
-            )
+            $0.healthMetrics.dailyMinutes = { daysBack in
+                asked.set(asked.value + [daysBack])
+                return walked
+            }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: Set(Weekday.allCases), withHistory: true)
@@ -171,14 +149,7 @@ struct RecapStoreTests {
     func refusedRead() async {
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in throw Denied() },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) }
-            )
+            $0.healthMetrics.dailyMinutes = { _ in throw Denied() }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: [])
@@ -210,18 +181,10 @@ struct RecapStoreTests {
         try await withDependencies {
             $0.date = .constant(saturday)
             $0.outingMerges = OutingMergeClient(read: { stored.value }, write: { stored.set($0) })
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in
-                    reads.set(reads.value + 1)
-                    return OutingMerges.applying(stored.value, to: parts)
-                },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) },
-                metricSeries: { _, _ in [] }
-            )
+            $0.healthWorkouts.recentWorkouts = { _ in
+                reads.set(reads.value + 1)
+                return OutingMerges.applying(stored.value, to: parts)
+            }
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: 20, activeDays: Set(Weekday.allCases))

@@ -13,7 +13,7 @@ import SwiftUI
 struct LastOutingCard: View {
     let outing: WorkoutSummary
 
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthWorkouts) private var healthWorkouts
     @Dependency(\.date) private var date
     @State private var route: [RouteSegment] = []
 
@@ -54,7 +54,7 @@ struct LastOutingCard: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
         .task(id: outing.id) {
-            route = (try? await healthKit.workoutDetail(outing))?.route ?? []
+            route = (try? await healthWorkouts.workoutDetail(outing))?.route ?? []
         }
     }
 

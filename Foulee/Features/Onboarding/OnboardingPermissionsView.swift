@@ -11,7 +11,7 @@ import SwiftUI
 struct OnboardingPermissionsView: View {
     var onFinish: () -> Void
 
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthMetrics) private var healthMetrics
 
     // periphery:ignore - read only through `$` bindings. Since Xcode 27,
     // `@State` is a macro and Periphery 3.8 no longer counts the projected
@@ -115,7 +115,7 @@ struct OnboardingPermissionsView: View {
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
             // No "uniquement": the very next tap shows a Santé sheet listing
-            // seven types (HealthKitClient+Live), so the narrowing was false.
+            // seven types (`LiveHealthStore`), so the narrowing was false.
             // The half that carries the reassurance is the second sentence.
             Text("Foulée lit tes pas, tes sorties et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
                 .font(FouleeFont.body)
@@ -136,7 +136,7 @@ struct OnboardingPermissionsView: View {
     }
 
     private func requestHealth() async -> Bool {
-        let granted = (try? await healthKit.requestAuthorization()) ?? false
+        let granted = (try? await healthMetrics.requestAuthorization()) ?? false
         return granted
     }
 }

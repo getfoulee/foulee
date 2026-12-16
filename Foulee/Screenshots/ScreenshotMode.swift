@@ -22,8 +22,8 @@ import Foundation
 /// while the run was quietly publishing its fabricated counters into the real
 /// widget app group:
 ///
-/// * Santé — `ScreenshotDoubles.healthKit` implements `saveWorkout` and
-///   `logWater` as no-ops, so capturing a session records nothing. Nothing
+/// * Santé — `ScreenshotDoubles.healthWorkouts` and `.healthWater` implement
+///   `saveWorkout` and `logWater` as no-ops, so capturing a session records nothing. Nothing
 ///   under `Foulee/Screenshots/` names HealthKit at all, which is what
 ///   `ScreenshotModeTests` checks rather than takes on trust.
 /// * The app's own preferences — read from `preferencesDefaults`, a throwaway
@@ -115,7 +115,9 @@ enum ScreenshotMode {
             // (`ScreenshotDoubles.pedometer`), and it moves it to a fixed
             // offset — see `ScreenshotClock`.
             values.date = DateGenerator { ScreenshotClock.shared.now }
-            values.healthKit = ScreenshotDoubles.healthKit
+            values.healthMetrics = ScreenshotDoubles.healthMetrics
+            values.healthWorkouts = ScreenshotDoubles.healthWorkouts
+            values.healthWater = ScreenshotDoubles.healthWater
             values.weather = ScreenshotDoubles.weather
             values.location = ScreenshotDoubles.location
             values.notifications = ScreenshotDoubles.notifications

@@ -11,7 +11,7 @@ import Testing
 /// = .walking` and the watch `configuration.activityType = .walking`, and the
 /// suite was green with every run recorded as a walk.
 ///
-/// The phone's own write can't be exercised end to end — `HealthKitClient.
+/// The phone's own write can't be exercised end to end — `HealthWorkoutsClient.
 /// liveValue` builds a real `HKHealthStore` and `HKWorkoutBuilder`, neither of
 /// which works in a test process. So the seam is covered in two halves that
 /// meet at `SessionRecord.activity`: `ActiveSessionStoreTests` asserts the session

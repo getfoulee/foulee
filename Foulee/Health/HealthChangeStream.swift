@@ -5,7 +5,8 @@ import os
 /// of `types` (and once shortly after starting, which also unsticks the very
 /// first load, unless `skipsFirstCall`). Foreground-only — no
 /// background-delivery entitlement needed. Drives
-/// `HealthKitClient.observeChanges` so the Today dashboard updates live.
+/// `HealthMetricsClient.observeChanges` so the Today dashboard updates live,
+/// and `HealthWaterClient.observeWaterChanges`.
 /// `nonisolated`: the observer handler runs on a HealthKit background queue.
 ///
 /// Keeps only the newest change (#783): a burst of changes waiting for a

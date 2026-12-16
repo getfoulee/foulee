@@ -104,7 +104,7 @@ nonisolated public enum SessionActivity: String, Codable, Sendable, CaseIterable
     /// Kilocalories per step used by `SessionRecord.estimatedCalories`.
     ///
     /// The phone deliberately writes no `activeEnergyBurned` samples (they
-    /// would double-count the daily total — see `HealthKitClient+Live`), so for
+    /// would double-count the daily total — see `HealthWorkoutsClient+Live`), so for
     /// a phone-recorded session this estimate is the *only* energy figure that
     /// will ever exist: it is stored as workout metadata and read back by
     /// `WorkoutSummary.init(workout:)`. A single constant would therefore have

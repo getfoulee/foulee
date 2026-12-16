@@ -10,7 +10,7 @@ private let waterDeliveryStarted = OSAllocatedUnfairLock(initialState: false)
 
 /// Wakes the hydration complication whenever `dietaryWater` changes in Health —
 /// including water logged on the iPhone that syncs in while the watch app is
-/// closed. Mirrors the phone's `HealthKitClient+BackgroundDelivery`: enable
+/// closed. Mirrors the phone's `HealthBackgroundDelivery`: enable
 /// background delivery for water only (rare, so `.immediate` is cheap), then
 /// keep a persistent observer that reloads the complication. The today store's
 /// own foreground observer handles the in-app card.

@@ -56,7 +56,7 @@ struct ScreenshotSeedTests {
         let preferences = Self.seededPreferences()
         await withDependencies {
             $0.date = .constant(ScreenshotSeed.instant)
-            $0.healthKit = ScreenshotDoubles.healthKit
+            $0.healthMetrics = ScreenshotDoubles.healthMetrics
             $0.weather = ScreenshotDoubles.weather
             $0.location = ScreenshotDoubles.location
             $0.notifications = ScreenshotDoubles.notifications
@@ -94,7 +94,7 @@ struct ScreenshotSeedTests {
         let preferences = Self.seededPreferences()
         await withDependencies {
             $0.date = .constant(ScreenshotSeed.instant)
-            $0.healthKit = ScreenshotDoubles.healthKit
+            $0.healthMetrics = ScreenshotDoubles.healthMetrics
             $0.weather = ScreenshotDoubles.weather
             $0.location = ScreenshotDoubles.location
             $0.notifications = ScreenshotDoubles.notifications
@@ -113,7 +113,9 @@ struct ScreenshotSeedTests {
     func bilanAgreesWithHome() async {
         await withDependencies {
             $0.date = .constant(ScreenshotSeed.instant)
-            $0.healthKit = ScreenshotDoubles.healthKit
+            $0.healthMetrics = ScreenshotDoubles.healthMetrics
+            $0.healthWorkouts = ScreenshotDoubles.healthWorkouts
+            $0.healthWater = ScreenshotDoubles.healthWater
         } operation: {
             let store = RecapStore()
             await store.load(goalMinutes: ScreenshotSeed.minutesGoal, activeDays: Weekday.workWeek, withHistory: true)

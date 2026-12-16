@@ -17,8 +17,8 @@ nonisolated private let backgroundObserversStarted = OSAllocatedUnfairLock(initi
 /// metrics + reload the widgets — so the rings move during the day even if
 /// the user never opens the app. Steps are clamped to hourly by iOS; water
 /// and workouts deliver *immediately*, so drinking (even from the watch) or
-/// finishing a walk updates the iPhone widgets within seconds. Separate file
-/// to keep HealthKitClient+Live.swift within the file-length limit.
+/// finishing a walk updates the iPhone widgets within seconds. Wired as
+/// `HealthMetricsClient.enableBackgroundDelivery`.
 /// `nonisolated`, like everything below: the observer handlers and the
 /// background wakes run off the main actor.
 nonisolated func healthBackgroundDeliveryClosure(store: HKHealthStore) -> @Sendable () async -> Void {

@@ -13,7 +13,7 @@ struct RootView: View {
     private let whatsNew: WhatsNewStore
     private let cloud: SettingsKeyValueStore?
     @Environment(\.scenePhase) private var scenePhase
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthWorkouts) private var healthWorkouts
     private let scheduler = OutingReminderScheduler()
     private let hydrationScheduler = HydrationReminderScheduler()
     private let recapScheduler = RecapReminderScheduler()
@@ -115,7 +115,7 @@ struct RootView: View {
         // A first session in Santé, from a watch or another app, opens the
         // way to the notification prompt (#757); before it, nothing asks.
         if !NotificationPromptGate.isOpen(preferences.defaults),
-           let workouts = try? await healthKit.recentWorkouts(SessionNotifier.daysBack), !workouts.isEmpty {
+           let workouts = try? await healthWorkouts.recentWorkouts(SessionNotifier.daysBack), !workouts.isEmpty {
             NotificationPromptGate.open(preferences.defaults)
         }
         await scheduler.sync(with: preferences)

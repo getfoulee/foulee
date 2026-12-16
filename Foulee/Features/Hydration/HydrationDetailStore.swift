@@ -15,15 +15,15 @@ final class HydrationDetailStore {
     private(set) var lastError: String?
 
     @ObservationIgnored
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthWater) private var healthWater
 
     @ObservationIgnored
     @Dependency(\.date) private var date
 
     func load(goalML: Int) async {
         do {
-            async let samples = healthKit.waterToday()
-            async let series = healthKit.waterSeries(HydrationHistory.window)
+            async let samples = healthWater.waterToday()
+            async let series = healthWater.waterSeries(HydrationHistory.window)
             let (today, days) = try await (samples, series)
             self.samples = today.sorted { $0.date > $1.date }
             history = HydrationHistory.make(series: days, goalML: goalML, now: date.now)

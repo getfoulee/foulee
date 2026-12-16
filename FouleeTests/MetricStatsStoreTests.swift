@@ -27,7 +27,7 @@ struct MetricStatsStoreTests {
         let asked = LockedRef(0)
         let series = [MetricPoint(date: Date(timeIntervalSince1970: 1_700_000_000 - 2 * 86_400), value: 99)] + points([10, 20])
         await withDependencies {
-            $0.healthKit.metricSeries = { _, daysBack in
+            $0.healthMetrics.metricSeries = { _, daysBack in
                 asked.set(daysBack)
                 return series
             }
@@ -45,7 +45,7 @@ struct MetricStatsStoreTests {
     func weekSummary() async {
         let series = points([10, 0, 20, 30])
         await withDependencies {
-            $0.healthKit.metricSeries = { _, _ in series }
+            $0.healthMetrics.metricSeries = { _, _ in series }
             $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .minutes)
@@ -65,7 +65,7 @@ struct MetricStatsStoreTests {
     func rangeCache() async {
         let reads = LockedRef(0)
         await withDependencies {
-            $0.healthKit.metricSeries = { _, daysBack in
+            $0.healthMetrics.metricSeries = { _, daysBack in
                 reads.set(reads.value + 1)
                 // Friday 17 November: the week's fifth day, the month's 17th.
                 return self.points(daysBack == 5 ? [10, 20] : [5])
@@ -91,7 +91,7 @@ struct MetricStatsStoreTests {
     @Test("Empty series → isEmpty with a zeroed summary")
     func emptySummary() async {
         await withDependencies {
-            $0.healthKit.metricSeries = { _, _ in [] }
+            $0.healthMetrics.metricSeries = { _, _ in [] }
             $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .steps)
@@ -108,8 +108,8 @@ struct MetricStatsStoreTests {
     @Test("Today range pulls the hourly series, not the daily one")
     func todayUsesHourly() async {
         await withDependencies {
-            $0.healthKit.hourlyToday = { _ in self.points([2, 3]) }
-            $0.healthKit.metricSeries = { _, _ in self.points([999]) }
+            $0.healthMetrics.hourlyToday = { _ in self.points([2, 3]) }
+            $0.healthMetrics.metricSeries = { _, _ in self.points([999]) }
         } operation: {
             let store = MetricStatsStore(metric: .steps)
             store.range = .today
@@ -126,7 +126,7 @@ struct MetricStatsStoreTests {
         }
         let failing = LockedRef(true)
         await withDependencies {
-            $0.healthKit.metricSeries = { _, _ in
+            $0.healthMetrics.metricSeries = { _, _ in
                 if failing.value { throw Boom() }
                 return self.points([12])
             }

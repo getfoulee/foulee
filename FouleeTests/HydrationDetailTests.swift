@@ -31,9 +31,9 @@ struct HydrationDetailTests {
         let now = saturday
         await withDependencies {
             $0.date = .constant(now)
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.waterToday = { [morning, noon] }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationDetailStore()
             await store.load(goalML: 2_000)
@@ -50,13 +50,13 @@ struct HydrationDetailTests {
         let today = day(0)
         await withDependencies {
             $0.date = .constant(now)
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.waterToday = { [glass] }
             client.waterSeries = { daysBack in
                 asked.set(asked.value + [daysBack])
                 return [MetricPoint(date: today, value: 250)]
             }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationDetailStore()
             await store.load(goalML: 2_000)
@@ -75,9 +75,9 @@ struct HydrationDetailTests {
     func storeFailure() async {
         nonisolated struct Refused: Error {}
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.waterToday = { throw Refused() }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationDetailStore()
             await store.load(goalML: 2_000)

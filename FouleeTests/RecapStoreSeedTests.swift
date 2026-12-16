@@ -20,15 +20,7 @@ struct RecapStoreSeedTests {
         let today = calendar.startOfDay(for: saturday)
         await withDependencies {
             $0.date = .constant(saturday)
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [DailyMinutes(date: today, minutes: minutes.value)] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { WorkoutDetail(summary: $0, heartRateSamples: [], stepsCount: 0) },
-                metricSeries: { _, _ in [] }
-            )
+            $0.healthMetrics.dailyMinutes = { _ in [DailyMinutes(date: today, minutes: minutes.value)] }
         } operation: {
             let home = RecapStore()
             await home.load(goalMinutes: 20, activeDays: Set(Weekday.allCases))

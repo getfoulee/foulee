@@ -10,7 +10,8 @@ import WidgetKit
 /// `TodayStore` so the hydration card refreshes independently.
 @Observable
 final class HydrationStore {
-    @ObservationIgnored @Dependency(\.healthKit) private var healthKit
+    @ObservationIgnored @Dependency(\.healthWater) private var healthWater
+    @ObservationIgnored @Dependency(\.healthMetrics) private var healthMetrics
 
     private(set) var intakeML = 0
 
@@ -35,7 +36,7 @@ final class HydrationStore {
     /// the user reopening the app. Idempotent; safe to call on appear.
     func startObserving() {
         guard observerTask == nil else { return }
-        let changes = healthKit.observeWaterChanges()
+        let changes = healthWater.observeWaterChanges()
         observerTask = Task { [weak self] in
             for await _ in changes {
                 // Gone with the screen (#783): the stream ends here.
@@ -48,8 +49,8 @@ final class HydrationStore {
     func refresh() async {
         refreshGeneration += 1
         let generation = refreshGeneration
-        async let deniedCheck = healthKit.waterWriteDenied()
-        let value = (try? await healthKit.todayWaterML()) ?? 0
+        async let deniedCheck = healthWater.waterWriteDenied()
+        let value = (try? await healthWater.todayWaterML()) ?? 0
         let denied = await deniedCheck
         guard generation == refreshGeneration else { return }
         intakeML = value
@@ -61,7 +62,7 @@ final class HydrationStore {
     /// Called when the user turns hydration on: prompt for Health access (so
     /// `dietaryWater` can be written/read), then load today's intake.
     func enable() async {
-        _ = try? await healthKit.requestAuthorization()
+        _ = try? await healthMetrics.requestAuthorization()
         await refresh()
     }
 
@@ -71,14 +72,14 @@ final class HydrationStore {
     /// interval after this glass. A denied authorization or a failed save
     /// raises the card's banner instead of silently dropping the glass.
     func logGlass(ml: Int) async {
-        guard !(await healthKit.waterWriteDenied()) else {
+        guard !(await healthWater.waterWriteDenied()) else {
             writeDenied = true
             return
         }
         writeDenied = false
         let sample: UUID
         do {
-            sample = try await healthKit.logWater(ml)
+            sample = try await healthWater.logWater(ml)
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -103,7 +104,7 @@ final class HydrationStore {
     /// refused — the glass is still there, and the toast says so.
     func undo(_ glass: HydrationNotification.Undo) async -> Bool {
         do {
-            try await healthKit.deleteWater(glass.sample)
+            try await healthWater.deleteWater(glass.sample)
         } catch {
             return false
         }
