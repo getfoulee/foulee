@@ -28,6 +28,7 @@ struct ActiveSessionScreen: View {
     /// Measured, never guessed from the device (#662): the phone's layout
     /// until the first measure says otherwise.
     @State private var layout = LiveSessionLayout(size: LiveSessionLayout.referenceSize)
+    @State private var isShort = false
 
     /// The store is a defaulted parameter for the same reason `WatchIdleScreen`
     /// takes its `onStart` from above: built inside the body it is invisible to
@@ -158,12 +159,15 @@ struct ActiveSessionScreen: View {
                 }
             }
             controls(paused: paused)
+                .padding(.bottom, isShort ? 16 : 40)
         }
         // The whole space the walk is given, inside the safe area: on the
         // inner screen the hinge and the camera take their margins from it.
         .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
-        .padding(.top, 60)
-        .padding(.bottom, 56)
+        .padding(.top, isShort ? 36 : 60)
+        .padding(.bottom, isShort ? 16 : 56)
+        // Measured outside the margins it sets, so it never feeds back.
+        .onGeometryChange(for: Bool.self) { $0.size.height < LiveSessionLayout.shortHeight } action: { isShort = $0 }
     }
 
     private func header(session: SessionRecord, paused: Bool) -> some View {
@@ -211,7 +215,9 @@ struct ActiveSessionScreen: View {
 /// inside the length budget.
 private extension ActiveSessionScreen {
     func controls(paused: Bool) -> some View {
-        HStack(spacing: 28) {
+        // Bottom-aligned, so « Arrêter » and « Pause » share a line under
+        // buttons of two sizes.
+        HStack(alignment: .bottom, spacing: 28) {
             // Held about a second, so a brushed tap ends nothing (#1211).
             HoldToStopButton { Task { await store.stop() } }
             if paused {
@@ -224,7 +230,6 @@ private extension ActiveSessionScreen {
                 }
             }
         }
-        .padding(.bottom, 40)
     }
 
     func controlButton(

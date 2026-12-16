@@ -136,8 +136,11 @@ struct TodayHeroCard: View {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(FouleeColor.accentMid)
+                // Inside a 100 pt ring, a larger word runs over the stroke;
+                // the ring's own label already reads it out.
                 Text("Fait")
                     .font(FouleeFont.footnote.weight(.semibold))
+                    .cappedTextSize()
             }
         } else {
             // The sport « Démarrer » starts, the last one done (#1027): a

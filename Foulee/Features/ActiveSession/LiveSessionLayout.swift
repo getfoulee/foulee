@@ -20,6 +20,11 @@ nonisolated struct LiveSessionLayout: Equatable {
     /// 232 pt ring, so a short and narrow window keeps the stacked layout.
     static let minPaneWidth: CGFloat = 320
 
+    /// Below this height, measured outside the screen's margins, sits a
+    /// home-button phone (an iPhone SE): with no home indicator to keep
+    /// clear, the margins drawn for the reference phone waste a sixth of it.
+    static let shortHeight: CGFloat = 700
+
     let isSideBySide: Bool
     /// What the ring and the figure inside it are multiplied by, from 1.
     let scale: CGFloat
