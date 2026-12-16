@@ -11,7 +11,9 @@ import HealthKit
 /// included), oldest → newest, zero-filled. Enumerates the day range itself:
 /// on a phone that never produced an `appleExerciseTime` sample the
 /// statistics query returns nothing at all, and the merged series must still
-/// cover every day so streaks and charts see real zeros.
+/// cover every day so streaks and charts see real zeros. `@concurrent`
+/// (#786): the loop runs over up to 379 days, off the caller's actor.
+@concurrent
 nonisolated func mergedDailyMinutes(
     store: HKHealthStore,
     minutesType: HKQuantityType,

@@ -42,32 +42,57 @@ extension ActiveSessionStore {
     /// Retell a session in flight once `watchInterval` has passed. Called on
     /// every tick of the clock. Live only (#1039): the phase has not changed,
     /// so the context the wrist reads later stays as it is.
-    func tellWatchIfDue() {
+    ///
+    /// The route is thinned and the snapshot encoded off the main actor
+    /// (#786): every few seconds, over a route of thousands of points. A
+    /// change of phase told meanwhile is newer, and the wrist keeps the
+    /// newest.
+    func tellWatchIfDue() async {
         guard let last = lastWatchUpdateAt else { return tellWatch() }
-        guard date.now.timeIntervalSince(last) >= Self.watchInterval,
-              let snapshot = watchSnapshot(at: date.now) else { return }
-        lastWatchUpdateAt = date.now
-        watchLive.retell(snapshot)
+        let now = date.now
+        guard now.timeIntervalSince(last) >= Self.watchInterval, let (session, phase) = watchPhase else { return }
+        lastWatchUpdateAt = now
+        await Self.retell(session: session, phase: phase, route: route, at: now, to: watchLive)
+    }
+
+    @concurrent
+    nonisolated private static func retell(
+        session: SessionRecord,
+        phase: SessionSnapshot.Phase,
+        route: [Coordinate],
+        at now: Date,
+        to watchLive: WatchLiveClient
+    ) async {
+        watchLive.retell(snapshot(of: session, phase: phase, route: route, at: now))
     }
 
     /// The session as the wrist shows it, or `nil` when there is none.
     func watchSnapshot(at now: Date) -> SessionSnapshot? {
-        let session: SessionRecord
-        let phase: SessionSnapshot.Phase
+        guard let (session, phase) = watchPhase else { return nil }
+        return Self.snapshot(of: session, phase: phase, route: route, at: now)
+    }
+
+    /// The session in flight and its phase as the wrist names it.
+    private var watchPhase: (SessionRecord, SessionSnapshot.Phase)? {
         switch state {
         case .idle:
-            return nil
+            nil
         case .active(let live):
-            session = live
-            phase = .active
+            (live, .active)
         case .paused(let held):
-            session = held
-            phase = .paused
+            (held, .paused)
         case .stopping(let done), .finished(let done):
-            session = done
-            phase = .ended
+            (done, .ended)
         }
-        return SessionSnapshot(
+    }
+
+    nonisolated private static func snapshot(
+        of session: SessionRecord,
+        phase: SessionSnapshot.Phase,
+        route: [Coordinate],
+        at now: Date
+    ) -> SessionSnapshot {
+        SessionSnapshot(
             sentAt: now,
             outingStartedAt: now.addingTimeInterval(-session.elapsed),
             activity: session.activity,
