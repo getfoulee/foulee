@@ -792,6 +792,66 @@
         }
       }
     },
+    "%lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld minutes avant ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes to your goal"
+          }
+        }
+      }
+    },
+    "%lld mètres de descente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld meters descended"
+          }
+        }
+      }
+    },
+    "%lld mètres de montée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld meters climbed"
+          }
+        }
+      }
+    },
+    "Agrandir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand"
+          }
+        }
+      }
+    },
+    "Allure inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace unknown"
+          }
+        }
+      }
+    },
     "Apple Watch" : {
       "localizations" : {
         "en" : {
@@ -1731,12 +1791,52 @@
         }
       }
     },
+    "Maintiens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold"
+          }
+        }
+      }
+    },
+    "Maintiens appuyé pour terminer la sortie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to end the outing"
+          }
+        }
+      }
+    },
     "Mesurée par %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Measured by %@"
+          }
+        }
+      }
+    },
+    "Objectif atteint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        }
+      }
+    },
+    "Objectif de minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes goal"
           }
         }
       }
@@ -2111,6 +2211,36 @@
         }
       }
     },
+    "Vitesse inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed unknown"
+          }
+        }
+      }
+    },
+    "allure /km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pace /km"
+          }
+        }
+      }
+    },
+    "avant ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to your goal"
+          }
+        }
+      }
+    },
     "course en trail" : {
       "localizations" : {
         "en" : {
@@ -2297,6 +2427,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The sport of your last workout"
+          }
+        }
+      }
+    },
+    "descente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "descent"
+          }
+        }
+      }
+    },
+    "montée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "climb"
           }
         }
       }

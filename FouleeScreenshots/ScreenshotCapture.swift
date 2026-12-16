@@ -191,6 +191,16 @@ extension XCTestCase {
 
     /// Wait for `element`, then tap it. Fails the run rather than tapping into
     /// the void — a capture of the wrong screen is worse than no capture.
+    /// Holds `element` once it exists: « Arrêter » ends an outing only when
+    /// held about a second (#1211).
+    func holdWhenReady(_ element: XCUIElement, _ description: String) {
+        XCTAssertTrue(
+            element.waitForExistence(timeout: ScreenshotCapture.timeout),
+            "\(description) never appeared"
+        )
+        element.press(forDuration: 1.5)
+    }
+
     func tapWhenReady(_ element: XCUIElement, _ description: String) {
         if ScreenshotCapture.isAccessibilityTextSize { scrollIntoView(element) }
         XCTAssertTrue(

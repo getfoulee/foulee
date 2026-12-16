@@ -45,8 +45,8 @@ struct WatchHikeAndTrailTests {
 
     @Test("A trail's pace is rounded like a run's, a hike's like a walk's")
     func paceRounding() {
-        #expect(WatchWorkoutStore.quantised(pace: 303, for: .trailRunning) == 305)
-        #expect(WatchWorkoutStore.quantised(pace: 303, for: .running) == 305)
-        #expect(WatchWorkoutStore.quantised(pace: 303, for: .hiking) == 300)
+        #expect(SessionActivity.trailRunning.quantised(pace: 303) == 305)
+        #expect(SessionActivity.running.quantised(pace: 303) == 305)
+        #expect(SessionActivity.hiking.quantised(pace: 303) == 300)
     }
 }

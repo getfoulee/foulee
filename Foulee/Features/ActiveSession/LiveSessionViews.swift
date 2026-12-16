@@ -1,0 +1,239 @@
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+
+/// The sport under way, under the duration (#1211, maquette
+/// `docs/design/iphone`, « Sortie en cours »): its name in its colour, the live
+/// pace — or speed on a ride — on the left and the kilometres on the right.
+struct LiveSportBlock: View {
+    let session: SessionRecord
+    /// Over the last few hundred metres; `nil` before.
+    let recentPace: TimeInterval?
+
+    private var descriptor: SportDescriptor { session.activity.sport.descriptor }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(session.activity.label)
+                .font(FouleeFont.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.8)
+                .foregroundStyle(session.activity.tint)
+            HStack(alignment: .firstTextBaseline) {
+                figure(pace.value, caption: pace.caption, alignment: .leading)
+                Spacer(minLength: 8)
+                figure(session.distanceKm.kmValue(), caption: MetricID.distance.unit, alignment: .trailing)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(session.activity.label)
+        .accessibilityValue("\(pace.spoken), \(MetricID.distance.spokenText(session.distanceKm))")
+    }
+
+    private struct PaceFigure {
+        let value: String
+        let caption: String
+        let spoken: String
+    }
+
+    private var pace: PaceFigure {
+        if descriptor.speedDisplay == .speed {
+            return PaceFigure(
+                value: recentPace.map { "\(Int((3_600 / $0).rounded()))" } ?? "—",
+                caption: "km/h",
+                spoken: recentPace.map { spokenSpeedText(secondsPerKm: $0) } ?? String(localized: "Vitesse inconnue")
+            )
+        }
+        return PaceFigure(
+            value: recentPace.flatMap { $0.paceText(overKm: 1) }.map { $0.replacingOccurrences(of: "/km", with: "") } ?? "—",
+            caption: String(localized: "allure /km"),
+            spoken: recentPace.map { spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")
+        )
+    }
+
+    private func figure(_ value: String, caption: String, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(value)
+                .scaledNumericFont(size: 40, weight: .bold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(caption)
+                .font(FouleeFont.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The ring says what it measures (#1211): the time left to the minutes goal
+/// in its middle, « Objectif atteint » once there; beside it, the figures the
+/// sport decides (#1018).
+struct LiveGoalRing: View {
+    let session: SessionRecord
+    let minutesGoal: Int
+    var scale: CGFloat = 1
+
+    private var descriptor: SportDescriptor { session.activity.sport.descriptor }
+    private var minutesLeft: Int { max(0, minutesGoal - Int(session.elapsed / 60)) }
+
+    var body: some View {
+        let goalSeconds = TimeInterval(minutesGoal * 60)
+        let progress = goalSeconds > 0 ? session.elapsed / goalSeconds : 0
+        AdaptiveStack(stacked: VStackLayout(spacing: 16), regular: HStackLayout(spacing: 20)) {
+            ProgressRing(progress: progress, lineWidth: 12) {
+                VStack(spacing: 2) {
+                    if minutesLeft > 0 {
+                        Text("\(minutesLeft) min")
+                            .scaledNumericFont(size: 30 * scale)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text("avant ton objectif")
+                            .font(FouleeFont.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Image(systemName: FouleeIcon.check)
+                            .font(.system(size: 26 * scale, weight: .bold))
+                            .foregroundStyle(FouleeColor.success)
+                        Text("Objectif atteint")
+                            .font(FouleeFont.caption.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .padding(12)
+            }
+            .frame(width: 150 * scale, height: 150 * scale)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Objectif de minutes")
+            .accessibilityValue(minutesLeft > 0 ? "\(minutesLeft) minutes avant ton objectif" : "Objectif atteint")
+            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 14) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    GridRow {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, figure in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(figure.value)
+                                    .scaledNumericFont(size: 22, weight: .bold)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                                Text(figure.caption)
+                                    .font(FouleeFont.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(figure.spoken)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private struct Figure {
+        let value: String
+        let caption: String
+        let spoken: String
+    }
+
+    /// Steps on foot, the calories, and the climb and descent where the sport
+    /// has them; two by two.
+    private var rows: [[Figure]] {
+        var figures: [Figure] = []
+        if descriptor.liveLead == .steps || descriptor.liveLead == .climb {
+            figures.append(Figure(
+                value: session.steps.groupedText(),
+                caption: String(localized: "pas"),
+                spoken: MetricID.steps.spokenText(Double(session.steps))
+            ))
+        }
+        figures.append(Figure(
+            value: "\(session.estimatedCalories)",
+            caption: "kcal",
+            spoken: MetricID.calories.spokenText(Double(session.estimatedCalories))
+        ))
+        if descriptor.showsElevation {
+            let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
+            figures.append(Figure(
+                value: "↑ \(up) m",
+                caption: String(localized: "montée"),
+                spoken: String(localized: "\(up) mètres de montée")
+            ))
+            figures.append(Figure(
+                value: "↓ \(down) m",
+                caption: String(localized: "descente"),
+                spoken: String(localized: "\(down) mètres de descente")
+            ))
+        }
+        return stride(from: 0, to: figures.count, by: 2).map { Array(figures[$0..<min($0 + 2, figures.count)]) }
+    }
+}
+
+/// The route in a 150 pt preview (#1211), in the sport's colour, with
+/// « Agrandir » for the whole map: the « Carte » button goes.
+struct LiveRoutePreview: View {
+    let route: [Coordinate]
+    let tint: Color
+    var onExpand: () -> Void
+
+    var body: some View {
+        SessionRouteMap(strokes: SessionRouteMap.strokes(route: route, tint: tint))
+            .frame(height: 150)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                Button("Agrandir", action: onExpand)
+                    .font(FouleeFont.footnote.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(10)
+            }
+    }
+}
+
+/// « Arrêter » held about a second (#1211): a red ring fills around the
+/// button, and a quick tap ends nothing. VoiceOver keeps a direct action.
+struct HoldToStopButton: View {
+    var action: () -> Void
+
+    @State private var progress: CGFloat = 0
+    @State private var isHolding = false
+
+    private static let holdDuration: Double = 1
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle()
+                    .fill(.ultraThinMaterial)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(FouleeColor.danger, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(2)
+                Image(systemName: FouleeIcon.stop)
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(FouleeColor.danger)
+            }
+            .frame(width: 62, height: 62)
+            .shadow(color: .black.opacity(0.15), radius: 8, y: 6)
+            .onLongPressGesture(minimumDuration: Self.holdDuration) {
+                progress = 0
+                action()
+            } onPressingChanged: { pressing in
+                isHolding = pressing
+                withAnimation(pressing ? .linear(duration: Self.holdDuration) : .easeOut(duration: 0.2)) {
+                    progress = pressing ? 1 : 0
+                }
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: isHolding)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Arrêter")
+            .accessibilityHint("Maintiens appuyé pour terminer la sortie")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, action)
+            Text(isHolding ? "Maintiens" : "Arrêter")
+                .font(FouleeFont.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .cappedTextSize()
+                .accessibilityHidden(true)
+        }
+    }
+}

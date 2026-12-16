@@ -72,6 +72,9 @@ final class ActiveSessionStore {
     /// The announcements' voice and kilometres (#1143); none for an outing picked up after a relaunch.
     @ObservationIgnored @Dependency(\.speech) var speech
     @ObservationIgnored var splitRecorder: SplitRecorder?
+    /// The live pace (#1211), over the last few hundred metres; `nil` before.
+    @ObservationIgnored var paceEstimator = PaceEstimator()
+    var recentPace: TimeInterval?
 
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
@@ -91,14 +94,11 @@ final class ActiveSessionStore {
     @ObservationIgnored
     private var altimeterTask: Task<Void, Never>?
 
-    @ObservationIgnored
-    private var tickerTask: Task<Void, Never>?
+    @ObservationIgnored private var tickerTask: Task<Void, Never>?
 
-    @ObservationIgnored
-    private var routeTask: Task<Void, Never>?
+    @ObservationIgnored private var routeTask: Task<Void, Never>?
 
-    @ObservationIgnored
-    private var liveActivity: Activity<SessionActivityAttributes>?
+    @ObservationIgnored private var liveActivity: Activity<SessionActivityAttributes>?
 
     // A pause splits the walk into segments. `banked*` carries the totals
     // from finished segments; the live segment (started at `segmentStart`,
@@ -133,6 +133,7 @@ final class ActiveSessionStore {
         bankedElevation = .zero
         route = []
         splitRecorder = SplitRecorder()
+        (paceEstimator, recentPace) = (PaceEstimator(), nil)
         countsDistanceAlongRoute = activity.sport.descriptor.measuresDistanceAlongRoute
         beginSegment()
         routeTask = makeRouteTask(for: activity)

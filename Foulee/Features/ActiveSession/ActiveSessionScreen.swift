@@ -24,9 +24,6 @@ struct ActiveSessionScreen: View {
     /// Measured, never guessed from the device (#662): the phone's layout
     /// until the first measure says otherwise.
     @State private var layout = LiveSessionLayout(size: LiveSessionLayout.referenceSize)
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// Whether the card pointing at the watch has a watch app to point at (#1028).
-    @Dependency(\.mirroredWorkout) private var mirroredWorkout
 
     /// The store is a defaulted parameter for the same reason `WatchIdleScreen`
     /// takes its `onStart` from above: built inside the body it is invisible to
@@ -127,8 +124,19 @@ struct ActiveSessionScreen: View {
                                 .padding(.top, 12)
                         }
                         timer(session: session)
-                        ring(session: session)
-                        if mirroredWorkout.isWatchAppInstalled() { heartRatePlaceholder }
+                        // The sport under way, the ring and its figures, the
+                        // route in preview (#1211).
+                        VStack(spacing: 20) {
+                            if measuresDistance(session) {
+                                LiveSportBlock(session: session, recentPace: store.recentPace)
+                            }
+                            LiveGoalRing(session: session, minutesGoal: minutesGoal, scale: layout.scale)
+                            if !layout.isSideBySide, tracksRoute(session) {
+                                LiveRoutePreview(route: store.route, tint: session.activity.tint) { showRoute = true }
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 20)
                     }
                     .screenColumn(gutter: 0)
                 }
@@ -185,103 +193,6 @@ struct ActiveSessionScreen: View {
         .padding(.top, 30)
     }
 
-    private func ring(session: SessionRecord) -> some View {
-        let goalSeconds = TimeInterval(minutesGoal * 60)
-        let progress = goalSeconds > 0 ? session.elapsed / goalSeconds : 0
-        // The three figures leave the ring at the accessibility sizes: the
-        // ring is 232 pt on a phone, and in it they were cut to « Dis… ».
-        let isAccessibilitySize = dynamicTypeSize.isAccessibilitySize
-        return VStack(spacing: 16) {
-            ProgressRing(progress: progress, lineWidth: 16) {
-                VStack(spacing: 4) {
-                    // A hike or a trail is told by its climb (#744), an
-                    // indoor session by its calories (#745), the others by
-                    // their steps.
-                    Text(leadText(session))
-                        .scaledNumericFont(size: 56 * layout.scale)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                    Text(leadLabel(session))
-                        .font(FouleeFont.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    if !isAccessibilitySize, measuresDistance(session) {
-                        ringFigures(session: session)
-                            .padding(.top, 8)
-                    }
-                }
-            }
-            // Grown with the room on the inner screen (#662).
-            .frame(width: 232 * layout.scale, height: 232 * layout.scale)
-            if isAccessibilitySize, measuresDistance(session) {
-                ringFigures(session: session)
-            }
-        }
-        .padding(.top, 22)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sortie en cours")
-        .accessibilityValue(figuresAccessibilityValue(session))
-    }
-
-    private func figuresAccessibilityValue(_ session: SessionRecord) -> Text {
-        guard measuresDistance(session) else { return Text("\(session.estimatedCalories) kilocalories") }
-        let (steps, distance) = (session.steps.groupedText(), session.distanceKm.kmText(fractionDigits: 1))
-        let kcal = session.estimatedCalories
-        // A ride has no steps, and a speed (#750).
-        if session.activity.sport.descriptor.liveLead == .speed {
-            let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
-            let speed = averageSpeedSpoken(session)
-            return Text("\(distance), \(speed), \(kcal) kilocalories, \(up) mètres de montée, \(down) mètres de descente")
-        }
-        // A treadmill has no climb to tell (#746). Two whole sentences rather
-        // than one spliced: each translates as a sentence.
-        guard session.activity.sport.descriptor.showsElevation else {
-            return Text("\(steps) pas, \(distance), \(kcal) kilocalories")
-        }
-        let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
-        return Text("\(steps) pas, \(distance), \(kcal) kilocalories, \(up) mètres de montée, \(down) mètres de descente")
-    }
-
-    private func ringFigures(session: SessionRecord) -> some View {
-        FigureRow(spacing: 12, ruleHeight: 28) {
-            metric(value: session.distanceKm.kmText(fractionDigits: 1), label: "Distance")
-            metric(value: "\(session.estimatedCalories) kcal", label: "Énergie")
-            if session.activity.sport.descriptor.liveLead == .climb {
-                metric(value: session.steps.groupedText(), label: "Pas")
-            } else if session.activity.sport.descriptor.showsElevation {
-                metric(value: climbText(session), label: "D+ / D−")
-            }
-        }
-    }
-
-    private func leadText(_ session: SessionRecord) -> String {
-        switch session.activity.sport.descriptor.liveLead {
-        case .steps: session.steps.groupedText()
-        case .climb: climbText(session)
-        case .calories: "\(session.estimatedCalories)"
-        case .speed: averageSpeed(session).map { "\($0)" } ?? "—"
-        }
-    }
-
-    /// A ride's average speed in whole km/h (#750), `nil` before 50 m.
-    private func averageSpeed(_ session: SessionRecord) -> Int? {
-        guard session.elapsed.speedText(overKm: session.distanceKm) != nil else { return nil }
-        return Int((session.distanceKm / (session.elapsed / 3_600)).rounded())
-    }
-
-    private func averageSpeedSpoken(_ session: SessionRecord) -> String {
-        guard averageSpeed(session) != nil else { return String(localized: "vitesse moyenne inconnue") }
-        return String(localized: "\(spokenSpeedText(secondsPerKm: session.elapsed / session.distanceKm)) en moyenne")
-    }
-
-    private func leadLabel(_ session: SessionRecord) -> LocalizedStringResource {
-        switch session.activity.sport.descriptor.liveLead {
-        case .steps: "PAS"
-        case .climb: "D+ / D−"
-        case .calories: "KCAL"
-        case .speed: "KM/H MOY."
-        }
-    }
-
     /// An indoor session has no map (#745).
     private func tracksRoute(_ session: SessionRecord) -> Bool {
         session.activity.sport.descriptor.tracksRoute
@@ -292,49 +203,6 @@ struct ActiveSessionScreen: View {
     private func measuresDistance(_ session: SessionRecord) -> Bool {
         session.activity.sport.descriptor.measuresDistance
     }
-
-    private func climbText(_ session: SessionRecord) -> String {
-        "\(Int(session.elevationGainMeters)) / \(Int(session.elevationLossMeters)) m"
-    }
-
-    /// The ring reads as one VoiceOver element (above), so its figures
-    /// speak through it.
-    private func metric(value: String, label: LocalizedStringResource) -> some View {
-        MetricTile(
-            title: String(localized: label),
-            value: value,
-            icon: nil,
-            tint: .secondary,
-            shape: .compact,
-            size: .small
-        )
-    }
-
-    private var heartRatePlaceholder: some View {
-        HStack(spacing: 10) {
-            Image(systemName: FouleeIcon.heart)
-                .scaledSystemFont(size: 20)
-                .foregroundStyle(FouleeColor.danger)
-            // Only with the watch app (#1028): the heart rate comes from a
-            // session started there. A ride's bike sensors reach the watch
-            // only (#750).
-            Text(
-                activity.sport.descriptor.family == .cycling
-                    ? "Lance ta sortie sur ta montre pour le rythme cardiaque, la puissance et la cadence"
-                    : activity.sport.descriptor.isOuting
-                        ? "Lance ta sortie sur ta montre pour le rythme cardiaque"
-                        : "Lance ta séance sur ta montre pour le rythme cardiaque"
-            )
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-        }
-        .padding(16)
-        .fouleeGlass(cornerRadius: 22)
-        .padding(.horizontal, 20)
-        .padding(.top, 32)
-    }
 }
 
 /// The control row. In an extension so the screen's own type body stays
@@ -342,9 +210,8 @@ struct ActiveSessionScreen: View {
 private extension ActiveSessionScreen {
     func controls(paused: Bool) -> some View {
         HStack(spacing: 28) {
-            controlButton(icon: FouleeIcon.stop, color: FouleeColor.danger, label: "Arrêter") {
-                Task { await store.stop() }
-            }
+            // Held about a second, so a brushed tap ends nothing (#1211).
+            HoldToStopButton { Task { await store.stop() } }
             if paused {
                 controlButton(icon: FouleeIcon.play, color: FouleeColor.accentMid, label: "Reprendre", big: true) {
                     store.resume()
@@ -352,13 +219,6 @@ private extension ActiveSessionScreen {
             } else {
                 controlButton(icon: FouleeIcon.pause, color: FouleeColor.accentMid, label: "Pause", big: true) {
                     Task { await store.pause() }
-                }
-            }
-            // The map is already on screen beside the figures; an indoor
-            // session has none (#745).
-            if !layout.isSideBySide, activity.sport.descriptor.tracksRoute {
-                controlButton(icon: FouleeIcon.location, color: FouleeColor.onward, label: "Carte") {
-                    showRoute = true
                 }
             }
         }

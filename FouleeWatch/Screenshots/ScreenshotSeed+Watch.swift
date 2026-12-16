@@ -91,7 +91,7 @@ extension ScreenshotSeed {
         // that the hard way). Derived from the run leg — 830 m in 380 s is
         // 7'37"/km — then quantised to five seconds the way a live figure
         // is, so the planche cannot claim a resolution the screen does not.
-        metrics.recentPaceSecondsPerKm = WatchWorkoutStore.quantised(pace: sessionRunElapsed / (830 / 1_000), for: .running)
+        metrics.recentPaceSecondsPerKm = SessionActivity.running.quantised(pace: sessionRunElapsed / (830 / 1_000))
         metrics.legs = sessionLegs
         // The curve under the session (#1178): three minutes climbing gently
         // into zone 2 with the run, over bounds a 40-year-old's would have.

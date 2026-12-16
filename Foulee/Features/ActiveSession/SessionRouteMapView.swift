@@ -45,8 +45,8 @@ struct SessionRouteMap: View {
 
     /// The phone's own walk: one stroke, in the accent colour — the phone
     /// cannot tell a walk from a run while it records (issue #246).
-    static func strokes(route: [Coordinate]) -> [RouteLine.Stroke] {
-        [RouteLine.Stroke(id: strokeID, coordinates: route.map(\.locationCoordinate), tint: FouleeColor.accentMid)]
+    static func strokes(route: [Coordinate], tint: Color = FouleeColor.accentMid) -> [RouteLine.Stroke] {
+        [RouteLine.Stroke(id: strokeID, coordinates: route.map(\.locationCoordinate), tint: tint)]
     }
 
     private var isDrawable: Bool {
