@@ -57,6 +57,7 @@ jobs:
               - FouleeLiveActivity/**
               - FouleeScreenshots/**
               - FouleeSmoke/**
+              - FouleeSnapshotTests/**
               - FouleeTests/**
               - FouleeWatch/**
               - FouleeWatchScreenshots/**

@@ -69,7 +69,9 @@ struct StreakWidgetView: View {
     /// and only a runner gets a runner.
     private var activityIcon: String { entry.activityMode.icon }
 
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var systemFamily
+    @Environment(\.drawnWidgetFamily) private var drawnFamily
+    private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: StreakEntry
 
     var body: some View {

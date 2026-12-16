@@ -330,6 +330,7 @@ let project = Project(
             ],
             settings: .settings(base: mainActorByDefault)
         ),
+        snapshotTests(settings: mainActorByDefault),
         // App Store capture target (issue #235). A UI test bundle, not a unit
         // one: it drives the shipped app from another process, launches it with
         // `-FouleeScreenshotMode` and photographs each screen. Deliberately
@@ -430,7 +431,9 @@ let project = Project(
                 // Shared rather than copied: the watch's own start flow is now
                 // a routed view too (issue #224), and two divergent probes
                 // would be two things to keep true.
-                "FouleeTests/ViewTreeProbe.swift"
+                "FouleeTests/ViewTreeProbe.swift",
+                // The picture checks of the phone's suite (#728).
+                "FouleeSnapshotTests/Snapshot.swift"
             ],
             dependencies: [
                 .target(name: "FouleeWatch")
@@ -450,7 +453,7 @@ let project = Project(
             name: "Foulee",
             shared: true,
             buildAction: .buildAction(targets: ["Foulee"]),
-            testAction: .targets(["FouleeTests"], options: frenchTests),
+            testAction: .targets(["FouleeTests", "FouleeSnapshotTests"], options: frenchTests),
             runAction: .runAction(executable: "Foulee")
         ),
         .scheme(

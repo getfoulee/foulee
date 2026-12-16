@@ -75,7 +75,9 @@ nonisolated struct HydrationProvider: TimelineProvider {
 }
 
 struct HydrationWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var systemFamily
+    @Environment(\.drawnWidgetFamily) private var drawnFamily
+    private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: HydrationEntry
 
     private var progress: Double {

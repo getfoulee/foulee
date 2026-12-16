@@ -40,65 +40,13 @@ where Attributes.ContentState == SessionActivityState {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 1) {
-                        if let headline = context.attributes.headlineMetric {
-                            Text(context.state.text(for: headline))
-                                .font(.system(.title3, design: .rounded, weight: .semibold))
-                                .monospacedDigit()
-                                .accessibilityLabel(context.state.spokenText(for: headline))
-                        }
-                        // A run's pace under its distance (#1214).
-                        if context.attributes.showsPace {
-                            Text(context.state.paceText ?? "—")
-                                .font(.caption2)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                                .accessibilityLabel(context.state.spokenPaceText)
-                        }
-                        // A ride's average speed under its distance (#750).
-                        if context.attributes.showsSpeed, let speed = context.state.averageSpeedText {
-                            Text(speed)
-                                .font(.caption2)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                                .accessibilityLabel(context.state.spokenAverageSpeedText ?? speed)
-                        }
-                        // The climb under the headline, when there is one
-                        // (issue #576); never in the compact views.
-                        if context.attributes.showsElevation,
-                           let elevation = context.state.elevation, let text = elevation.text {
-                            Text(text)
-                                .font(.caption2)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                                .accessibilityLabel(elevation.spokenText ?? text)
-                        }
-                    }
-                    .lockScreenFigure()
-                    .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                    ExpandedSessionFigures(state: context.state, attributes: context.attributes)
+                        .lockScreenFigure()
+                        .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        // A run's pace in the steps' place (#1214).
-                        if context.attributes.showsPace {
-                            statCell(
-                                value: context.state.paceText?.replacingOccurrences(of: "/km", with: "") ?? "—",
-                                label: String(localized: "allure /km"),
-                                icon: SessionFigure.Kind.pace.icon,
-                                spoken: context.state.spokenPaceText
-                            )
-                        }
-                        ForEach(context.attributes.cellMetrics.filter { !context.attributes.showsPace || $0 != .steps }) { metric in
-                            statCell(
-                                value: context.state.valueText(for: metric),
-                                label: metric.unit,
-                                icon: metric.glyph,
-                                spoken: context.state.spokenText(for: metric)
-                            )
-                        }
-                        GoalCountdownCell(state: context.state, attributes: context.attributes)
-                    }
-                    .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                    ExpandedSessionCells(state: context.state, attributes: context.attributes)
+                        .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
             } compactLeading: {
                 sessionGlyph(context)
@@ -117,6 +65,80 @@ where Attributes.ContentState == SessionActivityState {
         Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
             .foregroundStyle(.tint)
             .accessibilityLabel(context.attributes.title(isPaused: context.state.isPaused))
+    }
+}
+
+/// The expanded Dynamic Island's trailing side: the headline figure, then a
+/// run's pace, a ride's speed or the climb under it.
+struct ExpandedSessionFigures: View {
+    let state: SessionActivityState
+    let attributes: any SessionActivityContent
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 1) {
+            if let headline = attributes.headlineMetric {
+                Text(state.text(for: headline))
+                    .font(.system(.title3, design: .rounded, weight: .semibold))
+                    .monospacedDigit()
+                    .accessibilityLabel(state.spokenText(for: headline))
+            }
+            // A run's pace under its distance (#1214).
+            if attributes.showsPace {
+                Text(state.paceText ?? "—")
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(state.spokenPaceText)
+            }
+            // A ride's average speed under its distance (#750).
+            if attributes.showsSpeed, let speed = state.averageSpeedText {
+                Text(speed)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(state.spokenAverageSpeedText ?? speed)
+            }
+            // The climb under the headline, when there is one
+            // (issue #576); never in the compact views.
+            if attributes.showsElevation,
+               let elevation = state.elevation, let text = elevation.text {
+                Text(text)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(elevation.spokenText ?? text)
+            }
+        }
+    }
+}
+
+/// The expanded Dynamic Island's bottom row: the other figures, then the
+/// goal's countdown.
+struct ExpandedSessionCells: View {
+    let state: SessionActivityState
+    let attributes: any SessionActivityContent
+
+    var body: some View {
+        HStack {
+            // A run's pace in the steps' place (#1214).
+            if attributes.showsPace {
+                statCell(
+                    value: state.paceText?.replacingOccurrences(of: "/km", with: "") ?? "—",
+                    label: String(localized: "allure /km"),
+                    icon: SessionFigure.Kind.pace.icon,
+                    spoken: state.spokenPaceText
+                )
+            }
+            ForEach(attributes.cellMetrics.filter { !attributes.showsPace || $0 != .steps }) { metric in
+                statCell(
+                    value: state.valueText(for: metric),
+                    label: metric.unit,
+                    icon: metric.glyph,
+                    spoken: state.spokenText(for: metric)
+                )
+            }
+            GoalCountdownCell(state: state, attributes: attributes)
+        }
     }
 
     /// `spoken` is the whole cell for VoiceOver: « — kcal » would be read
