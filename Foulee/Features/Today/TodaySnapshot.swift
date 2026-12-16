@@ -41,6 +41,16 @@ nonisolated struct WeatherSnapshot: Equatable {
 }
 
 extension TodaySnapshot {
+    /// The window in minutes after midnight, for « Ta journée » (#1216).
+    var walkWindowMinutes: Int? {
+        walkWindowStart.flatMap { start in start.hour.map { $0 * 60 + (start.minute ?? 0) } }
+    }
+
+    /// « 8° · Ensoleillé », as the home's top card says it; `nil` without one.
+    var weatherText: String? {
+        weather.isAvailable ? "\(weather.temperatureCelsius)° · \(weather.condition)" : nil
+    }
+
     /// The steps ring is full but the day does not count yet: the streak counts
     /// the activity minutes, so the hero says what is left for it (#1083).
     var stepsMetMinutesLeft: Bool {

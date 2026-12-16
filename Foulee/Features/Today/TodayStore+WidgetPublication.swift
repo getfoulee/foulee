@@ -100,7 +100,10 @@ extension TodayStore {
             activityMode: activityMode,
             // At least that long when Santé shares only part of the history
             // (#1149): no widget states it as exact.
-            streakIsAtLeast: snapshot.streakLimit.isAtLeast
+            streakIsAtLeast: snapshot.streakLimit.isAtLeast,
+            // « Ta journée » says what the home's top card says (#1216).
+            walkWindowMinutes: snapshot.walkWindowMinutes,
+            weatherText: snapshot.weatherText
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.
@@ -147,10 +150,7 @@ extension TodayStore {
         let walk = pendingWalkFloor
         published.floorSteps = min(max(watch?.steps ?? 0, walk?.steps ?? 0), published.steps)
         published.floorMinutes = min(watch?.activeMinutes ?? 0, published.minutes)
-        published.floorDistanceKm = min(
-            max(watch?.distanceKm ?? 0, walk?.distanceKm ?? 0),
-            published.distanceKm
-        )
+        published.floorDistanceKm = min(max(watch?.distanceKm ?? 0, walk?.distanceKm ?? 0), published.distanceKm)
         // No push at all when the streak is unmeasured: the Watch keeps the
         // last value the phone actually computed, rather than one nobody did.
         // A failed metrics leg doesn't suppress it — the payload carries the
