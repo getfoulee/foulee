@@ -5,7 +5,8 @@
       inset: 0;
       isolation: isolate;
     }
-    /* Pushed inside the Bilan's sheet: same card, inset from the sides. */
+    /* Pushed inside the Bilan's sheet: same card, inset from the sides. The
+       figures first, then the map and the portions (WorkoutDetailSheet, #1213). */
     .dt-frame {
       background: transparent !important;
       box-shadow: none !important;
@@ -18,79 +19,90 @@
     }
     .dt-nav {
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 18px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      left: 26px;
+      right: 26px;
+      top: 20px;
+      height: 40px;
       font-size: 17px;
       font-weight: 600;
-    }
-    .dt-back {
-      position: absolute;
-      left: 18px;
-      gap: 4px;
-      color: #a24ee8;
-      font-weight: 400;
     }
     .dt-body {
       position: absolute;
       left: 26px;
       right: 26px;
-      top: 74px;
+      top: 76px;
     }
     .dt-headcard {
-      padding: 18px 22px;
+      padding: 22px 18px;
       text-align: center;
+      border-radius: 26px;
     }
-    .dt-headcard .tile {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto;
-      border-radius: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #b05ef0;
-      background: rgb(191 90 242 / 0.13);
-    }
-    .dt-headcard .eyebrow {
-      margin-top: 10px;
-    }
-    .dt-headcard .num {
-      font-size: 40px;
-      line-height: 1.15;
-    }
-    .dt-headcard .s {
-      font-size: 14px;
+    .dt-headcard .when {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       color: var(--ink-2);
     }
+    .dt-headcard .dur {
+      margin-top: 8px;
+      font-size: 44px;
+      line-height: 52px;
+    }
+    .dt-headcard .s {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .dt-figs {
+      margin-top: 18px;
+      align-items: center;
+    }
+    .dt-figs > div {
+      flex: 1;
+    }
+    .dt-figs .num {
+      display: block;
+      font-size: 20px;
+      line-height: 25px;
+      white-space: nowrap;
+    }
+    .dt-figs span {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .dt-figs > i {
+      width: 1px;
+      height: 28px;
+      background: rgb(29 18 51 / 0.14);
+    }
     .dt-map {
-      margin-top: 14px;
-      padding: 10px 10px 14px;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 22px;
     }
     .dt-map svg {
       display: block;
       border-radius: 16px;
     }
     .dt-legend {
-      margin: 12px 0 0 10px;
-      gap: 20px;
-      font-size: 14px;
+      margin-top: 12px;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
     }
-    .dt-legend span {
+    .dt-legend > span {
       gap: 6px;
     }
     .dt-legend i {
       width: 18px;
-      height: 4px;
-      border-radius: 2px;
+      height: 5px;
+      border-radius: 3px;
     }
     .dt-portions {
-      margin-top: 14px;
-      padding: 18px 22px;
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 22px;
     }
     .dt-label {
       font-size: 13px;
@@ -100,20 +112,21 @@
     }
     .dt-bar {
       position: relative;
-      margin-top: 12px;
-      height: 46px;
+      margin-top: 14px;
+      height: 44px;
       display: flex;
       gap: 3px;
     }
     .dt-bar span {
       height: 100%;
+      border-radius: 4px;
       transform-origin: 0 50%;
     }
     .dt-bar .w {
-      background: #32ade6;
+      background: var(--walk);
     }
     .dt-bar .r {
-      background: #ff9500;
+      background: var(--run);
     }
     #dt-knob {
       position: absolute;
@@ -135,10 +148,10 @@
     }
     .dt-info {
       position: relative;
-      margin-top: 12px;
-      height: 20px;
-      font-size: 14px;
-      font-weight: 500;
+      margin-top: 14px;
+      height: 18px;
+      font-size: 13px;
+      font-weight: 600;
     }
     .dt-info > span {
       position: absolute;
@@ -148,61 +161,63 @@
       white-space: nowrap;
     }
     .dt-rows .r {
-      margin-top: 14px;
+      margin-top: 12px;
       gap: 12px;
+    }
+    .dt-rows .r > svg {
+      width: 28px;
     }
     .dt-rows .n {
       font-size: 17px;
       font-weight: 600;
     }
     .dt-rows .m {
+      margin-top: 2px;
       font-size: 13px;
       color: var(--ink-2);
     }
     .dt-rows .num {
-      font-size: 19px;
+      font-size: 18px;
     }
   </style>
   <div id="root" data-composition-id="detail" data-width="669" data-height="951">
     <div class="sheet dt-frame">
       <div id="dt-page" data-layout-allow-occlusion>
         <div class="wall"><i></i><i></i><i></i><i></i></div>
-        <div class="dt-nav">
-          <span class="row dt-back"><svg class="icon" width="17" height="17"><use href="#i-chev-l" /></svg><span data-en="">Retour</span></span>
+        <div class="row between dt-nav">
+          <span class="round-btn"><svg class="icon" width="17" height="17"><use href="#i-chev-l" /></svg></span>
           <span data-en="Details">Détail</span>
+          <span class="round-btn"><svg class="icon" width="18" height="18"><use href="#i-share" /></svg></span>
         </div>
         <div class="dt-body">
           <div class="card dt-headcard">
-            <div class="tile"><svg class="icon" width="22" height="22"><use href="#i-wave" /></svg></div>
-            <div class="eyebrow" data-en="Today">Aujourd'hui</div>
-            <div class="num">32:14</div>
-            <div class="s" data-en="Walk and run · 12:10 PM → 12:42 PM · Apple Watch">Marche et course · 12:10 – 12:42 · Apple Watch</div>
+            <div class="when" data-en="Today · 12:10 PM → 12:42 PM">Aujourd'hui · 12:10 → 12:42</div>
+            <div class="num dur">32:14</div>
+            <div class="s" data-en="Walk and run · Apple Watch">Marche et course · Apple Watch</div>
+            <div class="row dt-figs">
+              <div><b class="num" data-en="4.20 km">4,20 km</b><span>Distance</span></div>
+              <i></i>
+              <div><b class="num">↑ 18 m</b><span>D+</span></div>
+              <i></i>
+              <div><b class="num">286 kcal</b><span>Calories</span></div>
+              <i></i>
+              <div><b class="num">118</b><span data-en="avg bpm">bpm moy.</span></div>
+            </div>
           </div>
 
           <div class="card dt-map">
-            <!-- A town block drawn like the app's route map: streets on a grid, a
-                 park with its loop, the river and its quay. The outing follows
-                 them: a walk up the street and along the avenue to the park,
-                 the run around the park's loop, the walk home by the quay. -->
-            <svg width="581" height="250" viewBox="0 0 581 250">
-              <rect width="581" height="250" fill="#ece7f3" />
-              <path d="M0 224 L581 224 L581 250 L0 250 Z" fill="#a9d1f3" />
-              <g stroke="#f6f3fa" stroke-width="4" fill="none">
-                <path d="M0 77 H330 M125 0 V212 M260 0 V212 M0 165 H330" />
-              </g>
-              <rect x="345" y="50" width="250" height="150" rx="22" fill="#d4ecd2" />
-              <ellipse cx="460" cy="125" rx="85" ry="50" fill="none" stroke="#bfe1bc" stroke-width="7" />
-              <g stroke="#ffffff" stroke-width="13" fill="none" stroke-linecap="round">
-                <path d="M-10 36 H600 M-10 118 H345 M-10 212 H600 M60 -10 V212 M330 -10 V212 M345 118 L375 125" />
-              </g>
-              <path d="M190 -10 V212" stroke="#f7e8a4" stroke-width="13" fill="none" />
+            <!-- The town block (#m-town). The outing follows its streets: a walk
+                 up the street and along the avenue to the park, the run around
+                 the park's loop, the walk home by the quay. -->
+            <svg width="573" height="211" viewBox="0 28 581 214" preserveAspectRatio="xMidYMid slice">
+              <use href="#m-town" width="581" height="250" />
               <g fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path class="dt-case dt-c1" d="M60 212 V118 H190" stroke="#fff" stroke-width="11" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
                 <path class="dt-case dt-c2" d="M190 118 H345 L375 125 A85 50 0 1 1 545 125 A85 50 0 1 1 375 125 L345 118" stroke="#fff" stroke-width="11" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
                 <path class="dt-case dt-c3" d="M345 118 H330 V212 H60" stroke="#fff" stroke-width="11" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-                <path id="dt-walk1" d="M60 212 V118 H190" stroke="#32ade6" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-                <path id="dt-run" d="M190 118 H345 L375 125 A85 50 0 1 1 545 125 A85 50 0 1 1 375 125 L345 118" stroke="#ff9500" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-                <path id="dt-walk2" d="M345 118 H330 V212 H60" stroke="#32ade6" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                <path id="dt-walk1" d="M60 212 V118 H190" stroke="var(--walk)" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                <path id="dt-run" d="M190 118 H345 L375 125 A85 50 0 1 1 545 125 A85 50 0 1 1 375 125 L345 118" stroke="var(--run)" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                <path id="dt-walk2" d="M345 118 H330 V212 H60" stroke="var(--walk)" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
               </g>
               <circle cx="60" cy="212" r="8" fill="#34c759" stroke="#fff" stroke-width="3" />
               <g id="dt-finish">
@@ -211,34 +226,34 @@
               </g>
             </svg>
             <div class="row dt-legend">
-              <span class="row"><i style="background: #32ade6"></i><svg class="icon" width="14" height="14" style="color: #32ade6"><use href="#i-feet" /></svg><span data-en="Walk">Marche</span></span>
-              <span class="row"><i style="background: #ff9500"></i><svg class="icon" width="14" height="14" style="color: #ff9500"><use href="#i-bolt" /></svg><span data-en="Run">Course</span></span>
+              <span class="row"><i style="background: var(--walk)"></i><svg class="icon" width="14" height="14" style="color: var(--walk)"><use href="#i-walk" /></svg><span data-en="Walk">Marche</span></span>
+              <span class="row"><i style="background: var(--run)"></i><svg class="icon" width="14" height="14" style="color: var(--run)"><use href="#i-run" /></svg><span data-en="Run">Course</span></span>
             </div>
           </div>
 
           <div class="card dt-portions">
             <div class="dt-label" data-en="PARTS">PORTIONS</div>
             <div class="dt-bar">
-              <span class="w" id="dt-s1" style="width: 155px; border-radius: 10px 0 0 10px"></span>
-              <span class="r" id="dt-s2" style="width: 241px"></span>
-              <span class="w" id="dt-s3" style="width: 155px; border-radius: 0 10px 10px 0"></span>
+              <span class="w" id="dt-s1" style="width: 157px"></span>
+              <span class="r" id="dt-s2" style="width: 245px"></span>
+              <span class="w" id="dt-s3" style="width: 157px"></span>
               <i id="dt-knob"></i>
             </div>
             <div class="row between dt-ticks"><span data-en="12:10 PM">12:10</span><span data-en="12:20 PM">12:20</span><span data-en="12:30 PM">12:30</span><span data-en="12:40 PM">12:40</span></div>
             <div class="dt-info" data-layout-allow-overlap>
-              <span class="row" id="dt-hint" style="color: var(--ink-3); font-weight: 400" data-en="Slide along the timeline for the details of a part">Glisse le doigt sur la frise pour le détail d'une portion</span>
-              <span class="row" id="dt-i1" style="opacity: 0"><svg class="icon" width="15" height="15" style="color: #32ade6"><use href="#i-feet" /></svg><span data-en="Walk · 12:10 PM → 12:19 PM · 0.8 km · 11'19&quot;/km">Marche · 12:10 → 12:19 · 0,8 km · 11'19"/km</span></span>
-              <span class="row" id="dt-i2" style="opacity: 0"><svg class="icon" width="15" height="15" style="color: #ff9500"><use href="#i-bolt" /></svg><span data-en="Run · 12:19 PM → 12:33 PM · 2.6 km · 5'26&quot;/km">Course · 12:19 → 12:33 · 2,6 km · 5'26"/km</span></span>
+              <span class="row" id="dt-hint" style="color: var(--ink-2); font-weight: 400" data-en="Slide along the timeline for the details of a part">Glisse le doigt sur la frise pour le détail d'une portion</span>
+              <span class="row" id="dt-i1" style="opacity: 0"><svg class="icon" width="15" height="15" style="color: var(--walk)"><use href="#i-walk" /></svg><span data-en="Walk · 12:10 PM → 12:19 PM · 0.80 km · 11'19&quot;/km">Marche · 12:10 → 12:19 · 0,80 km · 11'19"/km</span></span>
+              <span class="row" id="dt-i2" style="opacity: 0"><svg class="icon" width="15" height="15" style="color: var(--run)"><use href="#i-run" /></svg><span data-en="Run · 12:19 PM → 12:33 PM · 2.60 km · 5'26&quot;/km">Course · 12:19 → 12:33 · 2,60 km · 5'26"/km</span></span>
             </div>
             <div class="dt-rows">
               <div class="row r">
-                <svg class="icon" width="20" height="20" style="color: #32ade6"><use href="#i-feet" /></svg>
-                <div class="grow"><div class="n" data-en="Walk">Marche</div><div class="m" data-en="1.6 km · 11'17&quot;/km">1,6 km · 11'17"/km</div></div>
+                <svg class="icon" width="18" height="18" style="color: var(--walk)"><use href="#i-walk" /></svg>
+                <div class="grow"><div class="n" style="color: var(--walk)" data-en="Walk">Marche</div><div class="m" data-en="1.60 km · 11'17&quot;/km">1,60 km · 11'17"/km</div></div>
                 <span class="num">18:07</span>
               </div>
               <div class="row r">
-                <svg class="icon" width="20" height="20" style="color: #ff9500"><use href="#i-bolt" /></svg>
-                <div class="grow"><div class="n" data-en="Run">Course</div><div class="m" data-en="2.6 km · 5'26&quot;/km">2,6 km · 5'26"/km</div></div>
+                <svg class="icon" width="18" height="18" style="color: var(--run)"><use href="#i-run" /></svg>
+                <div class="grow"><div class="n" style="color: var(--run)" data-en="Run">Course</div><div class="m" data-en="2.60 km · 5'26&quot;/km">2,60 km · 5'26"/km</div></div>
                 <span class="num">14:07</span>
               </div>
             </div>
@@ -261,11 +276,11 @@
     tl.fromTo(["#dt-s1", "#dt-s2", "#dt-s3"], { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.out", stagger: 0.12 }, 0.6);
 
     // A finger on the strip: the first walk, then the run.
-    tl.fromTo("#dt-knob", { x: 77.5, opacity: 0, scale: 0.6 }, { x: 77.5, opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 1.95);
+    tl.fromTo("#dt-knob", { x: 78.5, opacity: 0, scale: 0.6 }, { x: 78.5, opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 1.95);
     tl.to("#dt-hint", { opacity: 0, duration: 0.15 }, 1.95);
     tl.to("#dt-i1", { opacity: 1, duration: 0.15 }, 2.0);
     tl.to(["#dt-s2", "#dt-s3", "#dt-run", "#dt-walk2"], { opacity: 0.35, duration: 0.2 }, 2.0);
-    tl.to("#dt-knob", { x: 278.5, duration: 0.45, ease: "power2.inOut" }, 2.45);
+    tl.to("#dt-knob", { x: 282.5, duration: 0.45, ease: "power2.inOut" }, 2.45);
     tl.to(["#dt-s2", "#dt-run"], { opacity: 1, duration: 0.15 }, 2.62);
     tl.to("#dt-s1", { opacity: 0.35, duration: 0.15 }, 2.62);
     tl.to("#dt-i1", { opacity: 0, duration: 0.12 }, 2.62);

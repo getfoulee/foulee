@@ -8,25 +8,107 @@
     #rc-dim {
       opacity: 0;
     }
+    /* Ton bilan (RecapScreen): the streak, the period, its goals, day by day,
+       then every outing of the period (#1215). */
     .rc-body {
       position: absolute;
       left: 26px;
       right: 26px;
-      top: 26px;
+      top: 28px;
+    }
+    .rc-corner {
+      gap: 12px;
+    }
+    .rc-streak {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 22px;
+    }
+    .rc-flame {
+      width: 56px;
+      height: 56px;
+      flex: none;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--streak-gradient);
+      box-shadow: 0 6px 14px rgb(255 107 0 / 0.35);
+    }
+    .rc-streak .lbl {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+    }
+    .rc-streak .count {
+      gap: 6px;
+      align-items: baseline;
+    }
+    .rc-streak .count .num {
+      font-size: 36px;
+      line-height: 1.1;
+    }
+    .rc-streak .count span {
+      font-size: 20px;
+      color: var(--ink-2);
+    }
+    .rc-record {
+      margin-top: 14px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .rc-record .num {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .rc-progress {
+      margin-top: 8px;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgb(29 18 51 / 0.07);
+    }
+    .rc-progress i {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: var(--streak-gradient);
+      transform-origin: 0 50%;
     }
     .rc-seg {
-      margin-top: 14px;
-      width: 300px;
+      margin-top: 16px;
+    }
+    .rc-nav {
+      margin-top: 16px;
+      height: 34px;
+    }
+    .rc-nav .arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: rgb(29 18 51 / 0.06);
+    }
+    .rc-nav .arrow.off {
+      color: var(--ink-3);
+      background: none;
     }
     .rc-sum {
       margin-top: 16px;
-      padding: 20px 22px;
-      gap: 24px;
+      padding: 18px;
+      gap: 18px;
+      background: rgb(236 244 238 / 0.82);
     }
     .rc-ring {
       position: relative;
-      width: 116px;
-      height: 116px;
+      width: 104px;
+      height: 104px;
       flex: none;
     }
     .rc-ring svg {
@@ -42,45 +124,29 @@
       justify-content: center;
     }
     .rc-ring .num {
-      font-size: 28px;
-      line-height: 1;
+      font-size: 22px;
+      line-height: 1.1;
     }
     .rc-ring .in span:last-child {
-      margin-top: 3px;
       font-size: 12px;
       color: var(--ink-2);
     }
-    .rc-total {
-      margin-top: 4px;
-      gap: 10px;
-      align-items: center;
-    }
-    .rc-total .num {
-      font-size: 38px;
-      line-height: 1.1;
-    }
-    .rc-up {
-      gap: 3px;
-      height: 22px;
-      padding: 0 8px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--success);
-      background: rgb(52 199 89 / 0.14);
+    .rc-sum .num.total {
+      font-size: 34px;
+      line-height: 1.15;
     }
     .rc-sum .msg {
       margin-top: 6px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       line-height: 1.3;
     }
     .rc-days {
-      margin-top: 14px;
-      padding: 18px 22px;
+      margin-top: 16px;
+      padding: 18px;
     }
     .rc-days .t,
-    .rc-cmp .t {
+    .rc-outings .t {
       font-size: 18px;
       font-weight: 600;
     }
@@ -95,91 +161,86 @@
     .rc-dayrow .d {
       margin-top: 6px;
       font-size: 13px;
+      font-weight: 600;
       color: var(--ink-3);
     }
     .rc-dayrow .m {
       margin-top: 4px;
       font-size: 13px;
-      font-weight: 600;
     }
-    .rc-dayrow .today .d,
-    .rc-dayrow .today .m {
-      color: #a24ee8;
+    .rc-dayrow .today .d {
+      color: var(--accent-mid);
     }
     .rc-hl {
       position: absolute;
       top: -6px;
       bottom: -6px;
-      left: calc(4 / 7 * 100% + 1 / 14 * 100% - 30px);
-      width: 60px;
-      border-radius: 16px;
-      background: rgb(191 90 242 / 0.1);
+      left: calc(4 / 7 * 100% + 1 / 14 * 100% - 32px);
+      width: 64px;
+      border-radius: 18px;
+      background: rgb(191 90 242 / 0.12);
     }
     .rc-legend {
       margin-top: 14px;
-      gap: 16px;
+      gap: 18px;
       font-size: 13px;
     }
-    .rc-today {
-      margin-top: 22px;
+    .rc-legend span {
+      gap: 6px;
     }
-    .rc-today .t {
-      font-size: 22px;
-      font-weight: 700;
+    .rc-outings {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 22px;
     }
-    .rc-today .s {
-      margin-top: 4px;
-      gap: 8px;
-      font-size: 14px;
+    .rc-outings .tot {
+      font-size: 13px;
       color: var(--ink-2);
     }
-    .rc-outing {
-      margin-top: 12px;
-      gap: 14px;
-    }
-    .rc-outing .time {
-      min-width: 60px;
-      font-size: 14px;
+    .rc-dayhead {
+      margin-top: 16px;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--ink-2);
-      gap: 8px;
     }
-    .rc-outing .time i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ff9500;
+    .rc-row {
+      margin-top: 8px;
+      padding: 12px;
+      gap: 12px;
+      align-items: flex-start;
+      border-radius: 18px;
+      background: rgb(255 255 255 / 0.5);
     }
-    .rc-outing .card {
-      flex: 1;
-      padding: 14px 18px;
-      gap: 14px;
-    }
-    .rc-outing .tile {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+    .rc-row .tile {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #ff9500;
-      background: rgb(255 149 0 / 0.14);
+      color: var(--run);
+      background: rgb(217 108 0 / 0.18);
     }
-    .rc-outing .n {
+    .rc-row .n {
       font-size: 17px;
       font-weight: 600;
     }
-    .rc-outing .m {
-      margin-top: 2px;
+    .rc-row .m {
+      margin-top: 4px;
       font-size: 13px;
       color: var(--ink-2);
+      white-space: nowrap;
     }
-    .rc-cmp {
-      margin-top: 18px;
-      padding: 18px 22px;
+    .rc-row .legs {
+      display: flex;
+      gap: 3px;
+      height: 5px;
+      margin-top: 6px;
     }
-    .rc-cmp .r {
-      margin-top: 12px;
-      font-size: 15px;
+    .rc-row .legs i {
+      border-radius: 3px;
     }
   </style>
   <div id="root" data-composition-id="recap" data-width="669" data-height="951">
@@ -192,26 +253,47 @@
             <div class="eyebrow" data-en="Recap">Récap</div>
             <div class="large-title" data-en="Your recap">Ton bilan</div>
           </div>
-          <span class="close"><svg class="icon" width="13" height="13"><use href="#i-x" /></svg></span>
+          <div class="row rc-corner">
+            <span class="round-btn"><svg class="icon" width="18" height="18"><use href="#i-share" /></svg></span>
+            <span class="round-btn"><svg class="icon" width="14" height="14"><use href="#i-x" /></svg></span>
+          </div>
         </div>
+
+        <div class="card rc-streak">
+          <div class="row" style="gap: 14px">
+            <span class="rc-flame"><svg class="icon" width="28" height="28"><use href="#i-flame" /></svg></span>
+            <div>
+              <div class="lbl" data-en="CURRENT STREAK">SÉRIE ACTUELLE</div>
+              <div class="row count"><b class="num">12</b><span data-en="days">jours</span></div>
+            </div>
+          </div>
+          <div class="row between rc-record"><span data-en="3 days to go for your record">Plus que 3 jours pour ton record</span><b class="num">12 / 15</b></div>
+          <div class="rc-progress"><i id="rc-fill" style="width: 80%"></i></div>
+        </div>
+
         <div class="segmented rc-seg">
           <i class="thumb" style="width: calc(50% - 2px)"></i>
           <span data-en="Week">Semaine</span><span data-en="Month">Mois</span>
         </div>
 
+        <div class="row between rc-nav">
+          <span class="arrow"><svg class="icon" width="14" height="14"><use href="#i-chev-l" /></svg></span>
+          <span class="headline" data-en="Oct 5 – Oct 9">Du 5 oct. au 9 oct.</span>
+          <span class="arrow off"><svg class="icon" width="14" height="14"><use href="#i-chev-r" /></svg></span>
+        </div>
+
         <div class="card row rc-sum">
           <div class="rc-ring">
-            <svg viewBox="0 0 116 116">
-              <g transform="rotate(-90 58 58)">
-                <circle cx="58" cy="58" r="50" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="12" />
-                <circle id="rc-arc" cx="58" cy="58" r="50" fill="none" stroke="url(#g-accent)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+            <svg viewBox="0 0 104 104">
+              <g transform="rotate(-90 52 52)">
+                <circle cx="52" cy="52" r="45" fill="none" stroke="rgb(29 18 51 / 0.09)" stroke-width="14" />
+                <circle id="rc-arc" cx="52" cy="52" r="45" fill="none" stroke="url(#g-activity)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
               </g>
             </svg>
             <div class="in"><span class="num">4/5</span><span data-en="goals">objectifs</span></div>
           </div>
           <div>
-            <div class="footnote muted" data-en="Oct 5 – Oct 9">Du 5 oct. au 9 oct.</div>
-            <div class="row rc-total"><span class="num" id="rc-total">0 min</span><span class="row rc-up" id="rc-up"><svg class="icon" width="11" height="11"><use href="#i-arrow-up" /></svg><span data-en="18%">18 %</span></span></div>
+            <div class="num total" id="rc-total">0 min</div>
             <div class="msg" data-en="Nice and steady, keep it up.">Belle régularité, continue comme ça.</div>
           </div>
         </div>
@@ -222,37 +304,32 @@
             <i class="rc-hl"></i>
           </div>
           <div class="row rc-legend">
-            <span style="color: var(--success)" data-en="● 30 min goal met">● Objectif de 30 min tenu</span>
-            <span class="faint" data-en="○ Rest day">○ Jour de repos</span>
+            <span class="row" style="color: var(--green-text)"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="var(--success)" stroke="rgb(52 199 89 / 0.3)" stroke-width="2" /></svg><span data-en="30 min goal met">Objectif de 30 min tenu</span></span>
+            <span class="row muted"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2" /></svg><span data-en="Rest day">Jour de repos</span></span>
           </div>
         </div>
 
-        <div class="rc-today" id="rc-today">
-          <div class="t" data-en="Today">Aujourd'hui</div>
-          <div class="row s"><span data-en="44 min of activity ">44 min d'activité </span><span class="row" style="gap: 3px; color: var(--success); font-weight: 600"><svg class="icon" width="13" height="13"><use href="#i-check" /></svg><span data-en="Goal met">Objectif tenu</span></span></div>
-          <div class="row rc-outing">
-            <span class="row time"><span data-en="12:10 PM">12:10</span><i></i></span>
-            <div class="card row" id="rc-row">
-              <span class="tile"><svg class="icon" width="22" height="22"><use href="#i-wave" /></svg></span>
-              <div class="grow">
-                <div class="n" data-en="Walk and run">Marche et course</div>
-                <div class="m" data-en="4.2 km · 286 kcal · Apple Watch">4,2 km · 286 kcal · Apple Watch</div>
-              </div>
-              <span class="num" style="font-size: 18px">32 min</span>
-              <svg class="icon" width="13" height="13" style="color: var(--ink-3)"><use href="#i-chev-r" /></svg>
+        <div class="card rc-outings" id="rc-outings">
+          <div class="row between" style="align-items: baseline">
+            <span class="t" data-en="This week's workouts">Sorties de la semaine</span>
+            <span class="tot" data-en="5 workouts · 2 hr, 41 min">5 sorties · 2 h 41</span>
+          </div>
+          <div class="row rc-dayhead">
+            <span style="color: var(--accent-mid)" data-en="Friday, October 9">Vendredi 9 Octobre</span>
+            <span>· 44 min</span>
+            <span style="color: var(--success)" data-en="· goal met">· objectif tenu</span>
+          </div>
+          <div class="row rc-row" id="rc-row">
+            <span class="tile"><svg class="icon" width="20" height="20"><use href="#i-mixed" /></svg></span>
+            <div class="grow">
+              <div class="row between"><span class="n" data-en="Walk and run">Marche et course</span><span class="n num">32 min</span></div>
+              <div class="m" data-en="12:10 PM · 4.2 km · ↑ 18 m · 286 kcal">12:10 · 4,2 km · ↑ 18 m · 286 kcal</div>
+              <div class="legs"><i style="flex: 9; background: var(--walk)"></i><i style="flex: 14; background: var(--run)"></i><i style="flex: 9; background: var(--walk)"></i></div>
             </div>
           </div>
         </div>
-
-        <div class="card rc-cmp" id="rc-cmp">
-          <div class="t" data-en="Compared with the same days the week before">Par rapport aux mêmes jours de la semaine d'avant</div>
-          <div class="row between r">
-            <span class="row" style="gap: 8px"><svg class="icon" width="16" height="16" style="color: var(--steps)"><use href="#i-timer" /></svg>Minutes</span>
-            <span class="row" style="gap: 10px"><b class="num" data-en="2 hr, 52 min">2 h 52</b><span class="row rc-up"><svg class="icon" width="11" height="11"><use href="#i-arrow-up" /></svg><span data-en="18%">18 %</span></span></span>
-          </div>
-        </div>
       </div>
-      <i class="tap" id="rc-tap" style="left: 380px; top: 640px"></i>
+      <i class="tap" id="rc-tap" style="left: 330px; top: 846px"></i>
     </div>
   </div>
   <script>
@@ -265,12 +342,12 @@
       const reached = m >= 30;
       const share = Math.min(m / 30, 1) * 100;
       const ring = m
-        ? `<circle class="rc-ring-day" cx="26" cy="26" r="20" fill="none" stroke="url(#g-accent)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - share}" transform="rotate(-90 26 26)" />`
+        ? `<circle class="rc-ring-day" cx="26" cy="26" r="21" fill="none" stroke="url(#g-activity)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - share}" transform="rotate(-90 26 26)" />`
         : "";
-      const fill = reached ? "rgb(52 199 89 / 0.16)" : "none";
+      const fill = reached ? "rgb(52 199 89 / 0.14)" : "none";
       row.insertAdjacentHTML(
         "beforeend",
-        `<div class="${i === 4 ? "today" : ""}" style="position:relative"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="${fill}" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" />${ring}</svg><div class="d">${d}</div><div class="m">${m || "&nbsp;"}</div></div>`,
+        `<div class="${i === 4 ? "today" : ""}" style="position:relative"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="${fill}" stroke="rgb(29 18 51 / 0.07)" stroke-width="6" />${ring}</svg><div class="d">${d}</div><div class="m">${m || "&nbsp;"}</div></div>`,
       );
     });
 
@@ -278,6 +355,7 @@
     tl.fromTo("#rc-dim", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0);
     tl.fromTo("#rc-sheet", { y: 951 }, { y: 0, duration: 0.55, ease: "expo.out" }, 0);
 
+    tl.fromTo("#rc-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, 0.35);
     tl.fromTo("#rc-arc", { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 20 }, duration: 1.0, ease: "power3.out" }, 0.35);
     const total = { v: 0 };
     tl.fromTo(total, { v: 0 }, {
@@ -287,12 +365,10 @@
         document.querySelector("#rc-total").textContent = Foulee.dur(m);
       },
     }, 0.35);
-    tl.fromTo("#rc-up", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.35);
     document.querySelectorAll(".rc-ring-day").forEach((ring, i) => {
       tl.fromTo(ring, { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": Number(ring.dataset.to) }, duration: 0.5, ease: "power2.out" }, 0.5 + i * 0.1);
     });
-    tl.fromTo("#rc-today", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.15);
-    tl.fromTo("#rc-cmp", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.25);
+    tl.fromTo("#rc-outings", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.15);
 
     // Tap the outing: its detail is pushed inside the sheet.
     tl.fromTo("#rc-tap", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power2.out" }, 2.4);

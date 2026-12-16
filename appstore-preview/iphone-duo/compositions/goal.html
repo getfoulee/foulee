@@ -5,90 +5,23 @@
       inset: 0;
       isolation: isolate;
     }
-    /* Aujourd'hui, in the 640 pt column of the inner screen. */
-    .gl-head {
-      top: 60px;
+    /* Aujourd'hui once the outing is saved, under the outing's cover: the same
+       cards as before it (today.html), the top card about to close its ring. */
+    .gl-stats {
+      top: 452px;
     }
-    .gl-head .row {
-      align-items: flex-end;
+    .gl-last {
+      top: 690px;
     }
-    .gl-streak {
-      gap: 4px;
-      margin-right: 14px;
-      font-size: 22px;
-      color: var(--ink);
+    .gl-water {
+      top: 798px;
     }
-    .gl-streak svg {
-      color: #ff9500;
-    }
-    .gl-person {
-      color: #b05ef0;
-    }
-    .gl-hero {
-      top: 144px;
-    }
-    .gl-hero .card {
-      padding: 22px;
-    }
-    .gl-ringbox {
-      position: relative;
-      width: 150px;
-      height: 150px;
-      flex: none;
-    }
-    .gl-ringbox svg.rings {
-      position: absolute;
-      inset: 0;
-    }
-    .gl-ringbox .mid {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #b05ef0;
-    }
-    .gl-herotext {
-      margin-left: 26px;
-    }
-    .gl-herotext .lead {
-      margin-top: 10px;
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      line-height: 1.22;
-    }
-    .gl-herotext .lead b {
-      font-weight: 700;
-      color: var(--success);
-    }
-    .gl-weather {
-      margin-top: 8px;
-      gap: 6px;
-      font-size: 14px;
-      color: var(--ink-2);
-    }
-    .gl-weather svg {
-      color: #ff9f0a;
-    }
-    .gl-actions {
-      margin-top: 20px;
-      gap: 12px;
-    }
-    
-    .gl-bell {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink);
-      background: rgb(29 18 51 / 0.07);
+    .gl-week {
+      top: 898px;
     }
     .gl-swap {
       position: relative;
-      height: 96px;
+      height: 94px;
     }
     .gl-swap > div {
       position: absolute;
@@ -96,40 +29,43 @@
       top: 0;
       white-space: nowrap;
     }
-    #gl-after {
+    #gl-after,
+    #gl-act-after,
+    #gl-links-after {
       opacity: 0;
+    }
+    .gl-layer {
+      position: relative;
+    }
+    .gl-layer > .row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
     }
     .gl-actswap {
-      position: relative;
-      flex: 1;
-      height: 54px;
+      height: 50px;
     }
-    .gl-act {
-      position: absolute;
-      inset: 0;
-      gap: 12px;
+    .gl-linkswap {
+      height: 44px;
+      margin-top: 6px;
     }
-    .gl-act .button {
-      flex: 1;
-    }
-    #gl-act-after {
-      opacity: 0;
+    .gl-linkswap > .hero-links {
+      margin-top: 0;
     }
     .gl-done {
-      flex-direction: column;
-      gap: 0;
-      color: var(--success) !important;
+      gap: 2px;
       opacity: 0;
     }
     .gl-done span {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--ink);
     }
     #gl-burst {
       position: absolute;
-      left: 75px;
-      top: 75px;
+      left: 64px;
+      top: 64px;
     }
     #gl-burst i {
       position: absolute;
@@ -139,248 +75,151 @@
       border-radius: 50%;
       opacity: 0;
     }
-    .gl-stats {
-      top: 404px;
-    }
-    .gl-stats .card {
-      padding: 16px 22px 20px;
-    }
-    .gl-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      row-gap: 16px;
-      margin-top: 16px;
-    }
-    .gl-grid .k {
-      gap: 5px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .gl-grid .v {
-      position: relative;
-      height: 36px;
-      margin-top: 4px;
-    }
-    .gl-grid .v > span {
-      position: absolute;
-      left: 0;
-      top: 0;
-      white-space: nowrap;
-    }
-    .gl-grid .num {
-      font-size: 30px;
-    }
-    .gl-grid small {
-      margin-left: 4px;
-      font-size: 14px;
-      color: var(--ink-3);
-      font-family: var(--font);
-      font-weight: 500;
-    }
-    .gl-water {
-      top: 628px;
-    }
-    .gl-water .card {
-      padding: 18px 22px;
-    }
-    .gl-water .h {
-      gap: 7px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .gl-water .h svg {
-      color: var(--water);
-    }
-    .gl-glasses {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .gl-glasses span {
-      position: relative;
-      height: 40px;
-      border: 1.5px solid rgb(48 176 199 / 0.35);
-      border-radius: 4px 4px 9px 9px;
-      clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-      background: rgb(48 176 199 / 0.06);
-      overflow: hidden;
-    }
-    .gl-glasses span i {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, #46c6db, #2aa3ba);
-      transform-origin: 50% 100%;
-    }
-    .gl-water .foot {
-      margin-top: 16px;
-      font-size: 14px;
-      color: var(--ink-2);
-      gap: 6px;
-    }
-    .gl-drank {
-      gap: 5px;
-      height: 32px;
-      padding: 0 14px;
-      border-radius: 16px;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      background: linear-gradient(135deg, #3cc0d6, #1f9db3);
-    }
-    .gl-week {
-      top: 800px;
-    }
-    .gl-week .card {
-      padding: 18px 22px;
-    }
-    .gl-week .h {
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .gl-week .h svg {
-      color: #b05ef0;
-    }
-    .gl-weekrings {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 14px;
-    }
   </style>
   <div id="root" data-composition-id="goal" data-width="669" data-height="951">
     <div class="app">
       <div class="wall"><i></i><i></i><i></i><i></i></div>
       <div class="status"><span>9:41</span><span class="bars"><span class="signal"><b></b><b></b><b></b><b></b></span><span class="battery"></span></span></div>
 
-      <div class="column gl-head">
+      <div class="column home-head">
         <div class="row between">
           <div>
             <div class="eyebrow" data-en="Friday, October 9">Vendredi 9 octobre</div>
             <div class="large-title" data-en="Today">Aujourd'hui</div>
           </div>
           <div class="row" style="margin-bottom: 4px">
-            <span class="row gl-streak num"><svg class="icon" width="22" height="22"><use href="#i-flame" /></svg>12</span>
-            <svg class="icon gl-person" width="34" height="34"><use href="#i-person" /></svg>
+            <span class="row home-streak num"><svg class="icon" width="22" height="22"><use href="#i-flame" /></svg>12</span>
+            <svg class="icon home-gear" width="32" height="32"><use href="#i-gear" /></svg>
           </div>
         </div>
       </div>
 
-      <div class="column gl-hero">
+      <div class="column home-hero">
         <div class="card">
           <div class="row">
-            <div class="gl-ringbox">
-              <svg class="rings" viewBox="0 0 150 150">
-                <g transform="rotate(-90 75 75)">
-                  <circle cx="75" cy="75" r="67" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="13" />
-                  <circle cx="75" cy="75" r="49" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="13" />
-                  <circle id="gl-outer" cx="75" cy="75" r="67" fill="none" stroke="url(#g-accent)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-                  <circle id="gl-inner" cx="75" cy="75" r="49" fill="none" stroke="url(#g-activity)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+            <div class="hero-ring">
+              <svg class="rings" viewBox="0 0 128 128">
+                <g transform="rotate(-90 64 64)">
+                  <circle cx="64" cy="64" r="58" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="12" />
+                  <circle cx="64" cy="64" r="42" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="12" />
+                  <circle id="gl-outer" cx="64" cy="64" r="58" fill="none" stroke="url(#g-accent)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                  <circle id="gl-inner" cx="64" cy="64" r="42" fill="none" stroke="url(#g-activity)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
                 </g>
               </svg>
-              <div class="mid" id="gl-mid-feet"><svg class="icon" width="34" height="34"><use href="#i-feet" /></svg></div>
+              <div class="mid" id="gl-mid-walk"><svg class="icon" width="32" height="32"><use href="#i-walk" /></svg></div>
               <div class="mid gl-done" id="gl-mid-done"><svg class="icon" width="30" height="30"><use href="#i-check" /></svg><span data-en="Done">Fait</span></div>
               <div id="gl-burst"></div>
             </div>
-            <div class="gl-herotext">
+            <div class="hero-text">
               <div class="gl-swap" data-layout-allow-overlap>
                 <div id="gl-before">
-                  <span class="chip purple"><svg class="icon" width="13" height="13"><use href="#i-bell" /></svg><span data-en="Back at 12:42 PM">De retour à 12:42</span></span>
-                  <div class="lead" data-en="<b>3 min</b> of activity<br />to go">Encore <b>3 min</b><br />d'activité</div>
+                  <span class="chip purple"><svg class="icon" width="13" height="13"><use href="#i-timer" /></svg><span data-en="Time to move">C'est l'heure de bouger</span></span>
+                  <div class="lead" data-en="<b>18 min</b> of activity<br />to go">Encore <b>18 min</b><br />d'activité</div>
                 </div>
                 <div id="gl-after">
                   <span class="chip green"><svg class="icon" width="12" height="12"><use href="#i-check" /></svg><span data-en="Workout finished">Sortie terminée</span></span>
                   <div class="lead" data-en="Well done, <b>44 min</b><br />of activity">Bravo, <b>44 min</b><br />d'activité</div>
                 </div>
               </div>
-              <div class="row gl-weather"><svg class="icon" width="17" height="17"><use href="#i-sun" /></svg><span data-en="18° · Sunny">18° · Ensoleillé</span></div>
+              <div class="row hero-weather"><svg class="icon" width="17" height="17"><use href="#i-sun" /></svg><span data-en="18° · Sunny">18° · Ensoleillé</span></div>
             </div>
           </div>
-          <div class="row gl-actions">
-            <div class="gl-actswap" data-layout-allow-overlap>
-              <div class="row gl-act" id="gl-act-before">
-                <div class="button"><svg class="icon" width="17" height="17"><use href="#i-play" /></svg><span data-en="Start your workout">Démarrer ta sortie</span></div>
-                <div class="gl-bell"><svg class="icon" width="21" height="21"><use href="#i-bell" /></svg></div>
-              </div>
-              <div class="row gl-act" id="gl-act-after">
-                <div class="button grey" id="gl-recap"><svg class="icon" width="17" height="17" style="color: #b05ef0"><use href="#i-sparkles" /></svg><span data-en="See the recap">Voir le bilan</span></div>
-                <div class="button"><svg class="icon" width="17" height="17"><use href="#i-play" /></svg><span data-en="Go again">Repartir</span></div>
-              </div>
+          <div class="hero-act gl-layer gl-actswap" data-layout-allow-overlap>
+            <div class="row" id="gl-act-before" style="gap: 10px">
+              <div class="button" style="flex: 1"><svg class="icon" width="19" height="19"><use href="#i-walk" /></svg><span data-en="Start · Walk">Démarrer · Marche</span></div>
+              <div class="hero-bell"><svg class="icon" width="21" height="21"><use href="#i-bell" /></svg></div>
+            </div>
+            <div class="row" id="gl-act-after">
+              <div class="button" style="flex: 1"><svg class="icon" width="19" height="19"><use href="#i-walk" /></svg><span data-en="Go again · Walk">Repartir · Marche</span></div>
+            </div>
+          </div>
+          <div class="gl-layer gl-linkswap" data-layout-allow-overlap>
+            <div class="row hero-links" id="gl-links-before">
+              <span><svg class="icon" width="17" height="17"><use href="#i-list" /></svg><span data-en="Other sport">Autre sport</span></span>
+            </div>
+            <div class="row hero-links" id="gl-links-after">
+              <span id="gl-recap"><svg class="icon" width="17" height="17"><use href="#i-sparkles" /></svg><span data-en="See the recap">Voir le bilan</span></span>
+              <i></i>
+              <span><svg class="icon" width="17" height="17"><use href="#i-list" /></svg><span data-en="Other sport">Autre sport</span></span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="column gl-stats">
-        <div class="card">
-          <div class="segmented">
-            <i class="thumb" id="gl-thumb" style="width: calc(50% - 2px)"></i>
-            <span data-en="Day">Jour</span><span data-en="Week">Semaine</span>
+      <div class="column home-stats gl-stats">
+        <div class="card tiles">
+          <div>
+            <div class="row k" style="color: var(--purple-text)"><svg class="icon" width="17" height="17"><use href="#i-feet" /></svg><span data-en="Steps">Pas</span></div>
+            <div class="v"><b class="num" data-en="7,412">7 412</b><small data-en="/ 8,000">/ 8 000</small></div>
+            <div class="row wk"><span data-en="Week">Semaine</span><b data-en="42,106">42 106</b></div>
           </div>
-          <div class="gl-grid">
-            <div>
-              <div class="row k" style="color: var(--steps)"><svg class="icon" width="16" height="16"><use href="#i-feet" /></svg><span data-en="Steps">Pas</span></div>
-              <div class="v">
-                <span id="gl-day-steps"><b class="num" data-en="7,412">7 412</b><small data-en="/ 8,000">/ 8 000</small></span>
-              </div>
-            </div>
-            <div>
-              <div class="row k" style="color: var(--minutes)"><svg class="icon" width="16" height="16"><use href="#i-timer" /></svg><span data-en="Minutes">Minutes</span></div>
-              <div class="v">
-                <span id="gl-day-min"><b class="num">44</b><small>/ 30</small></span>
-              </div>
-            </div>
-            <div>
-              <div class="row k" style="color: var(--distance)"><svg class="icon" width="16" height="16"><use href="#i-pin" /></svg><span data-en="Distance">Distance</span></div>
-              <div class="v">
-                <span id="gl-day-km"><b class="num" data-en="7.3">7,3</b><small>km</small></span>
-              </div>
-            </div>
-            <div>
-              <div class="row k" style="color: var(--calories)"><svg class="icon" width="16" height="16"><use href="#i-flame" /></svg><span data-en="Calories">Calories</span></div>
-              <div class="v">
-                <span id="gl-day-kcal"><b class="num">500</b><small>kcal</small></span>
-              </div>
-            </div>
+          <div>
+            <div class="row k" style="color: var(--green-text)"><svg class="icon" width="17" height="17"><use href="#i-timer" /></svg><span data-en="Minutes">Minutes</span></div>
+            <div class="v"><b class="num">44</b><small>/ 30</small></div>
+            <div class="row wk"><span data-en="Week">Semaine</span><b data-en="2 hr, 52 min">2 h 52</b></div>
           </div>
+          <div>
+            <div class="row k" style="color: var(--blue-text)"><svg class="icon" width="17" height="17"><use href="#i-nav" /></svg><span data-en="On foot">À pied</span></div>
+            <div class="v"><b class="num" data-en="7.3 km">7,3 km</b></div>
+            <div class="row wk"><span data-en="Week">Semaine</span><b data-en="31.8 km">31,8 km</b></div>
+          </div>
+          <div>
+            <div class="row k" style="color: var(--orange-text)"><svg class="icon" width="17" height="17"><use href="#i-flame" /></svg><span data-en="Calories">Calories</span></div>
+            <div class="v"><b class="num">500</b><small>kcal</small></div>
+            <div class="row wk"><span data-en="Week">Semaine</span><b data-en="1,978">1 978</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="column gl-last">
+        <div class="card row last-out">
+          <span class="thumb">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 38 V22 H16" stroke="var(--walk)" />
+              <path d="M16 22 H26 M26 22 a8 6 0 1 1 16 0 a8 6 0 1 1 -16 0" stroke="var(--run)" />
+              <path d="M26 22 V38 H6" stroke="var(--walk)" />
+            </svg>
+          </span>
+          <div class="grow">
+            <div class="row between"><span class="n" data-en="Walk and run">Marche et course</span><span class="n num">32:14</span></div>
+            <div class="legs"><i style="flex: 9; background: var(--walk)"></i><i style="flex: 14; background: var(--run)"></i><i style="flex: 9; background: var(--walk)"></i></div>
+            <div class="s" data-en="This afternoon · 4.2 km · ↑ 18 m">Cet après-midi · 4,2 km · ↑ 18 m</div>
+          </div>
+          <svg class="icon" width="13" height="13" style="color: var(--ink-3)"><use href="#i-chev-r" /></svg>
         </div>
       </div>
 
       <div class="column gl-water">
-        <div class="card">
+        <div class="card water-card">
           <div class="row between">
-            <span class="row h"><svg class="icon" width="18" height="18"><use href="#i-drop" /></svg><span data-en="Hydration">Hydratation</span></span>
-            <span class="num muted" style="font-size: 17px; font-weight: 700" data-en="0.75 / 2.0 L">0,75 / 2 L</span>
+            <span class="row l"><svg class="icon" width="18" height="18"><use href="#i-drop" /></svg><b class="num" data-en="0.75 / 2.0 L">0,75 / 2,0 L</b></span>
+            <span class="row drank"><svg class="icon" width="13" height="13"><use href="#i-drop" /></svg><span data-en="Had a glass">J'ai bu</span></span>
           </div>
-          <div class="gl-glasses">
-            <span><i style="transform: scaleY(0.86)"></i></span><span><i style="transform: scaleY(0.86)"></i></span><span><i style="transform: scaleY(0.86)"></i></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="row between foot">
-            <span class="row" style="gap: 6px"><svg class="icon" width="15" height="15"><use href="#i-timer" /></svg><span data-en="One glass behind">Un verre de retard</span></span>
-            <span class="row gl-drank"><svg class="icon" width="14" height="14"><use href="#i-drop" /></svg><span data-en="Had a glass">J'ai bu</span></span>
+          <div class="water-bar">
+            <span><i></i></span><span><i></i></span><span><i></i></span><span></span><span></span><span></span><span></span><span></span>
           </div>
         </div>
       </div>
 
-      <div class="column gl-week">
+      <div class="column home-week gl-week">
         <div class="card">
           <div class="row between">
             <span class="row h"><svg class="icon" width="18" height="18"><use href="#i-cal" /></svg><span data-en="Your week">Ta semaine</span></span>
-            <svg class="icon" width="16" height="16" style="color: #b05ef0"><use href="#i-chev-r" /></svg>
+            <svg class="icon" width="16" height="16" style="color: var(--accent-mid)"><use href="#i-chev-r" /></svg>
           </div>
-          <div class="gl-weekrings">
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-accent)" stroke-width="5" /></svg>
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /><circle cx="22" cy="22" r="18" fill="none" stroke="url(#g-accent)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 22 22)" /></svg>
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-accent)" stroke-width="5" /></svg>
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-accent)" stroke-width="5" /></svg>
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /><circle id="gl-today-ring" cx="22" cy="22" r="18" fill="none" stroke="url(#g-accent)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="12" transform="rotate(-90 22 22)" /></svg>
+          <div class="rings">
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-activity)" stroke-width="5" /></svg>
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /><circle cx="22" cy="22" r="18" fill="none" stroke="url(#g-activity)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 22 22)" /></svg>
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-activity)" stroke-width="5" /></svg>
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="rgb(52 199 89 / 0.15)" stroke="url(#g-activity)" stroke-width="5" /></svg>
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /><circle id="gl-today-ring" cx="22" cy="22" r="18" fill="none" stroke="url(#g-activity)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="12" transform="rotate(-90 22 22)" /></svg>
             <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /></svg>
             <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="5" /></svg>
           </div>
         </div>
       </div>
 
-      <i class="tap" id="gl-tap" style="left: 212px; top: 363px"></i>
+      <i class="tap" id="gl-tap" style="left: 195px; top: 392px"></i>
     </div>
   </div>
   <script>
@@ -397,16 +236,17 @@
     tl.fromTo("#gl-inner", { attr: { "stroke-dashoffset": 10 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power3.inOut" }, 0.62);
     tl.fromTo("#gl-today-ring", { attr: { "stroke-dashoffset": 12 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power3.inOut" }, 0.62);
 
-    // Closed: the centre turns into a check, the words and the buttons change.
-    tl.to("#gl-mid-feet", { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.in" }, 1.15);
+    // Closed: the centre turns into a check, the words change, and the main
+    // button becomes « Repartir » with « Voir le bilan » among the links.
+    tl.to("#gl-mid-walk", { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.in" }, 1.15);
     tl.fromTo("#gl-mid-done", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 1.25);
     tl.to("#gl-before", { opacity: 0, y: -8, filter: "blur(4px)", duration: 0.2, ease: "power2.in" }, 1.2);
     tl.fromTo("#gl-after", { opacity: 0, y: 8, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 1.32);
-    tl.to("#gl-act-before", { opacity: 0, duration: 0.2 }, 1.3);
-    tl.fromTo("#gl-act-after", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 1.4);
+    tl.to(["#gl-act-before", "#gl-links-before"], { opacity: 0, duration: 0.2 }, 1.3);
+    tl.fromTo(["#gl-act-after", "#gl-links-after"], { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 1.4);
     document.querySelectorAll(".gl-dot").forEach((dot, i) => {
       const a = (i / 18) * Math.PI * 2;
-      const r = 92 + (i % 3) * 14;
+      const r = 80 + (i % 3) * 12;
       tl.fromTo(dot, { x: 0, y: 0, opacity: 0, scale: 0.4 }, { x: Math.cos(a) * r, y: Math.sin(a) * r, opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 1.2);
       tl.to(dot, { opacity: 0, scale: 0.2, duration: 0.3, ease: "power2.in" }, 1.6 + (i % 4) * 0.04);
     });

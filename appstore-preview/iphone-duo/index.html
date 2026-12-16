@@ -207,6 +207,61 @@
         <symbol id="i-arrow-up" viewBox="0 0 24 24">
           <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19.5V5M6 11l6-6 6 6" />
         </symbol>
+        <symbol id="i-arrow-down" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 4.5V19M6 13l6 6 6-6" />
+        </symbol>
+        <!-- The sports' glyphs (figure.walk, figure.run, figure.mixed.cardio). -->
+        <symbol id="i-walk" viewBox="0 0 24 24">
+          <circle cx="13.6" cy="4.2" r="2.3" fill="currentColor" />
+          <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M12.6 8.4L11 14.2l-3 6.3M11 14.2l3.4 3 1 3.8M12.6 8.4L9.2 10.6l-1 3.2M12.6 8.4l2.1 3.6 2.6 1" />
+        </symbol>
+        <symbol id="i-run" viewBox="0 0 24 24">
+          <circle cx="15.4" cy="4.2" r="2.3" fill="currentColor" />
+          <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M13.4 8.2l-2.8 5.2 3.2 3-1.6 4.6M10.6 13.4L7 15.4l-2.6-.9M13.4 8.2l-3.8.6-2 2.6M13.4 8.2l2 3.4 3.6 1" />
+        </symbol>
+        <symbol id="i-mixed" viewBox="0 0 24 24">
+          <circle cx="12" cy="4.3" r="2.3" fill="currentColor" />
+          <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M5 8.6l7 2 7-2M12 10.6v3.6M12 14.2l-3.4 6.6M12 14.2l3.4 6.6" />
+        </symbol>
+        <symbol id="i-list" viewBox="0 0 24 24">
+          <g fill="currentColor"><circle cx="4.6" cy="6" r="1.6" /><circle cx="4.6" cy="12" r="1.6" /><circle cx="4.6" cy="18" r="1.6" /></g>
+          <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11" />
+        </symbol>
+        <symbol id="i-share" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M8.5 9.5H7a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 17 9.5h-1.5M12 2.8v11.4M8.6 6.2L12 2.8l3.4 3.4" />
+        </symbol>
+        <symbol id="i-nav" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M20.5 3.5L3.8 10.6l7.4 2.2 2.2 7.4z" />
+        </symbol>
+        <!-- The town block the outing goes round, drawn like the app's route
+             map: streets on a grid, a park with its loop, the river and its
+             quay. The outing's preview and its detail draw the route over it. -->
+        <symbol id="m-town" viewBox="0 0 581 250">
+          <rect width="581" height="250" fill="#ece7f3" />
+          <path d="M0 224 L581 224 L581 250 L0 250 Z" fill="#a9d1f3" />
+          <g stroke="#f6f3fa" stroke-width="4" fill="none">
+            <path d="M0 77 H330 M125 0 V212 M260 0 V212 M0 165 H330" />
+          </g>
+          <rect x="345" y="50" width="250" height="150" rx="22" fill="#d4ecd2" />
+          <ellipse cx="460" cy="125" rx="85" ry="50" fill="none" stroke="#bfe1bc" stroke-width="7" />
+          <g stroke="#ffffff" stroke-width="13" fill="none" stroke-linecap="round">
+            <path d="M-10 36 H600 M-10 118 H345 M-10 212 H600 M60 -10 V212 M330 -10 V212 M345 118 L375 125" />
+          </g>
+          <path d="M190 -10 V212" stroke="#f7e8a4" stroke-width="13" fill="none" />
+        </symbol>
+        <mask id="m-gear">
+          <rect width="24" height="24" fill="#fff" />
+          <circle cx="12" cy="12" r="3.2" fill="#000" />
+        </mask>
+        <symbol id="i-gear" viewBox="0 0 24 24">
+          <g fill="currentColor" mask="url(#m-gear)">
+            <circle cx="12" cy="12" r="7.4" />
+            <g id="i-gear-teeth"><rect x="10.2" y="1.6" width="3.6" height="5" rx="1.2" /><rect x="10.2" y="17.4" width="3.6" height="5" rx="1.2" /></g>
+            <use href="#i-gear-teeth" transform="rotate(45 12 12)" />
+            <use href="#i-gear-teeth" transform="rotate(90 12 12)" />
+            <use href="#i-gear-teeth" transform="rotate(135 12 12)" />
+          </g>
+        </symbol>
       </defs>
     </svg>
 
