@@ -149,4 +149,22 @@ extension OutingDayTests {
         let elsewhere = DateInterval(start: Self.now.addingTimeInterval(600), duration: 600)
         #expect(OutingDay.outing(overlapping: elsewhere, in: days([garmin])) == nil)
     }
+
+    @Test("The period's outings: newest day first, counted and summed, a month cut at five (#1215)")
+    func periodOutings() {
+        let outings = PeriodOutings(days: days([
+            session(-60, lasting: 32, source: "Apple Watch"),
+            session(-300, lasting: 12, source: "Foulée"),
+            session(-1_500, lasting: 38, source: "Foulée"),
+            session(-3_000, lasting: 20, source: "Foulée")
+        ]))
+        #expect(outings.days.count == 3)
+        #expect(outings.days.map(\.day) == outings.days.map(\.day).sorted(by: >))
+        #expect(outings.count == 4)
+        #expect(outings.totalSeconds == 102 * 60)
+        let firstTwo = outings.prefix(2)
+        #expect(firstTwo.count == 1)
+        #expect(firstTwo.first?.workouts.count == 2)
+        #expect(outings.prefix(3).flatMap(\.workouts).count == 3)
+    }
 }
