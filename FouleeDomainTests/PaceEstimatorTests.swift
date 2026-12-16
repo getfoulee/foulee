@@ -10,11 +10,11 @@ import Testing
 /// right one until the wearer changes pace.
 @Suite("Pace estimator")
 struct PaceEstimatorTests {
-    private let base = Date(timeIntervalSince1970: 1_754_000_000)
+    let base = Date(timeIntervalSince1970: 1_754_000_000)
 
     /// Walk `speed` m/s for `seconds`, one reading every 3 s — roughly what
     /// HealthKit delivers.
-    private func run(
+    func run(
         _ estimator: inout PaceEstimator,
         at speed: Double,
         for seconds: TimeInterval,
@@ -33,7 +33,7 @@ struct PaceEstimatorTests {
         return (elapsed, covered)
     }
 
-    private func minutesAndSeconds(_ pace: TimeInterval?) -> String {
+    func minutesAndSeconds(_ pace: TimeInterval?) -> String {
         guard let pace else { return "—" }
         return String(format: "%d'%02d\"", Int(pace) / 60, Int(pace) % 60)
     }
@@ -125,8 +125,8 @@ struct PaceEstimatorTests {
     /// And the filter must not have been fed zeros while standing: doing so
     /// takes twenty to thirty seconds to climb out of, which is the jump people
     /// complain about when they set off again.
-    @Test("Setting off again is immediate, not a climb out of zero")
-    func settingOffAgainIsImmediate() {
+    @Test("Setting off again is quick, not a climb out of zero")
+    func settingOffAgainIsQuick() {
         var estimator = PaceEstimator()
         let end = run(&estimator, at: 3, for: 60)
 
@@ -138,11 +138,15 @@ struct PaceEstimatorTests {
             )
         }
 
-        // Six seconds of walking after the light turns green.
-        let again = run(&estimator, at: 1.5, for: 6, from: still, distance: end.distance)
+        // Six seconds of walking after the light turns green are not a window
+        // yet (#1284)…
+        let early = run(&estimator, at: 1.5, for: 6, from: still, distance: end.distance)
+        #expect(estimator.pace(at: base.addingTimeInterval(early.end)) == nil)
+        // …fifteen are.
+        let again = run(&estimator, at: 1.5, for: 9, from: early.end, distance: early.distance)
         let pace = estimator.pace(at: base.addingTimeInterval(again.end))
 
-        #expect(pace != nil, "a pace must come back at once")
+        #expect(pace != nil, "a pace must come back within fifteen seconds")
         // Re-seeded rather than converged: after that much silence the stored
         // speed described a pace from before the pause.
         #expect(minutesAndSeconds(pace) == "11'06\"")

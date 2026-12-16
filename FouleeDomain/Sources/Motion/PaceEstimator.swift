@@ -29,11 +29,13 @@ nonisolated public struct MovementSample: Equatable, Sendable {
 ///
 /// ## The chain
 ///
-/// 1. **A hybrid window: at least 30 m, at most 30 s.** The distance half bounds
-///    the relative error when moving fast (≈ 6 s of window at 3'30"/km, ≈ 13 s
-///    at 7'00"/km). The time half is the stillness detector: 30 m that take more
-///    than 30 s is under 1 m/s, and the honest conclusion there is not « slow »
-///    but « not moving ».
+/// 1. **A hybrid window: at least 30 m, at most 30 s, never under 10 s.** The
+///    distance half bounds the relative error when moving fast (≈ 10 s of
+///    window at 3'30"/km, ≈ 13 s at 7'00"/km). The time half is the stillness
+///    detector: 30 m that take more than 30 s is under 1 m/s, and the honest
+///    conclusion there is not « slow » but « not moving ». The floor is about
+///    how HealthKit delivers: two batches a fraction of a second apart say
+///    nothing about speed (#1284).
 /// 2. **The smoothing runs on speed, never on pace.** This is the part that is
 ///    true regardless of any source: pace is an *inverse*. Averaging paces is a
 ///    harmonic mean of speeds — biased towards the slow — and one near-zero
@@ -49,6 +51,14 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
     static let windowDistance: Double = 30
     /// And the longest we will wait for it.
     static let windowDuration: TimeInterval = 30
+    /// The shortest window worth dividing, whatever it covers (#1284).
+    ///
+    /// HealthKit hands distance over late and in batches, and two of them can
+    /// land a fraction of a second apart. A window spanning only those two
+    /// divided a few metres by a blink: on a real walk that seeded the filter
+    /// at **0'40"/km**, and the screen took a minute to come down from it.
+    /// Ten seconds, the same span `DistanceTrail` refuses to judge under.
+    static let shortestWindow: TimeInterval = 10
     /// The filter's time constant.
     static let smoothing: TimeInterval = 10
     /// Past this much silence, there is no pace to state — see `pace(at:)`.
@@ -72,7 +82,13 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
     ///   up. On a wrist that made a 11'09"/km walk read **4'30"/km**.
     ///
     /// A horizon does not care how the distance arrives, only whether it does.
+    ///
+    /// And it is only a **suspicion**: the reading that ends the silence says
+    /// whether there was a stop at all — see `wasAStop(from:to:)`.
     static let stillnessHorizon: TimeInterval = 10
+    /// A silence covered at more than this share of the speed held before it
+    /// was a gap between deliveries, not a stop (#1284).
+    static let keptPaceShare = 0.5
 
     /// Cumulative readings, oldest first. Trimmed to the window plus the one
     /// sample just outside it, which is what lets a window *span* the boundary
@@ -92,6 +108,14 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
 
     public init() {}
 
+    /// An estimator for a stretch whose distance is zero at `start` — a leg,
+    /// whose builder counts from its own boundary (#1284). The first delivery
+    /// is then measured from where the stretch began, not from whenever
+    /// HealthKit happened to hand it over.
+    public init(startingAt start: Date) {
+        record(MovementSample(date: start, distanceMeters: 0))
+    }
+
     /// Take one cumulative reading of the session's counters.
     public mutating func record(_ sample: MovementSample) {
         // A reading that does not advance the clock — a duplicate stamp, or a
@@ -108,6 +132,11 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
         // reading that carries nothing is not evidence of standing when the
         // next one may carry five metres at once.
         if sample.distanceMeters - known.distanceMeters >= Self.advanceDistance {
+            // A silence that carried the wearer along at their pace was
+            // HealthKit's, not theirs. Clearing the window there left one
+            // reading — no pace — at every delivery of a walk whose distance
+            // came every twelve seconds: the dash never left (#1284).
+            if wasStopped, !wasAStop(from: known, to: sample) { wasStopped = false }
             lastAdvance = sample
             movedAt = sample.date
         }
@@ -170,16 +199,30 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
         return secondsPerKm
     }
 
+    /// Whether the silence between two advances was the wearer standing: the
+    /// distance it carried is under half the speed held before it, or under
+    /// the slowest pace there is when nothing was held yet.
+    private func wasAStop(from known: MovementSample, to sample: MovementSample) -> Bool {
+        let silence = sample.date.timeIntervalSince(known.date)
+        guard silence > 0 else { return true }
+        let covered = (sample.distanceMeters - known.distanceMeters) / silence
+        let floor = speed.map { $0 * Self.keptPaceShare } ?? 1_000 / Self.slowestPace
+        return covered < floor
+    }
+
     /// Everything inside the window, plus the first sample outside it.
     private mutating func trim(before now: Date) {
         let cutoff = now.addingTimeInterval(-Self.windowDuration)
-        guard let firstInside = samples.firstIndex(where: { $0.date >= cutoff }) else {
-            samples = Array(samples.suffix(1))
-            return
-        }
+        let firstInside = samples.firstIndex { $0.date >= cutoff } ?? samples.count
         // One before, deliberately: dropping it would shrink the window to
         // whatever happens to be inside, and a short window is a noisy one.
-        samples.removeFirst(max(0, firstInside - 1))
+        var first = max(0, firstInside - 1)
+        // And back to the first reading of its distance, which is when that
+        // distance was reached (see `windowBounds`). Cut mid-plateau, the
+        // window started late: a walk whose distance came every eleven
+        // seconds read 12'03" instead of 12'49" (#1284).
+        while first > 0, samples[first - 1].distanceMeters == samples[first].distanceMeters { first -= 1 }
+        samples.removeFirst(first)
     }
 
     /// The two ends of the window, each anchored on the instant its distance
@@ -194,15 +237,17 @@ nonisolated public struct PaceEstimator: Equatable, Sendable {
     /// rather than trading one for the other.
     ///
     /// The start is the most recent reading that still puts `windowDistance`
-    /// behind us — the **shortest** window the accuracy allows — falling back
-    /// to the oldest held, which is the full 30 s.
+    /// and `shortestWindow` behind us — the **shortest** window the accuracy
+    /// allows — falling back to the oldest held, which is the full 30 s. None
+    /// while even the oldest is under `shortestWindow` away.
     private func windowBounds(
         endingAt current: MovementSample
     ) -> (start: MovementSample, end: MovementSample)? {
         let end = samples.first { $0.distanceMeters == current.distanceMeters } ?? current
+        let latestStart = end.date.addingTimeInterval(-Self.shortestWindow)
         let candidate = samples.reversed().first {
-            $0.date < end.date && end.distanceMeters - $0.distanceMeters >= Self.windowDistance
-        } ?? samples.first.flatMap { $0.date < end.date ? $0 : nil }
+            $0.date <= latestStart && end.distanceMeters - $0.distanceMeters >= Self.windowDistance
+        } ?? samples.first.flatMap { $0.date <= latestStart ? $0 : nil }
         guard let candidate else { return nil }
         let start = samples.first { $0.distanceMeters == candidate.distanceMeters } ?? candidate
         return (start, end)

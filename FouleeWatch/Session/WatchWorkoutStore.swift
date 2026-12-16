@@ -332,7 +332,7 @@ final class WatchWorkoutStore: NSObject {
         if let outing { outingID = outing }
         sessionHandle = handle
         lastMirrorSendAt = nil
-        paceEstimator = PaceEstimator()
+        paceEstimator = PaceEstimator(startingAt: start)
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
         heartRateTrace = HeartRateTrace()
