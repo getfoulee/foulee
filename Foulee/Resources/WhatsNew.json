@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.71",
+    "items": [
+      {
+        "icon": "figure.walk",
+        "title": {
+          "fr": "Ton allure dès le départ",
+          "en": "Your pace from the start"
+        },
+        "text": {
+          "fr": "En marche, une allure juste dès les premiers mètres, même après un changement de sport.",
+          "en": "Walking, a right pace from the first metres, even after a change of sport."
+        }
+      },
+      {
+        "icon": "mountain.2",
+        "title": {
+          "fr": "Un dénivelé fidèle",
+          "en": "A faithful climb"
+        },
+        "text": {
+          "fr": "Le baromètre lissé et recalé : une boucle redonne autant de montée que de descente.",
+          "en": "The barometer smoothed and steadied: a loop gives back as much climb as descent."
+        }
+      },
+      {
+        "icon": "airpods",
+        "title": {
+          "fr": "Annonces dans tes écouteurs",
+          "en": "Announcements in your earphones"
+        },
+        "text": {
+          "fr": "Avec tes AirPods sur la montre, les annonces passent là où joue ta musique.",
+          "en": "With your AirPods on the watch, announcements play where your music plays."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.70",
     "items": [
       {
