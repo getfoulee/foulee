@@ -28,10 +28,16 @@
   --minutes: #24a148;
   --distance: #0a84ff;
   --calories: #ff9500;
-  --walk: #32ade6;
-  --run: #ff9500;
+  /* The sports' colours in the light theme (ActivityPalette, ReadablePalette). */
+  --walk: #0097b7;
+  --run: #d96c00;
   --water: #30b0c7;
   --water-deep: #1f9db3;
+  /* Small coloured text (ReadablePalette.*Text, 4.5:1 on a card). */
+  --purple-text: #751bc9;
+  --green-text: #15632a;
+  --blue-text: #0050a5;
+  --orange-text: #894000;
   --success: #24a148;
   --danger: #ff3b30;
 
@@ -343,4 +349,268 @@ svg.icon {
   display: inline-block;
   flex: none;
   vertical-align: middle;
+}
+
+/* A round button in a sheet's corner (SheetRoundButton): share, close, back. */
+.round-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: 0 3px 10px rgb(60 20 110 / 0.1);
+}
+
+/* ---------- Aujourd'hui (TodayScreen), shared by the scenes that show it ---------- */
+
+.home-head {
+  top: 60px;
+}
+.home-head .row {
+  align-items: flex-end;
+}
+.home-streak {
+  gap: 4px;
+  margin-right: 16px;
+  font-size: 22px;
+  color: var(--ink);
+}
+.home-streak svg {
+  color: #ff9500;
+}
+.home-gear {
+  color: var(--accent-mid);
+}
+
+/* The top card (TodayHeroCard): the ring and the day, one main button, the
+   other actions as links under it (#1207). */
+.home-hero {
+  top: 144px;
+}
+.home-hero > .card {
+  padding: 22px;
+  border-radius: 28px;
+}
+.hero-ring {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex: none;
+}
+.hero-ring svg.rings {
+  position: absolute;
+  inset: 0;
+}
+.hero-ring .mid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-mid);
+}
+.hero-text {
+  margin-left: 18px;
+}
+.hero-text .lead {
+  margin-top: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+.hero-text .lead b {
+  font-weight: 700;
+  color: var(--success);
+}
+.hero-weather {
+  margin-top: 10px;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.hero-weather svg {
+  color: #ff9f0a;
+}
+.hero-act {
+  margin-top: 20px;
+  gap: 10px;
+}
+.hero-act .button {
+  flex: 1;
+}
+.hero-bell {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: rgb(29 18 51 / 0.07);
+}
+.hero-links {
+  margin-top: 6px;
+  height: 44px;
+}
+.hero-links > span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--purple-text);
+}
+.hero-links > i {
+  width: 1px;
+  height: 20px;
+  background: rgb(29 18 51 / 0.18);
+}
+
+/* The day's four figures, each with its week under it (TodayStatsGrid, #1206). */
+.home-stats > .card {
+  padding: 18px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.tiles .k {
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tiles .v {
+  margin-top: 4px;
+  height: 38px;
+  white-space: nowrap;
+}
+.tiles .v .num {
+  font-size: 32px;
+  line-height: 38px;
+}
+.tiles .v small {
+  margin-left: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.tiles .wk {
+  position: relative;
+  margin-top: 4px;
+  height: 17px;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tiles .wk > span {
+  color: var(--ink-2);
+}
+.tiles .wk b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last outing (LastOutingCard, #1208). */
+.last-out {
+  padding: 14px;
+  gap: 14px;
+  border-radius: 22px;
+}
+.last-out .thumb {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(29 18 51 / 0.06);
+}
+.last-out .n {
+  font-size: 17px;
+  font-weight: 600;
+}
+.last-out .legs {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+  margin: 7px 0;
+}
+.last-out .legs i {
+  border-radius: 3px;
+}
+.last-out .s {
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Water on the home, compact (HydrationCard, #1252). */
+.water-card {
+  padding: 16px;
+}
+.water-card .l {
+  gap: 8px;
+  font-size: 18px;
+}
+.water-card .l svg {
+  color: var(--water);
+}
+.water-card .drank {
+  gap: 5px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--water-deep);
+}
+.water-bar {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+  margin-top: 12px;
+}
+.water-bar span {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(48 176 199 / 0.15);
+}
+.water-bar span i {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--water);
+  transform-origin: 0 50%;
+}
+
+/* Ta semaine (RecapHomeCard), the last card, cut by the screen's edge. */
+.home-week > .card {
+  padding: 18px 22px;
+}
+.home-week .h {
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.home-week .h svg {
+  color: var(--accent-mid);
+}
+.home-week .rings {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
 }

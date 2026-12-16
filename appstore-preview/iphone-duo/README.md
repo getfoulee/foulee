@@ -22,7 +22,7 @@ each scene is the app at its own sizes, following ADR 0015:
 - a **sheet** is a card inset from the sides and the top over a dimmed parent
   (Série, Bilan and the outing's detail pushed inside it, Hydratation);
 - the **outing in progress** stays stacked (portrait is taller than wide) and
-  its ring grows to 257 pt (232 pt × 1.106).
+  its goal ring grows to 166 pt (150 pt × 1.106).
 
 ## Scenes
 
@@ -49,7 +49,8 @@ the app uses (« 4,218 », « 2 hr, 52 min », « 12:10 PM »).
 The outing's map is a town block drawn like the app's route map: the walk goes
 up the street and along the avenue to the park, the run goes round the park's
 loop, the walk comes home by the quay. Every stretch follows a street or a
-path.
+path. The town is one symbol of the sprite (`#m-town`): the outing's route
+preview and its detail draw over the same streets.
 
 ## Two languages
 

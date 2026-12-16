@@ -5,30 +5,32 @@
       inset: 0;
       isolation: isolate;
     }
-    /* The outing in progress. Portrait inner screen: taller than wide, so the
-       stacked layout (LiveSessionLayout), with the ring grown from its 232 pt by
-       the window over the 440 × 860 reference: 232 × 1.106 ≈ 257 pt. */
+    /* The outing in progress (ActiveSessionScreen, #1211). Portrait inner
+       screen: taller than wide, so the stacked layout (LiveSessionLayout): the
+       duration, the sport's block, the goal ring and its figures, the route in
+       preview, then « Arrêter » held beside « Pause ». The ring is 150 pt grown
+       by the window over the 440 × 860 reference: 150 × 1.106 ≈ 166 pt. */
     .ou-head {
       top: 60px;
     }
     .ou-head .large-title {
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .ou-timer {
       position: absolute;
       left: 0;
       right: 0;
-      top: 170px;
+      top: 160px;
       text-align: center;
     }
     .ou-timer .clock {
       position: relative;
-      height: 116px;
+      height: 100px;
       font-family: var(--font-num);
-      font-weight: 400;
-      font-size: 112px;
+      font-weight: 200;
+      font-size: 86px;
       letter-spacing: -0.02em;
-      line-height: 116px;
+      line-height: 100px;
       font-variant-numeric: tabular-nums;
     }
     .ou-timer .clock span {
@@ -39,20 +41,50 @@
     }
     .ou-timer .lbl {
       margin-top: 6px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--ink-2);
     }
-    .ou-ring {
-      position: absolute;
-      left: 50%;
-      top: 338px;
-      width: 257px;
-      height: 257px;
-      margin-left: -128.5px;
+    /* The sport under way: its name in its colour, pace and km (LiveSportBlock). */
+    .ou-sport {
+      top: 302px;
     }
-    .ou-ring svg {
+    .ou-sport .name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--walk);
+    }
+    .ou-sport .row {
+      margin-top: 2px;
+      align-items: flex-start;
+    }
+    .ou-fig .num {
+      display: block;
+      font-size: 40px;
+      line-height: 46px;
+    }
+    .ou-fig span {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    /* The ring says the time left to the goal; its figures beside it. */
+    .ou-goal {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 402px;
+      justify-content: center;
+      gap: 20px;
+    }
+    .ou-ring {
+      position: relative;
+      width: 166px;
+      height: 166px;
+      flex: none;
+    }
+    .ou-ring > svg {
       position: absolute;
       inset: 0;
     }
@@ -63,65 +95,120 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-    }
-    .ou-ring .num {
-      font-size: 54px;
-      line-height: 1;
-    }
-    .ou-ring .pas {
-      margin-top: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--ink-2);
-    }
-    .ou-sub {
-      margin-top: 14px;
-      gap: 14px;
+      gap: 2px;
       text-align: center;
     }
-    .ou-sub b {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
+    .ou-ring .in .num {
+      font-size: 33px;
+      line-height: 1.1;
     }
-    .ou-sub span {
-      font-size: 11px;
-      color: var(--ink-3);
+    .ou-ring .in span {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    #ou-reached {
+      opacity: 0;
+      color: var(--success);
+    }
+    #ou-reached span {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ou-figs {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 20px;
+      row-gap: 14px;
+    }
+    .ou-figs .num {
+      display: block;
+      font-size: 22px;
+      line-height: 26px;
+      white-space: nowrap;
+    }
+    .ou-figs span {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    /* The route in a 150 pt preview, « Agrandir » for the whole map. */
+    .ou-route {
+      top: 588px;
+    }
+    .ou-route .map {
+      position: relative;
+      height: 150px;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .ou-route svg {
+      display: block;
+    }
+    .ou-expand {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--purple-text);
+      background: rgb(255 255 255 / 0.78);
     }
     .ou-controls {
       position: absolute;
       left: 0;
       right: 0;
-      top: 700px;
+      top: 753px;
       justify-content: center;
-      align-items: flex-start;
-      gap: 54px;
+      align-items: flex-end;
+      gap: 28px;
     }
     .ou-controls .ctl {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      font-size: 14px;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--ink-2);
     }
     .ou-controls .b {
-      width: 70px;
-      height: 70px;
+      position: relative;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fff;
-      box-shadow: 0 6px 16px rgb(80 40 140 / 0.12);
+      color: var(--danger);
+      background: rgb(255 255 255 / 0.7);
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.15);
+    }
+    .ou-controls .b svg.hold {
+      position: absolute;
+      inset: 0;
     }
     .ou-controls .b.main {
-      width: 88px;
-      height: 88px;
+      width: 80px;
+      height: 80px;
       color: #fff;
       background: var(--accent-gradient);
       box-shadow: 0 12px 26px rgb(124 58 237 / 0.4);
+    }
+    .ou-stoplbl {
+      position: relative;
+      height: 16px;
+      width: 80px;
+      text-align: center;
+    }
+    .ou-stoplbl span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
     }
   </style>
   <div id="root" data-composition-id="outing" data-width="669" data-height="951">
@@ -131,39 +218,75 @@
 
       <div class="column ou-head">
         <span class="chip green" data-en="IN PROGRESS">EN COURS</span>
-        <div class="large-title" data-en="Your workout">Ta sortie</div>
+        <div class="large-title" data-en="Your walk">Ta marche</div>
       </div>
 
       <div class="ou-timer">
         <div class="clock" data-layout-allow-overlap>
-          <span id="ou-t0">31:58</span><span id="ou-t1" style="opacity: 0">31:59</span><span id="ou-t2" style="opacity: 0">32:00</span><span id="ou-t3" style="opacity: 0">32:01</span>
+          <span id="ou-t0">29:58</span><span id="ou-t1" style="opacity: 0">29:59</span><span id="ou-t2" style="opacity: 0">30:00</span><span id="ou-t3" style="opacity: 0">30:01</span>
         </div>
         <div class="lbl" data-en="DURATION">DURÉE</div>
       </div>
 
-      <div class="ou-ring">
-        <svg viewBox="0 0 257 257">
-          <g transform="rotate(-90 128.5 128.5)">
-            <circle cx="128.5" cy="128.5" r="117" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="20" />
-            <circle id="ou-arc" cx="128.5" cy="128.5" r="117" fill="none" stroke="url(#g-accent)" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="35" />
-          </g>
-        </svg>
-        <div class="in">
-          <span class="num" id="ou-steps" data-en="3,170">3 170</span>
-          <span class="pas" data-en="STEPS">PAS</span>
-          <div class="row ou-sub">
-            <div><b data-en="2.6 km">2,6 km</b><span>Distance</span></div>
-            <div><b>214 kcal</b><span data-en="Energy">Énergie</span></div>
-            <div><b>18 m</b><span data-en="Elevation">Dénivelé</span></div>
-          </div>
+      <div class="column ou-sport">
+        <div class="name" data-en="WALK">MARCHE</div>
+        <div class="row between">
+          <div class="ou-fig"><b class="num">11'15"</b><span data-en="pace /km">allure /km</span></div>
+          <div class="ou-fig" style="text-align: right"><b class="num" data-en="2.66">2,66</b><span>km</span></div>
+        </div>
+      </div>
+
+      <div class="row ou-goal">
+        <div class="ou-ring" id="ou-ring">
+          <svg viewBox="0 0 166 166">
+            <g transform="rotate(-90 83 83)">
+              <circle cx="83" cy="83" r="77" fill="none" stroke="rgb(29 18 51 / 0.07)" stroke-width="12" />
+              <circle id="ou-arc" cx="83" cy="83" r="77" fill="none" stroke="url(#g-accent)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="2.5" />
+            </g>
+          </svg>
+          <div class="in" id="ou-left" data-layout-allow-overlap><b class="num">1 min</b><span data-en="to your goal">avant ton objectif</span></div>
+          <div class="in" id="ou-reached" data-layout-allow-overlap><svg class="icon" width="29" height="29"><use href="#i-check" /></svg><span data-en="Goal reached">Objectif atteint</span></div>
+        </div>
+        <div class="ou-figs">
+          <div><b class="num" id="ou-steps" data-en="3,170">3 170</b><span data-en="steps">pas</span></div>
+          <div><b class="num">198</b><span>kcal</span></div>
+          <div><b class="num">↑ 18 m</b><span data-en="climb">montée</span></div>
+          <div><b class="num">↓ 6 m</b><span data-en="descent">descente</span></div>
+        </div>
+      </div>
+
+      <div class="column ou-route">
+        <div class="map">
+          <!-- The town of the outing's detail: round the park, and now on the
+               way home. -->
+          <svg width="600" height="150" viewBox="0 73 581 145.25" preserveAspectRatio="xMidYMid slice">
+            <use href="#m-town" width="581" height="250" />
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M60 212 V118 H345 L375 125 A85 50 0 1 1 545 125 A85 50 0 1 1 375 125 L345 118 H330 V168" stroke="#fff" stroke-width="11" />
+              <path d="M60 212 V118 H345 L375 125 A85 50 0 1 1 545 125 A85 50 0 1 1 375 125 L345 118 H330 V168" stroke="var(--walk)" stroke-width="6" />
+            </g>
+            <circle cx="60" cy="212" r="7" fill="#34c759" stroke="#fff" stroke-width="3" />
+            <g transform="translate(330 168)">
+              <circle r="17" fill="url(#g-accent)" stroke="#fff" stroke-width="2.5" />
+              <use href="#i-walk" x="-10" y="-10" width="20" height="20" color="#fff" />
+            </g>
+          </svg>
+          <span class="ou-expand" data-en="Expand">Agrandir</span>
         </div>
       </div>
 
       <div class="row ou-controls">
-        <div class="ctl"><span class="b" style="color: var(--danger)"><svg class="icon" width="24" height="24"><use href="#i-stop" /></svg></span><span data-en="Stop">Arrêter</span></div>
-        <div class="ctl"><span class="b main"><svg class="icon" width="34" height="34"><use href="#i-pause" /></svg></span>Pause</div>
-        <div class="ctl"><span class="b" style="color: var(--distance)"><svg class="icon" width="26" height="26"><use href="#i-loc" /></svg></span><span data-en="Map">Carte</span></div>
+        <div class="ctl">
+          <span class="b" id="ou-stop">
+            <svg class="hold" viewBox="0 0 62 62"><circle id="ou-hold" cx="31" cy="31" r="28" fill="none" stroke="var(--danger)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" opacity="0" transform="rotate(-90 31 31)" /></svg>
+            <svg class="icon" width="24" height="24"><use href="#i-stop" /></svg>
+          </span>
+          <span class="ou-stoplbl" data-layout-allow-overlap><span id="ou-stop-l" data-en="Stop">Arrêter</span><span id="ou-hold-l" style="opacity: 0" data-en="Hold">Maintiens</span></span>
+        </div>
+        <div class="ctl"><span class="b main"><svg class="icon" width="32" height="32"><use href="#i-pause" /></svg></span>Pause</div>
       </div>
+
+      <i class="tap" id="ou-tap" style="left: 280px; top: 800px"></i>
     </div>
   </div>
   <script>
@@ -185,7 +308,22 @@
       v: 3194, duration: 2.0, ease: "none",
       onUpdate: () => { document.querySelector("#ou-steps").textContent = nb(s.v); },
     }, 0.4);
-    tl.fromTo("#ou-arc", { attr: { "stroke-dashoffset": 36 } }, { attr: { "stroke-dashoffset": 33 }, duration: 2.0, ease: "none" }, 0.4);
+
+    // At 30:00 the ring closes: « 1 min avant ton objectif » becomes
+    // « Objectif atteint ».
+    tl.fromTo("#ou-arc", { attr: { "stroke-dashoffset": 2.5 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.97, ease: "power1.in" }, 0.4);
+    tl.to("#ou-left", { opacity: 0, scale: 0.8, duration: 0.18, ease: "power2.in" }, 1.37);
+    tl.fromTo("#ou-reached", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.2)" }, 1.45);
+    tl.fromTo("#ou-ring", { scale: 1 }, { scale: 1.05, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1 }, 1.37);
+
+    // « Arrêter » held: its red ring fills, then the outing ends.
+    tl.fromTo("#ou-tap", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power2.out" }, 1.62);
+    tl.to("#ou-stop", { scale: 0.94, duration: 0.12, ease: "power2.out" }, 1.68);
+    tl.to("#ou-stop-l", { opacity: 0, duration: 0.1 }, 1.7);
+    tl.to("#ou-hold-l", { opacity: 1, duration: 0.1 }, 1.7);
+    tl.fromTo("#ou-hold", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none" }, 1.7);
+    tl.fromTo("#ou-hold", { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "none" }, 1.7);
+    tl.to("#ou-tap", { opacity: 0, duration: 0.12 }, 2.3);
 
     // Stopped: it slides away and Aujourd'hui is underneath.
     tl.to("#ou-app", { y: 951, duration: 0.45, ease: "power3.in" }, 2.35);
