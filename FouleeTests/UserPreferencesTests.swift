@@ -323,3 +323,29 @@ struct UserPreferencesTests {
         return defaults
     }
 }
+
+/// « Masquer les chiffres » (#717), apart for the suite's length.
+extension UserPreferencesTests {
+    @Test("« Masquer les chiffres » is off, kept in the app group and undone by a reset (#717)")
+    func hidesFiguresWhenLocked() {
+        let defaults = cleanDefaults()
+        let appGroup = cleanDefaults()
+        let prefs = withDependencies {
+            $0.outingMerges = OutingMergeClient(read: { [] }, write: { _ in })
+        } operation: {
+            UserPreferences(defaults: defaults, appGroup: appGroup)
+        }
+        #expect(prefs.hidesFiguresWhenLocked == false)
+
+        prefs.hidesFiguresWhenLocked = true
+
+        #expect(LockScreenPrivacy.hidesFigures(in: appGroup))
+        #expect(LockScreenPrivacy.hidesFigures(in: defaults) == false)
+        #expect(UserPreferences(defaults: defaults, appGroup: appGroup).hidesFiguresWhenLocked)
+
+        prefs.reset()
+
+        #expect(prefs.hidesFiguresWhenLocked == false)
+        #expect(LockScreenPrivacy.hidesFigures(in: appGroup) == false)
+    }
+}

@@ -128,6 +128,7 @@ struct StatWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Self.kind, intent: StatWidgetIntent.self, provider: StatProvider()) { entry in
             StatWidgetView(entry: entry)
+                .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Statistique Foulée")
@@ -172,7 +173,7 @@ struct StatWidgetView: View {
                 Gauge(
                     value: progress,
                     label: { Image(systemName: icon) },
-                    currentValueLabel: { Text(compactValue).minimumScaleFactor(0.5) }
+                    currentValueLabel: { Text(compactValue).minimumScaleFactor(0.5).lockScreenFigure() }
                 )
                 .gaugeStyle(.accessoryCircular)
             } else {
@@ -182,6 +183,7 @@ struct StatWidgetView: View {
                         Image(systemName: icon).font(.system(size: 11, weight: .bold))
                         Text(compactValue).font(.system(size: 15, weight: .bold, design: .rounded))
                             .minimumScaleFactor(0.5)
+                            .lockScreenFigure()
                     }
                 }
             }
@@ -199,12 +201,13 @@ struct StatWidgetView: View {
                 shape: .card,
                 size: .small
             )
+            .lockScreenFigure()
             FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.secondary)
         }
     }
 
     private var inline: some View {
-        Label { Text(inlineText) } icon: { Image(systemName: icon) }
+        Label { Text(inlineText).lockScreenFigure() } icon: { Image(systemName: icon) }
     }
 
     private var small: some View {
@@ -216,6 +219,7 @@ struct StatWidgetView: View {
                 if hasGoal {
                     Text("/ \(goalText)").font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.6)).monospacedDigit()
+                        .lockScreenFigure()
                 }
             }
             Spacer(minLength: 4)
@@ -223,6 +227,7 @@ struct StatWidgetView: View {
                 .font(.system(size: 42, weight: .heavy, design: .rounded))
                 .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                 .foregroundStyle(.white)
+                .lockScreenFigure()
             Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
             FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.white.opacity(0.5))
         }

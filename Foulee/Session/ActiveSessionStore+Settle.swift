@@ -72,7 +72,11 @@ extension ActiveSessionStore {
         case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
             session.activity
         }
-        return SessionActivityAttributes(goalMinutes: minutesGoal, activity: activity)
+        return SessionActivityAttributes(
+            goalMinutes: minutesGoal,
+            activity: activity,
+            hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
+        )
     }
 
     /// What the Lock Screen is told the session stands at.

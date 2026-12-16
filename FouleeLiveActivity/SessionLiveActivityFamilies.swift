@@ -25,6 +25,7 @@ struct SessionActivityContentView: View {
 private struct SmallSessionView: View {
     let state: SessionActivityState
     let attributes: any SessionActivityContent
+    @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -36,12 +37,13 @@ private struct SmallSessionView: View {
                     .foregroundStyle(.tint)
                     .accessibilityLabel(attributes.title(isPaused: state.isPaused))
             }
-            if let headline = attributes.headlineMetric {
+            if let headline = attributes.headlineMetric, !redactionReasons.hidesFigures(of: attributes) {
                 Text(state.text(for: headline))
                     .font(.system(.footnote, design: .rounded, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(state.spokenText(for: headline))
+                    .lockScreenFigure()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

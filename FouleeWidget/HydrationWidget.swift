@@ -17,6 +17,7 @@ struct HydrationWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: HydrationProvider()) { entry in
             HydrationWidgetView(entry: entry)
+                .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
                 .widgetURL(URL(string: "foulee://hydration"))
         }
@@ -150,7 +151,9 @@ struct HydrationWidgetView: View {
                 ring(lineWidth: 4).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 1) {
                     Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
+                        .lockScreenFigure()
                     Text("\(Int((progress * 100).rounded())) % de l'objectif")
+                        .lockScreenFigure()
                 }
                 .font(.system(size: 12, weight: .semibold))
             }
@@ -176,6 +179,7 @@ struct HydrationWidgetView: View {
 
     private var inlineView: some View {
         Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
+            .lockScreenFigure()
     }
 
     private var smallView: some View {
@@ -192,9 +196,11 @@ struct HydrationWidgetView: View {
                 Text("\(litres(entry.waterML)) L")
                     .font(.system(size: 17, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(.white)
+                    .lockScreenFigure()
                 Text("sur \(litres(entry.goalML)) L")
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.7))
+                    .lockScreenFigure()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

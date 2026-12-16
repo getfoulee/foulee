@@ -99,6 +99,17 @@ struct SessionActivityAttributesTests {
         #expect(decoded.metrics == [.calories])
     }
 
+    @Test("« Masquer les chiffres » travels with the attributes, off for an older payload (#717)")
+    func hidesFiguresWhenLocked() throws {
+        let hidden = SessionActivityAttributes(goalMinutes: 30, activity: .walking, hidesFiguresWhenLocked: true)
+        let decoded = try JSONDecoder().decode(SessionActivityAttributes.self, from: JSONEncoder().encode(hidden))
+        #expect(decoded.hidesFiguresWhenLocked)
+        let older = #"{"goalMinutes": 30, "activity": "walking", "metrics": ["steps"], "showsElevation": true}"#
+        let legacy = try JSONDecoder().decode(SessionActivityAttributes.self, from: Data(older.utf8))
+        #expect(legacy.hidesFiguresWhenLocked == false)
+        #expect(SessionActivityAttributes(goalMinutes: 30, activity: .walking).hidesFiguresWhenLocked == false)
+    }
+
     @Test("A payload without its goal is corrupt and refused")
     func missingGoal() {
         let json = #"{"activity": "walking", "metrics": ["steps"]}"#
