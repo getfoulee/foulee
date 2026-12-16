@@ -23,7 +23,8 @@ nonisolated public struct DiagnosticIncident: Codable, Equatable, Sendable {
     }
 
     /// A crash as MetricKit numbers it: Mach exception type and signal, plus
-    /// the system's termination reason, cut short.
+    /// the system's termination reason, scrubbed of paths and UUIDs (#715),
+    /// then cut short.
     public static func crash(
         date: Date,
         version: String?,
@@ -31,7 +32,7 @@ nonisolated public struct DiagnosticIncident: Codable, Equatable, Sendable {
         signal: Int?,
         terminationReason: String?
     ) -> DiagnosticIncident {
-        let reason = terminationReason.map { String($0.prefix(terminationReasonLength)) }
+        let reason = terminationReason.map { String(DiagnosticScrubber.scrub($0).prefix(terminationReasonLength)) }
         let parts = [exceptionType.map(exceptionName), signal.map(signalName), reason].compactMap(\.self)
         return DiagnosticIncident(
             kind: .crash,
@@ -91,6 +92,30 @@ nonisolated public struct DiagnosticIncident: Codable, Equatable, Sendable {
         case 11: "SIGSEGV"
         default: "signal \(signal)"
         }
+    }
+}
+
+/// What could tell one device from another in a line MetricKit wrote (#715):
+/// a file path names the app's container, a UUID an install. The summary goes
+/// to a public issue, so both become placeholders; the rest of the line stays
+/// word for word.
+nonisolated enum DiagnosticScrubber {
+    static let pathPlaceholder = "<path>"
+    static let uuidPlaceholder = "<uuid>"
+
+    /// `text` with every absolute path, `~/` path and `file://` URL replaced
+    /// by `<path>`, then every UUID by `<uuid>`. Idempotent: the placeholders
+    /// match neither pattern.
+    static func scrub(_ text: String) -> String {
+        // A path starts the text or follows a space, a quote, a bracket, `=`,
+        // `:` or `,`, so a ratio such as « 1/2 » is left alone.
+        let withoutPaths = text.replacing(#/(^|[\s"'(\[=:,])(?:file://|~)?/[^\s"')\],]+/#) { match in
+            String(match.output.1) + pathPlaceholder
+        }
+        return withoutPaths.replacing(
+            #/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/#,
+            with: uuidPlaceholder
+        )
     }
 }
 
@@ -156,7 +181,10 @@ nonisolated public struct ProblemReport: Equatable, Sendable {
             lines += incidents.map { incident in
                 let date = incident.date.formatted(Self.dateStyle)
                 let version = incident.version.map { " (\($0))" } ?? ""
-                return "- \(date) UTC \(incident.kind.rawValue)\(version): \(incident.detail)"
+                // Scrubbed again: an incident kept before #715 still has its
+                // reason as MetricKit wrote it.
+                let detail = DiagnosticScrubber.scrub(incident.detail)
+                return "- \(date) UTC \(incident.kind.rawValue)\(version): \(detail)"
             }
         }
         self.incidents = incidents

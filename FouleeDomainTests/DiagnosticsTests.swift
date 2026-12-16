@@ -36,6 +36,82 @@ struct DiagnosticsTests {
         #expect(crash.detail.count == DiagnosticIncident.terminationReasonLength)
     }
 
+    // MARK: - Nothing identifying in the summary (#715)
+
+    private static let installID = "3F2504E0-4F89-11D3-9A0C-0305E82C3301"
+
+    @Test("A path in the termination reason becomes a placeholder")
+    func reasonPath() {
+        let reason = "Library not loaded: /private/var/containers/Bundle/Application/Foulee.app/Foulee (no such file)"
+        #expect(DiagnosticScrubber.scrub(reason) == "Library not loaded: <path> (no such file)")
+    }
+
+    @Test("Home, tilde and file URL paths become placeholders too")
+    func reasonOtherPaths() {
+        #expect(DiagnosticScrubber.scrub("at /Users/someone/Library/x.db") == "at <path>")
+        #expect(DiagnosticScrubber.scrub("open ~/Documents/log.txt failed") == "open <path> failed")
+        #expect(DiagnosticScrubber.scrub("url=file:///var/mobile/x.sqlite") == "url=<path>")
+    }
+
+    @Test("A UUID in the termination reason becomes a placeholder")
+    func reasonUUID() {
+        #expect(DiagnosticScrubber.scrub("install \(Self.installID) revoked") == "install <uuid> revoked")
+        #expect(DiagnosticScrubber.scrub("id=\(Self.installID.lowercased())") == "id=<uuid>")
+    }
+
+    @Test("A reason with a path and a UUID keeps neither")
+    func reasonPathAndUUID() {
+        let reason = "Code 0x8badf00d \(Self.installID) at /var/mobile/Containers/Data/Application/\(Self.installID)/tmp"
+        #expect(DiagnosticScrubber.scrub(reason) == "Code 0x8badf00d <uuid> at <path>")
+    }
+
+    @Test("A reason with nothing identifying is left word for word", arguments: [
+        "Namespace SIGNAL, Code 11 Segmentation fault: 11",
+        "Namespace SPRINGBOARD, Code 0x8badf00d",
+        "CPU 1/2 over budget",
+        "",
+    ])
+    func reasonUntouched(reason: String) {
+        #expect(DiagnosticScrubber.scrub(reason) == reason)
+    }
+
+    @Test("Scrubbing twice changes nothing more")
+    func scrubIdempotent() {
+        let once = DiagnosticScrubber.scrub("at /var/x \(Self.installID)")
+        #expect(DiagnosticScrubber.scrub(once) == once)
+    }
+
+    @Test("A crash is scrubbed before it is cut, and the report carries no path nor UUID")
+    func reportFixture() throws {
+        // Longer than the cut: cutting first would drop the trailing UUID's
+        // placeholder and keep a raw slice of the path instead.
+        let path = "/private/var/containers/Bundle/Application/\(Self.installID)/Foulee.app/Frameworks/Foo.framework/Foo"
+        let crash = DiagnosticIncident.crash(
+            date: now, version: "1.70", exceptionType: 10, signal: 6,
+            terminationReason: "dyld: Library not loaded: \(path) Reason: image not found \(Self.installID)"
+        )
+        #expect(crash.detail == "EXC_CRASH · SIGABRT · dyld: Library not loaded: <path> Reason: image not found <uuid>")
+
+        let report = ProblemReport(
+            version: "1.70 (200)", device: "iPhone18,1", system: "iOS 26.2",
+            records: [record(daysAgo: 0, payload: "{}", incidents: [crash])]
+        )
+        let line = try #require(report.summary.split(separator: "\n").last)
+        #expect(line.hasSuffix("<path> Reason: image not found <uuid>"))
+        #expect(!report.summary.contains("/var/"))
+        #expect(!report.summary.contains(Self.installID))
+    }
+
+    @Test("An incident kept before the scrubber is scrubbed in the summary")
+    func reportOldIncident() {
+        let kept = DiagnosticIncident(kind: .crash, date: now, version: nil, detail: "SIGABRT · at /var/mobile/x \(Self.installID)")
+        let report = ProblemReport(
+            version: "1.70", device: "iPhone18,1", system: "iOS 26.2",
+            records: [record(daysAgo: 0, payload: "{}", incidents: [kept])]
+        )
+        #expect(report.summary.hasSuffix("UTC crash: SIGABRT · at <path> <uuid>"))
+    }
+
     @Test("A hang reads as its duration")
     func hangDetail() {
         let hang = DiagnosticIncident.duration(.hang, date: now, version: nil, duration: Measurement(value: 2430, unit: .milliseconds))
