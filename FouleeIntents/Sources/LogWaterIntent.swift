@@ -27,6 +27,10 @@ nonisolated public struct LogWaterIntent: AppIntent, UndoableIntent {
     /// The app and the widget extension, whose button runs it in place (#724).
     @available(iOS 27, *)
     public static var allowedExecutionTargets: ExecutionTargets { [.main, .widgetKitExtension] }
+    // periphery:ignore - read by the AppIntents runtime, never from code.
+    /// It writes one glass and reads nothing, so it stays available on a
+    /// locked phone (ADR 0013, D4), unlike « Où j'en suis aujourd'hui ».
+    public static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
     public init() {}
 

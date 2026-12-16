@@ -10,6 +10,9 @@ struct LogWaterIntent: AppIntent {
     static var title: LocalizedStringResource { "J'ai bu un verre" }
     // periphery:ignore - read by the AppIntents runtime, never from code.
     static var description: IntentDescription { "Enregistre un verre d'eau dans Santé." }
+    // periphery:ignore - read by the AppIntents runtime, never from code.
+    /// One glass written, nothing read: allowed on a locked watch (ADR 0013, D4).
+    static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let outcome = await WatchWaterLog.logGlass(store: HKHealthStore())
