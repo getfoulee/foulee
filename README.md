@@ -320,7 +320,10 @@ touched (a change to `ci.yml` itself counts as both). The app side is
 **Lint**, **Kit**, **iOS**, **iPhone Duo**, **watchOS** and **Dead code**
 (**iPhone Duo** only when the iPhone app itself changes); the Garmin side is
 **Connect IQ** and **Connect IQ build**. **Kit** runs the FouleeDomain tests on macOS, with
-no simulator. The two simulator jobs compile once each (`build-for-testing`,
+no simulator, and measures their line coverage (#718): the figure goes to the
+job's summary, the report to the `kit-coverage` artifact, and the job fails
+under the floor `tools/domain_coverage.sh` sets, a couple of points under the
+coverage measured. Raise the floor when the coverage rises for good. The two simulator jobs compile once each (`build-for-testing`,
 then `test-without-building`). **Dead code** builds the three schemes for their
 index only and runs the Periphery scan on it, beside the test jobs instead of
 after the iOS tests. **Build & Test** waits for every job, allows the ones the
