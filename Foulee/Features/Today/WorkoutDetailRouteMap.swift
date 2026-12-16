@@ -31,13 +31,16 @@ struct WorkoutDetailRouteMap: View {
     @State private var heading: Double = 0
 
     /// Built once: the conversion walks every point of the route.
+    /// The end of an outing shows it a little lower (#1212).
+    private let height: CGFloat
     private let strokes: [RouteLine.Stroke]
     private let activities: [RecordedActivity]
     private let kilometres: [RouteMarks.Mark]
     private let arrows: [RouteMarks.Mark]
 
-    init(route: [RouteSegment], legs: [WorkoutSummary]) {
+    init(route: [RouteSegment], legs: [WorkoutSummary], height: CGFloat = 220) {
         self.legs = legs
+        self.height = height
         self.strokes = route.map { segment in
             RouteLine.Stroke(
                 id: segment.id,
@@ -54,7 +57,7 @@ struct WorkoutDetailRouteMap: View {
         VStack(alignment: .leading, spacing: 12) {
             Button { isExpanded = true } label: {
                 map(interactive: false)
-                    .frame(height: 220)
+                    .frame(height: height)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     // The map itself must not see the touch — it would claim
                     // the scroll view's drags — but the button must: without a

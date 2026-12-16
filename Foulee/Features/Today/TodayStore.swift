@@ -122,6 +122,8 @@ final class TodayStore {
     @ObservationIgnored private(set) var pendingWalk: PendingSession?
 
     @ObservationIgnored private var walkBaselineSteps = 0
+    /// The day as the outing started (#1212): the end adds the outing's own.
+    @ObservationIgnored private(set) var walkGoalDay: FinishedOutingGoal.Day?
     @ObservationIgnored private var walkBaselineDistanceKm = 0.0
 
     /// Last raw HealthKit totals (no overlay applied), so `walkWillStart`
@@ -241,6 +243,7 @@ final class TodayStore {
     /// A baseline measured on another day is worth no more than an unmeasured
     /// one: today starts at 0, and the overlay covers the walk alone.
     func walkWillStart() {
+        walkGoalDay = goalDayNow()
         guard lastRawMetricsDay == Calendar.current.startOfDay(for: date.now) else {
             walkBaselineSteps = 0
             walkBaselineDistanceKm = 0
@@ -482,6 +485,16 @@ private extension TodayStore {
                 passError = error.localizedDescription
             }
             return nil
+        }
+    }
+}
+
+extension TodayStore {
+    /// Today's minutes, goal and streak; no minutes from another day.
+    fileprivate func goalDayNow() -> FinishedOutingGoal.Day? {
+        snapshot.map { day in
+            let isToday = Calendar.current.isDate(day.date, inSameDayAs: date.now)
+            return FinishedOutingGoal.Day(minutes: isToday ? day.minutes : 0, goal: minutesGoal, streak: day.streak)
         }
     }
 }

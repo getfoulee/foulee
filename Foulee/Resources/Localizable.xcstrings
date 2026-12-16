@@ -792,6 +792,16 @@
         }
       }
     },
+    "%lld / %lld min d'activité, dont %lld min pour cette sortie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this workout"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "localizations" : {
         "en" : {
@@ -1223,6 +1233,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a photo"
+          }
+        }
+      }
+    },
+    "Durée : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %@"
           }
         }
       }
@@ -1781,6 +1801,16 @@
         }
       }
     },
+    "Encore %lld min pour ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more min to your goal"
+          }
+        }
+      }
+    },
     "Fond" : {
       "localizations" : {
         "en" : {
@@ -1867,6 +1897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutes goal"
+          }
+        }
+      }
+    },
+    "Objectif du jour atteint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goal reached"
           }
         }
       }
@@ -2211,6 +2251,16 @@
         }
       }
     },
+    "Série : %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak: %lld days"
+          }
+        }
+      }
+    },
     "Ta montre enregistre course, vélo, renfo, intervalles…" : {
       "localizations" : {
         "en" : {
@@ -2257,6 +2307,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speed unknown"
+          }
+        }
+      }
+    },
+    "Voir le détail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the details"
           }
         }
       }
@@ -2477,6 +2537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "descent"
+          }
+        }
+      }
+    },
+    "durée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "duration"
           }
         }
       }

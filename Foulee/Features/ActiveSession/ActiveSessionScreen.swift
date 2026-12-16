@@ -15,6 +15,10 @@ struct ActiveSessionScreen: View {
     /// test process, and this is the value the stamp is made of.
     let activity: SessionActivity
     var onDismiss: (SessionRecord) -> Void
+    /// The day as the home showed it at the start (#1212), for the goal card.
+    let goalDay: FinishedOutingGoal.Day?
+    /// « Voir le détail »: the Bilan on this outing (#1212).
+    var onSeeDetail: (SessionRecord) -> Void
     /// Cancelled in its first seconds (#916). Distinct from `onDismiss`, which
     /// carries a finished session for the home to overlay: there is none here.
     var onCancel: () -> Void
@@ -34,12 +38,16 @@ struct ActiveSessionScreen: View {
         minutesGoal: Int,
         activity: SessionActivity,
         store: ActiveSessionStore = ActiveSessionStore(),
+        goalDay: FinishedOutingGoal.Day? = nil,
         onDismiss: @escaping (SessionRecord) -> Void,
+        onSeeDetail: @escaping (SessionRecord) -> Void = { _ in },
         onCancel: @escaping () -> Void = {}
     ) {
         self.minutesGoal = minutesGoal
         self.activity = activity
+        self.goalDay = goalDay
         self.onDismiss = onDismiss
+        self.onSeeDetail = onSeeDetail
         self.onCancel = onCancel
         _store = State(wrappedValue: store)
     }
@@ -271,66 +279,15 @@ private extension ActiveSessionScreen {
 /// nothing here decides anything, it draws a session that is already over.
 private extension ActiveSessionScreen {
     func finishedBody(session: SessionRecord) -> some View {
-        VStack(spacing: 24) {
-            Spacer()
-            ZStack {
-                CelebrationBurst()
-                Image(systemName: FouleeIcon.check)
-                    .font(.system(size: 84, weight: .bold))
-                    .foregroundStyle(FouleeColor.accentGradient)
-                    .symbolEffect(.bounce, value: phase == .ended)
-            }
-            .accessibilityHidden(true)
-            Text(session.finishedTitle)
-                .font(FouleeFont.title2)
-            VStack(spacing: 4) {
-                Text(session.elapsed.walkClockText)
-                    .scaledNumericFont(size: 48)
-                Text(finishedSummary(session: session))
-                    .font(FouleeFont.callout)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(finishedSummary(session: session, spoken: true))
-            if let highlight = store.highlight {
-                highlightCard(highlight)
-                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
-            }
-            if let lastError = store.lastError {
-                Text(lastError)
-                    .font(FouleeFont.footnote)
-                    .foregroundStyle(FouleeColor.danger)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-            Spacer()
-            PrimaryButton(title: "Terminer", systemIcon: FouleeIcon.check) { onDismiss(session) }
-                .padding(.horizontal, 24)
-        }
-        .padding(.bottom, 32)
-        .animation(.snappy, value: store.highlight)
-    }
-
-    /// The outing's best, as a session notification would say it (#531).
-    func highlightCard(_ highlight: SessionHighlight) -> some View {
-        VStack(spacing: 4) {
-            Text(highlight.title)
-                .font(FouleeFont.headline)
-            Text(highlight.body)
-                .font(FouleeFont.callout)
-                .foregroundStyle(.secondary)
-        }
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 32)
-    }
-
-    /// The sport's own figures (#1018): « 3,20 km · 9:30 /km · ↑ 42 m ·
-    /// 4 321 pas » for a walk, never « 0 pas » under a strength session. Or,
-    /// `spoken`, the duration first and each figure in words.
-    func finishedSummary(session: SessionRecord, spoken: Bool = false) -> String {
-        let figures = session.finishedFigures()
-        guard spoken else { return figures.map(\.text).joined(separator: " · ") }
-        return ([spokenDurationText(seconds: session.elapsed)] + figures.map(\.spokenValue)).joined(separator: ", ")
+        FinishedSessionView(
+            session: session,
+            route: store.route,
+            goal: goalDay.map { FinishedOutingGoal(day: $0, outingElapsed: session.elapsed) },
+            highlight: store.highlight,
+            lastError: store.lastError,
+            onSeeDetail: { onSeeDetail(session) },
+            onFinish: { onDismiss(session) }
+        )
     }
 }
 
