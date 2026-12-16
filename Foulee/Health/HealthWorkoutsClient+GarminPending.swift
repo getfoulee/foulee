@@ -4,8 +4,7 @@ import Foundation
 import HealthKit
 
 // The Garmin outings Santé doesn't have yet (ADR 0009, D2), on the HealthKit
-// side of the résumé and its detail. Separate file to keep
-// HealthKitClient+Live.swift within the file-length limit.
+// side of the résumé and its detail (`HealthWorkoutsClient`).
 
 /// The résumé's workouts of the last `daysBack` days: Santé's, plus the
 /// Garmin outings it doesn't have yet (ADR 0009, D2; #479), the parts of an

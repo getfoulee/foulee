@@ -38,7 +38,7 @@ final class TodayStore {
     private(set) var showsGarminSyncHint = false
 
     @ObservationIgnored
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthMetrics) private var healthKit
 
     @ObservationIgnored
     @Dependency(\.notifications) private var notifications

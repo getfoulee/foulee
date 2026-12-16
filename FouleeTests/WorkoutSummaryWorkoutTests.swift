@@ -55,7 +55,7 @@ struct WorkoutSummaryWorkoutTests {
 
     @Test("A session Foulée wrote keeps showing its own figures")
     func fouleeWrittenSessionIsUnchanged() {
-        // Exactly what `HealthKitClient.saveWorkout` persists: our three
+        // Exactly what `HealthWorkoutsClient.saveWorkout` persists: our three
         // metadata values and no samples at all. This is the regression guard
         // for "no history moves" — every walk already in Santé looks like this,
         // and reversing the precedence must not change what it renders.

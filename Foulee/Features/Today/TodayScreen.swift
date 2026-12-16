@@ -7,7 +7,7 @@ import UIKit
 
 /// Pre/post-walk dashboard and the app's home. Content-only: the wallpaper is
 /// provided by `HomeView`. Data comes from `TodayStore`, which reads HealthKit
-/// through the `healthKit` dependency. Settings open from the profile button.
+/// through the `healthMetrics` dependency. Settings open from the profile button.
 struct TodayScreen: View {
     @State private var store = TodayStore()
     @State private var hydration = HydrationStore()

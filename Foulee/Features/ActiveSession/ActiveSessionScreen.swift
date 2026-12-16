@@ -293,7 +293,8 @@ private extension ActiveSessionScreen {
 private struct ActiveSessionPreview: View {
     init() {
         prepareDependencies {
-            $0.healthKit = .previewValue
+            $0.healthWorkouts = .previewValue
+            $0.healthMetrics = .previewValue
             $0.pedometer = .previewValue
         }
     }

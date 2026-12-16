@@ -10,7 +10,7 @@ struct TodayStoreTests {
     func refreshPopulatesSnapshot() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(
@@ -20,12 +20,7 @@ struct TodayStoreTests {
                         activeCalories: 50
                     )
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
         } operation: {
             let store = TodayStore()
@@ -44,7 +39,7 @@ struct TodayStoreTests {
     func hasWalkedTodayFlips() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(
@@ -54,12 +49,7 @@ struct TodayStoreTests {
                         activeCalories: 120
                     )
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
         } operation: {
             let store = TodayStore()
@@ -78,15 +68,10 @@ struct TodayStoreTests {
             // Publication reads the clock unconditionally since #214 (the
             // Garmin floor is day-scoped), so every pass needs one pinned.
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: { throw Boom() },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
         } operation: {
             let store = TodayStore()
@@ -104,17 +89,12 @@ struct TodayStoreTests {
     func refreshPopulatesWeather() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(steps: 100, distanceKm: 0.05, activeMinutes: 1, activeCalories: 4)
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
             $0.location = .previewValue
             $0.weather = WeatherClient(
@@ -140,17 +120,12 @@ struct TodayStoreTests {
     func refreshSkipsWeatherWithoutLocation() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(steps: 100, distanceKm: 0.05, activeMinutes: 1, activeCalories: 4)
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
             $0.location = .testValue
             $0.weather = WeatherClient(
@@ -190,15 +165,10 @@ struct TodayStoreTests {
         ]
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in crafted },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in crafted }
             )
         } operation: {
             let store = TodayStore()
@@ -217,15 +187,10 @@ struct TodayStoreTests {
     func bootstrapPopulatesEvenWhenDenied() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { false },
                 todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
         } operation: {
             let store = TodayStore()
@@ -246,7 +211,7 @@ struct TodayStoreStreakWindowTests {
         let captured = LockedRef(0)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = { daysBack in
+            $0.healthMetrics.dailyMinutes = { daysBack in
                 captured.set(daysBack)
                 return []
             }
@@ -264,7 +229,7 @@ struct TodayStoreStreakWindowTests {
         let crafted = StreakTestSupport.walkedDays(Array(40...62) + Array(0...11))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { crafted }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { crafted }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -279,7 +244,7 @@ struct TodayStoreStreakWindowTests {
         let crafted = StreakTestSupport.walkedDays(Array(0...34))
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed { crafted }
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed { crafted }
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
             await store.refresh()
@@ -308,7 +273,7 @@ struct TodayStoreStreakWindowTests {
         let expected = week.enumerated().map { index, day in day <= today ? (index + 1) * 10 : 0 }
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = { _ in crafted }
+            $0.healthMetrics.dailyMinutes = { _ in crafted }
         } operation: {
             let store = TodayStore()
             await store.refresh()
@@ -327,7 +292,7 @@ struct TodayStoreWalkOverlayTests {
         let hkSteps = LockedRef(3_000)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(
@@ -337,12 +302,7 @@ struct TodayStoreWalkOverlayTests {
                         activeCalories: 30
                     )
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
         } operation: {
             let store = TodayStore()
@@ -377,17 +337,12 @@ struct TodayStoreWeatherTests {
         nonisolated struct WeatherDown: Error {}
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: { true },
                 todayMetrics: {
                     HealthMetrics(steps: 5_000, distanceKm: 3, activeMinutes: 25, activeCalories: 120)
                 },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, _ in throw WeatherDown() })

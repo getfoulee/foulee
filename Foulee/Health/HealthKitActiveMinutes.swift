@@ -4,8 +4,8 @@ import Foundation
 import HealthKit
 
 // HealthKit side of the source-agnostic active minutes (merge rules live in
-// `ActiveMinutes`). Separate file to keep HealthKitClient+Live.swift within
-// the file-length limit.
+// `ActiveMinutes`), shared by `HealthMetricsClient` and the background widget
+// refresh (`HealthBackgroundDelivery`, `BackgroundStreakRefresh`).
 
 /// Per-day merged active minutes for the last `daysBack` days (today
 /// included), oldest → newest, zero-filled. Enumerates the day range itself:

@@ -11,7 +11,7 @@ import Testing
 /// existed — the preference resolving to an activity, the activity mode riding
 /// in the Watch payload, and the settings change being noticed at all. The one
 /// hop no test can hold is the `HKWorkoutConfiguration` itself
-/// (`HealthKitClient.liveValue` builds a real `HKWorkoutBuilder`); it is
+/// (`HealthWorkoutsClient.liveValue` builds a real `HKWorkoutBuilder`); it is
 /// covered by `SessionActivityTests.healthKitMapping` on one side and
 /// `ActiveSessionStoreTests.stopSavesTheStartedActivity` on the other, which meet
 /// at `SessionRecord.activity`.
@@ -179,7 +179,7 @@ struct TodayStoreActivityTests {
         try await withDependencies {
             // Publication reads the clock unconditionally since #214.
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays([0])
             }
         } operation: {
@@ -205,7 +205,7 @@ struct TodayStoreActivityTests {
     func widgetSnapshotCarriesTheActivityMode() async throws {
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.dailyMinutes = StreakTestSupport.windowed {
+            $0.healthMetrics.dailyMinutes = StreakTestSupport.windowed {
                 StreakTestSupport.walkedDays([0])
             }
         } operation: {

@@ -49,10 +49,10 @@ struct HydrationUndoTests {
         let sample = UUID()
         let deleted = LockedRef<[UUID]>([])
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.deleteWater = { deleted.set(deleted.value + [$0]) }
             client.todayWaterML = { 500 }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationStore()
             let undone = await store.undo(.init(sample: sample, milliliters: 250, previousDrinkAt: nil))
@@ -66,10 +66,10 @@ struct HydrationUndoTests {
     @Test("A refused delete says so and leaves the intake alone")
     func refusedDelete() async {
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.deleteWater = { _ in throw Refused() }
             client.todayWaterML = { 750 }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationStore()
             let undone = await store.undo(.init(sample: UUID(), milliliters: 250, previousDrinkAt: nil))
@@ -91,9 +91,9 @@ extension HydrationNotificationCenterTests {
         defaults.set(200, forKey: "preferences.hydrationGlassML")
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let sample = UUID()
-        var client = HealthKitClient.testValue
+        var client = HealthWaterClient.testValue
         client.logWater = { _ in sample }
-        let center = HydrationNotificationCenter(healthKit: client, defaults: defaults)
+        let center = HydrationNotificationCenter(healthWater: client, defaults: defaults)
 
         UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey)
         defer { UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey) }

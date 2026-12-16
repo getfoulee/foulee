@@ -17,8 +17,8 @@ struct ActiveSessionStoreStopTests {
         let now = LockedRef(frozen)
         let finished = LockedRef<[SessionRecord]>([])
         let saved = LockedRef<SessionRecord?>(nil)
-        var healthKit = HealthKitClient.testValue
-        healthKit.saveWorkout = { saved.set($0) }
+        var healthWorkouts = HealthWorkoutsClient.testValue
+        healthWorkouts.saveWorkout = { saved.set($0) }
         let (entered, enter) = AsyncStream<Void>.makeStream()
         let (gate, release) = AsyncStream<Void>.makeStream()
         var motion = MotionActivityClient.testValue
@@ -30,7 +30,7 @@ struct ActiveSessionStoreStopTests {
         await withDependencies {
             $0.date = DateGenerator { now.value }
             $0.pedometer = .testValue
-            $0.healthKit = healthKit
+            $0.healthWorkouts = healthWorkouts
             $0.motionActivity = motion
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = PhoneWorkoutSessionClient(

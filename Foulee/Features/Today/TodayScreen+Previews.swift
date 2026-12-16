@@ -7,7 +7,7 @@ import SwiftUI
 
 private struct TodayPreviewWithData: View {
     init() {
-        prepareDependencies { $0.healthKit = .previewValue }
+        prepareDependencies(previewHealth)
     }
     var body: some View {
         TodayScreen()
@@ -19,19 +19,16 @@ private struct TodayPreviewWithData: View {
 private struct TodayPreviewLoading: View {
     init() {
         prepareDependencies {
-            $0.healthKit = HealthKitClient(
+            $0.healthMetrics = HealthMetricsClient(
                 requestAuthorization: {
                     try await Task.sleep(for: .seconds(60))
                     return true
                 },
                 todayMetrics: { .zero },
-                saveWorkout: { _ in },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
+                dailyMinutes: { _ in [] }
             )
+            $0.healthWorkouts = .testValue
+            $0.healthWater = .testValue
         }
     }
     var body: some View {
@@ -42,13 +39,20 @@ private struct TodayPreviewLoading: View {
 
 private struct TodayPreviewDark: View {
     init() {
-        prepareDependencies { $0.healthKit = .previewValue }
+        prepareDependencies(previewHealth)
     }
     var body: some View {
         TodayScreen()
             .environment(UserPreferences(defaults: previewDefaults(suite: "preview-today-dark")))
             .preferredColorScheme(.dark)
     }
+}
+
+/// The three Santé clients' preview data: the home reads all of them.
+private func previewHealth(_ values: inout DependencyValues) {
+    values.healthMetrics = .previewValue
+    values.healthWorkouts = .previewValue
+    values.healthWater = .previewValue
 }
 
 private func previewDefaults(suite: String) -> UserDefaults {

@@ -5,18 +5,13 @@ import Testing
 @testable import Foulee
 
 /// Minimal HealthKit stub where only `todayMetrics` matters.
-private func healthKitStub(
+private func healthMetricsStub(
     todayMetrics: @escaping @Sendable () async throws -> HealthMetrics
-) -> HealthKitClient {
-    HealthKitClient(
+) -> HealthMetricsClient {
+    HealthMetricsClient(
         requestAuthorization: { true },
         todayMetrics: todayMetrics,
-        saveWorkout: { _ in },
-        dailyMinutes: { _ in [] },
-        recentWorkouts: { _ in [] },
-        workoutDetail: { summary in
-            WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-        }
+        dailyMinutes: { _ in [] }
     )
 }
 
@@ -30,7 +25,7 @@ struct TodayStoreErrorFreshnessTests {
         let failing = LockedRef(true)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 if failing.value { throw Boom() }
                 return HealthMetrics(steps: 2_000, distanceKm: 1.2, activeMinutes: 15, activeCalories: 80)
             }
@@ -59,7 +54,7 @@ struct TodayStoreErrorFreshnessTests {
         let parked = LockedRef(false)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 if !parked.value {
                     parked.set(true)
                     for await _ in gate { break }
@@ -105,7 +100,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         let hkSteps = LockedRef(6_000)
         await withDependencies {
             $0.date = DateGenerator { now.value }
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 4, activeMinutes: 40, activeCalories: 200)
             }
         } operation: {
@@ -137,7 +132,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         let hkSteps = LockedRef(3_000)
         await withDependencies {
             $0.date = DateGenerator { now.value }
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 2, activeMinutes: 20, activeCalories: 100)
             }
         } operation: {
@@ -167,7 +162,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         let hkSteps = LockedRef(3_000)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 2, activeMinutes: 20, activeCalories: 100)
             }
         } operation: {
@@ -196,7 +191,7 @@ struct TodayStoreWalkOverlayStalenessTests {
         let hkSteps = LockedRef(1_000)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit = healthKitStub {
+            $0.healthMetrics = healthMetricsStub {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 0.5, activeMinutes: 10, activeCalories: 40)
             }
         } operation: {

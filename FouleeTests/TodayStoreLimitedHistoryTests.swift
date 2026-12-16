@@ -20,8 +20,8 @@ struct TodayStoreLimitedHistoryTests {
     private func snapshot(historyStart: Date?, history: [DailyMinutes]) async throws -> TodaySnapshot {
         try await withDependencies {
             $0.date = .constant(Self.instant)
-            $0.healthKit.dailyMinutes = { _ in history }
-            $0.healthKit.historyStart = { historyStart }
+            $0.healthMetrics.dailyMinutes = { _ in history }
+            $0.healthMetrics.historyStart = { historyStart }
         } operation: {
             let store = TodayStore()
             store.apply(preferences: try Self.everyDay())

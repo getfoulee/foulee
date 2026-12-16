@@ -26,7 +26,7 @@ nonisolated enum WorkoutActivityFilter {
     ///
     /// Composed here rather than at the call site on purpose. The bug was a
     /// single `.walking` literal next to `HKSampleQuery`, and a test can't
-    /// reach into a private function in `HealthKitClient+Live.swift` — so
+    /// reach into a private function in `HealthWorkoutsClient+Live.swift` — so
     /// asserting the accepted types alone let #217 come back in full with
     /// the suite green (measured). With the composition living here there is
     /// no activity knob left at the call site, and every clause the query

@@ -193,7 +193,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// the `max` was pure latency for no invariant at all (issue #214).
     /// Comparing against `floor*` instead keeps both guarantees and lets a
     /// legitimate fall through on the next render — the same rule the
-    /// background path has always applied (`HealthKitClient+BackgroundDelivery`).
+    /// background path has always applied (`HealthBackgroundDelivery`).
     ///
     /// A `nil` floor is not "no floor", it is "not recorded": only a snapshot
     /// written before #214 shipped has one, and for that snapshot the pre-#214

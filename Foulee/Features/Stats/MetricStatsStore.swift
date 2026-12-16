@@ -63,7 +63,7 @@ final class MetricStatsStore {
     @ObservationIgnored private var cache: [MetricRange: [MetricPoint]] = [:]
 
     @ObservationIgnored
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthMetrics) private var healthMetrics
     @ObservationIgnored
     @Dependency(\.date) private var date
 
@@ -85,12 +85,12 @@ final class MetricStatsStore {
         let loaded: [MetricPoint]?
         switch requested {
         case .today:
-            loaded = await runOrTrap { try await healthKit.hourlyToday(metric) }
+            loaded = await runOrTrap { try await healthMetrics.hourlyToday(metric) }
         case .week, .month, .year:
             let today = date.now
             let period = requested.period ?? .week
             let start = period.start(containing: today)
-            loaded = await runOrTrap { try await healthKit.metricSeries(metric, period.daysSoFar(at: today)) }?
+            loaded = await runOrTrap { try await healthMetrics.metricSeries(metric, period.daysSoFar(at: today)) }?
                 .filter { $0.date >= start }
         }
         // A range left meanwhile keeps its read for later, without showing it.

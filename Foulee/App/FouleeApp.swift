@@ -148,11 +148,11 @@ struct FouleeApp: App {
     // requestAuthorization is fine: unauthorized queries just return nothing,
     // and bootstrap still prompts on the first Today appearance.
     private static let startHealthObserversOnce: Void = {
-        @Dependency(\.healthKit) var healthKit
+        @Dependency(\.healthMetrics) var healthMetrics
         // Opened before the observers can fire, so the first outing they
         // announce is one that ended after this version arrived (#529).
         SessionNotifier.prepare()
-        Task { await healthKit.enableBackgroundDelivery() }
+        Task { await healthMetrics.enableBackgroundDelivery() }
     }()
 
     // Connect IQ has to be initialized at *process* start, not when a screen
@@ -169,7 +169,7 @@ struct FouleeApp: App {
     // write and Garmin Connect never syncs (`GarminWaterIngestion`).
     private static let startGarminConnectIQOnce: Void = {
         @Dependency(\.garminConnectIQ) var garminConnectIQ
-        @Dependency(\.healthKit) var healthKit
+        @Dependency(\.healthWater) var healthWater
         garminConnectIQ.initialize()
         garminConnectIQ.startReceiving()
         // Everything the two tasks need is read here, before either starts:
@@ -177,9 +177,9 @@ struct FouleeApp: App {
         // next, the streams and the client can.
         let snapshots = garminConnectIQ.snapshots()
         let waterArrivals = garminConnectIQ.waterArrivals()
-        let healthKitClient = healthKit
+        let healthWaterClient = healthWater
         Task { await GarminSnapshotIngestion.run(snapshots) }
-        Task { await GarminWaterIngestion.run(waterArrivals, healthKit: healthKitClient) }
+        Task { await GarminWaterIngestion.run(waterArrivals, healthWater: healthWaterClient) }
     }()
 
     // A mirrored workout session (issue #277) arrives through

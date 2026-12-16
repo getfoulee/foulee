@@ -18,11 +18,11 @@ final class AccessStore {
 
     @ObservationIgnored @Dependency(\.location) private var location
     @ObservationIgnored @Dependency(\.motionActivity) private var motion
-    @ObservationIgnored @Dependency(\.healthKit) private var healthKit
+    @ObservationIgnored @Dependency(\.healthWater) private var healthWater
 
     func refresh() async {
         async let location = location.access()
-        async let waterWriteDenied = healthKit.waterWriteDenied()
+        async let waterWriteDenied = healthWater.waterWriteDenied()
         let (locationAccess, motionAccess) = (await location, motion.access())
         unasked = UnaskedPermission.allCases.filter {
             switch $0 {

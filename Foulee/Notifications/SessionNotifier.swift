@@ -18,7 +18,7 @@ nonisolated struct SessionNotifier {
     /// Six calendar months back, for the comparisons, and a few days to spare.
     static let daysBack = 190
 
-    @Dependency(\.healthKit) private var healthKit
+    @Dependency(\.healthWorkouts) private var healthWorkouts
     @Dependency(\.notifications) private var notifications
 
     /// Announce what landed since the last call. Turned off, the register
@@ -27,7 +27,7 @@ nonisolated struct SessionNotifier {
         // A refused read (locked phone) keeps the register as it was: the
         // next wake reads the same outings.
         guard let workouts = await FouleeLog.session.fallback("lecture des sorties pour les annonces", {
-            try await healthKit.recentWorkouts(Self.daysBack)
+            try await healthWorkouts.recentWorkouts(Self.daysBack)
         }) else { return }
         // A first session from a watch or another app: the next foreground
         // may ask for notifications (#757).

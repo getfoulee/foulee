@@ -14,7 +14,7 @@ struct ActiveSessionStoreTests {
         withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
             let store = ActiveSessionStore()
@@ -30,7 +30,7 @@ struct ActiveSessionStoreTests {
         withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
             let store = ActiveSessionStore()
@@ -50,16 +50,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { session in saved.set(session) },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
-            )
+            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start()
@@ -80,16 +71,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { session in saved.set(session) },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
-            )
+            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start(activity: .running)
@@ -107,7 +89,7 @@ struct ActiveSessionStoreTests {
         withDependencies {
             $0.date = .constant(Date(timeIntervalSince1970: 1_700_000_000))
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
             // The other half of #225: `WalkActivityAttributesTests` pins what a
@@ -147,16 +129,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { _ in throw Boom() },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
-            )
+            $0.healthWorkouts.saveWorkout = { _ in throw Boom() }
         } operation: {
             let store = ActiveSessionStore()
             store.start()
@@ -173,7 +146,7 @@ struct ActiveSessionStoreTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
             let store = ActiveSessionStore()
@@ -191,7 +164,7 @@ struct ActiveSessionStoreTests {
         await withDependencies {
             $0.date = .constant(Date(timeIntervalSince1970: 1_700_000_000))
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
             let store = ActiveSessionStore()
@@ -215,7 +188,7 @@ struct ActiveSessionStoreTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.location = LocationClient(
                 requestWhenInUse: { true },
@@ -248,16 +221,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthKit = HealthKitClient(
-                requestAuthorization: { true },
-                todayMetrics: { .zero },
-                saveWorkout: { session in saved.set(session) },
-                dailyMinutes: { _ in [] },
-                recentWorkouts: { _ in [] },
-                workoutDetail: { summary in
-                    WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)
-                }
-            )
+            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start()

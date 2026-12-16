@@ -21,7 +21,7 @@ struct ActiveSessionStoreWatchTests {
         try await withDependencies {
             $0.date = DateGenerator { now?.value ?? frozen }
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.watchLive = WatchLiveClient(
                 publish: { told.set(told.value + [$0]) },

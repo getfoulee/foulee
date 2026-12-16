@@ -29,7 +29,7 @@ struct ActiveSessionStoreHighlightTests {
             $0.date = .constant(Self.frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthKit.recentWorkouts = { _ in workouts }
+            $0.healthWorkouts.recentWorkouts = { _ in workouts }
             $0.sessionNotifications.recordedHere = { start, end in recorded.set([start, end]) }
         } operation: {
             let store = ActiveSessionStore()

@@ -34,12 +34,12 @@ struct GarminWaterIngestionTests {
             GarminWaterStore.add(Self.first, to: defaults)
             GarminWaterStore.add(Self.second, to: defaults)
             let written = LockedRef<[String]>([])
-            var healthKit = HealthKitClient.testValue
-            healthKit.logSyncedWater = { milliliters, date, syncIdentifier in
+            var healthWater = HealthWaterClient.testValue
+            healthWater.logSyncedWater = { milliliters, date, syncIdentifier in
                 written.set(written.value + ["\(syncIdentifier) \(milliliters) \(date.timeIntervalSince1970)"])
             }
 
-            await GarminWaterIngestion.drain(healthKit: healthKit, defaults: defaults)
+            await GarminWaterIngestion.drain(healthWater: healthWater, defaults: defaults)
 
             #expect(written.value == [
                 "garmin.water.a 250 1760961600.0",
@@ -55,12 +55,12 @@ struct GarminWaterIngestionTests {
             GarminWaterStore.add(Self.first, to: defaults)
             GarminWaterStore.add(Self.second, to: defaults)
             let refused = Self.second.syncIdentifier
-            var healthKit = HealthKitClient.testValue
-            healthKit.logSyncedWater = { _, _, syncIdentifier in
+            var healthWater = HealthWaterClient.testValue
+            healthWater.logSyncedWater = { _, _, syncIdentifier in
                 if syncIdentifier == refused { throw Refused() }
             }
 
-            await GarminWaterIngestion.drain(healthKit: healthKit, defaults: defaults)
+            await GarminWaterIngestion.drain(healthWater: healthWater, defaults: defaults)
 
             #expect(GarminWaterStore.read(from: defaults) == [Self.second])
         }

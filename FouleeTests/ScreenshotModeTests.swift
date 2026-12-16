@@ -97,8 +97,8 @@ struct ScreenshotModeTests {
     /// claim is the next test's, and it is checked at the source.
     @Test("The capture doubles' write closures are no-ops")
     func doublesNeverWrite() async throws {
-        let health = ScreenshotDoubles.healthKit
-        try await health.saveWorkout(SessionRecord(startedAt: ScreenshotSeed.instant))
+        try await ScreenshotDoubles.healthWorkouts.saveWorkout(SessionRecord(startedAt: ScreenshotSeed.instant))
+        let health = ScreenshotDoubles.healthWater
         _ = try await health.logWater(500)
         try await health.deleteWater(UUID())
         let water = try await health.todayWaterML()

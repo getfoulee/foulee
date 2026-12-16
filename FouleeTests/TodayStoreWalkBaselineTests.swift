@@ -25,7 +25,7 @@ struct TodayStoreWalkBaselineTests {
         let failing = LockedRef(false)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 if failing.value { throw MetricsDown() }
                 return HealthMetrics(
                     steps: 3_000,
@@ -67,7 +67,7 @@ struct TodayStoreWalkBaselineTests {
         let hkSteps = LockedRef(3_000)
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(
                     steps: hkSteps.value,
                     distanceKm: 2.0,
@@ -115,7 +115,7 @@ struct TodayStoreWalkBaselineTests {
         let hkSteps = LockedRef(6_000)
         await withDependencies {
             $0.date = DateGenerator { now.value }
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 if failing.value { throw MetricsDown() }
                 return HealthMetrics(
                     steps: hkSteps.value,
@@ -155,7 +155,7 @@ struct TodayStoreWalkBaselineTests {
     func refusedReadKeepsShortWalkOverlay() async {
         await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
         } operation: {
             // Nothing was ever read, so the baseline is a genuine 0 and the
             // target is the walk alone — small enough to sit inside the
@@ -188,7 +188,7 @@ struct TodayStoreWalkBaselineTests {
         ))
         try await withDependencies {
             $0.date = DateGenerator { now.value }
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 if failing.value { throw MetricsDown() }
                 return hk.value
             }
@@ -241,7 +241,7 @@ struct TodayStoreWalkBaselineTests {
         // — stored high, live low — which is why it is pinned from the store.
         try await withDependencies {
             $0.date = .constant(referenceNoon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 3_000, distanceKm: 2.0, activeMinutes: 12, activeCalories: 90)
             }
             $0.garminConnectIQ.todayOverlay = { _ in nil }

@@ -56,7 +56,7 @@ struct TodayStoreGarminOverlayTests {
     func freshSnapshotLiftsCountersWithoutAdding() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 4_000, distanceKm: 3.0, activeMinutes: 18, activeCalories: 210)
             }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 4_200, distanceCm: 320_000, activeMinutes: 24)
@@ -82,7 +82,7 @@ struct TodayStoreGarminOverlayTests {
     func healthKitCatchingUpWins() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 11_500, distanceKm: 8.4, activeMinutes: 46, activeCalories: 500)
             }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 9_000, distanceCm: 700_000, activeMinutes: 30)
@@ -101,7 +101,7 @@ struct TodayStoreGarminOverlayTests {
             $0.date = .constant(Self.noon)
             // `todayMetrics` already merges appleExerciseTime with the workouts
             // (see ActiveMinutes) — 52 minutes here is Apple's own figure.
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 12_400, distanceKm: 9.1, activeMinutes: 52, activeCalories: 430)
             }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 8_000, distanceCm: 600_000, activeMinutes: 35)
@@ -117,7 +117,7 @@ struct TodayStoreGarminOverlayTests {
     func yesterdaysSnapshotContributesNothing() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 300, distanceKm: 0.2, activeMinutes: 1, activeCalories: 12)
             }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 14_000, distanceCm: 900_000, activeMinutes: 90, daysAgo: 1)
@@ -141,7 +141,7 @@ struct TodayStoreGarminOverlayTests {
             $0.date = .constant(Self.noon)
             // A Garmin-only user whose Connect hasn't synced today: Santé
             // answers, and answers zero.
-            $0.healthKit.todayMetrics = { .zero }
+            $0.healthMetrics.todayMetrics = { .zero }
             // The watch went out of range hours ago, so no snapshot is fresh
             // enough to raise anything — but the day's floor still stands
             // (`GarminSnapshotOverlay.Floor`).
@@ -163,7 +163,7 @@ struct TodayStoreGarminOverlayTests {
     func unknownMetricsLegPublishesNoWatchValue() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 9_000, distanceCm: 700_000, activeMinutes: 44)
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -191,7 +191,7 @@ struct TodayStoreGarminOverlayTests {
     func floorIsPublishedRegardlessOfTheMetricsLeg() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 9_000, distanceCm: 700_000, activeMinutes: 44)
         } operation: {
             let store = try StreakTestSupport.everyDayStore()
@@ -221,7 +221,7 @@ struct TodayStoreGarminOverlayTests {
     func noWatchPublishesAZeroFloor() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 4_100, distanceKm: 3.125, activeMinutes: 19, activeCalories: 150)
             }
             $0.garminConnectIQ.todayOverlay = { _ in nil }
@@ -248,7 +248,7 @@ struct TodayStoreGarminOverlayTests {
         // touching them.
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = {
+            $0.healthMetrics.todayMetrics = {
                 HealthMetrics(steps: 3_000, distanceKm: 2.0, activeMinutes: 12, activeCalories: 90)
             }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(
@@ -278,7 +278,7 @@ struct TodayStoreGarminOverlayTests {
     func unknownMetricsLegOnFirstInstallPublishesZeros() async throws {
         try await withDependencies {
             $0.date = .constant(Self.noon)
-            $0.healthKit.todayMetrics = { throw MetricsDown() }
+            $0.healthMetrics.todayMetrics = { throw MetricsDown() }
             $0.garminConnectIQ.todayOverlay = Self.watchOverlay(steps: 9_000, distanceCm: 700_000, activeMinutes: 44)
         } operation: {
             let store = try StreakTestSupport.everyDayStore()

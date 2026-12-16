@@ -15,20 +15,29 @@ import Foundation
 /// `dietaryWater` sample, and no observer is registered against the real
 /// HealthKit store. Nothing in this file imports HealthKit at all.
 nonisolated enum ScreenshotDoubles {
-    static let healthKit = HealthKitClient(
+    static let healthMetrics = HealthMetricsClient(
         requestAuthorization: { true },
         todayMetrics: { ScreenshotSeed.todayMetrics },
-        // Deliberately a no-op: the session capture runs `ActiveSessionStore.stop()`,
-        // which is the app's only workout write. Here it persists nothing.
-        saveWorkout: { _ in },
         dailyMinutes: { ScreenshotSeed.dailyMinutes(daysBack: $0) },
-        recentWorkouts: { ScreenshotSeed.recentWorkouts(daysBack: $0) },
-        workoutDetail: { ScreenshotSeed.workoutDetail($0) },
         metricSeries: { ScreenshotSeed.metricSeries($0, daysBack: $1) },
         hourlyToday: { ScreenshotSeed.hourlyToday($0) },
         // No change streams: a refresh mid-capture could only redraw the same
         // numbers, and an open stream keeps a task alive for the whole run.
         observeChanges: { AsyncStream { $0.finish() } },
+        garminStatus: { ScreenshotSeed.garminStatus },
+        enableBackgroundDelivery: {}
+    )
+
+    static let healthWorkouts = HealthWorkoutsClient(
+        // Deliberately a no-op: the session capture runs `ActiveSessionStore.stop()`,
+        // which is the app's only workout write. Here it persists nothing.
+        saveWorkout: { _ in },
+        recentWorkouts: { ScreenshotSeed.recentWorkouts(daysBack: $0) },
+        workoutDetail: { ScreenshotSeed.workoutDetail($0) }
+    )
+
+    static let healthWater = HealthWaterClient(
+        // Same reason as `observeChanges`.
         observeWaterChanges: { AsyncStream { $0.finish() } },
         // The other write. Tapping « J'ai bu » on camera logs nothing; the card
         // keeps showing the seeded intake, which is what makes the capture
@@ -38,9 +47,7 @@ nonisolated enum ScreenshotDoubles {
         todayWaterML: { ScreenshotSeed.waterML },
         waterWriteDenied: { false },
         waterToday: { ScreenshotSeed.waterToday },
-        waterSeries: { ScreenshotSeed.waterSeries(daysBack: $0) },
-        garminStatus: { ScreenshotSeed.garminStatus },
-        enableBackgroundDelivery: {}
+        waterSeries: { ScreenshotSeed.waterSeries(daysBack: $0) }
     )
 
     static let weather = WeatherClient(

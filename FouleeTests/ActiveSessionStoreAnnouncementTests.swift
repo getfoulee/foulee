@@ -29,7 +29,7 @@ struct ActiveSessionStoreAnnouncementTests {
         await withDependencies {
             $0.date = .constant(start)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.speech = speech(enabled: true, heard: heard)
         } operation: {
@@ -51,7 +51,7 @@ struct ActiveSessionStoreAnnouncementTests {
         await withDependencies {
             $0.date = .constant(start)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.speech = speech(enabled: true, heard: heard)
         } operation: {
@@ -70,7 +70,7 @@ struct ActiveSessionStoreAnnouncementTests {
         await withDependencies {
             $0.date = .constant(start)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.speech = speech(enabled: false, heard: heard)
         } operation: {

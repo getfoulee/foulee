@@ -3,12 +3,50 @@ import FouleeDomain
 import Foundation
 import HealthKit
 
-/// The water reads behind the Hydratation screen (issue #355), the delete
-/// behind « Annuler » (#354) and the Garmin watch's glasses (ADR 0009, D8),
-/// apart from `HealthKitClient+Live` so that file stays one screen of wiring.
-
 nonisolated private let waterType = HKQuantityType(.dietaryWater)
 nonisolated private let milliliter = HKUnit.literUnit(with: .milli)
+
+nonisolated extension HealthWaterClient {
+    /// Real implementation on the store the three live clients share
+    /// (`LiveHealthStore`): the glasses of the hydration card, the reads
+    /// behind the Hydratation screen (issue #355), the delete behind
+    /// « Annuler » (#354) and the Garmin watch's glasses (ADR 0009, D8).
+    static let liveValue: HealthWaterClient = {
+        let store = LiveHealthStore.store
+        return HealthWaterClient(
+            observeWaterChanges: {
+                healthChangeStream(store: store, types: [waterType])
+            },
+            logWater: { milliliters in
+                // The one write both devices share (#1067); the app asked
+                // for access when it opened.
+                let written = await WaterLog.logGlassSample(milliliters, store: store, asksAccess: false)
+                guard let sample = written.sample else { throw WaterWriteError(outcome: written.outcome) }
+                return sample.uuid
+            },
+            logSyncedWater: { milliliters, date, syncIdentifier in
+                try await logWaterOnce(store: store, milliliters: milliliters, date: date, syncIdentifier: syncIdentifier)
+            },
+            deleteWater: { try await deleteWaterSample(store: store, id: $0) },
+            todayWaterML: {
+                let milliliters = try await HealthKitTodaySums.sum(.dietaryWater, unit: .literUnit(with: .milli), store: store)
+                return Int(milliliters)
+            },
+            waterWriteDenied: {
+                store.authorizationStatus(for: waterType) == .sharingDenied
+            },
+            waterToday: { try await waterSamplesToday(store: store) },
+            waterSeries: { try await dailyWater(store: store, daysBack: $0) }
+        )
+    }()
+}
+
+/// Why a glass did not reach Santé: denied, never asked, or a failed save.
+nonisolated private struct WaterWriteError: LocalizedError {
+    let outcome: WaterLogOutcome
+
+    var errorDescription: String? { "water not saved: \(outcome)" }
+}
 
 /// Today's `dietaryWater` samples, oldest first, from every source.
 nonisolated func waterSamplesToday(store: HKHealthStore) async throws -> [WaterSample] {
@@ -56,21 +94,6 @@ nonisolated func dailyWater(store: HKHealthStore, daysBack: Int) async throws ->
 nonisolated func deleteWaterSample(store: HKHealthStore, id: UUID) async throws {
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
         store.deleteObjects(of: waterType, predicate: HKQuery.predicateForObject(with: id)) { _, _, error in
-            if let error {
-                continuation.resume(throwing: error)
-            } else {
-                continuation.resume()
-            }
-        }
-    }
-}
-
-/// Delete the workouts `ids` (#1048). The samples a watch builder tied to
-/// them stay: the iPhone may not write those types.
-nonisolated func deleteWorkoutObjects(store: HKHealthStore, ids: [UUID]) async throws {
-    let predicate = HKQuery.predicateForObjects(with: Set(ids))
-    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-        store.deleteObjects(of: HKObjectType.workoutType(), predicate: predicate) { _, _, error in
             if let error {
                 continuation.resume(throwing: error)
             } else {

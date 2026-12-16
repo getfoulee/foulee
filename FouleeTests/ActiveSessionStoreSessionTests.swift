@@ -31,8 +31,8 @@ struct ActiveSessionStoreSessionTests {
         )
     }
 
-    private func healthKit(saved: LockedRef<SessionRecord?>) -> HealthKitClient {
-        var client = HealthKitClient.testValue
+    private func healthWorkouts(saved: LockedRef<SessionRecord?>) -> HealthWorkoutsClient {
+        var client = HealthWorkoutsClient.testValue
         client.saveWorkout = { saved.set($0) }
         return client
     }
@@ -44,7 +44,7 @@ struct ActiveSessionStoreSessionTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(saves: true, started: started, finished: finished)
         } operation: {
@@ -66,7 +66,7 @@ struct ActiveSessionStoreSessionTests {
         try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = healthKit(saved: saved)
+            $0.healthWorkouts = healthWorkouts(saved: saved)
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = client
         } operation: {
@@ -99,7 +99,7 @@ struct ActiveSessionStoreSessionTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(saves: true, started: LockedRef([]), finished: finished)
             $0.location = LocationClient(
@@ -140,7 +140,7 @@ struct ActiveSessionStoreSessionTests {
                 openStream: { _, _ in opened.set(opened.value + 1) },
                 closeStream: {}
             )
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(saves: true, started: LockedRef([]), finished: finished)
             $0.location = LocationClient(
@@ -172,7 +172,7 @@ struct ActiveSessionStoreSessionTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = healthKit(saved: saved)
+            $0.healthWorkouts = healthWorkouts(saved: saved)
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(saves: true, started: LockedRef([]), finished: finished)
         } operation: {
@@ -191,7 +191,7 @@ struct ActiveSessionStoreSessionTests {
         await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = healthKit(saved: saved)
+            $0.healthWorkouts = healthWorkouts(saved: saved)
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(saves: false, started: LockedRef([]), finished: LockedRef(nil))
         } operation: {
@@ -215,7 +215,7 @@ struct ActiveSessionStoreSessionTests {
             var pedometer = PedometerClient.testValue
             pedometer.steps = { _, _ in 1_200 }
             $0.pedometer = pedometer
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(
                 saves: true, started: LockedRef([]), finished: LockedRef(nil), recovered: recovered
@@ -241,7 +241,7 @@ struct ActiveSessionStoreSessionTests {
         try await withDependencies {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
-            $0.healthKit = .testValue
+            $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
             $0.phoneWorkoutSession = session(
                 saves: true, started: LockedRef([]), finished: LockedRef(nil), recovered: recovered

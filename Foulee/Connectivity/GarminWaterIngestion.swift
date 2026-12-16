@@ -11,28 +11,28 @@ import os
 /// between costs a delay, never the glass. Each arrival, and each launch,
 /// retries everything still waiting.
 ///
-/// **Written once.** `HealthKitClient.logSyncedWater` skips a glass whose
+/// **Written once.** `HealthWaterClient.logSyncedWater` skips a glass whose
 /// identifier Santé already has, so a glass redelivered after a lost
 /// acknowledgement, or written just before the process died, counts once.
 nonisolated enum GarminWaterIngestion {
     /// Drains what is waiting, then again at each arrival, until cancelled. One
     /// caller, at process start: the drains never overlap, so no glass is
     /// written by two of them at once.
-    static func run(_ arrivals: AsyncStream<Void>, healthKit: HealthKitClient) async {
-        await drain(healthKit: healthKit)
+    static func run(_ arrivals: AsyncStream<Void>, healthWater: HealthWaterClient) async {
+        await drain(healthWater: healthWater)
         for await _ in arrivals {
-            await drain(healthKit: healthKit)
+            await drain(healthWater: healthWater)
         }
     }
 
     /// Writes the waiting glasses, oldest first, and lets go of those Santé
     /// now holds. The first refusal stops the pass: the next ones would meet
     /// the same locked phone.
-    static func drain(healthKit: HealthKitClient, defaults: UserDefaults = .standard) async {
+    static func drain(healthWater: HealthWaterClient, defaults: UserDefaults = .standard) async {
         var written: [GarminWaterGlass] = []
         for glass in GarminWaterStore.read(from: defaults) {
             do {
-                try await healthKit.logSyncedWater(glass.milliliters, glass.loggedAt, glass.syncIdentifier)
+                try await healthWater.logSyncedWater(glass.milliliters, glass.loggedAt, glass.syncIdentifier)
                 written.append(glass)
             } catch {
                 break

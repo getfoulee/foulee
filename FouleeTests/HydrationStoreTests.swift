@@ -13,9 +13,9 @@ struct HydrationStoreTests {
     @Test("A failed water write surfaces lastError instead of vanishing")
     func failedWriteSurfacesLastError() async {
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.logWater = { _ in throw Boom() }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationStore()
             await store.logGlass(ml: 250)
@@ -29,10 +29,10 @@ struct HydrationStoreTests {
     func deniedAuthorizationBlocksSave() async {
         let didAttemptSave = LockedRef(false)
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.waterWriteDenied = { true }
             client.logWater = { _ in didAttemptSave.set(true); return UUID() }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationStore()
             await store.logGlass(ml: 250)
@@ -46,10 +46,10 @@ struct HydrationStoreTests {
     @Test("Refresh exposes the denied write status alongside the intake")
     func refreshExposesWriteDenied() async {
         await withDependencies {
-            var client = HealthKitClient.testValue
+            var client = HealthWaterClient.testValue
             client.waterWriteDenied = { true }
             client.todayWaterML = { 750 }
-            $0.healthKit = client
+            $0.healthWater = client
         } operation: {
             let store = HydrationStore()
             await store.refresh()
@@ -71,10 +71,10 @@ struct HydrationNotificationCenterTests {
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let didAttemptSave = LockedRef(false)
-        var client = HealthKitClient.testValue
+        var client = HealthWaterClient.testValue
         client.waterWriteDenied = { true }
         client.logWater = { _ in didAttemptSave.set(true); return UUID() }
-        let center = HydrationNotificationCenter(healthKit: client, defaults: defaults)
+        let center = HydrationNotificationCenter(healthWater: client, defaults: defaults)
 
         // The confirmation stamp lands in the standard defaults (shared with
         // the toast) — clear it around the assertion.
@@ -97,9 +97,9 @@ struct HydrationNotificationCenterTests {
         defaults.removePersistentDomain(forName: suiteName)
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        var client = HealthKitClient.testValue
+        var client = HealthWaterClient.testValue
         client.logWater = { _ in throw Boom() }
-        let center = HydrationNotificationCenter(healthKit: client, defaults: defaults)
+        let center = HydrationNotificationCenter(healthWater: client, defaults: defaults)
 
         UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey)
         defer { UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey) }

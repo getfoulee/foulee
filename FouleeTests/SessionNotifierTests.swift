@@ -38,7 +38,7 @@ struct SessionNotifierTests {
     ) async -> [SessionNotice] {
         let scheduled = LockedRef<[SessionNotice]>([])
         await withDependencies {
-            $0.healthKit.recentWorkouts = { _ in workouts }
+            $0.healthWorkouts.recentWorkouts = { _ in workouts }
             $0.notifications.scheduleSessionNotice = { notice in scheduled.set(scheduled.value + [notice]) }
         } operation: {
             let now = Self.start.addingTimeInterval(2_880 + minutesAfterEnd * 60)
