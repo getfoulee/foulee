@@ -1197,6 +1197,16 @@
         }
       }
     },
+    "Avec une montre : FC et zones" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a watch: heart rate and zones"
+          }
+        }
+      }
+    },
     "Appuie sur START" : {
       "localizations" : {
         "en" : {
@@ -2657,6 +2667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "descent"
+          }
+        }
+      }
+    },
+    "kcal estimées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated kcal"
           }
         }
       }
