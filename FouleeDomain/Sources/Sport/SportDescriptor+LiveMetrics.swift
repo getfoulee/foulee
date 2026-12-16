@@ -26,6 +26,19 @@ nonisolated public extension SportDescriptor {
         return capabilities.contains(.steps) ? .steps : .calories
     }
 
+    /// The figure on the left of the iPhone's live block, beside the
+    /// kilometres (#1211, #1230): the pace on foot, the climb for a hike or a
+    /// trail, the speed on a bike, and the estimated calories in a gym, which
+    /// has no kilometres either.
+    var liveBlockLead: LiveBlockLead {
+        switch liveLead {
+        case .speed: .speed
+        case .climb: .climb
+        case .steps where measuresDistance: .pace
+        case .steps, .calories: .calories
+        }
+    }
+
     /// How a finished session's speed is written (#904): a swim's per 100 m,
     /// in the pool too, where the live screen counts lengths instead.
     var summarySpeedDisplay: SpeedDisplay {
@@ -74,4 +87,9 @@ nonisolated public enum MetricLead: Equatable, Sendable {
     case calories
     /// A ride's speed (#750).
     case speed
+}
+
+/// The left figure of the iPhone's live block (#1230).
+nonisolated public enum LiveBlockLead: Sendable {
+    case pace, climb, speed, calories
 }

@@ -135,11 +135,11 @@ struct ActiveSessionScreen: View {
                         // The sport under way, the ring and its figures, the
                         // route in preview (#1211).
                         VStack(spacing: 20) {
-                            if measuresDistance(session) {
-                                LiveSportBlock(session: session, recentPace: store.recentPace)
-                            }
+                            LiveSportBlock(session: session, recentPace: store.recentPace)
                             LiveGoalRing(session: session, minutesGoal: minutesGoal, scale: layout.scale)
-                            if !layout.isSideBySide, tracksRoute(session) {
+                            if !tracksRoute(session) {
+                                LiveWatchHint()
+                            } else if !layout.isSideBySide {
                                 LiveRoutePreview(route: store.route, tint: session.activity.tint) { showRoute = true }
                             }
                         }
@@ -204,12 +204,6 @@ struct ActiveSessionScreen: View {
     /// An indoor session has no map (#745).
     private func tracksRoute(_ session: SessionRecord) -> Bool {
         session.activity.sport.descriptor.tracksRoute
-    }
-
-    /// Strength, yoga or a rower have no distance either; a treadmill has
-    /// one (#746).
-    private func measuresDistance(_ session: SessionRecord) -> Bool {
-        session.activity.sport.descriptor.measuresDistance
     }
 }
 

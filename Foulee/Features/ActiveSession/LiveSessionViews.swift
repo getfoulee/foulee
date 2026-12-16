@@ -3,8 +3,10 @@ import FouleeDomain
 import SwiftUI
 
 /// The sport under way, under the duration (#1211, maquette
-/// `docs/design/iphone`, « Sortie en cours »): its name in its colour, the live
-/// pace — or speed on a ride — on the left and the kilometres on the right.
+/// `docs/design/iphone`, « Sortie en cours »): its name in its colour, its lead
+/// on the left — the pace on foot, the climb on a hike, the speed on a bike,
+/// the estimated calories in a gym (#1230) — and the kilometres on the right
+/// for a sport that has them.
 struct LiveSportBlock: View {
     let session: SessionRecord
     /// Over the last few hundred metres; `nil` before.
@@ -20,35 +22,58 @@ struct LiveSportBlock: View {
                 .tracking(0.8)
                 .foregroundStyle(session.activity.tint)
             HStack(alignment: .firstTextBaseline) {
-                figure(pace.value, caption: pace.caption, alignment: .leading)
+                figure(lead.value, caption: lead.caption, alignment: .leading)
                 Spacer(minLength: 8)
-                figure(session.distanceKm.kmValue(), caption: MetricID.distance.unit, alignment: .trailing)
+                if descriptor.measuresDistance {
+                    figure(session.distanceKm.kmValue(), caption: MetricID.distance.unit, alignment: .trailing)
+                }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(session.activity.label)
-        .accessibilityValue("\(pace.spoken), \(MetricID.distance.spokenText(session.distanceKm))")
+        .accessibilityValue(spokenValue)
     }
 
-    private struct PaceFigure {
+    private var spokenValue: String {
+        guard descriptor.measuresDistance else { return lead.spoken }
+        return "\(lead.spoken), \(MetricID.distance.spokenText(session.distanceKm))"
+    }
+
+    private struct LeadFigure {
         let value: String
         let caption: String
         let spoken: String
     }
 
-    private var pace: PaceFigure {
-        if descriptor.speedDisplay == .speed {
-            return PaceFigure(
+    private var lead: LeadFigure {
+        switch descriptor.liveBlockLead {
+        case .climb:
+            let climb = Int(session.elevationGainMeters)
+            return LeadFigure(
+                value: "↑ \(climb) m",
+                caption: String(localized: "montée"),
+                spoken: String(localized: "\(climb) mètres de montée")
+            )
+        case .calories:
+            let kcal = session.estimatedCalories
+            return LeadFigure(
+                value: "\(kcal)",
+                caption: String(localized: "kcal estimées"),
+                spoken: MetricID.calories.spokenText(Double(kcal))
+            )
+        case .speed:
+            return LeadFigure(
                 value: recentPace.map { "\(Int((3_600 / $0).rounded()))" } ?? "—",
                 caption: "km/h",
                 spoken: recentPace.map { spokenSpeedText(secondsPerKm: $0) } ?? String(localized: "Vitesse inconnue")
             )
+        case .pace:
+            return LeadFigure(
+                value: recentPace.flatMap { $0.paceText(overKm: 1) }.map { $0.replacingOccurrences(of: "/km", with: "") } ?? "—",
+                caption: String(localized: "allure /km"),
+                spoken: recentPace.map { spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")
+            )
         }
-        return PaceFigure(
-            value: recentPace.flatMap { $0.paceText(overKm: 1) }.map { $0.replacingOccurrences(of: "/km", with: "") } ?? "—",
-            caption: String(localized: "allure /km"),
-            spoken: recentPace.map { spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")
-        )
     }
 
     private func figure(_ value: String, caption: String, alignment: HorizontalAlignment) -> some View {
@@ -144,11 +169,12 @@ struct LiveGoalRing: View {
                 spoken: MetricID.steps.spokenText(Double(session.steps))
             ))
         }
-        figures.append(Figure(
+        // The block above already leads with them in a gym (#1230).
+        if descriptor.liveBlockLead != .calories { figures.append(Figure(
             value: "\(session.estimatedCalories)",
             caption: "kcal",
             spoken: MetricID.calories.spokenText(Double(session.estimatedCalories))
-        ))
+        )) }
         if descriptor.showsElevation {
             let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
             figures.append(Figure(
@@ -235,5 +261,18 @@ struct HoldToStopButton: View {
                 .cappedTextSize()
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// In a gym, where there is no route (#1230): what a watch adds — the heart
+/// rate and its zones.
+struct LiveWatchHint: View {
+    var body: some View {
+        Label("Avec une montre : FC et zones", systemImage: FouleeIcon.heart)
+            .font(FouleeFont.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .fouleeGlass(cornerRadius: 22)
     }
 }
