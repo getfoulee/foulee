@@ -254,7 +254,21 @@ jobs:
             -configuration Debug \
             -derivedDataPath build/dd \
             -resultBundlePath build/results/kit.xcresult \
+            -enableCodeCoverage YES \
             test | xcbeautify
+
+      # FouleeDomain's line coverage (issue #718), in the job's summary and
+      # as an artifact; under the floor set in the script, the check fails.
+      - name: Coverage (FouleeDomain)
+        run: tools/domain_coverage.sh build/results/kit.xcresult
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-coverage
+          path: build/results/kit.coverage.json
+          if-no-files-found: ignore
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
