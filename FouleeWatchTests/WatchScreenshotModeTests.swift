@@ -111,8 +111,8 @@ struct WatchScreenshotModeTests {
     /// a 34-day streak on the phone board and another number on the wrist board
     /// from reaching the same App Store listing.
     @Test("The seeded home serves the shared seed, not the watch's own numbers")
-    func seededHomeMatchesTheSharedSeed() {
-        let store = WatchTodayStore()
+    func seededHomeMatchesTheSharedSeed() throws {
+        let store = try WatchTodayStore.isolated()
         store.applyScreenshotSeed()
 
         #expect(store.streak == ScreenshotSeed.currentStreak)
@@ -132,8 +132,8 @@ struct WatchScreenshotModeTests {
     /// the « Ouvre Foulée sur ton iPhone » hint once a payload has been seen,
     /// and neither the denial nor the error banner may be up.
     @Test("The seeded home renders the screens the capture needs")
-    func seededHomeIsPresentable() {
-        let store = WatchTodayStore()
+    func seededHomeIsPresentable() throws {
+        let store = try WatchTodayStore.isolated()
         store.applyScreenshotSeed()
 
         #expect(store.hydrationEnabled)
@@ -148,10 +148,10 @@ struct WatchScreenshotModeTests {
     /// same store seeded twice — and any two capture runs — carry the same
     /// numbers whatever day it is.
     @Test("Seeding twice gives the same numbers")
-    func seedingIsDeterministic() {
-        let first = WatchTodayStore()
+    func seedingIsDeterministic() throws {
+        let first = try WatchTodayStore.isolated()
         first.applyScreenshotSeed()
-        let second = WatchTodayStore()
+        let second = try WatchTodayStore.isolated()
         second.applyScreenshotSeed()
 
         #expect(first.steps == second.steps)

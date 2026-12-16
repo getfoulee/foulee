@@ -64,10 +64,10 @@ struct WatchActivityPickerTests {
         favorites: Set<SportID> = [.walking, .running],
         isChoosingActivity: Bool = false,
         into taps: Taps
-    ) -> WatchIdleScreen {
+    ) throws -> WatchIdleScreen {
         let choice = SportChoice.Resolved(activity: last, sections: SportChoice.sections(favorites: favorites))
         return WatchIdleScreen(
-            today: WatchTodayStore(),
+            today: try WatchTodayStore.isolated(),
             isChoosingActivity: isChoosingActivity,
             choice: { choice },
             onStart: { taps.started.append($0) },
@@ -79,7 +79,7 @@ struct WatchActivityPickerTests {
     @Test("« Démarrer » starts the last sport in one tap, with no question", arguments: SessionActivity.allCases)
     func startStartsTheLastSport(last: SessionActivity) throws {
         let box = Taps()
-        let screen = idle(last: last, into: box)
+        let screen = try idle(last: last, into: box)
         // The home screen's own CTA closure, pulled out of the tree it ships
         // in: this is the tap, not a re-implementation of it.
         let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: screen.body))
@@ -93,7 +93,8 @@ struct WatchActivityPickerTests {
     @Test("« Autre sport » opens the picker and starts nothing")
     func otherSportOpensThePicker() throws {
         let box = Taps()
-        let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: idle(into: box).body))
+        let screen = try idle(into: box)
+        let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: screen.body))
         try #require(ViewTreeProbe.first(WatchOtherSportButton.self, in: home.body)).choose()
 
         #expect(box.chose == 1)
@@ -101,13 +102,13 @@ struct WatchActivityPickerTests {
     }
 
     @Test("The home screen is untouched until the picker is opened")
-    func thePickerIsNotOnTheHomeScreen() {
+    func thePickerIsNotOnTheHomeScreen() throws {
         let box = Taps()
-        let home = idle(into: box).body
+        let home = try idle(into: box).body
         #expect(ViewTreeProbe.contains(WatchTodayView.self, in: home))
         #expect(ViewTreeProbe.contains(WatchActivityChoiceView.self, in: home) == false)
 
-        let choosing = idle(isChoosingActivity: true, into: box).body
+        let choosing = try idle(isChoosingActivity: true, into: box).body
         #expect(ViewTreeProbe.contains(WatchActivityChoiceView.self, in: choosing))
         #expect(ViewTreeProbe.contains(WatchTodayView.self, in: choosing) == false)
     }
@@ -115,7 +116,7 @@ struct WatchActivityPickerTests {
     @Test("Choosing « Course » on the wrist stamps the session as a run")
     func choosingRunningStampsARun() async throws {
         let box = Taps()
-        let screen = idle(isChoosingActivity: true, into: box)
+        let screen = try idle(isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
         // The buttons live inside a `ForEach`, which keeps a closure instead
         // of its rows — building one is the only way to reach the real action.
@@ -133,7 +134,7 @@ struct WatchActivityPickerTests {
     @Test("Choosing « Marche » stamps a walk, and the two buttons differ")
     func choosingWalkingStampsAWalk() async throws {
         let box = Taps()
-        let screen = idle(isChoosingActivity: true, into: box)
+        let screen = try idle(isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
         try #require(button(.walking, picker)).select()
         #expect(box.started == [.walking])
@@ -149,7 +150,7 @@ struct WatchActivityPickerTests {
     @Test("The favourites come first, the other sports after, the last one marked")
     func favouritesFirst() throws {
         let box = Taps()
-        let screen = idle(last: .running, favorites: [.running], isChoosingActivity: true, into: box)
+        let screen = try idle(last: .running, favorites: [.running], isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
 
         #expect(picker.sections.favorites == [.running])
@@ -167,7 +168,7 @@ struct WatchActivityPickerTests {
     @Test("A mis-tap is recoverable: « Annuler » records nothing")
     func cancellingRecordsNothing() throws {
         let box = Taps()
-        let screen = idle(isChoosingActivity: true, into: box)
+        let screen = try idle(isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
         // The button the screen builds, not the closure it was handed. On the
         // watch this is the only way back — there is nothing behind this screen
@@ -181,7 +182,7 @@ struct WatchActivityPickerTests {
     @Test("The way out is the system's close button, not scrolled away with the answers")
     func cancelIsOutsideTheScrolledRegion() throws {
         let box = Taps()
-        let screen = idle(isChoosingActivity: true, into: box)
+        let screen = try idle(isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
         let scrolled = try #require(scrolledRegion(of: picker.body))
 
@@ -202,7 +203,7 @@ struct WatchActivityPickerTests {
     @Test("« Démarrer » is pinned to the home, « Autre sport » scrolls with the figures")
     func startIsOutsideTheScrolledRegion() throws {
         let box = Taps()
-        let screen = idle(into: box)
+        let screen = try idle(into: box)
         let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: screen.body))
         let scrolled = try #require(scrolledRegion(of: home.body))
 
