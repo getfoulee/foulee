@@ -11,11 +11,18 @@ import Foundation
 /// pace keeps this stream because it wants the opposite of a sharp window —
 /// the longest one it can afford — and averages the batching out.
 extension WatchWorkoutStore {
-    /// Hand one batch's distance to the pace estimator.
+    /// Hand one batch's distance to the pace estimator and the run check.
+    ///
+    /// The pace reads **the leg's** distance, from an estimator opened at the
+    /// leg's boundary (#1284). The outing's total can jump at a change of
+    /// sport: the leg just closed keeps the metres it was shown up to the
+    /// switch, past its boundary, while the next builder collects from that
+    /// back-dated boundary and hands it all over in its first batch. Fed that
+    /// total, the estimator divided the jump by a second or two.
     func recordMovement(distanceMeters: Double, at now: Date) {
         // Every sample, unconditionally: the estimator keeps its own window and
         // its own idea of what standing still looks like.
-        paceEstimator.record(MovementSample(date: now, distanceMeters: distanceMeters))
+        paceEstimator.record(MovementSample(date: now, distanceMeters: currentLeg.distanceMeters))
         distanceTrail.record(MovementSample(date: now, distanceMeters: distanceMeters))
     }
 

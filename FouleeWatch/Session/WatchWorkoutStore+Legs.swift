@@ -188,6 +188,8 @@ extension WatchWorkoutStore {
             legActivity = activity
             legIdentity = UUID()
             currentLeg = .zero
+            // The new builder counts from the boundary (#1284).
+            paceEstimator = PaceEstimator(startingAt: boundary)
             currentLegHeartRate = nil
             resetPause()
         }
