@@ -1,3 +1,4 @@
+import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.Test;
 
@@ -86,5 +87,25 @@ function phoneSyncReceiveStoresOnlyWhatItUnderstands(logger as Logger) as Boolea
     Test.assertEqual(stored["streak"] as Object, 12);
 
     logger.debug("only understood messages stored");
+    return true;
+}
+
+(:test)
+function phoneSyncLoadsAnOlderStateWithEveryField(logger as Logger) as Boolean {
+    // What an older build may have stored: no hydration keys, a mistyped goal.
+    var older = {} as Dictionary<String, Number or Boolean or String>;
+    older.put("streak", 4);
+    older.put("minutesGoal", "30");
+    Storage.setValue(PhoneSync.KEY_STATE, older as Storage.ValueType);
+    var state = PhoneSync.load();
+    Storage.deleteValue(PhoneSync.KEY_STATE);
+    Test.assert(state != null);
+    var loaded = state as Dictionary<String, Number or Boolean or String>;
+    Test.assertEqual(loaded["streak"] as Object, 4);
+    Test.assertEqual(loaded["minutesGoal"] as Object, 0);
+    Test.assertEqual(loaded["water"] as Object, false);
+    Test.assertEqual(loaded["glassML"] as Object, 0);
+
+    logger.debug("loaded = " + loaded.toString());
     return true;
 }
