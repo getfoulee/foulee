@@ -118,15 +118,22 @@ nonisolated extension SessionActivityContent {
         metrics.filter { $0 != headlineMetric }
     }
 
-    /// The Lock Screen row: the first two figures; a run's distance alone,
-    /// its pace taking the steps' place (#1214).
+    /// The Lock Screen row: the first two figures; the distance alone for a
+    /// run, whose pace takes the steps' place (#1214), for a ride, whose speed
+    /// follows (#1230), and for a hike or a trail, whose climb has its own line.
     public var rowMetrics: [MetricID] {
-        showsPace ? [.distance] : Array(metrics.prefix(2))
+        guard metrics.contains(.distance) else { return Array(metrics.prefix(2)) }
+        return showsPace || showsSpeed || leadsWithClimb ? [.distance] : Array(metrics.prefix(2))
     }
 
-    /// A run tells its pace, not its steps (#1214).
+    /// A run tells its pace, not its steps (#1214); a trail its climb (#1230).
     public var showsPace: Bool {
-        !showsSpeed && activity?.sport.descriptor.gait == .run
+        !showsSpeed && !leadsWithClimb && activity?.sport.descriptor.gait == .run
+    }
+
+    /// A hike or a trail is told by its climb (#744, #1230).
+    private var leadsWithClimb: Bool {
+        activity?.sport.descriptor.liveLead == .climb
     }
 
     /// The Lock Screen row as drawn: its figures, a run's pace, and a ride's
