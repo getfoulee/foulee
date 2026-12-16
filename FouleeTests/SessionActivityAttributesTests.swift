@@ -28,8 +28,9 @@ struct SessionActivityAttributesTests {
         #expect(attributes.showsElevation)
         #expect(attributes.headlineMetric == .distance)
         #expect(attributes.cellMetrics == [.steps, .calories])
-        // A run's pace takes the steps' place (#1214).
-        #expect(attributes.rowMetrics == (activity.sport.descriptor.gait == .run ? [.distance] : [.steps, .distance]))
+        // A run's pace takes the steps' place (#1214), a trail's climb has
+        // its own line (#1230): only a walk keeps its steps.
+        #expect(attributes.rowMetrics == (activity == .walking ? [.steps, .distance] : [.distance]))
     }
 
     @Test(
@@ -148,5 +149,14 @@ struct SessionActivityAttributesTests {
         done.elapsed = 1_830
         #expect(attributes.minutesLeft(done) == 0)
         #expect(attributes.isGoalReached(done))
+    }
+
+    @Test("Each sport's Lock Screen row (#1230)")
+    func rowPerSport() {
+        #expect(SessionActivityAttributes(goalMinutes: 30, activity: .cycling).rowMetrics == [.distance])
+        #expect(SessionActivityAttributes(goalMinutes: 30, activity: .cycling).rowTexts(state).count == 2)
+        #expect(SessionActivityAttributes(goalMinutes: 30, activity: .hiking).rowMetrics == [.distance])
+        #expect(!SessionActivityAttributes(goalMinutes: 30, activity: .trailRunning).showsPace)
+        #expect(SessionActivityAttributes(goalMinutes: 30, activity: .strength).rowMetrics == [.calories])
     }
 }
