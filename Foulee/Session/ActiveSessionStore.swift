@@ -1,8 +1,6 @@
-@preconcurrency import ActivityKit
 import Dependencies
 import FouleeHealth
 import FouleeDomain
-import FouleeLiveActivityModel
 import Foundation
 import Observation
 import WidgetKit
@@ -98,7 +96,7 @@ final class ActiveSessionStore {
 
     @ObservationIgnored private var routeTask: Task<Void, Never>?
 
-    @ObservationIgnored private var liveActivity: Activity<SessionActivityAttributes>?
+    @ObservationIgnored var liveActivity: SessionLiveActivity?
 
     // A pause splits the walk into segments. `banked*` carries the totals
     // from finished segments; the live segment (started at `segmentStart`,
@@ -160,10 +158,11 @@ final class ActiveSessionStore {
         session.elevationLossMeters = bankedElevation.descent
         state = .paused(session)
         tellWatch()
+        // Told before the first `await`, so in the order the phases change (#784).
+        tellLiveActivity(session: session, isPaused: true)
         announce(SpokenCue.paused())
         await sessionOpening?.value
         await workoutSession.pause()
-        await pushLiveActivity(session: session, isPaused: true)
     }
 
     /// Resume after a pause: open a fresh segment and restart the observers.
@@ -173,11 +172,11 @@ final class ActiveSessionStore {
         state = .active(session)
         tickerTask = makeTickerTask()
         tellWatch()
+        tellLiveActivity(session: session, isPaused: false)
         announce(SpokenCue.resumed())
         Task {
             await self.sessionOpening?.value
             await self.workoutSession.resume()
-            await self.pushLiveActivity(session: session, isPaused: false)
         }
     }
 
@@ -239,7 +238,7 @@ final class ActiveSessionStore {
         // an unended activity outlives the store on the Lock Screen.
         if let liveActivity {
             self.liveActivity = nil
-            Task { await liveActivity.end(nil, dismissalPolicy: .immediate) }
+            Task { await liveActivity.end(with: nil) }
         }
         bankedElapsed = 0
         bankedSteps = 0
@@ -292,18 +291,15 @@ final class ActiveSessionStore {
     private func makePedometerTask(from start: Date) -> Task<Void, Never> {
         Task { [pedometer] in
             for await sample in pedometer.updates(from: start) {
-                await MainActor.run {
-                    guard case .active(var session) = self.state else { return }
-                    self.segmentSteps = sample.steps
-                    self.segmentDistance = sample.distanceMeters
-                    session.steps = self.bankedSteps + sample.steps
-                    session.distanceMeters = self.bankedDistance + sample.distanceMeters
-                    session.elapsed = self.bankedElapsed
-                        + self.date.now.timeIntervalSince(self.segmentStart)
-                    self.state = .active(session)
-                    self.noteKilometres(of: session)
-                    Task { await self.pushLiveActivity(session: session, isPaused: false) }
-                }
+                guard case .active(var session) = self.state else { continue }
+                self.segmentSteps = sample.steps
+                self.segmentDistance = sample.distanceMeters
+                session.steps = self.bankedSteps + sample.steps
+                session.distanceMeters = self.bankedDistance + sample.distanceMeters
+                session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
+                self.state = .active(session)
+                self.noteKilometres(of: session)
+                self.liveActivity?.noteChange()
             }
         }
     }
@@ -312,19 +308,16 @@ final class ActiveSessionStore {
     /// permission asked for or missed.
     private func makeRouteTask(for activity: SessionActivity) -> Task<Void, Never>? {
         guard activity.sport.descriptor.tracksRoute else { return nil }
-        // Build the stream on the main actor (we're @MainActor here), then
-        // drain it off the hot path, appending each fix back on the main actor.
+        // Build the stream now, then drain it in a task that, like this
+        // store, runs on the main actor.
         let updates = location.routeUpdates()
         let locationAccess = location.access
         let motionAccess = motionActivity.access
         return Task {
-            let missing = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
-            await MainActor.run { self.degradedStates = missing }
+            self.degradedStates = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             for await coordinate in updates {
-                await MainActor.run {
-                    self.route.append(coordinate)
-                    self.countAlongRoute(to: coordinate)
-                }
+                self.route.append(coordinate)
+                self.countAlongRoute(to: coordinate)
             }
         }
     }
@@ -384,104 +377,32 @@ extension ActiveSessionStore {
     }
 }
 
-// MARK: - Live Activity
-
-private extension ActiveSessionStore {
-    func startLiveActivity(minutesGoal: Int) {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        // A crash/force-quit mid-walk can leave a stray activity behind; end
-        // it before requesting so the Lock Screen never shows two walks. Also
-        // the second of the two places that clear an activity left in flight
-        // by a previous *build* — see `WalkActivityAttributes.init(from:)` for
-        // why that enumeration is only reachable while the attributes still
-        // decode last version's payload.
-        for stray in Activity<SessionActivityAttributes>.activities {
-            Task { await stray.end(nil, dismissalPolicy: .immediate) }
-        }
-        for stray in Activity<WalkActivityAttributes>.activities {
-            Task { await stray.end(nil, dismissalPolicy: .immediate) }
-        }
-        let attributes = liveActivityAttributes(minutesGoal: minutesGoal)
-        let state = SessionActivityState(
-            timerBasis: date.now,
-            pausedAt: nil,
-            elapsed: 0,
-            steps: 0,
-            distanceKm: 0,
-            activeCalories: 0
-        )
-        let content = ActivityContent(state: state, staleDate: nextStaleDate())
-        // The failure stays non-fatal — a walk that cannot draw a Live Activity
-        // is still a walk, and always was. What changes is that it stops being
-        // *invisible* (issue #273): `try?` reported "Live Activities are off in
-        // Réglages" and "ActivityKit refused a background request" as the same
-        // nil. Issue #275 has to tell those two apart on a real wrist, with no
-        // debugger attached, so the reason has to reach the console.
-        do {
-            liveActivity = try Activity.request(
-                attributes: attributes,
-                content: content,
-                pushType: nil
-            )
-        } catch {
-            FouleeLog.liveActivity.error(
-                "Activity.request a échoué : \(error.localizedDescription, privacy: .public)"
-            )
-        }
-    }
-
-    func pushLiveActivity(session: SessionRecord, isPaused: Bool) async {
-        guard let liveActivity else { return }
-        await liveActivity.update(
-            ActivityContent(
-                state: activityState(for: session, isPaused: isPaused),
-                staleDate: nextStaleDate()
-            )
-        )
-    }
-
-    func endLiveActivity(with session: SessionRecord) async {
-        guard let liveActivity else { return }
-        await liveActivity.end(
-            ActivityContent(
-                state: activityState(for: session, isPaused: true),
-                staleDate: nil
-            ),
-            dismissalPolicy: .immediate
-        )
-        self.liveActivity = nil
-    }
-}
-
 extension ActiveSessionStore {
     fileprivate func makeAltimeterTask() -> Task<Void, Never> {
         Task { [altitude] in
             for await elevation in altitude.updates() {
-                await MainActor.run {
-                    guard case .active(var session) = self.state else { return }
-                    self.segmentElevation = elevation
-                    let total = self.bankedElevation + elevation
-                    session.elevationGainMeters = total.ascent
-                    session.elevationLossMeters = total.descent
-                    self.state = .active(session)
-                }
+                guard case .active(var session) = self.state else { continue }
+                self.segmentElevation = elevation
+                let total = self.bankedElevation + elevation
+                session.elevationGainMeters = total.ascent
+                session.elevationLossMeters = total.descent
+                self.state = .active(session)
             }
         }
     }
 
-    // Drives the in-app clock only — the Live Activity runs its own
-    // system timer and is updated on events, not on this tick.
+    // Drives the in-app clock. The Live Activity runs its own system timer;
+    // this tick only sends it the figures that moved, every ten seconds at
+    // most (#784).
     fileprivate func makeTickerTask() -> Task<Void, Never> {
         Task { [clock] in
             while !Task.isCancelled {
                 try? await clock.sleep(for: .seconds(1))
-                await MainActor.run {
-                    guard case .active(var session) = self.state else { return }
-                    session.elapsed = self.bankedElapsed
-                        + self.date.now.timeIntervalSince(self.segmentStart)
-                    self.state = .active(session)
-                    self.tellWatchIfDue()
-                }
+                guard case .active(var session) = self.state else { continue }
+                session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
+                self.state = .active(session)
+                self.tellWatchIfDue()
+                self.tellLiveActivityIfDue(session: session)
             }
         }
     }
@@ -495,6 +416,6 @@ extension ActiveSessionStore {
         session.distanceMeters = bankedDistance + segmentDistance
         state = .active(session)
         noteKilometres(of: session)
-        Task { await pushLiveActivity(session: session, isPaused: false) }
+        liveActivity?.noteChange()
     }
 }
