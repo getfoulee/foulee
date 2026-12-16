@@ -51,4 +51,15 @@ struct RouteKilometresTests {
         let short = leg(.walking, from: 0, count: 5, secondsPerFix: 60, at: Date(timeIntervalSince1970: 0))
         #expect(RouteKilometres.of([short]) == nil)
     }
+
+    @Test("A ride has no kilometres, a triathlon's run has its own (#1230)")
+    func onlyLegsOnFoot() throws {
+        let start = Date(timeIntervalSince1970: 0)
+        let ride = leg(.cycling, from: 0, count: 30, secondsPerFix: 15, at: start)
+        #expect(RouteKilometres.of([ride]) == nil)
+        let run = leg(.running, from: 29, count: 16, secondsPerFix: 30, at: start.addingTimeInterval(600))
+        let kilometres = try #require(RouteKilometres.of([ride, run]))
+        #expect(kilometres.splits.count == 1)
+        #expect(kilometres.splits[0].parts.map(\.activity) == [.running])
+    }
 }

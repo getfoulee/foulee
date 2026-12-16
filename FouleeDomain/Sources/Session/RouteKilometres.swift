@@ -15,13 +15,15 @@ nonisolated public struct RouteKilometres: Equatable, Sendable {
     public let remainder: Remainder?
 
     /// `nil` without a dated route, or for a route under a kilometre: nothing
-    /// a kilometre list could tell.
+    /// a kilometre list could tell. Only the legs on foot count (#1230): a
+    /// ride's kilometres say nothing, a triathlon's run says its own.
     public static func of(_ route: [RouteSegment]) -> RouteKilometres? {
         var recorder = SplitRecorder()
         var distance = 0.0
         var elapsedBefore: TimeInterval = 0
         var lastActivity: SessionActivity?
-        for segment in route where segment.times.count == segment.coordinates.count {
+        for segment in route where segment.times.count == segment.coordinates.count
+            && segment.activity.sport?.descriptor.family == .onFoot {
             guard let start = segment.times.first, let end = segment.times.last else { continue }
             let activity = segment.activity.sport.flatMap(SessionActivity.init(sport:))
             lastActivity = activity ?? lastActivity
