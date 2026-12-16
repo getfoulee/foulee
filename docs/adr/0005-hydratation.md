@@ -34,7 +34,7 @@ Toucher la carte ouvre un écran, dans le langage du Bilan :
 - **Verre par verre** : chaque échantillon du jour à son heure, du plus récent au plus ancien (#361), avec sa quantité et l'app qui l'a écrit. Comme la chronologie des sorties, elle lit toutes les sources : un verre noté sur la montre ou dans une autre app y figure.
 - **Cette semaine** (#363) : un anneau par jour à la couleur de l'eau, du lundi au dimanche, les jours à venir en piste pâle ; les jours où l'objectif est tenu et la moyenne portent sur les jours écoulés (`HydrationHistory`, pur et testé). C'est la semaine du Bilan (ADR 0004, D8).
 
-Deux lectures Santé s'ajoutent : `waterToday` (les échantillons du jour) et `waterSeries` (les totaux quotidiens). Elles vivent dans `HealthKitClient+Water`, à côté de la requête de statistiques partagée (`statisticsCollection`, généralisée à un type quelconque). L'écran se relit chaque fois que l'apport du jour bouge : un verre ici, un verre de la montre, un verre annulé.
+Deux lectures Santé s'ajoutent : `waterToday` (les échantillons du jour) et `waterSeries` (les totaux quotidiens). Elles vivent dans `HealthWaterClient+Live`, qui s'appuie sur la requête de statistiques partagée de `LiveHealthStore` (`statisticsCollection`, généralisée à un type quelconque). L'écran se relit chaque fois que l'apport du jour bouge : un verre ici, un verre de la montre, un verre annulé.
 
 **Écarté** : la saisie libre d'une quantité. Quatre tailles couvrent l'usage, et un champ numérique coûte plus de gestes qu'il n'en fait gagner.
 
