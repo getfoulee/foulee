@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.70",
+    "items": [
+      {
+        "icon": "house",
+        "title": {
+          "fr": "Un accueil plus clair",
+          "en": "A clearer home"
+        },
+        "text": {
+          "fr": "Un seul bouton pour partir, ta journée et ta semaine ensemble, ta dernière sortie.",
+          "en": "One button to head out, your day and your week together, your last outing."
+        }
+      },
+      {
+        "icon": "figure.run",
+        "title": {
+          "fr": "Ta sortie dit l'objectif",
+          "en": "Your outing tells the goal"
+        },
+        "text": {
+          "fr": "Les minutes qu'il te reste, ton allure en direct, ton parcours, jusque sur l'écran verrouillé.",
+          "en": "The minutes left, your pace live, your route, right down to the Lock Screen."
+        }
+      },
+      {
+        "icon": "square.grid.2x2",
+        "title": {
+          "fr": "Widget « Ta journée »",
+          "en": "« Your day » widget"
+        },
+        "text": {
+          "fr": "Ton anneau, la météo et un bouton pour démarrer ton dernier sport.",
+          "en": "Your ring, the weather and a button that starts your last sport."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.69",
     "items": [
       {
