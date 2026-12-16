@@ -79,6 +79,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// « 8° · Ensoleillé », the weather the home's top card shows (#1216);
     /// `nil` without a forecast.
     public var weatherText: String?
+    /// The sport « Démarrer » starts, the last one (#743), for « Démarrer ·
+    /// Marche » in « Ta journée » (#1230); `nil` from a build before it.
+    public var startActivity: SessionActivity?
 
     public static let placeholder = WidgetSnapshot(
         steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes,
@@ -104,7 +107,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         activityMode: ActivityMode = .walking,
         streakIsAtLeast: Bool = false,
         walkWindowMinutes: Int? = nil,
-        weatherText: String? = nil
+        weatherText: String? = nil,
+        startActivity: SessionActivity? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -125,6 +129,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.streakIsAtLeast = streakIsAtLeast
         self.walkWindowMinutes = walkWindowMinutes
         self.weatherText = weatherText
+        self.startActivity = startActivity
     }
 
     /// When the day's window opens on `date`'s day, `nil` without one.
@@ -252,6 +257,10 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         activityMode = rawActivityMode.flatMap(ActivityMode.init(rawValue:)) ?? .walking
         walkWindowMinutes = try container.decodeIfPresent(Int.self, forKey: .walkWindowMinutes)
         weatherText = try container.decodeIfPresent(String.self, forKey: .weatherText)
+        // Through the raw string, like the mode: a sport this build does not
+        // know leaves the button generic rather than the widget blank.
+        startActivity = (try? container.decodeIfPresent(String.self, forKey: .startActivity)).flatMap { $0 }
+            .flatMap(SessionActivity.init(rawValue:))
     }
 }
 
