@@ -12,6 +12,11 @@ import HealthKit
 ///
 /// The merges are applied here, once, so every reader — the Bilan, the
 /// session's highlight, its notification — sees the merged outing.
+///
+/// `@concurrent` (#786): decoding the merges and the pending outings and
+/// sorting a year of workouts would otherwise run on the caller's actor,
+/// the main actor for every store.
+@concurrent
 nonisolated func recentWorkoutSummaries(
     store: HKHealthStore,
     daysBack: Int

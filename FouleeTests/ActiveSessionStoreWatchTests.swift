@@ -66,7 +66,7 @@ struct ActiveSessionStoreWatchTests {
     func retellingIsPaced() async throws {
         try await withStore { store, told in
             store.start()
-            store.tellWatchIfDue()
+            await store.tellWatchIfDue()
             #expect(told.value.count == 1)
         }
     }
@@ -80,8 +80,8 @@ struct ActiveSessionStoreWatchTests {
         try await withStore(now: now, retold: retold) { store, told in
             store.start()
             now.set(frozen.addingTimeInterval(ActiveSessionStore.watchInterval))
-            store.tellWatchIfDue()
-            store.tellWatchIfDue()
+            await store.tellWatchIfDue()
+            await store.tellWatchIfDue()
             #expect(told.value.count == 1)
             #expect(retold.value.count == 1)
             #expect(retold.value.first?.sentAt == now.value)

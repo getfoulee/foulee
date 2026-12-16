@@ -103,7 +103,7 @@ final class RecapStore {
             })
             let historyStart = await readsFrom
             streak = withHistory
-                ? StreakSummary.make(
+                ? await Self.streak(
                     history: inputs.minutes, goalMinutes: goalMinutes, activeDays: activeDays, today: now, readsFrom: historyStart
                 )
                 : nil
@@ -111,6 +111,15 @@ final class RecapStore {
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    /// The streak over the history read, off the main actor (#786): it
+    /// walks every day since the history begins.
+    @concurrent
+    nonisolated private static func streak(
+        history: [DailyMinutes], goalMinutes: Int, activeDays: Set<Weekday>, today: Date, readsFrom: Date?
+    ) async -> StreakSummary {
+        StreakSummary.make(history: history, goalMinutes: goalMinutes, activeDays: activeDays, today: today, readsFrom: readsFrom)
     }
 
     /// Opens on what `other` already read when this store has read nothing

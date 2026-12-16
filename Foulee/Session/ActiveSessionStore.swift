@@ -401,8 +401,8 @@ extension ActiveSessionStore {
                 guard case .active(var session) = self.state else { continue }
                 session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
                 self.state = .active(session)
-                self.tellWatchIfDue()
                 self.tellLiveActivityIfDue(session: session)
+                await self.tellWatchIfDue()
             }
         }
     }

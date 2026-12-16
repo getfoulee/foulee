@@ -1,3 +1,4 @@
+import CoreLocation
 import FouleeDomain
 import Foundation
 
@@ -101,14 +102,9 @@ extension WatchWorkoutStore {
         // it would push fabricated figures to a real paired iPhone.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
-        guard let handle = sessionHandle else { return }
-        var snapshot = metrics.snapshot(at: now, isEnded: isEnded)
-        // The same portions the « Plan » page draws, so the phone's map agrees
-        // with the wrist about which stretch was run (issue #334).
-        snapshot.route = MirroredRoutePortion.mirrored(
-            WatchRoutePortion.portions(of: route.locations, legs: metrics.legs, current: metrics.activity)
-        )
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        guard let handle = sessionHandle,
+              let data = await Self.mirrorPayload(metrics, route: route.locations, at: now, isEnded: isEnded)
+        else { return }
         lastMirrorSendAt = now
         do {
             // Bounded (#972): `stop()` awaits this send before saving.
@@ -121,5 +117,24 @@ extension WatchWorkoutStore {
                 "snapshot non transmis : \(error.localizedDescription, privacy: .public)"
             )
         }
+    }
+
+    /// The snapshot as the phone receives it, with the whole route cut at
+    /// the legs, thinned and encoded: off the main actor (#786), every few
+    /// seconds over thousands of fixes. The same portions the « Plan » page
+    /// draws, so the phone's map agrees with the wrist about which stretch
+    /// was run (issue #334).
+    @concurrent
+    nonisolated private static func mirrorPayload(
+        _ metrics: WatchWorkoutMetrics,
+        route: [CLLocation],
+        at now: Date,
+        isEnded: Bool
+    ) async -> Data? {
+        var snapshot = metrics.snapshot(at: now, isEnded: isEnded)
+        snapshot.route = MirroredRoutePortion.mirrored(
+            WatchRoutePortion.portions(of: route, legs: metrics.legs, current: metrics.activity)
+        )
+        return try? JSONEncoder().encode(snapshot)
     }
 }
