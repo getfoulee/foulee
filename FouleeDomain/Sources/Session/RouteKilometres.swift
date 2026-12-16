@@ -1,0 +1,49 @@
+import Foundation
+
+/// An outing's kilometres read back from its route (#1213): each fix's time
+/// and place, each leg's sport, cut the way the watch cuts them live (#1179)
+/// — the same `SplitRecorder`, so a kilometre astride two sports has its two
+/// parts, each with its own distance and pace.
+nonisolated public struct RouteKilometres: Equatable, Sendable {
+    /// The started kilometre after the last whole one.
+    public struct Remainder: Equatable, Sendable {
+        public var meters: Double
+        public var activity: SessionActivity?
+    }
+
+    public let splits: [KilometreSplit]
+    public let remainder: Remainder?
+
+    /// `nil` without a dated route, or for a route under a kilometre: nothing
+    /// a kilometre list could tell.
+    public static func of(_ route: [RouteSegment]) -> RouteKilometres? {
+        var recorder = SplitRecorder()
+        var distance = 0.0
+        var elapsedBefore: TimeInterval = 0
+        var lastActivity: SessionActivity?
+        for segment in route where segment.times.count == segment.coordinates.count {
+            guard let start = segment.times.first, let end = segment.times.last else { continue }
+            let activity = segment.activity.sport.flatMap(SessionActivity.init(sport:))
+            lastActivity = activity ?? lastActivity
+            var previous: Coordinate?
+            for (coordinate, time) in zip(segment.coordinates, segment.times) {
+                distance += RouteDistance.step(from: previous, to: coordinate)
+                previous = coordinate
+                // The time between two legs is no one's: each leg's clock
+                // starts where the previous one stopped.
+                recorder.record(
+                    distanceMeters: distance,
+                    elapsed: elapsedBefore + time.timeIntervalSince(start),
+                    activity: activity
+                )
+            }
+            elapsedBefore += end.timeIntervalSince(start)
+        }
+        guard !recorder.splits.isEmpty else { return nil }
+        let left = distance - Double(recorder.splits.count) * 1_000
+        return RouteKilometres(
+            splits: recorder.splits,
+            remainder: left >= 50 ? Remainder(meters: left, activity: lastActivity) : nil
+        )
+    }
+}

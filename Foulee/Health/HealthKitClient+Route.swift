@@ -24,7 +24,9 @@ nonisolated func fetchRouteSegments(for summary: WorkoutSummary, store: HKHealth
             id: leg.id,
             activity: leg.activity,
             coordinates: locations.map { Coordinate($0.coordinate) },
-            maxSpeedKmh: RouteSpeed.maximumKmh(of: locations.map { RouteSpeed.Reading(speed: $0.speed, accuracy: $0.speedAccuracy) })
+            maxSpeedKmh: RouteSpeed.maximumKmh(of: locations.map { RouteSpeed.Reading(speed: $0.speed, accuracy: $0.speedAccuracy) }),
+            // Dates each kilometre of the detail (#1213).
+            times: locations.map(\.timestamp)
         ))
     }
     return segments

@@ -92,6 +92,10 @@ struct WorkoutDetailSheet: View {
                     if detail.summary.legs.count > 1 {
                         WorkoutDetailOuting(summary: detail.summary)
                     }
+                    // Each kilometre's time, dated by the route (#1213).
+                    if let kilometres = RouteKilometres.of(detail.route) {
+                        WorkoutDetailKilometres(kilometres: kilometres)
+                    }
                     if !detail.heartRateSamples.isEmpty {
                         heartRateSection(detail: detail)
                     } else if isLoading {
@@ -134,7 +138,7 @@ struct WorkoutDetailSheet: View {
     }
 
     private func hero(detail: WorkoutDetail) -> some View {
-        WorkoutDetailHero(detail: detail)
+        WorkoutDetailHero(detail: detail, figures: SessionFigures.headline(of: detail.summary, details: sessionDetails))
     }
 
     private func heartRateSection(detail: WorkoutDetail) -> some View {

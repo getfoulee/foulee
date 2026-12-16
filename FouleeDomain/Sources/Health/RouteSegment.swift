@@ -11,6 +11,8 @@ nonisolated public struct RouteSegment: Equatable, Sendable, Identifiable {
     public var coordinates: [Coordinate]
     /// The top speed along it, from the GPS (#904): `RouteSpeed.maximumKmh`.
     public var maxSpeedKmh: Double?
+    /// When each fix was taken, one per coordinate (#1213); empty when unknown.
+    public var times: [Date] = []
 
     /// The workouts whose routes make up `summary`'s map: every leg of a
     /// regrouped outing (#317), or the session itself.
@@ -27,12 +29,14 @@ nonisolated public struct RouteSegment: Equatable, Sendable, Identifiable {
         id: UUID,
         activity: RecordedActivity,
         coordinates: [Coordinate],
-        maxSpeedKmh: Double? = nil
+        maxSpeedKmh: Double? = nil,
+        times: [Date] = []
     ) {
         self.id = id
         self.activity = activity
         self.coordinates = coordinates
         self.maxSpeedKmh = maxSpeedKmh
+        self.times = times
     }
 }
 

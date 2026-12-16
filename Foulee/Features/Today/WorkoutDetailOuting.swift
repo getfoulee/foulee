@@ -114,6 +114,7 @@ struct WorkoutDetailOuting: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(share.activity.label)
                         .font(FouleeFont.headline)
+                        .foregroundStyle(share.activity.tint)
                     Text(detailText(share))
                         .font(FouleeFont.footnote)
                         .monospacedDigit()
