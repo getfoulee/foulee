@@ -55,8 +55,10 @@ struct WatchSportBorder: View {
         .accessibilityHidden(true)
     }
 
+    /// The screen's own outline, never the container's: a page come back to
+    /// in the pager had a square one (#1285).
     private func edge(opacity: Double) -> some View {
-        ContainerRelativeShape()
+        WatchScreenShape.outline
             .inset(by: 1.5)
             .stroke(activity.tint.opacity(opacity), lineWidth: 3)
     }
