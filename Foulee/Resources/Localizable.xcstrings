@@ -7429,12 +7429,32 @@
         }
       }
     },
-    "Ouvre la routine" : {
+    "Démarrer : %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the routine"
+            "value" : "Start: %@"
+          }
+        }
+      }
+    },
+    "Démarrer sur ta montre : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start on your watch: %@"
+          }
+        }
+      }
+    },
+    "Lance une routine depuis ta montre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a routine from your watch."
           }
         }
       }
