@@ -604,6 +604,26 @@
         }
       }
     },
+    "Démarrage : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting: %@"
+          }
+        }
+      }
+    },
+    "Démarrage…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting…"
+          }
+        }
+      }
+    },
     "Démarrer" : {
       "localizations" : {
         "en" : {

@@ -19,6 +19,9 @@ struct WatchActivityChoiceView: View {
     var sections: SportChoice.Sections
     /// The sport « Démarrer » starts now, marked.
     var current: SessionActivity
+    /// The sport chosen is starting (#1322): the picker stays, disabled, so
+    /// the home does not come back as if nothing had been chosen.
+    var isStarting = false
     var onChoose: (SessionActivity) -> Void
     /// The sport chosen with « Intervalles » on (#880): its plan comes first.
     var onChooseIntervals: (SessionActivity) -> Void = { _ in }
@@ -33,7 +36,7 @@ struct WatchActivityChoiceView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
-                    Text("Quel sport ?")
+                    header
                         .font(.headline)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.7)
@@ -71,13 +74,29 @@ struct WatchActivityChoiceView: View {
                     }
                 }
                 .padding(.horizontal, 2)
+                .disabled(isStarting)
             }
             .scrollBounceBehavior(.basedOnSize)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     WatchActivityCancelButton(cancel: onCancel)
+                        .disabled(isStarting)
                 }
             }
+        }
+    }
+
+    /// The question, or the start under way once a sport is chosen.
+    @ViewBuilder private var header: some View {
+        if isStarting {
+            HStack(spacing: 6) {
+                ProgressView()
+                    .controlSize(.small)
+                    .fixedSize()
+                Text("Démarrage…")
+            }
+        } else {
+            Text("Quel sport ?")
         }
     }
 

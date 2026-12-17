@@ -15,9 +15,13 @@ import SwiftUI
 /// the footprints glyph — a step count, not a walking figure (#222).
 struct WatchTodayView: View {
     let store: WatchTodayStore
+    /// Why the last start failed, just above « Démarrer » (#1322): at the end
+    /// of the scroll, under the tiles and the water, nobody saw it.
     var errorMessage: String?
     /// What « Démarrer » starts.
     var sport: SessionActivity = .walking
+    /// A start under way, still asking Santé (#1322).
+    var isStarting = false
     var onStart: () -> Void
     var onChooseSport: () -> Void = {}
 
@@ -30,17 +34,16 @@ struct WatchTodayView: View {
                 statsGrid
                 if store.hydrationEnabled { WatchHydrationCard(store: store) }
                 if !store.isLoading, !store.hasPhoneSync { syncHint }
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(.caption2)
-                        .foregroundStyle(FouleeColor.stop)
-                        .multilineTextAlignment(.center)
-                }
                 WatchOtherSportButton(choose: onChooseSport)
             }
             .padding(.horizontal, 2)
         }
-        .pinnedAction { WatchStartButton(sport: sport, start: onStart) }
+        .pinnedAction {
+            VStack(spacing: 4) {
+                if let errorMessage { WatchStartError(message: errorMessage) }
+                WatchStartButton(sport: sport, isStarting: isStarting, start: onStart)
+            }
+        }
         .task {
             store.startObserving()
             await store.load()
@@ -129,15 +132,20 @@ struct WatchTodayView: View {
 
 /// « Démarrer » and the sport it starts. Named rather than inline so a test
 /// can find where the home puts it: pinned, outside the scroll (ADR 0008).
+///
+/// While Santé is asked and the session opens it says « Démarrage… » beside
+/// a spinner and ignores a second touch (#1322): the wait used to show
+/// nothing at all.
 struct WatchStartButton: View {
     var sport: SessionActivity
+    var isStarting = false
     var start: () -> Void
 
     var body: some View {
         Button(action: start) {
             Label {
                 VStack(spacing: 0) {
-                    Text("Démarrer")
+                    title
                         .font(.headline)
                     Text(verbatim: sport.label)
                         .font(.caption2)
@@ -145,13 +153,42 @@ struct WatchStartButton: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             } icon: {
-                Image(systemName: sport.icon)
+                if isStarting {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Image(systemName: sport.icon)
+                }
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
-        .accessibilityLabel(Text("Démarrer : \(sport.label)"))
+        .disabled(isStarting)
+        .accessibilityLabel(isStarting ? Text("Démarrage : \(sport.label)") : Text("Démarrer : \(sport.label)"))
+    }
+
+    private var title: Text {
+        isStarting ? Text("Démarrage…") : Text("Démarrer")
+    }
+}
+
+/// Why the last start failed, on top of « Démarrer » (#1322), on its own
+/// dark backing so it reads over the scroll beneath.
+struct WatchStartError: View {
+    var message: String
+
+    var body: some View {
+        Text(verbatim: message)
+            .font(.caption2)
+            .foregroundStyle(FouleeColor.stop)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 6)
+            .background(.black, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

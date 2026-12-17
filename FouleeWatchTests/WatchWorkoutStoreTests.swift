@@ -21,6 +21,8 @@ final class WorkoutHealthKitStub {
     var mirrorError: Error?
     /// Awaited by the mirror before it answers: a locked or distant iPhone.
     var mirrorHold: (() async -> Void)?
+    /// Awaited by the authorization request before it answers (#1322).
+    var authHold: (() async -> Void)?
     /// Awaited by the last snapshot's send and by the save before they answer:
     /// a continuation HealthKit never resumes (issue #972).
     var sendHold: (() async -> Void)?
@@ -121,6 +123,7 @@ final class WorkoutHealthKitStub {
             requestAuthorization: { toShare, read in
                 self.requestedShareTypes = toShare
                 self.requestedReadTypes = read
+                await self.authHold?()
                 if let error = self.authError { throw error }
             },
             startSession: { configuration, startDate, leg, _ in
