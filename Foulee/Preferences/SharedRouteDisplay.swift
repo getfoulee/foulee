@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a shared session's picture shows of its route (#1237), chosen in
-/// Réglages › Apparence: the map like the detail's, the same with its start
+/// Réglages › Confidentialité: the map like the detail's, the same with its start
 /// and finish left out, or the route alone without a map.
 nonisolated enum SharedRouteDisplay: String, CaseIterable, Codable, Sendable, Identifiable {
     case fullMap

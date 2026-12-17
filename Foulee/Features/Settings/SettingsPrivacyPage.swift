@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// Confidentialité (#1315): what others can see — the route on a shared
+/// picture, and the figures on the Lock Screen. Out of Apparence, which kept
+/// only the theme.
+struct SettingsPrivacyPage: View {
+    @Bindable var preferences: UserPreferences
+
+    var body: some View {
+        GlassSection(
+            "Parcours partagé",
+            footer: """
+            Ce que montre l'image d'une séance que tu partages. « Départ et arrivée masqués » retire \
+            les 200 premiers et derniers mètres, du tracé comme de la carte.
+            """
+        ) {
+            Picker("Parcours partagé", selection: $preferences.sharedRouteDisplay) {
+                ForEach(SharedRouteDisplay.allCases) { display in
+                    Text(display.label).tag(display)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+        // #717: the switch the widgets and the Live Activity read.
+        GlassSection("Écran verrouillé") {
+            SettingsToggle(
+                "Masquer les chiffres",
+                detail: "Tant que ton iPhone est verrouillé, les widgets et ta séance en cours cachent tes chiffres.",
+                isOn: $preferences.hidesFiguresWhenLocked
+            )
+        }
+    }
+}

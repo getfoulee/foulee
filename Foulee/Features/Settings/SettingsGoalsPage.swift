@@ -2,48 +2,26 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Objectifs: what the user moves at, and how much a day.
+/// Objectifs: the days the streak follows, how much a day, the optional time
+/// slot, and the sports « Autre sport » lists first. The Planning page joined
+/// it in #1315, as the onboarding asks for them together.
 struct SettingsGoalsPage: View {
     @Bindable var preferences: UserPreferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        // One row per sport, ticked when favourite (#835), in place of the
-        // walk / run / both control that could name no third sport. Glass
-        // rows of their own, so not inside a glass section. The footnote is
-        // the literal truth rather than reassurance: the streak, the record
-        // and the calendar count exercise minutes across every activity type
-        // and never read this preference (#220).
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Sports favoris")
-                .font(FouleeFont.headline)
-                .accessibilityAddTraits(.isHeader)
-            FavoriteSportsList(favorites: preferences.favoriteSports) { sport in
-                preferences.favoriteSports = SportChoice.toggling(sport, in: preferences.favoriteSports)
+        GlassSection("Jours actifs", footer: "Un jour non coché ne casse jamais ta série.") {
+            HStack(spacing: 8) {
+                ForEach(Weekday.allCases) { day in
+                    DayChip(
+                        day: day,
+                        active: preferences.activeDays.contains(day),
+                        toggle: { toggle(day: day) }
+                    )
+                }
             }
-            Text("En tête de « Autre sport ». Ta série compte toutes tes activités, quel que soit ce choix.")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // A ride's stops on the watch (#843), beside the sports it concerns.
-        GlassSection("Vélo") {
-            SettingsToggle(
-                "Pause automatique",
-                detail: "Ta sortie à vélo se met en pause à l'arrêt et repart avec toi, sur ta montre.",
-                isOn: $preferences.pausesRidesAtStops
-            )
-        }
-        .onChange(of: preferences.pausesRidesAtStops) { PhoneWatchSync.shared.resendLocalSettings() }
-        // Said aloud on the watch, off by default: each kilometre (#1051),
-        // the pause, the resume and each interval step (#1143).
-        GlassSection("Annonces vocales") {
-            SettingsToggle(
-                "Annoncer les kilomètres et les étapes",
-                detail: "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles.",
-                isOn: $preferences.announcesKilometres
-            )
-        }
-        .onChange(of: preferences.announcesKilometres) { PhoneWatchSync.shared.resendLocalSettings() }
         // The session duration that drives the ring and the « démarrer ta
         // sortie » flow.
         GlassSection("Objectif d'activité") {
@@ -65,6 +43,52 @@ struct SettingsGoalsPage: View {
                 step: 500,
                 tint: FouleeColor.accentMid
             ) { String(localized: "\($0.groupedText()) pas") }
+        }
+        // Optional since #930: many people move whenever they like. The hours
+        // stay stored while the slot is off, so turning it back on finds them.
+        // The evening reminder's hour sits by its switch, in Notifications.
+        GlassSection(
+            "Créneau",
+            footer: preferences.timeSlotEnabled ? "Le rappel de sortie arrive 10 minutes avant son début." : nil
+        ) {
+            SettingsToggle(
+                "Créneau",
+                detail: "Ta série compte toutes tes séances, à toute heure.",
+                isOn: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)
+            )
+            if preferences.timeSlotEnabled {
+                TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
+            }
+        }
+        favoriteSports
+    }
+
+    /// One row per sport, ticked when favourite (#835), in place of the
+    /// walk / run / both control that could name no third sport. Glass rows
+    /// of their own, so not inside a glass section. The footnote is the
+    /// literal truth rather than reassurance: the streak, the record and the
+    /// calendar count exercise minutes across every activity type and never
+    /// read this preference (#220).
+    private var favoriteSports: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Sports favoris")
+                .font(FouleeFont.headline)
+                .accessibilityAddTraits(.isHeader)
+            FavoriteSportsList(favorites: preferences.favoriteSports) { sport in
+                preferences.favoriteSports = SportChoice.toggling(sport, in: preferences.favoriteSports)
+            }
+            Text("En tête de « Autre sport ». Ta série compte toutes tes activités, quel que soit ce choix.")
+                .font(FouleeFont.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func toggle(day: Weekday) {
+        if preferences.activeDays.contains(day) {
+            preferences.activeDays.remove(day)
+        } else {
+            preferences.activeDays.insert(day)
         }
     }
 }

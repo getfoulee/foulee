@@ -5,23 +5,10 @@ import Foundation
 /// so a setting can be read without opening its page. Pure functions of plain
 /// values: the wording is pinned by tests, not by screenshots.
 enum SettingsSummary {
-    /// « Marche · 20 min · 6 000 pas », « 3 sports · 20 min · 6 000 pas ».
-    static func goals(favorites: Set<SportID>, minutesGoal: Int, stepsGoal: Int) -> String {
-        String(localized: "\(favoritesText(favorites)) · \(durationText(minutes: minutesGoal)) · \(stepsGoal.groupedText()) pas")
-    }
-
-    /// The favourite sport by name, or how many there are (#835).
-    static func favoritesText(_ favorites: Set<SportID>) -> String {
-        if favorites.count == 1, let sport = favorites.first { return sport.descriptor.label }
-        return String(localized: "\(favorites.count) sports")
-    }
-
-    /// « En semaine · 11:30–13:30 ».
-    /// « En semaine · 12:00–13:30 », or « En semaine · quand tu veux »
-    /// without a time slot (#930).
-    static func schedule(days: Set<Weekday>, slot: ClosedRange<TimeOfDay>?) -> String {
-        guard let slot else { return String(localized: "\(daysText(days)) · quand tu veux") }
-        return "\(daysText(days)) · \(slot.lowerBound.clockText)–\(slot.upperBound.clockText)"
+    /// « En semaine · 20 min · 6 000 pas »: the days the streak follows, then
+    /// how much a day — the Planning row joined this one in #1315.
+    static func goals(days: Set<Weekday>, minutesGoal: Int, stepsGoal: Int) -> String {
+        String(localized: "\(daysText(days)) · \(durationText(minutes: minutesGoal)) · \(stepsGoal.groupedText()) pas")
     }
 
     /// The active days in words, the usual sets by name.
@@ -64,11 +51,46 @@ enum SettingsSummary {
 
     /// `nil` before the permissions are read: an empty line rather than a
     /// guess (issue #611). A sheet never answered is not a grant (#1082).
-    static func access(refusedCount: Int?, unaskedCount: Int = 0) -> String {
-        guard let refusedCount else { return "" }
-        if refusedCount > 0 { return String(localized: "\(refusedCount) refusées") }
-        if unaskedCount > 0 { return String(localized: "\(unaskedCount) à autoriser") }
+    /// Named rather than counted (#1315): « 2 refusées » sent the user
+    /// looking for which.
+    static func access(refused: [DegradedState]?, unasked: [UnaskedPermission] = []) -> String {
+        guard let refused else { return "" }
+        if !refused.isEmpty {
+            return String(localized: "Refusé : \(refused.map(\.permissionName).formatted(.list(type: .and)))")
+        }
+        if !unasked.isEmpty {
+            return String(localized: "À autoriser : \(unasked.map(\.name).formatted(.list(type: .and)))")
+        }
         return String(localized: "Tout est autorisé")
+    }
+
+    /// The watch's settings at a glance (#1315), or what the page holds
+    /// without an Apple Watch: the Garmin guide.
+    static func watch(hasWatch: Bool, routineCount: Int, gymCount: Int) -> String {
+        guard hasWatch else { return String(localized: "Guide Garmin · le reste avec une Apple Watch") }
+        let routines = routineCount > 0 ? String(localized: "\(routineCount) routines") : String(localized: "Aucune routine")
+        let gyms = gymCount > 0 ? String(localized: "\(gymCount) salles") : String(localized: "Aucune salle")
+        return "\(routines) · \(gyms)"
+    }
+
+    /// « Carte complète », or « Carte complète · chiffres masqués » when the
+    /// Lock Screen hides them (#1315).
+    static func privacy(route: SharedRouteDisplay, hidesFiguresWhenLocked: Bool) -> String {
+        hidesFiguresWhenLocked
+            ? String(localized: "\(route.label) · chiffres masqués")
+            : route.label
+    }
+}
+
+extension DegradedState {
+    /// The permission a refusal is about, for the Réglages home (#1315).
+    var permissionName: String {
+        switch self {
+        case .locationDenied: String(localized: "Localisation")
+        case .motionDenied: String(localized: "Mouvements")
+        case .waterWriteDenied: String(localized: "Eau")
+        case .healthUnreadable, .weatherUnavailable, .noData, .historyLimited: title
+        }
     }
 }
 

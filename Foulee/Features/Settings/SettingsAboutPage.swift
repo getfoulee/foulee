@@ -5,8 +5,10 @@ import SwiftUI
 /// À propos (issue #396): which build this is — what a bug report needs —
 /// and where to read the policy, get help, or see the code. A report can
 /// carry the device's diagnostics, only if the user chooses (issue #610).
+/// Resetting Foulée closes it (#1315).
 struct SettingsAboutPage: View {
     @Bindable var preferences: UserPreferences
+    let onReset: () -> Void
     private let version = AppVersion.current
     @State private var traces: [URL] = []
     @State private var report: ProblemReport?
@@ -76,6 +78,7 @@ struct SettingsAboutPage: View {
         }
         // To the watch at once, not at the next refresh.
         EmptyView().onChange(of: preferences.recordsDetectionTraces) { PhoneWatchSync.shared.resendLocalSettings() }
+        SettingsResetSection(preferences: preferences, onReset: onReset)
     }
 
     /// Seven taps on the version show it (#727). The watch keeps the sensors

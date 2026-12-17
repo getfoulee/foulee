@@ -1,4 +1,5 @@
 import FouleeDesignSystem
+import FouleeDomain
 import SwiftUI
 
 /// Notifications (issue #394): every reminder the app can send, in one place,
@@ -36,21 +37,34 @@ struct SettingsNotificationsPage: View {
         }
     }
 
-    /// Before the time slot, or in the evening without one (#932).
+    /// Before the time slot, or in the evening without one (#932) — then
+    /// with its hour right under the switch (#1315).
     @ViewBuilder
     private var outingReminderToggle: some View {
         if preferences.timeSlotEnabled {
             SettingsToggle(
                 "Rappel avant ta sortie",
-                detail: "10 minutes avant ta fenêtre, sur les jours actifs.",
+                detail: "10 minutes avant ton créneau, sur les jours actifs.",
                 isOn: $preferences.notificationsEnabled
             )
         } else {
             SettingsToggle(
                 "Rappel du soir",
-                detail: "À \(preferences.eveningReminderTime.clockText), si ton objectif du jour n'est pas atteint.",
+                detail: "Si ton objectif du jour n'est pas atteint.",
                 isOn: $preferences.notificationsEnabled
             )
+            if preferences.notificationsEnabled {
+                DatePicker(
+                    "Heure du rappel",
+                    selection: Binding(
+                        get: { preferences.eveningReminderTime.dateToday() },
+                        set: { preferences.eveningReminderTime = TimeOfDay(date: $0) }
+                    ),
+                    displayedComponents: .hourAndMinute
+                )
+                .font(FouleeFont.body)
+                .datePickerStyle(.compact)
+            }
         }
     }
 

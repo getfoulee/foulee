@@ -2,7 +2,7 @@ import FouleeDomain
 import SwiftUI
 
 /// One row per sport Foulée records, ticked when it is a favourite (#835):
-/// Réglages › Activité and the onboarding's activity step, the same list.
+/// Réglages › Objectifs and the onboarding's activity step, the same list.
 /// Favourites lead « Autre sport » on the iPhone and the watch.
 struct FavoriteSportsList: View {
     var favorites: Set<SportID>
