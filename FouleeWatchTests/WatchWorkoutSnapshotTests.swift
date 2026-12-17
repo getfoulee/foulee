@@ -45,4 +45,29 @@ struct WatchWorkoutSnapshotTests {
         let run = metrics(.running, distanceMeters: 3_420, steps: 3_900)
         try Snapshot.check(board(run), named: "board-run", size: Self.screen, look: .dark)
     }
+
+    /// A run after a walk (#1328): the sport's kilometres say « km de course »
+    /// beside the session's, and the heart rate runs without zones over one
+    /// faint track.
+    @Test("A run after a walk, its heart rate without zones")
+    @MainActor
+    func runAfterWalk() throws {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var run = metrics(.running, distanceMeters: 3_420, steps: 3_900)
+        run.legs = [
+            WatchWorkoutSegment(
+                id: UUID(), activity: .walking, start: start, end: start.addingTimeInterval(600),
+                steps: 1_200, distanceMeters: 1_000, activeCalories: 40
+            ),
+            WatchWorkoutSegment(
+                id: UUID(), activity: .running, start: start.addingTimeInterval(600), end: nil,
+                steps: 2_700, distanceMeters: 2_420, activeCalories: 68
+            ),
+        ]
+        run.activityTotals = WatchActivityTotals(elapsed: 504, distanceMeters: 2_420)
+        run.heartRateTrace = (0..<36).map { index in
+            HeartRateReading(date: start.addingTimeInterval(Double(index) * 5), bpm: 118 + index / 2 + (index % 3) * 2)
+        }
+        try Snapshot.check(board(run), named: "board-run-after-walk", size: Self.screen, look: .dark)
+    }
 }

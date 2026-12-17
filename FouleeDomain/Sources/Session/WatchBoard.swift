@@ -84,7 +84,7 @@ nonisolated public extension WatchWorkoutMetrics {
         case .hiking, .trailRunning: (climb(locale), pace(locale))
         case .cycling:
             if triathlon != nil {
-                (speed(locale), sportKilometres(locale, unit: kitText("km de l'étape", locale: locale)))
+                (speed(locale), sportKilometres(locale))
             } else {
                 (speed(locale), power != nil ? watts(locale) : climb(locale))
             }

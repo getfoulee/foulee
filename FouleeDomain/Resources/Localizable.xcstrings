@@ -3999,6 +3999,56 @@
         }
       }
     },
+    "km de course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km running"
+          }
+        }
+      }
+    },
+    "km de marche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km walking"
+          }
+        }
+      }
+    },
+    "%@ de course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ running"
+          }
+        }
+      }
+    },
+    "%@ de marche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ walking"
+          }
+        }
+      }
+    },
+    "%@ de l'étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ this stage"
+          }
+        }
+      }
+    },
     "Série %lld terminée" : {
       "localizations" : {
         "en" : {
