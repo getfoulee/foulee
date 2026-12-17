@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.72",
+    "items": [
+      {
+        "icon": "applewatch",
+        "title": {
+          "fr": "Une montre fiable et lisible",
+          "en": "A reliable, readable watch"
+        },
+        "text": {
+          "fr": "Plus de gel au changement de sport, des chiffres lisibles en courant, une double tape pour l'action principale.",
+          "en": "No more freezes when the sport changes, figures you can read while running, a double tap for the main action."
+        }
+      },
+      {
+        "icon": "airpods",
+        "title": {
+          "fr": "Ta musique repart",
+          "en": "Your music comes back"
+        },
+        "text": {
+          "fr": "Après chaque annonce dans tes AirPods, la musique reprend toute seule.",
+          "en": "After every announcement in your AirPods, the music resumes on its own."
+        }
+      },
+      {
+        "icon": "dumbbell",
+        "title": {
+          "fr": "Le repos à ta main",
+          "en": "Your rest, your call"
+        },
+        "text": {
+          "fr": "En renfo, « −15 s », « +15 s » ou « Passer » pendant le repos.",
+          "en": "In strength, \"−15 s\", \"+15 s\" or \"Skip\" during a rest."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.71",
     "items": [
       {
