@@ -107,7 +107,7 @@ nonisolated struct GarminConnectIQClient: Sendable {
     var waterArrivals: @Sendable () -> AsyncStream<Void>
 
     /// Asks the session running on the watch to end (ADR 0009, D7): the
-    /// mirror screen's « Arrêter la séance ». Read by `MirroredSessionStore`.
+    /// mirror screen's « Arrêter », held. Read by `MirroredSessionStore`.
     var requestStop: @Sendable () -> Void
 
     /// Today's Garmin overlay as of the given instant — the high-water floor

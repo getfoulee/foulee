@@ -35,45 +35,55 @@ struct MirroredSessionScreen: View {
 
     private var device: MirroredDevice { store.session?.device ?? .appleWatch }
 
+    /// Dressed as the phone's own outing (#1306): its background, its title,
+    /// its round controls at the bottom and the sheets' round « × ».
     var body: some View {
-        NavigationStack {
-            HStack(spacing: LiveSessionLayout.spacing) {
-                ScrollView {
-                    VStack(spacing: 24) {
-                        clock
-                        figures
-                        routeButton
-                        if device == .appleWatch, let figures = store.figures {
-                            pauseButton(isPaused: figures.isPaused)
+        ZStack {
+            SheetBackground()
+            VStack(spacing: 0) {
+                HStack(spacing: LiveSessionLayout.spacing) {
+                    ScrollView {
+                        VStack(spacing: 24) {
+                            header
+                            clock
+                            figures
+                            routeButton
+                            origin
                         }
-                        stopButton
-                        origin
+                        .screenColumn()
+                        .padding(.top, 24)
+                        .padding(.bottom, 12)
                     }
-                    .screenColumn()
+                    .scrollBounceBehavior(.basedOnSize)
+                    // Wider than tall, the route sits beside the figures rather
+                    // than behind « Voir le parcours » (#662).
+                    if isRouteDrawable && layout.isSideBySide {
+                        SessionRouteMap(strokes: routeStrokes)
+                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .padding([.trailing, .top], 20)
+                    }
+                }
+                .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
+                controls
                     .padding(.top, 12)
-                }
-                // Wider than tall, the route sits beside the figures rather
-                // than behind « Voir le parcours » (#662).
-                if isRouteDrawable && layout.isSideBySide {
-                    SessionRouteMap(strokes: routeStrokes)
-                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                        .padding([.trailing, .bottom], 20)
-                }
-            }
-            .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
-            .navigationTitle("Sortie en cours")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Fermer", action: onDismiss)
-                }
-            }
-            .sheet(isPresented: $isShowingRoute) {
-                // Read inside the sheet, so the map grows with each wake
-                // rather than freezing on the route it opened with.
-                SessionRouteMapView(strokes: routeStrokes) { isShowingRoute = false }
+                    .padding(.bottom, 24)
             }
         }
+        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onDismiss) }
+        .sheet(isPresented: $isShowingRoute) {
+            // Read inside the sheet, so the map grows with each wake
+            // rather than freezing on the route it opened with.
+            SessionRouteMapView(strokes: routeStrokes) { isShowingRoute = false }
+        }
+    }
+
+    /// Clear of the « × » in the corner.
+    private var header: some View {
+        Text("Sortie en cours")
+            .font(FouleeFont.largeTitle)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.trailing, 52)
     }
 
     private var routeStrokes: [RouteLine.Stroke] {
@@ -229,39 +239,25 @@ struct MirroredSessionScreen: View {
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    /// Ends the outing — on the wrist (issue #282).
+    /// « Arrêter », held, ends the outing on the wrist (issues #282, #1306):
+    /// a brushed tap no longer ends a watch's or a Garmin's outing.
     ///
-    /// The screen does not close on the tap. It closes when the watch says the
+    /// The screen does not close on the stop. It closes when the watch says the
     /// outing is over, because until then it is not: `stop()` still has to fold
     /// the figures and save, and it can fail and offer « Réessayer ». Dismissing
     /// early would claim an outcome the phone has no way of knowing.
-    private var stopButton: some View {
-        Button(role: .destructive) {
+    ///
+    /// « Pause » or « Reprendre » on the Apple Watch only (#1049): the Garmin
+    /// takes no pause from the phone. The label follows the watch's next
+    /// snapshot, not the tap: until then it has not paused.
+    private var controls: some View {
+        let isPaused = device == .appleWatch ? store.figures?.isPaused : nil
+        return LiveSessionControls(isPaused: isPaused) {
             Task { await store.requestStop() }
-        } label: {
-            Label("Arrêter la séance", systemImage: FouleeIcon.stop)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        }
-        .buttonStyle(.borderedProminent)
-    }
-
-    /// « Pause » or « Reprendre » on the Apple Watch (#1049). The label
-    /// follows the watch's next snapshot, not the tap: until then it has
-    /// not paused.
-    private func pauseButton(isPaused: Bool) -> some View {
-        Button {
+        } onTogglePause: {
+            guard let isPaused else { return }
             Task { await store.requestPause(!isPaused) }
-        } label: {
-            Label(isPaused ? "Reprendre la séance" : "Mettre en pause", systemImage: isPaused ? FouleeIcon.play : FouleeIcon.pause)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
         }
-        .buttonStyle(.bordered)
-        // The accent itself is too light on its own tinted fill (#599).
-        .tint(ReadablePalette.purpleText)
     }
 
     /// Says where the session lives, so « pourquoi ça s'arrête depuis ma

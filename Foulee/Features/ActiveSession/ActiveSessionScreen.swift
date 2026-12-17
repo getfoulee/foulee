@@ -215,60 +215,14 @@ struct ActiveSessionScreen: View {
 /// inside the length budget.
 private extension ActiveSessionScreen {
     func controls(paused: Bool) -> some View {
-        // Bottom-aligned, so « Arrêter » and « Pause » share a line under
-        // buttons of two sizes.
-        HStack(alignment: .bottom, spacing: 28) {
-            // Held about a second, so a brushed tap ends nothing (#1211).
-            HoldToStopButton { Task { await store.stop() } }
+        LiveSessionControls(isPaused: paused) {
+            Task { await store.stop() }
+        } onTogglePause: {
             if paused {
-                controlButton(icon: FouleeIcon.play, color: FouleeColor.accentMid, label: "Reprendre", big: true) {
-                    store.resume()
-                }
+                store.resume()
             } else {
-                controlButton(icon: FouleeIcon.pause, color: FouleeColor.accentMid, label: "Pause", big: true) {
-                    Task { await store.pause() }
-                }
+                Task { await store.pause() }
             }
-        }
-    }
-
-    func controlButton(
-        icon: String,
-        color: Color,
-        label: LocalizedStringResource,
-        big: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
-        VStack(spacing: 6) {
-            Button(action: action) {
-                Image(systemName: icon)
-                    .font(.system(size: big ? 32 : 24, weight: .semibold))
-                    .foregroundStyle(big ? AnyShapeStyle(Color.white) : AnyShapeStyle(color))
-                    .frame(width: big ? 80 : 62, height: big ? 80 : 62)
-                    .background(
-                        big
-                            ? AnyShapeStyle(FouleeColor.accentGradient)
-                            : AnyShapeStyle(.ultraThinMaterial),
-                        in: Circle()
-                    )
-                    .shadow(
-                        color: big ? FouleeColor.accentMid.opacity(0.4) : .black.opacity(0.15),
-                        radius: big ? 18 : 8, x: 0, y: 6
-                    )
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(label)
-            // Capped like a tab bar's labels, with the system's large content
-            // viewer past it: « Pause » broke in two, and the labels pushed
-            // the ring off screen.
-            .accessibilityShowsLargeContentViewer {
-                Label { Text(label) } icon: { Image(systemName: icon) }
-            }
-            Text(label)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .cappedTextSize()
-                .accessibilityHidden(true)
         }
     }
 }

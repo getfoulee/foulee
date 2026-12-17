@@ -2141,16 +2141,6 @@
         }
       }
     },
-    "Arrêter la séance" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop the session"
-          }
-        }
-      }
-    },
     "Assistance" : {
       "localizations" : {
         "en" : {
@@ -7915,26 +7905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My %@ session with Foulée."
-          }
-        }
-      }
-    },
-    "Reprendre la séance" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume session"
-          }
-        }
-      }
-    },
-    "Mettre en pause" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
           }
         }
       }
