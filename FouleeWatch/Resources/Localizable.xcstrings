@@ -1486,6 +1486,16 @@
         }
       }
     },
+    "Tourne la couronne pour déverrouiller" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the crown to unlock"
+          }
+        }
+      }
+    },
     "Tracé en attente" : {
       "localizations" : {
         "en" : {
@@ -1522,6 +1532,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glass not saved — try again"
+          }
+        }
+      }
+    },
+    "Verrouiller" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
           }
         }
       }

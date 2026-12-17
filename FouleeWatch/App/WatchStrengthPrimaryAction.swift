@@ -18,11 +18,15 @@ struct WatchStrengthPrimaryAction: View {
     var onResume: () -> Void = {}
 
     var body: some View {
-        if isPaused {
-            WatchStrengthResumeButton(resume: onResume)
-        } else {
-            phaseAction
+        // A double tap of the fingers runs it (#1326): hands on the bar.
+        Group {
+            if isPaused {
+                WatchStrengthResumeButton(resume: onResume)
+            } else {
+                phaseAction
+            }
         }
+        .handGestureShortcut(.primaryAction)
     }
 
     @ViewBuilder private var phaseAction: some View {
