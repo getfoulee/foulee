@@ -533,11 +533,11 @@ the output, nothing tracked by git):
   the session capture from depending on the developer's own wrist. (The phone
   stopped asking altogether in issue #246 — the watch still does, because it
   freezes its `activityType` when the session is created.)
-- **The seeded outing changed sport, and the third board is where that shows.**
-  Since issue #276 the seed carries two legs — a 12:04 walk that became a 06:20
-  run — and `watch-03-jambes` photographs them. The « Séance » board is
-  unaffected: it shows the outing's totals and the sport being done, never a
-  breakdown.
+- **The seeded outing changed sport.** Since issue #276 the seed carries two
+  legs — a 12:04 walk that became a 06:20 run. `watch-03-jambes` photographed
+  them until the session lost its « Jambes » page (#1331); the watch set is
+  three boards since. The « Séance » board shows the outing's totals and the
+  sport being done, never a breakdown.
   The legs **add up to those totals exactly** (1 650 + 830 pas, 1 000 + 830 m,
   60 + 48 kcal, 12:04 + 06:20), asserted by `seededLegsAddUp`. A listing whose
   own arithmetic does not close is one a reviewer can catch.

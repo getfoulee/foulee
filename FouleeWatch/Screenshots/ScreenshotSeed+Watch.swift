@@ -115,7 +115,7 @@ extension ScreenshotSeed {
         .init(number: 5, lowerBPM: 158, upperBPM: nil, seconds: 0)
     ]
 
-    /// The two legs the « Jambes » page shows (issue #276): a walk of 12:04 that
+    /// The two legs of the seeded outing (issue #276): a walk of 12:04 that
     /// became a run of 06:20 — the outing the detection exists to recognise, and
     /// the one that leaves two records in Santé since issue #265.
     ///

@@ -168,14 +168,6 @@ let watchShots: [Shot] = [
     // whole — a fade drawn under a complete screen would claim content that
     // isn't there.
     Shot(family: .watch, file: "watch-02-session", lines: ["Ta sortie", "en direct"], english: ["Your outing", "live"]),
-    // The board that shows what issue #265 actually does: one outing, two
-    // records in Santé.
-    //
-    // No fade, though the page *is* a list and a long enough outing would
-    // scroll: the seeded outing has two legs and they both fit, so a fade here
-    // would promise a third that does not exist. Re-check this flag if the seed
-    // ever gains a leg.
-    Shot(family: .watch, file: "watch-03-jambes", lines: ["Marche et course,", "chacune comptée"], english: ["Walk and run,", "each one counted"]),
     Shot(family: .watch, file: "watch-04-hydration", lines: ["Bois,", "d'un tap"], english: ["Drink,", "in one tap"], scrolls: true)
 ]
 

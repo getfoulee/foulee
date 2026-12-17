@@ -1076,16 +1076,6 @@
         }
       }
     },
-    "Portions de la sortie" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workout segments"
-          }
-        }
-      }
-    },
     "Position désactivée" : {
       "localizations" : {
         "en" : {

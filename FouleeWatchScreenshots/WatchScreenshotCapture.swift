@@ -51,23 +51,19 @@ enum WatchScreenshotCapture {
     }()
 
     struct Labels {
-        let drank, start, music, routeMap: String
-        /// The start of the « Jambes » row's combined label, « Marche : … ».
-        let walkLeg: String
-        /// The pages' VoiceOver names, which cover the whole page: on screen
+        let drank, start: String
+        /// The page's VoiceOver name, which covers the whole page: on screen
         /// at every text size, where a tile can sit below the fold (#600).
-        let session, legs: String
+        let session: String
 
         static let french = Labels(
             drank: "J'ai bu", start: "Démarrer : Marche",
-            music: "Musique", routeMap: "Plan du parcours", walkLeg: "Marche :",
-            session: "Séance", legs: "Portions de la sortie"
+            session: "Séance"
         )
 
         static let english = Labels(
             drank: "Had a glass", start: "Start: Walk",
-            music: "Music", routeMap: "Route map", walkLeg: "Walk:",
-            session: "Session", legs: "Workout segments"
+            session: "Session"
         )
     }
 }
