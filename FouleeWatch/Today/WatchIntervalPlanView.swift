@@ -3,7 +3,7 @@ import FouleeDomain
 import SwiftUI
 
 /// The intervals of the session about to start (#880): the last plan of the
-/// sport, each step changed in its own screen, then « Démarrer ».
+/// sport, each step changed in its own screen, and « Démarrer » pinned below.
 struct WatchIntervalPlanView: View {
     let activity: SessionActivity
     var onStart: (IntervalPlan) -> Void
@@ -35,6 +35,10 @@ struct WatchIntervalPlanView: View {
                 .accessibilityLabel(Text("Répétitions"))
                 .accessibilityValue(Text("\(plan.repeats)"))
                 goalRow(.coolDown, goal: $plan.coolDown)
+            }
+            // « Démarrer » pinned (#1330, ADR 0008): it was the list's last
+            // row, under five steps.
+            .pinnedAction {
                 Button("Démarrer", systemImage: FouleeIcon.play) { onStart(plan) }
                     .tint(activity.tint)
             }

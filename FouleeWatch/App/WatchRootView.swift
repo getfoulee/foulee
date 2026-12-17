@@ -70,7 +70,8 @@ struct WatchRootView: View {
                         enterSet: { store.enterSet(reps: $0, loadKilograms: $1) },
                         skipExercise: { store.skipExercise() },
                         addSet: { store.addPlannedSet() },
-                        setTarget: { store.setTarget(reps: $0, loadKilograms: $1) }
+                        setTarget: { store.setTarget(reps: $0, loadKilograms: $1) },
+                        resume: { store.resume() }
                     ),
                     interval: WatchIntervalActions(
                         next: { Task { await store.nextIntervalStep() } },

@@ -46,6 +46,8 @@ struct WatchStrengthActions {
     var skipExercise: () -> Void = {}
     var addSet: () -> Void = {}
     var setTarget: (_ reps: Int, _ loadKilograms: Double?) -> Void = { _, _ in }
+    /// « Reprendre », pinned while the session is paused (#1330).
+    var resume: () -> Void = {}
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button

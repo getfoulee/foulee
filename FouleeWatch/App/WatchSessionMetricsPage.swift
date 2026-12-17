@@ -54,7 +54,8 @@ struct WatchSessionMetricsPage: View {
                     isPaused: metrics.isPaused,
                     onStart: strength.startSet,
                     onFinishSet: strength.finishSet,
-                    onRest: strength.takeRest
+                    onRest: strength.takeRest,
+                    onResume: strength.resume
                 )
             }
         } else {

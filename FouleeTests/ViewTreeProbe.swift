@@ -32,6 +32,22 @@ nonisolated enum ViewTreeProbe {
         return nil
     }
 
+    /// The first `ScrollView` in `value`: the part of a screen the crown or
+    /// a swipe can push off it.
+    ///
+    /// Matched on the type's name because a `ScrollView`'s type spells out the
+    /// whole of its content — naming it would mean rewriting the layout inside
+    /// the test on every tweak, which is how a structural pin stops pinning
+    /// anything.
+    static func scrolledRegion(in value: Any, depth: Int = 24) -> Any? {
+        if String(describing: type(of: value)).hasPrefix("ScrollView<") { return value }
+        guard depth > 0 else { return nil }
+        for child in Mirror(reflecting: value).children {
+            if let found = scrolledRegion(in: child.value, depth: depth - 1) { return found }
+        }
+        return nil
+    }
+
     /// Whether a value of type `T` appears anywhere in `value`.
     static func contains<T>(_ type: T.Type, in value: Any) -> Bool {
         first(type, in: value) != nil
