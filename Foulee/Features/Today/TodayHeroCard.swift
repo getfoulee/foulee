@@ -3,10 +3,11 @@ import FouleeDomain
 import SwiftUI
 
 /// The big top card of the Today screen. Switches between
-/// "sortie à venir" and "sortie terminée" presentations driven by
-/// `snapshot.hasWalkedToday`. The bell next to the primary CTA opens
-/// a menu to snooze the reminder or flip the global notifications
-/// toggle without leaving the screen.
+/// "sortie à venir" and "objectif atteint" presentations driven by
+/// `snapshot.hasWalkedToday`; once the goal is reached, `completion` says
+/// whether a session was recorded (« Sortie terminée ») or not (#1305).
+/// The bell next to the primary CTA opens a menu to snooze the reminder
+/// or flip the global notifications toggle without leaving the screen.
 ///
 /// The copy is activity-neutral on purpose (#222): the card is read every
 /// day, and naming one activity is what made a runner feel the app wasn't
@@ -17,6 +18,8 @@ import SwiftUI
 /// do; "séance" is kept for the HealthKit record it produces.
 struct TodayHeroCard: View {
     var snapshot: TodaySnapshot
+    /// What the reached goal came with: a session recorded today or not.
+    var completion = DayCompletion.pending
     /// The wrist an outing is already running on (issue #279). The card offers
     /// to *watch* it rather than to start a second one — the watch is the only
     /// device HealthKit lets mirror, so a phone session beside it would be
@@ -156,8 +159,8 @@ struct TodayHeroCard: View {
         if snapshot.hasWalkedToday {
             VStack(alignment: .leading, spacing: 10) {
                 Chip(
-                    label: "Sortie terminée",
-                    systemIcon: FouleeIcon.check,
+                    label: completionLabel,
+                    systemIcon: completion == .goalReached ? FouleeIcon.target : FouleeIcon.check,
                     tint: ReadablePalette.greenText,
                     fill: FouleeColor.success.opacity(0.16)
                 )
@@ -258,11 +261,13 @@ struct TodayHeroCard: View {
                 // HealthKit samples, heart rate, and the leg-by-leg split of
                 // issue #265, none of which the phone can produce.
                 StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
-            } else if snapshot.hasWalkedToday {
-                PrimaryButton(title: "Repartir · \(sport.label)", systemIcon: sport.icon, action: onStart)
             } else {
+                // « Démarrer » whatever the day (#1305): « Repartir » claimed an
+                // outing the goal alone does not prove.
                 PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
-                reminderMenu
+                if !snapshot.hasWalkedToday {
+                    reminderMenu
+                }
             }
         }
     }
@@ -337,15 +342,6 @@ struct TodayHeroCard: View {
         .accessibilityHint("Reporter le rappel ou activer les rappels")
     }
 
-    private var bellStyle: some ShapeStyle {
-        if remindersBlocked { return AnyShapeStyle(FouleeColor.flame) }
-        return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
-    }
-
-    private var bellAccessibilityValue: LocalizedStringResource {
-        if remindersBlocked { return "refusées dans Réglages" }
-        return notificationsEnabled ? "activés" : "désactivés"
-    }
 }
 
 extension TodayHeroCard {
@@ -353,6 +349,31 @@ extension TodayHeroCard {
     fileprivate func snooze(_ interval: TimeInterval) {
         snoozes += 1
         onSnooze(interval)
+    }
+}
+
+// MARK: - The chip and the bell
+
+extension TodayHeroCard {
+    /// « Sortie terminée » only after a session recorded today (#1305): the
+    /// goal alone, reached by a watch counting housework, is « Objectif
+    /// atteint ». A gym or pool session never says « sortie ».
+    fileprivate var completionLabel: LocalizedStringResource {
+        switch completion {
+        case .recorded(isOuting: true): "Sortie terminée"
+        case .recorded(isOuting: false): "Séance terminée"
+        case .pending, .goalReached: "Objectif atteint"
+        }
+    }
+
+    fileprivate var bellStyle: some ShapeStyle {
+        if remindersBlocked { return AnyShapeStyle(FouleeColor.flame) }
+        return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
+    }
+
+    fileprivate var bellAccessibilityValue: LocalizedStringResource {
+        if remindersBlocked { return "refusées dans Réglages" }
+        return notificationsEnabled ? "activés" : "désactivés"
     }
 }
 

@@ -236,7 +236,6 @@ struct TodayScreen: View {
                     sport: store.startActivity,
                     canStartOnWatch: mirroredSession.canStartOnWatch,
                     watchStart: mirroredSession.watchStart,
-                    hasWalkedToday: snapshot.hasWalkedToday,
                     onStartOnWatch: { startOnWatch() },
                     onStart: { startWalk() }
                 )
@@ -449,6 +448,11 @@ extension TodayScreen {
     fileprivate func heroCard(snapshot: TodaySnapshot) -> some View {
         TodayHeroCard(
             snapshot: snapshot,
+            completion: DayCompletion(
+                goalReached: snapshot.hasWalkedToday,
+                workouts: RecapStore.home.monthWorkouts,
+                now: snapshot.date
+            ),
             mirroring: mirroredSession.session?.device,
             canStartOnWatch: mirroredSession.canStartOnWatch,
             garminName: GarminDeviceStore.read().first?.friendlyName,

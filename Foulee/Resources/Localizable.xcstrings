@@ -2871,16 +2871,6 @@
         }
       }
     },
-    "Repartir · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go again · %@"
-          }
-        }
-      }
-    },
     "Retire des favoris" : {
       "localizations" : {
         "en" : {
@@ -5925,6 +5915,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session under way on %@"
+          }
+        }
+      }
+    },
+    "Séance terminée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session finished"
           }
         }
       }

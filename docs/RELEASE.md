@@ -342,7 +342,7 @@ walk/run detection, the Bilan, Garmin, then the rest.
 sheets, so their boards trim the dimmed band above them. The two wrist boards
 each need their own launch, with `-FouleeScreenshotWatchOuting` or
 `-FouleeScreenshotGarminOuting`: once a wrist is recording, the home offers
-that outing instead of « Repartir », which `07_session` needs. The doubles
+that outing instead of « Démarrer », which `07_session` needs. The doubles
 state the watch board's own session (18:24, 2 480 pas), and nothing reaches a
 watch.
 
