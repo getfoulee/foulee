@@ -162,11 +162,7 @@ struct LockScreenView: View {
     let attributes: any SessionActivityContent
     @Environment(\.redactionReasons) private var redactionReasons
 
-    private var progress: Double {
-        let goalSeconds = Double(attributes.goalMinutes * 60)
-        guard goalSeconds > 0 else { return 0 }
-        return min(state.elapsed / goalSeconds, 1)
-    }
+    private var progress: Double { attributes.goalProgress(state) }
 
     /// The sport's colour, on its glyph and its title (#1214).
     private var sportTint: Color { attributes.activity?.tint ?? .primary }
@@ -220,8 +216,9 @@ struct LockScreenView: View {
         }
     }
 
-    /// The minutes left to the goal in the ring (#1214), « 9 » over « min »,
-    /// then a check; counted down by the system, frozen by a pause.
+    /// The minutes left to the goal in the ring (#1214), « 9 min » over
+    /// « restantes » (#1311), then a check; counted down by the system,
+    /// frozen by a pause.
     private var ring: some View {
         ZStack {
             GoalRing(progress: progress, lineWidth: 7, arc: .tint, track: .tint.opacity(0.15))
@@ -229,13 +226,22 @@ struct LockScreenView: View {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(.title3, weight: .bold))
             } else {
-                VStack(spacing: -2) {
-                    GoalMinutesLeft(state: state, attributes: attributes)
-                        .font(.system(.title3, design: .rounded, weight: .bold))
-                    Text("min")
+                // Inside the arc, whatever the text size.
+                VStack(spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        GoalMinutesLeft(state: state, attributes: attributes)
+                            .font(.system(.title3, design: .rounded, weight: .bold))
+                        Text("min")
+                            .font(.system(.caption2, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+                    Text("restantes")
                         .font(.system(.caption2, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 46)
             }
         }
         .frame(width: 62, height: 62)

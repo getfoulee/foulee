@@ -6,11 +6,14 @@ import SwiftUI
 /// `docs/design/iphone`, « Sortie en cours »): its name in its colour, its lead
 /// on the left — the pace on foot, the climb on a hike, the speed on a bike,
 /// the estimated calories in a gym (#1230) — and the kilometres on the right
-/// for a sport that has them.
+/// for a sport that has them. Without a pace yet, it says why (#1311):
+/// « Calcul… » the first minute, « GPS faible » when the fixes stop.
 struct LiveSportBlock: View {
     let session: SessionRecord
     /// Over the last few hundred metres; `nil` before.
     let recentPace: TimeInterval?
+    /// The outing's elapsed time at its latest GPS fix.
+    var lastFixElapsed: TimeInterval?
 
     private var descriptor: SportDescriptor { session.activity.sport.descriptor }
 
@@ -22,7 +25,7 @@ struct LiveSportBlock: View {
                 .tracking(0.8)
                 .foregroundStyle(session.activity.tint)
             HStack(alignment: .firstTextBaseline) {
-                figure(lead.value, caption: lead.caption, alignment: .leading)
+                figure(lead.value, caption: lead.caption, alignment: .leading, size: lead.isPlaceholder ? 28 : 40)
                 Spacer(minLength: 8)
                 if descriptor.measuresDistance {
                     figure(session.distanceKm.kmValue(), caption: MetricID.distance.unit, alignment: .trailing)
@@ -43,6 +46,28 @@ struct LiveSportBlock: View {
         let value: String
         let caption: String
         let spoken: String
+        var isPlaceholder = false
+    }
+
+    private var gap: LivePaceGap {
+        LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
+    }
+
+    /// The pace or the speed not known yet, and why.
+    private func missing(caption: String, computing: String, unknown: String) -> LeadFigure {
+        switch gap {
+        case .computing:
+            LeadFigure(value: String(localized: "Calcul…"), caption: caption, spoken: computing, isPlaceholder: true)
+        case .weakGPS:
+            LeadFigure(
+                value: String(localized: "GPS faible"),
+                caption: caption,
+                spoken: String(localized: "Signal GPS faible"),
+                isPlaceholder: true
+            )
+        case .unknown:
+            LeadFigure(value: "—", caption: caption, spoken: unknown)
+        }
     }
 
     private var lead: LeadFigure {
@@ -62,24 +87,38 @@ struct LiveSportBlock: View {
                 spoken: MetricID.calories.spokenText(Double(kcal))
             )
         case .speed:
+            guard let recentPace else {
+                return missing(
+                    caption: "km/h",
+                    computing: String(localized: "Vitesse en cours de calcul"),
+                    unknown: String(localized: "Vitesse inconnue")
+                )
+            }
             return LeadFigure(
-                value: recentPace.map { "\(Int((3_600 / $0).rounded()))" } ?? "—",
+                value: "\(Int((3_600 / recentPace).rounded()))",
                 caption: "km/h",
-                spoken: recentPace.map { spokenSpeedText(secondsPerKm: $0) } ?? String(localized: "Vitesse inconnue")
+                spoken: spokenSpeedText(secondsPerKm: recentPace)
             )
         case .pace:
+            guard let recentPace, let pace = recentPace.paceText(overKm: 1) else {
+                return missing(
+                    caption: String(localized: "allure /km"),
+                    computing: String(localized: "Allure en cours de calcul"),
+                    unknown: String(localized: "Allure inconnue")
+                )
+            }
             return LeadFigure(
-                value: recentPace.flatMap { $0.paceText(overKm: 1) }.map { $0.replacingOccurrences(of: "/km", with: "") } ?? "—",
+                value: pace.replacingOccurrences(of: "/km", with: ""),
                 caption: String(localized: "allure /km"),
-                spoken: recentPace.map { spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")
+                spoken: spokenPaceText(secondsPerKm: recentPace)
             )
         }
     }
 
-    private func figure(_ value: String, caption: String, alignment: HorizontalAlignment) -> some View {
+    private func figure(_ value: String, caption: String, alignment: HorizontalAlignment, size: CGFloat = 40) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             Text(value)
-                .scaledNumericFont(size: 40, weight: .bold)
+                .scaledNumericFont(size: size, weight: .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(caption)
@@ -91,20 +130,19 @@ struct LiveSportBlock: View {
 
 /// The ring says what it measures (#1211): the time left to the minutes goal
 /// in its middle, « Objectif atteint » once there; beside it, the figures the
-/// sport decides (#1018).
+/// sport decides (#1018). It counts the day, not the outing alone (#1311):
+/// the minutes already made today come first, as on the end screen.
 struct LiveGoalRing: View {
     let session: SessionRecord
-    let minutesGoal: Int
+    let goal: FinishedOutingGoal
     var scale: CGFloat = 1
 
     private var descriptor: SportDescriptor { session.activity.sport.descriptor }
-    private var minutesLeft: Int { max(0, minutesGoal - Int(session.elapsed / 60)) }
+    private var minutesLeft: Int { goal.minutesLeft }
 
     var body: some View {
-        let goalSeconds = TimeInterval(minutesGoal * 60)
-        let progress = goalSeconds > 0 ? session.elapsed / goalSeconds : 0
         AdaptiveStack(stacked: VStackLayout(spacing: 16), regular: HStackLayout(spacing: 20)) {
-            ProgressRing(progress: progress, lineWidth: 12) {
+            ProgressRing(progress: goal.progress, lineWidth: 12) {
                 VStack(spacing: 2) {
                     if minutesLeft > 0 {
                         Text("\(minutesLeft) min")
@@ -216,11 +254,17 @@ struct LiveRoutePreview: View {
 
 /// « Arrêter » held about a second (#1211): a red ring fills around the
 /// button, and a quick tap ends nothing. VoiceOver keeps a direct action.
+/// Its label says it at rest, « Maintiens pour arrêter », and a quick tap
+/// answers with a light tap and a word (#1311).
 struct HoldToStopButton: View {
     var action: () -> Void
 
     @State private var progress: CGFloat = 0
     @State private var isHolding = false
+    @State private var pressedAt: Date?
+    /// Counts the quick taps: each one vibrates and shows the hint again.
+    @State private var quickTaps = 0
+    @State private var showsHint = false
 
     private static let holdDuration: Double = 1
 
@@ -245,22 +289,46 @@ struct HoldToStopButton: View {
                 action()
             } onPressingChanged: { pressing in
                 isHolding = pressing
+                noteQuickTap(pressing: pressing)
                 withAnimation(pressing ? .linear(duration: Self.holdDuration) : .easeOut(duration: 0.2)) {
                     progress = pressing ? 1 : 0
                 }
             }
             .sensoryFeedback(.impact(weight: .light), trigger: isHolding)
+            .sensoryFeedback(.impact(weight: .light), trigger: quickTaps)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Arrêter")
             .accessibilityHint("Maintiens appuyé pour terminer la sortie")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, action)
-            Text(isHolding ? "Maintiens" : "Arrêter")
+            Text(label)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(showsHint ? .primary : .secondary)
                 .cappedTextSize()
                 .accessibilityHidden(true)
         }
+        .task(id: quickTaps) {
+            guard quickTaps > 0 else { return }
+            showsHint = true
+            try? await Task.sleep(for: .seconds(2))
+            showsHint = false
+        }
+    }
+
+    private var label: LocalizedStringResource {
+        if isHolding { return "Maintiens" }
+        return showsHint ? "Maintiens 1 seconde" : "Maintiens pour arrêter"
+    }
+
+    /// A press let go before the ring is full stopped nothing: say how.
+    private func noteQuickTap(pressing: Bool) {
+        guard !pressing else {
+            pressedAt = .now
+            return
+        }
+        defer { pressedAt = nil }
+        guard let pressedAt, Date.now.timeIntervalSince(pressedAt) < Self.holdDuration else { return }
+        quickTaps += 1
     }
 }
 
