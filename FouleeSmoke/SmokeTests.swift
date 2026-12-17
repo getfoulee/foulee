@@ -31,11 +31,11 @@ final class SmokeTests: XCTestCase {
         waitForHome(app)
     }
 
-    /// « Repartir » starts the timer straight away; « Arrêter », held about a
+    /// « Démarrer » starts the timer straight away; « Arrêter », held about a
     /// second (#1211), ends the outing, and « Terminer » brings the home back.
     func testOuting() {
         let app = launchInCaptureMode()
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Repartir")
+        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.inProgress), "Outing in progress")
         holdWhenReady(app.buttons.labeled(ScreenshotCapture.label.stop), "Stop button")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.outingFinished), "Finished outing")

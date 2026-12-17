@@ -58,7 +58,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     // MARK: - An outing on the wrist
 
     /// One launch per watch: once a wrist is recording, the home offers that
-    /// outing instead of « Repartir », which the main pass needs.
+    /// outing instead of « Démarrer », which the main pass needs.
     func testCaptureWatchOuting() {
         captureWristOuting(.watch, name: "02_watch")
     }
@@ -81,7 +81,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     }
 
     /// The outing the wrist is recording, as the phone shows it: opened from
-    /// the hero, which offers it in place of « Repartir ».
+    /// the hero, which offers it in place of « Démarrer ».
     private func captureWristOuting(_ wrist: ScreenshotCapture.Wrist, name: String) {
         let app = launchInCaptureMode(wrist: wrist)
         tapWhenReady(app.buttons.labeled(wrist.heroButton), "Hero outing button")
@@ -154,11 +154,11 @@ final class ScreenshotCaptureTests: XCTestCase {
         close(app)
     }
 
-    /// « Repartir » puts the timer on screen straight away, with the last
+    /// « Démarrer » puts the timer on screen straight away, with the last
     /// sport or the first favourite (#743). Nothing is written to Santé: the capture doubles'
     /// `saveWorkout` is a no-op, and this run never stops the session anyway.
     private func captureSession(_ app: XCUIApplication) {
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Repartir")
+        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.inProgress), "Session in progress")
         capture("07_session")
     }
