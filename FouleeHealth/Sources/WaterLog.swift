@@ -33,7 +33,7 @@ nonisolated public enum WaterLog {
         }
         // A denied write is said, not swallowed: the widget button would
         // otherwise look broken.
-        switch store.authorizationStatus(for: waterType) {
+        switch await writeStatus(store: store) {
         case .sharingDenied: return (.denied, nil)
         case .notDetermined: return (.notDetermined, nil)
         default: break
@@ -50,6 +50,15 @@ nonisolated public enum WaterLog {
             return (.failed, nil)
         }
         return (.logged(milliliters: milliliters), sample)
+    }
+
+    /// Santé's answer for writing water. `@concurrent` (#1356): the call is a
+    /// synchronous round trip to `healthd`, which can take longer than the
+    /// watchdog allows while a workout saves; on the main actor it froze the
+    /// watch, at launch as mid-outing.
+    @concurrent
+    public static func writeStatus(store: HKHealthStore) async -> HKAuthorizationStatus {
+        store.authorizationStatus(for: HKQuantityType(.dietaryWater))
     }
 
     /// Takes back a glass this app wrote (#1060). Santé only lets an app

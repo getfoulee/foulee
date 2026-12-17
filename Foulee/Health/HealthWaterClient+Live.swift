@@ -32,9 +32,8 @@ nonisolated extension HealthWaterClient {
                 let milliliters = try await HealthKitTodaySums.sum(.dietaryWater, unit: .literUnit(with: .milli), store: store)
                 return Int(milliliters)
             },
-            waterWriteDenied: {
-                store.authorizationStatus(for: waterType) == .sharingDenied
-            },
+            // Off the main actor (#1356): Santé answers over a synchronous round trip.
+            waterWriteDenied: { await WaterLog.writeStatus(store: store) == .sharingDenied },
             waterToday: { try await waterSamplesToday(store: store) },
             waterSeries: { try await dailyWater(store: store, daysBack: $0) }
         )

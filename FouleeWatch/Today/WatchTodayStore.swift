@@ -156,7 +156,7 @@ final class WatchTodayStore {
 
         guard health.isAvailable() else { return }
         await health.requestAccess()
-        waterDenied = health.waterWriteDenied()
+        waterDenied = await health.waterWriteDenied()
 
         async let stepsValue = sumToday(.steps)
         async let minutesValue = sumToday(.minutes)

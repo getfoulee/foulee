@@ -1,5 +1,6 @@
 import FouleeDesignSystem
 import FouleeDomain
+import FouleeHealth
 import HealthKit
 import SwiftUI
 
@@ -49,8 +50,21 @@ nonisolated enum WatchWelcome {
 
     /// Once, on a new install: an install that already answered Santé's
     /// question for the water it logs has used the watch before.
-    static func isNeeded(defaults: UserDefaults = .standard, healthAnswered: Bool) -> Bool {
-        !defaults.bool(forKey: key) && !healthAnswered
+    ///
+    /// The flag first (#1356): Santé is asked only when the welcome was never
+    /// seen, since its answer costs a round trip that can freeze the watch.
+    static func isNeeded(
+        defaults: UserDefaults = .standard,
+        askHealth: () async -> Bool = healthAnswered
+    ) async -> Bool {
+        if let known = known(defaults: defaults) { return known }
+        return !(await askHealth())
+    }
+
+    /// What the flag alone settles: `false` once the welcome was seen, `nil`
+    /// when only Santé can tell.
+    static func known(defaults: UserDefaults = .standard) -> Bool? {
+        defaults.bool(forKey: key) ? false : nil
     }
 
     static func markSeen(defaults: UserDefaults = .standard) {
@@ -58,8 +72,8 @@ nonisolated enum WatchWelcome {
     }
 
     /// Whether Santé already asked this watch for the water it logs, the
-    /// first thing the home screen asks.
-    static var healthAnswered: Bool {
-        HKHealthStore().authorizationStatus(for: HKQuantityType(.dietaryWater)) != .notDetermined
+    /// first thing the home screen asks. Off the main actor (#1356).
+    static func healthAnswered() async -> Bool {
+        await WaterLog.writeStatus(store: HKHealthStore()) != .notDetermined
     }
 }
