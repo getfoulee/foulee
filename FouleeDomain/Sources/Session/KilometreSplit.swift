@@ -41,6 +41,24 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
             guard let pace = duration.paceText(overKm: meters / 1_000) else { return distance }
             return "\(distance) · \(pace.replacingOccurrences(of: "/km", with: ""))"
         }
+
+        /// `parts` scaled to fill their kilometre exactly (#1357): 1 000 m
+        /// and `duration` between them, in proportion to what each was given.
+        /// A sport can never take longer than the kilometre it was done in,
+        /// whatever a late or doubled reading added. Empty stretches go.
+        static func fitted(_ parts: [Part], into duration: TimeInterval) -> [Part] {
+            let kept = parts.filter { $0.meters > 0 }
+            let meters = kept.reduce(0) { $0 + $1.meters }
+            let time = kept.reduce(0) { $0 + $1.duration }
+            guard meters > 0 else { return [] }
+            return kept.map { part in
+                Part(
+                    activity: part.activity,
+                    meters: part.meters / meters * 1_000,
+                    duration: time > 0 ? part.duration / time * duration : part.meters / meters * duration
+                )
+            }
+        }
     }
 
     public init(
@@ -147,6 +165,16 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     private var sharedUpTo: Double = 0
     /// The sport of the last reading, for a reading that names none.
     private var lastActivity: SessionActivity?
+    /// The stretches as they stood before the last reading, to take it back
+    /// when the next one shows its clock ran ahead (#1357).
+    private var beforeLast: Rewind?
+
+    private struct Rewind: Equatable, Sendable {
+        var reading: Reading
+        var parts: [KilometreSplit.Part]
+        var sharedUpTo: Double
+        var splitCount: Int
+    }
 
     public init() {}
 
@@ -176,7 +204,8 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
         if let activity { activitiesSinceBoundary.insert(activity) }
         let stretchActivity = activity ?? lastActivity
         if let activity { lastActivity = activity }
-        guard let previous else { return }
+        guard let previous = rewound(to: elapsed) else { return }
+        beforeLast = Rewind(reading: previous, parts: partsSinceBoundary, sharedUpTo: sharedUpTo, splitCount: splits.count)
         let covered = distanceMeters - previous.distanceMeters
         let took = elapsed - previous.elapsed
         // A distance revised downwards, or a clock that did not move. Neither
@@ -198,7 +227,7 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
                     duration: reached - lastBoundaryElapsed,
                     steps: max(Int((stepsAtBoundary - lastBoundarySteps).rounded()), 0),
                     activities: activitiesSinceBoundary,
-                    parts: partsSinceBoundary
+                    parts: KilometreSplit.Part.fitted(partsSinceBoundary, into: reached - lastBoundaryElapsed)
                 )
             )
             partsSinceBoundary = []
@@ -208,6 +237,19 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
             activitiesSinceBoundary = activity.map { [$0] } ?? []
         }
         share(previous, covered: covered, took: took, upTo: distanceMeters, as: stretchActivity)
+    }
+
+    /// The reading to measure this one from. A clock that steps back shows the
+    /// last reading's ran ahead — the outing counted a leg twice while the
+    /// sport changed (#1357) — so its stretch is taken back and this reading
+    /// is measured from the one before. Not once a kilometre was noted on it.
+    private mutating func rewound(to elapsed: TimeInterval) -> Reading? {
+        guard let previous, elapsed < previous.elapsed, let rewind = beforeLast,
+              rewind.splitCount == splits.count, elapsed >= rewind.reading.elapsed
+        else { return previous }
+        partsSinceBoundary = rewind.parts
+        sharedUpTo = rewind.sharedUpTo
+        return rewind.reading
     }
 
     /// Gives `activity` the stretch of this reading from where the stretches

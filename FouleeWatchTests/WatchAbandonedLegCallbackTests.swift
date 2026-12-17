@@ -102,6 +102,44 @@ struct WatchAbandonedLegCallbackTests {
         #expect(store.isCurrentLeg(session: try #require(stub.handleIDs.last)))
     }
 
+    /// #1357: the next leg's builder is accepted as soon as it opens, while
+    /// its mirror is still being offered. Until then the closed leg was both
+    /// saved and in flight, its time counted twice — a running stretch longer
+    /// than the kilometre it was run in, said aloud.
+    @Test("While the next leg is offered to the phone, the outing's time is counted once")
+    func theClosedLegIsNotCountedTwiceMidChange() async throws {
+        let stub = WorkoutHealthKitStub()
+        let motion = FakeMotionSource()
+        motion.isAvailable = true
+        let store = stub.makeStore(detection: WatchActivityDetection(source: motion.source, pedometer: .inert))
+        await store.start(activity: .walking)
+        await store.mirrorOffer?.value
+        await waitUntil { motion.isStreaming }
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        stub.mirrorHold = {
+            for await _ in gate { break }
+        }
+        motion.deliver(estimate(.running, at: 60))
+        await waitUntil {
+            guard case .active(let metrics) = store.state else { return false }
+            return metrics.activity == .running
+        }
+        let decided = base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)
+        let split = Task { await store.splitIfDue(at: decided) }
+        await waitUntil { stub.mirrorOffers == 2 }
+
+        let now = decided.addingTimeInterval(5)
+        let during = WatchActivityTotals.of(store.allLegs(at: now), at: now)
+        release.yield()
+        release.finish()
+        await split.value
+        let after = WatchActivityTotals.of(store.allLegs(at: now), at: now)
+
+        try #require(stub.startedLegs.count == 2)
+        #expect(during.elapsed == after.elapsed)
+        #expect(store.allLegs(at: now).count == 2)
+    }
+
     @Test("A failure from the leg in flight still ends the outing")
     func theCurrentLegStillFails() async {
         let stub = WorkoutHealthKitStub()

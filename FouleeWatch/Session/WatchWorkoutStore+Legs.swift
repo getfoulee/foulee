@@ -180,10 +180,11 @@ extension WatchWorkoutStore {
             FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
         case .changed(let next):
             sessionHandle = next
-            // Each leg is its own session, so each one has to be offered again —
-            // the mirror does not survive the session it was opened on (#277).
-            await offerMirror(next.startMirroring)
-            await mirrorSwitch()
+            // The leg in flight is the new one before anything is awaited
+            // (#1357): the new builder's readings are accepted from here, and
+            // with the closed leg still in flight as well as saved, the outing
+            // counted its time twice — a running stretch longer than its
+            // kilometre, said aloud.
             legStartedAt = boundary
             legActivity = activity
             legIdentity = UUID()
@@ -192,6 +193,10 @@ extension WatchWorkoutStore {
             paceEstimator = PaceEstimator(startingAt: boundary)
             currentLegHeartRate = nil
             resetPause()
+            // Each leg is its own session, so each one has to be offered again —
+            // the mirror does not survive the session it was opened on (#277).
+            await offerMirror(next.startMirroring)
+            await mirrorSwitch()
         }
     }
 }
