@@ -78,6 +78,7 @@ struct WatchRootView: View {
                         next: { Task { await store.nextIntervalStep() } },
                         refresh: { store.refreshNow() }
                     ),
+                    onLock: { store.lockScreen() },
                     onStop: { Task { await store.stop() } },
                     onDiscard: store.canDiscard ? { Task { await store.discard() } } : nil
                 )

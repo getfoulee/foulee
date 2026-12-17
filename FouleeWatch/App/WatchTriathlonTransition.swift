@@ -27,6 +27,7 @@ struct WatchTriathlonTransition: View {
                     Label(next.label, systemImage: activity.icon)
                 }
                 .tint(activity.tint)
+                .handGestureShortcut(.primaryAction)
             }
         }
     }

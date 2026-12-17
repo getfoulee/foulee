@@ -11,8 +11,9 @@ import SwiftUI
 ///
 /// Laid out as the Exercice app lays its own out (ADR 0008): left of
 /// « Séance », two round buttons side by side, « Arrêter » first and « Pause »
-/// beside it, each named underneath. A wearer who knows the Exercice app
-/// reaches for the same place on the same page.
+/// beside it, each named underneath, « Verrouiller » under them (#1326). A
+/// wearer who knows the Exercice app reaches for the same place on the same
+/// page.
 struct WatchSessionControlsPage: View {
     let metrics: WatchWorkoutMetrics
     var isSaving = false
@@ -26,6 +27,8 @@ struct WatchSessionControlsPage: View {
     /// A routine's « Passer l'exercice » and « Ajouter une série » (#884).
     var onSkipExercise: () -> Void = {}
     var onAddSet: () -> Void = {}
+    /// The screen locked against rain, sweat and sleeves (#1326).
+    var onLock: () -> Void = {}
     var onStop: () -> Void
     /// « Annuler la séance » (#1047), while nothing of the session is saved
     /// yet; `nil` hides it.
@@ -57,6 +60,18 @@ struct WatchSessionControlsPage: View {
                 }
                 // A second tap while the outing saves would read as « it did
                 // not work » (issue #380): the store ignores it, and so does this.
+                .disabled(isSaving)
+
+                // Under the two, as the Exercice app's lock (#1326): three
+                // round buttons do not fit side by side on a 40 mm. The crown
+                // unlocks it.
+                WatchControlButton(
+                    title: "Verrouiller",
+                    systemImage: FouleeIcon.lock,
+                    tint: FouleeColor.onward,
+                    action: onLock
+                )
+                .accessibilityHint(Text("Tourne la couronne pour déverrouiller"))
                 .disabled(isSaving)
 
                 // A triathlon's next stage (#754), named: « Transition 1 »,

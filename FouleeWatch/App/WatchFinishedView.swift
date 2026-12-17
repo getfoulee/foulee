@@ -335,6 +335,7 @@ struct WatchFinishedView: View {
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
         .disabled(isRetrying)
+        .handGestureShortcut(.primaryAction)
     }
 }
 

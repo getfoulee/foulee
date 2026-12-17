@@ -30,6 +30,7 @@ struct WatchIntervalPanel: View {
                 if case .open? = status.remaining {
                     Button("Suivant", systemImage: FouleeIcon.skip, action: onNext)
                         .tint(step.kind.tint)
+                        .handGestureShortcut(.primaryAction)
                 }
             }
             .task(id: status.endsAt) { await countDown() }

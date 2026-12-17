@@ -95,6 +95,8 @@ struct WatchSessionPager: View {
     var strength = WatchStrengthActions()
     /// An interval plan's « Suivant » and countdown (#880).
     var interval = WatchIntervalActions()
+    /// « Verrouiller » (#1326).
+    var onLock: () -> Void = {}
     var onStop: () -> Void
     /// « Annuler la séance » (#1047); `nil` once a leg is saved.
     var onDiscard: (() -> Void)?
@@ -118,6 +120,7 @@ struct WatchSessionPager: View {
                 onNextInterval: interval.next,
                 onSkipExercise: strength.skipExercise,
                 onAddSet: strength.addSet,
+                onLock: onLock,
                 onStop: onStop,
                 onDiscard: onDiscard
             )

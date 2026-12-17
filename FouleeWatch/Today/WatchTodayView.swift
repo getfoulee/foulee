@@ -178,6 +178,7 @@ struct WatchStartButton: View {
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
         .disabled(isStarting)
+        .handGestureShortcut(.primaryAction)
         .accessibilityLabel(isStarting ? Text("Démarrage : \(sport.label)") : Text("Démarrer : \(sport.label)"))
     }
 
