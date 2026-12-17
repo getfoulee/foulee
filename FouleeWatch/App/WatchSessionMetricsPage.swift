@@ -211,7 +211,9 @@ extension WatchSessionMetricsPage {
             onEnterSet: { isEnteringSet = true },
             // The next set: its machine first, then its objective (#997).
             onNextTarget: { isPickingNextExercise = true },
-            onOtherExercise: { isPickingNextExercise = true }
+            onOtherExercise: { isPickingNextExercise = true },
+            onAdjustRest: strength.adjustRest,
+            onSkipRest: strength.endRest
         )
     }
 

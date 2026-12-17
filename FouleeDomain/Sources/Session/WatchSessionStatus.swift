@@ -6,6 +6,9 @@ nonisolated public struct StrengthStatus: Equatable, Sendable {
     public var sets: Int
     /// When the rest in progress ends; `nil` outside a rest.
     public var restUntil: Date?
+    /// When the rest in progress started, at the end of the set: the rest
+    /// may have been lengthened or shortened since (#1362).
+    public var restSince: Date?
     /// Since when the next set waits for « Commencer la série »; `nil`
     /// during a set or a rest.
     public var readySince: Date?
@@ -41,6 +44,7 @@ nonisolated public struct StrengthStatus: Equatable, Sendable {
     public init(
         sets: Int,
         restUntil: Date? = nil,
+        restSince: Date? = nil,
         readySince: Date? = nil,
         setStartedAt: Date? = nil,
         awaitsChoice: Bool = false,
@@ -61,6 +65,7 @@ nonisolated public struct StrengthStatus: Equatable, Sendable {
     ) {
         self.sets = sets
         self.restUntil = restUntil
+        self.restSince = restSince
         self.readySince = readySince
         self.setStartedAt = setStartedAt
         self.awaitsChoice = awaitsChoice

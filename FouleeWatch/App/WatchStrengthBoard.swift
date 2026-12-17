@@ -27,6 +27,10 @@ struct WatchStrengthBoard: View {
     var onNextTarget: () -> Void = {}
     /// « Autre exercice », once a free session's set is done (#981).
     var onOtherExercise: () -> Void = {}
+    /// « −15 s » / « +15 s » during a rest (#1362).
+    var onAdjustRest: (TimeInterval) -> Void = { _ in }
+    /// « Passer » during a rest (#1362).
+    var onSkipRest: () -> Void = {}
 
     private var board: StrengthBoard { status.board() }
     private var tint: Color { SessionActivity.strength.tint }
@@ -194,6 +198,9 @@ struct WatchStrengthBoard: View {
         case .set:
             EmptyView()
         case .rest, .choice:
+            if case .rest = board.phase {
+                WatchRestAdjuster(onAdjust: onAdjustRest, onSkip: onSkipRest)
+            }
             if status.exerciseName == nil, status.planned == nil {
                 Button("Choisir l'exercice", action: onPickExercise)
                     .accessibilityHint(Text("Nomme la série que tu viens de faire"))

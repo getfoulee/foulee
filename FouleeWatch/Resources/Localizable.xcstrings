@@ -2575,6 +2575,66 @@
           }
         }
       }
+    },
+    "Passer le repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip the rest"
+          }
+        }
+      }
+    },
+    "−15 s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−15 s"
+          }
+        }
+      }
+    },
+    "+15 s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+15 s"
+          }
+        }
+      }
+    },
+    "Retirer 15 secondes de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove 15 seconds of rest"
+          }
+        }
+      }
+    },
+    "Ajouter 15 secondes de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add 15 seconds of rest"
+          }
+        }
+      }
+    },
+    "La série suivante attend que tu la commences" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next set waits for you to start it"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

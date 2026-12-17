@@ -58,6 +58,13 @@ Une vraie séance en salle a montré quatre défauts. La série démarrait toute
 - La bibliothèque d'exercices, les dernières séries, les salles et le repos choisi sont lus une fois par séance, et relus après une écriture de la montre ou une synchro de l'iPhone, plutôt qu'à chaque mise à jour de Santé.
 - Le mot « enchaîner » n'apparaît pas.
 
+### D8 — Le repos en cours se règle et se passe (#1362)
+
+- Pendant le repos, « −15 s » et « +15 s », du même style que les « − » et « + » des charges, déplacent la fin du repos ; le compte à rebours, la vibration des 10 s et celle de la fin suivent. Un repos ne dépasse jamais 10 min après la série.
+- « −15 s » qui ramène le repos à zéro, ou « Passer », termine le repos : la séance attend « Commencer la série », rien ne démarre seul (D1). « Passer » ne vibre pas : c'est un geste, pas une fin qu'on ne voit pas venir.
+- Dans une séance libre, la nouvelle durée devient le repos des séries suivantes, gardée par pas de 15 s comme tout repos ; la liste « Repos » l'affiche parmi les crans. Une routine garde ses propres repos : le réglage ne vaut que pour le repos en cours.
+- « Passer » revient, mais sans lancer la série : D1 reste vrai, le bouton épinglé « Commencer la série » coupe toujours le repos et lance la série.
+
 ## Conséquences
 
 - **Ce qui ne se vérifie qu'en salle** : le geste « Commencer la série » au bon moment, la vibration de fin de repos, la lecture des disques sur une vraie machine, les boutons épinglés et « − » / « + » avec des gants, sur un écran de 40 mm.

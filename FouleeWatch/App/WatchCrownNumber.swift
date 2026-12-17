@@ -58,13 +58,22 @@ struct WatchCrownNumber: View {
                 .font(.footnote.weight(.bold))
                 .frame(width: 24, height: 44)
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .tint(SessionActivity.strength.tint)
+        .strengthNudgeStyle()
         .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
     }
 
     private func move(by delta: Double) {
         value = min(max(value + delta, range.lowerBound), range.upperBound)
+    }
+}
+
+extension View {
+    /// The look of « − » and « + » beside a figure set at the gym (#997): a
+    /// capsule in the strength colour. Also the rest's « −15 s » and
+    /// « +15 s » (#1362).
+    func strengthNudgeStyle() -> some View {
+        buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .tint(SessionActivity.strength.tint)
     }
 }

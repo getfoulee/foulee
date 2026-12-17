@@ -80,6 +80,15 @@ nonisolated public struct RestDuration: Codable, Equatable, Hashable, Sendable {
     /// Before a first session: a minute and a half.
     public static let standard = RestDuration(seconds: 90)
 
+    /// The presets, and `current` among them in order when it is not one:
+    /// a rest lengthened or shortened during a session (#1362) stays
+    /// chosen in the list.
+    public static func choices(including current: RestDuration) -> [RestDuration] {
+        let current = current.clamped
+        guard !presets.contains(current) else { return presets }
+        return (presets + [current]).sorted { $0.seconds < $1.seconds }
+    }
+
     /// The duration clamped to `customRange` and rounded to `customStep`, so
     /// a stored or received value never sets an absurd rest.
     public var clamped: RestDuration {
