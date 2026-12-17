@@ -1,7 +1,8 @@
 import FouleeDesignSystem
+import FouleeDomain
 import SwiftUI
 
-/// The streak, as a flame and a number beside the profile button.
+/// The streak, as a flame and « 34 j » beside the profile button.
 ///
 /// It had a whole card to itself, beside the weather. The number is the part
 /// read every day; the record and the year are one tap away, at the head of
@@ -16,13 +17,23 @@ struct TodayStreakBadge: View {
     var limit = StreakLimit.none
     var onTap: () -> Void
 
+    /// Hidden at 0 (#1309): a bare « 0 » beside a flame greeted every new
+    /// user and said nothing they could act on.
     var body: some View {
+        if streak > 0 {
+            badge
+        }
+    }
+
+    private var badge: some View {
         Button(action: onTap) {
             HStack(spacing: 4) {
                 Image(systemName: FouleeIcon.flame)
                     .scaledSystemFont(size: 20, weight: .semibold)
                     .foregroundStyle(FouleeColor.warning)
-                Text(limit.isAtLeast ? "\(streak)+" : "\(streak)")
+                // « 34 j », the glossary's badge and the widgets' own text: a
+                // bare number did not say it counts days.
+                Text(verbatim: StreakText.days(streak, isAtLeast: limit.isAtLeast))
                     .scaledNumericFont(size: 22, weight: .semibold)
             }
         }
@@ -30,9 +41,9 @@ struct TodayStreakBadge: View {
         // No `.accessibilityElement(children: .ignore)`: on a `Button` it swaps
         // the button's own element for a plain one, and VoiceOver — like the
         // App Store capture querying `buttons` — no longer finds a button.
-        .accessibilityLabel("Série")
+        .accessibilityLabel("Jours d'affilée")
         .accessibilityValue(spokenValue)
-        .accessibilityHint("Ouvre le bilan du mois et ta série")
+        .accessibilityHint("Ouvre le bilan du mois")
         // Same handle the old streak card carried: the App Store capture
         // (issue #235) waits on it as the home's sentinel, then taps it.
         .accessibilityIdentifier(TodayAccessibility.streakCard)
