@@ -86,6 +86,8 @@ struct WatchSessionPager: View {
     var errorMessage: String?
     /// The outing is being saved after « Arrêter » (issue #380).
     var isSaving = false
+    /// « Annuler la séance » is under way (#1324).
+    var isDiscarding = false
     var onTogglePause: () -> Void = {}
     /// « Suivant » of a triathlon (#754).
     var onNextStage: () -> Void = {}
@@ -109,7 +111,7 @@ struct WatchSessionPager: View {
         TabView(selection: $page) {
             WatchSessionControlsPage(
                 metrics: metrics,
-                isSaving: isSaving,
+                isSaving: isEnding,
                 onTogglePause: onTogglePause,
                 onNextStage: onNextStage,
                 onChooseRest: strength.chooseRest,
@@ -154,14 +156,14 @@ struct WatchSessionPager: View {
         // Over every page, not only « Contrôles »: the summary takes seconds to
         // come, and whatever page is on screen has to say the tap was heard.
         .overlay {
-            if isSaving {
-                WatchSavingView(activity: metrics.activity)
+            if isEnding {
+                WatchSavingView(activity: metrics.activity, isDiscarding: isDiscarding)
                     .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: isSaving)
+        .animation(.easeOut(duration: 0.2), value: isEnding)
         // Pause, resume and end, felt as on the iPhone (#919).
-        .sessionHaptics(isSaving ? .ended : metrics.isPaused ? .paused : .running)
+        .sessionHaptics(isEnding ? .ended : metrics.isPaused ? .paused : .running)
         // The session is on: say so on the wrist (#912), the mirror may still
         // be on its way to the iPhone.
         .onAppear { WKInterfaceDevice.current().play(.start) }
@@ -201,7 +203,7 @@ struct WatchSessionPager: View {
         // The pause and the resume aloud (#1143). Not while saving: the end
         // is not a pause.
         .onChange(of: metrics.isPaused) { _, paused in
-            guard !isSaving else { return }
+            guard !isEnding else { return }
             Task { await WatchSpeech.say(paused ? SpokenCue.paused() : SpokenCue.resumed()) }
         }
         // Only while « Journée » is the page on screen (issue #280). Attached
@@ -217,6 +219,9 @@ struct WatchSessionPager: View {
             }
         }
     }
+
+    /// Saved or dropped: the session takes no more touches.
+    private var isEnding: Bool { isSaving || isDiscarding }
 
     /// « Jambes » exists only once the outing has been split (issue #276).
     ///

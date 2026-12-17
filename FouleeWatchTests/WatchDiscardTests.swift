@@ -14,8 +14,19 @@ struct WatchDiscardTests {
         await store.start(activity: .running)
         stub.clock.advance(by: 20)
         #expect(store.canDiscard)
+        var discardingWhileEnding: Bool?
+        var savingWhileEnding: Bool?
+        stub.sendHold = {
+            discardingWhileEnding = store.isDiscarding
+            savingWhileEnding = store.isSaving
+        }
 
         await store.discard()
+
+        // « Annulation… », never « Enregistrement… » (#1324).
+        #expect(try #require(discardingWhileEnding))
+        #expect(savingWhileEnding == false)
+        #expect(store.isDiscarding == false)
 
         #expect(stub.discardCalls == 1)
         #expect(stub.finishCalls == 0)

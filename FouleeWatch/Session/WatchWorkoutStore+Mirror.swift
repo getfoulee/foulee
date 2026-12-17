@@ -17,10 +17,10 @@ import Foundation
 /// outing ending.
 extension WatchWorkoutStore {
     /// The figures a tick or a switch may send: the outing's, while it runs
-    /// and is not being saved. `stop()` sends its own final snapshot, marked
+    /// and is not ending. `stop()` sends its own final snapshot, marked
     /// ended, and nothing may follow it (issue #436).
     var mirrorableMetrics: WatchWorkoutMetrics? {
-        guard case .active(let metrics) = state, !isSaving else { return nil }
+        guard case .active(let metrics) = state, !isEnding else { return nil }
         return metrics
     }
 

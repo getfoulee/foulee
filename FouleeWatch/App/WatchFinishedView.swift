@@ -16,8 +16,12 @@ import SwiftUI
 ///
 /// The main button is pinned below the scroll (ADR 0008), like the home's
 /// « Démarrer »: the map and the kilometres made the summary long enough that
-/// « Terminer » came last. After a failed save, « Réessayer » is the pinned
-/// one and « Terminer » closes the scroll: keeping the outing comes first.
+/// « OK » came last. After a failed save, « Réessayer » is the pinned one and
+/// « Annuler la séance » closes the scroll: keeping the outing comes first.
+///
+/// Dropping an unsaved outing asks first (#1324): it used to be one distracted
+/// touch on « Terminer » away from gone. The result is felt too, `.success`
+/// or `.error` (ADR 0026, D5), on arrival and after each retry.
 struct WatchFinishedView: View {
     let metrics: WatchWorkoutMetrics
     /// The whole outing's path, cut by leg (issues #312, #320). Empty when
@@ -35,8 +39,14 @@ struct WatchFinishedView: View {
     var errorMessage: String?
     /// The outing ended itself before the battery could (issue #614).
     var endedOnLowBattery = false
+    /// A retry is under way (#1324): the button shows it and takes no tap.
+    var isRetrying = false
     var onRetry: () -> Void
     var onDone: () -> Void
+
+    @State private var isConfirmingDrop = false
+    /// Bumped when a result lands, to play its haptic.
+    @State private var resultsFelt = 0
 
     var body: some View {
         ScrollView {
@@ -81,16 +91,32 @@ struct WatchFinishedView: View {
                     reason(reasonText)
                 }
                 if saveFailed {
-                    Button(action: onDone) {
-                        Text("Terminer")
+                    Button(role: .destructive) {
+                        isConfirmingDrop = true
+                    } label: {
+                        Text("Annuler la séance")
                             .frame(maxWidth: .infinity)
                     }
+                    .disabled(isRetrying)
                     .padding(.top, 10)
                 }
             }
             .padding(.horizontal, 8)
         }
         .pinnedAction { primaryButton }
+        .confirmationDialog("Annuler la séance ?", isPresented: $isConfirmingDrop, titleVisibility: .visible) {
+            Button("Annuler la séance", role: .destructive, action: onDone)
+            Button("Réessayer", action: onRetry)
+        } message: {
+            Text("Elle ne sera pas dans Santé.")
+        }
+        .onAppear { resultsFelt += 1 }
+        .onChange(of: isRetrying) { wasRetrying, retrying in
+            if wasRetrying, !retrying { resultsFelt += 1 }
+        }
+        .sensoryFeedback(trigger: resultsFelt) { _, _ in
+            saveFailed ? FouleeHaptic.error : FouleeHaptic.success
+        }
     }
 
     /// What to print under the summary, if anything.
@@ -289,14 +315,26 @@ struct WatchFinishedView: View {
             .padding(.top, 4)
     }
 
-    /// « Réessayer » after a failed save, « Terminer » otherwise.
+    /// « Réessayer » after a failed save, « OK » otherwise; « Enregistrement… »
+    /// with a spinner while a retry runs (#1324).
     private var primaryButton: some View {
         Button(action: saveFailed ? onRetry : onDone) {
-            Text(saveFailed ? "Réessayer" : "Terminer")
-                .frame(maxWidth: .infinity)
+            Group {
+                if isRetrying {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .frame(width: 18, height: 18)
+                        Text("Enregistrement…")
+                    }
+                } else {
+                    Text(saveFailed ? "Réessayer" : "OK")
+                }
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
+        .disabled(isRetrying)
     }
 }
 

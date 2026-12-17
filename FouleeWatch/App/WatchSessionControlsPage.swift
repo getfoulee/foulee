@@ -180,19 +180,25 @@ struct WatchControlButton: View {
 /// (issue #380): ending the workout and writing it, route included, to Santé
 /// takes a few seconds, and a screen that does not move in the meantime reads
 /// as a tap that was missed.
+///
+/// « Annuler la séance » shows « Annulation… » alone (#1324): « Ta sortie part
+/// dans Santé » right after « Rien ne sera enregistré » said the opposite.
 struct WatchSavingView: View {
     /// The sport being saved, for its word (#1023).
     var activity: SessionActivity
+    var isDiscarding = false
 
     var body: some View {
         VStack(spacing: 8) {
             ProgressView()
-            Text("Enregistrement…")
+            Text(isDiscarding ? "Annulation…" : "Enregistrement…")
                 .font(.headline)
-            Text(activity.sport.descriptor.isOuting ? "Ta sortie part dans Santé" : "Ta séance part dans Santé")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            if !isDiscarding {
+                Text(activity.sport.descriptor.isOuting ? "Ta sortie part dans Santé" : "Ta séance part dans Santé")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.black.opacity(0.85))

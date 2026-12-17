@@ -49,7 +49,7 @@ extension WatchWorkoutStore {
     /// « Suivant »: ends the step under way now, whatever its goal. A paused
     /// session resumes first: a step never starts stopped.
     func nextIntervalStep() async {
-        guard case .active = state, !isSaving, var run = intervals, !run.progress.isFinished else { return }
+        guard case .active = state, !isEnding, var run = intervals, !run.progress.isFinished else { return }
         if isPaused { resume() }
         let now = date.now
         let outing = WatchActivityTotals.of(allLegs(at: now), at: now)

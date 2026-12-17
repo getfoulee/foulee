@@ -37,7 +37,7 @@ extension WatchWorkoutStore {
     /// « Suivant »: the next stage, from now. A paused triathlon resumes
     /// first — the clock of a stage never starts stopped. No-op on the run.
     func advanceTriathlon() {
-        guard case .active = state, !isSaving, let next = triathlon?.stage.next else { return }
+        guard case .active = state, !isEnding, let next = triathlon?.stage.next else { return }
         if isPaused { resume() }
         enter(next, at: date.now)
     }

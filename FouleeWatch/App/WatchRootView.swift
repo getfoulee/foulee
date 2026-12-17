@@ -54,6 +54,7 @@ struct WatchRootView: View {
                     route: store.route,
                     errorMessage: store.lastError,
                     isSaving: store.isSaving,
+                    isDiscarding: store.isDiscarding,
                     onTogglePause: { store.isPaused ? store.resume() : store.pause() },
                     onNextStage: { store.advanceTriathlon() },
                     strength: WatchStrengthActions(
@@ -93,6 +94,7 @@ struct WatchRootView: View {
                     // screen, which `reset()` clears on the way there.
                     errorMessage: store.lastError,
                     endedOnLowBattery: store.endedOnLowBattery,
+                    isRetrying: store.isRetrying,
                     onRetry: { Task { await store.retrySave() } },
                     onDone: { store.reset() }
                 )

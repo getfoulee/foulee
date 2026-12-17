@@ -109,7 +109,7 @@ extension WatchWorkoutStore {
     /// Internal so a test can drive it with an explicit clock — `ingest` takes
     /// an `HKLiveWorkoutBuilder`, which no test can build.
     func splitIfDue(at now: Date) async {
-        guard case .active = state, !isSaving,
+        guard case .active = state, !isEnding,
               let pending = pendingSplit,
               // From the decision, never from the back-dated boundary: a
               // switch noticed late would otherwise be cut on arrival, before
