@@ -5,7 +5,8 @@ import FouleeDomain
 /// « J'ai bu un verre » for Siri on the watch (issue #607). The phone's intent
 /// of the same name writes to the phone's Santé; this one writes to the
 /// watch's, without opening the app, through the hydration banner's own path,
-/// and answers as the phone does (`WaterLogOutcome`, #724).
+/// and answers as the phone does (`WaterLogOutcome`, #724). Compiled into the
+/// widget extension too, where the « J'ai bu » control runs it (#1327).
 struct LogWaterIntent: AppIntent {
     static var title: LocalizedStringResource { "J'ai bu un verre" }
     // periphery:ignore - read by the AppIntents runtime, never from code.

@@ -43,6 +43,20 @@ final class WatchTodayStore {
     private(set) var waterDenied = false
     /// Set when the last glass failed to save — cleared on the next success.
     private(set) var hydrationError: String?
+    /// A glass on its way to Santé, or back out of it (#1327): the card feels
+    /// it and greys its buttons at the tap, not when Santé answers.
+    private(set) var glassWrite: GlassWrite?
+    /// The glass just logged, in millilitres, for `undoDuration`: « Annuler »
+    /// takes it back (#1327).
+    private(set) var undoableGlassML: Int?
+
+    enum GlassWrite: Equatable {
+        case adding
+        case removing
+    }
+
+    /// How long « Annuler » stays under a glass just logged (#1327).
+    static let undoDuration: Duration = .seconds(5)
 
     /// Santé, behind a facade a test can fake (#789). It asks for access once
     /// per launch, not at every load and every glass (#1067).
@@ -54,9 +68,13 @@ final class WatchTodayStore {
     /// same race the phone's HydrationStore has — see its `refreshGeneration`).
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var isObservingWater = false
+    /// How the undo window is waited out: a sleep in the app, a gate in a test.
+    @ObservationIgnored private let undoWindow: @Sendable (Duration) async -> Void
+    @ObservationIgnored private var undoExpiry: Task<Void, Never>?
     /// Raw HKError descriptions are technical noise on a watch card — a fixed
     /// message tells the user what matters: it didn't count.
     private static let saveFailedMessage = String(localized: "Verre non enregistré — réessaie")
+    private static let undoFailedMessage = String(localized: "Verre non retiré — retire-le dans Santé")
 
     /// `defaults` and `notifications` are test seams (#1136): the app binds
     /// the App Group and the default center, a test its own of each, so a
@@ -64,10 +82,12 @@ final class WatchTodayStore {
     init(
         health: WatchDayHealth = .live,
         defaults: UserDefaults = WatchSyncStore.sharedDefaults,
-        notifications: NotificationCenter = .default
+        notifications: NotificationCenter = .default,
+        undoWindow: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.health = health
         self.defaults = defaults
+        self.undoWindow = undoWindow
         // The phone's state is a synchronous read of the App Group: taken
         // here, the first frame already shows the real streak and the
         // hydration card instead of « 0 j » and a card that arrives late (#915).
@@ -239,12 +259,15 @@ final class WatchTodayStore {
         // reproducible anyway.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
-        guard health.isAvailable() else { return }
+        guard health.isAvailable(), glassWrite == nil else { return }
+        glassWrite = .adding
+        defer { glassWrite = nil }
         await health.requestAccess()
         switch await health.logGlass(hydrationGlassML) {
-        case .logged:
+        case .logged(let milliliters):
             waterDenied = false
             hydrationError = nil
+            offerUndo(milliliters)
         case .denied:
             waterDenied = true
             return
@@ -256,6 +279,35 @@ final class WatchTodayStore {
         }
         WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.hydration)
         await refreshWater()
+    }
+
+    /// « Annuler » under a glass just logged (#1327): takes it back out of Santé.
+    func undoGlass() async {
+        guard undoableGlassML != nil, glassWrite == nil else { return }
+        undoExpiry?.cancel()
+        undoableGlassML = nil
+        glassWrite = .removing
+        defer { glassWrite = nil }
+        guard await health.removeLastGlass() else {
+            hydrationError = Self.undoFailedMessage
+            return
+        }
+        hydrationError = nil
+        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.hydration)
+        await refreshWater()
+    }
+
+    /// Keep « Annuler » under the glass for `undoDuration`; a newer glass
+    /// starts the wait again.
+    private func offerUndo(_ milliliters: Int) {
+        undoExpiry?.cancel()
+        undoableGlassML = milliliters
+        let wait = undoWindow
+        undoExpiry = Task { [weak self] in
+            await wait(Self.undoDuration)
+            guard !Task.isCancelled else { return }
+            self?.undoableGlassML = nil
+        }
     }
 
     /// Re-read today's water, and nothing else.

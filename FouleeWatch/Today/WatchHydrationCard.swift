@@ -48,6 +48,12 @@ struct WatchHydrationCard: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(FouleeColor.water)
+                // Greyed from the tap until Santé answers (#1327): a second tap
+                // used to log a second glass.
+                .disabled(store.glassWrite != nil)
+                if let glassML = store.undoableGlassML {
+                    undoRow(glassML)
+                }
             }
             if let hydrationError = store.hydrationError {
                 Text(hydrationError)
@@ -58,7 +64,47 @@ struct WatchHydrationCard: View {
         }
         .padding(8)
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .sensoryFeedback(.increase, trigger: store.waterML)
+        // Felt at the tap, not when Santé answers (#1327).
+        .sensoryFeedback(trigger: store.glassWrite) { _, write in
+            switch write {
+            case .adding: .increase
+            case .removing: .decrease
+            case nil: nil
+            }
+        }
+        .sensoryFeedback(.error, trigger: store.hydrationError) { _, error in error != nil }
+        .onChange(of: store.undoableGlassML) { _, glassML in
+            guard let glassML else { return }
+            AccessibilityNotification.Announcement(confirmation(glassML)).post()
+        }
+        .animation(.easeOut(duration: 0.2), value: store.undoableGlassML)
+    }
+
+    /// « Verre noté : +250 ml » and « Annuler », for five seconds after a
+    /// glass (#1327): a glass logged by mistake is taken back in one tap.
+    private func undoRow(_ glassML: Int) -> some View {
+        VStack(spacing: 4) {
+            Text(confirmation(glassML))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                Task { await store.undoGlass() }
+            } label: {
+                Text("Annuler")
+                    .font(.footnote.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(store.glassWrite != nil)
+            .accessibilityLabel("Annuler le verre")
+        }
+        .transition(.opacity)
+    }
+
+    /// The answer Siri and the control give, said the same way here.
+    private func confirmation(_ glassML: Int) -> String {
+        WaterLogOutcome.logged(milliliters: glassML).dialog
     }
 
     private var progress: Double {

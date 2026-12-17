@@ -370,6 +370,16 @@
         }
       }
     },
+    "Annuler le verre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo the glass"
+          }
+        }
+      }
+    },
     "Arrêter" : {
       "localizations" : {
         "en" : {
@@ -536,6 +546,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Returns to your watch's home screen"
+          }
+        }
+      }
+    },
+    "Verre non retiré — retire-le dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass not removed — remove it in Health"
           }
         }
       }

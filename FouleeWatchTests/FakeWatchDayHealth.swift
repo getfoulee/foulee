@@ -12,11 +12,14 @@ final class FakeWatchDayHealth {
     /// Today's water; nil is a read HealthKit refused.
     var water: Double?
     var logOutcome = WaterLogOutcome.logged(milliliters: 250)
+    /// Whether Santé lets the last glass be taken back.
+    var removes = true
 
     private(set) var accessRequests = 0
     private(set) var sumReads: [MetricID] = []
     private(set) var waterReads = 0
     private(set) var loggedGlasses: [Int] = []
+    private(set) var removals = 0
     private(set) var observers: [@Sendable () -> Void] = []
 
     var health: WatchDayHealth {
@@ -36,6 +39,10 @@ final class FakeWatchDayHealth {
                 loggedGlasses.append(milliliters)
                 return logOutcome
             },
+            removeLastGlass: { [self] in
+                removals += 1
+                return removes
+            },
             observeWater: { [self] onChange in observers.append(onChange) }
         )
     }
@@ -54,9 +61,10 @@ extension WatchTodayStore {
     /// The suite is never written to, so it leaves nothing on disk to remove.
     static func isolated(
         health: WatchDayHealth = FakeWatchDayHealth().health,
-        notifications: NotificationCenter = NotificationCenter()
+        notifications: NotificationCenter = NotificationCenter(),
+        undoWindow: @escaping @Sendable (Duration) async -> Void = { _ in }
     ) throws -> WatchTodayStore {
         let suite = try #require(UserDefaults(suiteName: "watch-today-store-\(UUID().uuidString)"))
-        return WatchTodayStore(health: health, defaults: suite, notifications: notifications)
+        return WatchTodayStore(health: health, defaults: suite, notifications: notifications, undoWindow: undoWindow)
     }
 }

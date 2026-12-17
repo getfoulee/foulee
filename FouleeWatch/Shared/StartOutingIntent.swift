@@ -6,6 +6,10 @@ import FouleeDomain
 /// Left empty or set to « Dernier sport », it does what « Démarrer » does:
 /// the last sport starts (#743). The intent only parks the request;
 /// `WatchRootView` owns the session.
+///
+/// Compiled into the widget extension too, so the « Démarrer » control can
+/// name it (#1327); being a foreground intent, the system still runs it in
+/// the app.
 struct StartOutingIntent: AppIntent {
     static var title: LocalizedStringResource { "Commencer une sortie" }
     // periphery:ignore - read by the AppIntents runtime, never from code.
@@ -29,37 +33,7 @@ struct StartOutingIntent: AppIntent {
         for activity: WatchOutingActivity?,
         syncedTo defaults: UserDefaults = WatchSyncStore.sharedDefaults
     ) -> SessionActivity {
-        activity?.activity ?? WatchRootView.sportChoice(syncedTo: defaults).activity
-    }
-}
-
-/// The Action button of the Apple Watch Ultra (issue #607). Its settings list
-/// `suggestedWorkouts`: « Dernier sport » first, which starts what
-/// « Démarrer » would (#743), then one per sport.
-struct StartWorkoutOutingIntent: StartWorkoutIntent {
-    static var title: LocalizedStringResource { "Commencer une sortie" }
-    // periphery:ignore - read by the AppIntents runtime, never from code.
-    /// Hidden from Raccourcis, which already lists `StartOutingIntent`.
-    static var isDiscoverable: Bool { false }
-
-    /// What the Action button's settings list.
-    static var suggestedWorkouts: [StartWorkoutOutingIntent] {
-        WatchOutingActivity.allCases.map { StartWorkoutOutingIntent(style: $0) }
-    }
-
-    @Parameter(title: "Sport")
-    var workoutStyle: WatchOutingActivity
-
-    // periphery:ignore - read by the AppIntents runtime, never from code.
-    var displayRepresentation: DisplayRepresentation {
-        WatchOutingActivity.caseDisplayRepresentations[workoutStyle]
-            ?? DisplayRepresentation(title: "Sortie")
-    }
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        WatchPendingStart.shared.request(StartOutingIntent.activity(for: workoutStyle))
-        return .result()
+        activity?.activity ?? SportChoice.synced(from: defaults).activity
     }
 }
 

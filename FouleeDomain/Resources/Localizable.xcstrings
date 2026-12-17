@@ -519,16 +519,6 @@
         }
       }
     },
-    "C'est noté : +%lld ml d'eau." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noted: +%lld ml of water."
-          }
-        }
-      }
-    },
     "Calories" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -539,6 +529,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Run"
+          }
+        }
+      }
+    },
+    "Verre noté : +%lld ml" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass logged: +%lld ml"
           }
         }
       }

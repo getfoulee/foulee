@@ -8,5 +8,7 @@ struct FouleeWatchWidgetBundle: WidgetBundle {
         WatchStatComplication()
         WatchHydrationComplication()
         WatchStartComplication()
+        WatchLogWaterControl()
+        WatchStartControl()
     }
 }

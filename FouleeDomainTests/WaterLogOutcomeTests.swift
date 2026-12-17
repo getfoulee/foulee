@@ -8,7 +8,7 @@ import Testing
 struct WaterLogOutcomeTests {
     @Test("A logged glass names its size")
     func loggedNamesTheGlass() {
-        #expect(WaterLogOutcome.logged(milliliters: 250).dialog == "C'est noté : +250 ml d'eau.")
+        #expect(WaterLogOutcome.logged(milliliters: 250).dialog == "Verre noté : +250 ml")
     }
 
     @Test("Every failure says what to do, each in its own words")
