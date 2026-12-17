@@ -15,8 +15,9 @@ nonisolated struct WatchDayHealth: Sendable {
     /// trip to Santé.
     var requestAccess: @MainActor () async -> Void
     /// The user explicitly refused writing `dietaryWater`. Read denial is not
-    /// detectable (queries just return zeros, by HealthKit design).
-    var waterWriteDenied: @MainActor () -> Bool
+    /// detectable (queries just return zeros, by HealthKit design). Async:
+    /// Santé answers off the main actor (#1356).
+    var waterWriteDenied: @MainActor () async -> Bool
     /// Today's total of a metric, or nil when HealthKit can't answer.
     var sumToday: @MainActor (_ metric: MetricID) async -> Double?
     /// Today's water in millilitres, or nil when HealthKit can't answer.
@@ -47,7 +48,7 @@ extension WatchDayHealth {
                 access.requested = true
                 _ = try? await store.requestAuthorization(toShare: [waterType], read: readTypes)
             },
-            waterWriteDenied: { store.authorizationStatus(for: waterType) == .sharingDenied },
+            waterWriteDenied: { await WaterLog.writeStatus(store: store) == .sharingDenied },
             sumToday: { metric in await HealthKitTodaySums.sumIfAvailable(metric, store: store) },
             waterToday: {
                 await HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)

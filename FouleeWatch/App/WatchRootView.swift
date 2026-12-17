@@ -12,8 +12,9 @@ struct WatchRootView: View {
     @State private var swimWaitingForPool: SessionActivity?
     /// A sport chosen with « Intervalles » on, waiting for its plan (#880).
     @State private var intervalsWaitingForPlan: SessionActivity?
-    /// The first launch's greeting, before Santé asks for anything (#926).
-    @State private var showsWelcome = WatchRootView.needsWelcome()
+    /// The first launch's greeting, before Santé asks for anything (#926);
+    /// `nil` while Santé is asked, once, off the main actor (#1356).
+    @State private var showsWelcome: Bool? = WatchRootView.welcomeWithoutHealth()
     /// A free strength session waiting for its first set (#949).
     @State private var strengthWaitingForStart: SessionActivity?
     private let pendingStart = WatchPendingStart.shared
@@ -38,11 +39,15 @@ struct WatchRootView: View {
                             onCommand: { command in Task { await phoneSession.send(command) } },
                             onHide: phoneSession.isQuiet(at: context.date) ? { phoneSession.hide() } : nil
                         )
-                    } else if showsWelcome {
+                    } else if showsWelcome == true {
                         WatchWelcomeView {
                             WatchWelcome.markSeen()
                             showsWelcome = false
                         }
+                    } else if showsWelcome == nil {
+                        // A new install only, for as long as Santé takes: the
+                        // home would raise Santé's sheet before the welcome.
+                        ProgressView()
                     } else {
                         idleScreen
                     }
@@ -153,6 +158,10 @@ struct WatchRootView: View {
             }
         }
         .task { await WatchWaterBackgroundDelivery.start() }
+        .task {
+            guard showsWelcome == nil else { return }
+            showsWelcome = await WatchWelcome.isNeeded()
+        }
         // A session that outlived the app first (issue #554): a start the
         // phone asked for must not open a second one beside it. Then a start
         // asked for by the phone (issue #283) or by Siri (#607), drained on
@@ -184,12 +193,13 @@ struct WatchRootView: View {
         if case .active = store.state { true } else { false }
     }
 
-    /// Never in capture mode, whose boards show the home (issue #239).
-    private static func needsWelcome() -> Bool {
+    /// Never in capture mode, whose boards show the home (issue #239). Only
+    /// the stored flag, never Santé: this runs at every init of the view.
+    private static func welcomeWithoutHealth() -> Bool? {
         #if DEBUG
         if WatchScreenshotMode.isActive { return false }
         #endif
-        return WatchWelcome.isNeeded(healthAnswered: WatchWelcome.healthAnswered)
+        return WatchWelcome.known()
     }
 
     /// Home, with nothing in flight here or on the phone.
