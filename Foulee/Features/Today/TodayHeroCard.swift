@@ -44,7 +44,6 @@ struct TodayHeroCard: View {
     /// iOS delivers nothing), so the bell surfaces the real state instead.
     var notificationsDenied: Bool
     var onStart: () -> Void
-    var onSummary: () -> Void
     /// The forecast on the card opens its detail.
     var onWeatherTap: () -> Void = {}
     var onSnooze: (TimeInterval) -> Void
@@ -90,8 +89,7 @@ struct TodayHeroCard: View {
             }
         }
         // 22, not more: on an iPhone SE every extra point of margin comes out
-        // of « Sortie terminée » and « Voir le bilan », which then truncate
-        // and wrap.
+        // of « Sortie terminée » and the links, which then truncate and wrap.
         .padding(22)
         .fouleeGlass(cornerRadius: 28)
         .sheet(isPresented: $isShowingGarminStart) {
@@ -223,8 +221,9 @@ struct TodayHeroCard: View {
         .font(FouleeFont.footnote)
     }
 
-    /// One main gesture on the whole width (#1207), the bell beside it while
-    /// an outing is still to come.
+    /// One main gesture on the whole width (#1207), the bell beside it all day
+    /// (#1313): it used to vanish once the goal was met, so the row changed
+    /// shape under the thumb.
     private var actionRow: some View {
         HStack(spacing: 10) {
             if let mirroring {
@@ -238,15 +237,15 @@ struct TodayHeroCard: View {
                 // « Démarrer » whatever the day (#1305): « Repartir » claimed an
                 // outing the goal alone does not prove.
                 PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
-                if !snapshot.hasWalkedToday {
-                    reminderMenu
-                }
+                reminderMenu
             }
         }
     }
 
     /// The other actions, as links under the main button (#1207): none while
-    /// an outing already runs.
+    /// an outing already runs. The same row all day (#1313), whatever the
+    /// goal: the other device on the left when there is one, « Autre sport »
+    /// on the right. The Bilan has its own doors further down the home.
     private var links: [HeroLink] {
         guard mirroring == nil else { return [] }
         let other = HeroLink(
@@ -255,19 +254,19 @@ struct TodayHeroCard: View {
             identifier: TodayAccessibility.otherSport,
             action: onChooseSport
         )
+        return [otherDevice, other].compactMap(\.self)
+    }
+
+    /// Where else the outing can start: the iPhone when « Démarrer » goes to
+    /// the watch, the Garmin otherwise, nothing without either.
+    private var otherDevice: HeroLink? {
         if canStartOnWatch {
-            return [HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.play, action: onStart), other]
+            return HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.play, action: onStart)
         }
-        if snapshot.hasWalkedToday {
-            return [HeroLink(title: String(localized: "Voir le bilan"), icon: FouleeIcon.sparkle, action: onSummary), other]
+        guard let garminName else { return nil }
+        return HeroLink(title: String(localized: "Sur ma \(garminName)"), icon: FouleeIcon.watch) {
+            isShowingGarminStart = true
         }
-        if let garminName {
-            let garmin = HeroLink(title: String(localized: "Sur ma \(garminName)"), icon: FouleeIcon.watch) {
-                isShowingGarminStart = true
-            }
-            return [garmin, other]
-        }
-        return [other]
     }
 
     /// The pref says on, but iOS won't deliver anything.
@@ -275,16 +274,20 @@ struct TodayHeroCard: View {
 
     private var reminderMenu: some View {
         Menu {
-            Section("Plus tard") {
-                Button {
-                    snooze(30 * 60)
-                } label: {
-                    Label("Dans 30 minutes", systemImage: FouleeIcon.clock)
-                }
-                Button {
-                    snooze(60 * 60)
-                } label: {
-                    Label("Dans 1 heure", systemImage: FouleeIcon.clock)
+            // Nothing to put off once the goal is met (#1313): a snoozed
+            // reminder would then nudge someone who has already moved.
+            if !snapshot.hasWalkedToday {
+                Section("Plus tard") {
+                    Button {
+                        snooze(30 * 60)
+                    } label: {
+                        Label("Dans 30 minutes", systemImage: FouleeIcon.clock)
+                    }
+                    Button {
+                        snooze(60 * 60)
+                    } label: {
+                        Label("Dans 1 heure", systemImage: FouleeIcon.clock)
+                    }
                 }
             }
             if remindersBlocked {
@@ -312,7 +315,9 @@ struct TodayHeroCard: View {
         .menuOrder(.fixed)
         .accessibilityLabel("Rappels de sortie")
         .accessibilityValue(Text(bellAccessibilityValue))
-        .accessibilityHint("Reporter le rappel ou activer les rappels")
+        .accessibilityHint(
+            snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"
+        )
     }
 
 }

@@ -6,7 +6,8 @@ import SwiftUI
 /// The way into the Bilan from the home (issues #344, #346, #350, #363): the
 /// week so far at a glance — a ring per day, Monday first, the minutes, the
 /// goals held — so the card already tells something before it is tapped. A
-/// tap opens the week and its outings; the link under it, the month.
+/// tap opens the week and its outings; the month is one tap away in the
+/// Bilan, so the card no longer carries its own link to it (#1313).
 struct RecapHomeCard: View {
     let goalMinutes: Int
     let activeDays: Set<Weekday>
@@ -15,31 +16,21 @@ struct RecapHomeCard: View {
     let todayMinutes: Int
     /// Where the Bilan zooms from (#918).
     var zoom: Namespace.ID?
-    var onOpen: (RecapPeriod.Kind) -> Void
+    var onOpen: () -> Void
 
     private let store = RecapStore.home
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Button { onOpen(.week) } label: { weekPreview }
-                .buttonStyle(.pressable)
-            Button { onOpen(.month) } label: {
-                HStack(spacing: 4) {
-                    Text("Voir le récap du mois")
-                    Image(systemName: FouleeIcon.chevron)
-                }
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(FouleeColor.accentMid)
-            }
+        Button(action: onOpen) { weekPreview }
             .buttonStyle(.pressable)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .fouleeGlass(cornerRadius: 22)
-        .zoomSource(id: RecapPresentation.zoomID, in: zoom)
-        .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
-            await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
-        }
+            .accessibilityIdentifier(TodayAccessibility.weekCard)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .fouleeGlass(cornerRadius: 22)
+            .zoomSource(id: RecapPresentation.zoomID, in: zoom)
+            .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
+                await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
+            }
     }
 
     private var weekPreview: some View {

@@ -73,7 +73,7 @@ enum ScreenshotCapture {
 
     struct Labels {
         let start, heroWatch, heroGarmin, currentStreak, seeInHealth, stopSession: String
-        let statistics, drankGlass, hydration, glassByGlass, seeSummary: String
+        let statistics, drankGlass, hydration, glassByGlass: String
         let walkAndRun, portions, settings, inProgress, goAgain, close: String
         let stop, outingFinished, finish: String
         /// The onboarding's steps and its Santé switch (#737).
@@ -90,7 +90,7 @@ enum ScreenshotCapture {
             heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "SÉRIE ACTUELLE",
             seeInHealth: "Voir dans Santé", stopSession: "Arrêter",
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
-            glassByGlass: "Verre par verre", seeSummary: "Voir le bilan", walkAndRun: "Marche et course",
+            glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "EN COURS", goAgain: "Démarrer · Marche",
             close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "Terminer",
             next: "Continuer", healthPermission: "Santé (HealthKit)", finishSetup: "Terminer l'installation",
@@ -103,7 +103,7 @@ enum ScreenshotCapture {
             heroGarmin: "Session under way on your Garmin", currentStreak: "CURRENT STREAK",
             seeInHealth: "See in Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
-            glassByGlass: "Glass by glass", seeSummary: "See the recap", walkAndRun: "Walk and run",
+            glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
             portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
             close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "Finish",
             next: "Continue", healthPermission: "Health (HealthKit)", finishSetup: "Finish setup",
@@ -123,6 +123,7 @@ enum ScreenshotCapture {
     enum Card {
         static let streak = "today.card.streak"
         static let weather = "today.card.weather"
+        static let week = "today.card.week"
         static func metric(_ name: String) -> String { "today.card.metric.\(name)" }
     }
 
@@ -238,6 +239,21 @@ extension XCTestCase {
             if element.exists, element.isHittable { return }
             app.swipeDown()
         }
+    }
+
+    /// Open the Bilan on the week from « Ta semaine », at the foot of the home:
+    /// the hero's « Voir le bilan » is gone (#1313). Leaves the home scrolled
+    /// down under the sheet; `scrollHomeToTop` brings it back.
+    func openWeekRecap(_ app: XCUIApplication) {
+        waitForScreen(app.buttons[ScreenshotCapture.Card.streak], "Home")
+        for _ in 0..<4 { app.swipeUp(velocity: .fast) }
+        settleAfterScrolling()
+        tapWhenReady(app.buttons[ScreenshotCapture.Card.week], "Ta semaine")
+    }
+
+    /// Back to the top of the home, where the header and the hero are.
+    func scrollHomeToTop(_ app: XCUIApplication) {
+        for _ in 0..<4 { app.swipeDown(velocity: .fast) }
     }
 
     /// Let a scroll come to rest and its indicator fade out before the shutter

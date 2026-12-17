@@ -101,7 +101,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
     private func openSummary() -> XCUIApplication {
         let app = launchHome()
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.seeSummary), "Voir le bilan")
+        openWeekRecap(app)
         // The link only shows once the Bilan has loaded (issues #348, #350).
         waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
         return app
