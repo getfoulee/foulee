@@ -264,6 +264,56 @@ struct HoldToStopButton: View {
     }
 }
 
+/// The outing's control row: « Arrêter » held, and « Pause » or « Reprendre »
+/// beside it. The phone's own outing and one followed from a watch share it
+/// (#1306), so a brushed tap ends neither. `isPaused` is `nil` where the
+/// outing cannot be paused from here (a Garmin): the stop button stands alone.
+struct LiveSessionControls: View {
+    var isPaused: Bool?
+    var onStop: () -> Void
+    var onTogglePause: () -> Void
+
+    var body: some View {
+        // Bottom-aligned, so « Arrêter » and « Pause » share a line under
+        // buttons of two sizes.
+        HStack(alignment: .bottom, spacing: 28) {
+            // Held about a second, so a brushed tap ends nothing (#1211).
+            HoldToStopButton(action: onStop)
+            if let isPaused {
+                pauseButton(isPaused: isPaused)
+            }
+        }
+    }
+
+    private func pauseButton(isPaused: Bool) -> some View {
+        let icon = isPaused ? FouleeIcon.play : FouleeIcon.pause
+        let label: LocalizedStringResource = isPaused ? "Reprendre" : "Pause"
+        return VStack(spacing: 6) {
+            Button(action: onTogglePause) {
+                Image(systemName: icon)
+                    .font(.system(size: 32, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 80, height: 80)
+                    .background(FouleeColor.accentGradient, in: Circle())
+                    .shadow(color: FouleeColor.accentMid.opacity(0.4), radius: 18, x: 0, y: 6)
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel(Text(label))
+            // Capped like a tab bar's labels, with the system's large content
+            // viewer past it: « Pause » broke in two, and the labels pushed
+            // the ring off screen.
+            .accessibilityShowsLargeContentViewer {
+                Label { Text(label) } icon: { Image(systemName: icon) }
+            }
+            Text(label)
+                .font(FouleeFont.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .cappedTextSize()
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// In a gym, where there is no route (#1230): what a watch adds — the heart
 /// rate and its zones.
 struct LiveWatchHint: View {
