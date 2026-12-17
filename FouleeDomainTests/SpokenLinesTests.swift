@@ -22,6 +22,17 @@ struct SpokenLinesTests {
         #expect(second)
     }
 
+    @Test("A line begun after the last one ended keeps the sound")
+    func newLineNotIdle() {
+        var lines = SpokenLines()
+        #expect(lines.isIdle)
+        lines.begin()
+        _ = lines.end()
+        #expect(lines.isIdle)
+        lines.begin()
+        #expect(!lines.isIdle)
+    }
+
     @Test("A stray end never counts below zero")
     func strayEnd() {
         var lines = SpokenLines()

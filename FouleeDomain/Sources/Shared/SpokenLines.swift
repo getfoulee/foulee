@@ -9,6 +9,10 @@ nonisolated public struct SpokenLines: Sendable {
 
     public mutating func begin() { pending += 1 }
 
+    /// Whether no line is in flight: a new one begun since the last ended
+    /// keeps the audio session (#1358).
+    public var isIdle: Bool { pending == 0 }
+
     /// Whether this was the last line in flight.
     public mutating func end() -> Bool {
         pending = max(0, pending - 1)
