@@ -22,6 +22,8 @@ Avec deux sports, un réglage suffisait : « Marche », « Course » ou « Les d
 
 - « Autre sport » ouvre « Quel sport ? » : « Favoris », puis « Autres sports ». Sur l'iPhone, c'est une ligne sous les boutons qui ouvre une feuille ; sur la montre, il remplace « Marche ou course ? ».
 - **Sur l'iPhone, choisir ne démarre pas** : le choix change le sport que les boutons nomment, pour pouvoir ensuite démarrer sur l'iPhone ou sur la montre (#832). Depuis #1120, il devient aussitôt le dernier sport, pour que la montre nomme le même (choix du propriétaire) ; #916 l'avait fait démarrer aussitôt, #1120 revient au simple choix. **Sur la montre, choisir démarre** : il n'y a qu'un endroit où lancer la séance.
+- **Sur l'iPhone, chaque ligne a aussi son bouton de départ** (#1307) : il lance ce sport là où le lancerait le bouton principal de l'accueil, sur la montre quand elle est jumelée avec Foulée, sinon sur l'iPhone. Un sport se lance ainsi en deux gestes depuis l'accueil. Toucher la ligne reste un simple choix.
+- **Les routines viennent après les sports, et seulement avec une montre** (#1307) : seule la montre les lance. Sans montre, la feuille ne montre que des sports. Dans la feuille, un appui prolongé sur une routine la modifie ; les créer, les renommer, les ranger et les supprimer se fait dans Réglages › Routines.
 - Les favoris remplacent le mode (ADR 0019, D6). Ils se cochent dans Réglages › Activité, « Sports favoris », et dès la première ouverture (« Quels sont tes sports ? », la marche cochée par défaut, choix du propriétaire). Il en reste toujours au moins un. L'iPhone les envoie à la montre (#831).
 - Les favoris ne changent rien à la série : elle compte toutes les activités de Santé, quel que soit ce choix.
 

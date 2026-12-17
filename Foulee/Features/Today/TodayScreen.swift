@@ -21,6 +21,8 @@ struct TodayScreen: View {
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
     @State private var isChoosingSport = false
+    /// The sport a row of « Quel sport ? » started (#1307), until its sheet closes.
+    @State private var pickedStart: SessionActivity?
     /// The cards the statistics and the Bilan zoom out of (#918).
     @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
@@ -134,14 +136,21 @@ struct TodayScreen: View {
                     .preferredColorScheme(preferredScheme)
                 }
             )
-            .sheet(isPresented: $isChoosingSport) {
+            .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
                 SportPickerSheet(
                     sections: store.sportChoice.sections,
                     current: store.startActivity,
+                    canStartOnWatch: mirroredSession.canStartOnWatch,
                     // Choosing only selects (#1120): the home's buttons then
                     // start it on the iPhone or the watch.
                     onChoose: { sport in
                         store.select(sport, preferences: preferences)
+                        isChoosingSport = false
+                    },
+                    // A row's own button starts it (#1307), once the sheet is
+                    // gone: a cover cannot rise from a closing sheet.
+                    onStart: { sport in
+                        pickedStart = sport
                         isChoosingSport = false
                     },
                     onClose: { isChoosingSport = false }
@@ -385,6 +394,14 @@ private extension TodayScreen {
     func startPendingShortcut() {
         guard let request = sessionStartRouter.take(), !isWalking else { return }
         startWalk(request.activity, donates: false)
+    }
+
+    /// A sport « Quel sport ? » started (#1307), where the home's main button would.
+    func startPickedSport() {
+        guard let sport = pickedStart else { return }
+        pickedStart = nil
+        guard mirroredSession.canStartOnWatch else { return startWalk(sport) }
+        startOnWatch(sport)
     }
 
     /// The wrist records a better outing (#283), so the phone hands it the

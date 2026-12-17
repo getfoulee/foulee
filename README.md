@@ -108,7 +108,7 @@ place, each sport's share at its own pace: see
 - The Watch offers a pace tile, the kilometre alert and the Plan page only to sports that use them. It calls a gym or pool session a « séance », never a « sortie ».
 - The home's distance reads « À pied ». « Semaine » and « Mois » mean the calendar week and month on every screen.
 - When the steps are in but the minutes are not, the home says what the streak still needs.
-- The iPhone offers the Watch card and « Planifier un défi » only when they can work. A sport picked in « Quel sport ? » is only selected, on the iPhone and the Watch alike: the home's buttons then start it on either.
+- The iPhone offers the Watch card and « Planifier un défi » only when they can work. A sport picked in « Quel sport ? » is only selected: the home's buttons then start it on either; the round button at the end of its row starts it at once, on the Watch when one is paired. Routines are listed under the sports only with a Watch, which runs them.
 - It asks for motion and location before the clock starts, never during a session. Réglages › Autorisations counts a permission never asked as « à autoriser ».
 
 See [ADR 0030](docs/adr/0030-chaque-ecran-parle-du-sport.md) (French).
