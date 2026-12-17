@@ -56,7 +56,9 @@ sixty-five; each exercise then asks its
 « Objectif », reps and load filled in with last time's. Each set starts on
 « Commencer la série », never on its own; after it, what was done and the
 next set's objective are two separate entries, and the wrist offers a rest
-counted down or another exercise at once. Each phase has one main button
+counted down or another exercise at once. During the rest, « −15 s » and
+« +15 s » move its end (a free session keeps the new length for the next
+rests) and « Passer » ends it; the next set still waits for the person. Each phase has one main button
 pinned at the bottom: « Repos », « Série terminée » or « Commencer la
 série ». One clock per phase: nothing runs
 while waiting, the set counts from 0:00, the rest counts down, and the

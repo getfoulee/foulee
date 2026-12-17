@@ -37,7 +37,10 @@ struct WatchStrengthActions {
     var takeRest: () -> Void = {}
     var switchExercise: (StrengthExerciseID?) -> Void = { _ in }
     var switchToNewExercise: (String) -> Void = { _ in }
+    /// « Passer » during a rest, or its countdown over (#1362).
     var endRest: () -> Void = {}
+    /// « −15 s » / « +15 s » during a rest (#1362).
+    var adjustRest: (TimeInterval) -> Void = { _ in }
     var chooseRest: (RestDuration) -> Void = { _ in }
     var library: () -> StrengthExerciseLibrary = { StrengthExerciseLibrary() }
     var chooseExercise: (StrengthExerciseID?) -> Void = { _ in }
@@ -51,13 +54,14 @@ struct WatchStrengthActions {
 }
 
 /// The rests on offer (#876): one tap chooses, the system's close button
-/// keeps the one in place (ADR 0008).
+/// keeps the one in place (ADR 0008). A rest set with « −15 s » / « +15 s »
+/// (#1362) is listed among them.
 struct WatchRestPicker: View {
     let current: RestDuration
     var onChoose: (RestDuration) -> Void
 
     var body: some View {
-        List(RestDuration.presets, id: \.seconds) { rest in
+        List(RestDuration.choices(including: current), id: \.seconds) { rest in
             Button {
                 onChoose(rest)
             } label: {
@@ -73,6 +77,45 @@ struct WatchRestPicker: View {
             .accessibilityAddTraits(rest == current ? .isSelected : [])
         }
         .navigationTitle("Repos")
+    }
+}
+
+/// « −15 s » and « +15 s » during a rest, styled like the « − » and « + »
+/// of a load, and « Passer » (#1362): the countdown and its buzzes follow,
+/// and a rest brought to zero or skipped waits for « Commencer la série »,
+/// which nothing starts on its own (ADR 0028).
+struct WatchRestAdjuster: View {
+    static let step: TimeInterval = 15
+
+    var onAdjust: (TimeInterval) -> Void
+    var onSkip: () -> Void
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                nudge("−15\u{00A0}s", spoken: "Retirer 15 secondes de repos", by: -Self.step)
+                nudge("+15\u{00A0}s", spoken: "Ajouter 15 secondes de repos", by: Self.step)
+            }
+            Button(action: onSkip) {
+                Label("Passer", systemImage: FouleeIcon.skip)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .strengthNudgeStyle()
+            .accessibilityLabel(Text("Passer le repos"))
+            .accessibilityHint(Text("La série suivante attend que tu la commences"))
+        }
+    }
+
+    private func nudge(_ title: LocalizedStringKey, spoken: LocalizedStringKey, by delta: TimeInterval) -> some View {
+        Button { onAdjust(delta) } label: {
+            Text(title)
+                .font(.footnote.weight(.bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .strengthNudgeStyle()
+        .accessibilityLabel(Text(spoken))
     }
 }
 

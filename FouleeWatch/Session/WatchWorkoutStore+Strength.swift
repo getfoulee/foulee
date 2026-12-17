@@ -53,6 +53,25 @@ extension WatchWorkoutStore {
         switchExercise(to: id)
     }
 
+    /// « −15 s » / « +15 s » during a rest (#1362): the countdown moves, and
+    /// in a free session the new length becomes the rest of the next sets.
+    /// A routine keeps its own rests. Brought to zero, the rest ends.
+    func adjustRest(by delta: TimeInterval) {
+        let rest = strength?.adjustRest(by: delta, at: date.now)
+        if let rest, strength?.plan == nil {
+            RestDurationPreference.write(rest, to: strengthPreferences)
+            strengthReferences = nil
+        }
+        refreshActivityTotals(at: date.now)
+    }
+
+    /// « Passer » during a rest (#1362), or its countdown over: the session
+    /// waits for « Commencer la série », which nothing starts on its own.
+    func endRest() {
+        strength?.endRest(at: date.now)
+        refreshActivityTotals(at: date.now)
+    }
+
     /// The rest the next sets get, kept for the next session.
     func chooseRest(_ rest: RestDuration) {
         RestDurationPreference.write(rest, to: strengthPreferences)
@@ -67,6 +86,7 @@ extension WatchWorkoutStore {
         strength?.advance(to: now)
         guard let tracker = strength else { return nil }
         let restUntil: Date? = if case .rest(_, let until) = tracker.phase { until } else { nil }
+        let restSince: Date? = if case .rest(let since, _) = tracker.phase { since } else { nil }
         let readySince: Date? = if case .ready(let since) = tracker.phase { since } else { nil }
         let awaitsChoice = if case .done = tracker.phase { true } else { false }
         let setStartedAt: Date? = if case .effort(let since) = tracker.phase { since } else { nil }
@@ -75,6 +95,7 @@ extension WatchWorkoutStore {
         return StrengthStatus(
             sets: tracker.sets.count,
             restUntil: restUntil,
+            restSince: restSince,
             readySince: readySince,
             setStartedAt: setStartedAt,
             awaitsChoice: awaitsChoice,

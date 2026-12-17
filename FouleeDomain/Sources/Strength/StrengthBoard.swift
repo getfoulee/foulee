@@ -102,7 +102,7 @@ nonisolated public extension WatchWorkoutMetrics {
     /// it has come down.
     var restRecovery: Int? {
         guard let strength, let restUntil = strength.restUntil, let heartRate else { return nil }
-        let setEnded = restUntil.addingTimeInterval(-strength.rest.seconds)
+        let setEnded = strength.restSince ?? restUntil.addingTimeInterval(-strength.rest.seconds)
         guard let atEnd = heartRateTrace.last(where: { $0.date <= setEnded }) ?? heartRateTrace.first else { return nil }
         let drop = atEnd.bpm - heartRate
         return drop > 0 ? drop : nil

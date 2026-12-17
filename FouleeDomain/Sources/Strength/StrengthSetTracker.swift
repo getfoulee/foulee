@@ -173,6 +173,34 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         }
     }
 
+    /// « −15 s » / « +15 s » (#1362): the rest under way ends `delta` later,
+    /// never more than `RestDuration.customRange.upperBound` after the set.
+    /// Brought to `now` or before, the rest is over and the session waits
+    /// from `now` for the next set: nothing starts on its own (ADR 0028).
+    ///
+    /// Returns the rest's new length, from the end of the set, for the next
+    /// rests; `nil` when the rest ended or outside a rest.
+    @discardableResult
+    public mutating func adjustRest(by delta: TimeInterval, at now: Date) -> RestDuration? {
+        guard case .rest(let since, let until) = phase, now < until else { return nil }
+        let latest = max(since.addingTimeInterval(RestDuration.customRange.upperBound), until)
+        let end = min(until.addingTimeInterval(delta), latest)
+        guard end > now else {
+            phase = .ready(since: now)
+            return nil
+        }
+        phase = .rest(since: since, until: end)
+        return RestDuration(seconds: end.timeIntervalSince(since)).clamped
+    }
+
+    /// « Passer » (#1362), or the countdown reaching zero: the rest ends at
+    /// `now`, or at its planned end if that came first, and the session waits
+    /// for « Commencer la série ». Ignored outside a rest.
+    public mutating func endRest(at now: Date) {
+        guard case .rest(_, let until) = phase else { return }
+        phase = .ready(since: min(now, until))
+    }
+
     /// Ends a rest whose countdown is over: the session waits from the rest's
     /// end, rather than from when the watch noticed, for the next set.
     /// Returns whether it did, so the watch buzzes once.
