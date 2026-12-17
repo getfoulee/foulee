@@ -5,25 +5,25 @@ import WatchKit
 
 /// The pages of a live session, left to right (issues #274, #276, ADR 0008).
 ///
-/// Selection binds to **these cases, never to an index**: « Jambes » only
-/// appears once an outing has changed sport, so the position of everything
-/// after it moves at runtime.
+/// Selection binds to **these cases, never to an index**: « Plan » only
+/// appears for a sport that follows a route, so a position is not a page.
 ///
 /// The Exercice app's order: « Contrôles » to the left of « Séance », which is
 /// the page a session opens on, and « Musique » to its right. Stopping and
 /// pausing are one swipe away in one direction, the music one swipe away in
 /// the other, and a wearer who knows the Exercice app finds both where they
-/// expect them. « Plan » follows (issue #312): it is the page read while
-/// moving, the others are glanced at. « Journée » closes the row, with the
-/// water in it (issue #281): the two answered the same question — how is the
-/// day going — on two pages.
+/// expect them. « Journée », with the water in it (issue #281), comes next:
+/// two swipes from « Séance », where « J'ai bu » used to be four (#1331).
+/// « Plan » (issue #312) closes the row, the one page only some sports have.
+///
+/// « Jambes » (issue #276) is gone from the outing (#1331): the sport already
+/// heads « Séance », and the per-sport breakdown is on the recap.
 nonisolated enum WatchSessionPage: Hashable {
     case controls
     case session
     case music
-    case route
-    case legs
     case day
+    case route
 }
 
 /// Live session screen, split into pages (issue #274).
@@ -76,9 +76,9 @@ nonisolated enum WatchSessionPage: Hashable {
 /// of the very budget this change exists to recover. VoiceOver gets the naming
 /// instead, through `accessibilityLabel` on each page, which costs no pixels.
 /// The later pages carry their own labels in their content — « j de série »,
-/// « / 10 000 pas », the sport at the head of each leg — so none of them has
-/// needed a header either. The rule is not « never a header »: it is that a
-/// header has to buy back the 14–18 pt it costs, and so far the content has.
+/// « / 10 000 pas » — so none of them has needed a header either. The rule
+/// is not « never a header »: it is that a header has to buy back the
+/// 14–18 pt it costs, and so far the content has.
 struct WatchSessionPager: View {
     let metrics: WatchWorkoutMetrics
     let today: WatchTodayStore
@@ -136,6 +136,8 @@ struct WatchSessionPager: View {
                 .tag(WatchSessionPage.session)
             WatchSessionMusicPage()
                 .tag(WatchSessionPage.music)
+            WatchSessionDayPage(today: today)
+                .tag(WatchSessionPage.day)
             // Only for a sport that follows a route (#1021).
             if metrics.showsRoute {
                 WatchSessionRoutePage(
@@ -146,12 +148,6 @@ struct WatchSessionPager: View {
                 )
                     .tag(WatchSessionPage.route)
             }
-            if showsLegs {
-                WatchSessionLegsPage(metrics: metrics)
-                    .tag(WatchSessionPage.legs)
-            }
-            WatchSessionDayPage(today: today)
-                .tag(WatchSessionPage.day)
         }
         .tabViewStyle(.page)
         // Each kilometre, over whatever page is up (issue #382).
@@ -225,17 +221,6 @@ struct WatchSessionPager: View {
 
     /// Saved or dropped: the session takes no more touches.
     private var isEnding: Bool { isSaving || isDiscarding }
-
-    /// « Jambes » exists only once the outing has been split (issue #276).
-    ///
-    /// There is always at least one leg — the one in flight — so a single-leg
-    /// outing would give the page a lone row repeating the clock two pages up.
-    /// It appears at the moment it has something to say, which is the same rule
-    /// `WatchWorkoutMetrics.perSport` already follows on the recap.
-    ///
-    /// Legs are only ever appended during a session, so this never flips back
-    /// to `false` under a reader standing on the page.
-    private var showsLegs: Bool { metrics.legs.count > 1 }
 }
 
 /// The elapsed clock.

@@ -76,61 +76,6 @@ nonisolated public struct WatchWorkoutSegment: Equatable, Sendable, Identifiable
         return max(0, until.timeIntervalSince(start) - pausedDuration - pausing)
     }
 
-    public var distanceKm: Double { distanceMeters / 1_000 }
-
-    /// « 12:04 · 1,2 km · 6'10"/km » — this leg, on one line (issue #276).
-    ///
-    /// **A function, not a property**, and that is not a style choice: the leg
-    /// in flight has no `end`, so both its duration and its pace are functions
-    /// of the instant they are read at. A stored property would have frozen the
-    /// running leg at whatever second it was first drawn — the same defect
-    /// issue #266 fixed on the session clock.
-    ///
-    /// The pace is dropped rather than shown as a placeholder when the leg is
-    /// too short to divide (see `paceText(overKm:)`): a line that ends after
-    /// the distance reads as a leg that has not gone far yet, which is true,
-    /// while « —'—"/km » reads as a broken counter.
-    public func lineText(at now: Date) -> String {
-        [effortText(at: now), rhythmText(at: now)]
-            .compactMap { $0 }
-            .joined(separator: " · ")
-    }
-
-    /// `lineText(at:)` as VoiceOver says it (issue #600): « 12 minutes et
-    /// 4 secondes, 1 kilomètre, 7 minutes et 37 secondes par kilomètre,
-    /// 165 pas par minute ». The written line is read symbol by symbol.
-    public func spokenLineText(at now: Date) -> String {
-        let duration = elapsed(at: now)
-        let cadence = liveCadence.flatMap { spokenCadenceText(stepsPerSecond: $0) }
-            ?? spokenCadenceText(steps: steps, over: duration)
-        return spokenStretchText(duration: duration, distanceKm: distanceKm, cadence: cadence)
-    }
-
-    /// « 12:04 · 1,0 km » — what the leg cost.
-    ///
-    /// Split from the rhythm because the two together outgrow a 40 mm and wrap
-    /// **mid-unit**: the first capture of this row read « 7'37"/ » then « km »,
-    /// and « pas/ » then « min ». That is the « pa/s » of issue #261 by another
-    /// route. Two short lines each fit; one long line does not.
-    public func effortText(at now: Date) -> String {
-        "\(elapsed(at: now).walkClockText) · \(distanceKm.kmText(fractionDigits: 1))"
-    }
-
-    /// « 7'37"/km · 165 pas/min » — how it was run. `nil` when the leg is too
-    /// short to divide for either.
-    ///
-    /// The cadence of the leg in flight is the pedometer's, live (issue #331).
-    /// The average used to stand in for it, and read low in a sawtooth: its
-    /// steps came from HealthKit's last batch while its duration ticked every
-    /// second. A closed leg keeps the average — over a finished stretch it is
-    /// exact.
-    public func rhythmText(at now: Date) -> String? {
-        let duration = elapsed(at: now)
-        let cadence = liveCadence.flatMap(cadenceText(stepsPerSecond:)) ?? cadenceText(steps: steps, over: duration)
-        let parts = [duration.paceText(overKm: distanceKm), cadence].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
     /// Fold several readings of the same session into one list.
     ///
     /// Later lists win per `id`. That is the whole point: the segments are read

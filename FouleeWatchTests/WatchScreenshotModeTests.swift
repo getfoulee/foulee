@@ -222,10 +222,10 @@ struct WatchScreenshotModeTests {
         #expect(metrics.activityTotals.activeCalories == run?.activeCalories)
     }
 
-    /// The « Jambes » board (issue #276) photographs a **split** outing, so the
-    /// seed carries two legs — and they have to add up to the totals the
-    /// « Séance » board shows two pages up. A listing whose own arithmetic does
-    /// not close is one a reviewer can catch.
+    /// The seed is a **split** outing (issue #276), so it carries two legs —
+    /// and they have to add up to the totals the « Séance » board shows.
+    /// Figures whose own arithmetic does not close are ones a reviewer can
+    /// catch.
     @Test("The seeded legs add up to the seeded session, exactly")
     func seededLegsAddUp() {
         let legs = ScreenshotSeed.sessionLegs
