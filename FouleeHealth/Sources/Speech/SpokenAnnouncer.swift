@@ -28,7 +28,8 @@ import FouleeDomain
 public final class SpokenAnnouncer {
     public static let shared = SpokenAnnouncer()
 
-    private let playback = SpokenPlayback()
+    private let clock: any Clock<Duration>
+    private let playback: SpokenPlayback
     private var lines = SpokenLines()
     /// The session being given back after the last line, cancelled by a new one.
     private var release: Task<Void, Never>?
@@ -36,7 +37,10 @@ public final class SpokenAnnouncer {
     private var route = SpokenAudioRoute()
     #endif
 
-    private init() {}
+    private init(clock: any Clock<Duration> = ContinuousClock()) {
+        self.clock = clock
+        playback = SpokenPlayback(clock: clock)
+    }
 
     public func say(_ text: String) async {
         release?.cancel()
@@ -111,7 +115,7 @@ public final class SpokenAnnouncer {
                 )
                 return
             }
-            try? await Task.sleep(for: wait)
+            try? await clock.sleep(for: wait)
         }
     }
 }

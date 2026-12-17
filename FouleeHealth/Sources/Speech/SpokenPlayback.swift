@@ -16,8 +16,14 @@ final class SpokenPlayback {
     private let synthesizer = AVSpeechSynthesizer()
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
+    private let clock: any Clock<Duration>
+    /// What to call when each line in flight ends: once, by the player or by
+    /// its deadline (`SpokenLineDeadline`), whichever comes first.
+    private var playing: [Int: @MainActor () -> Void] = [:]
+    private var nextLine = 0
 
-    init() {
+    init(clock: any Clock<Duration>) {
+        self.clock = clock
         engine.attach(player)
         // A route change stops the engine without finishing the lines it was
         // playing: they are flushed, so the session is still given back. The
@@ -30,13 +36,26 @@ final class SpokenPlayback {
     }
 
     /// Renders and plays `utterance`, then calls `playedBack` once its sound
-    /// is out — at once when it could not be played.
-    func play(_ utterance: AVSpeechUtterance, playedBack: @escaping @MainActor @Sendable () -> Void) async {
+    /// is out — at once when it could not be played, and at its deadline at
+    /// the latest.
+    func play(_ utterance: AVSpeechUtterance, playedBack: @escaping @MainActor () -> Void) async {
+        let line = nextLine
+        nextLine += 1
+        playing[line] = playedBack
         let buffers = await render(utterance)
         let scheduled = await FouleeLog.session.fallback("annonce vocale, lecture") {
-            try schedule(buffers, playedBack: playedBack)
+            try schedule(buffers, line: line)
         }
-        if scheduled != true { playedBack() }
+        guard scheduled == true else { return end(line) }
+        let frames = buffers.reduce(0) { $0 + Int($1.frameLength) }
+        let deadline = SpokenLineDeadline.playback(frames: frames, sampleRate: buffers.first?.format.sampleRate ?? 0)
+        Task { [clock] in
+            try? await clock.sleep(for: deadline)
+            if playing[line] != nil {
+                FouleeLog.session.error("annonce vocale : fin de lecture jamais signalée")
+            }
+            end(line)
+        }
     }
 
     /// Nothing is left to play: frees the output so the session can be
@@ -46,18 +65,28 @@ final class SpokenPlayback {
         engine.stop()
     }
 
+    private func end(_ line: Int) {
+        playing.removeValue(forKey: line)?()
+    }
+
     private func render(_ utterance: AVSpeechUtterance) async -> [AVAudioPCMBuffer] {
         let rendering = SpokenRendering()
-        await withCheckedContinuation { (rendered: CheckedContinuation<Void, Never>) in
-            synthesizer.write(utterance) { @Sendable buffer in
-                if rendering.keep(buffer) { rendered.resume() }
+        let deadline = Task { [clock] in
+            guard (try? await clock.sleep(for: SpokenLineDeadline.rendering)) != nil else { return }
+            if rendering.finish() {
+                FouleeLog.session.error("annonce vocale : rendu jamais terminé")
             }
         }
+        await withCheckedContinuation { (rendered: CheckedContinuation<Void, Never>) in
+            rendering.start(rendered)
+            synthesizer.write(utterance) { @Sendable buffer in rendering.keep(buffer) }
+        }
+        deadline.cancel()
         return rendering.buffers
     }
 
     /// Whether anything was scheduled.
-    private func schedule(_ buffers: [AVAudioPCMBuffer], playedBack: @escaping @MainActor @Sendable () -> Void) throws -> Bool {
+    private func schedule(_ buffers: [AVAudioPCMBuffer], line: Int) throws -> Bool {
         guard let first = buffers.first else { return false }
         if !engine.isRunning {
             // Lines a stopped engine left behind end now, their callbacks with them.
@@ -74,7 +103,7 @@ final class SpokenPlayback {
         }
         if let last = converted.last {
             player.scheduleBuffer(last, completionCallbackType: .dataPlayedBack) { @Sendable _ in
-                Task { @MainActor in playedBack() }
+                Task { @MainActor in self.end(line) }
             }
         }
         player.play()
@@ -103,22 +132,46 @@ nonisolated enum SpokenPlaybackError: Error {
     case unsupportedFormat
 }
 
-/// One line's rendered buffers. `@unchecked Sendable`: written only by the
-/// synthesizer's buffer callbacks, which come one after the other, and read
-/// once the last one has resumed the caller.
+/// One line's rendered buffers, filled on the synthesizer's queue until its
+/// empty last buffer or the rendering deadline. `@unchecked Sendable`: every
+/// field is behind `lock`.
 nonisolated private final class SpokenRendering: @unchecked Sendable {
-    private(set) var buffers: [AVAudioPCMBuffer] = []
+    private let lock = NSLock()
+    private var kept: [AVAudioPCMBuffer] = []
     private var finished = false
+    private var waiting: CheckedContinuation<Void, Never>?
 
-    /// Keeps `buffer`; whether it was the empty one that ends the line, the
-    /// first time only.
-    func keep(_ buffer: AVAudioBuffer) -> Bool {
-        guard !finished else { return false }
-        if let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 {
-            buffers.append(pcm)
-            return false
+    var buffers: [AVAudioPCMBuffer] { lock.withLock { kept } }
+
+    /// Resumes `rendered` once the line is over, at once if it already is.
+    func start(_ rendered: CheckedContinuation<Void, Never>) {
+        let over = lock.withLock {
+            if !finished { waiting = rendered }
+            return finished
         }
-        finished = true
-        return true
+        if over { rendered.resume() }
+    }
+
+    func keep(_ buffer: AVAudioBuffer) {
+        guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 else {
+            finish()
+            return
+        }
+        lock.withLock {
+            if !finished { kept.append(pcm) }
+        }
+    }
+
+    /// Ends the line; whether it was still being rendered.
+    @discardableResult
+    func finish() -> Bool {
+        let (ended, rendered) = lock.withLock { () -> (Bool, CheckedContinuation<Void, Never>?) in
+            guard !finished else { return (false, nil) }
+            finished = true
+            defer { waiting = nil }
+            return (true, waiting)
+        }
+        rendered?.resume()
+        return ended
     }
 }
