@@ -14,18 +14,18 @@ final class JourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Welcome, sports, goal, then Santé switched on and the setup finished:
-    /// the home opens on the seeded day.
+    /// Welcome, sports, goal, then Santé asked and the setup finished: the
+    /// home opens on the seeded day.
     func testOnboarding() {
         let app = launchInCaptureMode(onboarding: true)
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.start), "Commencer")
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, sports")
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, goal")
 
-        let health = app.switches.labeled(ScreenshotCapture.label.healthPermission)
-        tapWhenReady(health, "Santé switch")
-        // The capture double grants Santé; a refusal would turn it back off.
-        waitForValue(health, "1", "Santé switch on")
+        let health = app.buttons.labeled(ScreenshotCapture.label.healthPermission)
+        tapWhenReady(health, "Autoriser Santé")
+        // Asked, the button gives way to « Demandé » (#1314).
+        waitForAbsence(health, "Santé asked")
 
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.finishSetup), "Terminer l'installation")
         waitForScreen(app.buttons[ScreenshotCapture.Card.streak], "Home")
@@ -46,8 +46,8 @@ final class JourneyTests: XCTestCase {
         waitForScreen(app.otherElements["ActivityListView"], "System share sheet")
     }
 
-    private func waitForValue(_ element: XCUIElement, _ value: String, _ description: String) {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+    private func waitForAbsence(_ element: XCUIElement, _ description: String) {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         XCTAssertEqual(
             XCTWaiter.wait(for: [expectation], timeout: ScreenshotCapture.timeout),
             .completed,

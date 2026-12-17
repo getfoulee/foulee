@@ -1,23 +1,34 @@
 import Dependencies
 import FouleeDesignSystem
+import FouleeDomain
+import FouleeHealth
 import SwiftUI
 
-/// Last onboarding screen — Santé, then the watch (#925): the Apple Watch
-/// app and what it does, the Garmin guide, and the iPhone on its own.
+/// Last onboarding screen — Santé and « Mouvements et forme », then the watch
+/// folded behind « J'ai une montre » (#925, #1314).
 ///
-/// Santé alone is asked here: nothing works without it. The position is asked
-/// at the first outing that draws a route, the notifications after the first
-/// session (#757): a prompt the person can judge, at the moment it serves.
+/// Santé and the motion are asked here, so the first outing raises no sheet
+/// but the position (#1314): the position at the first outing that draws a
+/// route, announced on its screen; the notifications after the first session
+/// (#757). Each row's button says « Demandé » once asked, whatever the answer:
+/// HealthKit never says whether a read was refused, so a switch turning green
+/// claimed a grant nobody knew of. « Terminer l'installation » asks what was
+/// not asked yet.
 struct OnboardingPermissionsView: View {
     var onFinish: () -> Void
 
     @Dependency(\.healthMetrics) private var healthMetrics
+    @Dependency(\.motionActivity) private var motionActivity
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // periphery:ignore - read only through `$` bindings. Since Xcode 27,
+    @State private var healthAsked = false
+    @State private var motionAsked = false
+    @State private var isFinishing = false
+    @State private var isShowingGarminGuide = false
+    // periphery:ignore - read only through a `$` binding. Since Xcode 27,
     // `@State` is a macro and Periphery 3.8 no longer counts the projected
     // value as a use of the property (issue #404).
-    @State private var healthGranted = false
-    @State private var isShowingGarminGuide = false
+    @State private var showsWatch = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -42,6 +53,7 @@ struct OnboardingPermissionsView: View {
                 .screenColumn(gutter: 24)
                 .padding(.bottom, 36)
         }
+        .task { motionAsked = motionActivity.access() != .notDetermined }
         .sheet(isPresented: $isShowingGarminGuide) {
             GarminSetupSheet { isShowingGarminGuide = false }
         }
@@ -52,65 +64,71 @@ struct OnboardingPermissionsView: View {
             PermissionRow(
                 systemIcon: FouleeIcon.heart,
                 color: FouleeColor.danger,
-                title: "Santé (HealthKit)",
+                title: "Santé",
                 subtitle: "Pas, distance, calories",
-                isOn: $healthGranted,
-                request: requestHealth
+                askLabel: "Autoriser Santé",
+                isAsked: healthAsked,
+                ask: askHealth
             )
-            Text("TA MONTRE")
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
+            PermissionRow(
+                systemIcon: FouleeIcon.footsteps,
+                color: MetricPalette.steps,
+                title: "Mouvements et forme",
+                subtitle: "Tes pas pendant une séance",
+                askLabel: "Autoriser Mouvements et forme",
+                isAsked: motionAsked,
+                ask: askMotion
+            )
+            watch
                 .padding(.top, 12)
-            appleWatch
-            // A Garmin user's setup happens in Garmin Connect: the guide is
-            // offered right where the watch question comes up.
-            GarminSetupLink { isShowingGarminGuide = true }
-                .padding(14)
-                .fouleeGlass(cornerRadius: 18)
-            Text("Pas de montre ? Ton iPhone enregistre tes séances tout seul.")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 
-    /// Nothing to switch on: the watch app installs with the iPhone's, and
-    /// a decorative toggle that did nothing stood here until #925.
-    private var appleWatch: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(FouleeColor.accentMid.opacity(0.15))
-                .frame(width: 40, height: 40)
-                .overlay {
-                    Image(systemName: FouleeIcon.watch)
-                        .font(.system(size: 22))
-                        .foregroundStyle(FouleeColor.accentMid)
+    /// Folded (#1314): the iPhone records on its own, so the watch is a
+    /// question for those who have one. Nothing to switch on for the Apple
+    /// Watch — its app installs with the iPhone's (#925); a Garmin user's
+    /// setup happens in Garmin Connect, so its guide is offered here.
+    private var watch: some View {
+        DisclosureGroup(isExpanded: $showsWatch.animation(reduceMotion ? nil : .default)) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Apple Watch").font(FouleeFont.headline)
+                    Text("Foulée s'y installe : démarre tes séances au poignet, ton iPhone les suit.")
+                        .font(FouleeFont.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Apple Watch").font(FouleeFont.headline)
-                Text("Foulée s'y installe : démarre tes séances au poignet, ton iPhone les suit.")
-                    .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                GarminSetupLink { isShowingGarminGuide = true }
             }
-            Spacer(minLength: 0)
+            .padding(.top, 14)
+        } label: {
+            HStack(spacing: 12) {
+                PermissionIcon(systemIcon: FouleeIcon.watch, color: FouleeColor.accentMid)
+                Text("J'ai une montre")
+                    .font(FouleeFont.headline)
+                    .foregroundStyle(.primary)
+            }
         }
+        .tint(.secondary)
         .padding(14)
         .fouleeGlass(cornerRadius: 18)
-        .accessibilityElement(children: .combine)
     }
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 20) {
             hint
-            PrimaryButton(title: "Terminer l'installation", systemIcon: nil, action: onFinish)
+            PrimaryButton(title: "Terminer l'installation", systemIcon: nil) {
+                Task { await finish() }
+            }
+            .disabled(isFinishing)
         }
     }
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Connectons\nSanté & ta montre")
+            Text("Connectons\nSanté")
                 .scaledSystemFont(size: 30, weight: .bold)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
@@ -135,53 +153,99 @@ struct OnboardingPermissionsView: View {
         }
     }
 
-    private func requestHealth() async -> Bool {
-        let granted = (try? await healthMetrics.requestAuthorization()) ?? false
-        return granted
+    /// Asks what was not asked yet, then leaves; one tap at a time.
+    private func finish() async {
+        guard !isFinishing else { return }
+        isFinishing = true
+        if !healthAsked { await askHealth() }
+        if !motionAsked { await askMotion() }
+        onFinish()
+    }
+
+    /// « Demandé » once the sheet was shown, granted or not: the system tells
+    /// nothing more. A sheet that could not show still leaves it asked — the
+    /// home asks Santé again at its launch (`TodayStore.bootstrap`).
+    private func askHealth() async {
+        _ = await FouleeLog.session.fallback("autorisation Santé à l'installation") {
+            try await healthMetrics.requestSetupAuthorization()
+        }
+        healthAsked = true
+    }
+
+    private func askMotion() async {
+        _ = await motionActivity.requestAccess()
+        motionAsked = true
     }
 }
 
+/// A permission's figure, in its colour.
+private struct PermissionIcon: View {
+    var systemIcon: String
+    var color: Color
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(color.opacity(0.15))
+            .frame(width: 40, height: 40)
+            .overlay {
+                Image(systemName: systemIcon)
+                    .font(.system(size: 22))
+                    .foregroundStyle(color)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// One permission: « Autoriser » until asked, « Demandé » after (#1314).
 private struct PermissionRow: View {
     var systemIcon: String
     var color: Color
     var title: LocalizedStringResource
     var subtitle: LocalizedStringResource
-    @Binding var isOn: Bool
-    var request: () async -> Bool
+    /// The button's spoken name: « Autoriser » alone says not what.
+    var askLabel: LocalizedStringResource
+    var isAsked: Bool
+    var ask: () async -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(color.opacity(0.15))
-                .frame(width: 40, height: 40)
-                .overlay {
-                    Image(systemName: systemIcon)
-                        .font(.system(size: 22))
-                        .foregroundStyle(color)
-                }
-                .accessibilityHidden(true)
+            PermissionIcon(systemIcon: systemIcon, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(FouleeFont.headline)
-                Text(subtitle).font(FouleeFont.footnote).foregroundStyle(.secondary)
+                Text(subtitle)
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            // Read once, as the switch's name and hint: an unlabelled switch
-            // was announced as « interrupteur » and nothing else.
-            .accessibilityHidden(true)
-            Spacer()
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .accessibilityLabel(Text(title))
-                .accessibilityHint(Text(subtitle))
-                .tint(FouleeColor.success)
-                .onChange(of: isOn) { _, new in
-                    guard new else { return }
-                    Task {
-                        let granted = await request()
-                        if !granted { isOn = false }
-                    }
-                }
+            Spacer(minLength: 8)
+            status
         }
         .padding(14)
         .fouleeGlass(cornerRadius: 18)
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if isAsked {
+            Label("Demandé", systemImage: FouleeIcon.check)
+                .font(FouleeFont.callout.weight(.semibold))
+                .foregroundStyle(ReadablePalette.greenText)
+                .accessibilityLabel(Text("\(Text(title)) : demandé"))
+        } else {
+            Button {
+                Task { await ask() }
+            } label: {
+                Text("Autoriser")
+                    .font(FouleeFont.callout.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 36)
+                    .background(FouleeColor.buttonGradient, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel(Text(askLabel))
+            .accessibilityHint(Text(subtitle))
+        }
     }
 }

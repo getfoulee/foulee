@@ -93,7 +93,7 @@ enum ScreenshotCapture {
             glassByGlass: "Verre par verre", seeSummary: "Voir le bilan", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "EN COURS", goAgain: "Démarrer · Marche",
             close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "Terminer",
-            next: "Continuer", healthPermission: "Santé (HealthKit)", finishSetup: "Terminer l'installation",
+            next: "Continuer", healthPermission: "Autoriser Santé", finishSetup: "Terminer l'installation",
             shareSummary: "Partager le bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
         )
@@ -106,7 +106,7 @@ enum ScreenshotCapture {
             glassByGlass: "Glass by glass", seeSummary: "See the recap", walkAndRun: "Walk and run",
             portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
             close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "Finish",
-            next: "Continue", healthPermission: "Health (HealthKit)", finishSetup: "Finish setup",
+            next: "Continue", healthPermission: "Allow Health", finishSetup: "Finish setup",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
             forecastAtNoon: "Forecast at 12:00"
         )
