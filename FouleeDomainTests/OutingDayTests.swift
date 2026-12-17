@@ -150,6 +150,19 @@ extension OutingDayTests {
         #expect(OutingDay.outing(overlapping: elsewhere, in: days([garmin])) == nil)
     }
 
+    @Test("An outing asked for is kept until a read has it, or comes back without it (#1312)")
+    func pendingOutingStep() {
+        let outing = session(-60, lasting: 30, source: "Foulée")
+        let asked = DateInterval(start: outing.startedAt, end: outing.endedAt)
+        #expect(OutingDay.step(toward: asked, in: nil, isRead: false) == .wait)
+        // What the home kept from before: no trace yet of the outing just ended.
+        #expect(OutingDay.step(toward: asked, in: days([]), isRead: false) == .wait)
+        #expect(OutingDay.step(toward: asked, in: days([outing]), isRead: false) == .open(outing))
+        #expect(OutingDay.step(toward: asked, in: days([outing]), isRead: true) == .open(outing))
+        #expect(OutingDay.step(toward: asked, in: days([]), isRead: true) == .drop)
+        #expect(OutingDay.step(toward: asked, in: nil, isRead: true) == .drop)
+    }
+
     @Test("The period's outings: newest day first, counted and summed, a month cut at five (#1215)")
     func periodOutings() {
         let outings = PeriodOutings(days: days([

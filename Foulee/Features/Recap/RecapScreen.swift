@@ -37,6 +37,8 @@ struct RecapScreen: View {
     @State private var path: [WorkoutSummary] = []
     /// That outing, until the period's outings are read.
     @State private var pendingOuting: DateInterval?
+    /// This opening's own read of Santé is in, beyond what was kept.
+    @State private var hasRead = false
     /// A sheet presented from a sheet doesn't inherit the theme.
     @Environment(\.colorScheme) private var colorScheme
     @Environment(UserPreferences.self) private var preferences
@@ -168,17 +170,23 @@ struct RecapScreen: View {
             }
             .overlay(alignment: .topTrailing) { cornerButtons }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: WorkoutSummary.self) { WorkoutDetailSheet(summary: $0, merging: mergeOptions(for: $0)) {
-                Task { await reload() }
-            } }
+            // Merging or separating closes the detail on the Bilan, read
+            // again with the outing changed (#552).
+            .navigationDestination(for: WorkoutSummary.self) { outing in
+                WorkoutDetailSheet(summary: outing, merging: store.mergeOptions(for: outing) { path = [] }) {
+                    Task { await reload() }
+                }
+            }
         }
-        .onChange(of: content?.outings, initial: true) { _, days in openPendingOuting(in: days) }
+        .onChange(of: content?.outings, initial: true) { openPendingOuting() }
+        .onChange(of: hasRead) { openPendingOuting() }
         .presentationBackground { SheetBackground() }
         .sensoryFeedback(.selection, trigger: period)
         .task {
             let wait = FluidityInterval("Recap data")
             store.seed(from: .home)
             await reload()
+            hasRead = true
             wait.end()
         }
         // Pulled down, as on Aujourd'hui (#919).
@@ -199,33 +207,21 @@ struct RecapScreen: View {
         }
     }
 
-    /// Push the outing a notification announced, once its days are read. Not
-    /// found — Santé dropped it meanwhile — the Bilan itself stays open.
-    private func openPendingOuting(in days: [OutingDay]?) {
-        guard let outing = pendingOuting, let days else { return }
-        pendingOuting = nil
-        if let summary = OutingDay.outing(overlapping: outing, in: days) {
+    /// Push the outing a notification announced, once its days are read:
+    /// not on what was kept from the home, which may not know it yet (#1312).
+    /// Not found by this opening's read — Santé dropped it meanwhile — the
+    /// Bilan itself stays open.
+    private func openPendingOuting() {
+        guard let outing = pendingOuting else { return }
+        switch OutingDay.step(toward: outing, in: content?.outings, isRead: hasRead) {
+        case .open(let summary):
+            pendingOuting = nil
             path = [summary]
+        case .drop:
+            pendingOuting = nil
+        case .wait:
+            break
         }
-    }
-
-    /// What `outing` can be merged with (issue #552). Merging or separating
-    /// closes the detail on the Bilan, read again with the outing changed.
-    private func mergeOptions(for outing: WorkoutSummary) -> OutingMergeOptions {
-        let neighbours = store.mergeNeighbours(of: outing)
-        return OutingMergeOptions(
-            previous: neighbours.previous,
-            next: neighbours.next,
-            isMerged: store.isMerged(outing),
-            merge: { other in
-                path = []
-                Task { await store.merge(outing, with: other) }
-            },
-            separate: {
-                path = []
-                Task { await store.separate(outing) }
-            }
-        )
     }
 
     /// One page back (`-1`) or forward (`1`), within the history. A swipe to

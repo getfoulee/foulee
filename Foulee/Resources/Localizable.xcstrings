@@ -4589,16 +4589,6 @@
         }
       }
     },
-    "Moyenne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average"
-          }
-        }
-      }
-    },
     "Moyenne / jour" : {
       "localizations" : {
         "en" : {
@@ -5969,6 +5959,16 @@
         }
       }
     },
+    "Séance pas encore dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session not in Health yet"
+          }
+        }
+      }
+    },
     "Séance terminée" : {
       "localizations" : {
         "en" : {
@@ -7195,6 +7195,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My intervals"
+          }
+        }
+      }
+    },
+    "Rouvre-la depuis l'accueil dans un instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open it again from the home screen in a moment."
           }
         }
       }

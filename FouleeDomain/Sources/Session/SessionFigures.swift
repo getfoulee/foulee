@@ -156,6 +156,21 @@ nonisolated public enum SessionFigures {
         Array(figures(of: summary, details: details, locale: locale).filter { headlineKinds.contains($0.kind) }.prefix(3))
     }
 
+    /// What the detail's grid adds under its hero (#1312): the figures the
+    /// headline has not already said, without the sets and the efforts, which
+    /// have their own section.
+    public static func remaining(
+        of summary: WorkoutSummary,
+        details: [SessionDetail] = [],
+        steps: Int? = nil,
+        maxSpeedKmh: Double? = nil,
+        locale: Locale = .app
+    ) -> [SessionFigure] {
+        let said = Set(headline(of: summary, details: details, locale: locale).map(\.kind))
+        return figures(of: summary, details: details, steps: steps, maxSpeedKmh: maxSpeedKmh, locale: locale)
+            .filter { !$0.isContent && !said.contains($0.kind) }
+    }
+
     // MARK: - Strength
 
     /// « 18 séries », « 5 exercices », « 4 200 kg ».
