@@ -24,6 +24,9 @@ struct WatchIdleScreen: View {
     /// passed in rather than held here so the route is a function of its
     /// inputs and a test can build both halves.
     var isChoosingActivity: Bool
+    /// A start under way (#1322): the picker stays, disabled, until it ends,
+    /// and « Démarrer » says « Démarrage… ».
+    var isStarting = false
     /// What « Démarrer » starts and what « Autre sport » lists, read from
     /// what the phone synced. `nil` reads the store's copy, decoded when the
     /// phone's state was read rather than on each body pass (#915); a test
@@ -50,6 +53,7 @@ struct WatchIdleScreen: View {
             WatchActivityChoiceView(
                 sections: choice.sections,
                 current: choice.activity,
+                isStarting: isStarting,
                 onChoose: onStart,
                 onChooseIntervals: onChooseIntervals,
                 routines: routines?() ?? today.routines,
@@ -61,6 +65,7 @@ struct WatchIdleScreen: View {
                 store: today,
                 errorMessage: errorMessage,
                 sport: choice.activity,
+                isStarting: isStarting,
                 // Read again at the tap: the phone can push a newer last sport
                 // while this screen sits on the wrist.
                 onStart: { onStart((self.choice?() ?? WatchRootView.sportChoice()).activity) },

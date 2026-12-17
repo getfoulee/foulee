@@ -55,8 +55,9 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var mirrorOffer: Task<Void, Never>?
     /// The change of sport under way, which `stop()` lets end first (#1007).
     @ObservationIgnored var legChange: Task<Void, Never>?
-    /// A start under way, still asking Santé (#1073).
-    @ObservationIgnored var isStarting = false
+    /// A start under way, still asking Santé (#1073). Observed: « Démarrer »
+    /// says « Démarrage… » and the sport picker stays until it ends (#1322).
+    var isStarting = false
     /// Where a start is remembered; a test keeps it off the App Group.
     @ObservationIgnored var recordsStart: (SessionActivity, Date) -> Void = { LastSportRecord.record(of: $0, at: $1) }
     @ObservationIgnored let detection: WatchActivityDetection
@@ -171,6 +172,9 @@ final class WatchWorkoutStore: NSObject {
     /// (#743); this path is the same either way.
     func start(activity: SessionActivity, pool: PoolLength? = nil) async {
         guard case .idle = state else { return }
+        // The last outing's failure must not stay on screen through one that
+        // works (#1322).
+        lastError = nil
         self.pool = pool
         #if DEBUG
         // Capture mode (issue #239): show the seeded session and open nothing.

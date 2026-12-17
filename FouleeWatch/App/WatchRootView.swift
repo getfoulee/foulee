@@ -101,6 +101,10 @@ struct WatchRootView: View {
         .animation(.easeOut(duration: 0.25), value: store.state)
         .animation(.easeOut(duration: 0.25), value: isChoosingActivity)
         .animation(.easeOut(duration: 0.25), value: showsWelcome)
+        // Every start is felt at once (#1322), wherever it was asked from,
+        // and so is a failure, shown above « Démarrer ».
+        .sensoryFeedback(.start, trigger: store.isStarting) { _, starting in starting }
+        .sensoryFeedback(.error, trigger: store.lastError) { _, error in error != nil && store.state == .idle }
         .fullScreenCover(isPresented: Binding(
             get: { swimWaitingForPool != nil },
             set: { if !$0 { swimWaitingForPool = nil } }
@@ -180,6 +184,7 @@ struct WatchRootView: View {
             today: todayStore,
             errorMessage: store.lastError,
             isChoosingActivity: isChoosingActivity,
+            isStarting: store.isStarting,
             onStart: { begin($0) },
             onChooseIntervals: { activity in
                 isChoosingActivity = false
@@ -211,19 +216,32 @@ struct WatchRootView: View {
 
     /// One place a session begins, whatever chose the sport. It becomes the
     /// one « Démarrer » starts next (#743).
+    ///
+    /// The picker, if open, stays until the start is over (#1322).
     private func begin(_ activity: SessionActivity, choosingFirstSet: Bool = true) {
-        isChoosingActivity = false
         // A swim asks for its pool first (#751).
         guard !activity.sport.descriptor.countsPoolLengths else {
+            isChoosingActivity = false
             swimWaitingForPool = activity
             return
         }
         // A free strength session asks for its first set, or starts free (#949).
         guard !choosingFirstSet || !activity.sport.descriptor.capabilities.contains(.sets) else {
+            isChoosingActivity = false
             strengthWaitingForStart = activity
             return
         }
-        Task { await store.start(.plain(activity)) }
+        startSession(.plain(activity))
+    }
+
+    /// Start `request`. The picker, if open, closes once the start is over
+    /// (#1322): a failed one gives the home back, its reason above
+    /// « Démarrer »; a good one leaves the idle route anyway.
+    private func startSession(_ request: WatchStartRequest) {
+        Task {
+            await store.start(request)
+            isChoosingActivity = false
+        }
     }
 
     /// A session with intervals (#880): the plan chosen, kept for the next
@@ -231,26 +249,25 @@ struct WatchRootView: View {
     private func beginIntervals(_ activity: SessionActivity, plan: IntervalPlan) {
         intervalsWaitingForPlan = nil
         IntervalPlanPreference.write(plan, for: activity.sport, to: WatchSyncStore.sharedDefaults)
-        Task { await store.start(.intervals(activity, plan)) }
+        startSession(.intervals(activity, plan))
     }
 
     /// A routine prepared on the iPhone (#884), guided from the first set.
     private func beginRoutine(_ routine: Routine) {
-        isChoosingActivity = false
-        Task { await store.start(.routine(routine)) }
+        startSession(.routine(routine))
     }
 
     /// A free strength session (#949), on the set chosen before it, if any.
     private func beginStrength(_ activity: SessionActivity, opening: StrengthSetDetails?) {
         strengthWaitingForStart = nil
-        Task { await store.start(.strength(activity, opening: opening)) }
+        startSession(.strength(activity, opening: opening))
     }
 
     /// The swim starts in the pool chosen, which the next one offers first.
     private func beginSwim(_ activity: SessionActivity, in pool: PoolLength) {
         swimWaitingForPool = nil
         PoolLengthPreference.write(pool, to: WatchSyncStore.sharedDefaults)
-        Task { await store.start(.swim(activity, pool)) }
+        startSession(.swim(activity, pool))
     }
 
     /// What « Démarrer » starts and « Autre sport » lists (issues #223,

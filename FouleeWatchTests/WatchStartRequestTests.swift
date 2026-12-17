@@ -49,4 +49,51 @@ struct WatchStartRequestTests {
         let metrics = try #require(Self.activeMetrics(of: store))
         #expect(metrics.pool == .standard)
     }
+
+    @Test("The store says it is starting while Santé is asked, and not after (#1322)")
+    func saysItIsStarting() async {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        var startingWhileAsked: Bool?
+        stub.authHold = { startingWhileAsked = store.isStarting }
+
+        await store.start(.plain(.walking))
+
+        #expect(startingWhileAsked == true)
+        #expect(store.isStarting == false)
+    }
+
+    @Test("A failed start stops saying it is starting (#1322)")
+    func aFailedStartEnds() async {
+        let stub = WorkoutHealthKitStub()
+        stub.authError = StubError()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+
+        await store.start(.plain(.walking))
+
+        #expect(store.state == .idle)
+        #expect(store.isStarting == false)
+        #expect(store.lastError == "boom")
+    }
+
+    @Test("A past failure is gone as soon as the next start begins (#1322)")
+    func aNewStartClearsThePastError() async throws {
+        let stub = WorkoutHealthKitStub()
+        stub.authError = StubError()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        await store.start(.plain(.walking))
+        try #require(store.lastError == "boom")
+        stub.authError = nil
+        var errorWhileAsked: String?? = .none
+        stub.authHold = { errorWhileAsked = .some(store.lastError) }
+
+        await store.start(.plain(.walking))
+
+        #expect(errorWhileAsked == .some(nil))
+        #expect(store.lastError == nil)
+        #expect(Self.activeMetrics(of: store) != nil)
+    }
 }
