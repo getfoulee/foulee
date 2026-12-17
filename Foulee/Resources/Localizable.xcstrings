@@ -4251,6 +4251,16 @@
         }
       }
     },
+    "Jours d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days in a row"
+          }
+        }
+      }
+    },
     "Kilomètre %lld" : {
       "localizations" : {
         "en" : {
@@ -4889,12 +4899,12 @@
         }
       }
     },
-    "Ouvre le bilan du mois et ta série" : {
+    "Ouvre le bilan du mois" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the month’s recap and your streak"
+            "value" : "Opens the month’s recap"
           }
         }
       }
@@ -7925,16 +7935,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In your earphones, your watch says your time per kilometre, the pause, the resume and your interval steps."
-          }
-        }
-      }
-    },
-    "%lld+" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld+"
           }
         }
       }

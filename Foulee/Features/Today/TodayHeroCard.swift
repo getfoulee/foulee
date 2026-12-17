@@ -71,10 +71,6 @@ struct TodayHeroCard: View {
     }
 
     var body: some View {
-        // No step / minute pills under the ring: the stats grid below says the
-        // same two numbers with their goals, and saying them twice on one
-        // screen only made it busier. The ring's VoiceOver value still reads
-        // both, so nothing is lost to anyone who cannot see the grid.
         VStack(spacing: 20) {
             // The ring above the text at the accessibility sizes: beside it,
             // the text column was so narrow that « Sortie terminée » broke
@@ -107,48 +103,25 @@ struct TodayHeroCard: View {
         }
     }
 
+    /// The ring and, under it, which ring is which (#1309): two unlabelled
+    /// circles left a first look guessing.
     private var ring: some View {
-        DualProgressRing(outerProgress: stepsProgress, innerProgress: minutesProgress) {
-            ringCenter
-        }
-        .frame(width: 128, height: 128)
-        .overlay {
-            if celebrations > 0 {
-                CelebrationBurst(radius: 100)
-                    .id(celebrations)
+        VStack(spacing: 10) {
+            DualProgressRing(outerProgress: stepsProgress, innerProgress: minutesProgress) {
+                ringCenter
             }
+            .frame(width: 128, height: 128)
+            .overlay {
+                if celebrations > 0 {
+                    CelebrationBurst(radius: 100)
+                        .id(celebrations)
+                }
+            }
+            TodayRingLegend(steps: snapshot.steps, minutes: snapshot.minutes)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Progression du jour")
         .accessibilityValue(ringAccessibilityValue)
-    }
-
-    private var ringAccessibilityValue: Text {
-        let steps = snapshot.steps.groupedText()
-        let stepsGoal = snapshot.stepsGoal.groupedText()
-        return Text("Pas \(steps) sur \(stepsGoal), activité \(snapshot.minutes) sur \(snapshot.minutesGoal) minutes")
-    }
-
-    @ViewBuilder
-    private var ringCenter: some View {
-        if snapshot.hasWalkedToday {
-            VStack(spacing: 2) {
-                Image(systemName: FouleeIcon.check)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(FouleeColor.accentMid)
-                // Inside a 100 pt ring, a larger word runs over the stroke;
-                // the ring's own label already reads it out.
-                Text("Fait")
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .cappedTextSize()
-            }
-        } else {
-            // The sport « Démarrer » starts, the last one done (#1027): a
-            // strength or cycling user no longer sees a walker.
-            Image(systemName: sport.icon)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(FouleeColor.accentMid)
-        }
     }
 
     @ViewBuilder
@@ -421,6 +394,38 @@ extension TodayHeroCard {
             Text("Fenêtre à \(start.clockText)")
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Inside the ring, and its spoken value
+
+extension TodayHeroCard {
+    fileprivate var ringAccessibilityValue: Text {
+        let steps = snapshot.steps.groupedText()
+        let stepsGoal = snapshot.stepsGoal.groupedText()
+        return Text("Pas \(steps) sur \(stepsGoal), activité \(snapshot.minutes) sur \(snapshot.minutesGoal) minutes")
+    }
+
+    @ViewBuilder
+    fileprivate var ringCenter: some View {
+        if snapshot.hasWalkedToday {
+            VStack(spacing: 2) {
+                Image(systemName: FouleeIcon.check)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(FouleeColor.accentMid)
+                // Inside a 100 pt ring, a larger word runs over the stroke;
+                // the ring's own label already reads it out.
+                Text("Fait")
+                    .font(FouleeFont.footnote.weight(.semibold))
+                    .cappedTextSize()
+            }
+        } else {
+            // The sport « Démarrer » starts, the last one done (#1027): a
+            // strength or cycling user no longer sees a walker.
+            Image(systemName: sport.icon)
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(FouleeColor.accentMid)
         }
     }
 }
