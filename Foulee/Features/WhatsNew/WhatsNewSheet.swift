@@ -33,7 +33,8 @@ private struct WhatsNewPresentation: ViewModifier {
     }
 }
 
-/// What changed in this version: one row per change, and a button to go on.
+/// What changed in this version: one row per change, closed by the round
+/// « × » like every sheet that edits nothing (#1319).
 struct WhatsNewSheet: View {
     let release: WhatsNewRelease
     var onClose: () -> Void
@@ -42,21 +43,20 @@ struct WhatsNewSheet: View {
     private let language = Locale.app.language.languageCode?.identifier ?? "fr"
 
     var body: some View {
-        VStack(spacing: 20) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    SheetHeader(eyebrow: "Version \(release.version)", title: "Nouveautés")
-                    ForEach(release.items, id: \.icon) { item in
-                        row(item)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                SheetHeader(eyebrow: "Version \(release.version)", title: "Nouveautés")
+                    .padding(.trailing, 48)
+                ForEach(release.items, id: \.icon) { item in
+                    row(item)
                 }
-                .padding(.top, 32)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            PrimaryButton(title: "C'est noté", action: onClose)
-                .padding(.bottom, 8)
+            .screenColumn(gutter: 24)
+            .padding(.top, 32)
+            .padding(.bottom, 24)
         }
-        .screenColumn(gutter: 24)
+        .scrollBounceBehavior(.basedOnSize)
+        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
     }
 
     private func row(_ item: WhatsNewItem) -> some View {

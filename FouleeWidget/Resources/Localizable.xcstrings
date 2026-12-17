@@ -991,16 +991,6 @@
         }
       }
     },
-    "Une donnée du jour : pas, activité, distance ou calories." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One of today’s figures: steps, activity, distance or calories."
-          }
-        }
-      }
-    },
     "Vélo" : {
       "localizations" : {
         "en" : {
@@ -1027,6 +1017,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance on foot"
+          }
+        }
+      }
+    },
+    "Une donnée du jour, ou tes pas et tes minutes d'activité en anneaux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One of today’s figures, or your steps and activity minutes as rings."
+          }
+        }
+      }
+    },
+    "Pas et minutes d'activité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps and activity minutes"
           }
         }
       }
