@@ -302,7 +302,7 @@ extension UserPreferences {
         if outcome == .pulled { reload() }
     }
 
-    /// Réglages › Réinitialiser (issue #618): every setting back to its
+    /// Réglages › À propos › Réinitialiser (issue #618): every setting back to its
     /// default and every outing merge undone, on this iPhone and, through
     /// iCloud, on the others; then the onboarding again, on this iPhone only.
     /// Nothing in Santé is touched.

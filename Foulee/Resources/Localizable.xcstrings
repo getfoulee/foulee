@@ -194,6 +194,16 @@
         }
       }
     },
+    "%@ · chiffres masqués" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · figures hidden"
+          }
+        }
+      }
+    },
     "%@ · En pause" : {
       "localizations" : {
         "en" : {
@@ -792,6 +802,46 @@
         }
       }
     },
+    "%lld routines" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld routine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld routines"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld routine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld routines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld sorties · %@" : {
       "localizations" : {
         "en" : {
@@ -852,6 +902,26 @@
         }
       }
     },
+    "10 minutes avant ton créneau, sur les jours actifs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 minutes before your time slot, on active days."
+          }
+        }
+      }
+    },
+    "À autoriser : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To allow: %@"
+          }
+        }
+      }
+    },
     "Agrandir" : {
       "localizations" : {
         "en" : {
@@ -878,16 +948,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
-          }
-        }
-      }
-    },
-    "%@ · quand tu veux" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · whenever you like"
           }
         }
       }
@@ -1197,6 +1257,16 @@
         }
       }
     },
+    "Avec une Apple Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an Apple Watch."
+          }
+        }
+      }
+    },
     "Avec une montre : FC et zones" : {
       "localizations" : {
         "en" : {
@@ -1273,6 +1343,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Got it"
+          }
+        }
+      }
+    },
+    "Confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Créneau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time slot"
           }
         }
       }
@@ -1671,46 +1761,6 @@
         }
       }
     },
-    "%lld sports" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sport"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sports"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sport"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sports"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -1762,16 +1812,6 @@
     "10 min" : {
       "localizations" : {},
       "shouldTranslate" : false
-    },
-    "10 minutes avant ta fenêtre, sur les jours actifs." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "10 minutes before your window, on active days."
-          }
-        }
-      }
     },
     "60 min" : {
       "localizations" : {},
@@ -1871,6 +1911,26 @@
         }
       }
     },
+    "Guide Garmin · le reste avec une Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garmin guide · the rest with an Apple Watch"
+          }
+        }
+      }
+    },
+    "Heure du rappel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time"
+          }
+        }
+      }
+    },
     "Impossible de supprimer ce verre — vérifie Santé." : {
       "localizations" : {
         "en" : {
@@ -1911,6 +1971,16 @@
         }
       }
     },
+    "Localisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
     "Maintiens" : {
       "localizations" : {
         "en" : {
@@ -1937,6 +2007,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Measured by %@"
+          }
+        }
+      }
+    },
+    "Mouvements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion"
           }
         }
       }
@@ -1987,6 +2067,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shared route"
+          }
+        }
+      }
+    },
+    "Pause automatique à vélo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-pause on the bike"
           }
         }
       }
@@ -2301,6 +2391,16 @@
         }
       }
     },
+    "Refusé : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied: %@"
+          }
+        }
+      }
+    },
     "Régler l'objectif, le verre et les rappels" : {
       "localizations" : {
         "en" : {
@@ -2311,12 +2411,32 @@
         }
       }
     },
+    "Remet les réglages par défaut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts the settings back to default"
+          }
+        }
+      }
+    },
     "Sans carte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No map"
+          }
+        }
+      }
+    },
+    "Si ton objectif du jour n'est pas atteint." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you haven't reached today's goal."
           }
         }
       }
@@ -2377,6 +2497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Streak: %lld days"
+          }
+        }
+      }
+    },
+    "Ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch"
           }
         }
       }
@@ -2811,16 +2941,6 @@
         }
       }
     },
-    "Pause automatique" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto-pause"
-          }
-        }
-      }
-    },
     "Planifier" : {
       "localizations" : {
         "en" : {
@@ -2941,16 +3061,6 @@
         }
       }
     },
-    "Réglages et fusions, ici et sur iCloud" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings and merges, here and on iCloud"
-          }
-        }
-      }
-    },
     "Réinitialiser" : {
       "localizations" : {
         "en" : {
@@ -3007,16 +3117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete %@"
-          }
-        }
-      }
-    },
-    "Le rappel du soir n'arrive que si ton objectif du jour n'est pas atteint." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The evening reminder only comes if you haven't reached today's goal."
           }
         }
       }
@@ -5309,16 +5409,6 @@
         }
       }
     },
-    "Planning" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule"
-          }
-        }
-      }
-    },
     "Pluie" : {
       "localizations" : {
         "en" : {
@@ -6895,16 +6985,6 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "À %@, si ton objectif du jour n'est pas atteint." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "At %@, if you haven't reached today's goal."
-          }
-        }
-      }
-    },
     "—" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -6915,46 +6995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🔥 New record!"
-          }
-        }
-      }
-    },
-    "%lld refusées" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld denied"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld denied"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld refusée"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld refusées"
-                }
-              }
-            }
           }
         }
       }
@@ -7789,16 +7829,6 @@
         }
       }
     },
-    "%lld à autoriser" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld to allow"
-          }
-        }
-      }
-    },
     "Mouvements et forme compte tes pas pendant une séance." : {
       "localizations" : {
         "en" : {
@@ -7905,16 +7935,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My %@ session with Foulée."
-          }
-        }
-      }
-    },
-    "Annonces vocales" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voice announcements"
           }
         }
       }

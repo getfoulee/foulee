@@ -51,6 +51,14 @@ final class AccessStore {
 enum UnaskedPermission: CaseIterable {
     case motion, location
 
+    /// Its name, for the Réglages home (#1315).
+    var name: String {
+        switch self {
+        case .motion: String(localized: "Mouvements")
+        case .location: String(localized: "Localisation")
+        }
+    }
+
     /// What Foulée does with it, said before the sheet asks.
     var reason: LocalizedStringResource {
         switch self {

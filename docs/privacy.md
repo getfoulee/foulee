@@ -44,7 +44,7 @@ détail de la séance : on y voit où elle a eu lieu, départ et arrivée
 compris. Pour dessiner cette carte, ton iPhone demande à Apple Plans les
 tuiles du quartier parcouru, comme pour toute carte de l'app.
 
-Tu choisis ce que l'image montre, dans Réglages › Apparence › « Parcours
+Tu choisis ce que l'image montre, dans Réglages › Confidentialité › « Parcours
 partagé » : la carte complète, la carte sans les 200 premiers et derniers
 mètres (pour ne pas montrer d'où tu pars, ton domicile par exemple), ou le
 tracé seul, sans carte. Au moment de partager, tu peux aussi mettre une

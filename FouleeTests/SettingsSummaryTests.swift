@@ -5,14 +5,13 @@ import Testing
 
 @Suite("SettingsSummary")
 struct SettingsSummaryTests {
-    @Test("Goals read the favourite sports, minutes and steps")
+    /// #1315: the Planning row joined this one.
+    @Test("Goals read the active days, minutes and steps")
     func goals() {
-        #expect(SettingsSummary.goals(favorites: [.walking], minutesGoal: 20, stepsGoal: 6_000)
-            == "Marche · 20 min · \(6_000.groupedText()) pas")
-        #expect(SettingsSummary.goals(favorites: [.hiking], minutesGoal: 20, stepsGoal: 6_000)
-            == "Randonnée · 20 min · \(6_000.groupedText()) pas")
-        #expect(SettingsSummary.goals(favorites: [.walking, .running, .yoga], minutesGoal: 60, stepsGoal: 10_000)
-            == "3 sports · 1 h · \(10_000.groupedText()) pas")
+        #expect(SettingsSummary.goals(days: Weekday.workWeek, minutesGoal: 20, stepsGoal: 6_000)
+            == "En semaine · 20 min · \(6_000.groupedText()) pas")
+        #expect(SettingsSummary.goals(days: Set(Weekday.allCases), minutesGoal: 60, stepsGoal: 10_000)
+            == "Tous les jours · 1 h · \(10_000.groupedText()) pas")
     }
 
     @Test("Usual day sets are named, others counted", arguments: [
@@ -25,21 +24,6 @@ struct SettingsSummaryTests {
     ] as [(Set<Weekday>, String)])
     func days(days: Set<Weekday>, expected: String) {
         #expect(SettingsSummary.daysText(days) == expected)
-    }
-
-    @Test("Schedule joins the days and the time slot")
-    func schedule() {
-        let summary = SettingsSummary.schedule(
-            days: Weekday.workWeek,
-            slot: TimeOfDay(hour: 11, minute: 30)...TimeOfDay(hour: 13, minute: 5)
-        )
-        #expect(summary == "En semaine · 11:30–13:05")
-    }
-
-    /// #930: no hours to show without a time slot.
-    @Test("Without a time slot, the schedule says « quand tu veux »")
-    func scheduleWithoutSlot() {
-        #expect(SettingsSummary.schedule(days: Weekday.workWeek, slot: nil) == "En semaine · quand tu veux")
     }
 
     @Test("Hydration says off, the goal, then the reminder rhythm")
@@ -76,23 +60,35 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.notifications(activeCount: 3, blockedByIOS: true) == "Coupées dans iOS")
     }
 
-    @Test("Refused permissions count with the right plural, and say nothing before they are read", arguments: [
-        (nil, ""),
-        (0, "Tout est autorisé"),
-        (1, "1 refusée"),
-        (2, "2 refusées")
-    ] as [(Int?, String)])
-    func access(count: Int?, expected: String) {
-        #expect(SettingsSummary.access(refusedCount: count) == expected)
+    /// #1315: « 2 refusées » sent the user looking for which.
+    @Test("Refused permissions are named, and say nothing before they are read")
+    func access() {
+        #expect(SettingsSummary.access(refused: nil).isEmpty)
+        #expect(SettingsSummary.access(refused: []) == "Tout est autorisé")
+        #expect(SettingsSummary.access(refused: [.locationDenied]) == "Refusé : Localisation")
+        let both = ["Localisation", "Mouvements"].formatted(.list(type: .and))
+        #expect(SettingsSummary.access(refused: [.locationDenied, .motionDenied]) == "Refusé : \(both)")
     }
 
-    @Test("A permission never asked is to allow, never « tout est autorisé », and a refusal outranks it", arguments: [
-        (0, 1, "1 à autoriser"),
-        (0, 2, "2 à autoriser"),
-        (1, 1, "1 refusée")
-    ])
-    func unaskedAccess(refused: Int, unasked: Int, expected: String) {
-        #expect(SettingsSummary.access(refusedCount: refused, unaskedCount: unasked) == expected)
+    @Test("A permission never asked is to allow, never « tout est autorisé », and a refusal outranks it")
+    func unaskedAccess() {
+        #expect(SettingsSummary.access(refused: [], unasked: [.motion]) == "À autoriser : Mouvements")
+        #expect(SettingsSummary.access(refused: [.waterWriteDenied], unasked: [.location]) == "Refusé : Eau")
+    }
+
+    @Test("Ta montre counts routines and gyms, or points to Garmin without an Apple Watch")
+    func watch() {
+        #expect(SettingsSummary.watch(hasWatch: false, routineCount: 2, gymCount: 1)
+            == "Guide Garmin · le reste avec une Apple Watch")
+        #expect(SettingsSummary.watch(hasWatch: true, routineCount: 0, gymCount: 0) == "Aucune routine · Aucune salle")
+        #expect(SettingsSummary.watch(hasWatch: true, routineCount: 1, gymCount: 3) == "1 routine · 3 salles")
+    }
+
+    @Test("Confidentialité says the shared route, then whether the Lock Screen hides the figures")
+    func privacy() {
+        #expect(SettingsSummary.privacy(route: .fullMap, hidesFiguresWhenLocked: false) == "Carte complète")
+        #expect(SettingsSummary.privacy(route: .hiddenEnds, hidesFiguresWhenLocked: true)
+            == "Départ et arrivée masqués · chiffres masqués")
     }
 
     /// Water reminders only fire while hydration tracking is on, so they only

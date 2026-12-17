@@ -10,6 +10,9 @@ struct SettingsRow: View {
     var title: LocalizedStringResource
     var summary: String
 
+    /// Greyed with the rest of a disabled section, as a `Toggle` is (#1315).
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
@@ -32,10 +35,24 @@ struct SettingsRow: View {
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
+        .opacity(isEnabled ? 1 : 0.45)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         // The whole line is the hit area, not just its glyphs.
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A Réglages row that opens one of its pages.
+struct SettingsPageLink: View {
+    let page: SettingsPage
+    let summary: String
+
+    var body: some View {
+        NavigationLink(value: page) {
+            SettingsRow(icon: page.icon, tint: page.tint, title: page.title, summary: summary)
+        }
+        .buttonStyle(.pressable)
     }
 }

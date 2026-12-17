@@ -33,7 +33,7 @@ for « Automatique » keep working: see
 **Rides and swims** are measured where the sensors are. The Watch records
 rides outdoors and indoors, reading the speed, cadence and power a Bluetooth
 bike sensor sends, and pauses an outdoor ride by itself at each stop, from the
-GPS speed (Réglages › Objectifs › « Pause automatique » turns it off). The
+GPS speed (Réglages › Ta montre › « Pause automatique à vélo » turns it off). The
 iPhone records an outdoor ride with the GPS alone and says the Watch brings
 the rest. Rides read in km/h. Pool and open-water swims are the Watch's only:
 it asks for the pool's length first, turns the water lock on, and counts
@@ -66,11 +66,11 @@ session's time stays small at the top. Reps and load are large figures set
 with the Digital Crown or « − » and « + » 44 pt high; VoiceOver names the
 exercise and the set to come (« Presse à cuisses, série 3 »). The summary lists each
 exercise and its sets. The sets are also written into the Health workout, so
-the iPhone finds them even when the transfer never arrived. **Gyms** prepared on the iPhone (Réglages › Salles) know what
+the iPhone finds them even when the transfer never arrived. **Gyms** prepared on the iPhone (Réglages › Ta montre › Salles) know what
 their bars and machines weigh empty: the wrist counts the plates added and
 records the total. **Custom intervals**, like Garmin's Intervals button,
 repeat an effort and a recovery that end after a time, a distance or a press
-on « Suivant ». **Routines** prepared on the iPhone (Réglages › Routines) are
+on « Suivant ». **Routines** prepared on the iPhone (Réglages › Ta montre › Routines) are
 guided set by set on the wrist. The iPhone keeps the sets, lets them be
 corrected, and shows each exercise's progress, records and the muscles
 worked in the Bilan: see
@@ -140,7 +140,7 @@ and the week so far: see [ADR 0005](docs/adr/0005-hydratation.md) (French).
 The **time slot** is optional ([ADR 0025](docs/adr/0025-plage-horaire-facultative.md),
 French). Without one — the default for a new install — the home speaks of
 the day's goal, the weather is the current one, and a single evening reminder
-(18:00 by default, set in Réglages › Planning) comes on an active day only
+(18:00 by default, set in Réglages › Notifications, under its switch) comes on an active day only
 while the goal is not reached. With one, the home counts down to it and the
 reminder comes 10 minutes before it; an install from before keeps its slot.
 
@@ -186,7 +186,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A session Foulée wrote, on the iPhone or the Watch, is deleted from its detail with « Supprimer la séance ». The samples taken during it stay in Santé.
 - The iPhone pauses and resumes an Apple Watch session it mirrors.
 - The « Démarrer » complication starts the last sport picked, from the watch face.
-- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Apparence › « Parcours partagé » shows the full map, hides the first and last 200 m, or draws the route alone; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
+- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Confidentialité › « Parcours partagé » shows the full map, hides the first and last 200 m, or draws the route alone; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
 **The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): violet says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
