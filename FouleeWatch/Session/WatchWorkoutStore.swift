@@ -93,10 +93,11 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var liveZone: LiveHeartRateZone?
     /// The curve's last three minutes (#1178), kept across legs.
     @ObservationIgnored var heartRateTrace = HeartRateTrace()
-    /// A confirmed change waiting to become a leg (#265): a leg shorter than
-    /// `minimumLegDuration` is noise, and each costs a permanent workout.
-    /// Dated from the boundary, timed from the decision (#331).
+    /// A confirmed change waiting to become a leg (#265), dated from the
+    /// boundary, timed from the decision (#331).
     @ObservationIgnored var pendingSplit: ActivitySwitchDetector.Switch?
+    /// « Garder » (#1329): no change of sport until the end of the outing.
+    @ObservationIgnored var keepsSport = false
     /// Paused time of the leg in flight, and the pause under way (#384).
     @ObservationIgnored var legPausedDuration: TimeInterval = 0
     @ObservationIgnored var pausedSince: Date?
@@ -342,6 +343,7 @@ final class WatchWorkoutStore: NSObject {
         currentLeg = .zero
         currentLegHeartRate = nil
         pendingSplit = nil
+        keepsSport = false
         resetPause()
         startAutoPause(for: activity, at: start)
         triathlon = nil

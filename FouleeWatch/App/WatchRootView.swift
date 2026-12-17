@@ -85,6 +85,8 @@ struct WatchRootView: View {
                         refresh: { store.refreshNow() }
                     ),
                     onLock: { store.lockScreen() },
+                    onKeepSport: { store.keepSport() },
+                    onDetectSport: { store.detectSportAgain() },
                     onStop: { Task { await store.stop() } },
                     onDiscard: store.canDiscard ? { Task { await store.discard() } } : nil
                 )

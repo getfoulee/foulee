@@ -11,7 +11,8 @@ import SwiftUI
 ///
 /// Laid out as the Exercice app lays its own out (ADR 0008): left of
 /// « Séance », two round buttons side by side, « Arrêter » first and « Pause »
-/// beside it, each named underneath, « Verrouiller » under them (#1326). A
+/// beside it, each named underneath, « Verrouiller » under them (#1326), and
+/// for a walk or a run « Garder » under the lock (#1329). A
 /// wearer who knows the Exercice app reaches for the same place on the same
 /// page.
 struct WatchSessionControlsPage: View {
@@ -29,6 +30,9 @@ struct WatchSessionControlsPage: View {
     var onAddSet: () -> Void = {}
     /// The screen locked against rain, sweat and sleeves (#1326).
     var onLock: () -> Void = {}
+    /// « Garder : Course » and « Détection auto » (#1329).
+    var onKeepSport: () -> Void = {}
+    var onDetectSport: () -> Void = {}
     var onStop: () -> Void
     /// « Annuler la séance » (#1047), while nothing of the session is saved
     /// yet; `nil` hides it.
@@ -73,6 +77,13 @@ struct WatchSessionControlsPage: View {
                 )
                 .accessibilityHint(Text("Tourne la couronne pour déverrouiller"))
                 .disabled(isSaving)
+
+                // A walk or a run (#1329): the wearer overrides the detection
+                // for the rest of the outing, or hands it back.
+                if let gait = metrics.gaitDetection {
+                    gaitControl(gait)
+                        .disabled(isSaving)
+                }
 
                 // A triathlon's next stage (#754), named: « Transition 1 »,
                 // « Vélo »… Under the two, the Exercice app's « Suivant ».
@@ -155,6 +166,28 @@ struct WatchSessionControlsPage: View {
             }
         }
         .sessionPage("Contrôles")
+    }
+
+    @ViewBuilder
+    private func gaitControl(_ gait: GaitDetection) -> some View {
+        switch gait {
+        case .automatic(let recording):
+            WatchControlButton(
+                title: "Garder : \(recording.label)",
+                systemImage: recording.icon,
+                tint: recording.tint,
+                action: onKeepSport
+            )
+            .accessibilityHint(Text("Plus de changement de sport jusqu'à la fin"))
+        case .kept:
+            WatchControlButton(
+                title: "Détection auto",
+                systemImage: FouleeIcon.swap,
+                tint: FouleeColor.onward,
+                action: onDetectSport
+            )
+            .accessibilityHint(Text("Ta montre suit de nouveau ton allure"))
+        }
     }
 }
 

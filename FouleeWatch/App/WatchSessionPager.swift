@@ -97,6 +97,9 @@ struct WatchSessionPager: View {
     var interval = WatchIntervalActions()
     /// « Verrouiller » (#1326).
     var onLock: () -> Void = {}
+    /// « Garder » and « Détection auto » (#1329).
+    var onKeepSport: () -> Void = {}
+    var onDetectSport: () -> Void = {}
     var onStop: () -> Void
     /// « Annuler la séance » (#1047); `nil` once a leg is saved.
     var onDiscard: (() -> Void)?
@@ -121,6 +124,8 @@ struct WatchSessionPager: View {
                 onSkipExercise: strength.skipExercise,
                 onAddSet: strength.addSet,
                 onLock: onLock,
+                onKeepSport: onKeepSport,
+                onDetectSport: onDetectSport,
                 onStop: onStop,
                 onDiscard: onDiscard
             )
@@ -176,6 +181,8 @@ struct WatchSessionPager: View {
         }
         // Then its name, once it held a second (#1323).
         .sportChangeAnnouncement(metrics.activity)
+        // « Garder » and « Détection auto », said and felt (#1329).
+        .gaitDetectionAnnouncement(metrics.gaitDetection)
         // A triathlon's new stage (#754): back to its figures, with a tap.
         .onChange(of: metrics.triathlon?.stage) { page = .session }
         .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)

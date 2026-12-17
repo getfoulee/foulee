@@ -25,6 +25,7 @@ extension WatchWorkoutStore {
         metrics.strength = strengthStatus(at: now)
         metrics.intervals = intervalStatus(at: now, elapsed: outing.elapsed, distance: outing.distanceMeters)
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
+        metrics.gaitDetection = gaitDetection
         metrics.recentPaceSecondsPerKm = recentPace(at: now)
         splitRecorder.record(distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity)
         metrics.splits = splitRecorder.splits

@@ -1,7 +1,7 @@
 # ADR 0002 — Détection automatique marche / course
 
 - **Statut** : acceptée (2026-08). La question « Marche ou course ? » et le sport deviné par l'iPhone (D4, D6) sont remplacés par le sélecteur de sport de l'[ADR 0020](0020-selecteur-de-sport.md) ; la coupure en marche et course sur la montre (D7) reste en vigueur.
-- **Issues** : [#244](https://github.com/getfoulee/foulee/issues/244) (épic), #248, #249, #250, #246, #247, #256, #265, #266, #267, #331
+- **Issues** : [#244](https://github.com/getfoulee/foulee/issues/244) (épic), #248, #249, #250, #246, #247, #256, #265, #266, #267, #331, #1329
 
 ## Contexte
 
@@ -108,6 +108,16 @@ Les deux erreurs ne coûtent pas la même chose. Une course manquée prolonge un
 - **L'allure doit être celle d'une course.** Au moment de couper, `DistanceTrail` mesure la vitesse réelle de la portion, de sa frontière à maintenant. En dessous de **1,8 m/s** (6,5 km/h, 9'14"/km), la course est écartée : la portion reste une marche, l'écran y revient et la détection repart de la marche. Sans distance connue, pas de verdict, car le podomètre a déjà validé la course.
 
 Contrepartie assumée : les accélérations de moins de 45 s (les sprints d'un fractionné court) ne forment plus de portion de course.
+
+### D12 — Le marcheur peut garder son sport (#1329)
+
+Constat de l'audit UX du 17/12/2026 : la détection est muette (D6) et n'avait aucune reprise en main. Un joggeur lent lu comme marcheur ne pouvait que regarder, et la portion restait une marche dans Santé. Décision du propriétaire du 17/12 : ajouter un contrôle.
+
+- **« Garder : Course »** (ou « Garder : Marche ») dans Contrôles, sous « Verrouiller », pour une marche ou une course seulement (`followsGaitChanges`). Il garde le sport **enregistré** par la portion en cours, pas celui que l'écran affiche : si une bascule attend sa confirmation, elle est annulée et l'écran revient au sport gardé. Plus aucune bascule automatique jusqu'à la fin de la sortie.
+- **« Détection auto »** prend sa place et rend la main à la montre. Le détecteur repart **de maintenant**, depuis le sport gardé : aucune frontière ne peut être datée dans le tronçon gardé (D7 rétrodaterait sinon la coupure au milieu).
+- Le choix est **vibré** et **dit** (« Course gardée », « Détection auto ») par la même voix que le changement de sport : l'annonceur si les annonces sont activées, VoiceOver sinon.
+- Le choix vaut pour **la sortie** : une nouvelle sortie repart en détection auto. Il n'est pas gardé si l'app est relancée en pleine sortie (reprise de #554) : la détection repart, ce qui est le comportement d'avant.
+- Les flux de détection continuent pendant ce temps : la cadence affichée et le journal en dépendent. Seule `applySwitch` ignore leurs bascules. Le détecteur pur (`ActivitySwitchDetector`) n'a pas changé, et les traces rejouées (#727) non plus.
 
 ### Journal de détection
 

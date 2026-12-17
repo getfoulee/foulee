@@ -62,6 +62,9 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     /// Everything measured while doing `activity`, since the session started —
     /// not since the last switch. See `WatchActivityTotals`.
     public var activityTotals: WatchActivityTotals = .zero
+    /// « Garder » or « Détection auto » in Contrôles (#1329); `nil` for a
+    /// sport that never switches by itself.
+    public var gaitDetection: GaitDetection?
     /// A triathlon's stage and when it began (#754).
     public var triathlon: TriathlonProgress?
     /// A strength session's sets and rest (#876); `nil` for any other sport.
