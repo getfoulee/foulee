@@ -5,8 +5,9 @@ import WidgetKit
 
 /// One glass of water, logged from outside the home screen: the hydration
 /// banner's « J'ai bu » (`WatchHydrationNotificationCenter`) and Siri's
-/// « J'ai bu un verre » (`LogWaterIntent`, issue #607). Both run without
-/// `WatchTodayStore`, which owns the card, so both tell it through the same
+/// « J'ai bu un verre » (`LogWaterIntent`, issue #607), which the « J'ai bu »
+/// control also runs, from the widget extension (#1327). All run without
+/// `WatchTodayStore`, which owns the card, so they tell it through the same
 /// signals.
 nonisolated enum WatchWaterLog {
     /// Log the phone-synced glass to the watch's HealthKit, then nudge the
@@ -37,4 +38,14 @@ nonisolated enum WatchWaterLog {
             NotificationCenter.default.post(name: name, object: nil)
         }
     }
+}
+
+nonisolated extension Notification.Name {
+    /// Posted (on the main actor) when the "J'ai bu" notification action could
+    /// not save the glass — `WatchTodayStore` owns the card state and would
+    /// otherwise never learn.
+    static let watchHydrationActionFailed = Notification.Name("watchHydrationActionFailed")
+    /// Posted (on the main actor) when the action found water writes denied in
+    /// Health, so the card explains the denial instead of showing a dead button.
+    static let watchHydrationActionDenied = Notification.Name("watchHydrationActionDenied")
 }

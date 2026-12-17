@@ -26,7 +26,7 @@ nonisolated public enum WaterLogOutcome: Equatable, Sendable {
     /// What Siri and Raccourcis say back.
     public var dialog: String {
         switch self {
-        case .logged(let glassML): kitText("C'est noté : +\(glassML) ml d'eau.")
+        case .logged(let glassML): kitText("Verre noté : +\(glassML) ml")
         case .unavailable: kitText("Santé n'est pas disponible sur cet appareil.")
         case .denied:
             kitText("Foulée n'a pas l'autorisation d'écrire dans Santé. Active l'eau dans Santé > Profil > Apps > Foulée.")

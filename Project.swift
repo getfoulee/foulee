@@ -301,9 +301,8 @@ let project = Project(
                     "NSExtensionPointIdentifier": "com.apple.widgetkit-extension"
                 ]
             ]),
-            sources: [
-                "FouleeWatchWidget/**"
-            ],
+            // With the intents its Controls run, declared in each process (#1327).
+            sources: ["FouleeWatchWidget/**", "FouleeWatch/Shared/**"],
             resources: [
                 .glob(
                     pattern: "FouleeWatchWidget/Resources/**",

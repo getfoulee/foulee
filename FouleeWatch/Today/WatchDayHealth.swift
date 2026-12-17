@@ -23,6 +23,9 @@ nonisolated struct WatchDayHealth: Sendable {
     var waterToday: @MainActor () async -> Double?
     /// Writes one glass now, without asking for access first.
     var logGlass: @MainActor (_ milliliters: Int) async -> WaterLogOutcome
+    /// Takes back the last glass `logGlass` wrote (#1327); false when there is
+    /// none, or Santé refused.
+    var removeLastGlass: @MainActor () async -> Bool
     /// Registers `onChange` for every change to `dietaryWater` in Santé,
     /// including water synced in from the iPhone. Never removed.
     var observeWater: @MainActor (_ onChange: @escaping @Sendable () -> Void) -> Void
@@ -34,6 +37,7 @@ extension WatchDayHealth {
     static let live: WatchDayHealth = {
         let store = HKHealthStore()
         let access = AccessOnce()
+        let lastGlass = LastGlass()
         let waterType = HKQuantityType(.dietaryWater)
         let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union([waterType])
         return WatchDayHealth(
@@ -49,7 +53,16 @@ extension WatchDayHealth {
                 await HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
             },
             // The one write both devices share (#1067).
-            logGlass: { milliliters in await WaterLog.logGlass(milliliters, store: store, asksAccess: false) },
+            logGlass: { milliliters in
+                let written = await WaterLog.logGlassSample(milliliters, store: store, asksAccess: false)
+                lastGlass.sample = written.sample
+                return written.outcome
+            },
+            removeLastGlass: {
+                guard let sample = lastGlass.sample else { return false }
+                lastGlass.sample = nil
+                return await WaterLog.remove(sample, store: store)
+            },
             observeWater: { onChange in
                 let query = HKObserverQuery(sampleType: waterType, predicate: nil) { _, completion, _ in
                     onChange()
@@ -64,4 +77,10 @@ extension WatchDayHealth {
 /// Whether Santé was already asked in this process.
 private final class AccessOnce {
     var requested = false
+}
+
+/// The glass « Annuler » would take back (#1327): Santé deletes a sample, not
+/// an amount, and only one this app wrote.
+private final class LastGlass {
+    var sample: HKQuantitySample?
 }

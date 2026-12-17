@@ -163,11 +163,20 @@ struct WatchRootView: View {
             store.forgetStrengthReferences()
         }
         .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
+        // A hydration reminder rings at rest, and only shows mid-outing (#1327).
+        .onChange(of: isRecording, initial: true) { _, recording in
+            WatchHydrationNotificationCenter.shared.setOutingInProgress(recording)
+        }
         // « Démarrer » on the watch face (#1050): what the home's would start.
         .onOpenURL { url in
             guard WatchStartLink.isStart(url) else { return }
             pendingStart.request(Self.sportChoice().activity)
         }
+    }
+
+    /// An outing is under way on the wrist.
+    private var isRecording: Bool {
+        if case .active = store.state { true } else { false }
     }
 
     /// Never in capture mode, whose boards show the home (issue #239).

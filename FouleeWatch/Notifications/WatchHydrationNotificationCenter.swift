@@ -1,17 +1,8 @@
 import FouleeDomain
 import FouleeHealth
 @preconcurrency import HealthKit
+import Synchronization
 @preconcurrency import UserNotifications
-
-nonisolated extension Notification.Name {
-    /// Posted (on the main actor) when the "J'ai bu" notification action could
-    /// not save the glass — `WatchTodayStore` owns the card state and would
-    /// otherwise never learn.
-    static let watchHydrationActionFailed = Notification.Name("watchHydrationActionFailed")
-    /// Posted (on the main actor) when the action found water writes denied in
-    /// Health, so the card explains the denial instead of showing a dead button.
-    static let watchHydrationActionDenied = Notification.Name("watchHydrationActionDenied")
-}
 
 /// Handles taps on the hydration reminder's actions when the banner is shown on
 /// the **watch** (the phone forwards it there when the wrist is up). Without a
@@ -22,12 +13,15 @@ nonisolated extension Notification.Name {
 /// Set as the delegate once at launch (`FouleeWatchApp.init`).
 ///
 /// `@unchecked Sendable` because an `NSObject` subclass can never be checked
-/// `Sendable` (issue #405); its only stored property is an
-/// immutable `HKHealthStore`.
+/// `Sendable` (issue #405); its stored properties are an immutable
+/// `HKHealthStore` and a `Mutex`.
 nonisolated final class WatchHydrationNotificationCenter: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = WatchHydrationNotificationCenter()
 
     private let store = HKHealthStore()
+    /// Whether the wrist is recording an outing, told by `WatchRootView`
+    /// (#1327). Read by `willPresent`, which the system calls off the main actor.
+    private let outingInProgress = Mutex(false)
 
     func configure() {
         UNUserNotificationCenter.current().delegate = self
@@ -48,13 +42,29 @@ nonisolated final class WatchHydrationNotificationCenter: NSObject, UNUserNotifi
         WatchSyncStore.read()?.hydrationSnoozeMinutes ?? 15
     }
 
+    /// An outing starts or ends: its hydration reminders go silent, or ring again.
+    func setOutingInProgress(_ inProgress: Bool) {
+        outingInProgress.withLock { $0 = inProgress }
+    }
+
     /// Show the banner if the watch app is already frontmost when it fires.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .sound])
+        completionHandler(Self.presentation(
+            category: notification.request.content.categoryIdentifier,
+            duringOuting: outingInProgress.withLock { $0 }
+        ))
+    }
+
+    /// A hydration reminder during an outing is a silent banner (#1327): it
+    /// stays readable at a glance, without a ring or a tap in the middle of the
+    /// effort. Anything else, or the same reminder at rest, rings as before.
+    static func presentation(category: String, duringOuting: Bool) -> UNNotificationPresentationOptions {
+        guard duringOuting, category == HydrationNotification.category else { return [.banner, .sound] }
+        return [.banner]
     }
 
     func userNotificationCenter(
