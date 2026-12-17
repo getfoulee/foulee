@@ -27,7 +27,12 @@ final class RecapStore {
     /// The latest outing of the month so far (#913), the one most often
     /// looked at again: the home's « Dernière sortie » (#1208).
     var lastOuting: WorkoutSummary? {
-        outings[.month]?.flatMap(\.workouts).max { $0.startedAt < $1.startedAt }
+        monthWorkouts.max { $0.startedAt < $1.startedAt }
+    }
+    /// The month's sessions so far: whether one was recorded today tells the
+    /// home's « Sortie terminée » from « Objectif atteint » (#1305).
+    var monthWorkouts: [WorkoutSummary] {
+        outings[.month]?.flatMap(\.workouts) ?? []
     }
     /// Each period's water (issue #356); empty while hydration is off, or when
     /// the water could not be read — the recap stands without it.

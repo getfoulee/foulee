@@ -56,7 +56,7 @@ enum ScreenshotMode {
 
     /// Fourth and fifth, optional: an outing is running on an Apple Watch, or
     /// on a Garmin, when the app opens — what the mirror boards photograph.
-    /// One launch each, because the home stops offering « Repartir » once a
+    /// One launch each, because the home stops offering « Démarrer » once a
     /// wrist is recording, and the other boards need it.
     static let watchOutingArgument = "-FouleeScreenshotWatchOuting"
     static let garminOutingArgument = "-FouleeScreenshotGarminOuting"

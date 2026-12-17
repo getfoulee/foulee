@@ -10,7 +10,6 @@ struct StartCapsule: View {
     var sport: SessionActivity
     var canStartOnWatch: Bool
     var watchStart: WatchStart
-    var hasWalkedToday: Bool
     var onStartOnWatch: () -> Void
     var onStart: () -> Void
 
@@ -28,11 +27,7 @@ struct StartCapsule: View {
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Sur l'iPhone")
             } else {
-                PrimaryButton(
-                    title: hasWalkedToday ? "Repartir · \(sport.label)" : "Démarrer · \(sport.label)",
-                    systemIcon: sport.icon,
-                    action: onStart
-                )
+                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
             }
         }
         .padding(8)
