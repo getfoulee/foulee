@@ -103,6 +103,9 @@ struct WatchRootView: View {
                     errorMessage: store.lastError,
                     endedOnLowBattery: store.endedOnLowBattery,
                     isRetrying: store.isRetrying,
+                    isSaving: store.isSaving,
+                    streak: todayStore.streak,
+                    streakIsAtLeast: todayStore.streakIsAtLeast,
                     onRetry: { Task { await store.retrySave() } },
                     onDone: { store.reset() }
                 )

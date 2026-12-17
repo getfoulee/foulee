@@ -21,7 +21,13 @@ import SwiftUI
 ///
 /// Dropping an unsaved outing asks first (#1324): it used to be one distracted
 /// touch on « Terminer » away from gone. The result is felt too, `.success`
-/// or `.error` (ADR 0026, D5), on arrival and after each retry.
+/// or `.error` (ADR 0026, D5), once Santé has answered and after each retry.
+///
+/// It comes as soon as « Arrêter » is touched (#1325), while Santé still
+/// saves: a line under « Bravo » says « Enregistrement… », then « Dans
+/// Santé », with the days in a row when the iPhone sent them; a failure turns
+/// it into « Réessayer ». « OK » waits for Santé, so a failure is never
+/// closed unseen.
 struct WatchFinishedView: View {
     let metrics: WatchWorkoutMetrics
     /// The whole outing's path, cut by leg (issues #312, #320). Empty when
@@ -41,6 +47,12 @@ struct WatchFinishedView: View {
     var endedOnLowBattery = false
     /// A retry is under way (#1324): the button shows it and takes no tap.
     var isRetrying = false
+    /// The first save is under way (#1325): the summary is up, Santé not yet.
+    var isSaving = false
+    /// Days in a row with the goal met, as the iPhone last sent them (#1325);
+    /// 0 when unknown.
+    var streak = 0
+    var streakIsAtLeast = false
     var onRetry: () -> Void
     var onDone: () -> Void
 
@@ -60,6 +72,9 @@ struct WatchFinishedView: View {
                 Text(saveFailed ? notSavedText : "Bravo")
                     .font(saveFailed ? .caption : .headline)
                     .multilineTextAlignment(.center)
+                if !saveFailed {
+                    healthStatus
+                }
                 VStack(spacing: 2) {
                     Text(metrics.elapsed.walkClockText)
                         .scaledNumericFont(size: 22, weight: .semibold)
@@ -110,9 +125,9 @@ struct WatchFinishedView: View {
         } message: {
             Text("Elle ne sera pas dans Santé.")
         }
-        .onAppear { resultsFelt += 1 }
-        .onChange(of: isRetrying) { wasRetrying, retrying in
-            if wasRetrying, !retrying { resultsFelt += 1 }
+        .onAppear { if !isWaitingOnHealth { resultsFelt += 1 } }
+        .onChange(of: isWaitingOnHealth) { wasWaiting, waiting in
+            if wasWaiting, !waiting { resultsFelt += 1 }
         }
         .sensoryFeedback(trigger: resultsFelt) { _, _ in
             saveFailed ? FouleeHaptic.error : FouleeHaptic.success
@@ -334,12 +349,53 @@ struct WatchFinishedView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Color("AccentColor"))
-        .disabled(isRetrying)
+        // « OK » waits for Santé (#1325): closed during the save, a failure
+        // would leave no « Réessayer ».
+        .disabled(isWaitingOnHealth)
         .handGestureShortcut(.primaryAction)
     }
 }
 
 extension WatchFinishedView {
+    /// Santé has not answered yet, on the first save or a retry.
+    fileprivate var isWaitingOnHealth: Bool { isSaving || isRetrying }
+
+    /// « 13 j d'affilée » under « Dans Santé », once saved and when the iPhone
+    /// sent the days in a row (#1325).
+    var streakText: String? {
+        guard !isSaving, !saveFailed, streak > 0 else { return nil }
+        return StreakText.inARow(streak, isAtLeast: streakIsAtLeast)
+    }
+
+    /// « Enregistrement… » until Santé answers, then « Dans Santé » (#1325).
+    fileprivate var healthStatus: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 4) {
+                if isSaving {
+                    ProgressView()
+                        .frame(width: 14, height: 14)
+                    Text("Enregistrement…")
+                } else {
+                    Image(systemName: FouleeIcon.heart)
+                        .foregroundStyle(MetricPalette.heartRate)
+                        .accessibilityHidden(true)
+                    Text("Dans Santé")
+                }
+            }
+            .font(.caption2)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(.quaternary, in: Capsule())
+            .accessibilityElement(children: .combine)
+            if let streakText {
+                Text(streakText)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(spokenStreakText(days: streak, isAtLeast: streakIsAtLeast))
+            }
+        }
+    }
+
     /// Each exercise and its sets, in the order done (#997).
     fileprivate func strengthRecap(_ lines: [StrengthRecapLine]) -> some View {
         VStack(alignment: .leading, spacing: 4) {

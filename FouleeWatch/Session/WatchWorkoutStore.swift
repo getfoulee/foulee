@@ -27,8 +27,8 @@ final class WatchWorkoutStore: NSObject {
 
     private(set) var state: State = .idle
     private(set) var lastError: String?
-    /// From the tap on « Arrêter » until the summary: saving takes seconds, and
-    /// the screen has to say so — and ignore a second tap (issue #380).
+    /// From the tap on « Arrêter » until Santé answers: the summary says so,
+    /// and a second tap is ignored (issues #380, #1325).
     private(set) var isSaving = false
     /// « Annuler la séance » under way (#1047), told apart from a save so the
     /// screen says « Annulation… » (#1324). Set in its own file.
@@ -217,7 +217,8 @@ final class WatchWorkoutStore: NSObject {
     /// End the session, save it, and surface a summary — **the only thing that
     /// ends an outing**. On a save failure the builder is kept alive so
     /// « Réessayer » can finish it. A failed split used to end one too, and it
-    /// cost a real sortie (see `splitLeg`).
+    /// cost a real sortie (see `splitLeg`). The summary comes first, with the
+    /// figures known (#1325); `isSaving` stays on until Santé answers.
     func stop() async {
         guard case .active = state, !isEnding else { return }
         isSaving = true
@@ -233,10 +234,8 @@ final class WatchWorkoutStore: NSObject {
         let end = date.now
         finishTrace()
         // The set under way when « Arrêter » is touched is a set (#1004).
-        if let closed = strength?.close(at: end) {
-            metrics.strength = strengthStatus(at: end)
-            await markSegment(DateInterval(start: closed.start, end: closed.end))
-        }
+        let closedSet = strength?.close(at: end)
+        if closedSet != nil { metrics.strength = strengthStatus(at: end) }
         let detail = sendSessionDetail(endingAt: end)
         // Close the leg in flight so every leg of the outing has an end, and
         // the summary can give each sport its own figures (issue #265).
@@ -246,17 +245,17 @@ final class WatchWorkoutStore: NSObject {
         // No basis: the summary shows the final duration, not a clock that
         // keeps running (issue #266).
         metrics.timerBasis = nil
-        // **Before** the session is torn down: sending needs a live one, and
-        // this is the phone's only word that the outing is over (issue #278).
-        await mirrorNow(metrics, at: end, isEnded: true)
+        state = .ended(metrics, saveFailed: false)
         // No session left is a real state since a failed split stopped ending
         // the outing: every leg before it is already saved.
-        guard let handle = sessionHandle else {
-            state = .ended(metrics, saveFailed: false)
-            return
-        }
+        guard let handle = sessionHandle else { return }
+        // The phone's word that the outing is over (#278), beside the leg's
+        // last writes (#1325), and before the teardown: sending needs a live session.
+        let told = Task { [metrics] in await mirrorNow(metrics, at: end, isEnded: true) }
+        if let closedSet { await markSegment(DateInterval(start: closedSet.start, end: closedSet.end)) }
         await stampClimb(on: handle, from: legStartedAt, to: end)
         await stamp(detail, on: handle)
+        await told.value
         let locations = route.locations
         let saved = await runOrTrap("enregistrement de la séance") {
             try await bounded(Self.saveDeadline) {
@@ -316,19 +315,6 @@ final class WatchWorkoutStore: NSObject {
         state = .active(ScreenshotSeed.watchSessionMetrics)
     }
     #endif
-
-    private func beginSession(activity: SessionActivity) async {
-        let now = date.now
-        outingID = UUID()
-        let leg = OutingLeg(outingID: outingID, index: 0)
-        startTrace(activity: activity, at: now)
-        let handle = await runOrTrap("ouverture de la séance") {
-            try await engine.startSession(of: activity, at: now, leg: leg, delegate: self, pool: pool)
-        }
-        guard let handle else { return }
-        await adopt(handle, activity: activity, legStartedAt: now, after: [])
-        if activity == .triathlon { enter(.swim, at: now) }
-    }
 
     /// Make `handle` the leg in flight of an outing whose earlier legs are
     /// `finished`, and show it. Internal for `recover()` (issue #554).
@@ -465,7 +451,7 @@ extension WatchWorkoutStore {
     ///
     /// - Parameter step: names the call, for the log only. `lastError` keeps
     ///   HealthKit's wording, which reads better on a wrist.
-    private func runOrTrap<T: Sendable>(
+    func runOrTrap<T: Sendable>(
         _ step: StaticString,
         _ body: () async throws -> T
     ) async -> T? {

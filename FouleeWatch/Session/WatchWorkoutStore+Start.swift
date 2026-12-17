@@ -1,5 +1,7 @@
 import FouleeDomain
+import FouleeHealth
 import Foundation
+@preconcurrency import HealthKit
 import WidgetKit
 
 /// What a session starts with (#1073): the sport alone, or with what comes
@@ -44,6 +46,22 @@ extension WatchWorkoutStore {
             await start(activity: activity)
             if let opening { openStrength(with: opening) }
         }
+    }
+
+    /// Opens the first leg of a new outing, once Santé said yes. Here rather
+    /// than in `WatchWorkoutStore.swift`, which had reached the 500 lines
+    /// SwiftLint allows.
+    func beginSession(activity: SessionActivity) async {
+        let now = date.now
+        outingID = UUID()
+        let leg = OutingLeg(outingID: outingID, index: 0)
+        startTrace(activity: activity, at: now)
+        let handle = await runOrTrap("ouverture de la séance") {
+            try await engine.startSession(of: activity, at: now, leg: leg, delegate: self, pool: pool)
+        }
+        guard let handle else { return }
+        await adopt(handle, activity: activity, legStartedAt: now, after: [])
+        if activity == .triathlon { enter(.swim, at: now) }
     }
 }
 
