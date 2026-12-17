@@ -110,8 +110,8 @@ struct DayWidgetView: View {
                         .foregroundStyle(.white.opacity(0.75))
                         .lockScreenFigure()
                 }
-            } else if let detail {
-                Text(detail)
+            } else if departure != nil || snapshot.weatherText != nil {
+                detail
                     .font(.system(size: 12))
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
@@ -120,17 +120,31 @@ struct DayWidgetView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// « Départ dans 25 min · 8° · Ensoleillé ».
-    private var detail: String? {
-        var parts: [String] = []
-        if let start = snapshot.walkWindowStart(on: entry.date) {
-            let minutes = Int(start.timeIntervalSince(entry.date) / 60)
-            parts.append(minutes > 0
-                ? String(localized: "Départ dans \(durationText(minutes: minutes))")
-                : String(localized: "C'est l'heure de bouger"))
+    /// « Départ dans 25 min · 8° · Ensoleillé », the sky's symbol before the
+    /// weather as on the home's top card (#1310).
+    private var detail: some View {
+        HStack(spacing: 4) {
+            if let departure {
+                Text(verbatim: snapshot.weatherText == nil ? departure : "\(departure) ·")
+                    .layoutPriority(1)
+            }
+            if let weather = snapshot.weatherText {
+                if let sky = snapshot.weatherSky {
+                    Image(systemName: sky.glyph)
+                        .accessibilityHidden(true)
+                }
+                Text(weather)
+            }
         }
-        if let weather = snapshot.weatherText { parts.append(weather) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// « Départ dans 25 min », `nil` without a time slot.
+    private var departure: String? {
+        guard let start = snapshot.walkWindowStart(on: entry.date) else { return nil }
+        let minutes = Int(start.timeIntervalSince(entry.date) / 60)
+        return minutes > 0
+            ? String(localized: "Départ dans \(durationText(minutes: minutes))")
+            : String(localized: "C'est l'heure de bouger")
     }
 
     private var buttons: some View {

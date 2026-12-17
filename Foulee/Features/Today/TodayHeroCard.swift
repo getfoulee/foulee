@@ -213,8 +213,11 @@ struct TodayHeroCard: View {
 
     private var weatherLine: some View {
         HStack(spacing: 6) {
-            Image(systemName: FouleeIcon.sun)
-                .foregroundStyle(FouleeColor.warning)
+            // The sky's own symbol (#1310): a sun beside « Pluie » contradicted it.
+            if let sky = snapshot.weather.sky {
+                Image(systemName: sky.glyph)
+                    .foregroundStyle(sky.tint)
+            }
             Text("\(snapshot.weather.temperatureCelsius)° · \(snapshot.weather.condition)")
                 .foregroundStyle(.secondary)
         }
