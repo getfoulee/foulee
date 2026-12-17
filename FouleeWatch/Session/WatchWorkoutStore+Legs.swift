@@ -155,7 +155,8 @@ extension WatchWorkoutStore {
     ///
     /// **A failure here never costs what came before.** Every finished leg is
     /// already its own saved workout. A leg that will not close keeps its
-    /// builder, so « Terminer » can still finish it; a next leg that will not
+    /// builder, so « Terminer » can still finish it — and stays the leg in
+    /// flight, counted once (#1360); a next leg that will not
     /// open leaves the outing going without measure, with the reason on
     /// screen. Nothing but « Terminer » ends an outing: a failed split that
     /// ended one cost a real sortie.
@@ -169,16 +170,22 @@ extension WatchWorkoutStore {
             to: (activity, OutingLeg(outingID: outingID, index: finishedLegs.count + 1)),
             delegate: self
         )
-        finishedLegs.append(legInFlight(endingAt: boundary))
         switch change {
         case .notClosed(let error):
             trap("fermeture de la jambe", error)
             FouleeLog.session.error("jambe non fermée, la sortie continue")
+            // Not saved, so not finished (#1360): its builder still counts from
+            // the same start, and a copy among the saved legs counted it twice.
+            // The screen goes back to the sport it is still recording.
+            currentActivity = legActivity
+            refreshActivityTotals(at: date.now)
         case .notOpened(let error):
+            finishedLegs.append(legInFlight(endingAt: boundary))
             sessionHandle = nil
             trap("ouverture de la jambe suivante", error)
             FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
         case .changed(let next):
+            finishedLegs.append(legInFlight(endingAt: boundary))
             sessionHandle = next
             // The leg in flight is the new one before anything is awaited
             // (#1357): the new builder's readings are accepted from here, and
