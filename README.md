@@ -490,6 +490,33 @@ secrets the workflows need.
 - **Watch screens** — one main action per screen, pinned at the bottom; a choice closes with the system's close button; session pages follow the Exercice app's order ([ADR 0008](docs/adr/0008-interface-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it with `@Dependency(\.date)` / `\.continuousClock`, on the phone and the watch alike; a precondition is `try #require(…)`, not a `guard` that records an issue and returns; nothing sleeps: a test waits for the condition it checks
 - **Icons and colours** — named in `FouleeIcon` and `FouleeColor`, never spelled in a screen: a SwiftLint rule refuses it, App Intents and App Shortcuts aside ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md), D5)
+- **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294):
+
+  | Idea | Word | Never |
+  |---|---|---|
+  | Any recorded workout | **séance** | « activité » |
+  | A workout outdoors (`descriptor.isOuting`) | **sortie** | « sortie » for a gym, pool or yoga session ([ADR 0030](docs/adr/0030-chaque-ecran-parle-du-sport.md), D2) |
+  | Days in a row with the goal met | **N jours d'affilée**, badge « N j » | « série » on its own, « j de série » |
+  | A strength set | **série** (strength screens only) | — |
+  | The week or month summary | **Bilan** | « récap » |
+  | One sport's part of a multi-sport outing | **portion** (EN « segment ») | « frise », « parts » |
+  | A step of an interval plan or a triathlon | **étape** | — |
+  | Goal reached today | **objectif atteint**; « tenu » only in a count of days (« 4/7 jours tenus ») | — |
+  | Activity minutes | **minutes d'activité**, « min d'activité » | « min actives », « Activité » alone |
+  | Preferred time of day | **créneau** | « fenêtre », « plage horaire » |
+  | Heart rate | **fréquence cardiaque**, unit **bpm** | « rythme cardiaque », « FC », « cardio », « BPM » |
+  | The path walked | **parcours**; its map view is the **carte** | « plan », « tracé » |
+  | Climb and descent | **montée**, **descente** | « D+ », « D− » |
+  | The Apple Watch | **ta montre** | « ta Watch » |
+  | Go on after a pause | **Reprendre** | « Repartir », « Poursuivre » |
+  | Start | **Démarrer** | « Repartir » |
+  | Stop recording | **Arrêter**; the summary closes with **OK** | « Terminer » after stopping |
+  | Drop a session not yet saved | **Annuler la séance** | « Supprimer » (reserved for deleting from Santé) |
+  | A glass logged | **Verre noté : +250 ml** | « C'est noté », « Verre enregistré », « mL » |
+  | How fresh a figure is | **il y a 3 min** | « MAJ », « Relevé il y a » |
+  | Statistics | **Statistiques** | « STATS », « Auj. » |
+
+  An error message names what to do, in one sentence; the system's own text is never shown alone.
 - **Positive code** — guard-based early returns, declarative SwiftUI, no flag-based branches when a value-based one will do
 
 ## License
