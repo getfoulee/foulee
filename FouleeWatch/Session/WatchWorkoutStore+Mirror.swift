@@ -93,9 +93,10 @@ extension WatchWorkoutStore {
     /// tick cannot.
     ///
     /// The metrics are passed in rather than read from `state`, because the
-    /// most important send of all happens *before* the state becomes `.ended`:
-    /// `sendToRemoteWorkoutSession` needs a session that is still alive, so the
-    /// final snapshot has to go out ahead of `end()` and `finishWorkout()`.
+    /// most important send of all, the outing's end, carries the summary's
+    /// figures: `sendToRemoteWorkoutSession` needs a session that is still
+    /// alive, so the final snapshot has to go out ahead of `end()` and
+    /// `finishWorkout()`.
     func mirrorNow(_ metrics: WatchWorkoutMetrics, at now: Date, isEnded: Bool) async {
         #if DEBUG
         // Capture mode (issue #239): the seeded session is a fiction. Sending

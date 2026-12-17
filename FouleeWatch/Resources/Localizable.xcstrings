@@ -594,6 +594,16 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
+    "Dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Health"
+          }
+        }
+      }
+    },
     "Dernier sport" : {
       "localizations" : {
         "en" : {

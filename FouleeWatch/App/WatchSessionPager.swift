@@ -156,8 +156,9 @@ struct WatchSessionPager: View {
         .tabViewStyle(.page)
         // Each kilometre, over whatever page is up (issue #382).
         .kilometreAlert(metrics.announcedSplits, inPlace: metrics.showsPaceBoard, shown: shownKilometre)
-        // Over every page, not only « Contrôles »: the summary takes seconds to
-        // come, and whatever page is on screen has to say the tap was heard.
+        // Over every page, not only « Contrôles »: until the summary comes
+        // (a change of sport under way ends first), whatever page is on
+        // screen has to say the tap was heard.
         .overlay {
             if isEnding {
                 WatchSavingView(activity: metrics.activity, isDiscarding: isDiscarding)
