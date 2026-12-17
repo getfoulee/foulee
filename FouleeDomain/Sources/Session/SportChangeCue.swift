@@ -33,3 +33,16 @@ nonisolated public enum HapticSpacing {
         return max(0, minimumGap - now.timeIntervalSince(lastPlayed))
     }
 }
+
+/// A change of sport said aloud and to VoiceOver (#1323): the new sport's
+/// name, once it has held for `settle`. A change undone within that second is
+/// never said, so a hesitant detection does not stutter « Course, Marche ».
+nonisolated public enum SportChangeAnnouncement {
+    public static let settle: Duration = .seconds(1)
+
+    /// What to say now that `current` has held for `settle`: its name, or
+    /// `nil` when it is the sport last said.
+    public static func text(current: SessionActivity, lastSaid: SessionActivity) -> String? {
+        current == lastSaid ? nil : current.label
+    }
+}

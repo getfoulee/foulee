@@ -172,6 +172,8 @@ struct WatchSessionPager: View {
             guard let direction = new.changeDirection(from: old) else { return }
             Task { await WatchHaptics.shared.play(direction) }
         }
+        // Then its name, once it held a second (#1323).
+        .sportChangeAnnouncement(metrics.activity)
         // A triathlon's new stage (#754): back to its figures, with a tap.
         .onChange(of: metrics.triathlon?.stage) { page = .session }
         .sensoryFeedback(.start, trigger: metrics.triathlon?.stage)

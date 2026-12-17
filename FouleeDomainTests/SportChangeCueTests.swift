@@ -23,4 +23,16 @@ struct SportChangeCueTests {
         #expect(HapticSpacing.wait(lastPlayed: now.addingTimeInterval(-0.5), now: now) == 1)
         #expect(HapticSpacing.wait(lastPlayed: now.addingTimeInterval(-3), now: now) == 0)
     }
+
+    @Test("A change that held is said by its sport's name")
+    func announced() throws {
+        let text = try #require(SportChangeAnnouncement.text(current: .running, lastSaid: .walking))
+        #expect(text == SessionActivity.running.label)
+        #expect(SportChangeAnnouncement.text(current: .hiking, lastSaid: .walking) == SessionActivity.hiking.label)
+    }
+
+    @Test("A change undone before it settled says nothing")
+    func undone() {
+        #expect(SportChangeAnnouncement.text(current: .walking, lastSaid: .walking) == nil)
+    }
 }
