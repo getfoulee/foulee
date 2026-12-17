@@ -58,13 +58,16 @@ nonisolated func waterSamplesToday(store: HKHealthStore) async throws -> [WaterS
         )],
         sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
     )
+    let own = HKSource.default().bundleIdentifier
     do {
         return try await descriptor.result(for: store).map {
             WaterSample(
                 id: $0.uuid,
                 date: $0.startDate,
                 milliliters: Int($0.quantity.doubleValue(for: milliliter).rounded()),
-                sourceName: $0.sourceRevision.source.name
+                sourceName: $0.sourceRevision.source.name,
+                // By bundle, not by name: another app may call itself Foulée.
+                isOwn: $0.sourceRevision.source.bundleIdentifier == own
             )
         }
     } catch where isNoDataAvailable(error) {
@@ -89,11 +92,20 @@ nonisolated func dailyWater(store: HKHealthStore, daysBack: Int) async throws ->
     )
 }
 
-/// Delete the one `dietaryWater` sample `id`. A sample that is already gone
-/// deletes nothing and is not an error: the glass is not there either way.
+/// Delete the one `dietaryWater` sample `id`, provided this app wrote it. A
+/// sample that is already gone deletes nothing and is not an error: the glass
+/// is not there either way.
+///
+/// HealthKit refuses to delete another app's samples anyway; the source in
+/// the predicate says so here too (#1308), so a glass another app logged is
+/// never matched, whatever id reaches this.
 nonisolated func deleteWaterSample(store: HKHealthStore, id: UUID) async throws {
+    let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+        HKQuery.predicateForObject(with: id),
+        HKQuery.predicateForObjects(from: HKSource.default())
+    ])
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-        store.deleteObjects(of: waterType, predicate: HKQuery.predicateForObject(with: id)) { _, _, error in
+        store.deleteObjects(of: waterType, predicate: predicate) { _, _, error in
             if let error {
                 continuation.resume(throwing: error)
             } else {

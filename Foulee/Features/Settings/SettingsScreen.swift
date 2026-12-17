@@ -8,8 +8,12 @@ import SwiftUI
 /// home, and changing one is a tap away instead of a hunt through eight cards.
 struct SettingsScreen: View {
     @Bindable var preferences: UserPreferences
+    /// Opens Réglages straight on this page, its back button leading home —
+    /// the Hydratation sheet's « Régler » lands on the water's page (#1308).
+    var opening: SettingsPage?
     var onClose: () -> Void
 
+    @State private var path: [SettingsPage] = []
     @State private var isShowingGarminGuide = false
     @State private var isConfirmingReset = false
     @State private var permission = NotificationPermissionStore()
@@ -24,7 +28,7 @@ struct SettingsScreen: View {
     @Environment(\.colorScheme) private var systemColorScheme
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 FouleeGlassGroup {
                     VStack(spacing: 16) {
@@ -96,6 +100,7 @@ struct SettingsScreen: View {
                 )
             }
         }
+        .onAppear(perform: openRequestedPage)
         .task { await refresh() }
         // Back from iOS Settings or Santé: show what the user just changed there.
         .onChange(of: scenePhase) { _, phase in
@@ -118,6 +123,15 @@ struct SettingsScreen: View {
             GarminSetupSheet { isShowingGarminGuide = false }
                 .preferredColorScheme(preferences.themeMode.colorScheme ?? systemColorScheme)
         }
+    }
+
+    /// Pushed before the first frame and without the slide: Réglages opens
+    /// on the page, it does not travel there.
+    private func openRequestedPage() {
+        guard let opening, path.isEmpty else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { path = [opening] }
     }
 
     private func refresh() async {

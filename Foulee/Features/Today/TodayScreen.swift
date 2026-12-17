@@ -93,8 +93,10 @@ struct TodayScreen: View {
                 if enabled { Task { await hydration.enable() } }
             }
             .overlay(alignment: .top) {
-                // "C'est compté" feedback after a notification action tap.
+                // A glass or a snooze confirmed; the Hydratation sheet shows
+                // its own while it is up.
                 HydrationActionToast(
+                    isActive: !hydration.isDetailShown,
                     onLogged: { Task { await hydration.refresh() } },
                     onUndo: { await hydration.undo($0) }
                 )

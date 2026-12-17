@@ -30,7 +30,8 @@ nonisolated extension ScreenshotSeed {
                 id: UUID(uuidString: "5C0EE7ED-0000-4000-9000-\(String(format: "%012d", index))") ?? UUID(),
                 date: today.addingTimeInterval(TimeInterval(glass.minutes * 60)),
                 milliliters: glass.milliliters,
-                sourceName: glass.source
+                sourceName: glass.source,
+                isOwn: glass.source == "Foulée"
             )
         }
     }

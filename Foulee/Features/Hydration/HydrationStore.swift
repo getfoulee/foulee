@@ -23,6 +23,10 @@ final class HydrationStore {
     /// alongside the intake; drives the "Autorise l'eau dans Santé" banner.
     private(set) var writeDenied = false
 
+    /// The Hydratation sheet is up (#1308): its own toast confirms the glass,
+    /// so the home's, hidden under it, leaves the confirmation alone.
+    var isDetailShown = false
+
     /// Bumped on every refresh. A read that started earlier but finishes later
     /// (a slow HealthKit query) must NOT overwrite a newer value — otherwise a
     /// glass logged on the watch, or a fresh "J'ai bu" tap, gets clobbered by
@@ -103,15 +107,28 @@ final class HydrationStore {
     /// the reminder grid back where it was before it. `false` when Santé
     /// refused — the glass is still there, and the toast says so.
     func undo(_ glass: HydrationNotification.Undo) async -> Bool {
+        guard await delete(glass.sample) else { return false }
+        await HydrationReminderScheduler().restoreDrinkAndReschedule(previous: glass.previousDrinkAt)
+        return true
+    }
+
+    /// Delete a glass from « Verre par verre » (#1308). Only one Foulée wrote:
+    /// another app's water is never touched. `false` when it is not Foulée's
+    /// or Santé refused.
+    func delete(_ glass: WaterSample) async -> Bool {
+        guard glass.isOwn else { return false }
+        return await delete(glass.id)
+    }
+
+    private func delete(_ sample: UUID) async -> Bool {
         do {
-            try await healthWater.deleteWater(glass.sample)
+            try await healthWater.deleteWater(sample)
         } catch {
             return false
         }
         await refresh()
         // The water only (#787).
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetKind.hydration)
-        await HydrationReminderScheduler().restoreDrinkAndReschedule(previous: glass.previousDrinkAt)
         return true
     }
 }

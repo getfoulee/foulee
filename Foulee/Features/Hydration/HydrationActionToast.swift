@@ -3,8 +3,8 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Floating confirmation shown when the app was opened by a hydration
-/// notification action — "Verre enregistré (+250 mL)" or "Rappel dans 15 min".
+/// Floating confirmation of a glass — « Verre noté : +250 ml » — logged in the
+/// app or from a notification action, or of a snooze, « Rappel dans 15 min ».
 /// Without it, nothing tells the user their tap counted and they log a second
 /// glass by hand. A "failed" stamp (denied authorization or failed save in the
 /// background action) surfaces as an error toast for the same reason. Consumes
@@ -12,8 +12,12 @@ import SwiftUI
 /// immediately, via `actionHandled`, if already visible).
 ///
 /// A logged glass comes with « Annuler » (issue #354), kept on screen a little
-/// longer so there is time to reach it.
+/// longer so there is time to reach it. On the home and in the Hydratation
+/// sheet alike (#1308): only the one on top listens, so the confirmation is
+/// never shown under the sheet.
 struct HydrationActionToast: View {
+    /// `false` while another toast is on top: the stamp is left for it.
+    var isActive = true
     /// Called when a logged glass was confirmed — lets the home re-read Health
     /// so the hydration card reflects the new intake right away.
     var onLogged: () -> Void = {}
@@ -65,6 +69,7 @@ struct HydrationActionToast: View {
     }
 
     private func consumeStamp() {
+        guard isActive else { return }
         let defaults = UserDefaults.standard
         guard let stamp = defaults.dictionary(forKey: HydrationNotification.confirmKey),
               let at = stamp["at"] as? TimeInterval,
@@ -76,7 +81,7 @@ struct HydrationActionToast: View {
         switch kind {
         case "drank":
             onLogged()
-            show(String(localized: "Verre enregistré (+\(amount) mL)"), undo: HydrationNotification.Undo(stamp: stamp))
+            show(String(localized: "Verre noté : +\(amount) ml"), undo: HydrationNotification.Undo(stamp: stamp))
         case "failed":
             show(String(localized: "Verre non enregistré — vérifie Santé"), asError: true)
         default:
@@ -94,7 +99,7 @@ struct HydrationActionToast: View {
         hideTask?.cancel()
         Task {
             if await onUndo(glass) {
-                show(String(localized: "Verre annulé (−\(glass.milliliters) mL)"))
+                show(String(localized: "Verre annulé : −\(glass.milliliters) ml"))
             } else {
                 show(String(localized: "Impossible d'annuler ce verre — vérifie Santé"), asError: true)
             }

@@ -78,6 +78,42 @@ struct HydrationUndoTests {
             #expect(store.intakeML == 0)
         }
     }
+
+    @Test("A glass Foulée wrote deletes from « Verre par verre »")
+    func deletesOwnGlass() async {
+        let glass = WaterSample(id: UUID(), date: .distantPast, milliliters: 250, sourceName: "Foulée", isOwn: true)
+        let deleted = LockedRef<[UUID]>([])
+        await withDependencies {
+            var client = HealthWaterClient.testValue
+            client.deleteWater = { deleted.set(deleted.value + [$0]) }
+            client.todayWaterML = { 250 }
+            $0.healthWater = client
+        } operation: {
+            let store = HydrationStore()
+            let done = await store.delete(glass)
+
+            #expect(done)
+            #expect(deleted.value == [glass.id])
+            #expect(store.intakeML == 250)
+        }
+    }
+
+    @Test("Another app's glass is never deleted, even named Foulée")
+    func keepsAnotherAppsGlass() async {
+        let glass = WaterSample(id: UUID(), date: .distantPast, milliliters: 250, sourceName: "Foulée", isOwn: false)
+        let deleted = LockedRef<[UUID]>([])
+        await withDependencies {
+            var client = HealthWaterClient.testValue
+            client.deleteWater = { deleted.set(deleted.value + [$0]) }
+            $0.healthWater = client
+        } operation: {
+            let store = HydrationStore()
+            let done = await store.delete(glass)
+
+            #expect(!done)
+            #expect(deleted.value.isEmpty)
+        }
+    }
 }
 
 /// In the notification center's own suite: it is serialized, and the stamp

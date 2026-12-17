@@ -10,11 +10,10 @@ import SwiftUI
 /// without them the card silently stays at 0 and "J'ai bu" looks broken.
 struct HydrationHomeCard: View {
     let preferences: UserPreferences
-    let store: HydrationStore
+    @Bindable var store: HydrationStore
 
     @Environment(\.colorScheme) private var colorScheme
     @Dependency(\.date) private var date
-    @State private var isShowingDetail = false
 
     var body: some View {
         if preferences.hydrationEnabled {
@@ -33,12 +32,12 @@ struct HydrationHomeCard: View {
                         glassML: preferences.hydrationGlassML,
                         pace: pace,
                         onDrink: { milliliters in Task { await store.logGlass(ml: milliliters) } },
-                        onOpen: { isShowingDetail = true }
+                        onOpen: { store.isDetailShown = true }
                     )
                 }
             }
-            .sheet(isPresented: $isShowingDetail) {
-                HydrationScreen(preferences: preferences, store: store) { isShowingDetail = false }
+            .sheet(isPresented: $store.isDetailShown) {
+                HydrationScreen(preferences: preferences, store: store) { store.isDetailShown = false }
                     .preferredColorScheme(colorScheme)
             }
         }
