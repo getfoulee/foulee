@@ -29,7 +29,7 @@ extension WatchWorkoutStore {
 
     func applyPause() {
         // Not while saving: the outing is already over (issue #380).
-        guard case .active = state, pausedSince == nil, !isSaving else { return }
+        guard case .active = state, pausedSince == nil, !isEnding else { return }
         let now = date.now
         pausedSince = now
         trace?.record(.paused(at: now))

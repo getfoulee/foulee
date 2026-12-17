@@ -13,7 +13,7 @@ extension WatchWorkoutStore {
     /// « Série terminée ». Ignored outside a strength session, while saving,
     /// while paused or during a rest.
     func finishSet() async {
-        guard case .active = state, !isSaving, !isPaused, var tracker = strength else { return }
+        guard case .active = state, !isEnding, !isPaused, var tracker = strength else { return }
         let now = date.now
         let count = tracker.sets.count
         tracker.finishSet(at: now, rest: restDuration)
@@ -27,7 +27,7 @@ extension WatchWorkoutStore {
     /// « Commencer la série »: the next set starts now, cutting short a rest
     /// under way. Ignored while saving or paused.
     func startSet() {
-        guard case .active = state, !isSaving, !isPaused, strength != nil else { return }
+        guard case .active = state, !isEnding, !isPaused, strength != nil else { return }
         strength?.startSet(at: date.now)
         refreshActivityTotals(at: date.now)
     }

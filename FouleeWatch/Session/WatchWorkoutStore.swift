@@ -28,9 +28,14 @@ final class WatchWorkoutStore: NSObject {
     private(set) var state: State = .idle
     private(set) var lastError: String?
     /// From the tap on « Arrêter » until the summary: saving takes seconds, and
-    /// the screen has to say so — and ignore a second tap (issue #380). Set
-    /// by « Annuler la séance » too (#1047), in its own file.
-    var isSaving = false
+    /// the screen has to say so — and ignore a second tap (issue #380).
+    private(set) var isSaving = false
+    /// « Annuler la séance » under way (#1047), told apart from a save so the
+    /// screen says « Annulation… » (#1324). Set in its own file.
+    var isDiscarding = false
+    /// From the tap on « Réessayer » until Santé answers (#1324): one try at
+    /// a time, and the button says so.
+    private(set) var isRetrying = false
     /// From launch until a session left running is picked up, or found absent
     /// (issue #554): a second launch signal must not recover it twice.
     @ObservationIgnored var isRecovering = false
@@ -214,7 +219,7 @@ final class WatchWorkoutStore: NSObject {
     /// « Réessayer » can finish it. A failed split used to end one too, and it
     /// cost a real sortie (see `splitLeg`).
     func stop() async {
-        guard case .active = state, !isSaving else { return }
+        guard case .active = state, !isEnding else { return }
         isSaving = true
         defer { isSaving = false }
         // A change of sport under way ends first (#1007): stopped in its
@@ -266,7 +271,9 @@ final class WatchWorkoutStore: NSObject {
     /// Second attempt at saving after a failed `stop()`; collection may
     /// already be over, only finish is always retried.
     func retrySave() async {
-        guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle else { return }
+        guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle, !isRetrying else { return }
+        isRetrying = true
+        defer { isRetrying = false }
         let locations = route.locations
         let saved = await runOrTrap("nouvel essai d'enregistrement") {
             if handle.collectionEndDate() == nil {

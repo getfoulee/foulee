@@ -69,7 +69,7 @@ extension WatchWorkoutStore {
         FouleeLog.session.notice("séance HealthKit : état \(sessionState.rawValue, privacy: .public)")
         // A closed leg ends when the next one opens; the store's own stop
         // ends the session while it saves.
-        guard isCurrentLeg(session: session), legChange == nil, !isSaving, case .active = state else { return }
+        guard isCurrentLeg(session: session), legChange == nil, !isEnding, case .active = state else { return }
         switch sessionState {
         case .paused where !isPaused: pause()
         case .running where isPaused: resume()
