@@ -82,4 +82,38 @@ struct StraddlingKilometreTests {
         let split = try #require(splits([.init(0, 0, .walking), .init(480, 282, .walking), .init(1_200, 521, .running)]).first)
         #expect(split.announcement.contains("520 mètres de course à"))
     }
+
+    /// #1357, heard outdoors: while the sport changed, one reading counted the
+    /// closed leg's time twice. The clock stepped back at the next one; the
+    /// running stretch had taken those ten minutes all the same.
+    @Test("A reading whose clock ran ahead at a change of sport is taken back")
+    func elapsedSpikeAtAChange() throws {
+        let kilometres = splits([
+            .init(0, 0, .walking), .init(1_000, 360, .walking), .init(1_400, 600, .walking),
+            .init(1_405, 1_205, .running), .init(1_420, 610, .running), .init(2_000, 790, .running)
+        ])
+        let split = try #require(kilometres.last)
+        try #require(split.kilometre == 2)
+        #expect(abs(split.duration - 430) < 0.001)
+        #expect(abs(total(split).meters - 1_000) < 0.001)
+        #expect(abs(total(split).seconds - split.duration) < 0.001)
+        // The duration formatter puts no-break spaces before its units.
+        let spoken = split.announcement.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
+        #expect(spoken
+            == "Kilomètre 2 en 7 minutes et 10 secondes, dont 600 mètres de course à 5 minutes et 16 secondes par kilomètre")
+    }
+
+    @Test("A kilometre's parts fill it exactly, whatever the readings lost")
+    func partsFillTheirKilometre() throws {
+        // The distance stood still for a minute while the clock ran: the
+        // kilometre has that minute, so its parts share it.
+        let split = try #require(splits([
+            .init(0, 0, .walking), .init(400, 240, .walking), .init(400, 300, .walking), .init(1_000, 500, .running)
+        ]).first)
+        #expect(abs(split.duration - 500) < 0.001)
+        #expect(abs(total(split).meters - 1_000) < 0.001)
+        #expect(abs(total(split).seconds - 500) < 0.001)
+        let run = try #require(split.parts.last?.duration)
+        #expect(run <= split.duration)
+    }
 }
