@@ -113,6 +113,12 @@ nonisolated func cadencePerMinute(steps: Int, over elapsed: TimeInterval) -> Int
     stepsPerSecond(steps: steps, over: elapsed).flatMap(roundedCadence(stepsPerSecond:))
 }
 
+/// A cadence already measured — the pedometer's live one — rounded to five
+/// like the average (#1328).
+nonisolated func cadencePerMinute(stepsPerSecond: Double) -> Int? {
+    roundedCadence(stepsPerSecond: stepsPerSecond)
+}
+
 /// `nil` for a stretch too short to divide: nothing under ten seconds.
 nonisolated private func stepsPerSecond(steps: Int, over elapsed: TimeInterval) -> Double? {
     guard elapsed >= 10, steps > 0 else { return nil }

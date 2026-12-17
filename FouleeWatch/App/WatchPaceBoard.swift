@@ -44,15 +44,21 @@ struct WatchPaceBoard: View {
                     }
                 }
                 .animation(.easeOut(duration: 0.35), value: kilometre)
-            WatchHeartRateCurve(
-                readings: metrics.heartRateTrace,
-                bands: metrics.heartRateZoneBands,
-                zone: metrics.heartRateZone
-            )
-            .padding(.top, 2)
+            if showsCurve {
+                WatchHeartRateCurve(
+                    readings: metrics.heartRateTrace,
+                    bands: metrics.heartRateZoneBands,
+                    zone: metrics.heartRateZone
+                )
+                .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    /// On a 40 or 41 mm, an interval plan's countdown above the board needs
+    /// the room the curve would take (#1328).
+    private var showsCurve: Bool { !(WatchBoardSize.isCompact && metrics.intervals != nil) }
 
     // MARK: - The sport
 

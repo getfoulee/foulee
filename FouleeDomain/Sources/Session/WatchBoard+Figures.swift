@@ -17,21 +17,40 @@ nonisolated extension WatchWorkoutMetrics {
         )
     }
 
+    /// The pedometer's live cadence of the portion under way, so the figure
+    /// moves when the wearer speeds up; the outing's average when the
+    /// pedometer has nothing fresh (#1328).
     func stepCadence(_ locale: Locale) -> WatchBoard.Figure {
-        let cadence = cadencePerMinute(steps: steps, over: elapsed)
+        // Both fall back together: the two refuse the same rates.
+        let cadence = liveStepsPerSecond.flatMap(cadencePerMinute(stepsPerSecond:))
+            ?? cadencePerMinute(steps: steps, over: elapsed)
+        let spoken = liveStepsPerSecond.flatMap { spokenCadenceText(stepsPerSecond: $0, locale: locale) }
+            ?? spokenCadenceText(steps: steps, over: elapsed, locale: locale)
         return Figure(
             value: .text(cadence.map { "\($0)" } ?? Self.unknown),
             unit: kitText("pas/min", locale: locale),
-            spoken: spokenCadenceText(steps: steps, over: elapsed, locale: locale) ?? kitText("cadence inconnue", locale: locale)
+            spoken: spoken ?? kitText("cadence inconnue", locale: locale)
         )
     }
 
-    func sportKilometres(_ locale: Locale, unit: String? = nil) -> WatchBoard.Figure {
-        Figure(
-            value: .text(activityTotals.distanceKm.kmValue(locale: locale)),
-            unit: unit ?? MetricID.distance.unit,
-            spoken: MetricID.distance.spokenText(activityTotals.distanceKm, locale: locale)
-        )
+    /// The leg in flight's pedometer cadence, in steps a second; `nil` once
+    /// it is stale or the outing has stopped.
+    private var liveStepsPerSecond: Double? {
+        guard let leg = legs.last, leg.end == nil else { return nil }
+        return leg.liveCadence
+    }
+
+    /// The sport's own kilometres after a change of sport: « km de marche »,
+    /// « km de course », never a second bare « km » beside the session's
+    /// (#1328).
+    func sportKilometres(_ locale: Locale) -> WatchBoard.Figure {
+        let distance = MetricID.distance.spokenText(activityTotals.distanceKm, locale: locale)
+        let (unit, spoken) = switch activity {
+        case .running: (kitText("km de course", locale: locale), kitText("\(distance) de course", locale: locale))
+        case .walking: (kitText("km de marche", locale: locale), kitText("\(distance) de marche", locale: locale))
+        default: (kitText("km de l'étape", locale: locale), kitText("\(distance) de l'étape", locale: locale))
+        }
+        return Figure(value: .text(activityTotals.distanceKm.kmValue(locale: locale)), unit: unit, spoken: spoken)
     }
 
     func climb(_ locale: Locale) -> WatchBoard.Figure {

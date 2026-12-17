@@ -8,8 +8,10 @@ import SwiftUI
 ///
 /// Five bands at the height of their bounds, the zone under way lit, the others
 /// faint; the curve in white; « Z4 » beside it in the zone's colour. Before
-/// watchOS 27, or before HealthKit's first zone update, the curve runs over
-/// equal grey bands with no « Z ». It is redrawn only when a reading arrives.
+/// watchOS 27, or before HealthKit's first zone update, the curve runs alone
+/// over one faint track with no « Z », and nothing shows before two readings:
+/// striped grey bands with no line read as a page still loading (#1328). It is
+/// redrawn only when a reading arrives.
 struct WatchHeartRateCurve: View {
     let readings: [HeartRateReading]
     let bands: [HeartRateZones.Zone]
@@ -20,7 +22,14 @@ struct WatchHeartRateCurve: View {
 
     private static var isCompact: Bool { WatchBoardSize.isCompact }
 
+    /// Nothing to draw yet: no zone, no recovery, fewer than two readings.
+    private var isEmpty: Bool { bands.isEmpty && recovery == nil && readings.count < 2 }
+
     var body: some View {
+        if !isEmpty { content }
+    }
+
+    private var content: some View {
         HStack(spacing: 6) {
             Canvas { context, size in
                 draw(in: &context, size: size)
@@ -29,11 +38,11 @@ struct WatchHeartRateCurve: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
             if let recovery {
                 Text(verbatim: "−\(recovery) bpm")
-                    .scaledSystemFont(size: Self.isCompact ? 10 : 11, weight: .bold)
+                    .scaledSystemFont(size: WatchBoardSize.caption, weight: .bold)
                     .foregroundStyle(FouleeColor.success)
             } else if let zone {
                 Text(verbatim: "Z\(zone)")
-                    .scaledSystemFont(size: Self.isCompact ? 10 : 11, weight: .bold)
+                    .scaledSystemFont(size: WatchBoardSize.caption, weight: .bold)
                     .foregroundStyle(HeartRateZonePalette.color(of: zone))
             }
         }
@@ -65,11 +74,7 @@ struct WatchHeartRateCurve: View {
         }
         // The bands, lowest zone at the bottom.
         if bands.isEmpty {
-            for index in 0..<5 {
-                let height = size.height / 5
-                let rect = CGRect(x: 0, y: size.height - height * CGFloat(index + 1), width: size.width, height: height)
-                context.fill(Path(rect), with: .color(HeartRateZonePalette.unknown.opacity(index.isMultiple(of: 2) ? 0.2 : 0.12)))
-            }
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(HeartRateZonePalette.unknown.opacity(0.12)))
         } else {
             for band in bands {
                 let top = y(Double(band.upperBPM ?? Int(range.upperBound)))
