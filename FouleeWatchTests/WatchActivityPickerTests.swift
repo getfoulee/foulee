@@ -184,7 +184,7 @@ struct WatchActivityPickerTests {
         let box = Taps()
         let screen = try idle(isChoosingActivity: true, into: box)
         let picker = try #require(ViewTreeProbe.first(WatchActivityChoiceView.self, in: screen.body))
-        let scrolled = try #require(scrolledRegion(of: picker.body))
+        let scrolled = try #require(ViewTreeProbe.scrolledRegion(in: picker.body))
 
         // The answers scroll: the crown is how the last ones are reached at
         // the larger Dynamic Type sizes.
@@ -205,7 +205,7 @@ struct WatchActivityPickerTests {
         let box = Taps()
         let screen = try idle(into: box)
         let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: screen.body))
-        let scrolled = try #require(scrolledRegion(of: home.body))
+        let scrolled = try #require(ViewTreeProbe.scrolledRegion(in: home.body))
 
         #expect(ViewTreeProbe.contains(WatchStartButton.self, in: scrolled) == false)
         #expect(ViewTreeProbe.contains(WatchOtherSportButton.self, in: scrolled))
@@ -214,19 +214,28 @@ struct WatchActivityPickerTests {
         #expect(box.started == [.walking])
     }
 
-    /// The part of the picker the crown can push off the screen.
-    ///
-    /// Matched on the type's name because a `ScrollView`'s type spells out the
-    /// whole of its content — naming it would mean rewriting the layout inside
-    /// the test on every tweak, which is how a structural pin stops pinning
-    /// anything.
-    private func scrolledRegion(of value: Any, depth: Int = 24) -> Any? {
-        if String(describing: type(of: value)).hasPrefix("ScrollView<") { return value }
-        guard depth > 0 else { return nil }
-        for child in Mirror(reflecting: value).children {
-            if let found = scrolledRegion(of: child.value, depth: depth - 1) { return found }
-        }
-        return nil
+    @Test("« Autre sport » is also in the top bar, reached without scrolling")
+    func otherSportIsInTheTopBar() throws {
+        let box = Taps()
+        let screen = try idle(into: box)
+        let home = try #require(ViewTreeProbe.first(WatchTodayView.self, in: screen.body))
+        let scrolled = try #require(ViewTreeProbe.scrolledRegion(in: home.body))
+
+        #expect(ViewTreeProbe.contains(WatchOtherSportShortcut.self, in: scrolled) == false)
+        try #require(ViewTreeProbe.first(WatchOtherSportShortcut.self, in: home.body)).choose()
+        #expect(box.chose == 1)
+        #expect(box.started.isEmpty)
+    }
+
+    @Test("With « Intervalles » on, the sports that have none are greyed out")
+    func sportsWithoutIntervalsAreGreyedOut() {
+        #expect(WatchActivityChoiceView.isAvailable(.running, withIntervals: true))
+        #expect(WatchActivityChoiceView.isAvailable(.cycling, withIntervals: true))
+        #expect(WatchActivityChoiceView.isAvailable(.poolSwimming, withIntervals: true) == false)
+        #expect(WatchActivityChoiceView.isAvailable(.triathlon, withIntervals: true) == false)
+        #expect(WatchActivityChoiceView.isAvailable(.downhillSkiing, withIntervals: true) == false)
+        // Off, every sport starts.
+        #expect(SessionActivity.allCases.allSatisfy { WatchActivityChoiceView.isAvailable($0, withIntervals: false) })
     }
 
     private func button(

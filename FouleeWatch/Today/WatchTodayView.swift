@@ -11,8 +11,9 @@ import SwiftUI
 /// is what the screen is for, and it used to come after everything else.
 ///
 /// The CTA names the sport it starts, the last one (#743); « Autre sport »,
-/// the secondary action, closes the scroll (ADR 0008). The steps tile carries
-/// the footprints glyph — a step count, not a walking figure (#222).
+/// the secondary action, closes the scroll (ADR 0008) and is also in the top
+/// bar (#1330), reached without scrolling past the figures. The steps tile
+/// carries the footprints glyph — a step count, not a walking figure (#222).
 struct WatchTodayView: View {
     let store: WatchTodayStore
     /// Why the last start failed, just above « Démarrer » (#1322): at the end
@@ -28,6 +29,18 @@ struct WatchTodayView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        // A stack only for its top bar: the home pushes nothing.
+        NavigationStack {
+            content
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        WatchOtherSportShortcut(choose: onChooseSport)
+                    }
+                }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(spacing: 10) {
                 streakHero
@@ -189,6 +202,17 @@ struct WatchStartError: View {
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
             .background(.black, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+/// « Autre sport » in the top bar (#1330): the system's round button, the
+/// glyph alone, so the sports are one tap away from the first glance. Named
+/// so a test can tap it.
+struct WatchOtherSportShortcut: View {
+    var choose: () -> Void
+
+    var body: some View {
+        Button("Autre sport", systemImage: FouleeIcon.otherSport, action: choose)
     }
 }
 

@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The reps and load of the set just done (#877), with the crown: tap a
 /// figure, turn the crown, « Valider ». Filled in with the last set's, so a
-/// set like the one before is one tap.
+/// set like the one before is one tap — and an objective with the last
+/// time's (#997, #1330), never started on its own: « Prêt » stays a tap.
 ///
 /// Nothing is mandatory: closing the sheet keeps the set as it was.
 ///
@@ -60,6 +61,14 @@ struct WatchSetEntry: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
+                // First, under the title (#1330): it says where the figures
+                // filled in come from.
+                if let lastTime {
+                    Text("La dernière fois : \(lastTime)")
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
                 WatchCrownNumber(
                     label: "Répétitions",
                     text: "\(reps)",
@@ -85,16 +94,13 @@ struct WatchSetEntry: View {
                 if !atBodyWeight {
                     stepChoice
                 }
-                if let lastTime {
-                    Text("La dernière fois : \(lastTime)")
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-                Button(confirmTitle, systemImage: confirmIcon) {
-                    onSave(reps, atBodyWeight ? nil : load)
-                }
-                .tint(SessionActivity.strength.tint)
+            }
+        }
+        // « Prêt » and « Valider » pinned (#1330, ADR 0008): they came after
+        // the crown, the weights and the steps, at the end of the scroll.
+        .pinnedAction {
+            WatchSetConfirmButton(title: confirmTitle, icon: confirmIcon) {
+                onSave(reps, atBodyWeight ? nil : load)
             }
         }
         .navigationTitle(title)
@@ -146,5 +152,18 @@ struct WatchSetEntry: View {
             .monospacedDigit()
             .accessibilityLabel(Text("Charge totale"))
             .accessibilityValue(Text(spokenLoadText(kilograms: load)))
+    }
+}
+
+/// « Valider » or « Prêt », pinned below the entry (#1330). Named so a test
+/// can find where the entry puts it.
+struct WatchSetConfirmButton: View {
+    var title: LocalizedStringKey
+    var icon: String
+    var save: () -> Void
+
+    var body: some View {
+        Button(title, systemImage: icon, action: save)
+            .tint(SessionActivity.strength.tint)
     }
 }

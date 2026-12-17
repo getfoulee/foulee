@@ -115,6 +115,7 @@ struct WatchActivityChoiceView: View {
             WatchActivityChoiceButton(
                 activity: activity,
                 isCurrent: activity == current,
+                isAvailable: Self.isAvailable(activity, withIntervals: withIntervals),
                 select: {
                     if withIntervals, IntervalPlan.isOffered(to: activity.sport.descriptor) {
                         onChooseIntervals(activity)
@@ -125,6 +126,12 @@ struct WatchActivityChoiceView: View {
             )
         }
     }
+
+    /// With « Intervalles » on, the sports that have none are greyed out
+    /// (#1330): a tap used to start them without intervals, in silence.
+    static func isAvailable(_ activity: SessionActivity, withIntervals: Bool) -> Bool {
+        !withIntervals || IntervalPlan.isOffered(to: activity.sport.descriptor)
+    }
 }
 
 /// One full-width answer. Internal rather than private for the same reason as
@@ -133,6 +140,8 @@ struct WatchActivityChoiceView: View {
 struct WatchActivityChoiceButton: View {
     var activity: SessionActivity
     var isCurrent = false
+    /// `false` greys the answer out: no intervals for this sport (#1330).
+    var isAvailable = true
     var select: () -> Void
 
     var body: some View {
@@ -147,7 +156,9 @@ struct WatchActivityChoiceButton: View {
         // The current sport in the accent colour, the others in grey: the
         // same tap starts any of them.
         .tint(isCurrent ? Color("AccentColor") : .gray)
+        .disabled(!isAvailable)
         .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
+        .accessibilityHint(isAvailable ? Text(verbatim: "") : Text("Pas d'intervalles pour ce sport"))
     }
 }
 

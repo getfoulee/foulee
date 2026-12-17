@@ -1036,6 +1036,16 @@
         }
       }
     },
+    "Pas d'intervalles pour ce sport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No intervals for this sport"
+          }
+        }
+      }
+    },
     "Pause" : {
       "localizations" : {
         "en" : {
