@@ -78,8 +78,17 @@ nonisolated private struct DropShape: Shape {
 /// The day glass by glass (issues #355, #361), newest on top, each at its
 /// hour, with its amount and the app that logged it — the outings timeline's
 /// layout, in water.
+///
+/// A glass Foulée wrote deletes with a swipe to the left (#1308): it reveals
+/// « Supprimer », a swipe back hides it. Another app's glass has no such
+/// button — Foulée may only delete its own water.
 struct HydrationTimeline: View {
     let samples: [WaterSample]
+    /// Deletes a glass Foulée wrote.
+    var onDelete: (WaterSample) -> Void = { _ in }
+
+    /// The glass whose « Supprimer » is showing.
+    @State private var revealed: WaterSample.ID?
 
     var body: some View {
         if samples.isEmpty {
@@ -128,21 +137,51 @@ struct HydrationTimeline: View {
                 Text("\(sample.milliliters) mL")
                     .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
                 Spacer()
-                Text(sample.sourceName)
-                    .font(FouleeFont.caption)
-                    .foregroundStyle(.secondary)
-                    // Wraps rather than truncates: held to one line, the
-                    // audit found « Apple Watch » cut (issue #658).
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
+                if revealed == sample.id {
+                    deleteButton(sample)
+                } else {
+                    Text(sample.sourceName)
+                        .font(FouleeFont.caption)
+                        .foregroundStyle(.secondary)
+                        // Wraps rather than truncates: held to one line, the
+                        // audit found « Apple Watch » cut (issue #658).
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(.bottom, 14)
         }
         // The element covers what is drawn: the last row's line is clear, so
         // without this shape it ended at its text, 19 pt high.
         .contentShape(.accessibility, .rect)
+        .contentShape(.rect)
+        .gesture(HorizontalSwipeGesture { direction in
+            guard sample.isOwn else { return }
+            withAnimation(.snappy) { revealed = direction == .left ? sample.id : nil }
+        })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(sample.date.clockText) : \(sample.milliliters) millilitres, \(sample.sourceName)")
+        .accessibilityActions {
+            if sample.isOwn {
+                Button("Supprimer ce verre", role: .destructive) { onDelete(sample) }
+            }
+        }
+    }
+
+    private func deleteButton(_ sample: WaterSample) -> some View {
+        Button(role: .destructive) {
+            revealed = nil
+            onDelete(sample)
+        } label: {
+            Label("Supprimer", systemImage: FouleeIcon.delete)
+                .font(FouleeFont.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(FouleeColor.danger, in: Capsule())
+        }
+        .buttonStyle(.pressable)
+        .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 }
 

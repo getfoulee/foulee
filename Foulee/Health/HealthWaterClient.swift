@@ -79,7 +79,8 @@ nonisolated extension HealthWaterClient: DependencyKey {
                 id: UUID(),
                 date: today.addingTimeInterval(TimeInterval(hour * 3_600)),
                 milliliters: 250,
-                sourceName: source
+                sourceName: source,
+                isOwn: source == "Foulée"
             )
         }
     }

@@ -78,25 +78,25 @@ struct SettingsNotificationsPage: View {
         }
     }
 
-    /// The water reminders' switch is the one in the Hydratation page too;
-    /// their window and rhythm stay there, one tap away.
+    /// The water reminders' one switch is in the Hydratation page, with their
+    /// window and rhythm (#1308): here, where they stand and the way there —
+    /// two switches for one setting read as two settings.
     private var hydrationReminder: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SettingsToggle(
-                "Rappels d'eau",
-                detail: .verbatim(SettingsSummary.hydrationReminders(
-                    start: preferences.hydrationWindowStart,
-                    end: preferences.hydrationWindowEnd,
-                    intervalMinutes: preferences.hydrationIntervalMinutes
-                )),
-                isOn: $preferences.hydrationRemindersEnabled
+        NavigationLink(value: SettingsPage.hydration) {
+            SettingsRow(
+                icon: FouleeIcon.water,
+                tint: FouleeColor.water,
+                title: "Rappels d'eau",
+                summary: preferences.hydrationRemindersEnabled
+                    ? SettingsSummary.hydrationReminders(
+                        start: preferences.hydrationWindowStart,
+                        end: preferences.hydrationWindowEnd,
+                        intervalMinutes: preferences.hydrationIntervalMinutes
+                    )
+                    : String(localized: "Aucun rappel")
             )
-            NavigationLink(value: SettingsPage.hydration) {
-                Label("Régler la plage et la fréquence", systemImage: FouleeIcon.adjust)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(FouleeColor.water)
-            }
-            .buttonStyle(.pressable)
         }
+        .buttonStyle(.pressable)
+        .accessibilityHint("Les régler dans Hydratation")
     }
 }

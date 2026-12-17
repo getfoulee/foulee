@@ -1871,6 +1871,16 @@
         }
       }
     },
+    "Impossible de supprimer ce verre — vérifie Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete this glass — check Health."
+          }
+        }
+      }
+    },
     "KILOMÈTRES" : {
       "localizations" : {
         "en" : {
@@ -1887,6 +1897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilometer started"
+          }
+        }
+      }
+    },
+    "Les régler dans Hydratation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set them in Hydration"
           }
         }
       }
@@ -2291,6 +2311,16 @@
         }
       }
     },
+    "Régler l'objectif, le verre et les rappels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the goal, glass and reminders"
+          }
+        }
+      }
+    },
     "Sans carte" : {
       "localizations" : {
         "en" : {
@@ -2317,6 +2347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This month's workouts"
+          }
+        }
+      }
+    },
+    "Supprimer ce verre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this glass"
           }
         }
       }
@@ -2397,6 +2437,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route only"
+          }
+        }
+      }
+    },
+    "Verre annulé : −%lld ml" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass undone: −%lld ml"
+          }
+        }
+      }
+    },
+    "Verre noté : +%lld ml" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass logged: +%lld ml"
           }
         }
       }
@@ -5659,16 +5719,6 @@
         }
       }
     },
-    "Régler la plage et la fréquence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set the range and frequency"
-          }
-        }
-      }
-    },
     "S'ouvre dans le navigateur" : {
       "localizations" : {
         "en" : {
@@ -6319,26 +6369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windy"
-          }
-        }
-      }
-    },
-    "Verre annulé (−%lld mL)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass undone (−%lld mL)"
-          }
-        }
-      }
-    },
-    "Verre enregistré (+%lld mL)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass saved (+%lld mL)"
           }
         }
       }
