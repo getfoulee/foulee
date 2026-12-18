@@ -22,7 +22,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         /// A set under way since this date.
         case effort(since: Date)
         /// A set of a free session done at this date, waiting for « Repos »
-        /// or « Autre exercice » (#981).
+        /// or « Changer d'exercice » (#981).
         case done(at: Date)
         /// A rest from `since` to `until`.
         case rest(since: Date, until: Date)
@@ -34,7 +34,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     public private(set) var plan: RoutinePlan?
     /// What the first set is done on, chosen before the session (#949).
     public private(set) var opening: StrengthSetDetails?
-    /// What the next set is done on, chosen with « Autre exercice » (#981).
+    /// What the next set is done on, chosen with « Changer d'exercice » (#981).
     public private(set) var next: StrengthSetDetails?
 
     /// A session opened at `start`, waiting for its first set.
@@ -87,7 +87,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
     ///
     /// Under a routine (#884), the set takes the routine's target instead,
     /// and the routine's rest. Without one, the session waits for « Repos »
-    /// or « Autre exercice » (#981).
+    /// or « Changer d'exercice » (#981).
     public mutating func finishSet(at now: Date, rest: RestDuration) {
         guard case .effort(let since) = phase else { return }
         let target = plan?.current
@@ -133,7 +133,7 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         phase = .rest(since: end, until: end.addingTimeInterval(rest.clamped.seconds))
     }
 
-    /// « Autre exercice » (#981): the next set is done on `exercise`, with no
+    /// « Changer d'exercice » (#981): the next set is done on `exercise`, with no
     /// rest, and waits for « Commencer la série ». An exercise already done
     /// in the session takes back its last set's reps and load; otherwise
     /// `earlier`, the exercise's last set of a past session.

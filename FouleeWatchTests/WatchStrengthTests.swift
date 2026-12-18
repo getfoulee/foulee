@@ -132,7 +132,7 @@ struct WatchStrengthTests {
         #expect(stub.segments.last?.start == skippedAt)
     }
 
-    @Test("« Autre exercice » skips the rest and carries the exercise's last set")
+    @Test("« Changer d'exercice » skips the rest and carries the exercise's last set")
     func otherExercise() async throws {
         let (stub, store) = await strength()
         let chest = StrengthExerciseID(rawValue: "bench-press")

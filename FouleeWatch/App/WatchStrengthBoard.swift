@@ -202,12 +202,12 @@ struct WatchStrengthBoard: View {
                 WatchRestAdjuster(onAdjust: onAdjustRest, onSkip: onSkipRest)
             }
             if status.exerciseName == nil, status.planned == nil {
-                Button("Choisir l'exercice", action: onPickExercise)
-                    .accessibilityHint(Text("Nomme la série que tu viens de faire"))
+                Button("Nommer la série", action: onPickExercise)
+                    .accessibilityHint(Text("Choisis l'exercice de la série que tu viens de faire"))
             }
             if status.awaitsChoice {
-                Button("Autre exercice", systemImage: FouleeIcon.swap, action: onOtherExercise)
-                    .accessibilityHint(Text("Passe à un autre exercice sans repos"))
+                Button("Changer d'exercice", systemImage: FouleeIcon.swap, action: onOtherExercise)
+                    .accessibilityHint(Text("Choisis l'exercice suivant, sans repos"))
             } else if status.planned == nil {
                 Button(action: onNextTarget) {
                     Text(nextSetText)

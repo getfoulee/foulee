@@ -92,7 +92,7 @@ enum ScreenshotCapture {
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "EN COURS", goAgain: "Démarrer · Marche",
-            close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "Terminer",
+            close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
             next: "Continuer", healthPermission: "Autoriser Santé", finishSetup: "Terminer l'installation",
             shareSummary: "Partager le bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
@@ -105,7 +105,7 @@ enum ScreenshotCapture {
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
             portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
-            close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "Finish",
+            close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
             next: "Continue", healthPermission: "Allow Health", finishSetup: "Finish setup",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
             forecastAtNoon: "Forecast at 12:00"

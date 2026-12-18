@@ -4,7 +4,7 @@ import Toybox.WatchUi;
 
 //! The end of a saved session, like the Apple Watch's recap: duration, steps,
 //! distance, the climb and descent when the watch measured any (#536), and
-//! « Terminer » back to the home. A sport that goes nowhere shows its duration
+//! « OK » back to the home. A sport that goes nowhere shows its duration
 //! alone (#748).
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SummaryView extends WatchUi.View {
@@ -62,7 +62,7 @@ class SummaryView extends WatchUi.View {
     }
 }
 
-//! « Terminer » — START, a tap or BACK — returns to the home.
+//! « OK » — START, a tap or BACK — returns to the home.
 (:typecheck([disableBackgroundCheck, disableGlanceCheck]))
 class SummaryDelegate extends WatchUi.BehaviorDelegate {
 

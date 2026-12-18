@@ -79,7 +79,7 @@ struct RecapPeriodOutings: View {
                 Text(verbatim: "· \(durationText(minutes: ring.minutes))")
                     .foregroundStyle(.secondary)
                 if ring.minutes >= recap.goalMinutes {
-                    Text("· objectif tenu")
+                    Text("· objectif atteint")
                         .foregroundStyle(FouleeColor.success)
                 }
             }

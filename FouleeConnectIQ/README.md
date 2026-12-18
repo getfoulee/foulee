@@ -32,7 +32,7 @@ Ce dossier est **hors du build Tuist / Xcode** : il n'est référencé par aucun
 | `source/SessionView.mc` | Page Séance : chrono, distance, allure, fréquence cardiaque, vibration et kilomètre affiché à chaque borne ; longueurs au lieu de l'allure à la piscine ; chrono et fréquence cardiaque seuls pour un sport sans distance. |
 | `source/SessionPages.mc` | Pages de la séance en `ViewLoop` : Séance, Journée (l'accueil), puis Plan dehors, sur les montres à cartes. |
 | `source/SessionMapView.mc` | Page Plan (`MapTrackView`, carte du système centrée sur le porteur) avec le tracé parcouru, renouvelé toutes les 10 s. |
-| `source/SummaryView.mc` | Résumé d'une séance enregistrée : durée, pas, distance (sans les pas à la piscine, durée seule pour un sport sans distance), « Terminer » vers l'accueil. |
+| `source/SummaryView.mc` | Résumé d'une séance enregistrée : durée, pas, distance (sans les pas à la piscine, durée seule pour un sport sans distance), « OK » vers l'accueil. |
 | `source/*Test.mc` | Tests unitaires Run No Evil. |
 | `build.sh` | Point d'entrée : `validate`, `build`, `test`, `package`. |
 | `tools/validate_project.py` | Contrôles statiques sans SDK — ce que lance la CI. |

@@ -5,7 +5,7 @@ import SwiftUI
 /// The end of an outing (#1212, maquette `docs/design/iphone`, « Fin de
 /// sortie »): the sport and its hours, the route, four figures, the day's goal
 /// and the streak, the outing's best (#531), then « Voir le détail »,
-/// « Terminer » and « Partager ».
+/// « OK » and « Partager ».
 struct FinishedSessionView: View {
     let session: SessionRecord
     let route: [Coordinate]
@@ -147,7 +147,7 @@ struct FinishedSessionView: View {
     private var actions: some View {
         HStack(spacing: 10) {
             SecondaryButton(title: "Voir le détail", action: onSeeDetail)
-            PrimaryButton(title: "Terminer", action: onFinish)
+            PrimaryButton(title: "OK", action: onFinish)
             Button { isSharing = true } label: {
                 Image(systemName: FouleeIcon.share)
                     .font(.system(size: 20, weight: .semibold))

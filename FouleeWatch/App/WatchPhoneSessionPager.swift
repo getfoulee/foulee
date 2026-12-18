@@ -73,7 +73,7 @@ private struct WatchPhoneSessionControlsPage: View {
 
                 HStack(alignment: .top, spacing: 16) {
                     WatchControlButton(
-                        title: "Terminer",
+                        title: "Arrêter",
                         systemImage: FouleeIcon.close,
                         tint: FouleeColor.stop,
                         role: .destructive,

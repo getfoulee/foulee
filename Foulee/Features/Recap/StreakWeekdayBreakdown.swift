@@ -52,7 +52,7 @@ struct StreakWeekdayBreakdown: View {
     private var caption: some View {
         Group {
             if let best {
-                Text("Tu es le plus régulier le \(best.weekday.fullName) (\(best.rate) %)")
+                Text("Ton jour le plus régulier : le \(best.weekday.fullName) (\(best.rate) %)")
             } else {
                 Text("Pas encore assez de données")
             }

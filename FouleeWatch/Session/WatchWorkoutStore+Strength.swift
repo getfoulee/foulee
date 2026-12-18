@@ -38,7 +38,7 @@ extension WatchWorkoutStore {
         refreshActivityTotals(at: date.now)
     }
 
-    /// « Autre exercice » after a set of a free session (#981): the next set
+    /// « Changer d'exercice » after a set of a free session (#981): the next set
     /// is done on `id`, with its last reps and load, and waits for
     /// « Commencer la série ».
     func switchExercise(to id: StrengthExerciseID?) {
@@ -47,7 +47,7 @@ extension WatchWorkoutStore {
         refreshActivityTotals(at: date.now)
     }
 
-    /// « Nouvel exercice » from « Autre exercice »: created, kept, and next.
+    /// « Nouvel exercice » from « Changer d'exercice »: created, kept, and next.
     func switchToNewExercise(named name: String) {
         guard let id = addExercise(named: name) else { return }
         switchExercise(to: id)

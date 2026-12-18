@@ -198,7 +198,7 @@ struct RecapDaysView: View {
         let date = day.date.dayText
         guard day.isPlanned || day.minutes > 0 else { return "\(date) : jour de repos" }
         guard day.minutes >= recap.goalMinutes, day.minutes > 0 else { return "\(date) : \(day.minutes) minutes" }
-        return "\(date) : \(day.minutes) minutes, objectif tenu"
+        return "\(date) : \(day.minutes) minutes, objectif atteint"
     }
 
     /// Columns before the 1st in a Monday-first grid.
