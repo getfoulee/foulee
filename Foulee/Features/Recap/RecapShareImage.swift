@@ -89,7 +89,7 @@ struct RecapShareImage: View {
                 progress: recap.goalRate,
                 lineWidth: format.isStory ? 12 : 10,
                 gradient: FouleeColor.activityGradient,
-                trackColor: Color.gray.opacity(0.18)
+                trackColor: FouleeColor.track
             ) {
                 Text(recap.goalDaysPlanned > 0 ? "\(recap.goalDaysMet)/\(recap.goalDaysPlanned)" : "–")
                     .font(.system(size: format.isStory ? 22 : 19, weight: .bold, design: .rounded))
@@ -134,7 +134,7 @@ struct RecapShareImage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
-                .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
             }
         }
     }

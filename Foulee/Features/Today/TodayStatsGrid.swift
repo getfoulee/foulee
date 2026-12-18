@@ -29,7 +29,7 @@ struct TodayStatsGrid: View {
             tiles
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 24)
+        .fouleeGlass()
         // Again whenever the day's figures move: today is part of the week, so
         // a step taken now has to reach its total too.
         .task(id: snapshot) {

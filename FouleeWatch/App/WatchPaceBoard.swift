@@ -100,10 +100,8 @@ struct WatchPaceBoard: View {
                 .foregroundStyle(metrics.activity.tint)
             }
         }
-        .scaledSystemFont(size: captionSize, weight: .semibold)
+        .sectionEyebrow(wristSize: captionSize)
         .monospacedDigit()
-        .textCase(.uppercase)
-        .tracking(0.6)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
@@ -139,10 +137,7 @@ struct WatchPaceBoard: View {
     private var session: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Séance")
-                .scaledSystemFont(size: captionSize, weight: .semibold)
-                .textCase(.uppercase)
-                .tracking(0.6)
-                .foregroundStyle(.secondary)
+                .sectionEyebrow(wristSize: captionSize)
                 .accessibilityAddTraits(.isHeader)
             switch board.session {
             case .heartRateOnly:

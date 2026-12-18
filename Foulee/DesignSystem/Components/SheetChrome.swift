@@ -45,10 +45,7 @@ struct SheetHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(eyebrow)
-                .textCase(.uppercase)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
+                .sectionEyebrow()
             Text(title)
                 .font(FouleeFont.largeTitle)
                 .accessibilityAddTraits(.isHeader)
@@ -86,6 +83,6 @@ struct GlassSection<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 }

@@ -33,7 +33,7 @@ struct RecapEmptyDay: View {
                 Spacer()
             }
             .padding(14)
-            .fouleeGlass(cornerRadius: 18)
+            .fouleeGlass(cornerRadius: FouleeRadius.inner)
         }
     }
 

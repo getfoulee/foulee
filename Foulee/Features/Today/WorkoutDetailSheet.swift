@@ -133,7 +133,7 @@ struct WorkoutDetailSheet: View {
     private func reserved(height: CGFloat) -> some View {
         Color.clear
             .frame(maxWidth: .infinity, minHeight: height)
-            .fouleeGlass(cornerRadius: 22)
+            .fouleeGlass()
             .accessibilityHidden(true)
     }
 
@@ -160,10 +160,7 @@ struct WorkoutDetailSheet: View {
         if !figures.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Statistiques")
-                    .textCase(.uppercase)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .tracking(1)
+                    .sectionEyebrow()
                 AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 12) {
                     ForEach(figures) { figure in
                         MetricTile(
@@ -176,7 +173,7 @@ struct WorkoutDetailSheet: View {
                             speech: .spoken(label: figure.spokenTitle, value: figure.spokenValue)
                         )
                         .padding(14)
-                        .fouleeGlass(cornerRadius: 18)
+                        .fouleeGlass(cornerRadius: FouleeRadius.inner)
                     }
                 }
             }

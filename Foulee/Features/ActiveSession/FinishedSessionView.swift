@@ -65,10 +65,7 @@ struct FinishedSessionView: View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(hoursLine)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .textCase(.uppercase)
-                    .tracking(0.8)
-                    .foregroundStyle(tint)
+                    .sectionEyebrow(tint: tint)
                 Text(session.finishedTitle)
                     .font(FouleeFont.largeTitle)
                     .fixedSize(horizontal: false, vertical: true)
@@ -107,23 +104,19 @@ struct FinishedSessionView: View {
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private func tile(value: String, caption: String, spoken: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .scaledNumericFont(size: 22, weight: .bold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(caption)
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        MetricTile(
+            title: caption,
+            value: value,
+            icon: nil,
+            tint: .secondary,
+            shape: .compact,
+            size: .medium,
+            speech: .spoken(label: spoken, value: nil)
+        )
     }
 
     private func highlightCard(_ highlight: SessionHighlight) -> some View {
@@ -136,7 +129,7 @@ struct FinishedSessionView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .accessibilityElement(children: .combine)
         .motionTransition(.opacity.combined(with: .scale(scale: 0.95)))
     }
@@ -205,7 +198,7 @@ private struct FinishedGoalCard: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .accessibilityElement(children: .combine)
     }
 }

@@ -102,7 +102,7 @@ struct SessionShareImage: View {
                 .padding(12)
             }
             .frame(width: width, height: height)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
         } else if let map {
             ZStack {
                 Image(uiImage: map.image)
@@ -119,7 +119,7 @@ struct SessionShareImage: View {
                 }
             }
             .frame(width: width, height: height)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
         } else if lines.contains(where: { $0.count > 1 }) {
             Path { path in
                 for line in lines where line.count > 1 {
@@ -129,13 +129,13 @@ struct SessionShareImage: View {
             .stroke(FouleeColor.accentGradient, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             .padding(12)
             .frame(width: width, height: height)
-            .background(Color.gray.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(FouleeColor.faint, in: RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
         } else {
             Image(systemName: summary.activityIcon)
                 .font(.system(size: 72, weight: .semibold))
                 .foregroundStyle(FouleeColor.accentGradient)
                 .frame(width: width, height: height)
-                .background(Color.gray.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(FouleeColor.faint, in: RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
         }
     }
 }

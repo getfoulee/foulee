@@ -25,6 +25,8 @@ nonisolated public enum FouleeIcon {
     public static let descent = "arrow.down.right"
     public static let flame = MetricID.calories.glyph
     public static let bell = "bell.fill"
+    /// Turning the reminders back on.
+    public static let bellOutline = "bell"
     public static let heart = "heart.fill"
     public static let play = "play.fill"
     public static let pause = "pause.fill"
@@ -103,6 +105,6 @@ nonisolated public enum FouleeIcon {
     public static let warning = "exclamationmark.triangle.fill"
     public static let warningOutline = "exclamationmark.triangle"
     public static let watchFace = "watch.analog"
-    public static let water = "drop.fill"
-    public static let waterOutline = "drop"
+    public static let water = WaterGlyph.glass
+    public static let waterOutline = WaterGlyph.smallGlass
 }

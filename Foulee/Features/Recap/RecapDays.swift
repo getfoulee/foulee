@@ -25,7 +25,7 @@ struct RecapDayRing: View {
     var body: some View {
         ZStack {
             if day.isPlanned || day.minutes > 0 {
-                GoalRing(progress: progress, lineWidth: lineWidth, arc: FouleeColor.activityGradient, track: Color.gray.opacity(0.18))
+                GoalRing(progress: progress, lineWidth: lineWidth, arc: FouleeColor.activityGradient, track: FouleeColor.track)
                 if metGoal, isRevealed {
                     Circle()
                         .fill(FouleeColor.success.opacity(0.16))
@@ -33,7 +33,7 @@ struct RecapDayRing: View {
                 }
             } else {
                 Circle()
-                    .strokeBorder(Color.gray.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                    .strokeBorder(FouleeColor.muted, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
             }
         }
         .padding(lineWidth / 2)
@@ -48,7 +48,7 @@ struct UpcomingDayRing: View {
 
     var body: some View {
         Circle()
-            .stroke(Color.gray.opacity(0.1), lineWidth: lineWidth)
+            .stroke(FouleeColor.faint, lineWidth: lineWidth)
             .padding(lineWidth / 2)
             .aspectRatio(1, contentMode: .fit)
             .accessibilityHidden(true)
@@ -119,7 +119,7 @@ struct RecapDaysView: View {
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
                     .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
                             .fill(isSelected ? FouleeColor.accentMid.opacity(0.14) : .clear)
                     }
                 }

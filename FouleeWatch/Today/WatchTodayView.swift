@@ -95,7 +95,7 @@ struct WatchTodayView: View {
         .accessibilityLabel(spokenStreakText(days: store.streak, isAtLeast: store.streakIsAtLeast))
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
     }
 
     private var statsGrid: some View {
@@ -130,7 +130,7 @@ struct WatchTodayView: View {
             speech: .spoken(label: goal.map { metric.spokenText(value, goal: $0) } ?? metric.spokenText(value), value: nil)
         )
         .padding(8)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
     }
 
     /// No payload ever received from the phone — explain why the streak and
@@ -211,7 +211,7 @@ struct WatchStartError: View {
         .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
-            .background(.black, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(.black, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
     }
 }
 

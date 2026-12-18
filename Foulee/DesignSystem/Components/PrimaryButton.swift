@@ -49,7 +49,7 @@ struct SecondaryButton: View {
             .font(FouleeFont.headline)
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Color.gray.opacity(0.16), in: Capsule())
+            .background(FouleeColor.subtleFill, in: Capsule())
         }
         .buttonStyle(.pressable)
     }

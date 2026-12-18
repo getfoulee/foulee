@@ -70,13 +70,10 @@ struct MetricStatsScreen: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(metric.tint)
                 .frame(width: 46, height: 46)
-                .background(metric.tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(metric.tint.opacity(0.16), in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Statistiques")
-                    .textCase(.uppercase)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .tracking(1.1)
+                    .sectionEyebrow()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(metric.fullTitle)
@@ -114,7 +111,7 @@ struct MetricStatsScreen: View {
             }
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 24)
+        .fouleeGlass()
     }
 
     private var chartUnit: Calendar.Component {
@@ -224,7 +221,7 @@ struct MetricStatsScreen: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(metric.tint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(metric.tint, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
         .shadow(color: metric.tint.opacity(0.45), radius: 8, y: 3)
         .fixedSize()
     }
@@ -239,7 +236,7 @@ struct MetricStatsScreen: View {
         // Below-goal daily bars are muted so goal-met days stand out; the
         // hourly view and goal-less metrics use the metric's tint throughout.
         if let dailyGoal, store.shownRange != .today, value < dailyGoal {
-            return AnyShapeStyle(Color.gray.opacity(0.25))
+            return AnyShapeStyle(FouleeColor.muted)
         }
         return AnyShapeStyle(metric.tint.gradient)
     }
@@ -269,7 +266,7 @@ struct MetricStatsScreen: View {
             }
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private var summaryItems: [(label: LocalizedStringResource, value: String)] {

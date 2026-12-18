@@ -50,7 +50,7 @@ struct OnboardingWelcomeView: View {
 
     private var appIcon: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous)
                 .fill(FouleeColor.accentGradient)
                 .frame(width: 110, height: 110)
                 .shadow(color: FouleeColor.accentMid.opacity(0.45), radius: 30, x: 0, y: 18)
@@ -80,7 +80,7 @@ struct OnboardingWelcomeView: View {
         VStack(spacing: 0) {
             ForEach(Array(bullets.enumerated()), id: \.offset) { _, entry in
                 HStack(spacing: 14) {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
                         .fill(FouleeColor.accentMid.opacity(0.15))
                         .frame(width: 36, height: 36)
                         .overlay {
@@ -103,7 +103,7 @@ struct OnboardingWelcomeView: View {
             }
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .padding(.top, 32)
     }
 

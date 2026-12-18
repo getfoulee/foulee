@@ -17,7 +17,7 @@ struct WidgetRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.gray.opacity(0.25), lineWidth: lineWidth)
+            Circle().stroke(FouleeColor.track, lineWidth: lineWidth)
             RingArc(progress: progress, minimumArc: 0.03)
                 .stroke(gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .widgetAccentable(accentable)

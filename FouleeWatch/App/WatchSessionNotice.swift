@@ -84,7 +84,7 @@ struct WatchSessionNoticeModifier: ViewModifier {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(.regularMaterial, in: .rect(cornerRadius: 12))
+            .background(.regularMaterial, in: .rect(cornerRadius: FouleeRadius.chip))
             .padding(.horizontal, 4)
     }
 }
