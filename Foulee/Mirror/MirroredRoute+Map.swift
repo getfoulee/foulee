@@ -20,6 +20,22 @@ extension MirroredRoutePortion {
         }
     }
 
+    /// Each change of sport, marked where it happened with the new sport's
+    /// glyph, as on the watch (#1338): the colour is never the only thing
+    /// saying which portion was which.
+    static func changes(_ portions: [MirroredRoutePortion]) -> [RouteLine.Change] {
+        Array(portions.enumerated()).dropFirst().compactMap { index, portion in
+            guard let start = portion.coordinates.first else { return nil }
+            return RouteLine.Change(
+                id: strokeID(at: index),
+                coordinate: start.locationCoordinate,
+                label: portion.activity.label,
+                icon: portion.activity.icon,
+                tint: portion.activity.tint
+            )
+        }
+    }
+
     static func strokeID(at index: Int) -> UUID {
         UUID(uuid: (
             0, 0, 0, 0, 0, 0, 0x40, 0, 0x80, 0, 0, 0, 0, 0,

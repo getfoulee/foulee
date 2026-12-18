@@ -126,9 +126,7 @@ struct RecapOutingRow: View {
                     .lineLimit(2)
                     .accessibilityLabel(line(headline, spoken: true))
                 OutingLegsBar(workout: workout)
-                    .frame(height: 5)
                     .padding(.top, 2)
-                    .accessibilityHidden(true)
             }
         }
         .padding(12)
@@ -142,26 +140,5 @@ struct RecapOutingRow: View {
         ([workout.startedAt.clockText] + headline.map { spoken ? $0.spokenValue : $0.text })
             .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }
             .joined(separator: " · ")
-    }
-}
-
-/// An outing's portions as one bar, each as long as its time, in its sport's
-/// colour; a single sport fills it.
-struct OutingLegsBar: View {
-    let workout: WorkoutSummary
-
-    private var legs: [WorkoutSummary] { workout.legs.isEmpty ? [workout] : workout.legs }
-
-    var body: some View {
-        let total = max(legs.reduce(0) { $0 + $1.durationSeconds }, 1)
-        GeometryReader { proxy in
-            HStack(spacing: 3) {
-                ForEach(legs) { leg in
-                    Capsule()
-                        .fill(leg.activity.tint)
-                        .frame(width: max(4, (proxy.size.width - 3 * CGFloat(legs.count - 1)) * leg.durationSeconds / total))
-                }
-            }
-        }
     }
 }
