@@ -12,6 +12,26 @@ inputs:
 runs:
   using: composite
   steps:
+    # xcbeautify shortens a Swift Testing issue of a parameterised test to
+    # « Recorded an issue (1) argument(s) »: the bundle keeps the message —
+    # a snapshot's share of different pixels — and its attachments (the
+    # picture drawn and the diff), exported beside it for the artifact.
+    - name: Print the failures
+      shell: bash
+      run: |
+        for bundle in build/results/*.xcresult; do
+          [ -d "$bundle" ] || continue
+          name=$(basename "$bundle" .xcresult)
+          echo "::group::Failures in $bundle"
+          xcrun xcresulttool get test-results summary --path "$bundle" --compact \
+            | jq -r 'def esc: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+                .testFailures[]?
+                | "::error title=\(.testName | esc | gsub(":"; "%3A") | gsub(","; "%2C"))::\(.testIdentifierString): \(.failureText | esc)"' \
+            || true
+          echo "::endgroup::"
+          xcrun xcresulttool export attachments --path "$bundle" --output-path "build/results/attachments-$name" >/dev/null 2>&1 || true
+        done
+
     - name: Print crash reports
       shell: bash
       run: |
