@@ -2889,12 +2889,12 @@
         }
       }
     },
-    "Dénivelé" : {
+    "Montée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elevation"
+            "value" : "Climb"
           }
         }
       }
@@ -4225,6 +4225,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Low battery: your session will stop at %@"
+          }
+        }
+      }
+    },
+    "Descente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descent"
           }
         }
       }

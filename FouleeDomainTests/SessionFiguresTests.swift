@@ -68,7 +68,8 @@ struct SessionFiguresTests {
         )
         #expect(kinds(figures) == [.distance, .pace, .climb, .descent, .steps, .calories])
         #expect(figures.first { $0.kind == .pace }?.value == "10'00\"/km")
-        #expect(figures.first { $0.kind == .climb }?.spokenTitle == "Dénivelé")
+        #expect(figures.first { $0.kind == .climb }?.title == "Montée")
+        #expect(figures.first { $0.kind == .descent }?.title == "Descente")
     }
 
     @Test("Nothing is shown at zero: a walk without a climb or steps")

@@ -14,20 +14,20 @@ struct MirroredSessionScreenTests {
     /// than as freshness.
     @Test("Under a minute the figures read as just measured", arguments: [0.0, 1.0, 59.0])
     func freshFiguresSayNoNumber(age: TimeInterval) {
-        #expect(MirroredSessionScreen.ageText(age) == "Relevé à l'instant")
+        #expect(MirroredSessionScreen.ageText(age) == "À l'instant")
     }
 
     @Test("From a minute on, the age is stated in minutes")
     func staleFiguresStateTheirAge() {
-        #expect(MirroredSessionScreen.ageText(60) == "Relevé il y a 1 min")
-        #expect(MirroredSessionScreen.ageText(119) == "Relevé il y a 1 min")
-        #expect(MirroredSessionScreen.ageText(120) == "Relevé il y a 2 min")
+        #expect(MirroredSessionScreen.ageText(60) == "Il y a 1 min")
+        #expect(MirroredSessionScreen.ageText(119) == "Il y a 1 min")
+        #expect(MirroredSessionScreen.ageText(120) == "Il y a 2 min")
     }
 
     /// Rounded down, never up: claiming figures are older than they are is
     /// harmless, claiming they are fresher is the failure this line prevents.
     @Test("The age is rounded down")
     func theAgeRoundsDown() {
-        #expect(MirroredSessionScreen.ageText(3 * 60 + 59) == "Relevé il y a 3 min")
+        #expect(MirroredSessionScreen.ageText(3 * 60 + 59) == "Il y a 3 min")
     }
 }

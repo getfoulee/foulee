@@ -90,6 +90,13 @@ struct WatchFinishedView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(summarySpokenText)
+                // The SWOLF kept as swimmers know it, with what it means (#1299).
+                if metrics.pool != nil, metrics.swolf != nil {
+                    Text("SWOLF : tes secondes et tes mouvements par longueur. Plus il est bas, mieux tu nages.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 if let recap = metrics.strength?.recap, !recap.isEmpty {
                     strengthRecap(recap)
                 }

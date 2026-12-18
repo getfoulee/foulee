@@ -386,7 +386,7 @@ struct LiveSessionControls: View {
 /// rate and its zones.
 struct LiveWatchHint: View {
     var body: some View {
-        Label("Avec une montre : FC et zones", systemImage: FouleeIcon.heart)
+        Label("Avec une montre : fréquence cardiaque et zones", systemImage: FouleeIcon.heart)
             .font(FouleeFont.footnote)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)

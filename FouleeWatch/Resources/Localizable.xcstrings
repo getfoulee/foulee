@@ -590,10 +590,6 @@
         }
       }
     },
-    "D+ / D− m" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "Dans Santé" : {
       "localizations" : {
         "en" : {
@@ -1116,12 +1112,12 @@
         }
       }
     },
-    "Relevé il y a %@" : {
+    "Il y a %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read %@ ago"
+            "value" : "%@ ago"
           }
         }
       }
@@ -2742,6 +2738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice announcements and favorites: in Foulée on your iPhone."
+          }
+        }
+      }
+    },
+    "SWOLF : tes secondes et tes mouvements par longueur. Plus il est bas, mieux tu nages." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SWOLF: your seconds plus your strokes per length. The lower, the better you swim."
           }
         }
       }

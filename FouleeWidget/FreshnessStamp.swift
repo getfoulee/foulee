@@ -1,15 +1,15 @@
 import SwiftUI
 import WidgetKit
 
-/// Discreet freshness line ("MAJ 3 min") for the roomier families. The
+/// Discreet freshness line (« Il y a 3 min ») for the roomier families. The
 /// `.relative` style is re-rendered by the system as time passes — the age
-/// ticks with zero reloads. It emits a bare, growing duration (no "ago"), so
-/// the prefix is "MAJ" rather than "il y a".
+/// ticks with zero reloads. It emits a bare, growing duration (no "ago"),
+/// which « il y a » reads naturally before, never « MAJ » (#1299).
 struct FreshnessStamp: View {
     let fetchedAt: Date
 
     var body: some View {
-        Text("MAJ \(fetchedAt, style: .relative)")
+        Text("Il y a \(fetchedAt, style: .relative)")
             .font(.caption2)
             .lineLimit(1)
     }
@@ -18,7 +18,7 @@ struct FreshnessStamp: View {
 extension View {
     /// The widget's figures as one VoiceOver element (issue #601): « Pas,
     /// 8 240 pas sur 10 000 pas, mis à jour il y a 3 min » rather than the
-    /// glyph, « 8 240 barre oblique 10 000 » and « MAJ » one by one. A button
+    /// glyph, « 8 240 barre oblique 10 000 » and « il y a » one by one. A button
     /// inside the widget stays out of it: apply this to the figures only.
     /// Without a `value`, the label says it all — « 12 jours d'affilée ».
     @ViewBuilder

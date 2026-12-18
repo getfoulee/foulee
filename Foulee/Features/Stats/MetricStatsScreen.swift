@@ -72,7 +72,8 @@ struct MetricStatsScreen: View {
                 .frame(width: 46, height: 46)
                 .background(metric.tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("STATISTIQUES")
+                Text("Statistiques")
+                    .textCase(.uppercase)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .tracking(1.1)

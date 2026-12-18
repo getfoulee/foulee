@@ -11,11 +11,11 @@ import WidgetKit
 @MainActor
 @Suite("Widget snapshots", .enabled(if: Snapshot.isComparable(), "No widget references for this iOS: run with SNAPSHOT_RECORD=1"))
 struct WidgetSnapshotTests {
-    /// A fixed day for every figure that is not a « MAJ » stamp, on the hour.
+    /// A fixed day for every figure that is not a « Il y a » stamp, on the hour.
     private let day = Date(timeIntervalSinceReferenceDate: 819_000_000)
-    /// The « MAJ » stamp is a `.relative` text the system resolves against
+    /// The « Il y a » stamp is a `.relative` text the system resolves against
     /// its own clock when it draws, whatever a test injects: read the moment
-    /// before, it says « MAJ 0 s » (or « 1 s », one glyph, well inside the
+    /// before, it says « Il y a 0 s » (or « 1 s », one glyph, well inside the
     /// tolerance) on every run.
     private let fetchedAt = Date.now
 

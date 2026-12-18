@@ -191,7 +191,7 @@ struct MirroredSessionScreen: View {
         }
     }
 
-    /// « Relevé il y a 2 min ». The line that keeps this screen from lying.
+    /// « Il y a 2 min ». The line that keeps this screen from lying.
     private func freshness(_ figures: SessionSnapshot) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
             Text(Self.ageText(figures.age(at: date.now)))
@@ -211,8 +211,8 @@ struct MirroredSessionScreen: View {
     }
 
     static func ageText(_ age: TimeInterval) -> String {
-        guard age >= 60 else { return String(localized: "Relevé à l'instant") }
-        return String(localized: "Relevé il y a \(Int(age / 60)) min")
+        guard age >= 60 else { return String(localized: "À l'instant") }
+        return String(localized: "Il y a \(Int(age / 60)) min")
     }
 
     private func tile(_ value: String, _ label: LocalizedStringResource) -> some View {

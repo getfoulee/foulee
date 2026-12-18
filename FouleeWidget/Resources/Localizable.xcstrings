@@ -696,13 +696,13 @@
         }
       }
     },
-    "MAJ %@" : {
-      "comment" : "Followed by how long ago the figures were read: « MAJ 3 min ».",
+    "Il y a %@" : {
+      "comment" : "How long ago the figures were read: « Il y a 3 min ».",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated %@"
+            "value" : "%@ ago"
           }
         }
       }

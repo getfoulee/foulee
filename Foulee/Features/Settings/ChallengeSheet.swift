@@ -3,7 +3,7 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// « Planifier un défi » (#756): a sport, a duration, a day and a time, sent
+/// « Programmer sur ta montre » (#756, #1299): a sport, a duration, a day and a time, sent
 /// to the watch's Exercice app by WorkoutKit — and the challenges still to
 /// come, each removable.
 struct ChallengeSheet: View {
@@ -34,7 +34,7 @@ struct ChallengeSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                SheetHeader(eyebrow: "Défi", title: "Planifier un défi")
+                SheetHeader(eyebrow: "Défi", title: "Programmer sur ta montre")
                 if store.isSupported {
                     form
                     if !store.upcoming.isEmpty { upcoming }
@@ -85,7 +85,7 @@ struct ChallengeSheet: View {
                 RemedyButton(remedy: .openSettings)
             }
         }
-        PrimaryButton(title: "Planifier", systemIcon: FouleeIcon.calendarAdd) {
+        PrimaryButton(title: "Programmer", systemIcon: FouleeIcon.calendarAdd) {
             Task {
                 if await store.schedule(challenge) { scheduledCount += 1 }
             }

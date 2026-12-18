@@ -67,7 +67,7 @@ struct WorkoutDetailOuting: View {
         // The times ran into « 12:… »; each portion's row below has them.
         .cappedTextSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Frise de la sortie")
+        .accessibilityLabel("Barre de la sortie")
         .accessibilityValue(OutingBreakdown.timelineDescription(of: summary.legs))
     }
 
@@ -90,7 +90,7 @@ struct WorkoutDetailOuting: View {
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
             } else {
-                Text("Glisse le doigt sur la frise pour le détail d'une portion")
+                Text("Glisse le doigt sur la barre pour le détail d'une portion")
                     .font(FouleeFont.footnote)
                     .foregroundStyle(.secondary)
             }

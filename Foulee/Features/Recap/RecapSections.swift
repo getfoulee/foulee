@@ -23,11 +23,11 @@ struct RecapHero: View {
                 VStack(spacing: 0) {
                     Text(recap.goalDaysPlanned > 0 ? "\(recap.goalDaysMet)/\(recap.goalDaysPlanned)" : "–")
                         .scaledNumericFont(size: 22)
-                    Text("objectifs")
+                    Text("jours tenus")
                         .font(FouleeFont.caption)
                         .foregroundStyle(.secondary)
                 }
-                // The ring keeps its 104 pt: beyond, « objectifs » overflowed
+                // The ring keeps its 104 pt: beyond, « jours tenus » overflowed
                 // it (issue #658). VoiceOver says the whole of it.
                 .cappedTextSize()
             }
@@ -202,16 +202,20 @@ struct RecapHighlights: View {
                 icon: FouleeIcon.flame,
                 tint: FouleeColor.danger,
                 title: "Énergie",
-                value: "\(recap.totals.calories.groupedText()) kcal",
+                value: recap.totals.calories.groupedText(),
+                unit: String(localized: "kcal actives"),
                 detail: String(localized: "\(recap.totals.outings) sorties")
             )
         }
     }
 
-    private func tile(icon: String, tint: Color, title: LocalizedStringResource, value: String, detail: String) -> some View {
+    private func tile(
+        icon: String, tint: Color, title: LocalizedStringResource, value: String, unit: String? = nil, detail: String
+    ) -> some View {
         MetricTile(
             title: String(localized: title),
             value: value,
+            unit: unit,
             detail: detail,
             icon: icon,
             tint: tint,

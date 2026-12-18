@@ -11,10 +11,10 @@
     "contrast · JOURS D'AFFILÉE",
     "contrast · V",
     "contrast · jours",
-    "contrast · objectifs",
+    "contrast · jours tenus",
     "dynamicType · 10/10",
     "dynamicType · 34",
-    "dynamicType · objectifs",
+    "dynamicType · jours tenus",
     "textClipped · JOURS D'AFFILÉE"
   ],
   "Bilan, week": [
@@ -33,10 +33,10 @@
     "contrast · JOURS D'AFFILÉE",
     "contrast · V",
     "contrast · jours",
-    "contrast · objectifs",
+    "contrast · jours tenus",
     "dynamicType · 34",
     "dynamicType · 4/4",
-    "dynamicType · objectifs",
+    "dynamicType · jours tenus",
     "textClipped · JOURS D'AFFILÉE"
   ],
   "Home": [
@@ -78,7 +78,7 @@
     "contrast · Course",
     "contrast · Fermer",
     "contrast · Mesurée par ta Apple Watch",
-    "contrast · Relevé à l'instant",
+    "contrast · À l'instant",
     "contrast · bpm",
     "contrast · kcal",
     "contrast · km",
@@ -99,14 +99,14 @@
   "Outing detail": [
     "contrast · 1,50 km · 12'00\"/km",
     "contrast · 2,70 km · 8'53\"/km",
-    "contrast · Glisse le doigt sur la frise pour le détail d'une portion",
+    "contrast · Glisse le doigt sur la barre pour le détail d'une portion",
     "contrast · JEUDI 14 MAI",
     "contrast · Marche et course · 12:05 → 12:47 · Foulée",
     "contrast · PORTIONS",
     "dynamicType · 18:00",
     "dynamicType · 24:00",
     "dynamicType · 42:00",
-    "textClipped · Glisse le doigt sur la frise pour le détail d'une portion"
+    "textClipped · Glisse le doigt sur la barre pour le détail d'une portion"
   ],
   "Session": [
     "contrast · ",
