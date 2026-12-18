@@ -79,7 +79,7 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // recorded during an outing (`RouteRecorder`). Same wording as the
     // watch's prompt below.
     "NSLocationWhenInUseUsageDescription":
-        "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur le plan.",
+        "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur la carte.",
     "NSSupportsLiveActivities": true,
     // Only standard HTTPS/system crypto — declare export-compliance exemption
     // so TestFlight builds skip the manual encryption question on every upload.
@@ -143,6 +143,6 @@ public let fouleeWatchInfoPlist: [String: Plist.Value] = [
     // keeps the app alive, and `allowsBackgroundLocationUpdates`
     // is deliberately left off.
     "NSLocationWhenInUseUsageDescription": .string(
-        "Foulée utilise ta position pendant ta sortie pour tracer ton parcours sur le plan."
+        "Foulée utilise ta position pendant ta sortie pour tracer ton parcours sur la carte."
     )
 ]

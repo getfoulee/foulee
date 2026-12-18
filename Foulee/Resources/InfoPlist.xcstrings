@@ -81,7 +81,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur le plan."
+            "value" : "Foulée utilise ta position pour afficher la météo à ton endroit et, pendant ta sortie, tracer ton parcours sur la carte."
           }
         }
       }

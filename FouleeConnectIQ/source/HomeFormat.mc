@@ -29,7 +29,7 @@ module HomeFormat {
             + WatchUi.loadResource($.Rez.Strings.UnitSteps);
     }
 
-    //! "47 / 30 min", or "47 min actives" before the first sync.
+    //! "47 / 30 min", or "47 min d'activité" before the first sync.
     function minutes(value as Number, goal as Number) as String {
         if (goal <= 0) {
             return SnapshotFormat.activeMinutes(value);

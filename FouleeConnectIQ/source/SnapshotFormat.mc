@@ -47,7 +47,7 @@ module SnapshotFormat {
         return groupDigits(count, thousandsSeparator()) + " " + WatchUi.loadResource($.Rez.Strings.UnitSteps);
     }
 
-    //! "42 min actives", "42 active min"
+    //! "42 min d'activité", "42 active min"
     function activeMinutes(minutes as Number) as String {
         return groupDigits(minutes, thousandsSeparator()) + " "
             + WatchUi.loadResource($.Rez.Strings.UnitActiveMinutes);

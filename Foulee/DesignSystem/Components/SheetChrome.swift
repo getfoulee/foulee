@@ -37,7 +37,7 @@ struct SheetCloseButton: View {
 }
 
 /// Small caps eyebrow over a large title — the opening line of a sheet
-/// (« RÉCAP / Ton bilan », « HYDRATATION / Aujourd'hui »…).
+/// (« FOULÉE / Ton bilan », « HYDRATATION / Aujourd'hui »…).
 struct SheetHeader: View {
     var eyebrow: LocalizedStringResource
     var title: LocalizedStringResource

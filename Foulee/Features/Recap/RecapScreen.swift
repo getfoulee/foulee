@@ -97,7 +97,7 @@ struct RecapScreen: View {
             ScrollView {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
-                        SheetHeader(eyebrow: "Récap", title: "Ton bilan")
+                        SheetHeader(eyebrow: "Foulée", title: "Ton bilan")
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
                         if let streak = store.streak {

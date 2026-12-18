@@ -3,7 +3,7 @@
          ./build.sh validate. -->
     <string id="AppName" scope="glance">Foulée</string>
     <string id="UnitSteps" scope="glance">pas</string>
-    <string id="UnitActiveMinutes" scope="glance">min actives</string>
+    <string id="UnitActiveMinutes" scope="glance">min d'activité</string>
     <string id="UnitKilometers" scope="glance">km</string>
     <string id="StreakDays" scope="glance">$1$ j d'affilée</string>
     <string id="UnitMinutes" scope="glance">min</string>
@@ -24,7 +24,7 @@
     <string id="PoolTitle">Bassin</string>
     <string id="PoolOther">Autre longueur</string>
     <string id="PoolLengths">$1$ longueurs</string>
-    <string id="ChooseSport">Activité</string>
+    <string id="ChooseSport">Sport</string>
     <string id="Paused">Pause</string>
     <string id="Resume">Reprendre</string>
     <string id="Save">Enregistrer</string>
@@ -35,7 +35,7 @@
     <string id="Done">OK</string>
     <string id="Hydration">Hydratation</string>
     <string id="Drank">J'ai bu</string>
-    <string id="GlassNoted">Verre noté</string>
+    <string id="GlassNoted">Verre noté : +$1$ ml</string>
     <string id="ComplicationStreak">Foulée : jours d'affilée</string>
     <string id="ComplicationStreakShort">JOURS</string>
 </resources>

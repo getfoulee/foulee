@@ -49,7 +49,7 @@ struct SettingsGoalsPage: View {
         // The evening reminder's hour sits by its switch, in Notifications.
         GlassSection(
             "Créneau",
-            footer: preferences.timeSlotEnabled ? "Le rappel de séance arrive 10 minutes avant son début." : nil
+            footer: preferences.timeSlotEnabled ? "Le rappel de séance arrive 10 minutes avant ton créneau." : nil
         ) {
             SettingsToggle(
                 "Créneau",

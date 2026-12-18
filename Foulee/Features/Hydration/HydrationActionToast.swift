@@ -81,7 +81,7 @@ struct HydrationActionToast: View {
         switch kind {
         case "drank":
             onLogged()
-            show(String(localized: "Verre noté : +\(amount) ml"), undo: HydrationNotification.Undo(stamp: stamp))
+            show(WaterLogOutcome.logged(milliliters: amount).dialog, undo: HydrationNotification.Undo(stamp: stamp))
         case "failed":
             show(String(localized: "Verre non enregistré — vérifie Santé"), asError: true)
         default:

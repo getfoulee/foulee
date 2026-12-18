@@ -282,7 +282,7 @@ struct WatchFinishedView: View {
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .allowsHitTesting(false)
         .padding(.top, 4)
-        .accessibilityLabel("Plan du parcours")
+        .accessibilityLabel("Carte")
     }
 
     /// Each kilometre and what it cost (issue #301).

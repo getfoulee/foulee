@@ -116,7 +116,7 @@ struct HydrationScreen: View {
                         Image(systemName: serving.systemImage)
                             .scaledSystemFont(size: 20, weight: .semibold)
                             .foregroundStyle(FouleeColor.water)
-                        Text("\(serving.milliliters) mL")
+                        Text("\(serving.milliliters) ml")
                             .font(FouleeFont.footnote.weight(.semibold).monospacedDigit())
                             .foregroundStyle(.primary)
                         // Wraps rather than shrinks (issue #658): a quarter

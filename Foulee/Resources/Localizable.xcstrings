@@ -184,12 +184,12 @@
         }
       }
     },
-    "%@ sur ma Watch" : {
+    "%@ sur ta montre" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ on my Watch"
+            "value" : "%@ on your watch"
           }
         }
       }
@@ -781,12 +781,12 @@
         }
       }
     },
-    "%@ · %lld mL" : {
+    "%@ · %lld ml" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$lld mL"
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld ml"
           }
         }
       },
@@ -1517,7 +1517,7 @@
         }
       }
     },
-    "Ce que montre l'image d'une séance que tu partages. « Départ et arrivée masqués » retire les 200 premiers et derniers mètres, du tracé comme de la carte." : {
+    "Ce que montre l'image d'une séance que tu partages. « Départ et arrivée masqués » retire les 200 premiers et derniers mètres, du parcours comme de la carte." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1847,7 +1847,7 @@
         }
       }
     },
-    "%lld mL" : {
+    "%lld ml" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -2701,7 +2701,7 @@
         }
       }
     },
-    "Ta montre mesure mieux ta séance : cardio et parcours. L'iPhone ne peut pas la lancer à ta place." : {
+    "Ta montre mesure mieux ta séance : fréquence cardiaque et parcours. L'iPhone ne peut pas la lancer à ta place." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2731,7 +2731,7 @@
         }
       }
     },
-    "Tracé seul" : {
+    "Parcours seul" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2747,16 +2747,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glass undone: −%lld ml"
-          }
-        }
-      }
-    },
-    "Verre noté : +%lld ml" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass logged: +%lld ml"
           }
         }
       }
@@ -2997,16 +2987,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scheduling is turned off: allow it in Foulée's settings."
-          }
-        }
-      }
-    },
-    "Lance ta sortie sur ta Watch pour le rythme cardiaque, la puissance et la cadence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your ride on your Watch for heart rate, power and cadence"
           }
         }
       }
@@ -3461,10 +3441,6 @@
         }
       }
     },
-    "BPM" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "Belle régularité, continue comme ça." : {
       "localizations" : {
         "en" : {
@@ -3531,16 +3507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time to move — your session is waiting."
-          }
-        }
-      }
-    },
-    "C'est noté : +%lld ml d'eau." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noted: +%lld ml of water."
           }
         }
       }
@@ -3675,16 +3641,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counted all day, your sessions included."
-          }
-        }
-      }
-    },
-    "Connecte ta Watch pour le rythme cardiaque" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect your Watch for heart rate"
           }
         }
       }
@@ -4103,22 +4059,12 @@
         }
       }
     },
-    "Fenêtre" : {
+    "Créneau à %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Window"
-          }
-        }
-      }
-    },
-    "Fenêtre à %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Window at %@"
+            "value" : "Slot at %@"
           }
         }
       }
@@ -4603,12 +4549,12 @@
         }
       }
     },
-    "Le rappel de séance arrive 10 minutes avant son début." : {
+    "Le rappel de séance arrive 10 minutes avant ton créneau." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The session reminder comes 10 minutes before it starts."
+            "value" : "The session reminder comes 10 minutes before your slot."
           }
         }
       }
@@ -5487,16 +5433,6 @@
         }
       }
     },
-    "Plage horaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time range"
-          }
-        }
-      }
-    },
     "Pluie" : {
       "localizations" : {
         "en" : {
@@ -5847,17 +5783,7 @@
         }
       }
     },
-    "Récap" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recap"
-          }
-        }
-      }
-    },
-    "Récap de la semaine et du mois" : {
+    "Bilan de la semaine et du mois" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5907,7 +5833,7 @@
         }
       }
     },
-    "Santé affiche sa fenêtre d'autorisation : active les catégories — Pas, Distance, Entraînements, Fréquence cardiaque, Calories, et Eau si tu suis ton hydratation." : {
+    "Santé te demande l'autorisation : active les catégories — Pas, Distance, Entraînements, Fréquence cardiaque, Calories, et Eau si tu suis ton hydratation." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6325,7 +6251,7 @@
         }
       }
     },
-    "Ton récap de la semaine est prêt : minutes, pas et objectifs tenus." : {
+    "Ton bilan de la semaine est prêt : minutes, pas et objectifs tenus." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6335,7 +6261,7 @@
         }
       }
     },
-    "Ton récap du mois est prêt : minutes, pas et objectifs tenus." : {
+    "Ton bilan du mois est prêt : minutes, pas et objectifs tenus." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6415,7 +6341,7 @@
         }
       }
     },
-    "Tracé en attente" : {
+    "Parcours en attente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6847,12 +6773,12 @@
         }
       }
     },
-    "ta Watch" : {
+    "ta montre" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your Watch"
+            "value" : "your watch"
           }
         }
       }
@@ -7787,36 +7713,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Lance ta sortie sur ta montre pour le rythme cardiaque, la puissance et la cadence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your workout on your watch for heart rate, power and cadence"
-          }
-        }
-      }
-    },
-    "Lance ta sortie sur ta montre pour le rythme cardiaque" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your workout on your watch for heart rate"
-          }
-        }
-      }
-    },
-    "Lance ta séance sur ta montre pour le rythme cardiaque" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your session on your watch for heart rate"
           }
         }
       }

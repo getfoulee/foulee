@@ -14,7 +14,7 @@ nonisolated enum SharedRouteDisplay: String, CaseIterable, Codable, Sendable, Id
         switch self {
         case .fullMap: String(localized: "Carte complète")
         case .hiddenEnds: String(localized: "Départ et arrivée masqués")
-        case .routeOnly: String(localized: "Tracé seul")
+        case .routeOnly: String(localized: "Parcours seul")
         }
     }
 

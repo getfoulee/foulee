@@ -86,7 +86,7 @@ enum ScreenshotCapture {
         let forecastAtNoon: String
 
         static let french = Labels(
-            start: "Commencer", heroWatch: "Séance en cours sur ta Watch",
+            start: "Commencer", heroWatch: "Séance en cours sur ta montre",
             heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "JOURS D'AFFILÉE",
             seeInHealth: "Voir dans Santé", stopSession: "Arrêter",
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",

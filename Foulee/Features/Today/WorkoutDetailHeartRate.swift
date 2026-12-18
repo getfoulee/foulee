@@ -157,7 +157,7 @@ struct WorkoutDetailHeartRate: View {
             }
         PointMark(
             x: .value("Temps", reading.date),
-            y: .value("BPM", reading.bpm)
+            y: .value("Fréquence cardiaque", reading.bpm)
         )
         .foregroundStyle(FouleeColor.danger)
         .symbolSize(60)
@@ -193,7 +193,7 @@ struct WorkoutDetailHeartRate: View {
     private func curve(_ sample: HeartRateSample) -> some ChartContent {
         LineMark(
             x: .value("Temps", sample.date),
-            y: .value("BPM", sample.bpm)
+            y: .value("Fréquence cardiaque", sample.bpm)
         )
         .foregroundStyle(FouleeColor.danger)
         .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
@@ -201,7 +201,7 @@ struct WorkoutDetailHeartRate: View {
 
         AreaMark(
             x: .value("Temps", sample.date),
-            y: .value("BPM", sample.bpm)
+            y: .value("Fréquence cardiaque", sample.bpm)
         )
         .foregroundStyle(
             LinearGradient(

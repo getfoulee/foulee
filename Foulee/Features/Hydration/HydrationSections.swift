@@ -135,7 +135,7 @@ struct HydrationTimeline: View {
                     .frame(maxHeight: .infinity)
             }
             HStack {
-                Text("\(sample.milliliters) mL")
+                Text("\(sample.milliliters) ml")
                     .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
                 Spacer()
                 if revealed == sample.id {

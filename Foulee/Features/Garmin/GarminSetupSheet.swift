@@ -26,7 +26,7 @@ struct GarminSetupSheet: View {
         "Touche « Apple Health » — l'entrée garde son nom anglais.",
         "Touche « Se connecter avec Apple Health ».",
         """
-        Santé affiche sa fenêtre d'autorisation : active les catégories — Pas, Distance, \
+        Santé te demande l'autorisation : active les catégories — Pas, Distance, \
         Entraînements, Fréquence cardiaque, Calories, et Eau si tu suis ton hydratation.
         """
     ]

@@ -56,8 +56,8 @@ nonisolated enum RecapNotification {
 
     static func body(for kind: RecapPeriod.Kind) -> String {
         switch kind {
-        case .week: String(localized: "Ton récap de la semaine est prêt : minutes, pas et objectifs tenus.")
-        case .month: String(localized: "Ton récap du mois est prêt : minutes, pas et objectifs tenus.")
+        case .week: String(localized: "Ton bilan de la semaine est prêt : minutes, pas et objectifs tenus.")
+        case .month: String(localized: "Ton bilan du mois est prêt : minutes, pas et objectifs tenus.")
         }
     }
 }
