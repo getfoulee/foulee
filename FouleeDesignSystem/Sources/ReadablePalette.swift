@@ -49,6 +49,8 @@ nonisolated public enum ReadablePalette {
         light: 0x894000,
         increasedContrast: 0x894000
     )
+    /// Walking and the slopes, on text (#1337).
+    public static let cyanText = Color.readable(dark: .cyan, light: 0x006577, increasedContrast: 0x006577)
     /// Steps, and the accent on text.
     public static let purpleText = Color.readable(
         dark: Color(.sRGB, red: 191 / 255, green: 90 / 255, blue: 242 / 255),

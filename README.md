@@ -373,6 +373,23 @@ finding, `tools/accessibility_audit.sh --record` rewrites it — or take the
 the diff before committing, since a line added there is a regression accepted.
 `tools/accessibility_audit.sh` alone runs the same check as CI.
 
+What the baseline still accepts is known and kept on purpose (#1337):
+
+- **Contrast of the system grey.** `.secondary` text (eyebrows such as
+  « RÉCAP », units such as « / 10 000 », captions, the day letters) falls
+  under 4.5:1 on the glass. The owner keeps the system grey; a brand colour
+  on small text, though, always takes its `ReadablePalette.*Text` shade.
+- **Contrast misread by the audit**: black text on a light card while a sheet
+  or the onboarding is still fading in, the timer's thin digits, a text cut by
+  the edge of a scroll view.
+- **Dynamic Type on display figures.** `scaledNumericFont` grows them through
+  `@ScaledMetric`, which the audit does not recognise; the controls'
+  labels (« Pause », « Maintiens pour arrêter ») are capped on purpose and
+  show the large content viewer.
+- **Clipped text that is not cut**: a label wider than it is drawn
+  (« JOURS D'AFFILÉE » with its tracking, « Bouge un peu, chaque jour. » with
+  its line break), and a live outing's figures that scroll past the controls.
+
 **Launch time** (nightly) launches the iPhone app seven times, cold and in capture mode,
 and measures each launch until its home is on screen. It fails when the
 fastest launch is more than `tolerancePercent` above the one

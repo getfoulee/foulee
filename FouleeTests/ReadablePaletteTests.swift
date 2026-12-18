@@ -46,6 +46,7 @@ struct ReadablePaletteTests {
     private static let textColors: [(String, Color)] = [
         ("green", ReadablePalette.greenText),
         ("orange", ReadablePalette.orangeText),
+        ("cyan", ReadablePalette.cyanText),
         ("purple", ReadablePalette.purpleText),
         ("blue", ReadablePalette.blueText),
         ("indigo", ReadablePalette.indigoText)

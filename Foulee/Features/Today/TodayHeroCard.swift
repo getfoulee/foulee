@@ -135,8 +135,11 @@ struct TodayHeroCard: View {
                     tint: ReadablePalette.greenText,
                     fill: FouleeColor.success.opacity(0.16)
                 )
-                Text("Bravo, \(Text(durationText(minutes: snapshot.minutes)).foregroundStyle(MetricID.minutes.tint)) d'activité")
+                Text("Bravo, \(Text(durationText(minutes: snapshot.minutes)).foregroundStyle(MetricID.minutes.labelTint)) d'activité")
                     .font(FouleeFont.title3)
+                    // Text-sized, so the deeper green (#1337); on as many
+                    // lines as it needs beside the ring, never cut.
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("Bravo, \(spokenDurationText(minutes: snapshot.minutes)) d'activité")
                 // The weather stays once the outing is done, in one line —
                 // where « Streak prolongée à N jours » used to be, which the
@@ -364,7 +367,7 @@ extension TodayHeroCard {
     /// What is left of the activity goal, and that the steps are already in
     /// when they are: the streak counts the minutes alone (#1083).
     private var minutesToGoText: some View {
-        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.tint)
+        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.labelTint)
         let spoken = spokenDurationText(minutes: minutesToGo)
         return Group {
             if snapshot.stepsMetMinutesLeft {

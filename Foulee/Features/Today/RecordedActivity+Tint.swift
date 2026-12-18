@@ -8,4 +8,9 @@ extension RecordedActivity {
     var tint: Color {
         SessionActivity(rawValue: rawValue)?.tint ?? ActivityPalette.neutral
     }
+
+    /// The same colour on text, a portion's name (#1337).
+    var labelTint: Color {
+        SessionActivity(rawValue: rawValue)?.labelTint ?? ActivityPalette.neutral
+    }
 }

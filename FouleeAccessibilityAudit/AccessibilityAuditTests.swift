@@ -55,7 +55,9 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testOuting() throws {
         let app = openSummary()
-        tapWhenReady(app.staticTexts.labeled(ScreenshotCapture.label.walkAndRun).firstMatch, "Today's outing")
+        // The last one: the home's « Dernière sortie » card under the Bilan
+        // says the same (#1208), and the first match tapped that.
+        tapWhenReady(app.staticTexts.lastLabeled(ScreenshotCapture.label.walkAndRun), "Today's outing")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.portions), "Outing detail")
         try audit(app, "Outing detail")
     }
