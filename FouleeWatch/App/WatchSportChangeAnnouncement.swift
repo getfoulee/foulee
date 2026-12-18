@@ -1,5 +1,6 @@
 import FouleeDomain
 import SwiftUI
+import WatchKit
 
 /// A change of sport said by its name (#1323): « Course », « Marche », in the
 /// earphones when the iPhone's « Annoncer les kilomètres et les étapes » is
@@ -38,5 +39,33 @@ extension View {
     /// Say each settled change of `activity` (#1323).
     func sportChangeAnnouncement(_ activity: SessionActivity) -> some View {
         modifier(WatchSportChangeAnnouncementModifier(activity: activity))
+    }
+
+    /// Confirm each « Garder » and « Détection auto » (#1329).
+    func gaitDetectionAnnouncement(_ gait: GaitDetection?) -> some View {
+        modifier(WatchGaitDetectionAnnouncementModifier(gait: gait))
+    }
+}
+
+/// « Garder » and « Détection auto » confirmed by a tap on the wrist and in
+/// words (#1329): « Course gardée », « Détection auto ». The wearer swipes
+/// back to the figures at once, so the confirmation has to reach them off
+/// Contrôles. The same single voice as a change of sport.
+struct WatchGaitDetectionAnnouncementModifier: ViewModifier {
+    let gait: GaitDetection?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: gait?.isKept) { old, new in
+                // Only a choice: the control appearing at the start says nothing.
+                guard let old, let new, old != new, let gait else { return }
+                Task { await WatchHaptics.shared.play(.success) }
+                let text = switch gait {
+                case .kept(let activity): String(localized: "\(activity.label) gardée")
+                case .automatic: String(localized: "Détection auto")
+                }
+                guard WatchSpeech.isEnabled else { return AccessibilityNotification.Announcement(text).post() }
+                Task { await WatchSpeech.say(text) }
+            }
     }
 }

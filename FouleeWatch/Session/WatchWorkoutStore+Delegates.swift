@@ -162,9 +162,9 @@ extension WatchWorkoutStore {
     ///
     /// A hike or a trail ignores it (#744): one sport from start to finish,
     /// whatever the pace on the climbs. Detection still runs for the cadence
-    /// and the hidden trace recorder.
+    /// and the hidden trace recorder. So does a sport the wearer kept (#1329).
     func applySwitch(_ confirmed: ActivitySwitchDetector.Switch) {
-        guard case .active = state, legActivity.sport.descriptor.followsGaitChanges else { return }
+        guard case .active = state, legActivity.sport.descriptor.followsGaitChanges, !keepsSport else { return }
         currentActivity = confirmed.activity
         refreshActivityTotals(at: date.now)
         // Back to what the leg is already recording: whatever was queued is

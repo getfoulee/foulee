@@ -2655,6 +2655,56 @@
           }
         }
       }
+    },
+    "Garder : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep: %@"
+          }
+        }
+      }
+    },
+    "Détection auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto detection"
+          }
+        }
+      }
+    },
+    "Plus de changement de sport jusqu'à la fin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No change of sport until the end"
+          }
+        }
+      }
+    },
+    "Ta montre suit de nouveau ton allure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch follows your pace again"
+          }
+        }
+      }
+    },
+    "%@ gardée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kept"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
