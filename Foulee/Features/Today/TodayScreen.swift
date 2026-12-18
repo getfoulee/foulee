@@ -16,7 +16,9 @@ struct TodayScreen: View {
     @State private var recoveredWalk: ActiveSessionStore?
     /// « Voir le détail » at the end of an outing (#1212): opened once the
     /// session screen is gone, as a sheet cannot rise from a closing cover.
-    @State private var outingDetail: RecapRequest?
+    @State private var outingDetail: OutingDetailRequest?
+    /// A session's detail in its own sheet (#1312).
+    @State private var openedOuting: OutingDetailRequest?
     /// The sport of the session on screen: the last one, a shortcut's (#604)
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
@@ -126,7 +128,9 @@ struct TodayScreen: View {
                 isWalking: $isWalking,
                 scheme: preferredScheme
             )
-            .fullScreenCover(isPresented: $isWalking, onDismiss: openOutingDetail) { walkScreen }
+            .fullScreenCover(isPresented: $isWalking, onDismiss: {
+                (openedOuting, outingDetail) = (outingDetail, nil)
+            }, content: { walkScreen })
             .sheet(
                 item: $selectedMetric,
                 onDismiss: { Task { await store.refresh() } },
@@ -173,6 +177,7 @@ struct TodayScreen: View {
                 colorScheme: preferredScheme,
                 zoom: cards
             ))
+            .outingDetailSheet(item: $openedOuting, colorScheme: preferredScheme)
             .sheet(isPresented: $isShowingSettings) {
                 SettingsScreen(preferences: preferences) { isShowingSettings = false }
                     .presentationBackground { SheetBackground() }
@@ -220,7 +225,7 @@ struct TodayScreen: View {
                     TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
                     // The outing most often opened again (#913, #1208).
                     if let last = RecapStore.home.lastOuting {
-                        LastOutingCard(outing: last)
+                        LastOutingCard(outing: last) { openedOuting = .outing(last) }
                     }
                     HydrationHomeCard(preferences: preferences, store: hydration)
                         .id("hydrationCard")
@@ -424,10 +429,10 @@ private extension TodayScreen {
             store: recoveredWalk ?? ActiveSessionStore(),
             goalDay: store.walkGoalDay,
             onDismiss: finishWalk,
-            // The Bilan on this outing, pushed once Santé has it (#530, #1212).
+            // This outing's detail, once Santé has it (#1212, #1312).
             onSeeDetail: { session in
                 let end = session.endedAt ?? session.startedAt.addingTimeInterval(session.elapsed)
-                outingDetail = RecapRequest(kind: .week, outing: DateInterval(start: session.startedAt, end: end))
+                outingDetail = .finished(DateInterval(start: session.startedAt, end: max(session.startedAt, end)))
                 finishWalk(session)
             },
             // Cancelled in its first seconds (#916): close, register nothing.
@@ -437,12 +442,6 @@ private extension TodayScreen {
             }
         )
         .preferredColorScheme(preferredScheme)
-    }
-
-    func openOutingDetail() {
-        guard let request = outingDetail else { return }
-        outingDetail = nil
-        RecapRouter.shared.open(request)
     }
 
     func finishWalk(_ session: SessionRecord) {

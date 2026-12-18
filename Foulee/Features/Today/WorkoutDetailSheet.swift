@@ -7,7 +7,9 @@ import SwiftUI
 /// NavigationStack via `NavigationLink(value:)`. Sheet-on-sheet was
 /// painful to animate (iOS 26 has to composite two stacked sheet
 /// containers per frame); a native push is hardware-accelerated and
-/// matches what Apple Santé does for the same drill-down.
+/// matches what Apple Santé does for the same drill-down. From the home and
+/// the end of an outing it is the root of its own sheet (`OutingDetailScreen`,
+/// #1312), so closing it comes back where it was opened.
 ///
 /// Pulls HR samples + step count from HealthKit for the workout's exact
 /// window, derives pace from the summary. A Garmin outing Santé doesn't have
@@ -33,9 +35,9 @@ struct WorkoutDetailSheet: View {
     @State private var sessionDetails: [SessionDetail] = []
 
     var body: some View {
-        // No background here on purpose: this view is pushed inside the
-        // Bilan's NavigationStack, which already provides the opaque
-        // `SheetBackground` via `.presentationBackground`. Drawing a second
+        // No background here on purpose: the sheet it sits in, the Bilan's
+        // or its own, already provides the opaque `SheetBackground` via
+        // `.presentationBackground`. Drawing a second
         // full-screen gradient here just doubled the work each frame.
         content
             .navigationTitle("Détail")
@@ -146,18 +148,17 @@ struct WorkoutDetailSheet: View {
     }
 
     /// The figures the sport decides (#902): no « 0,0 km » under a strength
-    /// session, a speed for a ride, a pace per 100 m for a swim.
+    /// session, a speed for a ride, a pace per 100 m for a swim. Only those
+    /// the hero has not already said (#1312).
     @ViewBuilder
     private func metricsGrid(detail: WorkoutDetail) -> some View {
-        // The sets and the efforts are already above, with their own lines;
-        // no step count until Santé has answered, rather than « 0 pas ».
-        let figures = SessionFigures.figures(
+        // No step count until Santé has answered, rather than « 0 pas ».
+        let figures = SessionFigures.remaining(
             of: detail.summary,
             details: sessionDetails,
             steps: self.detail?.stepsCount,
             maxSpeedKmh: detail.maxSpeedKmh
         )
-            .filter { !$0.isContent }
         if !figures.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("STATS")

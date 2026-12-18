@@ -43,6 +43,15 @@ nonisolated public struct OutingDay: Identifiable, Equatable, Sendable {
         days.lazy.flatMap(\.workouts).first { $0.startedAt < interval.end && interval.start < $0.endedAt }
     }
 
+    /// What to do with an outing asked for by its clock (#1312): open it once
+    /// `days` hold it; wait while they are not read, or are only what was kept
+    /// from before (`isRead` false), which cannot know an outing that just
+    /// ended; give up once a read has come back without it.
+    public static func step(toward interval: DateInterval, in days: [OutingDay]?, isRead: Bool) -> PendingOutingStep {
+        if let days, let outing = outing(overlapping: interval, in: days) { return .open(outing) }
+        return isRead ? .drop : .wait
+    }
+
     /// The day the Bilan opens on (issue #443): today when the period holds
     /// it, outing or not, and otherwise the period's last day.
     ///
@@ -56,6 +65,13 @@ nonisolated public struct OutingDay: Identifiable, Equatable, Sendable {
     ) -> Date? {
         days.first { calendar.isDate($0, inSameDayAs: today) } ?? days.last
     }
+}
+
+/// The answer of `OutingDay.step(toward:in:isRead:)`.
+nonisolated public enum PendingOutingStep: Equatable, Sendable {
+    case open(WorkoutSummary)
+    case wait
+    case drop
 }
 
 /// « Sorties de la semaine » in the Bilan (#1215): every outing of the period,

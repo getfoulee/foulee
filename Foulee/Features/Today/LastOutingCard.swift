@@ -6,12 +6,13 @@ import SwiftUI
 /// The last outing on the home (#1208), between the stats and the water: its
 /// route in miniature, each stretch in its sport's colour, the sport and the
 /// duration, a bar of its legs, and « Ce matin · 4,2 km · 286 kcal ». A tap
-/// opens it in the Bilan, as the line it replaces did (#913).
+/// opens its detail in a sheet of its own (#1312).
 ///
 /// The card shows at once; the route, read from Santé, takes its place in the
 /// thumbnail afterwards without moving anything.
 struct LastOutingCard: View {
     let outing: WorkoutSummary
+    var onOpen: () -> Void
 
     @Dependency(\.healthWorkouts) private var healthWorkouts
     @Dependency(\.date) private var date
@@ -43,7 +44,7 @@ struct LastOutingCard: View {
         }
         .padding(14)
         .contentShape(Rectangle())
-        .onTapGesture(perform: open)
+        .onTapGesture(perform: onOpen)
         .fouleeGlass(cornerRadius: 22)
         // One element for VoiceOver: the texts it draws are not separate ones
         // (the Bilan's own row says « Marche et course »).
@@ -52,16 +53,10 @@ struct LastOutingCard: View {
         .accessibilityValue(spoken)
         .accessibilityHint("Ouvre son détail")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default, open)
+        .accessibilityAction(.default, onOpen)
         .task(id: outing.id) {
             route = (try? await healthWorkouts.workoutDetail(outing))?.route ?? []
         }
-    }
-
-    /// Opens it in the Bilan, on its detail (#913).
-    private func open() {
-        let interval = DateInterval(start: outing.startedAt, end: max(outing.startedAt, outing.endedAt))
-        RecapRouter.shared.open(RecapRequest(kind: .week, outing: interval))
     }
 
     /// The route in 64 × 64, or the sport's glyph without one.

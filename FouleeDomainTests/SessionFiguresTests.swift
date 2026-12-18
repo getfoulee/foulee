@@ -212,6 +212,21 @@ struct SessionFiguresTests {
         #expect(SportID.cycling.descriptor.summarySpeedDisplay == .speed)
         #expect(SportID.running.descriptor.summarySpeedDisplay == .pace)
     }
+
+    @Test("The detail's grid says only what its hero has not (#1312)")
+    func remainingLeavesTheHeadlineOut() {
+        let walk = session(.walking, km: 5, minutes: 50, calories: 210, steps: 6_400, climb: 120, descent: 115)
+        #expect(kinds(SessionFigures.headline(of: walk, locale: french)) == [.distance, .climb, .descent])
+        #expect(kinds(SessionFigures.remaining(of: walk, locale: french)) == [.pace, .steps, .calories])
+    }
+
+    @Test("A strength session's grid repeats neither its sets nor its calories (#1312)")
+    func remainingForStrength() {
+        let detail = SessionDetail(leg: leg, start: start, strength: StrengthSession(sets: [set(10, 40), set(8, 45)]))
+        let gym = session(.strength, calories: 180)
+        #expect(SessionFigures.remaining(of: gym, details: [detail], locale: french).isEmpty)
+        #expect(SessionFigures.remaining(of: session(.yoga, calories: 90), locale: french).isEmpty)
+    }
 }
 
 /// The line of the Bilan (#905).

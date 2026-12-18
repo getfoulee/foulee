@@ -3,8 +3,9 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// HR section of `WorkoutDetailSheet` — min/avg/max trio + a small line
-/// chart of the HR samples over the workout's duration.
+/// HR section of `WorkoutDetailSheet` — min and max + a small line chart of
+/// the HR samples over the workout's duration. The average is the hero's
+/// alone (#1312): said once on the screen.
 ///
 /// Apple Watch records HR every few seconds, so a 30-min walk easily
 /// produces 300+ samples. Swift Charts with `.catmullRom` interpolation
@@ -47,7 +48,6 @@ struct WorkoutDetailHeartRate: View {
             header
             FigureRow {
                 hrCell(label: "Min", value: detail.minHeartRate)
-                hrCell(label: "Moyenne", value: detail.averageHeartRate)
                 hrCell(label: "Max", value: detail.maxHeartRate)
             }
             chart
@@ -87,13 +87,6 @@ struct WorkoutDetailHeartRate: View {
                 .font(FouleeFont.headline)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if let avg = detail.averageHeartRate {
-                Text("\(avg) bpm")
-                    .scaledNumericFont(size: 22, weight: .semibold)
-                    .foregroundStyle(FouleeColor.danger)
-                    // The « Moyenne » cell below says it in words.
-                    .accessibilityHidden(true)
-            }
         }
     }
 

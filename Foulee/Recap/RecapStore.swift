@@ -183,7 +183,28 @@ final class RecapStore {
         await reload()
     }
 
-    private func reload() async {
+    /// What `outing` can be merged with (issue #552), for its detail.
+    /// `onChange` closes the detail before the store reads again with the
+    /// outing changed.
+    func mergeOptions(for outing: WorkoutSummary, onChange: @escaping () -> Void) -> OutingMergeOptions {
+        let neighbours = mergeNeighbours(of: outing)
+        return OutingMergeOptions(
+            previous: neighbours.previous,
+            next: neighbours.next,
+            isMerged: isMerged(outing),
+            merge: { other in
+                onChange()
+                Task { await self.merge(outing, with: other) }
+            },
+            separate: {
+                onChange()
+                Task { await self.separate(outing) }
+            }
+        )
+    }
+
+    /// Read again what the last read was asked for.
+    func reload() async {
         guard let request = lastRequest else { return }
         await load(
             goalMinutes: request.goalMinutes,
