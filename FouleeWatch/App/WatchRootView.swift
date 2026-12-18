@@ -57,6 +57,7 @@ struct WatchRootView: View {
                     today: todayStore,
                     route: store.route,
                     errorMessage: store.lastError,
+                    notice: store.notice,
                     isSaving: store.isSaving,
                     isDiscarding: store.isDiscarding,
                     onTogglePause: { store.isPaused ? store.resume() : store.pause() },

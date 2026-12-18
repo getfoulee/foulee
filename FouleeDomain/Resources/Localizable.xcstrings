@@ -4208,6 +4208,26 @@
           }
         }
       }
+    },
+    "Batterie faible : ta sortie s'arrêtera à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low battery: your outing will stop at %@"
+          }
+        }
+      }
+    },
+    "Batterie faible : ta séance s'arrêtera à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low battery: your session will stop at %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

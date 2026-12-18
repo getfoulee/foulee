@@ -47,6 +47,10 @@ extension WatchDayHealth {
                 guard !access.requested else { return }
                 access.requested = true
                 _ = try? await store.requestAuthorization(toShare: [waterType], read: readTypes)
+                // Then Position and Mouvements, here at home rather than at
+                // the first outing's start (#1332). Not awaited: a question
+                // left unanswered must not hold today's figures.
+                Task { await WatchDayHealth.askSessionAccess() }
             },
             waterWriteDenied: { await WaterLog.writeStatus(store: store) == .sharingDenied },
             sumToday: { metric in await HealthKitTodaySums.sumIfAvailable(metric, store: store) },
@@ -73,6 +77,14 @@ extension WatchDayHealth {
             }
         )
     }()
+
+    /// The position for the route and the motion for the sport's detection
+    /// and the climb, each asked only if never answered: an outing's start
+    /// then asks nothing, and its first minutes are recorded.
+    @MainActor private static func askSessionAccess() async {
+        _ = await RouteRecorder.shared.requestAuthorization()
+        _ = await MotionActivityClient.live().requestAccess()
+    }
 }
 
 /// Whether Santé was already asked in this process.

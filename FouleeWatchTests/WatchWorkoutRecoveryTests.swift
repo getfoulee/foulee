@@ -22,6 +22,22 @@ struct WatchWorkoutRecoveryTests {
         #expect(store.state == .idle)
         #expect(stub.recoverCalls == 1)
         #expect(stub.startCalls == 0)
+        #expect(store.notice == nil)
+    }
+
+    @Test("A session picked up says « Séance reprise », a new one says nothing (#1332)")
+    func pickedUpSessionSaysSo() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let store = stub.makeStore()
+
+        await store.recover()
+        #expect(store.notice == .resumed)
+
+        store.reset()
+        #expect(store.notice == nil)
+        await store.start(activity: .walking)
+        #expect(store.notice == nil)
     }
 
     @Test("A session left running comes back on screen, its clock where it was")

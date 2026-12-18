@@ -38,6 +38,39 @@ struct WatchLowBatteryTests {
         #expect(stub.finishCalls == 0)
     }
 
+    @Test("At 10 % the outing warns, and keeps running (#1332)")
+    func lowBatteryWarnsOnce() async {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        await store.start(activity: .walking)
+        await store.checkBattery()
+        #expect(store.notice == nil)
+
+        stub.battery = BatteryReading(level: 0.09, isCharging: false)
+        await store.checkBattery()
+        #expect(store.notice == .lowBattery(isOuting: true))
+        #expect(savedFlag(store) == nil)
+        #expect(stub.finishCalls == 0)
+    }
+
+    @Test("A strength session's warning says « séance », and a critical battery ends without one")
+    func lowBatteryWordAndCritical() async {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        await store.start(activity: .strength)
+        stub.battery = BatteryReading(level: 0.08, isCharging: false)
+        store.warnIfBatteryLow()
+        #expect(store.notice == .lowBattery(isOuting: false))
+
+        let other = WorkoutHealthKitStub()
+        let critical = other.makeStore()
+        await critical.start(activity: .walking)
+        other.battery = BatteryReading(level: 0.04, isCharging: false)
+        await critical.checkBattery()
+        #expect(critical.endedOnLowBattery)
+        #expect(critical.notice == nil)
+    }
+
     @Test("A watch on its charger keeps recording, however low it reads")
     func chargingKeepsRunning() async {
         let stub = WorkoutHealthKitStub()

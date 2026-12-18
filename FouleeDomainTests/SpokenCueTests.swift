@@ -36,4 +36,12 @@ struct SpokenCueTests {
         #expect(SpokenCue.paused(locale: french) == "Séance en pause")
         #expect(SpokenCue.resumed(locale: american) == "Resuming")
     }
+
+    @Test("A low battery says when the outing will stop, « séance » indoors")
+    func lowBattery() {
+        #expect(plain(SpokenCue.lowBattery(isOuting: true, locale: french)) == "Batterie faible : ta sortie s'arrêtera à 5 %")
+        #expect(plain(SpokenCue.lowBattery(isOuting: false, locale: french)) == "Batterie faible : ta séance s'arrêtera à 5 %")
+        #expect(SpokenCue.lowBattery(isOuting: true, locale: american) == "Low battery: your outing will stop at 5%")
+        #expect(SpokenCue.lowBattery(isOuting: false, locale: american) == "Low battery: your session will stop at 5%")
+    }
 }

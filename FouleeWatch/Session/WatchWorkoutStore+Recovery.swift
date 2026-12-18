@@ -35,6 +35,8 @@ extension WatchWorkoutStore {
         let intervalRun = savedIntervalRun()
         let routinePlan = savedRoutinePlan()
         let savedStrength = savedStrength()
+        // Before the session shows, so its first frame says so (#1332).
+        notice = .resumed
         await adopt(
             recovered.handle,
             activity: recovered.activity,

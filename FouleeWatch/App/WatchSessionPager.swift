@@ -84,6 +84,8 @@ struct WatchSessionPager: View {
     let today: WatchTodayStore
     let route: WatchRouteStore
     var errorMessage: String?
+    /// « Séance reprise », « Batterie faible… » (#1332).
+    var notice: WatchSessionNotice?
     /// The outing is being saved after « Arrêter » (issue #380).
     var isSaving = false
     /// « Annuler la séance » is under way (#1324).
@@ -170,8 +172,8 @@ struct WatchSessionPager: View {
         // Pause, resume and end, felt as on the iPhone (#919).
         .sessionHaptics(isEnding ? .ended : metrics.isPaused ? .paused : .running)
         // The session is on: say so on the wrist (#912), the mirror may still
-        // be on its way to the iPhone.
-        .onAppear { WKInterfaceDevice.current().play(.start) }
+        // be on its way to the iPhone; a session picked up says so (#1332).
+        .sessionNotice(notice)
         // A confirmed change of sport (#1177): up into a run, down into a
         // walk, spaced from a kilometre's tap. `onChange` skips the sport the
         // session opens with, and the detection only changes it once sure.
