@@ -11,6 +11,7 @@ import SwiftUI
 struct RecapStreakHeader: View {
     let streak: StreakSummary
     var isYearShown: Binding<Bool>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -78,7 +79,7 @@ struct RecapStreakHeader: View {
 
     private func toggle() {
         guard let isYearShown else { return }
-        withAnimation(.snappy) { isYearShown.wrappedValue.toggle() }
+        withAnimation(reduceMotion ? nil : .snappy) { isYearShown.wrappedValue.toggle() }
     }
 
     /// The row that says the header opens, and what VoiceOver reaches.

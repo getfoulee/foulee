@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import SwiftUI
 
 /// 4-step onboarding container. Linear (no back nav by design — every step
@@ -30,7 +31,7 @@ struct OnboardingFlow: View {
                 finish: onFinish
             )
             .id(step)
-            .transition(.opacity.combined(with: .move(edge: .trailing)))
+            .motionTransition(.opacity.combined(with: .move(edge: .trailing)))
         }
         .animation(.easeOut(duration: 0.25), value: step)
     }

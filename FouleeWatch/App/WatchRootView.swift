@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -125,9 +126,9 @@ struct WatchRootView: View {
                 }
             }
         }
-        .animation(.easeOut(duration: 0.25), value: store.state)
-        .animation(.easeOut(duration: 0.25), value: isChoosingActivity)
-        .animation(.easeOut(duration: 0.25), value: showsWelcome)
+        .motionAnimation(.easeOut(duration: 0.25), value: store.state)
+        .motionAnimation(.easeOut(duration: 0.25), value: isChoosingActivity)
+        .motionAnimation(.easeOut(duration: 0.25), value: showsWelcome)
         // Every start is felt at once (#1322), wherever it was asked from,
         // and so is a failure, shown above « Démarrer ».
         .sensoryFeedback(.start, trigger: store.isStarting) { _, starting in starting }

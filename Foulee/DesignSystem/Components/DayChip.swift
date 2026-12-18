@@ -28,6 +28,8 @@ struct DayChip: View {
                         .stroke(Color.gray.opacity(active ? 0 : 0.25), lineWidth: 1)
                 )
                 .shadow(color: FouleeColor.accentMid.opacity(active ? 0.35 : 0), radius: 10, x: 0, y: 4)
+                // The touch area reaches into the gap between chips.
+                .touchTarget(drawn: 40)
         }
         .buttonStyle(.pressable)
         // « L » alone says nothing, nor does the fill whether the day is on.

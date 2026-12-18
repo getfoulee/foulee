@@ -114,7 +114,7 @@ struct RecapScreen: View {
                                 .redacted(reason: .placeholder)
                                 .accessibilityHidden(true)
                         }
-                        Picker("Période", selection: $kind.animation(.snappy)) {
+                        Picker("Période", selection: $kind.animation(reduceMotion ? nil : .snappy)) {
                             ForEach(RecapPeriod.Kind.allCases) { Text($0.label).tag($0) }
                         }
                         .periodPickerStyle()
@@ -219,7 +219,7 @@ struct RecapScreen: View {
             : period.later(at: now)
         guard let target else { return }
         arrival = step < 0 ? .leading : .trailing
-        withAnimation(.snappy) { shown[kind] = target }
+        withAnimation(reduceMotion ? nil : .snappy) { shown[kind] = target }
     }
 
     private var healthAppLink: some View {
@@ -276,6 +276,7 @@ private struct RecapPeriodNavigator: View {
                 .foregroundStyle(.primary)
                 .frame(width: 34, height: 34)
                 .background(.ultraThinMaterial, in: Circle())
+                .touchTarget(drawn: 34)
         }
         .buttonStyle(.pressable)
         .disabled(action == nil)

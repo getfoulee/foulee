@@ -27,7 +27,7 @@ struct WatchKilometreAlertModifier: ViewModifier {
                 if let shown, !inPlace {
                     WatchKilometreAlert(split: shown)
                         .onTapGesture { self.shown = nil }
-                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                        .motionTransition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
             }
             .animation(.easeOut(duration: 0.25), value: shown)

@@ -89,6 +89,7 @@ struct HydrationTimeline: View {
 
     /// The glass whose « Supprimer » is showing.
     @State private var revealed: WaterSample.ID?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if samples.isEmpty {
@@ -157,7 +158,7 @@ struct HydrationTimeline: View {
         .contentShape(.rect)
         .gesture(HorizontalSwipeGesture { direction in
             guard sample.isOwn else { return }
-            withAnimation(.snappy) { revealed = direction == .left ? sample.id : nil }
+            withAnimation(reduceMotion ? nil : .snappy) { revealed = direction == .left ? sample.id : nil }
         })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(sample.date.clockText) : \(sample.milliliters) millilitres, \(sample.sourceName)")
@@ -181,7 +182,7 @@ struct HydrationTimeline: View {
                 .background(FouleeColor.danger, in: Capsule())
         }
         .buttonStyle(.pressable)
-        .transition(.move(edge: .trailing).combined(with: .opacity))
+        .motionTransition(.move(edge: .trailing).combined(with: .opacity))
     }
 }
 

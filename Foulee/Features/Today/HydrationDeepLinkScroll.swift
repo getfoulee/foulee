@@ -6,6 +6,7 @@ import SwiftUI
 struct HydrationDeepLinkScroll: ViewModifier {
     let proxy: ScrollViewProxy
     @Binding var pending: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -21,7 +22,7 @@ struct HydrationDeepLinkScroll: ViewModifier {
         // so a stale fire is harmless and cancellation would be dead weight.
         Task {
             try? await Task.sleep(for: .seconds(0.3))
-            withAnimation { proxy.scrollTo("hydrationCard", anchor: .center) }
+            withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("hydrationCard", anchor: .center) }
         }
     }
 }

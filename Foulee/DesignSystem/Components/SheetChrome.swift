@@ -18,6 +18,7 @@ struct SheetRoundButton: View {
                 .frame(width: 40, height: 40)
                 .background(.ultraThinMaterial, in: Circle())
                 .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
+                .touchTarget(drawn: 40)
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(Text(accessibilityLabel))

@@ -14,6 +14,7 @@ struct RecapPeriodOutings: View {
     let selectedDay: Date?
 
     @State private var showsAll = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// A month shows its five newest outings first.
     private static let monthLimit = 5
@@ -49,7 +50,7 @@ struct RecapPeriodOutings: View {
             }
             if !isWeek, !showsAll, outings.count > Self.monthLimit {
                 Button("Voir les \(outings.count) sorties") {
-                    withAnimation(.snappy) { showsAll = true }
+                    withAnimation(reduceMotion ? nil : .snappy) { showsAll = true }
                 }
                 .font(FouleeFont.callout.weight(.semibold))
                 .frame(maxWidth: .infinity)
