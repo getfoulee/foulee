@@ -51,12 +51,12 @@
         }
       }
     },
-    "Ma série ${applicationName}" : {
+    "Mes jours d'affilée dans ${applicationName}" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ${applicationName} streak"
+            "value" : "My streak in ${applicationName}"
           }
         }
       }

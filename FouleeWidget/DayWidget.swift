@@ -105,7 +105,7 @@ struct DayWidgetView: View {
                 .lockScreenFigure()
             if isGoalMet {
                 if snapshot.streak > 0 {
-                    Label("Série : \(snapshot.streak) jours", systemImage: FouleeIcon.flame)
+                    Label("\(snapshot.streak) jours d'affilée", systemImage: FouleeIcon.flame)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
                         .lockScreenFigure()

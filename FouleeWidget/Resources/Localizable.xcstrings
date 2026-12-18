@@ -191,7 +191,7 @@
         }
       }
     },
-    "C'est l'occasion de démarrer une série." : {
+    "C'est l'occasion de démarrer une suite de jours." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -371,12 +371,42 @@
         }
       }
     },
-    "Série : %lld jours" : {
+    "%lld jours d'affilée" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak: %lld days"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days in a row"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour d'affilée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours d'affilée"
+                }
+              }
+            }
           }
         }
       }
@@ -921,22 +951,22 @@
         }
       }
     },
-    "série Foulée" : {
+    "d'affilée · Foulée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée streak"
+            "value" : "in a row · Foulée"
           }
         }
       }
     },
-    "Série Foulée" : {
+    "Jours d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée Streak"
+            "value" : "Streak"
           }
         }
       }
