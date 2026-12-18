@@ -180,7 +180,13 @@ struct TodayScreen: View {
         if let snapshot = store.snapshot {
             loaded(snapshot: snapshot)
         } else {
-            placeholder
+            // The very first launch, nothing known yet (#1318): the home's
+            // outline rather than a lone spinner, as on the watch and the Bilan.
+            loaded(snapshot: store.outline)
+                .redacted(reason: .placeholder)
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Connexion à Santé…")
         }
     }
 
@@ -256,17 +262,6 @@ struct TodayScreen: View {
 
     /// The gap between two sections of the home.
     private static let sectionSpacing: CGFloat = 20
-
-    private var placeholder: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(FouleeColor.accentMid)
-            Text("Connexion à Santé…")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
-        }
-    }
 
     private func header(snapshot: TodaySnapshot) -> some View {
         // The streak and the gear under the title at the accessibility sizes:
