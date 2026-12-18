@@ -368,8 +368,8 @@ extension TodayHeroCard {
         let spoken = spokenDurationText(minutes: minutesToGo)
         return Group {
             if snapshot.stepsMetMinutesLeft {
-                Text("Pas atteints · encore \(left) pour la série")
-                    .accessibilityLabel("Objectif de pas atteint, encore \(spoken) d'activité pour la série")
+                Text("Pas atteints · encore \(left) pour l'objectif")
+                    .accessibilityLabel("Pas atteints, encore \(spoken) d'activité pour l'objectif")
             } else {
                 Text("Encore \(left) d'activité")
                     .accessibilityLabel("Encore \(spoken) d'activité")

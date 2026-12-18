@@ -10,7 +10,8 @@ import WidgetKit
 /// - Watch Smart Stack and CarPlay (`.small`, #1058): glyph, timer, first figure
 /// - Dynamic Island compact: activity icon left, elapsed right; the icon
 ///   alone when iOS 27 narrows the island in landscape (#1058)
-/// - Dynamic Island expanded: timer + km and climb + steps + kcal
+/// - Dynamic Island expanded: timer + km and climb + steps + kcal, then
+///   « Pause » / « Reprendre » (#1317), as on the Lock Screen
 /// - Dynamic Island minimal: activity icon
 ///
 /// The copy, the glyph and the figures follow the outing's sport (#225,
@@ -45,8 +46,13 @@ where Attributes.ContentState == SessionActivityState {
                         .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ExpandedSessionCells(state: context.state, attributes: context.attributes)
-                        .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                    HStack {
+                        ExpandedSessionCells(state: context.state, attributes: context.attributes)
+                            .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                        if context.attributes.offersPause {
+                            OutingPauseButton(isPaused: context.state.isPaused)
+                        }
+                    }
                 }
             } compactLeading: {
                 sessionGlyph(context)
@@ -168,6 +174,16 @@ struct LockScreenView: View {
     private var sportTint: Color { attributes.activity?.tint ?? .primary }
 
     var body: some View {
+        HStack(spacing: 12) {
+            row
+            // Its own element, outside the row read as one (#1317).
+            if attributes.offersPause {
+                OutingPauseButton(isPaused: state.isPaused)
+            }
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 14) {
             ring
             VStack(alignment: .leading, spacing: 4) {
@@ -181,6 +197,10 @@ struct LockScreenView: View {
                 )
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(sportTint)
+                // Shrinks rather than cuts « En pause » beside the button
+                // in large text (#1317).
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 SessionClock(state: state)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(state.isPaused ? .secondary : .primary)

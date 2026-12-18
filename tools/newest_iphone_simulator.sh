@@ -38,5 +38,5 @@ SIMULATOR_UDID=$(xcrun simctl list devices available -j \
     '.devices[$runtime] // [] | map(select(.name == $name and .deviceTypeIdentifier == $type)) | first | .udid // empty')
 [ -n "$SIMULATOR_UDID" ] || SIMULATOR_UDID=$(xcrun simctl create "$1" "$DEVICE_TYPE_ID" "$RUNTIME_ID")
 echo "==> $1 on $SIMULATOR_NAME ($SIMULATOR_UDID)"
-# Booted before the run, for the same reason as CI's iOS job (issue #404).
+# Booted before the run, for the same reason as CI's iPhone tests (issue #404).
 xcrun simctl bootstatus "$SIMULATOR_UDID" -b >/dev/null

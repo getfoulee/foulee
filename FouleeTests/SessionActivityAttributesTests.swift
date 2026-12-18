@@ -176,6 +176,17 @@ struct SessionActivityAttributesTests {
         #expect(try JSONDecoder().decode(SessionActivityAttributes.self, from: Data(older.utf8)).minutesBefore == 0)
     }
 
+    @Test("The pause button survives the payload, and an older one draws none (#1317)")
+    func offersPause() throws {
+        var attributes = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
+        #expect(!attributes.offersPause)
+        attributes.offersPause = true
+        let decoded = try JSONDecoder().decode(SessionActivityAttributes.self, from: JSONEncoder().encode(attributes))
+        #expect(decoded.offersPause)
+        let older = #"{"goalMinutes":30,"metrics":["steps"],"showsElevation":false}"#
+        #expect(try !JSONDecoder().decode(SessionActivityAttributes.self, from: Data(older.utf8)).offersPause)
+    }
+
     @Test("Each sport's Lock Screen row (#1230)")
     func rowPerSport() {
         #expect(SessionActivityAttributes(goalMinutes: 30, activity: .cycling).rowMetrics == [.distance])

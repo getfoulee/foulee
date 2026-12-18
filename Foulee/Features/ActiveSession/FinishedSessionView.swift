@@ -191,7 +191,7 @@ private struct FinishedGoalCard: View {
                     .foregroundStyle(.secondary)
                 if goal.streak > 0 {
                     Label {
-                        Text("Série : \(goal.streak) jours")
+                        Text("\(goal.streak) jours d'affilée")
                             .font(FouleeFont.callout.weight(.semibold))
                     } icon: {
                         Image(systemName: FouleeIcon.flame)
