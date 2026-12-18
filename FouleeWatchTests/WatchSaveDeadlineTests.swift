@@ -18,7 +18,9 @@ struct WatchSaveDeadlineTests {
         await store.stop()
         #expect(store.isSaving == false)
         #expect(ended(store) == true)
-        #expect(store.lastError == Deadline.Expired().localizedDescription)
+        #expect(store.lastError?.detail == Deadline.Expired().localizedDescription)
+        #expect(store.lastError?.cause == .timedOut)
+        #expect(store.lastError?.step == .save)
         #expect(stub.handleToken != nil)
     }
 

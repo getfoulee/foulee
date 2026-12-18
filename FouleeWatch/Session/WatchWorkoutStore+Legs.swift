@@ -172,7 +172,7 @@ extension WatchWorkoutStore {
         )
         switch change {
         case .notClosed(let error):
-            trap("fermeture de la jambe", error)
+            trap("fermeture de la jambe", as: .changeSport, error)
             FouleeLog.session.error("jambe non fermée, la sortie continue")
             // Not saved, so not finished (#1360): its builder still counts from
             // the same start, and a copy among the saved legs counted it twice.
@@ -182,7 +182,7 @@ extension WatchWorkoutStore {
         case .notOpened(let error):
             finishedLegs.append(legInFlight(endingAt: boundary))
             sessionHandle = nil
-            trap("ouverture de la jambe suivante", error)
+            trap("ouverture de la jambe suivante", as: .record, error)
             FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
         case .changed(let next):
             finishedLegs.append(legInFlight(endingAt: boundary))

@@ -18,7 +18,7 @@ struct WatchTodayView: View {
     let store: WatchTodayStore
     /// Why the last start failed, just above « Démarrer » (#1322): at the end
     /// of the scroll, under the tiles and the water, nobody saw it.
-    var errorMessage: String?
+    var failure: FailureNotice?
     /// What « Démarrer » starts.
     var sport: SessionActivity = .walking
     /// A start under way, still asking Santé (#1322).
@@ -53,7 +53,7 @@ struct WatchTodayView: View {
         }
         .pinnedAction {
             VStack(spacing: 4) {
-                if let errorMessage { WatchStartError(message: errorMessage) }
+                if let failure { WatchStartError(notice: failure) }
                 WatchStartButton(sport: sport, isStarting: isStarting, start: onStart)
             }
         }
@@ -188,18 +188,27 @@ struct WatchStartButton: View {
 }
 
 /// Why the last start failed, on top of « Démarrer » (#1322), on its own
-/// dark backing so it reads over the scroll beneath.
+/// dark backing so it reads over the scroll beneath: what to do, then
+/// HealthKit's reason on one small line (#1301).
 struct WatchStartError: View {
-    var message: String
+    var notice: FailureNotice
 
     var body: some View {
-        Text(verbatim: message)
-            .font(.caption2)
-            .foregroundStyle(FouleeColor.stop)
-            .multilineTextAlignment(.center)
-            .lineLimit(3)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity)
+        VStack(spacing: 1) {
+            Text(verbatim: notice.message)
+                .foregroundStyle(FouleeColor.stop)
+                .lineLimit(4)
+            if let detail = notice.shownDetail {
+                Text(verbatim: detail)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .font(.caption2)
+        .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
             .background(.black, in: RoundedRectangle(cornerRadius: 10, style: .continuous))

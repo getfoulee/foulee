@@ -35,14 +35,15 @@ struct WatchFinishedView: View {
     /// map.
     var route: [WatchRoutePortion] = []
     var saveFailed: Bool
-    /// What HealthKit actually said, when it said anything (issue #256).
+    /// What to do about a failed save, and what HealthKit actually said
+    /// (issues #256, #1301): the title says what did not happen.
     ///
     /// Shown *here*, on the screen where the failure happens. It used to go to
     /// `lastError`, rendered only on the home screen — which `reset()` clears
     /// on the way out, so in practice nobody ever read it. A session died
     /// outdoors on `v1.38` and the one sentence that would have explained why
     /// was produced and thrown away.
-    var errorMessage: String?
+    var failure: FailureNotice?
     /// The outing ended itself before the battery could (issue #614).
     var endedOnLowBattery = false
     /// A retry is under way (#1324): the button shows it and takes no tap.
@@ -112,6 +113,12 @@ struct WatchFinishedView: View {
                 if let reasonText {
                     reason(reasonText)
                 }
+                if saveFailed, let detail = failure?.shownDetail {
+                    Text(verbatim: detail)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
+                }
                 if saveFailed {
                     Button(role: .destructive) {
                         isConfirmingDrop = true
@@ -149,7 +156,7 @@ struct WatchFinishedView: View {
     /// that printed nothing — and `lastError` outlives the failure that set it,
     /// so the guard is load-bearing, not decorative.
     var reasonText: String? {
-        if saveFailed { return errorMessage }
+        if saveFailed { return failure?.remedyText }
         guard endedOnLowBattery else { return nil }
         return isOuting
             ? String(localized: "Batterie presque vide : ta sortie est arrêtée et enregistrée.")
@@ -323,12 +330,9 @@ struct WatchFinishedView: View {
         )
     }
 
-    /// The raw message, unwrapped and untranslated.
-    ///
-    /// Deliberately not rephrased into something friendlier: this text exists to
-    /// be *reported*, and a reassuring paraphrase would throw away the only
-    /// evidence a wrist can produce. It is small and secondary so it does not
-    /// dominate a screen the user reads after an outing.
+    /// What to do, or why the outing ended itself. HealthKit's own sentence
+    /// follows a failure, unrephrased, for a report: the only evidence a
+    /// wrist can produce, never on its own any more (#1301).
     private func reason(_ message: String) -> some View {
         Text(message)
             .font(.caption2)
