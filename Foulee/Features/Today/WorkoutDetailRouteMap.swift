@@ -22,36 +22,47 @@ import SwiftUI
 /// Absent when no leg has a route: the detail says nothing rather than
 /// showing an empty map.
 struct WorkoutDetailRouteMap: View {
-    /// The workouts the segments were read from, for the figures a tap shows.
-    let legs: [WorkoutSummary]
+    /// What the map draws, worked out from the route: the conversion walks
+    /// every point, so the detail builds it once, when the route lands
+    /// (#1340), never at each redraw.
+    struct Drawing {
+        /// The workouts the segments were read from, for the figures a tap
+        /// shows.
+        let legs: [WorkoutSummary]
+        let strokes: [RouteLine.Stroke]
+        let activities: [RecordedActivity]
+        let kilometres: [RouteMarks.Mark]
+        let arrows: [RouteMarks.Mark]
+
+        init(route: [RouteSegment], legs: [WorkoutSummary]) {
+            self.legs = legs
+            self.strokes = route.map { segment in
+                RouteLine.Stroke(
+                    id: segment.id,
+                    coordinates: segment.coordinates.map(\.locationCoordinate),
+                    tint: segment.activity.tint
+                )
+            }
+            self.activities = route.map(\.activity).firstOccurrences
+            self.kilometres = RouteMarks.kilometres(along: route.map(\.coordinates))
+            self.arrows = RouteMarks.arrows(along: route.map(\.coordinates))
+        }
+    }
+
+    let drawing: Drawing
+    /// The end of an outing shows it a little lower (#1212).
+    var height: CGFloat = 220
 
     @State private var isExpanded = false
     @State private var selectedID: UUID?
     /// The full-screen map's heading, which the arrows make up for.
     @State private var heading: Double = 0
 
-    /// Built once: the conversion walks every point of the route.
-    /// The end of an outing shows it a little lower (#1212).
-    private let height: CGFloat
-    private let strokes: [RouteLine.Stroke]
-    private let activities: [RecordedActivity]
-    private let kilometres: [RouteMarks.Mark]
-    private let arrows: [RouteMarks.Mark]
-
-    init(route: [RouteSegment], legs: [WorkoutSummary], height: CGFloat = 220) {
-        self.legs = legs
-        self.height = height
-        self.strokes = route.map { segment in
-            RouteLine.Stroke(
-                id: segment.id,
-                coordinates: segment.coordinates.map(\.locationCoordinate),
-                tint: segment.activity.tint
-            )
-        }
-        self.activities = route.map(\.activity).firstOccurrences
-        self.kilometres = RouteMarks.kilometres(along: route.map(\.coordinates))
-        self.arrows = RouteMarks.arrows(along: route.map(\.coordinates))
-    }
+    private var legs: [WorkoutSummary] { drawing.legs }
+    private var strokes: [RouteLine.Stroke] { drawing.strokes }
+    private var activities: [RecordedActivity] { drawing.activities }
+    private var kilometres: [RouteMarks.Mark] { drawing.kilometres }
+    private var arrows: [RouteMarks.Mark] { drawing.arrows }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

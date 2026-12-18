@@ -33,6 +33,10 @@ struct WorkoutDetailSheet: View {
     /// What the watch counted beyond Santé (#881): the sets and the interval
     /// steps, which the figures and the sets section both read.
     @State private var sessionDetails: [SessionDetail] = []
+    /// The map and each kilometre's time (#1213), worked out from the route
+    /// once it lands (#1340): a redraw never walks it again.
+    @State private var routeDrawing: WorkoutDetailRouteMap.Drawing?
+    @State private var kilometres: RouteKilometres?
 
     var body: some View {
         // No background here on purpose: the sheet it sits in, the Bilan's
@@ -83,11 +87,8 @@ struct WorkoutDetailSheet: View {
                     // session they are the session.
                     WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
                     // A map only for a sport that has a route (#904).
-                    if !detail.route.isEmpty, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
-                        WorkoutDetailRouteMap(
-                            route: detail.route,
-                            legs: RouteSegment.sources(of: detail.summary)
-                        )
+                    if let routeDrawing, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
+                        WorkoutDetailRouteMap(drawing: routeDrawing)
                     } else if isLoading, summary.activity.sport?.descriptor.tracksRoute == true {
                         reserved(height: 240)
                     }
@@ -95,7 +96,7 @@ struct WorkoutDetailSheet: View {
                         WorkoutDetailOuting(summary: detail.summary)
                     }
                     // Each kilometre's time, dated by the route (#1213).
-                    if let kilometres = RouteKilometres.of(detail.route) {
+                    if let kilometres {
                         WorkoutDetailKilometres(kilometres: kilometres)
                     }
                     if !detail.heartRateSamples.isEmpty {
@@ -248,11 +249,22 @@ struct WorkoutDetailSheet: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            detail = try await healthWorkouts.workoutDetail(summary)
+            let read = try await healthWorkouts.workoutDetail(summary)
+            kilometres = await Self.kilometres(of: read.route)
+            routeDrawing = read.route.isEmpty
+                ? nil
+                : WorkoutDetailRouteMap.Drawing(route: read.route, legs: RouteSegment.sources(of: read.summary))
+            detail = read
         } catch {
             lastError = error.localizedDescription
             detail = nil
         }
+    }
+
+    /// Walks every fix of the route, off the main actor (ADR 0006).
+    @concurrent
+    nonisolated private static func kilometres(of route: [RouteSegment]) async -> RouteKilometres? {
+        RouteKilometres.of(route)
     }
 }
 

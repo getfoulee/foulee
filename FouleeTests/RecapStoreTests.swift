@@ -145,6 +145,33 @@ struct RecapStoreTests {
         }
     }
 
+    /// The list's figures are worked out with the period (#1340), not by
+    /// each row as it is drawn.
+    @Test("Each outing of the period has its figures with the period")
+    func headlinesWithThePeriod() async throws {
+        let outing = WorkoutSummary(
+            id: UUID(),
+            startedAt: saturday.addingTimeInterval(-3_600),
+            endedAt: saturday.addingTimeInterval(-1_800),
+            durationSeconds: 1_800,
+            distanceKm: 4.2,
+            activeCalories: 210,
+            sourceName: "Foulée",
+            activity: .running
+        )
+        try await withDependencies {
+            $0.date = .constant(saturday)
+            $0.healthWorkouts.recentWorkouts = { _ in [outing] }
+        } operation: {
+            let store = RecapStore()
+            await store.load(goalMinutes: 20, activeDays: Set(Weekday.allCases))
+            let content = try #require(store.content(for: RecapPeriod.current(.week, at: saturday)))
+            let headline = try #require(content.headlines[outing.id])
+            #expect(!headline.isEmpty)
+            #expect(headline == SessionFigures.headline(of: outing))
+        }
+    }
+
     @Test("A refused read is said, not shown as an empty recap")
     func refusedRead() async {
         await withDependencies {

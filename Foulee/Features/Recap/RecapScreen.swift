@@ -127,6 +127,7 @@ struct RecapScreen: View {
                             RecapContent(
                                 recap: content.recap,
                                 outings: content.outings,
+                                headlines: content.headlines,
                                 water: content.water,
                                 isInProgress: period.isInProgress(at: date.now)
                             )
@@ -303,6 +304,7 @@ private struct RecapPeriodNavigator: View {
 private struct RecapContent: View {
     let recap: Recap
     let outings: [OutingDay]
+    let headlines: [WorkoutSummary.ID: [SessionFigure]]
     let water: RecapWater?
     /// Whether today falls in the period: its empty state says « pas encore ».
     let isInProgress: Bool
@@ -353,7 +355,7 @@ private struct RecapContent: View {
                         .transition(.opacity)
                 }
                 if !periodOutings.days.isEmpty {
-                    RecapPeriodOutings(outings: periodOutings, recap: recap, selectedDay: selectedDay)
+                    RecapPeriodOutings(outings: periodOutings, headlines: headlines, recap: recap, selectedDay: selectedDay)
                 }
                 GlassSection(comparisonTitle) {
                     RecapComparison(recap: recap, isInProgress: isInProgress, isRevealed: isRevealed)
