@@ -11,8 +11,12 @@ public enum FouleeFont {
     public static let headline = Font.system(.headline, weight: .semibold)
     public static let body = Font.system(.body, weight: .regular)
     public static let callout = Font.system(.callout, weight: .regular)
+    public static let subheadline = Font.system(.subheadline, weight: .regular)
     public static let footnote = Font.system(.footnote, weight: .regular)
     public static let caption = Font.system(.caption, weight: .regular)
+    /// The smallest step, 11 pt at the default size: the floor for a
+    /// widget's caption (#1336).
+    public static let caption2 = Font.system(.caption2, weight: .regular)
 
     /// Rounded design with tabular digits — for big counters and timers.
     /// Frozen at `size`: shipping views must go through `scaledNumericFont`

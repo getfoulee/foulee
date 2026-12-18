@@ -242,8 +242,7 @@ struct KilometrePastille: View {
 
     var body: some View {
         Text("\(number)")
-            .font(.system(size: 10, weight: .bold, design: .rounded))
-            .monospacedDigit()
+            .scaledNumericFont(size: 10, weight: .bold)
             .foregroundStyle(.white)
             .padding(.horizontal, 4)
             .frame(minWidth: 18, minHeight: 18)

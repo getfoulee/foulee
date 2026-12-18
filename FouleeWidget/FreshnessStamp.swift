@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import SwiftUI
 import WidgetKit
 
@@ -10,7 +11,7 @@ struct FreshnessStamp: View {
 
     var body: some View {
         Text("Il y a \(fetchedAt, style: .relative)")
-            .font(.caption2)
+            .font(FouleeFont.caption2)
             .lineLimit(1)
     }
 }

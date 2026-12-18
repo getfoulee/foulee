@@ -159,7 +159,7 @@ struct RecapDaysView: View {
                     RecapDayRing(day: day, goalMinutes: recap.goalMinutes, lineWidth: 3, isRevealed: isRevealed)
                         .overlay {
                             Text("\(index + 1)")
-                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .scaledSystemFont(size: 10, weight: .semibold, design: .rounded)
                                 .foregroundStyle(isSelected ? ReadablePalette.purpleText : .secondary)
                         }
                         .background {
@@ -173,7 +173,7 @@ struct RecapDaysView: View {
                 UpcomingDayRing(lineWidth: 3)
                     .overlay {
                         Text("\(recap.days.count + offset + 1)")
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .scaledSystemFont(size: 10, weight: .semibold, design: .rounded)
                             .foregroundStyle(.tertiary)
                     }
                     .accessibilityElement(children: .ignore)

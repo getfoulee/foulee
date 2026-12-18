@@ -22,10 +22,18 @@ nonisolated enum Snapshot {
     /// The look a picture is taken in.
     struct Look: Sendable {
         var colorScheme: ColorScheme = .light
-        var dynamicType: DynamicTypeSize = .large
+        var dynamicType: DynamicTypeSize = defaultDynamicType
 
         static let light = Look()
         static let dark = Look(colorScheme: .dark)
+        /// The text size a device starts at: « L » on the iPhone, « XL » on
+        /// the 45–46 mm watch the watch pictures are taken on (#1336).
+        #if os(watchOS)
+        static let defaultDynamicType = DynamicTypeSize.xLarge
+        #else
+        static let defaultDynamicType = DynamicTypeSize.large
+        #endif
+
         /// « Dynamic Type XXL » (#728).
         static let largeText = Look(dynamicType: .xxLarge)
         /// The three a Home Screen picture is taken in.
@@ -33,7 +41,7 @@ nonisolated enum Snapshot {
 
         var suffix: String {
             let scheme = colorScheme == .dark ? "dark" : "light"
-            return dynamicType == .large ? scheme : "\(scheme)-xxl"
+            return dynamicType == Self.defaultDynamicType ? scheme : "\(scheme)-xxl"
         }
     }
 

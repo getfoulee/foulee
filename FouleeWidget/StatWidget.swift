@@ -247,7 +247,7 @@ private struct StatFigureView: View {
                     .widgetAccentable()
                 Spacer()
                 if hasGoal {
-                    Text("/ \(goalText)").font(.system(size: 12, weight: .semibold))
+                    Text("/ \(goalText)").font(FouleeFont.caption.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.6)).monospacedDigit()
                         .lockScreenFigure()
                 }
@@ -258,7 +258,7 @@ private struct StatFigureView: View {
                 .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                 .foregroundStyle(.white)
                 .lockScreenFigure()
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+            Text(label).font(FouleeFont.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
             FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.white.opacity(0.5))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -106,13 +106,13 @@ struct DayWidgetView: View {
             if isGoalMet {
                 if snapshot.streak > 0 {
                     Label("\(snapshot.streak) jours d'affilée", systemImage: FouleeIcon.flame)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(FouleeFont.caption.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.75))
                         .lockScreenFigure()
                 }
             } else if departure != nil || snapshot.weatherText != nil {
                 detail
-                    .font(.system(size: 12))
+                    .font(FouleeFont.caption)
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
             }

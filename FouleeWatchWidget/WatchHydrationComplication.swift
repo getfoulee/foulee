@@ -124,7 +124,7 @@ struct WatchHydrationView: View {
                 Text("\(litres(entry.waterML)) / \(litres(entry.goalML)) L")
                     .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
                 Text("hydratation")
-                    .font(.system(size: 11))
+                    .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
         }
