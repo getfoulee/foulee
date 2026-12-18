@@ -5,7 +5,7 @@ import Testing
 import WorkoutKit
 @testable import Foulee
 
-/// The Bilan's challenges (#756), against a scheduler stub.
+/// The watch's challenges (#756), against a scheduler stub.
 @MainActor
 @Suite("Challenge store")
 struct ChallengeStoreTests {

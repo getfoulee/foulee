@@ -5,20 +5,29 @@ import FouleeDomain
 import SwiftUI
 
 /// Per-metric stats, opened by tapping a card on the Today screen. A segmented
-/// control switches the chart between Aujourd'hui (hourly curve), Semaine and
-/// Mois (daily bars). Presented as a sheet.
+/// control switches the chart between Jour (hourly curve), Semaine, Mois and
+/// Année (daily bars). Presented as a sheet.
 struct MetricStatsScreen: View {
     let metric: MetricID
     /// Daily goal for steps/minutes (draws a reference line); nil otherwise.
     var dailyGoal: Double?
+    /// « Voir le bilan » under the minutes (#1316): the Bilan of the range on
+    /// screen, opened once this sheet is gone.
+    var onSummary: ((RecapPeriod.Kind) -> Void)?
     var onClose: () -> Void
 
     @State private var store: MetricStatsStore
     @State private var selectedDate: Date?
 
-    init(metric: MetricID, dailyGoal: Double?, onClose: @escaping () -> Void) {
+    init(
+        metric: MetricID,
+        dailyGoal: Double?,
+        onSummary: ((RecapPeriod.Kind) -> Void)? = nil,
+        onClose: @escaping () -> Void
+    ) {
         self.metric = metric
         self.dailyGoal = dailyGoal
+        self.onSummary = onSummary
         self.onClose = onClose
         _store = State(initialValue: MetricStatsStore(metric: metric))
     }
@@ -34,6 +43,12 @@ struct MetricStatsScreen: View {
                         chartCard
                         if !store.isEmpty {
                             summaryCard
+                        }
+                        // The minutes are what the Bilan tells (#1316).
+                        if metric == .minutes, let onSummary {
+                            SecondaryButton(title: "Voir le bilan", systemIcon: FouleeIcon.sparkle) {
+                                onSummary(store.range.recapKind)
+                            }
                         }
                     }
                     .screenColumn()
@@ -75,7 +90,6 @@ struct MetricStatsScreen: View {
         Picker("Période", selection: $store.range) {
             ForEach(MetricRange.allCases) { range in
                 Text(range.label)
-                    .accessibilityLabel(Text(range.spokenLabel))
                     .tag(range)
             }
         }

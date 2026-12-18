@@ -1,10 +1,13 @@
+import Dependencies
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
 /// Ta montre (#1315): what only a watch uses, in one place — the Apple
 /// Watch's ride pause, spoken announcements, routines and gyms, greyed out
-/// without one, then the Garmin guide, which needs no Apple Watch.
+/// without one, then the Garmin guide, which needs no Apple Watch. A
+/// challenge is scheduled from here too (#1316), not from the Bilan: only the
+/// watch's Exercice app ever runs it.
 struct SettingsWatchPage: View {
     @Bindable var preferences: UserPreferences
     let hasWatch: Bool
@@ -12,6 +15,10 @@ struct SettingsWatchPage: View {
     let gyms: GymStore
 
     @State private var isShowingGarminGuide = false
+    /// « Planifier un défi » is open (#756).
+    @State private var isPlanningChallenge = false
+    @State private var challenges = ChallengeStore()
+    @Dependency(\.date) private var date
     /// A sheet presented from a sheet doesn't inherit the theme — resolve it
     /// here, same as `TodayScreen` does for its own modals.
     @Environment(\.colorScheme) private var systemColorScheme
@@ -32,6 +39,19 @@ struct SettingsWatchPage: View {
                 detail: "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles.",
                 isOn: $preferences.announcesKilometres
             )
+            // Only with a watch WorkoutKit can send it to (#1029).
+            if challenges.isSupported {
+                Divider()
+                Button { isPlanningChallenge = true } label: {
+                    SettingsRow(
+                        icon: FouleeIcon.calendarAdd,
+                        tint: FouleeColor.accentEnd,
+                        title: "Programmer sur ta montre",
+                        summary: String(localized: "Un défi qui t'attend dans l'app Exercice")
+                    )
+                }
+                .buttonStyle(.pressable)
+            }
             Divider()
             SettingsPageLink(page: .routines, summary: routines.routines.isEmpty
                 ? String(localized: "Aucune routine")
@@ -61,6 +81,14 @@ struct SettingsWatchPage: View {
         .sheet(isPresented: $isShowingGarminGuide) {
             GarminSetupSheet { isShowingGarminGuide = false }
                 .preferredColorScheme(preferences.themeMode.colorScheme ?? systemColorScheme)
+        }
+        .sheet(isPresented: $isPlanningChallenge) {
+            ChallengeSheet(
+                store: challenges,
+                sports: StreakChallenge.sports(favorites: preferences.favoriteSports)
+                    .filter { StreakChallenge(sport: $0, date: date.now).isSupportedByWorkoutKit }
+            ) { isPlanningChallenge = false }
+            .preferredColorScheme(preferences.themeMode.colorScheme ?? systemColorScheme)
         }
     }
 }

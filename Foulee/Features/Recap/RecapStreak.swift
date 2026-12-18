@@ -4,8 +4,13 @@ import SwiftUI
 
 /// The streak at the head of the Bilan (issue #445): the flame, the days in a
 /// row, and how far the record is.
+///
+/// With `isYearShown`, a tap anywhere on it, or on its « Voir tes 12 mois » row,
+/// opens the year below (#1316): those figures are about the streak, not the
+/// period, so they wait for the asking.
 struct RecapStreakHeader: View {
     let streak: StreakSummary
+    var isYearShown: Binding<Bool>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -63,9 +68,36 @@ struct RecapStreakHeader: View {
                 ProgressCapsule(progress: streak.recordProgress, fill: FouleeColor.streakGradient)
                     .frame(height: 8)
             }
+            if let isYearShown { yearToggle(isYearShown) }
         }
         .padding(18)
+        .contentShape(.rect)
+        .onTapGesture { toggle() }
         .fouleeGlass(cornerRadius: 22)
+    }
+
+    private func toggle() {
+        guard let isYearShown else { return }
+        withAnimation(.snappy) { isYearShown.wrappedValue.toggle() }
+    }
+
+    /// The row that says the header opens, and what VoiceOver reaches.
+    private func yearToggle(_ isShown: Binding<Bool>) -> some View {
+        Button(action: toggle) {
+            HStack(spacing: 6) {
+                Text(isShown.wrappedValue ? "Masquer tes 12 mois" : "Voir tes 12 mois")
+                    .contentTransition(.opacity)
+                Spacer(minLength: 0)
+                Image(systemName: FouleeIcon.chevron)
+                    .rotationEffect(.degrees(isShown.wrappedValue ? -90 : 90))
+                    .accessibilityHidden(true)
+            }
+            .font(FouleeFont.footnote.weight(.semibold))
+            .foregroundStyle(ReadablePalette.purpleText)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityHint(Text("Tes totaux de l'année et tes jours les plus réguliers."))
     }
 
     private var recordTitle: LocalizedStringResource {
@@ -77,8 +109,9 @@ struct RecapStreakHeader: View {
     }
 }
 
-/// The year at the foot of the Bilan (issue #445): its totals, and the
-/// weekdays kept best. The same whatever the period on screen.
+/// The year under the streak, once its header is touched (issues #445,
+/// #1316): its totals, and the weekdays kept best. The same whatever the
+/// period on screen.
 struct RecapYear: View {
     let streak: StreakSummary
 

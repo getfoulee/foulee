@@ -9,8 +9,8 @@ import SwiftUI
 /// Read top to bottom like a story: the streak and its record, then what the
 /// period meant (the verdict and the goal ring), how it went day by day — a
 /// tap on a day lays out its outings — how it compares with the one before,
-/// and its high points; the year's totals and most regular weekdays close it.
-/// Everything fills in as the screen opens.
+/// and its high points. The year's totals and most regular weekdays wait
+/// behind a tap on the streak (#1316). Everything fills in as the screen opens.
 ///
 /// It opens on the period in progress and pages back a week or a month at a
 /// time, by a horizontal swipe or the chevrons either side of the period's
@@ -30,9 +30,8 @@ struct RecapScreen: View {
     @State private var arrival: Edge = .trailing
     private let store = RecapStore.bilan
     @State private var isSharing = false
-    /// « Planifier un défi » is open (#756).
-    @State private var isPlanningChallenge = false
-    @State private var challenges = ChallengeStore()
+    /// The year under the streak, opened by a tap on it (#1316).
+    @State private var isYearShown = false
     /// The outings pushed: the one a session notification opened (#530).
     @State private var path: [WorkoutSummary] = []
     /// That outing, until the period's outings are read.
@@ -41,7 +40,6 @@ struct RecapScreen: View {
     @State private var hasRead = false
     /// A sheet presented from a sheet doesn't inherit the theme.
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(UserPreferences.self) private var preferences
     /// A page slides in from the side it was swiped to, or fades in place
     /// with « Réduire les animations » (issue #598).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -103,7 +101,12 @@ struct RecapScreen: View {
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
                         if let streak = store.streak {
-                            RecapStreakHeader(streak: streak)
+                            RecapStreakHeader(streak: streak, isYearShown: $isYearShown)
+                            // The year doesn't page with the period: it stays put.
+                            if isYearShown {
+                                RecapYear(streak: streak)
+                                    .transition(.opacity)
+                            }
                             // Santé shares only part of the history (#1055).
                             if streak.isHistoryLimited { DegradedBanner(state: .historyLimited) }
                         } else {
@@ -141,17 +144,6 @@ struct RecapScreen: View {
                             Label("Impossible de lire tes données Santé pour le moment.", systemImage: FouleeIcon.warningOutline)
                                 .font(FouleeFont.callout)
                                 .foregroundStyle(.secondary)
-                        }
-                        // The year doesn't page with the period: it stays put.
-                        if let streak = store.streak {
-                            RecapYear(streak: streak)
-                        }
-                        // A challenge for the days to come (#756), under what the
-                        // period says and only with a watch to send it to (#1029).
-                        if challenges.isSupported {
-                            SecondaryButton(title: "Planifier un défi", systemIcon: FouleeIcon.calendarAdd) {
-                                isPlanningChallenge = true
-                            }
                         }
                         // Once the read is in, not while a seeded or kept
                         // Bilan is refreshed underneath (#914): the link closes
@@ -197,14 +189,6 @@ struct RecapScreen: View {
                 RecapShareSheet(recap: shareable) { isSharing = false }
                     .preferredColorScheme(colorScheme)
             }
-        }
-        .sheet(isPresented: $isPlanningChallenge) {
-            ChallengeSheet(
-                store: challenges,
-                sports: StreakChallenge.sports(favorites: preferences.favoriteSports)
-                    .filter { StreakChallenge(sport: $0, date: date.now).isSupportedByWorkoutKit }
-            ) { isPlanningChallenge = false }
-            .preferredColorScheme(colorScheme)
         }
     }
 
@@ -421,14 +405,37 @@ private struct RecapContent: View {
         }
     }
 
+    /// Each kind of ring the days draw, drawn the same (#1316): the goal
+    /// reached, a day begun but short of it, a rest day. In a row while it
+    /// fits, one under the other past that.
     private var legend: some View {
-        HStack(spacing: 14) {
-            Label("Objectif de \(recap.goalMinutes) min tenu", systemImage: FouleeIcon.selected)
-                .foregroundStyle(FouleeColor.success)
-            Label("Jour de repos", systemImage: FouleeIcon.unselected)
-                .foregroundStyle(.secondary)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendItems }
+            VStack(alignment: .leading, spacing: 6) { legendItems }
         }
         .font(FouleeFont.caption)
+        .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private var legendItems: some View {
+        legendItem("Objectif atteint", minutes: recap.goalMinutes)
+        legendItem("Partiel", minutes: recap.goalMinutes / 2)
+        legendItem("Repos", minutes: 0, isPlanned: false)
+    }
+
+    private func legendItem(_ title: LocalizedStringResource, minutes: Int, isPlanned: Bool = true) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            RecapDayRing(
+                day: Recap.Day(date: .distantPast, minutes: minutes, isPlanned: isPlanned),
+                goalMinutes: recap.goalMinutes,
+                lineWidth: 2.5
+            )
+            .frame(width: 16, height: 16)
+        }
         .labelStyle(.titleAndIcon)
+        .lineLimit(1)
     }
 }

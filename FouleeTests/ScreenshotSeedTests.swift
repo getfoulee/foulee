@@ -136,7 +136,7 @@ struct ScreenshotSeedTests {
         #expect(minutes.first?.date ?? .distantFuture < (minutes.last?.date ?? .distantPast))
     }
 
-    /// The "Auj." range sums its hourly buckets into the headline total, so the
+    /// The "Jour" range sums its hourly buckets into the headline total, so the
     /// curve has to add back up to the number the home screen shows.
     @Test("The hourly curve sums to the day's totals")
     func hourlyCurveSumsToTheDay() {
