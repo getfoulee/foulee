@@ -81,7 +81,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .locationDenied:
             kitText("Pas de météo locale ni de tracé de tes sorties. Autorise la localisation dans Réglages.")
         case .motionDenied:
-            kitText("Pas de pas en direct pendant une sortie, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages.")
+            kitText("Pas de pas en direct pendant une séance, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages.")
         case .weatherUnavailable:
             kitText("La météo n'a pas répondu. Réessaie dans un moment.")
         case .noData:

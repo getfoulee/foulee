@@ -35,7 +35,7 @@ struct SettingsGoalsPage: View {
         }
         // Tracked all day — a session only contributes to it — so it stands
         // apart from the activity goal.
-        GlassSection("Objectif de pas", footer: "Compté toute la journée, ta sortie incluse.") {
+        GlassSection("Objectif de pas", footer: "Compté toute la journée, tes séances incluses.") {
             SettingsSlider(
                 title: "Objectif de pas",
                 value: $preferences.stepsGoal,
@@ -49,7 +49,7 @@ struct SettingsGoalsPage: View {
         // The evening reminder's hour sits by its switch, in Notifications.
         GlassSection(
             "Créneau",
-            footer: preferences.timeSlotEnabled ? "Le rappel de sortie arrive 10 minutes avant son début." : nil
+            footer: preferences.timeSlotEnabled ? "Le rappel de séance arrive 10 minutes avant son début." : nil
         ) {
             SettingsToggle(
                 "Créneau",

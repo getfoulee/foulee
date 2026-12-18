@@ -235,9 +235,9 @@ let project = Project(
             deploymentTargets: deploymentTargets,
             infoPlist: .extendingDefault(with: [
                 // Surfaced by Réglages and by Stockage/Batterie next to the
-                // app. "Sortie" is the app's user-facing noun for a session
-                // (#222); "Marche" named an activity the user may not do.
-                "CFBundleDisplayName": "Foulée Sortie",
+                // app. "Séance" names any session, indoors too (#1297);
+                // "Marche" named an activity the user may not do (#222).
+                "CFBundleDisplayName": "Foulée Séance",
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "NSExtension": [

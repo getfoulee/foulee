@@ -79,7 +79,7 @@ struct MirroredSessionScreen: View {
 
     /// Clear of the « × » in the corner.
     private var header: some View {
-        Text("Sortie en cours")
+        Text(store.session?.activity.sport.descriptor.isOuting == true ? "Sortie en cours" : "Séance en cours")
             .font(FouleeFont.largeTitle)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -190,7 +190,7 @@ struct RecapDaysView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(Text(accessibilityText(for: day)))
-        .accessibilityHint("Affiche les sorties de ce jour")
+        .accessibilityHint("Affiche les séances de ce jour")
         .accessibilityAddTraits(day.date == selection ? .isSelected : [])
     }
 

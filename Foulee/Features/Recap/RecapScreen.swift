@@ -370,7 +370,7 @@ private struct RecapContent: View {
             Label { Text(emptyTitle) } icon: { Image(systemName: ActivityGlyph.walk) }
         } description: {
             Text(isInProgress
-                ? "Une sortie, même courte, et ton bilan prend vie, jour après jour."
+                ? "Une séance, même courte, et ton bilan prend vie, jour après jour."
                 : isWeek
                     ? "Rien n'a été enregistré dans Santé cette semaine-là."
                     : "Rien n'a été enregistré dans Santé ce mois-là.")

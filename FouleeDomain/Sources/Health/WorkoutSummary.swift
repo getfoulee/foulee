@@ -103,6 +103,13 @@ nonisolated public extension WorkoutSummary {
         legs.isEmpty ? [activity] : legs.map(\.activity).firstOccurrences
     }
 
+    /// Whether the row is an outing, « sortie », or a session, « séance »
+    /// (#1297): one of its sports was done outdoors. A sport Foulée cannot
+    /// name is a « séance ».
+    var isOuting: Bool {
+        activities.contains { $0.sport?.descriptor.isOuting ?? false }
+    }
+
     /// How the row names what was done: « Course », or « Marche et course » for
     /// an outing that changed sport — « Walk and run » in English. The list is
     /// joined in `Locale.app`, the language the labels are written in.

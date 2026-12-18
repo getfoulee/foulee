@@ -130,6 +130,16 @@
           }
         }
       }
+    },
+    "Commence une séance avec ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a session with ${applicationName}"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

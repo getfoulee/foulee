@@ -38,7 +38,7 @@ struct WorkoutDetailMerge: View {
                 action(.verbatim(Self.mergeTitle(with: other)), icon: FouleeIcon.merge) { proposed = other }
             }
             if options.isMerged {
-                action("Séparer les sorties", icon: FouleeIcon.separate) {
+                action("Séparer les séances", icon: FouleeIcon.separate) {
                     done += 1
                     options.separate()
                 }
@@ -49,7 +49,7 @@ struct WorkoutDetailMerge: View {
         .fouleeGlass(cornerRadius: 22)
         .sensoryFeedback(FouleeHaptic.success, trigger: done)
         .confirmationDialog(
-            "Fusionner les deux sorties ?",
+            "Fusionner les deux séances ?",
             isPresented: Binding(get: { proposed != nil }, set: { if !$0 { proposed = nil } }),
             titleVisibility: .visible,
             presenting: proposed
@@ -77,7 +77,7 @@ struct WorkoutDetailMerge: View {
     /// « Fusionner avec la sortie de 10:42 »: the hour the wearer remembers it
     /// by, whether it came before or after.
     static func mergeTitle(with other: WorkoutSummary) -> String {
-        String(localized: "Fusionner avec la sortie de \(other.startedAt.clockText)")
+        String(localized: "Fusionner avec la séance de \(other.startedAt.clockText)")
     }
 
     /// What the merge will give, then that it can be undone: « 08:00 → 09:12 ·

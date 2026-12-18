@@ -57,12 +57,12 @@
         }
       }
     },
-    "Commencer une sortie" : {
+    "Commencer une séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start an outing"
+            "value" : "Start a session"
           }
         }
       }
@@ -277,12 +277,12 @@
         }
       }
     },
-    "Ouvre Foulée et démarre une sortie." : {
+    "Ouvre Foulée et démarre une séance." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Foulée and starts an outing."
+            "value" : "Opens Foulée and starts a session."
           }
         }
       }

@@ -1,7 +1,7 @@
 import AppIntents
 import FouleeDomain
 
-/// « Commencer une sortie » for Siri on the watch (issue #607).
+/// « Commencer une séance » for Siri on the watch (issue #607).
 ///
 /// Left empty or set to « Dernier sport », it does what « Démarrer » does:
 /// the last sport starts (#743). The intent only parks the request;
@@ -11,9 +11,9 @@ import FouleeDomain
 /// name it (#1327); being a foreground intent, the system still runs it in
 /// the app.
 struct StartOutingIntent: AppIntent {
-    static var title: LocalizedStringResource { "Commencer une sortie" }
+    static var title: LocalizedStringResource { "Commencer une séance" }
     // periphery:ignore - read by the AppIntents runtime, never from code.
-    static var description: IntentDescription { "Ouvre Foulée et démarre une sortie." }
+    static var description: IntentDescription { "Ouvre Foulée et démarre une séance." }
     // periphery:ignore - read by the AppIntents runtime, never from code.
     static var supportedModes: IntentModes { .foreground }
 

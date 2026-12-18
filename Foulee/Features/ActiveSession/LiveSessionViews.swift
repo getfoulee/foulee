@@ -298,7 +298,7 @@ struct HoldToStopButton: View {
             .sensoryFeedback(.impact(weight: .light), trigger: quickTaps)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Arrêter")
-            .accessibilityHint("Maintiens appuyé pour terminer la sortie")
+            .accessibilityHint("Maintiens appuyé pour arrêter")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, action)
             Text(label)

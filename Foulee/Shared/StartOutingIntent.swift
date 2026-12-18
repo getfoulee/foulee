@@ -2,7 +2,7 @@ import AppIntents
 import FouleeDomain
 import Observation
 
-/// « Commencer une sortie » for Siri, Raccourcis and Spotlight (issue #604),
+/// « Commencer une séance » for Siri, Raccourcis and Spotlight (issue #604),
 /// and the Control Center and Action button control (#606). Opens Foulée and
 /// starts the outing the way the home button does: the intent only hands the
 /// request to the home, which owns the session. Compiled into the widget
@@ -13,12 +13,12 @@ import Observation
 /// App Shortcut phrases « Commence une \(sport) avec Foulée » only resolves a
 /// parameter whose `AppEnum` the app declares itself.
 struct StartOutingIntent: AppIntent {
-    static var title: LocalizedStringResource { "Commencer une sortie" }
+    static var title: LocalizedStringResource { "Commencer une séance" }
     // periphery:ignore - read by the AppIntents runtime, never from code.
     static var description: IntentDescription {
         IntentDescription(
-            "Ouvre Foulée et démarre une sortie.",
-            categoryName: "Sortie",
+            "Ouvre Foulée et démarre une séance.",
+            categoryName: "Séance",
             searchKeywords: ["Marche", "Course", "Footing", "Balade", "Randonnée", "Renfo", "Yoga", "Rameur", "Tapis"]
         )
     }
@@ -78,7 +78,7 @@ nonisolated enum OutingActivity: String, AppEnum {
             .running: DisplayRepresentation(title: "Course"),
             .automatic: DisplayRepresentation(
                 title: "Dernier sport",
-                subtitle: "Le sport de ta dernière sortie"
+                subtitle: "Le sport de ta dernière séance"
             ),
             .hiking: DisplayRepresentation(title: "Randonnée", synonyms: ["rando"]),
             .trailRunning: DisplayRepresentation(title: "Trail", synonyms: ["course en trail"]),

@@ -50,6 +50,6 @@ struct SessionNoticeTests {
         let evening = walk(on: day(20, hour: 18), km: 5, secondsPerKm: 600)
         let workouts = history + [morning, evening]
         let second = try #require(register.notices(for: workouts, now: evening.endedAt, calendar: calendar).first)
-        #expect(second.title == "2ᵉ sortie de la semaine")
+        #expect(second.title == "2ᵉ séance de la semaine")
     }
 }

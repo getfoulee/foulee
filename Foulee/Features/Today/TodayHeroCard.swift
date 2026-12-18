@@ -14,8 +14,8 @@ import SwiftUI
 /// for them. Only the ring glyph names a sport, the last one done (#1027) —
 /// it can say "course" in one symbol without a sentence having to commit to
 /// it.
-/// "Sortie" is the app's single user-facing noun for the thing you go and
-/// do; "séance" is kept for the HealthKit record it produces.
+/// "Séance" names any session; "sortie" only one done outdoors
+/// (`SportDescriptor.isOuting`, #1297).
 struct TodayHeroCard: View {
     var snapshot: TodaySnapshot
     /// What the reached goal came with: a session recorded today or not.
@@ -154,8 +154,8 @@ struct TodayHeroCard: View {
                     fill: FouleeColor.accentSecondary.opacity(0.16)
                 )
                 Text(snapshot.movedOnRestDay
-                    ? "Pas de sortie prévue, et tu bouges quand même : bravo."
-                    : "Pas de sortie prévue aujourd'hui — profite de ta pause.")
+                    ? "Pas de séance prévue, et tu bouges quand même : bravo."
+                    : "Pas de séance prévue aujourd'hui — profite de ta pause.")
                     .font(FouleeFont.title3)
                 if snapshot.weather.isAvailable {
                     weatherButton
@@ -316,7 +316,7 @@ struct TodayHeroCard: View {
                 .background(Color.gray.opacity(0.16), in: Circle())
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("Rappels de sortie")
+        .accessibilityLabel("Rappels de séance")
         .accessibilityValue(Text(bellAccessibilityValue))
         .accessibilityHint(
             snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"

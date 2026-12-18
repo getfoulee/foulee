@@ -32,7 +32,7 @@ nonisolated struct OutingReminder: Equatable, Sendable {
     /// No activity and no time of day (#222): one body has to serve marche,
     /// course and les deux, and it lands 10 min before a window the user chose
     /// themselves. Also the body of a snoozed reminder.
-    static var body: String { String(localized: "C'est l'heure de bouger — ta sortie t'attend.") }
+    static var body: String { String(localized: "C'est l'heure de bouger — ta séance t'attend.") }
 
     /// The evening one says why it came: the goal is not reached yet (#932).
     static var eveningBody: String {

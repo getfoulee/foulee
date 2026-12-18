@@ -70,7 +70,7 @@ struct RecapEmptyDay: View {
     /// Today is still open: it is « pas encore », not « aucune ».
     private var emptyTitle: LocalizedStringResource {
         guard ring.isPlanned else { return "Jour de repos : rien de prévu" }
-        return isToday ? "Pas encore de sortie aujourd'hui" : "Aucune séance enregistrée"
+        return isToday ? "Pas encore de séance aujourd'hui" : "Aucune séance enregistrée"
     }
 
     /// What is left to do today, the question the Bilan is opened with at

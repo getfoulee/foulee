@@ -76,7 +76,7 @@ nonisolated public struct PauseOutingIntent: LiveActivityIntent {
         IntentDescription(
             "Met en pause la séance en cours, sans déverrouiller l'iPhone.",
             categoryName: "Séance",
-            searchKeywords: ["Pause", "Sortie", "Feu rouge"]
+            searchKeywords: ["Pause", "Séance", "Sortie", "Feu rouge"]
         )
     }
     // periphery:ignore - read by the AppIntents runtime, never from code.
@@ -104,7 +104,7 @@ nonisolated public struct ResumeOutingIntent: LiveActivityIntent {
         IntentDescription(
             "Reprend la séance en pause, sans déverrouiller l'iPhone.",
             categoryName: "Séance",
-            searchKeywords: ["Reprendre", "Sortie"]
+            searchKeywords: ["Reprendre", "Séance", "Sortie"]
         )
     }
     // periphery:ignore - read by the AppIntents runtime, never from code.
