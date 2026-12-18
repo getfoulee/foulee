@@ -58,7 +58,7 @@ struct MirroredSessionScreen: View {
                     // Wider than tall, the route sits beside the figures rather
                     // than behind « Voir le parcours » (#662).
                     if isRouteDrawable && layout.isSideBySide {
-                        SessionRouteMap(strokes: routeStrokes)
+                        SessionRouteMap(strokes: routeStrokes, changes: routeChanges)
                             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                             .padding([.trailing, .top], 20)
                     }
@@ -73,7 +73,7 @@ struct MirroredSessionScreen: View {
         .sheet(isPresented: $isShowingRoute) {
             // Read inside the sheet, so the map grows with each wake
             // rather than freezing on the route it opened with.
-            SessionRouteMapView(strokes: routeStrokes) { isShowingRoute = false }
+            SessionRouteMapView(strokes: routeStrokes, changes: routeChanges) { isShowingRoute = false }
         }
     }
 
@@ -88,6 +88,10 @@ struct MirroredSessionScreen: View {
 
     private var routeStrokes: [RouteLine.Stroke] {
         MirroredRoutePortion.strokes(store.figures?.route ?? [])
+    }
+
+    private var routeChanges: [RouteLine.Change] {
+        MirroredRoutePortion.changes(store.figures?.route ?? [])
     }
 
     /// The route the wrist is recording (issue #334) — offered only once there

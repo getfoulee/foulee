@@ -5,8 +5,10 @@ import SwiftUI
 
 /// The last outing on the home (#1208), between the stats and the water: its
 /// route in miniature, each stretch in its sport's colour, the sport and the
-/// duration, a bar of its legs, and « Ce matin · 4,2 km · 286 kcal ». A tap
-/// opens its detail in a sheet of its own (#1312).
+/// duration, a bar of its portions — each with its sport's glyph, which says
+/// which line of the miniature is which without the colour (#1338) — and
+/// « Ce matin · 4,2 km · 286 kcal ». A tap opens its detail in a sheet of its
+/// own (#1312).
 ///
 /// The card shows at once; the route, read from Santé, takes its place in the
 /// thumbnail afterwards without moving anything.
@@ -31,7 +33,7 @@ struct LastOutingCard: View {
                     Text(outing.durationSeconds.walkClockText)
                         .font(FouleeFont.headline.monospacedDigit())
                 }
-                legsBar
+                OutingLegsBar(workout: outing)
                 Text(subtitle)
                     .font(FouleeFont.footnote)
                     .foregroundStyle(.secondary)
@@ -76,30 +78,11 @@ struct LastOutingCard: View {
             } else {
                 Image(systemName: outing.activityIcon)
                     .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(tint(of: outing.activity))
+                    .foregroundStyle(outing.activity.tint)
             }
         }
         .frame(width: 64, height: 64)
     }
-
-    /// The legs, in proportion to their time, each in its sport's colour; one
-    /// bar for an outing of one sport.
-    private var legsBar: some View {
-        let legs = outing.legs.isEmpty ? [outing] : outing.legs
-        let total = max(legs.reduce(0) { $0 + $1.durationSeconds }, 1)
-        return GeometryReader { geometry in
-            HStack(spacing: 2) {
-                ForEach(Array(legs.enumerated()), id: \.offset) { _, leg in
-                    Capsule()
-                        .fill(tint(of: leg.activity))
-                        .frame(width: max(0, (geometry.size.width - CGFloat(legs.count - 1) * 2) * leg.durationSeconds / total))
-                }
-            }
-        }
-        .frame(height: 5)
-    }
-
-    private func tint(of activity: RecordedActivity) -> Color { activity.tint }
 
     /// « Ce matin · 4,2 km · 286 kcal »: the figures the sport decides (#905).
     private var subtitle: String {

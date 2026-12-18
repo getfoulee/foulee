@@ -31,6 +31,10 @@ struct WorkoutDetailRouteMap: View {
         let legs: [WorkoutSummary]
         let strokes: [RouteLine.Stroke]
         let activities: [RecordedActivity]
+        /// Each change of sport, marked where it happened with the new
+        /// sport's glyph, as on the watch (#1338): in grey the legend's
+        /// colours look alike, the glyphs on the line do not.
+        let changes: [RouteLine.Change]
         let kilometres: [RouteMarks.Mark]
         let arrows: [RouteMarks.Mark]
 
@@ -44,6 +48,16 @@ struct WorkoutDetailRouteMap: View {
                 )
             }
             self.activities = route.map(\.activity).firstOccurrences
+            self.changes = zip(route, route.dropFirst()).compactMap { previous, segment in
+                guard segment.activity != previous.activity, let start = segment.coordinates.first else { return nil }
+                return RouteLine.Change(
+                    id: segment.id,
+                    coordinate: start.locationCoordinate,
+                    label: segment.activity.label,
+                    icon: segment.activity.icon,
+                    tint: segment.activity.tint
+                )
+            }
             self.kilometres = RouteMarks.kilometres(along: route.map(\.coordinates))
             self.arrows = RouteMarks.arrows(along: route.map(\.coordinates))
         }
@@ -91,7 +105,12 @@ struct WorkoutDetailRouteMap: View {
 
     private func map(interactive: Bool) -> some View {
         Map(initialPosition: .automatic, interactionModes: interactive ? .all : []) {
-            RouteLine(strokes: strokes, startLabel: String(localized: "Départ"), highlighted: interactive ? selectedID : nil)
+            RouteLine(
+                strokes: strokes,
+                startLabel: String(localized: "Départ"),
+                highlighted: interactive ? selectedID : nil,
+                changes: drawing.changes
+            )
             ForEach(Array(arrows.enumerated()), id: \.offset) { _, arrow in
                 Annotation("", coordinate: arrow.coordinate.locationCoordinate, anchor: .center) {
                     RouteArrow(bearing: arrow.bearing - (interactive ? heading : 0))

@@ -11,6 +11,7 @@ import SwiftUI
 /// (issue #334).
 struct SessionRouteMapView: View {
     let strokes: [RouteLine.Stroke]
+    var changes: [RouteLine.Change] = []
     var onClose: () -> Void
 
     init(route: [Coordinate], onClose: @escaping () -> Void) {
@@ -18,14 +19,15 @@ struct SessionRouteMapView: View {
         self.onClose = onClose
     }
 
-    init(strokes: [RouteLine.Stroke], onClose: @escaping () -> Void) {
+    init(strokes: [RouteLine.Stroke], changes: [RouteLine.Change], onClose: @escaping () -> Void) {
         self.strokes = strokes
+        self.changes = changes
         self.onClose = onClose
     }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SessionRouteMap(strokes: strokes, isFullBleed: true)
+            SessionRouteMap(strokes: strokes, changes: changes, isFullBleed: true)
             SheetCloseButton(accessibilityLabel: "Fermer la carte", action: onClose)
         }
     }
@@ -36,6 +38,8 @@ struct SessionRouteMapView: View {
 /// tall (#662).
 struct SessionRouteMap: View {
     let strokes: [RouteLine.Stroke]
+    /// Each change of sport on a route mirrored from the wrist (#1338).
+    var changes: [RouteLine.Change] = []
     /// The map runs under the bars and the screen's margins; the wait stays
     /// in the safe area, clear of the camera and the hinge (#663).
     var isFullBleed = false
@@ -64,7 +68,7 @@ struct SessionRouteMap: View {
 
     private var map: some View {
         Map(initialPosition: .automatic) {
-            RouteLine(strokes: strokes, startLabel: String(localized: "Départ"))
+            RouteLine(strokes: strokes, startLabel: String(localized: "Départ"), changes: changes)
             if let last = strokes.last?.coordinates.last {
                 Annotation("Position", coordinate: last) {
                     // Neutral glyph (#222): the map is drawn from a route, and
