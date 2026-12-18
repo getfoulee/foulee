@@ -1841,6 +1841,16 @@
         }
       }
     },
+    "Activer ou désactiver les rappels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn reminders on or off"
+          }
+        }
+      }
+    },
     "Activité" : {
       "localizations" : {
         "en" : {
@@ -6483,16 +6493,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See the route"
-          }
-        }
-      }
-    },
-    "Voir le récap du mois" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the month’s recap"
           }
         }
       }

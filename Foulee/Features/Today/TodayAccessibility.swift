@@ -8,7 +8,8 @@ import Foundation
 /// cards. None of them can be found by label: a card is read out by its
 /// contents ("SÉRIE 34 jours Record : 41 jours"), which is exactly the text
 /// the captures exist to change. The cards that *do* hold a stable label — the
-/// hydration button, « Voir le bilan », the profile button — are left alone.
+/// hydration button, the profile button — are left alone. « Ta semaine »
+/// reads out its rings and minutes, so it gets one too (#1313).
 ///
 /// An identifier is inert: VoiceOver never speaks it, it is not localized, and
 /// it changes nothing on screen.
@@ -19,6 +20,7 @@ nonisolated enum TodayAccessibility {
     static let streakCard = "today.card.streak"
     static let weatherCard = "today.card.weather"
     static let otherSport = "today.button.otherSport"
+    static let weekCard = "today.card.week"
 
     static func metricCard(_ metric: MetricID) -> String {
         "today.card.metric.\(metric.rawValue)"
