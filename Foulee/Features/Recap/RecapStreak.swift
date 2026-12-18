@@ -15,7 +15,7 @@ struct RecapStreakHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             // The flame above the text at the accessibility sizes: beside it,
-            // « SÉRIE ACTUELLE » broke mid-word (issue #658).
+            // « JOURS D'AFFILÉE » broke mid-word (issue #658).
             AdaptiveStack(stacked: VStackLayout(alignment: .leading, spacing: 14), regular: HStackLayout(spacing: 14)) {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(FouleeColor.streakGradient)
@@ -28,7 +28,7 @@ struct RecapStreakHeader: View {
                     .shadow(color: FouleeColor.streakGlow.opacity(0.35), radius: 14, y: 6)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("SÉRIE ACTUELLE")
+                    Text("JOURS D'AFFILÉE")
                         .font(FouleeFont.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .tracking(1)
@@ -101,7 +101,7 @@ struct RecapStreakHeader: View {
     }
 
     private var recordTitle: LocalizedStringResource {
-        if streak.best == 0 { return "Lance ta première série 🔥" }
+        if streak.best == 0 { return "Démarre ta suite de jours 🔥" }
         // Santé hides the older days: the record is only the best it shares.
         if streak.isHistoryLimited { return "Record sur l'historique partagé" }
         guard let remaining = streak.daysToRecord else { return "🔥 Nouveau record !" }

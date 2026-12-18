@@ -904,12 +904,12 @@
         }
       }
     },
-    "j de série" : {
+    "j d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "day streak"
+            "value" : "days in a row"
           }
         }
       }
@@ -1416,12 +1416,12 @@
         }
       }
     },
-    "série" : {
+    "d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "streak"
+            "value" : "in a row"
           }
         }
       }
@@ -2116,7 +2116,7 @@
         }
       }
     },
-    "Ton iPhone les suit, et chaque sport compte pour ta série." : {
+    "Ton iPhone les suit, et chaque sport compte pour tes jours d'affilée." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -48,6 +48,16 @@ struct LiveActivitySnapshotTests {
         try Snapshot.check(banner(view, look: look), named: "lockscreen-walk", size: Self.lockScreen, look: look)
     }
 
+    /// The paused walk with « Reprendre » beside it (#1317), as the iPhone's
+    /// own outing and an Apple Watch's draw it.
+    @Test("Lock Screen, a walk with its pause button", arguments: [Snapshot.Look.light, .largeText])
+    func lockScreenPauseButton(_ look: Snapshot.Look) throws {
+        var pausable = attributes
+        pausable.offersPause = true
+        let view = LockScreenView(state: walk, attributes: pausable).padding(14)
+        try Snapshot.check(banner(view, look: look), named: "lockscreen-pause-button", size: Self.lockScreen, look: look)
+    }
+
     @Test("Lock Screen, a sport without a distance")
     func lockScreenWithoutDistance() throws {
         let caloriesOnly = SessionActivityAttributes(goalMinutes: 30, activity: nil, metrics: [.calories], showsElevation: false)

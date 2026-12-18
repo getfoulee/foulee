@@ -85,11 +85,11 @@ struct WatchTodayView: View {
                     .scaledSystemFont(size: 16, weight: .semibold)
                     .foregroundStyle(.secondary)
             }
-            Text("série")
+            Text("d'affilée")
                 .scaledSystemFont(size: 12)
                 .foregroundStyle(.secondary)
         }
-        // « 12 j série » read as written says neither « jours » nor what the
+        // « 12 j d'affilée » read as written says neither « jours » nor what the
         // figure counts (issue #600).
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenStreakText(days: store.streak, isAtLeast: store.streakIsAtLeast))

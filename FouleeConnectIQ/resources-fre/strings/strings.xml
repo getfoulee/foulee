@@ -5,7 +5,7 @@
     <string id="UnitSteps" scope="glance">pas</string>
     <string id="UnitActiveMinutes" scope="glance">min actives</string>
     <string id="UnitKilometers" scope="glance">km</string>
-    <string id="StreakDays" scope="glance">$1$ j de série</string>
+    <string id="StreakDays" scope="glance">$1$ j d'affilée</string>
     <string id="UnitMinutes" scope="glance">min</string>
     <string id="UnitCalories">kcal</string>
     <string id="SyncHintTop">Ouvre Foulée</string>
@@ -36,6 +36,6 @@
     <string id="Hydration">Hydratation</string>
     <string id="Drank">J'ai bu</string>
     <string id="GlassNoted">Verre noté</string>
-    <string id="ComplicationStreak">Série Foulée</string>
-    <string id="ComplicationStreakShort">SERIE</string>
+    <string id="ComplicationStreak">Foulée : jours d'affilée</string>
+    <string id="ComplicationStreakShort">JOURS</string>
 </resources>

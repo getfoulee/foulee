@@ -28,7 +28,7 @@ extension ScreenshotSeed {
     }
 
     /// The seeded day, as the watch home shows it: 8 240 pas de 10 000, 42 min
-    /// de 30, 6,1 km, 386 kcal, une série de 34 jours et 1,5 L de 2 L.
+    /// de 30, 6,1 km, 386 kcal, 34 jours d'affilée et 1,5 L de 2 L.
     ///
     /// The streak is the phone's `currentStreak` — on the watch it is a synced
     /// value, not something the wrist derives, so capture mode reads it where

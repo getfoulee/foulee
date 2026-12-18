@@ -25,7 +25,6 @@ nonisolated public enum FouleeIcon {
     public static let descent = "arrow.down.right"
     public static let flame = MetricID.calories.glyph
     public static let bell = "bell.fill"
-    public static let sun = "sun.max.fill"
     public static let heart = "heart.fill"
     public static let play = "play.fill"
     public static let pause = "pause.fill"

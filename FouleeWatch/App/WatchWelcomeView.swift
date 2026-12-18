@@ -23,7 +23,7 @@ struct WatchWelcomeView: View {
                 Text("Démarre tes séances au poignet : course, vélo, renfo, intervalles…")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
-                Text("Ton iPhone les suit, et chaque sport compte pour ta série.")
+                Text("Ton iPhone les suit, et chaque sport compte pour tes jours d'affilée.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

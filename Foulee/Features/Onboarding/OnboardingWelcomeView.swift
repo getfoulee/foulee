@@ -12,7 +12,7 @@ struct OnboardingWelcomeView: View {
     /// watch line names no brand: Garmin records too (ADR 0009). The iPhone
     /// comes first (#1314): it records on its own, no watch needed.
     private let bullets: [(icon: String, text: LocalizedStringResource)] = [
-        (FouleeIcon.mixedCardio, "Chaque sport compte pour ta série"),
+        (FouleeIcon.mixedCardio, "Chaque sport compte pour tes jours d'affilée"),
         (FouleeIcon.phone, "Ton iPhone ou ta montre enregistre tes sorties"),
         (FouleeIcon.target, "Un objectif simple, pas un score")
     ]

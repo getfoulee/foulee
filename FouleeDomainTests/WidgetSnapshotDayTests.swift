@@ -14,6 +14,7 @@ struct WidgetSnapshotDayTests {
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(json.utf8))
         #expect(decoded.walkWindowMinutes == nil)
         #expect(decoded.weatherText == nil)
+        #expect(decoded.weatherSky == nil)
         #expect(decoded.walkWindowStart(on: .now) == nil)
         #expect(decoded.startActivity == nil)
     }
@@ -24,12 +25,23 @@ struct WidgetSnapshotDayTests {
         calendar.timeZone = .gmt
         let snapshot = WidgetSnapshot(
             steps: 0, stepsGoal: 6_000, minutes: 12, minutesGoal: 30, distanceKm: 0, calories: 0, streak: 4,
-            walkWindowMinutes: 12 * 60 + 30, weatherText: "8° · Ensoleillé", startActivity: .hiking
+            walkWindowMinutes: 12 * 60 + 30, weatherText: "8° · Pluie", weatherSky: .rain, startActivity: .hiking
         )
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
         #expect(decoded == snapshot)
         let morning = Date(timeIntervalSince1970: 1_716_854_400 + 9 * 3_600)
         let start = try #require(decoded.walkWindowStart(on: morning, calendar: calendar))
         #expect(start.timeIntervalSince(morning) == 3.5 * 3_600)
+    }
+
+    @Test("A sky this build does not know drops the symbol, not the snapshot")
+    func unknownSky() throws {
+        let json = """
+        {"steps":1200,"stepsGoal":6000,"minutes":8,"minutesGoal":20,\
+        "distanceKm":0.9,"calories":55,"streak":3,"weatherText":"8° · Grêle","weatherSky":"hail"}
+        """
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(json.utf8))
+        #expect(decoded.weatherText == "8° · Grêle")
+        #expect(decoded.weatherSky == nil)
     }
 }

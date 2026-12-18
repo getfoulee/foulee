@@ -44,7 +44,7 @@ struct StreakWidget: Widget {
                 .lockScreenPrivacy()
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
-        .configurationDisplayName("Série Foulée")
+        .configurationDisplayName("Jours d'affilée")
         // Gallery text is compile-time: it cannot follow the activity
         // preference, so it has to be true for a walker *and* a runner
         // (issue #222). "bougé" is the one verb that covers both, and it is
@@ -93,7 +93,7 @@ struct StreakWidgetView: View {
         }
     }
 
-    /// « Série de 12 jours » (issue #601): the flame, the bare « 12 » and « j »
+    /// « 12 jours d'affilée » (issue #601): the flame, the bare « 12 » and « j »
     /// were three elements, and « j » is read as a letter.
     private var spokenStreak: Text { Text(entry.spokenText) }
 
@@ -126,7 +126,7 @@ struct StreakWidgetView: View {
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .lockScreenFigure()
-                Text("série Foulée")
+                Text("d'affilée · Foulée")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
@@ -216,7 +216,7 @@ struct StreakWidgetView: View {
 
     private var streakCopy: LocalizedStringResource {
         switch entry.streak {
-        case 0: "C'est l'occasion de démarrer une série."
+        case 0: "C'est l'occasion de démarrer une suite de jours."
         case 1...4: "Continue, le rythme se prend."
         case 5...13: "Belle constance — garde le cap."
         default: "Tu tiens un sacré rythme. Bravo."

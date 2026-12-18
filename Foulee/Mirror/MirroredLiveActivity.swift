@@ -56,7 +56,7 @@ final class MirroredLiveActivity {
         if let activity {
             await activity.update(ActivityContent(state: state, staleDate: Self.staleDate()))
         } else {
-            start(with: state)
+            start(with: state, offersPause: session.device != .garmin)
         }
     }
 
@@ -93,7 +93,9 @@ final class MirroredLiveActivity {
         )
     }
 
-    private func start(with state: SessionActivityState) {
+    /// `offersPause`: an Apple Watch takes « Pause » from the Lock Screen,
+    /// a Garmin does not (#1317).
+    private func start(with state: SessionActivityState, offersPause: Bool) {
         let appState = Self.describe(UIApplication.shared.applicationState)
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             FouleeLog.liveActivity.notice("miroir : Live Activities désactivées dans Réglages (app \(appState, privacy: .public))")
@@ -103,11 +105,12 @@ final class MirroredLiveActivity {
         // and a mirrored outing can switch from walk to run mid-way (#265).
         // « Ta sortie » stays true; a named sport would go stale at the first
         // switch.
-        let attributes = SessionActivityAttributes(
+        var attributes = SessionActivityAttributes(
             goalMinutes: Self.goalMinutes,
             activity: nil,
             hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
         )
+        attributes.offersPause = offersPause
         do {
             let started = try Activity.request(
                 attributes: attributes,

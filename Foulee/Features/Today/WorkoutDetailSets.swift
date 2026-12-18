@@ -18,6 +18,8 @@ struct WorkoutDetailSets: View {
     @State private var editing: SessionDetail?
     /// The exercise whose progress is open (#885).
     @State private var progress: ExerciseProgress?
+    /// Corrections saved, each one felt (#1341).
+    @State private var saves = 0
 
     var body: some View {
         content
@@ -31,6 +33,7 @@ struct WorkoutDetailSets: View {
                     onCancel: { editing = nil }
                 )
             }
+            .sensoryFeedback(FouleeHaptic.success, trigger: saves)
     }
 
     private func showProgress(of exercise: StrengthExerciseID?, in detail: SessionDetail) {
@@ -45,6 +48,7 @@ struct WorkoutDetailSets: View {
             details[index] = detail
         }
         editing = nil
+        saves += 1
     }
 
     @ViewBuilder

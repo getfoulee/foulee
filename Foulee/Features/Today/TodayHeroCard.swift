@@ -213,8 +213,11 @@ struct TodayHeroCard: View {
 
     private var weatherLine: some View {
         HStack(spacing: 6) {
-            Image(systemName: FouleeIcon.sun)
-                .foregroundStyle(FouleeColor.warning)
+            // The sky's own symbol (#1310): a sun beside « Pluie » contradicted it.
+            if let sky = snapshot.weather.sky {
+                Image(systemName: sky.glyph)
+                    .foregroundStyle(sky.tint)
+            }
             Text("\(snapshot.weather.temperatureCelsius)° · \(snapshot.weather.condition)")
                 .foregroundStyle(.secondary)
         }
@@ -365,8 +368,8 @@ extension TodayHeroCard {
         let spoken = spokenDurationText(minutes: minutesToGo)
         return Group {
             if snapshot.stepsMetMinutesLeft {
-                Text("Pas atteints · encore \(left) pour la série")
-                    .accessibilityLabel("Objectif de pas atteint, encore \(spoken) d'activité pour la série")
+                Text("Pas atteints · encore \(left) pour l'objectif")
+                    .accessibilityLabel("Pas atteints, encore \(spoken) d'activité pour l'objectif")
             } else {
                 Text("Encore \(left) d'activité")
                     .accessibilityLabel("Encore \(spoken) d'activité")

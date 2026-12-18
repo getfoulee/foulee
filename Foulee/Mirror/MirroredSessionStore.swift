@@ -1,5 +1,6 @@
 import Dependencies
 import FouleeDomain
+import FouleeLiveActivityModel
 import Foundation
 import Observation
 
@@ -265,6 +266,18 @@ extension MirroredSessionStore {
                 "pause non transmise : \(error.localizedDescription, privacy: .public)"
             )
         }
+    }
+}
+
+/// « Pause » / « Reprendre » from the Live Activity, Siri or Raccourcis
+/// (#1317), asked of the Apple Watch as the iPhone's own buttons do.
+extension MirroredSessionStore: PausableOuting {
+    func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
+        guard let session else { return nil }
+        guard session.device != .garmin else { return .unavailable }
+        if figures?.isPaused == paused { return .unchanged }
+        await requestPause(paused)
+        return .changed
     }
 }
 
