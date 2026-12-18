@@ -77,7 +77,7 @@ struct WorkoutDetailKilometres: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kilomètre entamé")
+        .accessibilityLabel("Dernier bout")
         .accessibilityValue((remainder.meters / 1_000).kmText(fractionDigits: 1))
     }
 

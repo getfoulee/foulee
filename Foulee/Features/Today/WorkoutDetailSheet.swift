@@ -162,7 +162,8 @@ struct WorkoutDetailSheet: View {
         )
         if !figures.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("STATS")
+                Text("Statistiques")
+                    .textCase(.uppercase)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .tracking(1)

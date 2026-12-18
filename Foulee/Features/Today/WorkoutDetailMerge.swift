@@ -29,7 +29,8 @@ struct WorkoutDetailMerge: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("FUSION")
+            Text("Regrouper")
+                .textCase(.uppercase)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(1)

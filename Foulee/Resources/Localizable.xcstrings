@@ -1457,7 +1457,7 @@
         }
       }
     },
-    "Avec une montre : FC et zones" : {
+    "Avec une montre : fréquence cardiaque et zones" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2141,12 +2141,12 @@
         }
       }
     },
-    "Kilomètre entamé" : {
+    "Dernier bout" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilometer started"
+            "value" : "Last stretch"
           }
         }
       }
@@ -3131,22 +3131,12 @@
         }
       }
     },
-    "Planifier" : {
+    "Programmer" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule"
-          }
-        }
-      }
-    },
-    "Planifier un défi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule a challenge"
           }
         }
       }
@@ -3789,14 +3779,6 @@
         }
       }
     },
-    "D+" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "D+ / D−" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "DURÉE" : {
       "localizations" : {
         "en" : {
@@ -3950,10 +3932,6 @@
           }
         }
       }
-    },
-    "D−" : {
-      "localizations" : {},
-      "shouldTranslate" : false
     },
     "Eau" : {
       "localizations" : {
@@ -4115,12 +4093,12 @@
         }
       }
     },
-    "FUSION" : {
+    "Regrouper" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MERGE"
+            "value" : "Merge"
           }
         }
       }
@@ -4227,7 +4205,7 @@
         }
       }
     },
-    "Frise de la sortie" : {
+    "Barre de la sortie" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4337,12 +4315,12 @@
         }
       }
     },
-    "Glisse le doigt sur la frise pour le détail d'une portion" : {
+    "Glisse le doigt sur la barre pour le détail d'une portion" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slide along the timeline for the details of a part"
+            "value" : "Slide along the timeline for a segment's details"
           }
         }
       }
@@ -5789,22 +5767,22 @@
         }
       }
     },
-    "Relevé il y a %lld min" : {
+    "Il y a %lld min" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read %lld min ago"
+            "value" : "%lld min ago"
           }
         }
       }
     },
-    "Relevé à l'instant" : {
+    "À l'instant" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read just now"
+            "value" : "Just now"
           }
         }
       }
@@ -5939,22 +5917,12 @@
         }
       }
     },
-    "STATISTIQUES" : {
+    "Statistiques" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STATISTICS"
-          }
-        }
-      }
-    },
-    "STATS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "STATS"
+            "value" : "Statistics"
           }
         }
       }
@@ -6805,12 +6773,12 @@
         }
       }
     },
-    "objectifs" : {
+    "jours tenus" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "goals"
+            "value" : "days met"
           }
         }
       }
@@ -7459,12 +7427,12 @@
         }
       }
     },
-    "Volume par séance" : {
+    "Total soulevé par séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volume per session"
+            "value" : "Total lifted per session"
           }
         }
       }
@@ -7479,12 +7447,12 @@
         }
       }
     },
-    "1RM estimé" : {
+    "Max estimé (1 répétition)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimated 1RM"
+            "value" : "Estimated max (1 rep)"
           }
         }
       }
@@ -8365,6 +8333,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A challenge waiting in the Workout app"
+          }
+        }
+      }
+    },
+    "kcal actives" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "active kcal"
           }
         }
       }

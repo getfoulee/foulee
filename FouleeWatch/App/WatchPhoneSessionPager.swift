@@ -100,7 +100,7 @@ private struct WatchPhoneSessionControlsPage: View {
                 }
 
                 // How old the figures are, rather than a pretence of live (ADR 0003, D2).
-                Text("Relevé il y a \(snapshot.sentAt, style: .relative)")
+                Text("Il y a \(snapshot.sentAt, style: .relative)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
 

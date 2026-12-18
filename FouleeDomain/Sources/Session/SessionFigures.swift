@@ -39,8 +39,7 @@ nonisolated public struct SessionFigure: Equatable, Sendable, Identifiable {
     public let value: String
     /// The figure inside a line of text: « 18 séries ».
     public let text: String
-    /// What VoiceOver says for `title`, where the written one reads wrong:
-    /// « Dénivelé » for « D+ ».
+    /// What VoiceOver says for `title`, where the written one reads wrong.
     public let spokenTitle: String
     /// What VoiceOver says for `value`: « 4 200 kilogrammes ».
     public let spokenValue: String
@@ -108,7 +107,7 @@ nonisolated public enum SessionFigures {
             figures.append(runs)
         }
         if capabilities.contains(.elevation) {
-            figures += elevation(of: summary)
+            figures += elevation(of: summary, locale: locale)
         }
         let steps = steps ?? summary.steps
         if capabilities.contains(.steps), steps > 0 {
@@ -296,14 +295,14 @@ nonisolated public enum SessionFigures {
         )
     }
 
-    private static func elevation(of summary: WorkoutSummary) -> [SessionFigure] {
-        let spokenTitle = kitText("Dénivelé")
+    /// « Montée » and « Descente » in words, never « D+ » and « D− » (#1299).
+    private static func elevation(of summary: WorkoutSummary, locale: Locale) -> [SessionFigure] {
         var figures: [SessionFigure] = []
         if let climb = summary.climbText, let spoken = summary.climbSpokenText {
-            figures.append(SessionFigure(kind: .climb, title: "D+", value: climb, spokenTitle: spokenTitle, spokenValue: spoken))
+            figures.append(SessionFigure(kind: .climb, title: kitText("Montée", locale: locale), value: climb, spokenValue: spoken))
         }
         if let descent = summary.descentText, let spoken = summary.descentSpokenText {
-            figures.append(SessionFigure(kind: .descent, title: "D−", value: descent, spokenTitle: spokenTitle, spokenValue: spoken))
+            figures.append(SessionFigure(kind: .descent, title: kitText("Descente", locale: locale), value: descent, spokenValue: spoken))
         }
         return figures
     }

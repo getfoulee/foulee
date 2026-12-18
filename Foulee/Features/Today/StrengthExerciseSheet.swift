@@ -4,7 +4,7 @@ import FouleeDomain
 import SwiftUI
 
 /// One exercise over time (#885): the heaviest load and the estimated
-/// one-rep max of each session, and the volume lifted.
+/// one-rep max of each session, and the total lifted.
 struct StrengthExerciseSheet: View {
     let name: String
     let history: [ExerciseSession]
@@ -20,7 +20,7 @@ struct StrengthExerciseSheet: View {
                 GlassSection("Charge maximale") {
                     chart
                 }
-                GlassSection("Volume par séance") {
+                GlassSection("Total soulevé par séance") {
                     ForEach(history.reversed(), id: \.date) { session in
                         LabeledContent {
                             Text(loadText(kilograms: session.volumeKilograms))
@@ -54,7 +54,7 @@ struct StrengthExerciseSheet: View {
             )
             if let max = history.compactMap(\.estimatedOneRepMax).max() {
                 MetricTile(
-                    title: String(localized: "1RM estimé"),
+                    title: String(localized: "Max estimé (1 répétition)"),
                     value: loadText(kilograms: max.rounded()),
                     icon: FouleeIcon.target,
                     tint: ActivityPalette.training,

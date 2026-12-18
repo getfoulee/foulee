@@ -122,7 +122,7 @@ nonisolated extension ScreenshotSeed {
 
     /// The outing the mirror boards show running on a watch: the wrist's own
     /// session numbers (`ScreenshotSeedCore`), stated now, so the screen reads
-    /// 18:24 and « Relevé à l'instant ». A run, as on the watch board.
+    /// 18:24 and « À l'instant ». A run, as on the watch board.
     ///
     /// A Garmin states no calories and no climb while it runs (ADR 0009, D7):
     /// its board carries neither, as a real one would.
