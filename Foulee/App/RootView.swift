@@ -1,5 +1,6 @@
 import Combine
 import Dependencies
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -45,6 +46,8 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(preferences.themeMode.colorScheme)
+        // Réinitialiser, felt (#1341): the one way back to the onboarding.
+        .sensoryFeedback(FouleeHaptic.success, trigger: preferences.hasCompletedOnboarding) { done, now in done && !now }
         .environment(preferences)
         .task(id: scheduleKey) { await syncReminders() }
         // The settings and outing merges of the user's other iPhones (issues

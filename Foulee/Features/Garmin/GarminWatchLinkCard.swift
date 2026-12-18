@@ -9,6 +9,8 @@ struct GarminWatchLinkCard: View {
     @Dependency(\.garminConnectIQ) private var garminConnectIQ
 
     @State private var devices: [GarminDevice] = []
+    /// Garmin Connect's answers that linked a watch, each one felt (#1341).
+    @State private var links = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -37,7 +39,13 @@ struct GarminWatchLinkCard: View {
         .onAppear(perform: refresh)
         // After `FouleeApp` stored the answer: a task runs once every handler
         // of this URL has.
-        .onOpenURL { _ in Task { refresh() } }
+        .onOpenURL { _ in Task { refreshAfterSelection() } }
+        .sensoryFeedback(FouleeHaptic.success, trigger: links)
+    }
+
+    private func refreshAfterSelection() {
+        refresh()
+        if !devices.isEmpty { links += 1 }
     }
 
     private func refresh() {

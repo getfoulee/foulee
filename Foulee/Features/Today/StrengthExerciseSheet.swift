@@ -69,8 +69,23 @@ struct StrengthExerciseSheet: View {
         }
     }
 
+    /// The sessions with a load: one alone would draw a lone point (#1341).
+    private var loaded: [ExerciseSession] { history.filter { $0.maxLoadKilograms != nil } }
+
+    @ViewBuilder
     private var chart: some View {
-        Chart(history.filter { $0.maxLoadKilograms != nil }, id: \.date) { session in
+        if loaded.count < 2 {
+            ContentUnavailableView {
+                Label("Encore une séance pour voir ta progression", systemImage: FouleeIcon.record)
+                    .font(FouleeFont.headline)
+            }
+        } else {
+            loadChart
+        }
+    }
+
+    private var loadChart: some View {
+        Chart(loaded, id: \.date) { session in
             LineMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
                 .foregroundStyle(ActivityPalette.training)
             PointMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
