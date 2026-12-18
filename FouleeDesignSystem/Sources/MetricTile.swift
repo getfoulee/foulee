@@ -4,12 +4,14 @@ import SwiftUI
 /// The one tile a figure is drawn in, on every screen (#811): the iPhone, the
 /// watch, the widgets and the Live Activity.
 ///
-/// Two shapes and three sizes, and nothing else varies:
+/// Three shapes and three sizes, and nothing else varies:
 /// - `.card`: the tinted symbol and title on top, the figure under it, then an
 ///   optional detail line. Today, the recap, a workout, the watch's home.
 /// - `.compact`: the figure centred, its tinted caption under it. A screen
 ///   read while moving: the live outing, the watch's session, the Dynamic
 ///   Island.
+/// - `.legend`: the figure over its caption on the leading edge, taking no
+///   more width than it needs: the figures listed beside a ring.
 ///
 /// The background and the padding are the container's: glass on the iPhone,
 /// a fill on the watch, none in a widget.
@@ -17,6 +19,7 @@ public struct MetricTile: View {
     public enum Shape: Sendable {
         case card
         case compact
+        case legend
     }
 
     public enum Size: Sendable {
@@ -117,6 +120,7 @@ public struct MetricTile: View {
         switch shape {
         case .card: card
         case .compact: compact
+        case .legend: legend
         }
     }
 
@@ -158,11 +162,20 @@ public struct MetricTile: View {
         .frame(maxWidth: .infinity)
     }
 
+    private var legend: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            figure
+            caption
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
     /// The digits roll from one value to the next (#918), and land at once
     /// with « Réduire les animations ».
     private var figure: some View {
         Text(value)
-            .scaledNumericFont(size: size.valuePoints, weight: shape == .card ? .bold : .semibold)
+            .scaledNumericFont(size: size.valuePoints, weight: shape == .compact ? .semibold : .bold)
             .minimumScaleFactor(0.6)
             .lineLimit(1)
             .contentTransition(reduceMotion ? .identity : .numericText())

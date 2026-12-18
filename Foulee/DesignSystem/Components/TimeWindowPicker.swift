@@ -25,7 +25,7 @@ struct TimeWindowPicker: View {
                 in: Self.range(dayStart, endDate.addingTimeInterval(-Self.minimumGap))
             )
             Rectangle()
-                .fill(Color.gray.opacity(0.3))
+                .fill(FouleeColor.hairline)
                 .frame(width: 40, height: 2)
                 .clipShape(Capsule())
                 .accessibilityHidden(true)

@@ -102,7 +102,7 @@ struct WeatherDetailSheet: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .fouleeGlass(cornerRadius: 16)
+        .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 
     private var unavailable: some View {

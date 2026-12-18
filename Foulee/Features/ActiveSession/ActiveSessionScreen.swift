@@ -162,7 +162,7 @@ struct ActiveSessionScreen: View {
                 // than behind the « Carte » button (#662).
                 if layout.isSideBySide, tracksRoute(session) {
                     SessionRouteMap(strokes: SessionRouteMap.strokes(route: store.route))
-                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
                         .padding(.trailing, 20)
                 }
             }
@@ -202,9 +202,7 @@ struct ActiveSessionScreen: View {
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
             Text("DURÉE")
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
+                .sectionEyebrow()
         }
         // « 12:34 » alone is read as a time of day.
         .accessibilityElement(children: .ignore)

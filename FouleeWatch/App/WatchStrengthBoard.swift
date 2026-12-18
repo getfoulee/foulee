@@ -70,10 +70,7 @@ struct WatchStrengthBoard: View {
     /// « RENFO · SÉRIE 3/4 », « SÉRIE 3 · SQUAT », « REPOS ».
     private var header: some View {
         Text(metrics.isPaused ? String(localized: "En pause") : board.header)
-            .foregroundStyle(metrics.isPaused ? FouleeColor.pausing : tint)
-            .scaledSystemFont(size: WatchBoardSize.caption, weight: .semibold)
-            .textCase(.uppercase)
-            .tracking(0.6)
+            .sectionEyebrow(wristSize: WatchBoardSize.caption, tint: metrics.isPaused ? FouleeColor.pausing : tint)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .accessibilityAddTraits(.isHeader)
@@ -154,10 +151,7 @@ struct WatchStrengthBoard: View {
         VStack(alignment: .leading, spacing: 0) {
             if !WatchBoardSize.isCompact {
                 Text("Séance")
-                    .scaledSystemFont(size: WatchBoardSize.caption, weight: .semibold)
-                    .textCase(.uppercase)
-                    .tracking(0.6)
-                    .foregroundStyle(.secondary)
+                    .sectionEyebrow(wristSize: WatchBoardSize.caption)
                     .accessibilityAddTraits(.isHeader)
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {

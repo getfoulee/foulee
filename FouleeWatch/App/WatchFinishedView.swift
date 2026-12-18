@@ -279,7 +279,7 @@ struct WatchFinishedView: View {
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .frame(height: 90)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.chip))
         .allowsHitTesting(false)
         .padding(.top, 4)
         .accessibilityLabel("Plan du parcours")

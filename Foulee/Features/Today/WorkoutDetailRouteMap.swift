@@ -83,13 +83,13 @@ struct WorkoutDetailRouteMap: View {
             Button { isExpanded = true } label: {
                 map(interactive: false)
                     .frame(height: height)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
                     // The map itself must not see the touch — it would claim
                     // the scroll view's drags — but the button must: without a
                     // content shape of its own, a label that refuses hit
                     // testing leaves the button nothing to be tapped on.
                     .allowsHitTesting(false)
-                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Parcours de la sortie")
@@ -99,7 +99,7 @@ struct WorkoutDetailRouteMap: View {
             }
         }
         .padding(14)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .sheet(isPresented: $isExpanded, onDismiss: { selectedID = nil }, content: { expanded })
     }
 
@@ -172,7 +172,7 @@ struct WorkoutDetailRouteMap: View {
                     .scaledNumericFont(size: 18, weight: .semibold)
             }
             .padding(14)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([leg.activity.label, OutingBreakdown.legSpokenText(leg)].joined(separator: ", "))
         } else if legs.count > 1 {

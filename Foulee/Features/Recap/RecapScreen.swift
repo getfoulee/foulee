@@ -377,7 +377,7 @@ private struct RecapContent: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private var daysTitle: LocalizedStringResource {

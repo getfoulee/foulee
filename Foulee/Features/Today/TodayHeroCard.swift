@@ -91,7 +91,7 @@ struct TodayHeroCard: View {
         // 22, not more: on an iPhone SE every extra point of margin comes out
         // of « Sortie terminée » and the links, which then truncate and wrap.
         .padding(22)
-        .fouleeGlass(cornerRadius: 28)
+        .fouleeGlass(cornerRadius: FouleeRadius.hero)
         .sheet(isPresented: $isShowingGarminStart) {
             GarminStartSheet(watchName: garminName ?? "") { isShowingGarminStart = false }
         }
@@ -305,7 +305,7 @@ struct TodayHeroCard: View {
             } label: {
                 Label(
                     notificationsEnabled ? "Désactiver les rappels" : "Activer les rappels",
-                    systemImage: notificationsEnabled ? FouleeIcon.notificationsOffOutline : "bell"
+                    systemImage: notificationsEnabled ? FouleeIcon.notificationsOffOutline : FouleeIcon.bellOutline
                 )
             }
         } label: {
@@ -313,7 +313,7 @@ struct TodayHeroCard: View {
                 .font(.system(size: 20))
                 .foregroundStyle(bellStyle)
                 .frame(width: 50, height: 50)
-                .background(Color.gray.opacity(0.16), in: Circle())
+                .background(FouleeColor.subtleFill, in: Circle())
         }
         .menuOrder(.fixed)
         .accessibilityLabel("Rappels de séance")

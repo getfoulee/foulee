@@ -59,7 +59,7 @@ struct MirroredSessionScreen: View {
                     // than behind « Voir le parcours » (#662).
                     if isRouteDrawable && layout.isSideBySide {
                         SessionRouteMap(strokes: routeStrokes, changes: routeChanges)
-                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
                             .padding([.trailing, .top], 20)
                     }
                 }
@@ -240,7 +240,7 @@ struct MirroredSessionScreen: View {
             speech: .spoken(label: spoken, value: nil)
         )
         .padding(.vertical, 14)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
     }
 
     /// « Arrêter », held, ends the outing on the wrist (issues #282, #1306):

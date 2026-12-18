@@ -27,9 +27,7 @@ struct WorkoutDetailOuting: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("PORTIONS")
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
+                .sectionEyebrow()
             timeline
             selectionLine
             VStack(spacing: 10) {
@@ -39,7 +37,7 @@ struct WorkoutDetailOuting: View {
             }
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     /// Every leg, end to end, its length the time it took. Swift Charts rather

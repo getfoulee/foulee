@@ -123,9 +123,7 @@ struct WorkoutDetailSets: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(title)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .tracking(1)
+                    .sectionEyebrow()
                 Spacer()
                 if let edit {
                     Button("Modifier", action: edit)
@@ -139,7 +137,7 @@ struct WorkoutDetailSets: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private func row(title: String, value: String, spoken: String, caption: String?) -> some View {

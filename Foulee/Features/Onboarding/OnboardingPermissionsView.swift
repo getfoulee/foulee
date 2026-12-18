@@ -113,7 +113,7 @@ struct OnboardingPermissionsView: View {
         }
         .tint(.secondary)
         .padding(14)
-        .fouleeGlass(cornerRadius: 18)
+        .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 
     private var footer: some View {
@@ -184,7 +184,7 @@ private struct PermissionIcon: View {
     var color: Color
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
             .fill(color.opacity(0.15))
             .frame(width: 40, height: 40)
             .overlay {
@@ -221,7 +221,7 @@ private struct PermissionRow: View {
             status
         }
         .padding(14)
-        .fouleeGlass(cornerRadius: 18)
+        .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 
     @ViewBuilder

@@ -85,7 +85,7 @@ private struct GymRow: View {
                 .scaledSystemFont(size: 16, weight: .semibold)
                 .foregroundStyle(.white)
                 .frame(width: 32, height: 32)
-                .background(ActivityPalette.training.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(ActivityPalette.training.gradient, in: RoundedRectangle(cornerRadius: FouleeRadius.icon, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(gym.name)

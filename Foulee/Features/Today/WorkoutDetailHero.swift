@@ -54,7 +54,7 @@ struct WorkoutDetailHero: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
         .padding(.horizontal, 18)
-        .fouleeGlass(cornerRadius: 26)
+        .fouleeGlass(cornerRadius: FouleeRadius.hero)
         .accessibilityElement(children: .contain)
     }
 
