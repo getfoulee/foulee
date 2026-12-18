@@ -193,7 +193,7 @@ struct TodayProgressView: View {
                     .lockScreenFigure()
                 FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.secondary)
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(FouleeFont.caption.weight(.semibold))
         }
     }
 
@@ -225,7 +225,7 @@ struct TodayProgressView: View {
             Text(value).font(.system(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(.white)
                 .lockScreenFigure()
-            Text(unit).font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
+            Text(unit).font(FouleeFont.caption2).foregroundStyle(.white.opacity(0.7))
         }
     }
 

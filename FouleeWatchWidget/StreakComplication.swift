@@ -57,7 +57,7 @@ struct StreakComplicationView: View {
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
             Text("j")
-                .font(.system(size: 9, weight: .semibold))
+                .font(FouleeFont.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -72,7 +72,7 @@ struct StreakComplicationView: View {
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text("d'affilée · Foulée")
-                    .font(.system(size: 11))
+                    .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
         }
