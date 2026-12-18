@@ -16,7 +16,7 @@
 #   5. The Info.plist strings: reviewed in French and English, and shipped in
 #      French by the bundles just built.
 #   6. With --periphery, when Periphery is installed (#1078): the dead code
-#      CI's « Dead code » job fails on, against the same baseline. Opt-in
+#      CI's « Apple » job fails on, against the same baseline. Opt-in
 #      because it needs an index of its own: the one the passes above share
 #      keeps records of other branches, and reports code they use as dead.
 #

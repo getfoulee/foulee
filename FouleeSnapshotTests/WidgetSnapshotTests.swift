@@ -83,7 +83,8 @@ struct WidgetSnapshotTests {
             hydrationEnabled: true,
             // An hour after `day`, whatever the time zone: `day` is on the hour.
             walkWindowMinutes: Calendar.current.component(.hour, from: day) * 60 + 60,
-            weatherText: "8° · Ensoleillé",
+            weatherText: "8° · Pluie",
+            weatherSky: .rain,
             startActivity: .walking
         )
         try check(DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot, fetchedAt: fetchedAt)), "day", .systemMedium, look: look)

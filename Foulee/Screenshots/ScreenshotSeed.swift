@@ -80,7 +80,7 @@ nonisolated extension ScreenshotSeed {
     /// run's language, not « Ensoleillé » on the English boards (issue #592).
     static var weather: WeatherSnapshot {
         let summary = WeatherSummary.describe(condition: .clear, temperatureCelsius: 21)
-        return WeatherSnapshot(temperatureCelsius: 21, condition: summary.label, advice: summary.advice)
+        return WeatherSnapshot(temperatureCelsius: 21, condition: summary.label, advice: summary.advice, sky: summary.sky)
     }
 
     // MARK: - Garmin

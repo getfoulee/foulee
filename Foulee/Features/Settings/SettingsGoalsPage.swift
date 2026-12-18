@@ -53,7 +53,7 @@ struct SettingsGoalsPage: View {
         ) {
             SettingsToggle(
                 "Créneau",
-                detail: "Ta série compte toutes tes séances, à toute heure.",
+                detail: "Tes jours d'affilée comptent toutes tes séances, à toute heure.",
                 isOn: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)
             )
             if preferences.timeSlotEnabled {
@@ -77,7 +77,7 @@ struct SettingsGoalsPage: View {
             FavoriteSportsList(favorites: preferences.favoriteSports) { sport in
                 preferences.favoriteSports = SportChoice.toggling(sport, in: preferences.favoriteSports)
             }
-            Text("En tête de « Autre sport ». Ta série compte toutes tes activités, quel que soit ce choix.")
+            Text("En tête de « Autre sport ». Tes jours d'affilée comptent toutes tes activités, quel que soit ce choix.")
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
         }

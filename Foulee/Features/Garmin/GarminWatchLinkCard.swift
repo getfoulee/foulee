@@ -9,6 +9,8 @@ struct GarminWatchLinkCard: View {
     @Dependency(\.garminConnectIQ) private var garminConnectIQ
 
     @State private var devices: [GarminDevice] = []
+    /// Garmin Connect's answers that linked a watch, each one felt (#1341).
+    @State private var links = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -16,7 +18,7 @@ struct GarminWatchLinkCard: View {
                 .font(FouleeFont.headline)
             Text("""
                 Pour suivre une séance de la montre sur l'iPhone, noter « J'ai bu » depuis la montre \
-                et y voir ta série, choisis ta montre dans Garmin Connect.
+                et y voir tes jours d'affilée, choisis ta montre dans Garmin Connect.
                 """)
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
@@ -37,7 +39,13 @@ struct GarminWatchLinkCard: View {
         .onAppear(perform: refresh)
         // After `FouleeApp` stored the answer: a task runs once every handler
         // of this URL has.
-        .onOpenURL { _ in Task { refresh() } }
+        .onOpenURL { _ in Task { refreshAfterSelection() } }
+        .sensoryFeedback(FouleeHaptic.success, trigger: links)
+    }
+
+    private func refreshAfterSelection() {
+        refresh()
+        if !devices.isEmpty { links += 1 }
     }
 
     private func refresh() {

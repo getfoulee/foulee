@@ -18,7 +18,7 @@ nonisolated struct WeatherClient: Sendable {
 nonisolated extension WeatherClient: DependencyKey {
     static let previewValue = WeatherClient(
         forecast: { _, _ in
-            WeatherSnapshot(temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal")
+            WeatherSnapshot(temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal", sky: .clear)
         }
     )
 

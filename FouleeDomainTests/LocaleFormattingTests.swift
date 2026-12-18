@@ -75,8 +75,8 @@ struct LocaleFormattingTests {
         #expect(plain(MetricID.calories.spokenText(320.4, locale: french)) == "320 kilocalories")
         #expect(plain(MetricID.steps.spokenText(8_240, goal: 10_000, locale: french)) == "8 240 pas sur 10 000 pas")
         #expect(spokenHydrationText(intakeML: 900, goalML: 2_000, locale: french) == "0,9 litre sur 2,0")
-        #expect(spokenStreakText(days: 1, locale: french) == "Série de 1 jour")
-        #expect(spokenStreakText(days: 12, locale: french) == "Série de 12 jours")
+        #expect(spokenStreakText(days: 1, locale: french) == "1 jour d'affilée")
+        #expect(spokenStreakText(days: 12, locale: french) == "12 jours d'affilée")
         #expect(spokenStreakText(days: 1, locale: american) == "1-day streak")
         #expect(spokenHeartRateText(128, locale: american) == "128 beats per minute")
         #expect(spokenHeartRateText(nil, locale: french) == "Fréquence cardiaque indisponible")
@@ -99,7 +99,7 @@ struct LocaleFormattingTests {
         )
         #expect(
             plain(spokenTodayStatusText(day, locale: french))
-                == "Série de 12 jours. Aujourd'hui, 8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes."
+                == "12 jours d'affilée. Aujourd'hui, 8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes."
         )
         #expect(
             plain(spokenTodayStatusText(day, locale: american))
@@ -107,7 +107,7 @@ struct LocaleFormattingTests {
         )
         var fresh = day
         fresh.streak = 0
-        #expect(plain(spokenTodayStatusText(fresh, locale: french))?.hasPrefix("Pas encore de série. ") == true)
+        #expect(plain(spokenTodayStatusText(fresh, locale: french))?.hasPrefix("Pas encore de jour d'affilée. ") == true)
     }
 
     @Test("A setting's time reads in the locale's hours")

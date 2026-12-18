@@ -1,38 +1,53 @@
+import FouleeDomain
 import Foundation
 import WeatherKit
 
 /// Labels + walk-friendly advice, in the screens' language (issue #587), for
 /// the handful of `WeatherCondition` cases the user will realistically see at
 /// midday in metropolitan France.
-/// Falls back to a long-dash for exotic ones (volcanic ash, hot, …).
+/// Falls back to a long-dash for exotic ones (volcanic ash, …). The sky
+/// picks the symbol drawn beside the label (#1310).
 nonisolated enum WeatherSummary {
+    /// « Pluie », « prends ton parapluie » and the sky its symbol is drawn from.
+    struct Reading {
+        let label: String
+        let advice: String
+        let sky: WeatherSky?
+
+        init(_ label: String, _ advice: String, _ sky: WeatherSky?) {
+            self.label = label
+            self.advice = advice
+            self.sky = sky
+        }
+    }
+
     static func describe(
         condition: WeatherCondition,
         temperatureCelsius: Double
-    ) -> (label: String, advice: String) {
+    ) -> Reading {
         switch condition {
         case .clear, .mostlyClear:
-            return (String(localized: "Ensoleillé"), temperatureAdvice(temperatureCelsius))
+            return Reading(String(localized: "Ensoleillé"), temperatureAdvice(temperatureCelsius), .clear)
         case .partlyCloudy, .mostlyCloudy:
-            return (String(localized: "Partiellement nuageux"), temperatureAdvice(temperatureCelsius))
+            return Reading(String(localized: "Partiellement nuageux"), temperatureAdvice(temperatureCelsius), .partlyCloudy)
         case .cloudy:
-            return (String(localized: "Nuageux"), temperatureAdvice(temperatureCelsius))
+            return Reading(String(localized: "Nuageux"), temperatureAdvice(temperatureCelsius), .cloudy)
         case .rain, .heavyRain, .drizzle, .freezingRain, .sunShowers:
-            return (String(localized: "Pluie"), String(localized: "prends ton parapluie"))
+            return Reading(String(localized: "Pluie"), String(localized: "prends ton parapluie"), .rain)
         case .snow, .heavySnow, .blowingSnow, .flurries, .wintryMix, .sunFlurries:
-            return (String(localized: "Neige"), String(localized: "couvre-toi"))
+            return Reading(String(localized: "Neige"), String(localized: "couvre-toi"), .snow)
         case .thunderstorms, .strongStorms, .isolatedThunderstorms, .scatteredThunderstorms:
-            return (String(localized: "Orage"), String(localized: "reste à l'abri"))
+            return Reading(String(localized: "Orage"), String(localized: "reste à l'abri"), .storm)
         case .windy, .breezy, .blowingDust:
-            return (String(localized: "Venteux"), String(localized: "habille-toi en couches"))
+            return Reading(String(localized: "Venteux"), String(localized: "habille-toi en couches"), .wind)
         case .foggy, .haze, .smoky:
-            return (String(localized: "Brouillard"), String(localized: "visibilité réduite"))
+            return Reading(String(localized: "Brouillard"), String(localized: "visibilité réduite"), .fog)
         case .hot:
-            return (String(localized: "Chaud"), String(localized: "chapeau + eau"))
+            return Reading(String(localized: "Chaud"), String(localized: "chapeau + eau"), .hot)
         case .frigid:
-            return (String(localized: "Glacial"), String(localized: "couvre-toi"))
+            return Reading(String(localized: "Glacial"), String(localized: "couvre-toi"), .frigid)
         default:
-            return ("—", "")
+            return Reading("—", "", nil)
         }
     }
 

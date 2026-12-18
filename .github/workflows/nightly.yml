@@ -6,7 +6,8 @@ name: Nightly
 # in the 60 runs before the move neither had failed on a finding or on the
 # budget, only on the simulator. A regression shows the next morning, with
 # the day's commits to look at. Run them by hand before a release
-# (Actions › Nightly › Run workflow).
+# (Actions › Nightly › Run workflow). The iPhone Duo walk joined them when
+# pull requests went down to one macOS job (#1388).
 
 on:
   workflow_dispatch:
@@ -83,3 +84,22 @@ jobs:
         if: failure()
         with:
           name: launch
+
+  # The iPhone Duo walk (issue #665), the same job as CI's on a push to main:
+  # off pull requests since #1388, so a macOS runner is not held for it there.
+  duo:
+    name: iPhone Duo
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/prepare-project
+
+      - name: Smoke test (iPhone Duo)
+        run: tools/smoke_test.sh
+
+      - uses: ./.github/actions/report-test-failure
+        if: failure()
+        with:
+          name: smoke

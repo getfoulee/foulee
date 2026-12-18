@@ -517,7 +517,7 @@
         }
       }
     },
-    "Série" : {
+    "Jours d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -527,12 +527,12 @@
         }
       }
     },
-    "série Foulée" : {
+    "d'affilée · Foulée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée streak"
+            "value" : "in a row · Foulée"
           }
         }
       }

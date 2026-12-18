@@ -922,12 +922,32 @@
         }
       }
     },
+    "Aucune séance en cours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No session under way."
+          }
+        }
+      }
+    },
     "Calcul…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Working out…"
+          }
+        }
+      }
+    },
+    "Feu rouge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red light"
           }
         }
       }
@@ -962,12 +982,112 @@
         }
       }
     },
+    "Met en pause la séance en cours, sans déverrouiller l'iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauses the session under way, without unlocking the iPhone."
+          }
+        }
+      }
+    },
+    "Mets ta séance en pause depuis ta Garmin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause your session from your Garmin."
+          }
+        }
+      }
+    },
+    "Mettre en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Mettre ma séance en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause my session"
+          }
+        }
+      }
+    },
+    "Reprend la séance en pause, sans déverrouiller l'iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumes the paused session, without unlocking the iPhone."
+          }
+        }
+      }
+    },
+    "Reprendre ma séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume my session"
+          }
+        }
+      }
+    },
     "Signal GPS faible" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak GPS signal"
+          }
+        }
+      }
+    },
+    "Ta séance est déjà en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is already paused."
+          }
+        }
+      }
+    },
+    "Ta séance est en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused."
+          }
+        }
+      }
+    },
+    "Ta séance n'est pas en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session isn't paused."
+          }
+        }
+      }
+    },
+    "Ta séance reprend." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is back on."
           }
         }
       }
@@ -1387,7 +1507,7 @@
         }
       }
     },
-    "Chaque sport compte pour ta série" : {
+    "Chaque sport compte pour tes jours d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2441,7 +2561,7 @@
         }
       }
     },
-    "Coche tes favoris : ils passent en tête. Ta série, elle, compte toutes tes activités." : {
+    "Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2551,12 +2671,42 @@
         }
       }
     },
-    "Série : %lld jours" : {
+    "%lld jours d'affilée" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak: %lld days"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days in a row"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour d'affilée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours d'affilée"
+                }
+              }
+            }
           }
         }
       }
@@ -2591,7 +2741,7 @@
         }
       }
     },
-    "Ta série compte toutes tes séances, à toute heure." : {
+    "Tes jours d'affilée comptent toutes tes séances, à toute heure." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2771,7 +2921,7 @@
         }
       }
     },
-    "En tête de « Autre sport ». Ta série compte toutes tes activités, quel que soit ce choix." : {
+    "En tête de « Autre sport ». Tes jours d'affilée comptent toutes tes activités, quel que soit ce choix." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4431,7 +4581,7 @@
         }
       }
     },
-    "Lance ta première série 🔥" : {
+    "Démarre ta suite de jours 🔥" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5489,7 +5639,7 @@
         }
       }
     },
-    "Pour suivre une séance de la montre sur l'iPhone, noter « J'ai bu » depuis la montre et y voir ta série, choisis ta montre dans Garmin Connect." : {
+    "Pour suivre une séance de la montre sur l'iPhone, noter « J'ai bu » depuis la montre et y voir tes jours d'affilée, choisis ta montre dans Garmin Connect." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5999,7 +6149,7 @@
         }
       }
     },
-    "SÉRIE ACTUELLE" : {
+    "JOURS D'AFFILÉE" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6059,12 +6209,12 @@
         }
       }
     },
-    "Série" : {
+    "D'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Streak"
+            "value" : "In a row"
           }
         }
       }
@@ -6123,7 +6273,7 @@
         }
       }
     },
-    "Ta série, tes minutes et tes pas du jour." : {
+    "Tes jours d'affilée, tes minutes et tes pas du jour." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7549,6 +7699,16 @@
         }
       }
     },
+    "Encore une séance pour voir ta progression" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more session to see your progress"
+          }
+        }
+      }
+    },
     "Aucune salle" : {
       "localizations" : {
         "en" : {
@@ -7759,22 +7919,22 @@
         }
       }
     },
-    "Pas atteints · encore %@ pour la série" : {
+    "Pas atteints · encore %@ pour l'objectif" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steps done · %@ more for the streak"
+            "value" : "Steps done · %@ more for the goal"
           }
         }
       }
     },
-    "Objectif de pas atteint, encore %@ d'activité pour la série" : {
+    "Pas atteints, encore %@ d'activité pour l'objectif" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steps goal met, %@ more activity for the streak"
+            "value" : "Steps done, %@ more activity for the goal"
           }
         }
       }
