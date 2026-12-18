@@ -12,19 +12,21 @@ enum MetricRange: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    /// Named as the Bilan names its periods (#1316): Jour, Semaine, Mois,
+    /// Année — never « Auj. », which VoiceOver also spelled out (#1024).
     var label: LocalizedStringResource {
         switch self {
-        case .today: "Auj."
+        case .today: "Jour"
         case .week: "Semaine"
         case .month: "Mois"
         case .year: "Année"
         }
     }
 
-    /// What VoiceOver says for `label` (#1024): « Auj. » is read letter by
-    /// letter.
-    var spokenLabel: LocalizedStringResource {
-        self == .today ? "Aujourd'hui" : label
+    /// The Bilan this range opens from the minutes' statistics (#1316): the
+    /// month for the month, the week otherwise.
+    var recapKind: RecapPeriod.Kind {
+        self == .month ? .month : .week
     }
 
     /// The calendar period a daily range covers (#1026): Monday, the 1st or

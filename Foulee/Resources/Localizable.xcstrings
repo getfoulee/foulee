@@ -2341,16 +2341,6 @@
         }
       }
     },
-    "Auj." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
-          }
-        }
-      }
-    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
@@ -4829,16 +4819,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Objectif de %lld min tenu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld min goal met"
           }
         }
       }
@@ -8165,6 +8145,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menus named differently?"
+          }
+        }
+      }
+    },
+    "Partiel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial"
+          }
+        }
+      }
+    },
+    "Voir tes 12 mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your 12 months"
+          }
+        }
+      }
+    },
+    "Masquer tes 12 mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide your 12 months"
+          }
+        }
+      }
+    },
+    "Tes totaux de l'année et tes jours les plus réguliers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your year's totals and your most regular days."
+          }
+        }
+      }
+    },
+    "Programmer sur ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule on your watch"
+          }
+        }
+      }
+    },
+    "Un défi qui t'attend dans l'app Exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A challenge waiting in the Workout app"
           }
         }
       }

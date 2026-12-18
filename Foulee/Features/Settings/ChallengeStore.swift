@@ -3,7 +3,7 @@ import FouleeDomain
 import Foundation
 import Observation
 
-/// The challenges of the Bilan (#756): the ones waiting on the watch, and
+/// The challenges of Ta montre (#756, #1316): the ones waiting on the watch, and
 /// scheduling another.
 @Observable
 final class ChallengeStore {

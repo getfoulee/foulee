@@ -36,6 +36,8 @@ struct TodayScreen: View {
     private let review = ReviewPromptStore.shared
     @State private var isShowingSettings = false
     @State private var selectedMetric: MetricID?
+    /// « Voir le bilan » of the minutes (#1316), opened once their sheet is gone.
+    @State private var recapAfterStats: RecapPeriod.Kind?
     @State private var isShowingWeather = false
     @State private var scrollToHydration = false
     /// Whether the top card is on screen: once it is not, its main button
@@ -49,11 +51,9 @@ struct TodayScreen: View {
     @Environment(\.openURL) private var openURL
     private let scheduler = OutingReminderScheduler()
 
-    /// The app theme, applied to every modal — sheets/covers don't inherit the
-    /// root `.preferredColorScheme`, so without this they'd render in the
-    /// system appearance and ignore the user's Clair/Sombre choice. `.system`
-    /// is resolved to the live system scheme so we never pass `nil` (which
-    /// fails to reset an already-dark sheet back to light).
+    /// The app theme, applied to every modal: sheets and covers don't inherit
+    /// the root's. `.system` resolves to the live scheme, never `nil`, which
+    /// fails to reset an already-dark sheet back to light.
     private var preferredScheme: ColorScheme {
         preferences.themeMode.colorScheme ?? systemColorScheme
     }
@@ -131,17 +131,7 @@ struct TodayScreen: View {
             .fullScreenCover(isPresented: $isWalking, onDismiss: {
                 (openedOuting, outingDetail) = (outingDetail, nil)
             }, content: { walkScreen })
-            .sheet(
-                item: $selectedMetric,
-                onDismiss: { Task { await store.refresh() } },
-                content: { metric in
-                    MetricStatsScreen(metric: metric, dailyGoal: dailyGoal(for: metric)) {
-                        selectedMetric = nil
-                    }
-                    .zoomTransition(from: metric, in: cards)
-                    .preferredColorScheme(preferredScheme)
-                }
-            )
+            .sheet(item: $selectedMetric, onDismiss: statsDismissed, content: statsSheet)
             .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
                 SportPickerSheet(
                     sections: store.sportChoice.sections,
@@ -334,33 +324,26 @@ struct TodayScreen: View {
     }
 }
 
-/// Scrolls the home to the hydration card when a hydration link fires (widget
-/// tap, getfoulee.app/hydratation). Handles both orders: URL before the content is
-/// mounted (cold launch → `onAppear`) and after (warm open → `onChange`).
-private struct HydrationDeepLinkScroll: ViewModifier {
-    let proxy: ScrollViewProxy
-    @Binding var pending: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear(perform: scrollIfPending)
-            .onChange(of: pending) { _, _ in scrollIfPending() }
-    }
-
-    private func scrollIfPending() {
-        guard pending else { return }
-        pending = false
-        // Slight delay so the freshly mounted scroll content has laid out.
-        // No stored handle: a repeat deep link just scrolls to the same card,
-        // so a stale fire is harmless and cancellation would be dead weight.
-        Task {
-            try? await Task.sleep(for: .seconds(0.3))
-            withAnimation { proxy.scrollTo("hydrationCard", anchor: .center) }
-        }
-    }
-}
-
 private extension TodayScreen {
+    func statsSheet(_ metric: MetricID) -> some View {
+        MetricStatsScreen(metric: metric, dailyGoal: dailyGoal(for: metric)) { kind in
+            recapAfterStats = kind
+            selectedMetric = nil
+        } onClose: {
+            selectedMetric = nil
+        }
+        .zoomTransition(from: metric, in: cards)
+        .preferredColorScheme(preferredScheme)
+    }
+
+    /// The home again, and the Bilan the minutes asked for, now that a sheet
+    /// can rise.
+    func statsDismissed() {
+        Task { await store.refresh() }
+        if let kind = recapAfterStats { RecapRouter.shared.open(kind) }
+        recapAfterStats = nil
+    }
+
     /// Push the active walk sheet. Available from the hero even once today's
     /// goal is met, so a second walk can always be started.
     /// Start on the phone — unless the wrist is already recording (issue #279).
