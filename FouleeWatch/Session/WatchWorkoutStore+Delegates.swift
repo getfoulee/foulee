@@ -33,9 +33,10 @@ extension WatchWorkoutStore: HKWorkoutSessionDelegate {
         didFailWithError error: Error
     ) {
         let message = error.localizedDescription
+        let cause = FailureNotice.Cause(error)
         let session = ObjectIdentifier(workoutSession)
         Task { @MainActor [weak self] in
-            self?.handleSessionFailure(message, from: session)
+            self?.handleSessionFailure(message, cause: cause, from: session)
         }
     }
 

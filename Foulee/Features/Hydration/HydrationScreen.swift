@@ -53,10 +53,8 @@ struct HydrationScreen: View {
                         GlassSection("Cette semaine") {
                             HydrationWeekView(history: history)
                         }
-                    } else if detail.lastError != nil {
-                        Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: FouleeIcon.warningOutline)
-                            .font(FouleeFont.callout)
-                            .foregroundStyle(.secondary)
+                    } else if let failure = detail.lastError {
+                        FailureNoticeView(notice: failure)
                     } else {
                         // Its place kept while Santé is read (#1341), as the
                         // Bilan does (#914): an empty week, greyed.

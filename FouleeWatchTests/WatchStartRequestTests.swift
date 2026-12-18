@@ -75,7 +75,7 @@ struct WatchStartRequestTests {
 
         #expect(store.state == .idle)
         #expect(store.isStarting == false)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
     }
 
     @Test("A past failure is gone as soon as the next start begins (#1322)")
@@ -85,9 +85,9 @@ struct WatchStartRequestTests {
         let store = stub.makeStore()
         store.recordsStart = { _, _ in }
         await store.start(.plain(.walking))
-        try #require(store.lastError == "boom")
+        try #require(store.lastError?.detail == "boom")
         stub.authError = nil
-        var errorWhileAsked: String?? = .none
+        var errorWhileAsked: FailureNotice?? = .none
         stub.authHold = { errorWhileAsked = .some(store.lastError) }
 
         await store.start(.plain(.walking))

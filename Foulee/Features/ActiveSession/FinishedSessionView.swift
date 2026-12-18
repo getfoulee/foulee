@@ -11,7 +11,7 @@ struct FinishedSessionView: View {
     let route: [Coordinate]
     let goal: FinishedOutingGoal?
     let highlight: SessionHighlight?
-    let lastError: String?
+    let lastError: FailureNotice?
     var onSeeDetail: () -> Void
     var onFinish: () -> Void
 
@@ -34,10 +34,7 @@ struct FinishedSessionView: View {
                     if let goal { FinishedGoalCard(goal: goal, isOuting: session.activity.sport.descriptor.isOuting) }
                     if let highlight { highlightCard(highlight) }
                     if let lastError {
-                        Text(lastError)
-                            .font(FouleeFont.footnote)
-                            .foregroundStyle(FouleeColor.danger)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        FailureNoticeView(notice: lastError)
                     }
                 }
                 .padding(.horizontal, 20)

@@ -19,7 +19,7 @@ import SwiftUI
 /// « choosing Course records a run » assertable at all.
 struct WatchIdleScreen: View {
     let today: WatchTodayStore
-    var errorMessage: String?
+    var failure: FailureNotice?
     /// Whether the picker is currently on screen. Owned by `WatchRootView`,
     /// passed in rather than held here so the route is a function of its
     /// inputs and a test can build both halves.
@@ -63,7 +63,7 @@ struct WatchIdleScreen: View {
         } else {
             WatchTodayView(
                 store: today,
-                errorMessage: errorMessage,
+                failure: failure,
                 sport: choice.activity,
                 isStarting: isStarting,
                 // Read again at the tap: the phone can push a newer last sport

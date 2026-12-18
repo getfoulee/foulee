@@ -140,10 +140,8 @@ struct RecapScreen: View {
                             ProgressView()
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, 60)
-                        } else if store.lastError != nil {
-                            Label("Impossible de lire tes données Santé pour le moment.", systemImage: FouleeIcon.warningOutline)
-                                .font(FouleeFont.callout)
-                                .foregroundStyle(.secondary)
+                        } else if let failure = store.lastError {
+                            FailureNoticeView(notice: failure)
                         }
                         // Once the read is in, not while a seeded or kept
                         // Bilan is refreshed underneath (#914): the link closes
