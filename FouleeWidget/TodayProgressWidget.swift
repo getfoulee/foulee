@@ -8,6 +8,12 @@ import WidgetKit
 /// double progress ring. On the Lock Screen (accessory families) the system
 /// renders it monochrome, so the two goals read as two concentric arcs; on the
 /// Home Screen they keep their colours (purple steps, green activity).
+///
+/// Since #1319 the rings are a choice of the « Statistique » widget
+/// (`StatMetric.stepsAndMinutes`), so this one leaves the gallery's favoured
+/// places. Its kind stays registered: a widget already on a Home or Lock
+/// Screen keeps drawing. WidgetKit has no way to drop a kind from the gallery
+/// while keeping the installed ones, so removing it would blank them.
 struct TodayProgressWidget: Widget {
     static let kind = WidgetKind.today
 
@@ -19,8 +25,11 @@ struct TodayProgressWidget: Widget {
         }
         .configurationDisplayName("Aujourd'hui Foulée")
         .description("Tes pas et tes minutes d'activité du jour, par rapport à tes objectifs.")
-        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
+        .supportedFamilies(Self.families)
+        .disfavoredLocations([.homeScreen, .lockScreen, .standBy, .iPhoneWidgetsOnMac, .carPlay], for: Self.families)
     }
+
+    private static let families: [WidgetFamily] = [.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall]
 }
 
 /// One day's progress toward both goals.
@@ -44,6 +53,32 @@ nonisolated struct TodayEntry: TimelineEntry, Sendable {
     static let placeholder = TodayEntry(
         date: .now, steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes, fetchedAt: .now
     )
+}
+
+nonisolated extension TodayEntry {
+    /// One point of the timeline, against the goals of the snapshot.
+    init(projecting value: WidgetProjectedValue, goals: WidgetSnapshot, fetchedAt: Date) {
+        self.init(
+            date: value.date,
+            steps: value.steps,
+            stepsGoal: goals.stepsGoal,
+            minutes: value.minutes,
+            minutesGoal: goals.minutesGoal,
+            fetchedAt: fetchedAt,
+            activityMode: goals.activityMode
+        )
+    }
+
+    /// Pre-rendered zero entry at local midnight: the system swaps to it at
+    /// 00:00 without a reload, so the rings never show yesterday's totals
+    /// overnight.
+    static func reset(at midnight: Date, goals: WidgetSnapshot) -> TodayEntry {
+        TodayEntry(
+            date: midnight, steps: 0, stepsGoal: goals.stepsGoal,
+            minutes: 0, minutesGoal: goals.minutesGoal, fetchedAt: midnight,
+            activityMode: goals.activityMode
+        )
+    }
 }
 
 /// Reads today's progress from the snapshot the app writes to the app group
@@ -79,34 +114,15 @@ nonisolated struct TodayProvider: TimelineProvider {
         let midnight = WidgetRefresh.nextMidnight(after: now)
         var entries = WidgetTimelineBuilder
             .projectedValues(counters: snapshot.counters, now: now, nextRefresh: nextRefresh, nextMidnight: midnight)
-            .map { entry(from: $0, goals: snapshot, fetchedAt: now) }
-        // Pre-rendered zero entry at local midnight: the system swaps to it
-        // at 00:00 without a reload, so the rings never show yesterday's
-        // totals overnight.
-        entries.append(TodayEntry(
-            date: midnight, steps: 0, stepsGoal: snapshot.stepsGoal,
-            minutes: 0, minutesGoal: snapshot.minutesGoal, fetchedAt: midnight,
-            activityMode: snapshot.activityMode
-        ))
+            .map { TodayEntry(projecting: $0, goals: snapshot, fetchedAt: now) }
+        entries.append(.reset(at: midnight, goals: snapshot))
         return Timeline(entries: entries, policy: .after(nextRefresh))
     }
 
     private func entry() -> TodayEntry {
         let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
         let now = Date.now
-        return Self.entry(from: WidgetTimelineBuilder.point(counters: snapshot.counters, at: now), goals: snapshot, fetchedAt: now)
-    }
-
-    private static func entry(from value: WidgetProjectedValue, goals: WidgetSnapshot, fetchedAt: Date) -> TodayEntry {
-        TodayEntry(
-            date: value.date,
-            steps: value.steps,
-            stepsGoal: goals.stepsGoal,
-            minutes: value.minutes,
-            minutesGoal: goals.minutesGoal,
-            fetchedAt: fetchedAt,
-            activityMode: goals.activityMode
-        )
+        return TodayEntry(projecting: WidgetTimelineBuilder.point(counters: snapshot.counters, at: now), goals: snapshot, fetchedAt: now)
     }
 }
 

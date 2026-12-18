@@ -5,7 +5,7 @@
 # floor.
 #
 # The floor sits a couple of points under the coverage measured when it was
-# set, so a change that adds logic without tests turns the Kit check red. Raise
+# set, so a change that adds logic without tests turns CI's « Apple » check red. Raise
 # it when the coverage rises for good; never lower it to make a change pass.
 #
 # Usage: tools/domain_coverage.sh <path/to/kit.xcresult>

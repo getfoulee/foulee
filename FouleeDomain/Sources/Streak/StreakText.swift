@@ -21,7 +21,7 @@ nonisolated public enum StreakText {
     }
 }
 
-/// « Série de 12 jours », or « Série d'au moins 30 jours ».
+/// « 12 jours d'affilée », or « Au moins 30 jours d'affilée ».
 nonisolated public func spokenStreakText(days: Int, isAtLeast: Bool, locale: Locale = .app) -> String {
-    isAtLeast ? kitText("Série d'au moins \(days) jours", locale: locale) : spokenStreakText(days: days, locale: locale)
+    isAtLeast ? kitText("Au moins \(days) jours d'affilée", locale: locale) : spokenStreakText(days: days, locale: locale)
 }

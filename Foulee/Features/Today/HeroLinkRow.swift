@@ -1,8 +1,8 @@
 import FouleeDesignSystem
 import SwiftUI
 
-/// One action under the hero card's main button (#1207): « Sur l'iPhone »,
-/// « Voir le bilan », « Sur ma Forerunner », « Autre sport ».
+/// One action under the hero card's main button (#1207): « Sur l'iPhone »
+/// or « Sur ma Forerunner », then « Autre sport ».
 struct HeroLink: Identifiable {
     let title: String
     let icon: String

@@ -35,7 +35,7 @@ final class JourneyTests: XCTestCase {
     /// system's share sheet on top of it.
     func testSummaryShared() {
         let app = launchInCaptureMode()
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.seeSummary), "Voir le bilan")
+        openWeekRecap(app)
         // The share button only shows once the period has something in it.
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.shareSummary), "Partager le bilan")
         let preview = app.images

@@ -8,7 +8,7 @@ import Foundation
 /// Everything the Lock Screen is told goes through `SessionLiveActivity`, one
 /// message at a time (#784).
 extension ActiveSessionStore {
-    func startLiveActivity(minutesGoal: Int) {
+    func startLiveActivity(minutesGoal: Int, minutesBefore: Int = 0) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         // A crash/force-quit mid-walk can leave a stray activity behind; end
         // it before requesting so the Lock Screen never shows two walks. Also
@@ -22,7 +22,7 @@ extension ActiveSessionStore {
         for stray in Activity<WalkActivityAttributes>.activities {
             Task { await stray.end(nil, dismissalPolicy: .immediate) }
         }
-        let attributes = liveActivityAttributes(minutesGoal: minutesGoal)
+        let attributes = liveActivityAttributes(minutesGoal: minutesGoal, minutesBefore: minutesBefore)
         let state = SessionActivityState(
             timerBasis: date.now,
             pausedAt: nil,
@@ -76,5 +76,28 @@ extension ActiveSessionStore {
 
     private func liveActivityContent(for session: SessionRecord, isPaused: Bool) -> ActivityContent<SessionActivityState> {
         ActivityContent(state: activityState(for: session, isPaused: isPaused), staleDate: nextStaleDate())
+    }
+}
+
+// MARK: - Pause from the Lock Screen
+
+/// « Pause » / « Reprendre » from the Live Activity, Siri or Raccourcis
+/// (#1317), through `OutingPauseControl`: the same `pause()` and `resume()`
+/// as the outing's own buttons, so the wrist, the voice and the Lock Screen
+/// are told as they are from there.
+extension ActiveSessionStore: PausableOuting {
+    func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
+        switch (state, paused) {
+        case (.active, true):
+            await pause()
+            return .changed
+        case (.paused, false):
+            resume()
+            return .changed
+        case (.active, false), (.paused, true):
+            return .unchanged
+        default:
+            return nil
+        }
     }
 }

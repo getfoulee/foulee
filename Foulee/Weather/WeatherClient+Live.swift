@@ -31,7 +31,8 @@ nonisolated extension WeatherClient {
             return WeatherSnapshot(
                 temperatureCelsius: Int(temp.rounded()),
                 condition: summary.label,
-                advice: summary.advice
+                advice: summary.advice,
+                sky: summary.sky
             )
         }
     )

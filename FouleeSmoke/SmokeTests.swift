@@ -20,10 +20,11 @@ final class SmokeTests: XCTestCase {
         let app = launchInCaptureMode()
         waitForHome(app)
 
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.seeSummary), "Voir le bilan")
+        openWeekRecap(app)
         waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
         close(app)
         waitForHome(app)
+        scrollHomeToTop(app)
 
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.settings), "Settings button")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.settings), "Settings")

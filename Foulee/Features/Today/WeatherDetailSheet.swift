@@ -48,10 +48,12 @@ struct WeatherDetailSheet: View {
     private var forecast: some View {
         VStack(spacing: 16) {
             Spacer()
-            Image(systemName: FouleeIcon.sun)
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(FouleeColor.streakGradient)
-                .symbolRenderingMode(.hierarchical)
+            if let sky = weather.sky {
+                skySymbol(sky)
+                    .font(.system(size: 64, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
+            }
             Text("\(weather.temperatureCelsius)°C")
                 .scaledNumericFont(size: 64)
                 .minimumScaleFactor(0.6)
@@ -68,6 +70,18 @@ struct WeatherDetailSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
+    }
+
+    /// The sky's symbol (#1310), in the streak's warm gradient when the sun
+    /// shows, as before, and in its own colour otherwise.
+    @ViewBuilder
+    private func skySymbol(_ sky: WeatherSky) -> some View {
+        let image = Image(systemName: sky.glyph)
+        if sky.isSunny {
+            image.foregroundStyle(FouleeColor.streakGradient)
+        } else {
+            image.foregroundStyle(sky.tint)
+        }
     }
 
     /// "à 18:30", not "de 18:30": the latter reads as a span as easily as an
@@ -105,7 +119,15 @@ struct WeatherDetailSheet: View {
 
 #Preview("Ensoleillé") {
     WeatherDetailSheet(
-        weather: WeatherSnapshot(temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal"),
+        weather: WeatherSnapshot(temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal", sky: .clear),
+        windowStart: DateComponents(hour: 12, minute: 30),
+        onClose: {}
+    )
+}
+
+#Preview("Pluie") {
+    WeatherDetailSheet(
+        weather: WeatherSnapshot(temperatureCelsius: 8, condition: "Pluie", advice: "prends ton parapluie", sky: .rain),
         windowStart: DateComponents(hour: 12, minute: 30),
         onClose: {}
     )

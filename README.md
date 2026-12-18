@@ -318,24 +318,40 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 
 A first job, **Changes** (`dorny/paths-filter`), sorts the change into the
 app side and the Garmin side, and each job below runs only when its side is
-touched (a change to `ci.yml` itself counts as both). The app side is
-**Lint**, **Kit**, **iOS**, **iPhone Duo**, **watchOS** and **Dead code**
-(**iPhone Duo** only when the iPhone app itself changes); the Garmin side is
-**Connect IQ** and **Connect IQ build**. **Kit** runs the FouleeDomain tests on macOS, with
-no simulator, and measures their line coverage (#718): the figure goes to the
-job's summary, the report to the `kit-coverage` artifact, and the job fails
-under the floor `tools/domain_coverage.sh` sets, a couple of points under the
-coverage measured. Raise the floor when the coverage rises for good. The two simulator jobs compile once each (`build-for-testing`,
-then `test-without-building`). **Dead code** builds the three schemes for their
-index only and runs the Periphery scan on it, beside the test jobs instead of
-after the iOS tests. **Build & Test** waits for every job, allows the ones the
-change did not need to skip, and is the required check on `main`; on a push to
-`main`, Dead code is skipped.
+touched (a change to a workflow or a shared action counts as every side).
+GitHub Free runs about five macOS jobs at a time for the whole organisation,
+so a pull request takes one (#1388).
+
+- **Lint**, on Linux: SwiftLint, strict, from its official image at the
+  version `mise.toml` pins (the job fails when the two drift), and the
+  Info.plist string catalogs.
+- **Apple**, the only macOS job, in the order of `tools/check_build.sh`, with
+  one DerivedData: the release scripts in `tools/` type-checked; the
+  FouleeDomain tests on macOS with their line coverage (#718: the figure in
+  the job's summary, the report in the `kit-coverage` artifact, a failure
+  under the floor `tools/domain_coverage.sh` sets, a couple of points under
+  the coverage measured — raise it when the coverage rises for good); the
+  iPhone app (embedding the watch app) and the watch app built once
+  (`build-for-testing`) and the Info.plist strings of the bundles built; the
+  iPhone tests (FouleeTests, FouleeSnapshotTests) and the watch tests run on
+  that build (`test-without-building`), each only when the change can move
+  it; on pull requests, Periphery's dead-code scan on the builds' index. Every
+  step whose inputs succeeded runs even after another failed, so one red
+  test does not hide the rest; the failures, crash reports and result bundles
+  (snapshot pictures included) go to the log and the `test-results-apple`
+  artifact.
+- **Connect IQ** and **Connect IQ build**, on Linux, for the Garmin side;
+  **Store listing** for the App Store metadata.
+
+**Build & Test** waits for every job, allows the ones the change did not need
+to skip, and is the required check on `main`, with **Lint**. A push to `main`
+runs the same jobs, without the dead-code scan, and the **iPhone Duo** walk.
 
 Two slow checks run once a night on `main`, and by hand before a release
 (Actions › Nightly › Run workflow), rather than on every pull request (#1202):
 each took 25 to 35 minutes of a macOS runner, and neither had failed on a
-finding, only on the simulator.
+finding, only on the simulator. The **iPhone Duo** walk runs there too, and on
+a push to `main`, but no longer on pull requests (#1388).
 
 **Accessibility audit** (nightly) runs Xcode's accessibility audit (labels, contrast,
 hit regions, clipped text, Dynamic Type) on eleven screens of the iPhone app,

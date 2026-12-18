@@ -110,6 +110,14 @@ nonisolated enum Snapshot {
         )
     }
 
+    /// Draws `view`, then copies its pixels into memory this helper owns.
+    ///
+    /// `ImageRenderer.cgImage` lives in an IOSurface. On a busy simulator its
+    /// pixels can be unreadable for a while: drawing the picture gives
+    /// nothing and encoding it fails (`imagePNG_write_error_break`), so every
+    /// comparison found 100 % of the pixels different, redraws included,
+    /// while the picture attached a few seconds later matched its reference.
+    /// A picture read back empty is drawn again after a pause instead.
     @MainActor
     static func render(_ view: some View, size: CGSize, look: Look) -> CGImage? {
         let renderer = ImageRenderer(
@@ -121,12 +129,28 @@ nonisolated enum Snapshot {
         )
         renderer.scale = scale
         renderer.proposedSize = ProposedViewSize(size)
-        return renderer.cgImage
+        for attempt in 0...unreadableRedraws {
+            if attempt > 0 {
+                // Lets the main run loop deliver what the surface waits for.
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: unreadablePause))
+            }
+            if let drawn = renderer.cgImage, let copy = Bitmap.copy(drawn) { return copy }
+        }
+        return nil
     }
 
+    /// How many times a picture read back empty is drawn again, and the
+    /// pause before each: at most 5 s, against the 11 s a test took on the
+    /// busiest CI runs.
+    static let unreadableRedraws = 10
+    static let unreadablePause: TimeInterval = 0.5
+
+    /// Decoded at once, from bytes already read, so a reference is never a
+    /// lazily decoded picture whose pixels come later, or never.
     private static func load(_ url: URL) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+        guard let data = try? Data(contentsOf: url),
+              let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
     }
 
     private static func record(_ image: CGImage, at url: URL) throws {
@@ -142,6 +166,44 @@ nonisolated enum Snapshot {
         }
         CGImageDestinationAddImage(destination, image, nil)
         return CGImageDestinationFinalize(destination) ? data as Data : nil
+    }
+}
+
+/// The one pixel layout every picture is read in, `ImageRenderer`'s own:
+/// 8-bit sRGB RGBA, premultiplied, so a copy changes no pixel.
+nonisolated private enum Bitmap {
+    static let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    static let info = CGImageAlphaInfo.premultipliedLast.rawValue
+
+    /// `image` in memory of its own, or nil when it reads back fully
+    /// transparent: every picture taken has a background, so an empty one
+    /// is a surface that could not be read, not a drawing.
+    static func copy(_ image: CGImage) -> CGImage? {
+        guard let bytes = pixels(image, width: image.width, height: image.height),
+              stride(from: 3, to: bytes.count, by: 4).contains(where: { bytes[$0] != 0 }) else { return nil }
+        return Self.image(bytes, width: image.width, height: image.height)
+    }
+
+    static func pixels(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
+        var buffer = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = buffer.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(
+                data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: width * 4, space: space, bitmapInfo: info
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? buffer : nil
+    }
+
+    static func image(_ bytes: [UInt8], width: Int, height: Int) -> CGImage? {
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
+        return CGImage(
+            width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: info),
+            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
+        )
     }
 }
 
@@ -168,8 +230,8 @@ nonisolated private struct Comparison {
         width = actual.width
         height = actual.height
         sizeDiffers = expected.width != actual.width || expected.height != actual.height
-        guard let lhs = Self.pixels(expected, width: width, height: height),
-              let rhs = Self.pixels(actual, width: width, height: height) else { return nil }
+        guard let lhs = Bitmap.pixels(expected, width: width, height: height),
+              let rhs = Bitmap.pixels(actual, width: width, height: height) else { return nil }
         var diff = [UInt8](repeating: 0, count: lhs.count)
         var count = 0
         for pixel in stride(from: 0, to: lhs.count, by: 4) {
@@ -181,30 +243,6 @@ nonisolated private struct Comparison {
             diff[pixel + 3] = 255
         }
         differing = count
-        diffImage = Self.image(diff, width: width, height: height)
-    }
-
-    private static func pixels(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
-        var buffer = [UInt8](repeating: 0, count: width * height * 4)
-        let drawn = buffer.withUnsafeMutableBytes { bytes -> Bool in
-            guard let context = CGContext(
-                data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
-                bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ) else { return false }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-        return drawn ? buffer : nil
-    }
-
-    private static func image(_ bytes: [UInt8], width: Int, height: Int) -> CGImage? {
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
-        return CGImage(
-            width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
-        )
+        diffImage = Bitmap.image(diff, width: width, height: height)
     }
 }

@@ -234,7 +234,7 @@ struct TodayScreen: View {
                         activeDays: preferences.activeDays,
                         todayMinutes: snapshot.minutes,
                         zoom: cards
-                    ) { RecapRouter.shared.open($0) }
+                    ) { RecapRouter.shared.open(.week) }
                     if snapshot.weather.isAvailable {
                         // Guideline 5.2.5: WeatherKit data on screen needs Apple
                         // Weather's attribution on the same screen.
@@ -362,8 +362,7 @@ private struct HydrationDeepLinkScroll: ViewModifier {
 
 private extension TodayScreen {
     /// Push the active walk sheet. Available from the hero even once today's
-    /// goal is met (the card then also offers "Voir le bilan"), so a second
-    /// walk can always be started.
+    /// goal is met, so a second walk can always be started.
     /// Start on the phone — unless the wrist is already recording (issue #279).
     ///
     /// **The watch always wins**, and not by a coin toss: it is the only one of
@@ -481,7 +480,6 @@ extension TodayScreen {
             notificationsEnabled: preferences.notificationsEnabled,
             notificationsDenied: store.notificationsAuthorizationStatus == .denied,
             onStart: { startWalk() },
-            onSummary: { RecapRouter.shared.open(.week) },
             onWeatherTap: { isShowingWeather = true },
             onSnooze: { interval in
                 Task { await scheduler.snooze(after: interval) }

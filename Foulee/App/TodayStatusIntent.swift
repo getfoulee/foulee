@@ -13,9 +13,9 @@ struct TodayStatusIntent: AppIntent {
     // periphery:ignore - read by the AppIntents runtime, never from code.
     static var description: IntentDescription {
         IntentDescription(
-            "Ta série, tes minutes et tes pas du jour.",
+            "Tes jours d'affilée, tes minutes et tes pas du jour.",
             categoryName: "Activité",
-            searchKeywords: ["Série", "Pas", "Objectif"]
+            searchKeywords: ["Jours d'affilée", "Pas", "Objectif"]
         )
     }
     // periphery:ignore - read by the AppIntents runtime, never from code.
@@ -43,14 +43,14 @@ private struct TodayStatusSnippet: View {
     var body: some View {
         FigureRow(spacing: 12) {
             MetricTile(
-                title: String(localized: "Série"),
+                title: String(localized: "D'affilée"),
                 value: "\(snapshot.streak)",
                 unit: snapshot.streak == 1 ? String(localized: "jour") : String(localized: "jours"),
                 icon: FouleeIcon.flame,
                 tint: ReadablePalette.orangeText,
                 shape: .card,
                 size: .large,
-                speech: .spoken(label: String(localized: "Série"), value: spokenStreakText(days: snapshot.streak))
+                speech: .spoken(label: spokenStreakText(days: snapshot.streak), value: nil)
             )
             tile(.minutes, snapshot.minutes, goal: snapshot.minutesGoal)
             tile(.steps, snapshot.steps, goal: snapshot.stepsGoal)

@@ -199,7 +199,7 @@ let project = Project(
             bundleId: "\(bundleIdBase).widget",
             deploymentTargets: deploymentTargets,
             infoPlist: .extendingDefault(with: [
-                "CFBundleDisplayName": "Foulée Série",
+                "CFBundleDisplayName": "Foulée",
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "NSExtension": [
@@ -294,7 +294,7 @@ let project = Project(
             bundleId: "\(bundleIdBase).watchkitapp.widget",
             deploymentTargets: .watchOS("26.0"),
             infoPlist: .extendingDefault(with: [
-                "CFBundleDisplayName": "Foulée Série",
+                "CFBundleDisplayName": "Foulée",
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "NSExtension": [

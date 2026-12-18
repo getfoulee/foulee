@@ -1,3 +1,4 @@
+import FouleeDomain
 import Foundation
 
 /// Everything the Today screen renders in one value: today's metrics, the
@@ -34,6 +35,8 @@ nonisolated struct WeatherSnapshot: Equatable {
     var temperatureCelsius: Int
     var condition: String
     var advice: String
+    /// Picks the symbol beside the condition (#1310); `nil` without a forecast.
+    var sky: WeatherSky?
 
     /// Whether real WeatherKit data is present (vs the "—" placeholder used
     /// when location isn't authorised). Drives the Apple Weather attribution.

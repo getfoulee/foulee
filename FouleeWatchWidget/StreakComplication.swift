@@ -16,7 +16,7 @@ struct StreakComplication: Widget {
             StreakComplicationView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Série")
+        .configurationDisplayName("Jours d'affilée")
         // Same compile-time constraint as the iPhone widget's gallery text
         // (issue #222): it cannot follow the activity preference, so it has to
         // hold for a walker and a runner alike. Kept word-for-word identical to
@@ -71,7 +71,7 @@ struct StreakComplicationView: View {
                 Text(entry.daysText)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                Text("série Foulée")
+                Text("d'affilée · Foulée")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }

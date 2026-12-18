@@ -75,7 +75,7 @@ nonisolated enum WatchSessionPage: Hashable {
 /// reading « Arrêter » say what they are, and a header line would cost 14–18 pt
 /// of the very budget this change exists to recover. VoiceOver gets the naming
 /// instead, through `accessibilityLabel` on each page, which costs no pixels.
-/// The later pages carry their own labels in their content — « j de série »,
+/// The later pages carry their own labels in their content — « j d'affilée »,
 /// « / 10 000 pas » — so none of them has needed a header either. The rule
 /// is not « never a header »: it is that a header has to buy back the
 /// 14–18 pt it costs, and so far the content has.

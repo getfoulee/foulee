@@ -55,6 +55,8 @@ nonisolated public struct WalkActivityAttributes: ActivityAttributes, SessionAct
     public var showsSpeed: Bool { false }
     /// Started before « Masquer les chiffres » existed (#717).
     public var hidesFiguresWhenLocked: Bool { false }
+    public var minutesBefore: Int { 0 }
+    public var offersPause: Bool { false }
 }
 
 // MARK: - Tolerant decoding

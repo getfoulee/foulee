@@ -1279,7 +1279,7 @@
         }
       }
     },
-    "Pas encore de série" : {
+    "Pas encore de jour d'affilée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1369,7 +1369,7 @@
         }
       }
     },
-    "Série de %lld jours" : {
+    "%lld jours d'affilée" : {
       "localizations" : {
         "fr" : {
           "variations" : {
@@ -1377,13 +1377,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Série de %lld jour"
+                  "value" : "%lld jour d'affilée"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Série de %lld jours"
+                  "value" : "%lld jours d'affilée"
                 }
               }
             }
@@ -3119,7 +3119,7 @@
         }
       }
     },
-    "Santé ne partage qu'une partie de ton historique : ta série et ton record peuvent être plus longs." : {
+    "Santé ne partage qu'une partie de ton historique : ta suite de jours et ton record peuvent être plus longs." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3389,7 +3389,7 @@
         }
       }
     },
-    "Série d'au moins %lld jours" : {
+    "Au moins %lld jours d'affilée" : {
       "localizations" : {
         "fr" : {
           "variations" : {
@@ -3397,13 +3397,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Série d'au moins %lld jour"
+                  "value" : "Au moins %lld jour d'affilée"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Série d'au moins %lld jours"
+                  "value" : "Au moins %lld jours d'affilée"
                 }
               }
             }

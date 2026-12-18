@@ -20,7 +20,7 @@ extension View {
     /// 8 240 pas sur 10 000 pas, mis à jour il y a 3 min » rather than the
     /// glyph, « 8 240 barre oblique 10 000 » and « MAJ » one by one. A button
     /// inside the widget stays out of it: apply this to the figures only.
-    /// Without a `value`, the label says it all — « Série de 12 jours ».
+    /// Without a `value`, the label says it all — « 12 jours d'affilée ».
     @ViewBuilder
     func widgetSummary(_ label: Text, value: String? = nil, fetchedAt: Date? = nil) -> some View {
         let element = accessibilityElement(children: .ignore).accessibilityLabel(label)

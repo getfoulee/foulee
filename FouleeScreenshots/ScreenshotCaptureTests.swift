@@ -118,7 +118,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// The Bilan on the current week, then today's outing in it: a walk that
     /// became a run, whose detail shows the two portions (issue #318).
     private func captureSummary(_ app: XCUIApplication) {
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.seeSummary), "Voir le bilan")
+        openWeekRecap(app)
         // The link only shows once the Bilan has loaded (issues #348, #350).
         waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
         capture("04_summary")
@@ -131,6 +131,7 @@ final class ScreenshotCaptureTests: XCTestCase {
         // the side strip under the clock, outside the bar (#672).
         tapWhenReady(app.buttons["BackButton"].firstMatch, "Back to the Bilan")
         close(app)
+        scrollHomeToTop(app)
     }
 
     private func captureSettings(_ app: XCUIApplication) {

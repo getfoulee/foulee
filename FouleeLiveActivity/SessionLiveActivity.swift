@@ -10,7 +10,8 @@ import WidgetKit
 /// - Watch Smart Stack and CarPlay (`.small`, #1058): glyph, timer, first figure
 /// - Dynamic Island compact: activity icon left, elapsed right; the icon
 ///   alone when iOS 27 narrows the island in landscape (#1058)
-/// - Dynamic Island expanded: timer + km and climb + steps + kcal
+/// - Dynamic Island expanded: timer + km and climb + steps + kcal, then
+///   « Pause » / « Reprendre » (#1317), as on the Lock Screen
 /// - Dynamic Island minimal: activity icon
 ///
 /// The copy, the glyph and the figures follow the outing's sport (#225,
@@ -45,8 +46,13 @@ where Attributes.ContentState == SessionActivityState {
                         .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ExpandedSessionCells(state: context.state, attributes: context.attributes)
-                        .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                    HStack {
+                        ExpandedSessionCells(state: context.state, attributes: context.attributes)
+                            .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                        if context.attributes.offersPause {
+                            OutingPauseButton(isPaused: context.state.isPaused)
+                        }
+                    }
                 }
             } compactLeading: {
                 sessionGlyph(context)
@@ -162,16 +168,22 @@ struct LockScreenView: View {
     let attributes: any SessionActivityContent
     @Environment(\.redactionReasons) private var redactionReasons
 
-    private var progress: Double {
-        let goalSeconds = Double(attributes.goalMinutes * 60)
-        guard goalSeconds > 0 else { return 0 }
-        return min(state.elapsed / goalSeconds, 1)
-    }
+    private var progress: Double { attributes.goalProgress(state) }
 
     /// The sport's colour, on its glyph and its title (#1214).
     private var sportTint: Color { attributes.activity?.tint ?? .primary }
 
     var body: some View {
+        HStack(spacing: 12) {
+            row
+            // Its own element, outside the row read as one (#1317).
+            if attributes.offersPause {
+                OutingPauseButton(isPaused: state.isPaused)
+            }
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 14) {
             ring
             VStack(alignment: .leading, spacing: 4) {
@@ -185,6 +197,10 @@ struct LockScreenView: View {
                 )
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(sportTint)
+                // Shrinks rather than cuts « En pause » beside the button
+                // in large text (#1317).
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 SessionClock(state: state)
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(state.isPaused ? .secondary : .primary)
@@ -220,8 +236,9 @@ struct LockScreenView: View {
         }
     }
 
-    /// The minutes left to the goal in the ring (#1214), « 9 » over « min »,
-    /// then a check; counted down by the system, frozen by a pause.
+    /// The minutes left to the goal in the ring (#1214), « 9 min » over
+    /// « restantes » (#1311), then a check; counted down by the system,
+    /// frozen by a pause.
     private var ring: some View {
         ZStack {
             GoalRing(progress: progress, lineWidth: 7, arc: .tint, track: .tint.opacity(0.15))
@@ -229,13 +246,22 @@ struct LockScreenView: View {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(.title3, weight: .bold))
             } else {
-                VStack(spacing: -2) {
-                    GoalMinutesLeft(state: state, attributes: attributes)
-                        .font(.system(.title3, design: .rounded, weight: .bold))
-                    Text("min")
+                // Inside the arc, whatever the text size.
+                VStack(spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        GoalMinutesLeft(state: state, attributes: attributes)
+                            .font(.system(.title3, design: .rounded, weight: .bold))
+                        Text("min")
+                            .font(.system(.caption2, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+                    Text("restantes")
                         .font(.system(.caption2, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 46)
             }
         }
         .frame(width: 62, height: 62)

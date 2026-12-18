@@ -30,6 +30,14 @@ nonisolated public struct SessionActivityAttributes: ActivityAttributes, Session
     /// this extension has no app group to read it from, and the attributes
     /// are fixed for the activity's life, so a change applies to the next one.
     public var hidesFiguresWhenLocked: Bool = false
+    /// The day's minutes before the outing (#1311): the ring counts down to
+    /// the goal from there, as the phone's own screen does. 0 for a payload
+    /// written before.
+    public var minutesBefore: Int = 0
+    /// Whether the activity draws « Pause » / « Reprendre » (#1317): the
+    /// iPhone's own outing and an Apple Watch's, not a Garmin's, which takes
+    /// no such command. False for a payload written before.
+    public var offersPause: Bool = false
 
     /// The figures `activity`'s sport shows; for an unnamed outing, those of a
     /// walk or a run, the two it can be.
@@ -55,7 +63,7 @@ nonisolated public struct SessionActivityAttributes: ActivityAttributes, Session
 
 nonisolated extension SessionActivityAttributes: Codable {
     private enum CodingKeys: String, CodingKey {
-        case goalMinutes, activity, metrics, showsElevation, showsSpeed, hidesFiguresWhenLocked
+        case goalMinutes, activity, metrics, showsElevation, showsSpeed, hidesFiguresWhenLocked, minutesBefore, offersPause
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -66,6 +74,8 @@ nonisolated extension SessionActivityAttributes: Codable {
         try container.encode(showsElevation, forKey: .showsElevation)
         try container.encode(showsSpeed, forKey: .showsSpeed)
         try container.encode(hidesFiguresWhenLocked, forKey: .hidesFiguresWhenLocked)
+        try container.encode(minutesBefore, forKey: .minutesBefore)
+        try container.encode(offersPause, forKey: .offersPause)
     }
 
     /// Never fails on what a later build may add: an unknown sport reads as an
@@ -81,6 +91,8 @@ nonisolated extension SessionActivityAttributes: Codable {
         showsElevation = (try? container.decode(Bool.self, forKey: .showsElevation)) ?? false
         showsSpeed = (try? container.decode(Bool.self, forKey: .showsSpeed)) ?? false
         hidesFiguresWhenLocked = (try? container.decode(Bool.self, forKey: .hidesFiguresWhenLocked)) ?? false
+        minutesBefore = (try? container.decode(Int.self, forKey: .minutesBefore)) ?? 0
+        offersPause = (try? container.decode(Bool.self, forKey: .offersPause)) ?? false
     }
 }
 
@@ -93,6 +105,8 @@ nonisolated public protocol SessionActivityContent {
     var showsElevation: Bool { get }
     var showsSpeed: Bool { get }
     var hidesFiguresWhenLocked: Bool { get }
+    var minutesBefore: Int { get }
+    var offersPause: Bool { get }
 }
 
 nonisolated extension SessionActivityContent {
@@ -162,17 +176,28 @@ nonisolated extension SessionActivityContent {
     /// When the minutes goal is reached if the outing goes on (#1214): the
     /// system counts down to it between two updates, as it runs the clock.
     public func goalReachedAt(_ state: SessionActivityState) -> Date {
-        state.timerBasis.addingTimeInterval(TimeInterval(goalMinutes * 60))
+        state.timerBasis.addingTimeInterval(outingSecondsToGoal)
     }
 
     /// Whole minutes still to the goal at the last update, for a paused
     /// outing whose countdown stands still.
     public func minutesLeft(_ state: SessionActivityState) -> Int {
-        max(0, Int(((TimeInterval(goalMinutes * 60) - state.elapsed) / 60).rounded(.up)))
+        max(0, Int(((outingSecondsToGoal - state.elapsed) / 60).rounded(.up)))
     }
 
     public func isGoalReached(_ state: SessionActivityState) -> Bool {
-        goalMinutes > 0 && state.elapsed >= TimeInterval(goalMinutes * 60)
+        goalMinutes > 0 && state.elapsed >= outingSecondsToGoal
+    }
+
+    /// The day's progress to the goal, the outing included (#1311).
+    public func goalProgress(_ state: SessionActivityState) -> Double {
+        guard goalMinutes > 0 else { return 0 }
+        return min((TimeInterval(minutesBefore * 60) + state.elapsed) / TimeInterval(goalMinutes * 60), 1)
+    }
+
+    /// What this outing has to add to the day's minutes to reach the goal.
+    private var outingSecondsToGoal: TimeInterval {
+        TimeInterval(max(0, goalMinutes - minutesBefore) * 60)
     }
 }
 

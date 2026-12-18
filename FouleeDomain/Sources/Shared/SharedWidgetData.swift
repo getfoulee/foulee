@@ -79,6 +79,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// « 8° · Ensoleillé », the weather the home's top card shows (#1216);
     /// `nil` without a forecast.
     public var weatherText: String?
+    /// The sky of that forecast, for its symbol beside the text (#1310);
+    /// `nil` without one, or from a build before it.
+    public var weatherSky: WeatherSky?
     /// The sport « Démarrer » starts, the last one (#743), for « Démarrer ·
     /// Marche » in « Ta journée » (#1230); `nil` from a build before it.
     public var startActivity: SessionActivity?
@@ -108,6 +111,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         streakIsAtLeast: Bool = false,
         walkWindowMinutes: Int? = nil,
         weatherText: String? = nil,
+        weatherSky: WeatherSky? = nil,
         startActivity: SessionActivity? = nil
     ) {
         self.steps = steps
@@ -129,6 +133,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.streakIsAtLeast = streakIsAtLeast
         self.walkWindowMinutes = walkWindowMinutes
         self.weatherText = weatherText
+        self.weatherSky = weatherSky
         self.startActivity = startActivity
     }
 
@@ -257,6 +262,10 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         activityMode = rawActivityMode.flatMap(ActivityMode.init(rawValue:)) ?? .walking
         walkWindowMinutes = try container.decodeIfPresent(Int.self, forKey: .walkWindowMinutes)
         weatherText = try container.decodeIfPresent(String.self, forKey: .weatherText)
+        // Through the raw string too: a sky this build does not know drops
+        // the symbol, never the widget.
+        weatherSky = (try? container.decodeIfPresent(String.self, forKey: .weatherSky)).flatMap { $0 }
+            .flatMap(WeatherSky.init(rawValue:))
         // Through the raw string, like the mode: a sport this build does not
         // know leaves the button generic rather than the widget blank.
         startActivity = (try? container.decodeIfPresent(String.self, forKey: .startActivity)).flatMap { $0 }

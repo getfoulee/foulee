@@ -15,8 +15,9 @@ permissions:
 
 jobs:
   # What the change touches, so a Garmin-only change does not wait on the
-  # macOS jobs and an app-only one does not download the Connect IQ SDK.
-  # The workflow itself, and the actions it shares, count as both.
+  # macOS job and an app-only one does not download the Connect IQ SDK, and,
+  # inside the macOS job, which simulator suites run. The workflow itself, and
+  # the actions it shares, count as every side.
   changes:
     name: Changes
     runs-on: ubuntu-24.04
@@ -26,9 +27,11 @@ jobs:
       pull-requests: read
     outputs:
       apple: ${{ steps.filter.outputs.apple }}
+      duo: ${{ steps.filter.outputs.duo }}
       garmin: ${{ steps.filter.outputs.garmin }}
       iphone: ${{ steps.filter.outputs.iphone }}
       store: ${{ steps.filter.outputs.store }}
+      watch: ${{ steps.filter.outputs.watch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -42,10 +45,18 @@ jobs:
             workflow: &workflow
               - .github/workflows/**
               - .github/actions/**
-            apple:
+            # What every Apple target is built from.
+            project: &project
               - *workflow
-              - .github/actions/prepare-project/**
-              - .github/actions/report-test-failure/**
+              - Tuist/**
+              - Project.swift
+              - Tuist.swift
+              - mise.toml
+              - .package.resolved
+            # Lint and the « Apple » job: the kit's tests, both builds and the
+            # dead-code scan run on any of these.
+            apple:
+              - *project
               - Foulee/**
               - FouleeAccessibilityAudit/**
               - FouleeDesignSystem/**
@@ -55,6 +66,7 @@ jobs:
               - FouleeDomainTests/**
               - FouleeLaunchTime/**
               - FouleeLiveActivity/**
+              - FouleeLiveActivityModel/**
               - FouleeScreenshots/**
               - FouleeSmoke/**
               - FouleeSnapshotTests/**
@@ -64,22 +76,41 @@ jobs:
               - FouleeWatchTests/**
               - FouleeWatchWidget/**
               - FouleeWidget/**
-              - Tuist/**
               - tools/**
-              - Project.swift
-              - Tuist.swift
-              - mise.toml
-              - .package.resolved
               - .swiftlint.yml
               - .swift-format
               - .periphery.yml
               - .periphery.baseline.json
-            # The iPhone app alone, for the iPhone Duo walk: a watch-only
+            # The iPhone suites (FouleeTests, FouleeSnapshotTests): what the
+            # app, its extensions and the tests are compiled from. A watch-only
             # change cannot move a phone screen.
             iphone:
-              - *workflow
-              - .github/actions/prepare-project/**
-              - .github/actions/report-test-failure/**
+              - *project
+              - Foulee/**
+              - FouleeDesignSystem/**
+              - FouleeHealth/**
+              - FouleeIntents/**
+              - FouleeDomain/**
+              - FouleeLiveActivity/**
+              - FouleeLiveActivityModel/**
+              - FouleeWidget/**
+              - FouleeTests/**
+              - FouleeSnapshotTests/**
+            # The watch suite (FouleeWatchTests), which also compiles the
+            # phone suite's view probe and snapshot helper.
+            watch:
+              - *project
+              - FouleeDesignSystem/**
+              - FouleeHealth/**
+              - FouleeDomain/**
+              - FouleeWatch/**
+              - FouleeWatchTests/**
+              - FouleeWatchWidget/**
+              - FouleeTests/ViewTreeProbe.swift
+              - FouleeSnapshotTests/Snapshot.swift
+            # The iPhone Duo walk, on a push to main.
+            duo:
+              - *project
               - Foulee/**
               - FouleeDesignSystem/**
               - FouleeHealth/**
@@ -87,13 +118,8 @@ jobs:
               - FouleeDomain/**
               - FouleeScreenshots/ScreenshotCapture.swift
               - FouleeSmoke/**
-              - Tuist/**
               - tools/newest_iphone_simulator.sh
               - tools/smoke_test.sh
-              - Project.swift
-              - Tuist.swift
-              - mise.toml
-              - .package.resolved
             garmin:
               - *workflow
               - .github/actions/prepare-connectiq/**
@@ -106,46 +132,46 @@ jobs:
               - docs/releases/**
               - tools/check_store_metadata.py
 
+  # On Linux (#1388): a macOS runner is the scarce one on GitHub Free, about
+  # five at a time for the whole organisation. SwiftLint comes from its own
+  # image, at the version mise.toml pins for the Macs, and the image's digest
+  # is pinned like the actions'; the first step fails when the two drift.
+  # The release scripts' type-check needs Apple's swiftc: it runs in the
+  # « Apple » job.
   lint:
     name: Lint
     needs: changes
     if: needs.changes.outputs.apple == 'true'
-    # Same image as the platform jobs: the release scripts are type-checked
-    # with this runner's swiftc, which must be the one that ships the app.
-    runs-on: xcode-27
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SWIFTLINT_VERSION: 0.65.1
+      SWIFTLINT_IMAGE: ghcr.io/realm/swiftlint:0.65.1@sha256:f47e083201e47a136cda5ae847595bfe00226c444ca226fa74fa5dc648a9b057
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install toolchain (Tuist, SwiftLint) from mise.toml
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - name: Check SwiftLint's version against mise.toml
+        run: |
+          pinned=$(sed -n 's/^swiftlint = "\(.*\)"$/\1/p' mise.toml)
+          if [ "$pinned" != "$SWIFTLINT_VERSION" ]; then
+            echo "::error file=mise.toml::mise.toml pins SwiftLint $pinned, CI's Lint job runs $SWIFTLINT_VERSION: update SWIFTLINT_VERSION and SWIFTLINT_IMAGE in ci.yml"
+            exit 1
+          fi
 
+      # Mounted at the same path as on the runner, so the annotations' paths
+      # point at the checkout. The image's entry point is swiftlint itself.
       - name: SwiftLint (strict)
-        run: swiftlint lint --strict --reporter github-actions-logging
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
+            "$SWIFTLINT_IMAGE" \
+            lint --strict --reporter github-actions-logging
 
-      # tools/ is outside the Xcode project and outside .swiftlint.yml's
-      # `included:`, so nothing else here would notice a broken script — and
-      # SwiftLint does not fail on parse errors anyway (verified: it reports
-      # 0 violations on a file swiftc rejects with 20 errors). The composer's
-      # caption table is the one thing docs/RELEASE.md invites the owner to
-      # edit between releases; a stray comma there must not wait until release
-      # day. One file per invocation: each script has top-level code, and only
-      # a `main.swift` may have that when several files share a compilation.
       # A French permission prompt left « new » in an InfoPlist.xcstrings is
       # dropped from the build, and the prompt shows in English (issue #951).
+      # The catalogs alone here; the bundles built are checked in « Apple ».
       - name: Check the Info.plist strings
         run: tools/check_infoplist_strings.py
-
-      - name: Type-check the release scripts (tools/)
-        run: |
-          # Not named `status`: that identifier is read-only in zsh, so the
-          # loop below would abort if anyone reran this step in their shell.
-          failures=0
-          for script in tools/*.swift; do
-            echo "swiftc -typecheck $script"
-            swiftc -typecheck "$script" || failures=1
-          done
-          exit $failures
 
   store:
     # The App Store listing in fastlane/metadata (issue #581), and the release
@@ -235,22 +261,66 @@ jobs:
           path: FouleeConnectIQ/bin/logs
           if-no-files-found: ignore
 
-  # The pure logic and the shared models (issue #425, ADR 0007), tested on the
-  # runner's own macOS: no simulator to install, boot or launch.
-  kit:
-    name: Kit
+  # Everything that needs a Mac, in one job (#1388): GitHub Free runs about
+  # five macOS jobs at a time for the whole organisation, and a pull request
+  # used to take six. One checkout, one project setup, one DerivedData: the
+  # iPhone build compiles the embedded watch app, the watch build reuses it,
+  # the tests run what was built, and Periphery reads the index the builds
+  # left behind — the same passes, in the same order, as tools/check_build.sh.
+  #
+  # The steps do not stop at the first red one: each runs when what it needs
+  # succeeded (`!cancelled()` and the outcome of the steps it reads), so a
+  # failing iPhone test does not hide a failing watch test or new dead code.
+  # The job still fails when any step failed. Which simulator suites run is
+  # the `changes` filter's call; the kit's tests, both builds and the scan run
+  # on every Apple change, since the scan needs the three schemes' index.
+  apple:
+    name: Apple
     needs: changes
     if: needs.changes.outputs.apple == 'true'
+    # GitHub's Xcode 27 image (issue #404): macOS 27, Xcode 27.x, iOS 27 and
+    # watchOS 27 simulators preinstalled. The general-purpose macos-26 image
+    # tops out at Xcode 26.6, and Xcode 27 does not run on macos-15 at all
+    # (it needs macOS Tahoe 26.6).
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: ./.github/actions/prepare-project
+      - id: prepare
+        uses: ./.github/actions/prepare-project
 
-      # The architecture is named: « My Mac » matches arm64 and x86_64, and
+      # tools/ is outside the Xcode project and outside .swiftlint.yml's
+      # `included:`, so nothing else here would notice a broken script — and
+      # SwiftLint does not fail on parse errors anyway (verified: it reports
+      # 0 violations on a file swiftc rejects with 20 errors). The composer's
+      # caption table is the one thing docs/RELEASE.md invites the owner to
+      # edit between releases; a stray comma there must not wait until release
+      # day. One file per invocation: each script has top-level code, and only
+      # a `main.swift` may have that when several files share a compilation.
+      # Here rather than in Lint: it needs this image's swiftc, the one that
+      # ships the app.
+      - name: Type-check the release scripts (tools/)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          # Not named `status`: that identifier is read-only in zsh, so the
+          # loop below would abort if anyone reran this step in their shell.
+          failures=0
+          for script in tools/*.swift; do
+            echo "swiftc -typecheck $script"
+            swiftc -typecheck "$script" || failures=1
+          done
+          exit $failures
+
+      # The pure logic and the shared models (issue #425, ADR 0007), tested on
+      # the runner's own macOS: no simulator to install, boot or launch. The
+      # architecture is named: « My Mac » matches arm64 and x86_64, and
       # xcodebuild would otherwise pick one with a warning.
-      - name: Test (FouleeDomain, macOS)
+      - name: Kit — test FouleeDomain (macOS)
+        id: kit
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 20
         run: |
           set -o pipefail
           xcodebuild \
@@ -265,46 +335,30 @@ jobs:
 
       # FouleeDomain's line coverage (issue #718), in the job's summary and
       # as an artifact; under the floor set in the script, the check fails.
-      - name: Coverage (FouleeDomain)
+      - name: Kit — coverage
+        if: ${{ !cancelled() && steps.kit.outcome == 'success' }}
+        timeout-minutes: 5
         run: tools/domain_coverage.sh build/results/kit.xcresult
 
-      - name: Keep the coverage report
-        if: always()
+      - name: Kit — keep the coverage report
+        if: ${{ !cancelled() && steps.kit.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kit-coverage
           path: build/results/kit.coverage.json
           if-no-files-found: ignore
 
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        with:
-          name: kit
-
-  # iOS and watchOS run side by side (issue #406). Each compiles once —
-  # `build-for-testing`, then `test-without-building` — instead of a `build`
-  # followed by a `test` that recompiled everything.
-  ios:
-    name: iOS
-    needs: changes
-    if: needs.changes.outputs.apple == 'true'
-    # GitHub's Xcode 27 image (issue #404): macOS 27, Xcode 27.x, iOS 27 and
-    # watchOS 27 simulators preinstalled. The general-purpose macos-26 image
-    # tops out at Xcode 26.6, and Xcode 27 does not run on macos-15 at all
-    # (it needs macOS Tahoe 26.6).
-    runs-on: xcode-27
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
-
       # The simulator is the one Xcode accepts, as for the watch (issue #462),
       # not a model written down here: an image update retires models, and
       # the iOS 27.1 runtime of the Xcode 27.2 image refuses an iPhone 17 Pro
       # (« Incompatible device »). Without any, one is created from the
-      # newest iPhone the newest runtime supports.
-      - name: Pick the iPhone simulator
+      # newest iPhone the newest runtime supports. It boots after the builds:
+      # booted during them, the iPhone build ran into its 45-minute timeout
+      # instead of the usual five.
+      - name: iOS — pick the iPhone simulator
+        id: pick_iphone
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.iphone == 'true' }}
+        timeout-minutes: 10
         run: |
           eligible_iphone() {
             xcodebuild -workspace Foulee.xcworkspace -scheme Foulee -showdestinations 2>/dev/null \
@@ -329,85 +383,71 @@ jobs:
           echo "IOS_UDID=$IOS_UDID" >> "$GITHUB_ENV"
           echo "IOS_DESTINATION=platform=iOS Simulator,id=$IOS_UDID" >> "$GITHUB_ENV"
 
-      # A fixed derivedDataPath: `test-without-building` below reuses this
-      # build.
-      - name: Build for testing (iOS)
+      # The iPhone app, its extensions, the embedded watch app and FouleeTests.
+      # A generic destination pinned to arm64, as tools/check_build.sh does:
+      # the watch build below then finds the watch app already compiled with
+      # the same settings, and the tests run these products on any simulator.
+      - name: iOS — build for testing
+        id: build_ios
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 45
         run: |
           set -o pipefail
           xcodebuild \
             -workspace Foulee.xcworkspace \
             -scheme Foulee \
-            -destination "$IOS_DESTINATION" \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             -derivedDataPath build/dd \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             build-for-testing | xcbeautify
 
-      # Booted explicitly, and waited for, before the tests. A device created
-      # on a fresh runtime can take minutes to finish its first boot; left to
-      # xcodebuild, that wait counts against the test runner's launch, which
-      # then gives up with « crashed before establishing connection » (issue
-      # #404). Booting here keeps a slow boot and a real launch crash apart.
-      - name: Boot the iPhone simulator
+      # FouleeWatchTests, on top of the watch app the iPhone build embedded.
+      - name: watchOS — build for testing
+        id: build_watch
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace Foulee.xcworkspace \
+            -scheme FouleeWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            -configuration Debug \
+            -derivedDataPath build/dd \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            build-for-testing | xcbeautify
+
+      # The French each app and extension just built ships, against the
+      # Info.plist it was compiled from (issue #951); Lint checks the catalogs.
+      - name: Check the Info.plist strings of the bundles built
+        if: ${{ !cancelled() && steps.build_ios.outcome == 'success' && steps.build_watch.outcome == 'success' }}
+        timeout-minutes: 5
+        run: tools/check_infoplist_strings.py build/dd/Build/Products
+
+      # Booted, and waited for, before the tests. A device created on a fresh runtime can
+      # take minutes to finish its first boot; left to xcodebuild, that wait
+      # counts against the test runner's launch, which then gives up with
+      # « crashed before establishing connection » (issue #404). Booting here
+      # keeps a slow boot and a real launch crash apart.
+      - name: iOS — boot the simulator
+        id: boot_iphone
+        if: ${{ !cancelled() && steps.pick_iphone.outcome == 'success' && steps.build_ios.outcome == 'success' }}
         timeout-minutes: 10
         run: |
           echo "Booting simulator $IOS_UDID"
           xcrun simctl bootstatus "$IOS_UDID" -b
 
-      # `-collect-test-diagnostics never` (issue #420): at the end of a run,
-      # xcodebuild asks the simulator for diagnostics, and the iOS 27 one never
-      # answers — every run waited out the full 600 s timeout after tests that
-      # take 15. A crash still reaches the log through report-test-failure.
-      - name: Test (iOS)
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -workspace Foulee.xcworkspace \
-            -scheme Foulee \
-            -destination "$IOS_DESTINATION" \
-            -configuration Debug \
-            -derivedDataPath build/dd \
-            -resultBundlePath build/results/ios.xcresult \
-            -collect-test-diagnostics never \
-            test-without-building | xcbeautify
-
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        with:
-          name: ios
-
-  # A walk through the iPhone app on the iPhone Duo's inner screen (issue
-  # #665): main screens and their way back, an outing started and ended. A
-  # button out of reach in one posture is a rejection under Guideline 2.1(a).
-  # The simulator cannot be folded, so the outer screen is not covered here.
-  duo:
-    name: iPhone Duo
-    needs: changes
-    if: needs.changes.outputs.iphone == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
-
-      - name: Smoke test (iPhone Duo)
-        run: tools/smoke_test.sh
-
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        with:
-          name: smoke
-
-  watchos:
-    name: watchOS
-    needs: changes
-    if: needs.changes.outputs.apple == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
+      # FouleeTests and FouleeSnapshotTests. `-collect-test-diagnostics never`
+      # (issue #420): at the end of a run, xcodebuild asks the simulator for
+      # diagnostics, and the iOS 27 one never answers — every run waited out
+      # the full 600 s timeout after tests that take 15. A crash still reaches
+      # the log through report-test-failure, below.
+      - name: iOS — test (FouleeTests, FouleeSnapshotTests)
+        id: test_ios
+        if: ${{ !cancelled() && steps.boot_iphone.outcome == 'success' }}
+        timeout-minutes: 30
+        run: tools/ci_test_without_building.sh Foulee "$IOS_DESTINATION" ios
 
       # Xcode picks the simulator, not us, once the image has finished
       # installing its watchOS runtime (issue #462).
@@ -419,9 +459,15 @@ jobs:
       # profile not found »), or pulled from under a running test. It settles
       # within seconds; the job waits for that (3 min at most), then takes the
       # first watchOS simulator the scheme accepts: no version, model or
-      # runtime written down here.
-      - name: Pick and boot the Apple Watch simulator
+      # runtime written down here. The iPhone, done with, is shut down first.
+      - name: watchOS — pick and boot the Apple Watch simulator
+        id: pick_watch
+        if: ${{ !cancelled() && steps.build_watch.outcome == 'success' && needs.changes.outputs.watch == 'true' }}
+        timeout-minutes: 10
         run: |
+          if [ -n "${IOS_UDID:-}" ]; then
+            xcrun simctl shutdown "$IOS_UDID" || true
+          fi
           watch_image_states() {
             xcrun simctl runtime list -j \
               | jq -r '[to_entries[] | select(.value.platformIdentifier | test("watch"; "i")) | .value.state] | join(", ")'
@@ -473,94 +519,25 @@ jobs:
           echo "Testing on simulator $WATCH_UDID"
           echo "WATCH_DESTINATION=platform=watchOS Simulator,id=$WATCH_UDID" >> "$GITHUB_ENV"
 
-      - name: Build for testing (watchOS)
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -workspace Foulee.xcworkspace \
-            -scheme FouleeWatch \
-            -destination "$WATCH_DESTINATION" \
-            -configuration Debug \
-            -derivedDataPath build/dd \
-            build-for-testing | xcbeautify
+      - name: watchOS — test (FouleeWatchTests)
+        id: test_watch
+        if: ${{ !cancelled() && steps.pick_watch.outcome == 'success' }}
+        timeout-minutes: 30
+        run: tools/ci_test_without_building.sh FouleeWatch "$WATCH_DESTINATION" watchos
 
-      # The watch simulator often fails to launch the test host, whatever the
-      # tests (#1192). That failure, and only that one, gets one more attempt
-      # on fresh simulators; a red test fails at once.
-      - name: Test (watchOS)
-        run: |
-          set -o pipefail
-          for attempt in 1 2; do
-            rm -rf build/results/watchos.xcresult
-            if xcodebuild \
-              -workspace Foulee.xcworkspace \
-              -scheme FouleeWatch \
-              -destination "$WATCH_DESTINATION" \
-              -configuration Debug \
-              -derivedDataPath build/dd \
-              -resultBundlePath build/results/watchos.xcresult \
-              -collect-test-diagnostics never \
-              test-without-building 2>&1 | tee build/watchos-test.log | xcbeautify; then
-              exit 0
-            fi
-            if [ "$attempt" = 2 ] || ! grep -qE "failed to launch com\.eno33\.foulee\.watchkitapp|test runner hung before establishing connection" build/watchos-test.log; then
-              exit 1
-            fi
-            echo "::warning::The watch simulator did not launch the test host; trying once more on fresh simulators (#1192)."
-            xcrun simctl shutdown all || true
-          done
-
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        with:
-          name: watchos
-
-  # Dead-code scan, in its own job (issue #433): it ran at the end of the iOS
-  # job and added about 4 minutes to the longest path of every PR. Here it
-  # runs beside the test jobs. PR-only: the baseline (.periphery.baseline.json)
-  # freezes today's findings, so only NEW unused code fails the check. Refresh
-  # it after clearing a finding:
-  # `periphery scan --write-baseline .periphery.baseline.json`.
-  deadcode:
-    name: Dead code
-    needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.apple == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
-
-      # Periphery reads the index of every scheme in .periphery.yml. These
-      # builds only fill that index: no simulator is booted, nothing runs.
+      # Dead-code scan (issue #433), on pull requests only: the baseline
+      # (.periphery.baseline.json) freezes today's findings, so only NEW
+      # unused code fails the check. Refresh it after clearing a finding:
+      # `periphery scan --write-baseline .periphery.baseline.json`.
       #
-      # Generic simulator destinations, pinned to arm64: a generic destination
-      # otherwise builds every simulator architecture, and the watch build
-      # would recompile the watch app the iPhone build already embedded.
-      #
-      # 1. The iPhone app, its extensions, the embedded watch app, FouleeTests.
-      # 2. FouleeWatchTests, on top of the watch app built in 1.
-      # 3. FouleeDomainTests, on macOS: a declaration only the kit's tests reach
-      #    would otherwise be reported as dead.
-      - name: Index the project for the dead-code scan
-        run: |
-          set -o pipefail
-          index() {
-            xcodebuild \
-              -workspace Foulee.xcworkspace \
-              -scheme "$1" \
-              -destination "$2" \
-              -configuration Debug \
-              -derivedDataPath build/dd \
-              ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
-              build-for-testing | xcbeautify
-          }
-          index Foulee 'generic/platform=iOS Simulator'
-          index FouleeWatch 'generic/platform=watchOS Simulator'
-          index FouleeDomain 'platform=macOS,arch=arm64'
-
-      - name: Install Periphery 3.8.0
+      # Periphery reads the index of every scheme in .periphery.yml, which the
+      # steps above filled: the iPhone app and the embedded watch app, the
+      # watch tests, and the kit's tests on macOS (a declaration only they
+      # reach would otherwise be reported as dead).
+      - name: Dead code — install Periphery 3.8.0
+        id: periphery
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.kit.outcome != 'skipped' && steps.build_ios.outcome == 'success' && steps.build_watch.outcome == 'success' }}
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -576,8 +553,10 @@ jobs:
           # The binary loads libIndexStore.dylib from alongside itself.
           echo "$HOME/periphery" >> "$GITHUB_PATH"
 
-      # --skip-build: the index above is already there.
-      - name: Dead code (Periphery, reusing the build index)
+      # --skip-build: the index is already there.
+      - name: Dead code — scan (Periphery, reusing the build index)
+        if: ${{ !cancelled() && steps.periphery.outcome == 'success' }}
+        timeout-minutes: 15
         run: |
           periphery scan \
             --skip-build \
@@ -587,16 +566,49 @@ jobs:
             --relative-results \
             --format github-actions
 
+      # Once, for every suite that went red: each one's failures in the log,
+      # the crash reports, and all the result bundles (with the snapshot
+      # pictures and their diffs) in the `test-results-apple` artifact.
+      - uses: ./.github/actions/report-test-failure
+        if: ${{ failure() && (steps.kit.outcome == 'failure' || steps.test_ios.outcome == 'failure' || steps.test_watch.outcome == 'failure') }}
+        with:
+          name: apple
+
+  # A walk through the iPhone app on the iPhone Duo's inner screen (issue
+  # #665): main screens and their way back, an outing started and ended. A
+  # button out of reach in one posture is a rejection under Guideline 2.1(a).
+  # The simulator cannot be folded, so the outer screen is not covered here.
+  # On a push to main only, and in the nightly (#1388): on pull requests, the
+  # macOS runners go to the « Apple » job.
+  duo:
+    name: iPhone Duo
+    needs: changes
+    if: github.event_name == 'push' && needs.changes.outputs.duo == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/prepare-project
+
+      - name: Smoke test (iPhone Duo)
+        run: tools/smoke_test.sh
+
+      - uses: ./.github/actions/report-test-failure
+        if: failure()
+        with:
+          name: smoke
+
   build:
     # Keep this name "Build & Test": it's a required status check in main's
-    # branch protection. The work now happens in the jobs above; this one
-    # only reports their outcome, so the protection rule needs no change.
+    # branch protection. The work happens in the jobs above; this one only
+    # reports their outcome, so the protection rule needs no change.
     # `always()`: a skipped aggregator would count as passing — alls-green
     # fails it unless every job it needs succeeded or was allowed to skip.
     # Every job but `changes` may skip: it runs only when the change touches
-    # its side (and the dead-code job only on pull requests).
+    # its side (and iPhone Duo only on a push to main).
     name: Build & Test
-    needs: [changes, lint, store, connectiq, connectiq-build, kit, ios, duo, watchos, deadcode]
+    needs: [changes, lint, store, connectiq, connectiq-build, apple, duo]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -604,5 +616,5 @@ jobs:
       - name: Every platform passed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: lint, store, connectiq, connectiq-build, kit, ios, duo, watchos, deadcode
+          allowed-skips: lint, store, connectiq, connectiq-build, apple, duo
           jobs: ${{ toJSON(needs) }}

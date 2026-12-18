@@ -1,8 +1,8 @@
 name: Prepare the Xcode project
 description: >
   Select Xcode, install the watchOS platform and the toolchain, then generate
-  Foulee.xcworkspace. Shared by the iOS and watchOS test jobs (issue #406), so
-  the two cannot drift apart.
+  Foulee.xcworkspace. Shared by CI's « Apple » job, the iPhone Duo walk and the
+  nightly checks (issues #406, #1388), so they cannot drift apart.
 
 runs:
   using: composite
@@ -22,12 +22,12 @@ runs:
       shell: bash
       run: xcodebuild -version
 
-    # Both jobs need it: the iPhone app embeds the watch app, so building
+    # Every job needs it: the iPhone app embeds the watch app, so building
     # Foulee builds FouleeWatch for the watchOS simulator too. The Xcode 27
     # image ships the runtime, unlike macos-15 did; kept as a guard so an image
     # without it downloads it here instead of failing on a missing destination.
     #
-    # Read as JSON, the way the watchOS job reads it to create its simulator
+    # Read as JSON, the way CI's watch step reads it to create its simulator
     # (issue #460): a grep on the text listing once said « present » while
     # the JSON held no watchOS runtime, and the download was never tried.
     - name: Ensure the watchOS platform is installed
