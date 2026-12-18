@@ -159,13 +159,13 @@ jobs:
           fi
 
       # Mounted at the same path as on the runner, so the annotations' paths
-      # point at the checkout.
+      # point at the checkout. The image's entry point is swiftlint itself.
       - name: SwiftLint (strict)
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
             "$SWIFTLINT_IMAGE" \
-            swiftlint lint --strict --reporter github-actions-logging
+            lint --strict --reporter github-actions-logging
 
       # A French permission prompt left « new » in an InfoPlist.xcstrings is
       # dropped from the build, and the prompt shows in English (issue #951).
@@ -352,11 +352,9 @@ jobs:
       # not a model written down here: an image update retires models, and
       # the iOS 27.1 runtime of the Xcode 27.2 image refuses an iPhone 17 Pro
       # (« Incompatible device »). Without any, one is created from the
-      # newest iPhone the newest runtime supports.
-      #
-      # Its boot starts here, so a first boot on a fresh runtime, which can
-      # take minutes, overlaps the builds; « iOS — wait for the simulator »
-      # waits for it to finish before the test runner's launch clock starts.
+      # newest iPhone the newest runtime supports. It boots after the builds:
+      # booted during them, the iPhone build ran into its 45-minute timeout
+      # instead of the usual five.
       - name: iOS — pick the iPhone simulator
         id: pick_iphone
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.iphone == 'true' }}
@@ -384,7 +382,6 @@ jobs:
           echo "Testing on simulator $IOS_UDID"
           echo "IOS_UDID=$IOS_UDID" >> "$GITHUB_ENV"
           echo "IOS_DESTINATION=platform=iOS Simulator,id=$IOS_UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$IOS_UDID" || echo "simctl boot did not start it; the wait below boots it again"
 
       # The iPhone app, its extensions, the embedded watch app and FouleeTests.
       # A generic destination pinned to arm64, as tools/check_build.sh does:
@@ -428,12 +425,12 @@ jobs:
         timeout-minutes: 5
         run: tools/check_infoplist_strings.py build/dd/Build/Products
 
-      # Waited for before the tests. A device created on a fresh runtime can
+      # Booted, and waited for, before the tests. A device created on a fresh runtime can
       # take minutes to finish its first boot; left to xcodebuild, that wait
       # counts against the test runner's launch, which then gives up with
-      # « crashed before establishing connection » (issue #404). Waiting here
+      # « crashed before establishing connection » (issue #404). Booting here
       # keeps a slow boot and a real launch crash apart.
-      - name: iOS — wait for the simulator
+      - name: iOS — boot the simulator
         id: boot_iphone
         if: ${{ !cancelled() && steps.pick_iphone.outcome == 'success' && steps.build_ios.outcome == 'success' }}
         timeout-minutes: 10
