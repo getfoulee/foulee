@@ -56,7 +56,7 @@ extension WatchWorkoutStore {
         outingID = UUID()
         let leg = OutingLeg(outingID: outingID, index: 0)
         startTrace(activity: activity, at: now)
-        let handle = await runOrTrap("ouverture de la séance") {
+        let handle = await runOrTrap("ouverture de la séance", as: .start, isOuting: activity.sport.descriptor.isOuting) {
             try await engine.startSession(of: activity, at: now, leg: leg, delegate: self, pool: pool)
         }
         guard let handle else { return }

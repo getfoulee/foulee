@@ -4295,26 +4295,6 @@
         }
       }
     },
-    "Impossible de lire tes données Santé pour le moment." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can’t read your Health data right now."
-          }
-        }
-      }
-    },
-    "Impossible de lire ton historique d'eau pour le moment." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can’t read your water history right now."
-          }
-        }
-      }
-    },
     "J'ai bu" : {
       "localizations" : {
         "en" : {
@@ -7833,16 +7813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It leaves Health and the Summary, with its sets."
-          }
-        }
-      }
-    },
-    "Santé n'a pas supprimé la séance." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Health did not delete the session."
           }
         }
       }

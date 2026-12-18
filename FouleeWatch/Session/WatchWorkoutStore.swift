@@ -26,7 +26,7 @@ final class WatchWorkoutStore: NSObject {
     }
 
     private(set) var state: State = .idle
-    private(set) var lastError: String?
+    private(set) var lastError: FailureNotice?
     /// From the tap on « Arrêter » until Santé answers: the summary says so,
     /// and a second tap is ignored (issues #380, #1325).
     private(set) var isSaving = false
@@ -196,7 +196,7 @@ final class WatchWorkoutStore: NSObject {
         }
         #endif
         guard engine.isAvailable() else {
-            lastError = String(localized: "Santé n'est pas disponible sur cet appareil.")
+            lastError = FailureNotice(.start, cause: .unavailable, isOuting: activity.sport.descriptor.isOuting)
             return
         }
         var writeTypes = Self.writeTypes(for: activity.sport)
@@ -209,7 +209,7 @@ final class WatchWorkoutStore: NSObject {
             writeTypes.insert(waterType)
             readTypes.insert(waterType)
         }
-        let granted = await runOrTrap("autorisation HealthKit") {
+        let granted = await runOrTrap("autorisation HealthKit", as: .start, isOuting: activity.sport.descriptor.isOuting) {
             try await engine.requestAuthorization(writeTypes, readTypes)
             return true
         }
@@ -260,7 +260,7 @@ final class WatchWorkoutStore: NSObject {
         await stamp(detail, on: handle)
         await told.value
         let locations = route.locations
-        let saved = await runOrTrap("enregistrement de la séance") {
+        let saved = await runOrTrap("enregistrement de la séance", as: .save) {
             try await bounded(Self.saveDeadline) {
                 try await handle.finish(at: end, route: locations)
             }
@@ -277,7 +277,7 @@ final class WatchWorkoutStore: NSObject {
         isRetrying = true
         defer { isRetrying = false }
         let locations = route.locations
-        let saved = await runOrTrap("nouvel essai d'enregistrement") {
+        let saved = await runOrTrap("nouvel essai d'enregistrement", as: .save) {
             if handle.collectionEndDate() == nil {
                 let end = date.now
                 try await bounded(Self.saveDeadline) { try await handle.endCollection(end) }
@@ -417,7 +417,7 @@ extension WatchWorkoutStore {
     /// `lastError`, rendered only on the idle screen — after `reset()` had
     /// already cleared it). The handle stays alive so "Réessayer" can still
     /// finish the builder.
-    func handleSessionFailure(_ message: String, from session: ObjectIdentifier? = nil) {
+    func handleSessionFailure(_ message: String, cause: FailureNotice.Cause = .other, from session: ObjectIdentifier? = nil) {
         // A closed leg is *expected* to fail when the next one opens. Reading
         // that as the outing's death ended a real sortie (issue #290).
         // So is a failure while the sport changes: the next leg's session is
@@ -430,7 +430,7 @@ extension WatchWorkoutStore {
             )
             return
         }
-        lastError = message
+        lastError = FailureNotice(.save, cause: cause, isOuting: currentActivity.sport.descriptor.isOuting, detail: message)
         // The path of issue #256, and the one the console has to survive: the
         // session died on its own, so nothing here chose to stop.
         FouleeLog.session.error("séance interrompue : \(message, privacy: .public)")
@@ -454,23 +454,28 @@ extension WatchWorkoutStore {
     /// nothing about *which* of the six calls funnelling through here produced
     /// it, which is the question a wrist test has to answer.
     ///
-    /// - Parameter step: names the call, for the log only. `lastError` keeps
-    ///   HealthKit's wording, which reads better on a wrist.
+    /// - Parameters:
+    ///   - step: names the call, for the log only.
+    ///   - failure: what the wearer reads it as (#1301): what did not happen
+    ///     and what to do, HealthKit's wording kept small underneath.
+    ///   - isOuting: the sport about to start; the current one otherwise.
     func runOrTrap<T: Sendable>(
         _ step: StaticString,
+        as failure: FailureNotice.Step,
+        isOuting: Bool? = nil,
         _ body: () async throws -> T
     ) async -> T? {
         do {
             return try await body()
         } catch {
-            trap(step, error)
+            trap(step, as: failure, error, isOuting: isOuting)
             return nil
         }
     }
 
     /// `runOrTrap`'s catch, for a failure that arrives as a value.
-    func trap(_ step: StaticString, _ error: any Error) {
-        lastError = error.localizedDescription
+    func trap(_ step: StaticString, as failure: FailureNotice.Step, _ error: any Error, isOuting: Bool? = nil) {
+        lastError = FailureNotice(failure, error: error, isOuting: isOuting ?? currentActivity.sport.descriptor.isOuting)
         FouleeLog.session.error(
             "\(step, privacy: .public) : \(error.localizedDescription, privacy: .public)"
         )

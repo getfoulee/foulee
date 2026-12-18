@@ -91,7 +91,7 @@ struct WatchSummaryFirstTests {
         await stopping.value
         #expect(store.isSaving == false)
         #expect(store.state.ended?.saveFailed == true)
-        #expect(store.lastError == Deadline.Expired().localizedDescription)
+        #expect(store.lastError?.detail == Deadline.Expired().localizedDescription)
     }
 
     @Test("Days in a row show once saved, and only when the iPhone sent them")

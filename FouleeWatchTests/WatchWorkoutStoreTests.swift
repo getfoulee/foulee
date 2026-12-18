@@ -286,7 +286,8 @@ struct WatchWorkoutStoreTests {
         let store = stub.makeStore()
         await store.start(activity: .walking)
         #expect(store.state == .idle)
-        #expect(store.lastError == "Santé n'est pas disponible sur cet appareil.")
+        #expect(store.lastError?.step == .start)
+        #expect(store.lastError?.cause == .unavailable)
         #expect(stub.startCalls == 0)
     }
 
@@ -297,7 +298,7 @@ struct WatchWorkoutStoreTests {
         let store = stub.makeStore()
         await store.start(activity: .walking)
         #expect(store.state == .idle)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
         #expect(stub.startCalls == 0)
     }
 
@@ -308,7 +309,7 @@ struct WatchWorkoutStoreTests {
         let store = stub.makeStore()
         await store.start(activity: .walking)
         #expect(store.state == .idle)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
         #expect(stub.startCalls == 1)
     }
 
@@ -360,7 +361,7 @@ struct WatchWorkoutStoreTests {
         stub.finishError = StubError()
         await store.stop()
         #expect(ended(store) == true)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
         #expect(stub.endCalls == 1)
         #expect(stub.handleToken != nil)
     }
@@ -407,7 +408,7 @@ struct WatchWorkoutStoreTests {
         await store.stop()
         await store.retrySave()
         #expect(ended(store) == true)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
         #expect(stub.finishCalls == 2)
         #expect(stub.handleToken != nil)
     }
@@ -430,7 +431,7 @@ struct WatchWorkoutStoreTests {
         await store.start(activity: .walking)
         store.handleSessionFailure("session interrompue")
         #expect(ended(store) == true)
-        #expect(store.lastError == "session interrompue")
+        #expect(store.lastError?.detail == "session interrompue")
         #expect(stub.handleToken != nil)
         // "Réessayer" can still end collection and save the walk.
         await store.retrySave()
@@ -445,7 +446,7 @@ struct WatchWorkoutStoreTests {
         let store = stub.makeStore()
         store.handleSessionFailure("boom")
         #expect(store.state == .idle)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
     }
 
     @Test("reset() returns to idle and releases the builder")

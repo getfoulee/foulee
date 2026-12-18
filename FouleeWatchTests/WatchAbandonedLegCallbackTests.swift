@@ -148,7 +148,7 @@ struct WatchAbandonedLegCallbackTests {
         store.handleSessionFailure("session interrompue", from: stub.handleIDs[1])
 
         #expect(isActive(store) == false)
-        #expect(store.lastError == "session interrompue")
+        #expect(store.lastError?.detail == "session interrompue")
     }
 
     /// The path a test drives, and any failure that belongs to no session.
@@ -160,7 +160,7 @@ struct WatchAbandonedLegCallbackTests {
         store.handleSessionFailure("boom")
 
         #expect(isActive(store) == false)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
     }
 
     // MARK: - The mirror never costs a sortie
