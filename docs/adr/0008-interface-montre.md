@@ -1,6 +1,6 @@
 # ADR 0008 — Interface de la montre : l'action principale à portée, l'ordre d'Exercice
 
-- **Statut** : acceptée (2026-10)
+- **Statut** : acceptée (2026-10). La table des pages de D3 (plus de « Jambes », Journée avant Plan), « OK » au résumé, le double tap et « Verrouiller » : voir [ADR 0034](0034-audit-ux-montre.md).
 - **Issues** : [#438](https://github.com/getfoulee/foulee/issues/438), épic [#1175](https://github.com/getfoulee/foulee/issues/1175) (D5–D8)
 
 ## Contexte
