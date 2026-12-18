@@ -1,6 +1,7 @@
 import Dependencies
 import FouleeHealth
 import FouleeDomain
+import FouleeLiveActivityModel
 import Foundation
 import Observation
 import WidgetKit
@@ -143,6 +144,7 @@ final class ActiveSessionStore {
         state = .active(session)
         tickerTask = makeTickerTask()
         startLiveActivity(minutesGoal: minutesGoal, minutesBefore: minutesBefore)
+        OutingPauseControl.shared.register(self)
         tellWatch()
         // A refused session is no reason to refuse the outing: it is then
         // saved at the end without one, as before #729.
@@ -372,6 +374,7 @@ extension ActiveSessionStore {
         countsDistanceAlongRoute = recovered.activity.sport.descriptor.measuresDistanceAlongRoute
         routeTask = makeRouteTask(for: recovered.activity)
         startLiveActivity(minutesGoal: minutesGoal)
+        OutingPauseControl.shared.register(self)
         if recovered.isPaused {
             state = .paused(session)
         } else {

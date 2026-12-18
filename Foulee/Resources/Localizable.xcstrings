@@ -922,12 +922,32 @@
         }
       }
     },
+    "Aucune séance en cours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No session under way."
+          }
+        }
+      }
+    },
     "Calcul…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Working out…"
+          }
+        }
+      }
+    },
+    "Feu rouge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red light"
           }
         }
       }
@@ -962,12 +982,112 @@
         }
       }
     },
+    "Met en pause la séance en cours, sans déverrouiller l'iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauses the session under way, without unlocking the iPhone."
+          }
+        }
+      }
+    },
+    "Mets ta séance en pause depuis ta Garmin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause your session from your Garmin."
+          }
+        }
+      }
+    },
+    "Mettre en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Mettre ma séance en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause my session"
+          }
+        }
+      }
+    },
+    "Reprend la séance en pause, sans déverrouiller l'iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumes the paused session, without unlocking the iPhone."
+          }
+        }
+      }
+    },
+    "Reprendre ma séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume my session"
+          }
+        }
+      }
+    },
     "Signal GPS faible" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak GPS signal"
+          }
+        }
+      }
+    },
+    "Ta séance est déjà en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is already paused."
+          }
+        }
+      }
+    },
+    "Ta séance est en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused."
+          }
+        }
+      }
+    },
+    "Ta séance n'est pas en pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session isn't paused."
+          }
+        }
+      }
+    },
+    "Ta séance reprend." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is back on."
           }
         }
       }
