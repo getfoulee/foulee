@@ -2511,16 +2511,6 @@
         }
       }
     },
-    "Ta montre enregistre course, vélo, renfo, intervalles…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your watch records runs, rides, strength, intervals…"
-          }
-        }
-      }
-    },
     "Ta montre mesure mieux ta sortie : cardio et parcours. L'iPhone ne peut pas la lancer à ta place." : {
       "localizations" : {
         "en" : {
@@ -3519,16 +3509,6 @@
         }
       }
     },
-    "Connectons\nSanté & ta montre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let’s connect\nHealth & your watch"
-          }
-        }
-      }
-    },
     "Connexion à Santé…" : {
       "localizations" : {
         "en" : {
@@ -3687,16 +3667,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
-          }
-        }
-      }
-    },
-    "Les jours où tu veux bouger, et combien de minutes. Un créneau se choisit plus tard dans Réglages." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The days you want to move, and for how many minutes. A time slot can be chosen later in Settings."
           }
         }
       }
@@ -4715,16 +4685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weather at %@"
-          }
-        }
-      }
-    },
-    "TA MONTRE" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YOUR WATCH"
           }
         }
       }
@@ -5829,16 +5789,6 @@
         }
       }
     },
-    "Santé (HealthKit)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Health (HealthKit)"
-          }
-        }
-      }
-    },
     "Santé affiche sa fenêtre d'autorisation : active les catégories — Pas, Distance, Entraînements, Fréquence cardiaque, Calories, et Eau si tu suis ton hydratation." : {
       "localizations" : {
         "en" : {
@@ -6379,16 +6329,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Tu es le plus régulier le %1$@ (%2$lld %%)"
-          }
-        }
-      }
-    },
-    "Un jour non coché ne casse jamais ta série." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A day left unticked never breaks your streak."
           }
         }
       }
@@ -7185,16 +7125,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load"
-          }
-        }
-      }
-    },
-    "Pas de montre ? Ton iPhone enregistre tes séances tout seul." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No watch? Your iPhone records your sessions on its own."
           }
         }
       }
@@ -8025,6 +7955,156 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time in zones"
+          }
+        }
+      }
+    },
+    "Au moins un jour. Un jour non coché ne casse jamais tes jours d'affilée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one day. A day left unticked never breaks your days in a row."
+          }
+        }
+      }
+    },
+    "Ton iPhone ou ta montre enregistre tes sorties" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone or your watch records your workouts"
+          }
+        }
+      }
+    },
+    "Les jours où tu veux bouger, et combien de minutes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days you want to move, and for how many minutes."
+          }
+        }
+      }
+    },
+    "Choisis au moins un jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick at least one day."
+          }
+        }
+      }
+    },
+    "Connectons\nSanté" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's connect\nHealth"
+          }
+        }
+      }
+    },
+    "Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health"
+          }
+        }
+      }
+    },
+    "Autoriser Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Health"
+          }
+        }
+      }
+    },
+    "Mouvements et forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion & Fitness"
+          }
+        }
+      }
+    },
+    "Tes pas pendant une séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your steps during a session"
+          }
+        }
+      }
+    },
+    "Autoriser Mouvements et forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Motion & Fitness"
+          }
+        }
+      }
+    },
+    "Demandé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked"
+          }
+        }
+      }
+    },
+    "%@ : demandé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: asked"
+          }
+        }
+      }
+    },
+    "J'ai une montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have a watch"
+          }
+        }
+      }
+    },
+    "Ta position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location"
+          }
+        }
+      }
+    },
+    "Elle trace ton parcours sur la carte. iOS va te la demander ; sans elle, ta sortie compte quand même." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It draws your route on the map. iOS will ask for it; without it, your workout still counts."
           }
         }
       }

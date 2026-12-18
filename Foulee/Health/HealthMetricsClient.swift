@@ -19,6 +19,12 @@ nonisolated struct HealthMetricsClient: Sendable {
     /// tells us per-type denial, by design).
     var requestAuthorization: @Sendable () async throws -> Bool
 
+    /// The onboarding's one Santé sheet (#1314): what `requestAuthorization`
+    /// asks, plus the weight `latestBodyMassKg` would otherwise ask for at the
+    /// first iPhone outing, so no Santé sheet waits for the moment of leaving.
+    var requestSetupAuthorization: @Sendable () async throws -> Bool
+        = { false }
+
     /// Asks to read the distance of `sports` when it is not the walk's and
     /// run's (#757): a ride's, a swim's, a day on the slopes'. The first
     /// workout of such a sport is the moment, not the first launch. Answers

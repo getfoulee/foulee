@@ -29,6 +29,10 @@ struct ActiveSessionScreen: View {
     /// until the first measure says otherwise.
     @State private var layout = LiveSessionLayout(size: LiveSessionLayout.referenceSize)
     @State private var isShort = false
+    /// The position's notice on screen, before iOS asks (#1314).
+    @State private var showsLocationNotice = false
+    /// « Continuer » touched under the notice: the start runs again, asking.
+    @State private var locationAnnounced = false
 
     /// The store is a defaulted parameter for the same reason `WatchIdleScreen`
     /// takes its `onStart` from above: built inside the body it is invisible to
@@ -58,7 +62,9 @@ struct ActiveSessionScreen: View {
             SheetBackground()
             content
         }
-        .task { await startSession() }
+        // Restarted by « Continuer » under the position's notice; cancelled
+        // with the screen, so a closed screen starts nothing.
+        .task(id: locationAnnounced) { await startSession() }
         .onDisappear { store.reset() }
         .sheet(isPresented: $showRoute) {
             SessionRouteMapView(route: store.route) { showRoute = false }
@@ -100,6 +106,8 @@ struct ActiveSessionScreen: View {
     @ViewBuilder
     private var content: some View {
         switch store.state {
+        case .idle where showsLocationNotice:
+            LocationNoticeView(onContinue: { locationAnnounced = true }, onCancel: onCancel)
         case .idle:
             // The instant before `.task` starts the session: its screen at
             // 00:00 already, not a spinner (#919).
@@ -263,9 +271,18 @@ extension ActiveSessionScreen {
     /// Starts the session once the permission sheets are answered (#1082); a
     /// screen closed meanwhile starts nothing. Named and internal because a test
     /// never runs `.task`: inlined, the sport could be dropped unseen (#223).
+    ///
+    /// The clock starts at the tap (#1314): every sheet is asked at the
+    /// onboarding but the position, which waits for « Continuer » under its
+    /// notice at the first outing that draws a route.
     func startSession() async {
+        if !locationAnnounced, await store.needsLocationNotice(for: activity) {
+            showsLocationNotice = true
+            return
+        }
         await store.askPermissions(for: activity)
         guard !Task.isCancelled else { return }
+        showsLocationNotice = false
         store.start(minutesGoal: minutesGoal, activity: activity)
     }
 }

@@ -3,10 +3,11 @@ import HealthKit
 
 /// The latest weight in Santé, for the iPhone's calorie estimate (#1030).
 ///
-/// Asked on its own, before the first iPhone session's clock starts, rather
-/// than with the launch permissions: a refusal costs only a closer estimate,
-/// which then keeps its 70 kg. HealthKit hides a refused read, so refused and
-/// never recorded both come back as `nil`.
+/// Asked with the onboarding's Santé sheet (#1314), not with the launch
+/// permissions: a refusal costs only a closer estimate, which then keeps its
+/// 70 kg. An install that went through the onboarding before #1314 is asked
+/// here, before its first iPhone session's clock starts. HealthKit hides a
+/// refused read, so refused and never recorded both come back as `nil`.
 nonisolated func latestBodyMass(store: HKHealthStore) async -> Double? {
     guard HKHealthStore.isHealthDataAvailable() else { return nil }
     let type = HKQuantityType(.bodyMass)

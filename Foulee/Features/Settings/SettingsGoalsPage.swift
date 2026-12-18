@@ -10,7 +10,7 @@ struct SettingsGoalsPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GlassSection("Jours actifs", footer: "Un jour non coché ne casse jamais ta série.") {
+        GlassSection("Jours actifs", footer: "Au moins un jour. Un jour non coché ne casse jamais tes jours d'affilée.") {
             HStack(spacing: 8) {
                 ForEach(Weekday.allCases) { day in
                     DayChip(
@@ -84,11 +84,8 @@ struct SettingsGoalsPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The last day stays ticked (#1314): no « Continuer » here to hold back.
     private func toggle(day: Weekday) {
-        if preferences.activeDays.contains(day) {
-            preferences.activeDays.remove(day)
-        } else {
-            preferences.activeDays.insert(day)
-        }
+        preferences.activeDays = preferences.activeDays.toggling(day, keepingOne: true)
     }
 }

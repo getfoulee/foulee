@@ -8,6 +8,9 @@ struct PrimaryButton: View {
     var systemIcon: String?
     var action: () -> Void
 
+    /// Dimmed when disabled (#1314): the gradient alone looked tappable.
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
@@ -20,7 +23,8 @@ struct PrimaryButton: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(FouleeColor.buttonGradient, in: Capsule())
-            .shadow(color: FouleeColor.accentMid.opacity(0.35), radius: 12, x: 0, y: 8)
+            .shadow(color: FouleeColor.accentMid.opacity(isEnabled ? 0.35 : 0), radius: 12, x: 0, y: 8)
+            .opacity(isEnabled ? 1 : 0.4)
         }
         .buttonStyle(.pressable)
     }

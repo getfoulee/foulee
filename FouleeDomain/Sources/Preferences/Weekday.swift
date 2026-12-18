@@ -53,6 +53,15 @@ nonisolated public extension Set where Element == Weekday {
         self = Set(Weekday.allCases.filter { bitmask & (1 << ($0.rawValue - 1)) != 0 })
     }
 
+    /// The set with `day` ticked or unticked, for the day chips of the
+    /// onboarding and of Réglages. With `keepingOne`, the last day stays
+    /// (#1314): a goal followed on no day at all has nothing to count.
+    func toggling(_ day: Weekday, keepingOne: Bool = false) -> Set<Weekday> {
+        guard contains(day) else { return union([day]) }
+        guard !keepingOne || count > 1 else { return self }
+        return subtracting([day])
+    }
+
     /// The set mapped to `Calendar` weekday numbers — what `StreakCalculator`
     /// expects for `activeWeekdays`.
     var calendarWeekdays: Set<Int> {

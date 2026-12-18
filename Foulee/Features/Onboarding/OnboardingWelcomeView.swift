@@ -9,10 +9,11 @@ struct OnboardingWelcomeView: View {
 
     /// Every sport, the watch, the goal (#923): what the app does today, not
     /// the lunchtime walk it started as. The figures stay neutral, and the
-    /// watch line names no brand: Garmin records too (ADR 0009).
+    /// watch line names no brand: Garmin records too (ADR 0009). The iPhone
+    /// comes first (#1314): it records on its own, no watch needed.
     private let bullets: [(icon: String, text: LocalizedStringResource)] = [
         (FouleeIcon.mixedCardio, "Chaque sport compte pour ta série"),
-        (FouleeIcon.watch, "Ta montre enregistre course, vélo, renfo, intervalles…"),
+        (FouleeIcon.phone, "Ton iPhone ou ta montre enregistre tes sorties"),
         (FouleeIcon.target, "Un objectif simple, pas un score")
     ]
 

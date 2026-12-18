@@ -23,6 +23,12 @@ nonisolated extension HealthMetricsClient {
                 try await store.requestAuthorization(toShare: LiveHealthStore.writeTypes, read: LiveHealthStore.readTypes)
                 return true
             },
+            requestSetupAuthorization: {
+                guard HKHealthStore.isHealthDataAvailable() else { return false }
+                let read = LiveHealthStore.readTypes.union([HKQuantityType(.bodyMass)])
+                try await store.requestAuthorization(toShare: LiveHealthStore.writeTypes, read: read)
+                return true
+            },
             requestSportAuthorization: { sports in
                 guard HKHealthStore.isHealthDataAvailable() else { return false }
                 let types = Set<HKObjectType>(sports.flatMap(\.distanceTypeIdentifiers).map { HKQuantityType($0) })

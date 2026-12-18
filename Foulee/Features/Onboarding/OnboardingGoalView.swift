@@ -33,7 +33,10 @@ struct OnboardingGoalView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Held back until a day is ticked (#1314): a goal with no day has
+            // nothing to follow, and the screen says why above.
             PrimaryButton(title: "Continuer", systemIcon: nil, action: onContinue)
+                .disabled(preferences.activeDays.isEmpty)
                 .screenColumn(gutter: 24)
                 .padding(.bottom, 36)
         }
@@ -45,7 +48,7 @@ struct OnboardingGoalView: View {
                 .scaledSystemFont(size: 30, weight: .bold)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
-            Text("Les jours où tu veux bouger, et combien de minutes. Un créneau se choisit plus tard dans Réglages.")
+            Text("Les jours où tu veux bouger, et combien de minutes.")
                 .font(FouleeFont.body)
                 .foregroundStyle(.secondary)
         }
@@ -63,15 +66,16 @@ struct OnboardingGoalView: View {
                     )
                 }
             }
+            if preferences.activeDays.isEmpty {
+                Text("Choisis au moins un jour.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
     private func toggle(day: Weekday) {
-        if preferences.activeDays.contains(day) {
-            preferences.activeDays.remove(day)
-        } else {
-            preferences.activeDays.insert(day)
-        }
+        preferences.activeDays = preferences.activeDays.toggling(day)
     }
 
     private var goalSection: some View {
