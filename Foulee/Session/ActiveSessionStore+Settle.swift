@@ -66,17 +66,19 @@ extension ActiveSessionStore {
         return total
     }
 
-    func liveActivityAttributes(minutesGoal: Int) -> SessionActivityAttributes {
+    func liveActivityAttributes(minutesGoal: Int, minutesBefore: Int = 0) -> SessionActivityAttributes {
         let activity: SessionActivity? = switch state {
         case .idle: nil
         case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
             session.activity
         }
-        return SessionActivityAttributes(
+        var attributes = SessionActivityAttributes(
             goalMinutes: minutesGoal,
             activity: activity,
             hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
         )
+        attributes.minutesBefore = minutesBefore
+        return attributes
     }
 
     /// What the Lock Screen is told the session stands at.

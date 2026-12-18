@@ -912,6 +912,76 @@
         }
       }
     },
+    "Allure en cours de calcul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace being worked out"
+          }
+        }
+      }
+    },
+    "Calcul…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working out…"
+          }
+        }
+      }
+    },
+    "GPS faible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weak GPS"
+          }
+        }
+      }
+    },
+    "Maintiens 1 seconde" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold for 1 second"
+          }
+        }
+      }
+    },
+    "Maintiens pour arrêter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to stop"
+          }
+        }
+      }
+    },
+    "Signal GPS faible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weak GPS signal"
+          }
+        }
+      }
+    },
+    "Vitesse en cours de calcul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed being worked out"
+          }
+        }
+      }
+    },
     "À autoriser : %@" : {
       "localizations" : {
         "en" : {

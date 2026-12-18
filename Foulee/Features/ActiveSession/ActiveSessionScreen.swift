@@ -144,8 +144,8 @@ struct ActiveSessionScreen: View {
                         // The sport under way, the ring and its figures, the
                         // route in preview (#1211).
                         VStack(spacing: 20) {
-                            LiveSportBlock(session: session, recentPace: store.recentPace)
-                            LiveGoalRing(session: session, minutesGoal: minutesGoal, scale: layout.scale)
+                            LiveSportBlock(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
+                            LiveGoalRing(session: session, goal: dayGoal(session), scale: layout.scale)
                             if !tracksRoute(session) {
                                 LiveWatchHint()
                             } else if !layout.isSideBySide {
@@ -211,6 +211,12 @@ struct ActiveSessionScreen: View {
         .accessibilityLabel("Durée")
         .accessibilityValue(spokenDurationText(seconds: session.elapsed))
         .padding(.top, 30)
+    }
+
+    /// The day's goal with this outing in it (#1311); the outing alone when
+    /// the home had no day to hand over.
+    private func dayGoal(_ session: SessionRecord) -> FinishedOutingGoal {
+        FinishedOutingGoal(day: goalDay ?? .init(minutes: 0, goal: minutesGoal, streak: 0), outingElapsed: session.elapsed)
     }
 
     /// An indoor session has no map (#745).
@@ -283,6 +289,6 @@ extension ActiveSessionScreen {
         await store.askPermissions(for: activity)
         guard !Task.isCancelled else { return }
         showsLocationNotice = false
-        store.start(minutesGoal: minutesGoal, activity: activity)
+        store.start(minutesGoal: minutesGoal, minutesBefore: goalDay?.minutes ?? 0, activity: activity)
     }
 }

@@ -73,6 +73,9 @@ final class ActiveSessionStore {
     /// The live pace (#1211), over the last few hundred metres; `nil` before.
     @ObservationIgnored var paceEstimator = PaceEstimator()
     var recentPace: TimeInterval?
+    /// The outing's elapsed time at its latest GPS fix (#1311), `nil` before
+    /// the first: what tells « GPS faible » from a pace not known yet.
+    var lastFixElapsed: TimeInterval?
 
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
@@ -122,7 +125,9 @@ final class ActiveSessionStore {
     /// (issue #223): the sport the user started (#743). It defaults to
     /// `.walking` like the rest of this path, so a caller that doesn't care
     /// gets the app's historical behaviour.
-    func start(minutesGoal: Int = DailyGoals.Defaults.minutes, activity: SessionActivity = .walking) {
+    /// `minutesBefore` is the day's minutes before the outing (#1311): the
+    /// Lock Screen counts down to the goal from there, as the screen does.
+    func start(minutesGoal: Int = DailyGoals.Defaults.minutes, minutesBefore: Int = 0, activity: SessionActivity = .walking) {
         guard case .idle = state else { return }
         let session = SessionRecord(startedAt: date.now, activity: activity, bodyMassKg: bodyMassKg)
         bankedElapsed = 0
@@ -131,13 +136,13 @@ final class ActiveSessionStore {
         bankedElevation = .zero
         route = []
         splitRecorder = SplitRecorder()
-        (paceEstimator, recentPace) = (PaceEstimator(), nil)
+        (paceEstimator, recentPace, lastFixElapsed) = (PaceEstimator(), nil, nil)
         countsDistanceAlongRoute = activity.sport.descriptor.measuresDistanceAlongRoute
         beginSegment()
         routeTask = makeRouteTask(for: activity)
         state = .active(session)
         tickerTask = makeTickerTask()
-        startLiveActivity(minutesGoal: minutesGoal)
+        startLiveActivity(minutesGoal: minutesGoal, minutesBefore: minutesBefore)
         tellWatch()
         // A refused session is no reason to refuse the outing: it is then
         // saved at the end without one, as before #729.
@@ -317,6 +322,7 @@ final class ActiveSessionStore {
             self.degradedStates = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             for await coordinate in updates {
                 self.route.append(coordinate)
+                if case .active(let session) = self.state { self.lastFixElapsed = session.elapsed }
                 self.countAlongRoute(to: coordinate)
             }
         }

@@ -162,6 +162,20 @@ struct SessionActivityAttributesTests {
         #expect(attributes.isGoalReached(done))
     }
 
+    @Test("The ring counts down from the minutes already made today (#1311)")
+    func minutesLeftCountsTheDay() throws {
+        var attributes = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
+        attributes.minutesBefore = 15
+        #expect(attributes.minutesLeft(state) == 5)
+        #expect(!attributes.isGoalReached(state))
+        #expect(attributes.goalReachedAt(state) == Date(timeIntervalSinceReferenceDate: 900))
+        #expect(abs(attributes.goalProgress(state) - 1_500.0 / 1_800) < 0.000_1)
+        let decoded = try JSONDecoder().decode(SessionActivityAttributes.self, from: JSONEncoder().encode(attributes))
+        #expect(decoded.minutesBefore == 15)
+        let older = #"{"goalMinutes":30,"metrics":["steps"],"showsElevation":false}"#
+        #expect(try JSONDecoder().decode(SessionActivityAttributes.self, from: Data(older.utf8)).minutesBefore == 0)
+    }
+
     @Test("Each sport's Lock Screen row (#1230)")
     func rowPerSport() {
         #expect(SessionActivityAttributes(goalMinutes: 30, activity: .cycling).rowMetrics == [.distance])
