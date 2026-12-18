@@ -423,7 +423,7 @@ extension TodayHeroCard {
         if snapshot.weather.isAvailable {
             weatherButton
         } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
-            Text("Fenêtre à \(start.clockText)")
+            Text("Créneau à \(start.clockText)")
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
         }

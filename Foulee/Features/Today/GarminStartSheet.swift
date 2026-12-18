@@ -14,7 +14,7 @@ struct GarminStartSheet: View {
                 .font(FouleeFont.title2)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.trailing, 48)
-            Text("Ta montre mesure mieux ta séance : cardio et parcours. L'iPhone ne peut pas la lancer à ta place.")
+            Text("Ta montre mesure mieux ta séance : fréquence cardiaque et parcours. L'iPhone ne peut pas la lancer à ta place.")
                 .font(FouleeFont.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

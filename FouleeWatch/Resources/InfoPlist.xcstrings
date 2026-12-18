@@ -47,7 +47,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée utilise ta position pendant ta sortie pour tracer ton parcours sur le plan."
+            "value" : "Foulée utilise ta position pendant ta sortie pour tracer ton parcours sur la carte."
           }
         }
       }

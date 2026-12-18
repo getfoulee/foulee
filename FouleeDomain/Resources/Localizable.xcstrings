@@ -1699,7 +1699,7 @@
         }
       }
     },
-    "Pas de météo locale ni de tracé de tes sorties. Autorise la localisation dans Réglages." : {
+    "Pas de météo locale ni de parcours pour tes sorties. Autorise la localisation dans Réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

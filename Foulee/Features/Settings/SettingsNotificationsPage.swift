@@ -19,7 +19,7 @@ struct SettingsNotificationsPage: View {
                 outingReminderToggle
                 Divider()
                 SettingsToggle(
-                    "Récap de la semaine et du mois",
+                    "Bilan de la semaine et du mois",
                     detail: "Le dimanche à 19 h, et le 1er du mois à 9 h.",
                     isOn: $preferences.recapNotificationsEnabled
                 )

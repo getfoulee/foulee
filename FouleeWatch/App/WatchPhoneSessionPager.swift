@@ -141,7 +141,7 @@ private struct WatchPhoneSessionRoutePage: View {
                     Image(systemName: FouleeIcon.locationOutline)
                         .font(.title2)
                         .foregroundStyle(.tint)
-                    Text("Tracé en attente")
+                    Text("Parcours en attente")
                         .font(.headline)
                     Text("Le parcours de l'iPhone apparaîtra dès ses premiers points GPS.")
                         .font(.caption2)
@@ -150,6 +150,6 @@ private struct WatchPhoneSessionRoutePage: View {
                 }
             }
         }
-        .sessionPage("Plan du parcours")
+        .sessionPage("Carte")
     }
 }

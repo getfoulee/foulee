@@ -118,7 +118,7 @@ struct DesignSystemGallery: View {
         section("Feuilles") {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
-                    SheetHeader(eyebrow: "Récap", title: "Ton bilan")
+                    SheetHeader(eyebrow: "Foulée", title: "Ton bilan")
                     SheetCloseButton {}
                 }
                 GlassSection("Cette semaine", footer: "Une note sous le contenu.") {

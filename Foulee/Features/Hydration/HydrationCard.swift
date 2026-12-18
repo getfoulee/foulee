@@ -100,7 +100,7 @@ struct HydrationCard: View {
         .contextMenu {
             ForEach(HydrationServing.presets(glassML: glassML)) { serving in
                 Button { onDrink(serving.milliliters) } label: {
-                    Label("\(serving.label) · \(serving.milliliters) mL", systemImage: serving.systemImage)
+                    Label("\(serving.label) · \(serving.milliliters) ml", systemImage: serving.systemImage)
                 }
             }
         }

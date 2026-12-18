@@ -31,10 +31,10 @@ nonisolated enum MirroredDevice: Equatable, Sendable {
     /// a command message (`GarminSessionCommand`).
     case garmin
 
-    /// « ta Watch », as the home and the mirror screen name it.
+    /// « ta montre », as the home and the mirror screen name it.
     var name: String {
         switch self {
-        case .appleWatch: String(localized: "ta Watch")
+        case .appleWatch: String(localized: "ta montre")
         case .garmin: String(localized: "ta Garmin")
         }
     }

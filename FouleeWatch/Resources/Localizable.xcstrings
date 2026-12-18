@@ -470,16 +470,6 @@
         }
       }
     },
-    "C'est noté : +%lld ml d'eau." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noted: +%lld ml of water."
-          }
-        }
-      }
-    },
     "Cadence inconnue" : {
       "localizations" : {
         "en" : {
@@ -1062,12 +1052,12 @@
         }
       }
     },
-    "Plan du parcours" : {
+    "Carte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Route map"
+            "value" : "Map"
           }
         }
       }
@@ -1482,7 +1472,7 @@
         }
       }
     },
-    "Tracé en attente" : {
+    "Parcours en attente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -19,7 +19,7 @@ struct HydrationReminderSettings: View {
             }
             .tint(FouleeColor.water)
             if preferences.hydrationRemindersEnabled {
-                SettingsField("Plage horaire") {
+                SettingsField("Créneau") {
                     TimeWindowPicker(start: $preferences.hydrationWindowStart, end: $preferences.hydrationWindowEnd)
                 }
                 SettingsField("Fréquence") {
