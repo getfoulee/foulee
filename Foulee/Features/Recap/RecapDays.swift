@@ -90,6 +90,7 @@ struct RecapDaysView: View {
     let recap: Recap
     @Binding var selection: Date?
     var isRevealed = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         switch recap.period.kind {
@@ -183,7 +184,7 @@ struct RecapDaysView: View {
 
     private func dayButton<Content: View>(_ day: Recap.Day, @ViewBuilder label: () -> Content) -> some View {
         Button {
-            withAnimation(.snappy) { selection = day.date }
+            withAnimation(reduceMotion ? nil : .snappy) { selection = day.date }
         } label: {
             label().contentShape(Rectangle())
         }

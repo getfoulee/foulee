@@ -18,6 +18,7 @@ struct FinishedSessionView: View {
     @State private var isSharing = false
     @State private var hasAppeared = false
     @State private var segmentID = UUID()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tint: Color { session.activity.tint }
 
@@ -48,7 +49,7 @@ struct FinishedSessionView: View {
         }
         .padding(.top, 44)
         .padding(.bottom, 24)
-        .animation(.snappy, value: highlight)
+        .motionAnimation(.snappy, value: highlight)
         .onAppear { hasAppeared = true }
         .sheet(isPresented: $isSharing) {
             SessionShareSheet(
@@ -83,7 +84,7 @@ struct FinishedSessionView: View {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(FouleeColor.accentGradient)
-                    .symbolEffect(.bounce, value: hasAppeared)
+                    .symbolEffect(.bounce, value: hasAppeared && !reduceMotion)
             }
             .accessibilityHidden(true)
         }
@@ -140,7 +141,7 @@ struct FinishedSessionView: View {
         .padding(18)
         .fouleeGlass(cornerRadius: 22)
         .accessibilityElement(children: .combine)
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .motionTransition(.opacity.combined(with: .scale(scale: 0.95)))
     }
 
     private var actions: some View {

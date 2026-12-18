@@ -17,7 +17,7 @@ struct OnboardingStepIndicator: View {
                             : AnyShapeStyle(Color.gray.opacity(0.3))
                     )
                     .frame(width: candidate == step ? 22 : 8, height: 8)
-                    .animation(.easeOut(duration: 0.2), value: step)
+                    .motionAnimation(.easeOut(duration: 0.2), value: step)
             }
         }
         .accessibilityElement(children: .ignore)

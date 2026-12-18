@@ -55,7 +55,7 @@ struct HydrationActionToast: View {
                 .background(tint, in: Capsule())
                 .shadow(color: tint.opacity(0.35), radius: 12, x: 0, y: 6)
                 .padding(.top, 6)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .motionTransition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .sensoryFeedback(isError ? .error : .success, trigger: message)
