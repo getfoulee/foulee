@@ -78,3 +78,26 @@ extension ActiveSessionStore {
         ActivityContent(state: activityState(for: session, isPaused: isPaused), staleDate: nextStaleDate())
     }
 }
+
+// MARK: - Pause from the Lock Screen
+
+/// « Pause » / « Reprendre » from the Live Activity, Siri or Raccourcis
+/// (#1317), through `OutingPauseControl`: the same `pause()` and `resume()`
+/// as the outing's own buttons, so the wrist, the voice and the Lock Screen
+/// are told as they are from there.
+extension ActiveSessionStore: PausableOuting {
+    func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
+        switch (state, paused) {
+        case (.active, true):
+            await pause()
+            return .changed
+        case (.paused, false):
+            resume()
+            return .changed
+        case (.active, false), (.paused, true):
+            return .unchanged
+        default:
+            return nil
+        }
+    }
+}

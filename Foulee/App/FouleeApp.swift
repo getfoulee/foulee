@@ -195,6 +195,9 @@ struct FouleeApp: App {
     // Once-gated: `FouleeApp` can be constructed more than once, and a second
     // observer would overwrite the handler slot the first one installed.
     private static let startMirrorObserverOnce: Void = {
+        // The Lock Screen's « Pause » reaches the wrist's outing (#1317),
+        // also when that button is what woke the app.
+        OutingPauseControl.shared.register(MirroredSessionStore.shared)
         Task { @MainActor in
             await MirroredSessionStore.shared.observe { store in
                 await MirroredLiveActivity.shared.reflect(store)

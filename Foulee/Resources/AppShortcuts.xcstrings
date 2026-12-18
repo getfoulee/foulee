@@ -61,6 +61,26 @@
         }
       }
     },
+    "Mets ma sortie en pause dans ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause my outing in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mets ma séance en pause dans ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause my session in ${applicationName}"
+          }
+        }
+      }
+    },
     "Où j'en suis aujourd'hui avec ${applicationName}" : {
       "localizations" : {
         "en" : {
@@ -77,6 +97,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where am I at in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Pause dans ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Reprends ma sortie dans ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume my outing in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Reprends ma séance dans ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume my session in ${applicationName}"
           }
         }
       }

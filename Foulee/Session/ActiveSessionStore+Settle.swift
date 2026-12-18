@@ -78,6 +78,7 @@ extension ActiveSessionStore {
             hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
         )
         attributes.minutesBefore = minutesBefore
+        attributes.offersPause = true
         return attributes
     }
 
