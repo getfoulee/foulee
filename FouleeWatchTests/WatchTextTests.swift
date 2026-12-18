@@ -23,8 +23,8 @@ struct WatchTextTests {
 
     @Test("A label reads in the locale's language")
     func language() {
-        #expect(text("Terminer", in: french) == "Terminer")
-        #expect(text("Terminer", in: american) == "Finish")
+        #expect(text("Arrêter", in: french) == "Arrêter")
+        #expect(text("Arrêter", in: american) == "Stop")
         #expect(text("J'ai bu", in: american) == "Had a glass")
     }
 

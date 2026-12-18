@@ -192,7 +192,7 @@ home back after a minute without news (fifteen when paused), or at once with
 **The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): violet says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
 - The home's top card has one main button and the other starts as links; when it scrolls away, a capsule keeps « Démarrer » at the bottom. The « Ta journée » widget starts the last sport and logs a glass.
 - During an outing, the ring counts down to the goal (« 9 min avant ton objectif »), on the Lock Screen too, and the block under the duration leads with the sport's own figure: the live pace on foot, the climb on a hike, the speed on a bike, the estimated calories in a gym. « Arrêter » is held about a second.
-- The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « Terminer » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every outing of the week or the month.
+- The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « OK » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every outing of the week or the month.
 
 **The watch answers every gesture** ([ADR 0034](docs/adr/0034-audit-ux-montre.md), French):
 - « Démarrer » turns into « Démarrage… » with a spinner and a tap on the wrist; a failed start says why just above the button.

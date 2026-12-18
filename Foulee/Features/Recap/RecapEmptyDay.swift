@@ -48,7 +48,7 @@ struct RecapEmptyDay: View {
                         .foregroundStyle(.secondary)
                 }
                 if ring.minutes >= goalMinutes, ring.minutes > 0 {
-                    Label("Objectif tenu", systemImage: FouleeIcon.check)
+                    Label("Objectif atteint", systemImage: FouleeIcon.check)
                         .font(FouleeFont.footnote.weight(.semibold))
                         .foregroundStyle(FouleeColor.success)
                 }

@@ -490,12 +490,42 @@
         }
       }
     },
+    "Choisis l'exercice de la série que tu viens de faire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the exercise of the set you just did"
+          }
+        }
+      }
+    },
+    "Choisis l'exercice suivant, sans repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the next exercise, without a rest"
+          }
+        }
+      }
+    },
     "Commencer une séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a session"
+          }
+        }
+      }
+    },
+    "Continuer la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the session"
           }
         }
       }
@@ -536,6 +566,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide"
+          }
+        }
+      }
+    },
+    "Nommer la série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the set"
           }
         }
       }
@@ -1442,16 +1482,6 @@
         }
       }
     },
-    "Terminer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish"
-          }
-        }
-      }
-    },
     "Ton parcours apparaîtra dès les premiers points GPS." : {
       "localizations" : {
         "en" : {
@@ -1658,26 +1688,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Choisir l'exercice" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the exercise"
-          }
-        }
-      }
-    },
-    "Nomme la série que tu viens de faire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Names the set you just did"
           }
         }
       }
@@ -2172,26 +2182,6 @@
         }
       }
     },
-    "Autre exercice" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other exercise"
-          }
-        }
-      }
-    },
-    "Passe à un autre exercice sans repos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moves on to another exercise without a rest"
-          }
-        }
-      }
-    },
     "Série %lld terminée" : {
       "localizations" : {
         "en" : {
@@ -2538,16 +2528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing will be saved in Health."
-          }
-        }
-      }
-    },
-    "Poursuivre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep going"
           }
         }
       }

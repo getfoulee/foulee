@@ -377,12 +377,12 @@
         }
       }
     },
-    "%@ : %lld minutes, objectif tenu" : {
+    "%@ : %lld minutes, objectif atteint" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %#@minutes@, goal met"
+            "value" : "%1$@: %#@minutes@, goal reached"
           },
           "substitutions" : {
             "minutes" : {
@@ -410,7 +410,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %#@minutes@, objectif tenu"
+            "value" : "%1$@ : %#@minutes@, objectif atteint"
           },
           "substitutions" : {
             "minutes" : {
@@ -1032,6 +1032,16 @@
         }
       }
     },
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Reprend la séance en pause, sans déverrouiller l'iPhone." : {
       "localizations" : {
         "en" : {
@@ -1108,6 +1118,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speed being worked out"
+          }
+        }
+      }
+    },
+    "· objectif atteint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· goal reached"
           }
         }
       }
@@ -4697,7 +4717,7 @@
         }
       }
     },
-    "Mesurée par ta Apple Watch" : {
+    "Mesurée par ton Apple Watch" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4937,16 +4957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily goal"
-          }
-        }
-      }
-    },
-    "Objectif tenu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal met"
           }
         }
       }
@@ -5777,16 +5787,6 @@
         }
       }
     },
-    "Repartir" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go again"
-          }
-        }
-      }
-    },
     "Reporter le rappel ou activer les rappels" : {
       "localizations" : {
         "en" : {
@@ -6241,16 +6241,6 @@
         }
       }
     },
-    "Terminer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish"
-          }
-        }
-      }
-    },
     "Terminer l'installation" : {
       "localizations" : {
         "en" : {
@@ -6425,18 +6415,12 @@
         }
       }
     },
-    "Tu es le plus régulier le %@ (%lld %%)" : {
+    "Ton jour le plus régulier : le %@ (%lld %%)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re most consistent on %1$@s (%2$lld %%)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tu es le plus régulier le %1$@ (%2$lld %%)"
+            "value" : "Your most consistent day: %1$@ (%2$lld %%)"
           }
         }
       }
@@ -6919,16 +6903,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· %@ L a day on average"
-          }
-        }
-      }
-    },
-    "· objectif tenu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "· goal met"
           }
         }
       }
