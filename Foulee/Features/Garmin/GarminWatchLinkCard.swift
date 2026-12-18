@@ -18,7 +18,7 @@ struct GarminWatchLinkCard: View {
                 .font(FouleeFont.headline)
             Text("""
                 Pour suivre une séance de la montre sur l'iPhone, noter « J'ai bu » depuis la montre \
-                et y voir ta série, choisis ta montre dans Garmin Connect.
+                et y voir tes jours d'affilée, choisis ta montre dans Garmin Connect.
                 """)
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)

@@ -18,7 +18,7 @@ module HomeFormat {
         return text + " / " + SnapshotFormat.groupDigits(goal, separator);
     }
 
-    //! "12 j de série", "12-day streak"
+    //! "12 j d'affilée", "12-day streak"
     function streak(days as Number) as String {
         return Lang.format(WatchUi.loadResource($.Rez.Strings.StreakDays) as String, [days]);
     }

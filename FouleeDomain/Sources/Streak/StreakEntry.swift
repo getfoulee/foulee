@@ -33,7 +33,7 @@ nonisolated public struct StreakEntry: Sendable {
     /// « 12 j d'affilée », or « 30+ j d'affilée ».
     public var inARowText: String { StreakText.inARow(streak, isAtLeast: isAtLeast) }
 
-    /// « Série de 12 jours », or « Série d'au moins 30 jours ».
+    /// « 12 jours d'affilée », or « Au moins 30 jours d'affilée ».
     public var spokenText: String { spokenStreakText(days: streak, isAtLeast: isAtLeast) }
 
     public static let placeholder = StreakEntry(date: .now, streak: 0)

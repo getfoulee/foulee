@@ -65,7 +65,7 @@ struct WatchSessionDayPage: View {
                 .foregroundStyle(FouleeColor.flame)
             Text(verbatim: StreakText.figure(today.streak, isAtLeast: today.streakIsAtLeast))
                 .scaledNumericFont(size: 24, weight: .bold)
-            Text("j de série")
+            Text("j d'affilée")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

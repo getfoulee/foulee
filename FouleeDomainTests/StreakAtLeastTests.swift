@@ -22,7 +22,7 @@ struct StreakAtLeastTests {
         #expect(StreakText.figure(30, isAtLeast: true) == "30+")
         #expect(StreakText.days(30, isAtLeast: true, locale: french) == "30+ j")
         #expect(StreakText.inARow(30, isAtLeast: true, locale: french) == "30+ j d'affilée")
-        #expect(spokenStreakText(days: 30, isAtLeast: true, locale: french) == "Série d'au moins 30 jours")
+        #expect(spokenStreakText(days: 30, isAtLeast: true, locale: french) == "Au moins 30 jours d'affilée")
         #expect(StreakText.days(30, isAtLeast: true, locale: american) == "30+ days")
         #expect(spokenStreakText(days: 30, isAtLeast: true, locale: american) == "At least a 30-day streak")
     }

@@ -87,7 +87,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .noData:
             kitText("Rien n'est enregistré dans Santé sur cette période. Vérifie que Foulée peut lire tes données dans Santé.")
         case .historyLimited:
-            kitText("Santé ne partage qu'une partie de ton historique : ta série et ton record peuvent être plus longs.")
+            kitText("Santé ne partage qu'une partie de ton historique : ta suite de jours et ton record peuvent être plus longs.")
         }
     }
 }

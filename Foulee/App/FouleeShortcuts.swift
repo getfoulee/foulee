@@ -37,7 +37,7 @@ struct FouleeShortcuts: AppShortcutsProvider {
             phrases: [
                 "Où j'en suis dans \(.applicationName)",
                 "Où j'en suis aujourd'hui avec \(.applicationName)",
-                "Ma série \(.applicationName)"
+                "Mes jours d'affilée dans \(.applicationName)"
             ],
             shortTitle: "Où j'en suis aujourd'hui",
             systemImageName: "flame.fill"
