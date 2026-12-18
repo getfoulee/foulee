@@ -77,6 +77,7 @@ nonisolated struct TodayWidgetPublication {
             // « Ta journée » says what the home's top card says (#1216).
             walkWindowMinutes: shown.walkWindowMinutes,
             weatherText: shown.weatherText,
+            weatherSky: shown.weather.isAvailable ? shown.weather.sky : nil,
             startActivity: startActivity
         )
         if let carried {
