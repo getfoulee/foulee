@@ -7,12 +7,15 @@ import WidgetKit
 
 /// Which daily stat a configurable Stat widget shows. Picked per-widget, so
 /// the user can drop one as a step "pedometer" and others for distance,
-/// calories or activity minutes.
+/// calories or activity minutes — or both goals as two rings, which was the
+/// separate « Aujourd'hui » widget until #1319.
 nonisolated enum StatMetric: String, AppEnum {
     case steps
     case minutes
     case distance
     case calories
+    /// Steps and activity minutes against their goals, as two rings.
+    case stepsAndMinutes
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation {
         TypeDisplayRepresentation(name: "Statistique")
@@ -23,19 +26,22 @@ nonisolated enum StatMetric: String, AppEnum {
             .steps: DisplayRepresentation(title: "Pas"),
             .minutes: DisplayRepresentation(title: "Activité"),
             .distance: DisplayRepresentation(title: "Distance à pied"),
-            .calories: DisplayRepresentation(title: "Calories")
+            .calories: DisplayRepresentation(title: "Calories"),
+            .stepsAndMinutes: DisplayRepresentation(title: "Pas et minutes d'activité")
         ]
     }
 
     /// The kit's metric behind this case, which holds its symbol, its source
     /// and every way of writing its figure (#721). The cases themselves stay
     /// here: an App Intent's display names must be literals in its own target.
-    var metricID: MetricID {
+    /// The two rings are no single metric: `nil`.
+    var metricID: MetricID? {
         switch self {
         case .steps: .steps
         case .minutes: .minutes
         case .distance: .distance
         case .calories: .calories
+        case .stepsAndMinutes: nil
         }
     }
 }
@@ -56,6 +62,8 @@ nonisolated struct StatEntry: TimelineEntry {
     /// When the value was actually read (HealthKit or snapshot) — shown as a
     /// live relative stamp so staleness is visible without a reload.
     let fetchedAt: Date
+    /// Both goals, drawn as rings, when the widget shows `.stepsAndMinutes`.
+    var day: TodayEntry?
 
     var relevance: TimelineEntryRelevance? {
         TimelineEntryRelevance(score: WidgetTimelineBuilder.relevanceScore(at: date))
@@ -92,7 +100,8 @@ nonisolated struct StatProvider: AppIntentTimelineProvider {
         // at 00:00 without a reload, so the stat never shows yesterday.
         let reset = StatEntry(
             date: midnight, metric: configuration.metric,
-            value: 0, goal: entries.first?.goal ?? 0, fetchedAt: midnight
+            value: 0, goal: entries.first?.goal ?? 0, fetchedAt: midnight,
+            day: configuration.metric.metricID == nil ? .reset(at: midnight, goals: snapshot) : nil
         )
         entries.append(reset)
         return Timeline(entries: entries, policy: .after(nextRefresh))
@@ -113,10 +122,16 @@ nonisolated struct StatProvider: AppIntentTimelineProvider {
         goals snapshot: WidgetSnapshot,
         fetchedAt: Date
     ) -> StatEntry {
-        StatEntry(
+        guard let metricID = metric.metricID else {
+            return StatEntry(
+                date: value.date, metric: metric, value: 0, goal: 0, fetchedAt: fetchedAt,
+                day: TodayEntry(projecting: value, goals: snapshot, fetchedAt: fetchedAt)
+            )
+        }
+        return StatEntry(
             date: value.date, metric: metric,
-            value: metric.metricID.value(at: value),
-            goal: metric.metricID.gaugeGoal(stepsGoal: snapshot.stepsGoal, minutesGoal: snapshot.minutesGoal),
+            value: metricID.value(at: value),
+            goal: metricID.gaugeGoal(stepsGoal: snapshot.stepsGoal, minutesGoal: snapshot.minutesGoal),
             fetchedAt: fetchedAt
         )
     }
@@ -132,16 +147,30 @@ struct StatWidget: Widget {
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Statistique Foulée")
-        .description("Une donnée du jour : pas, activité, distance ou calories.")
+        .description("Une donnée du jour, ou tes pas et tes minutes d'activité en anneaux.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }
 
+/// The rings of both goals, or the one figure picked.
 struct StatWidgetView: View {
+    let entry: StatEntry
+
+    var body: some View {
+        if let day = entry.day {
+            TodayProgressView(entry: day)
+        } else if let metric = entry.metric.metricID {
+            StatFigureView(entry: entry, metric: metric)
+        }
+    }
+}
+
+private struct StatFigureView: View {
     @Environment(\.widgetFamily) private var systemFamily
     @Environment(\.drawnWidgetFamily) private var drawnFamily
     private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: StatEntry
+    let metric: MetricID
 
     var body: some View {
         content.widgetSummary(summaryLabel, value: spokenValue, fetchedAt: showsStamp ? entry.fetchedAt : nil)
@@ -160,13 +189,12 @@ struct StatWidgetView: View {
     /// The families that draw a `FreshnessStamp`, which VoiceOver then reads.
     private var showsStamp: Bool { family == .accessoryRectangular || family == .systemSmall }
 
-    private var summaryLabel: Text { Text(entry.metric.metricID.title) }
+    private var summaryLabel: Text { Text(metric.title) }
 
     /// « 8 240 pas sur 10 000 pas », « 4,2 kilomètres »: « 4,2k » and
     /// « 8 240 / 10 000 » are read as written (issue #601).
     private var spokenValue: String {
-        let metric = entry.metric.metricID
-        return hasGoal ? metric.spokenText(entry.value, goal: entry.goal) : metric.spokenText(entry.value)
+        hasGoal ? metric.spokenText(entry.value, goal: entry.goal) : metric.spokenText(entry.value)
     }
 
     private var circular: some View {
@@ -242,12 +270,12 @@ struct StatWidgetView: View {
     private var hasGoal: Bool { entry.goal > 0 }
     private var progress: Double { entry.goal > 0 ? min(entry.value / entry.goal, 1) : 0 }
 
-    private var icon: String { entry.metric.metricID.glyph }
+    private var icon: String { metric.glyph }
 
     /// The value and its unit, one phrase per metric so the unit is translated
     /// with the number around it.
     private var inlineText: LocalizedStringResource {
-        switch entry.metric {
+        switch metric {
         case .steps: "\(valueText) pas"
         case .minutes: "\(valueText) min"
         case .distance: "\(valueText) km"
@@ -256,7 +284,7 @@ struct StatWidgetView: View {
     }
 
     private var label: LocalizedStringResource {
-        switch entry.metric {
+        switch metric {
         case .steps: "pas aujourd'hui"
         case .minutes: "min d'activité"
         case .distance: "kilomètres"
@@ -264,10 +292,10 @@ struct StatWidgetView: View {
         }
     }
 
-    private var tint: Color { entry.metric.metricID.brightTint }
+    private var tint: Color { metric.brightTint }
 
-    private var valueText: String { entry.metric.metricID.formatted(entry.value) }
-    private var goalText: String { entry.metric.metricID.formatted(entry.goal) }
+    private var valueText: String { metric.formatted(entry.value) }
+    private var goalText: String { metric.formatted(entry.goal) }
     /// Shorter form for the tight Lock Screen circle (e.g. `4,2k`).
-    private var compactValue: String { entry.metric.metricID.compactText(entry.value) }
+    private var compactValue: String { metric.compactText(entry.value) }
 }

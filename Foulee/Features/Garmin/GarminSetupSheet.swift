@@ -38,11 +38,9 @@ struct GarminSetupSheet: View {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
                         header
-                        GarminWatchLinkCard()
                         stepsCard
-                        verifyCard
-                        caveatsCard
-                        labelsNote
+                        GarminWatchLinkCard()
+                        moreCard
                     }
                     .screenColumn()
                     .padding(.top, 24)
@@ -61,11 +59,8 @@ struct GarminSetupSheet: View {
                 .accessibilityHidden(true)
             Text("J'ai une montre Garmin")
                 .font(FouleeFont.largeTitle)
-            Text("""
-                Une seule chose à obtenir : que Garmin Connect ait le droit d'écrire dans Santé. \
-                Foulée y lit ensuite tes données comme celles d'une Apple Watch — rien ne passe \
-                par un serveur. La connexion se lance depuis Garmin Connect.
-                """)
+                .accessibilityAddTraits(.isHeader)
+            Text("Donne à Garmin Connect le droit d'écrire dans Santé : Foulée y lit ensuite tes données, sans serveur.")
                 .font(FouleeFont.body)
                 .foregroundStyle(.secondary)
         }
@@ -94,89 +89,84 @@ struct GarminSetupSheet: View {
         .fouleeGlass(cornerRadius: 22)
     }
 
-    /// Santé, demoted to verify/repair. Apple lists an app here as soon as it
+    /// What helps only when something goes wrong, folded (#1319): the steps
+    /// above are all a first connection needs.
+    ///
+    /// Santé is the verify/repair path. Apple lists an app there as soon as it
     /// has *asked* for access, whatever the answer was — so absence is not a
-    /// bug, it is the signal that the Garmin Connect step above never ran. That
-    /// asymmetry is what misled the owner; it is spelled out rather than implied.
-    private var verifyCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Vérifier ou réparer, côté Santé")
-                .font(FouleeFont.headline)
-            Text("""
-                Santé → Résumé → ta photo en haut à droite → sous « Confidentialité », « Apps » → \
-                « Connect ». Attention : l'entrée porte ce nom-là, donc elle est classée à la \
-                lettre C, pas à G — c'est ce qui fait chercher en vain. Tu y retrouves les mêmes catégories, à cocher \
-                ou décocher quand tu veux.
-                """)
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
-            Text("""
-                Garmin Connect n'apparaît dans cette liste qu'une fois la connexion établie : une app \
-                y entre quand elle a demandé l'accès, jamais avant. Donc pas dans la liste = la \
-                connexion n'a jamais été faite, commence par Garmin Connect ci-dessus. Dans la liste = \
-                tout se règle là, même si tu avais répondu « Ne pas autoriser ».
-                """)
-                .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fouleeGlass(cornerRadius: 22)
-    }
-
-    /// The two honest caveats — both are Garmin behaviours Foulée can't fix,
-    /// and knowing them up front avoids reading them as app bugs.
-    private var caveatsCard: some View {
+    /// bug, it is the signal that the Garmin Connect step never ran. That
+    /// asymmetry is what misled the owner; it is spelled out rather than
+    /// implied. The two caveats are Garmin behaviours Foulée can't fix, and
+    /// knowing them avoids reading them as app bugs.
+    private var moreCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            caveat(
-                icon: FouleeIcon.history,
-                title: "Deux semaines d'historique",
-                detail: """
+            fold("Vérifier ou réparer, côté Santé", icon: FouleeIcon.heart) {
+                detail("""
+                    Santé → Résumé → ta photo en haut à droite → sous « Confidentialité », « Apps » → \
+                    « Connect ». L'entrée est classée à la lettre C, pas à G. Tu y coches ou décoches \
+                    les catégories quand tu veux.
+                    """)
+                detail("""
+                    Pas dans la liste : la connexion n'a jamais été faite, commence par Garmin Connect. \
+                    Dans la liste : tout se règle là, même si tu avais répondu « Ne pas autoriser ».
+                    """)
+            }
+            Divider()
+            fold("Deux semaines d'historique", icon: FouleeIcon.history) {
+                detail("""
                     À l'activation, Santé importe tes données Garmin des deux semaines précédentes. \
                     Plus ancien que ça, ton historique ne remonte pas.
-                    """
-            )
-            caveat(
-                icon: FouleeIcon.sync,
-                title: "Garmin Connect doit être ouverte",
-                detail: """
-                    Le transfert vers Santé n'a lieu que quand l'app est au premier plan. Fermée, il se \
-                    met en pause et ne reprend qu'à la synchro suivante. Compte quelques minutes \
-                    (environ 5) avant de voir tes données dans Foulée — ce n'est pas instantané. \
-                    Journée en retard ? Ouvre Garmin Connect et laisse-la ouverte un moment.
-                    """
-            )
+                    """)
+            }
+            Divider()
+            fold("Garmin Connect doit être ouverte", icon: FouleeIcon.sync) {
+                detail("""
+                    Le transfert vers Santé n'a lieu que quand l'app est au premier plan. Compte environ \
+                    5 minutes avant de voir tes données dans Foulée. Journée en retard ? Ouvre Garmin \
+                    Connect et laisse-la ouverte un moment.
+                    """)
+            }
+            Divider()
+            fold("Les menus ont un autre nom ?", icon: FouleeIcon.help) {
+                detail("""
+                    Les libellés de Garmin Connect changent d'une version à l'autre — « Applications \
+                    connectées » s'est déjà appelé « Applications tierces ». Le chemin, lui, ne bouge pas : \
+                    les paramètres, puis les applications connectées.
+                    """)
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fouleeGlass(cornerRadius: 22)
     }
 
-    private func caveat(icon: String, title: LocalizedStringResource, detail: LocalizedStringResource) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .scaledSystemFont(size: 18, weight: .semibold)
-                .foregroundStyle(FouleeColor.warning)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(FouleeFont.headline)
-                Text(detail)
-                    .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+    private func fold(
+        _ title: LocalizedStringResource,
+        icon: String,
+        @ViewBuilder content: () -> some View
+    ) -> some View {
+        let folded = content()
+        return DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) { folded }
+                .padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            Label {
+                Text(title).font(FouleeFont.headline).foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: icon)
+                    .scaledSystemFont(size: 18, weight: .semibold)
+                    .foregroundStyle(FouleeColor.accentMid)
             }
         }
+        .tint(.secondary)
     }
 
-    private var labelsNote: some View {
-        Text("""
-            Les libellés de Garmin Connect changent d'une version à l'autre — « Applications \
-            connectées » s'est déjà appelé « Applications tierces ». Le chemin, lui, ne bouge pas : \
-            les paramètres, puis les applications connectées.
-            """)
-            .font(FouleeFont.caption)
+    private func detail(_ text: LocalizedStringResource) -> some View {
+        Text(text)
+            .font(FouleeFont.footnote)
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

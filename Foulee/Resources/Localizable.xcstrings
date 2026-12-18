@@ -1407,16 +1407,6 @@
         }
       }
     },
-    "Compris" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Got it"
-          }
-        }
-      }
-    },
     "Confidentialité" : {
       "localizations" : {
         "en" : {
@@ -2447,16 +2437,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stroll"
-          }
-        }
-      }
-    },
-    "C'est noté" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Got it"
           }
         }
       }
@@ -4207,16 +4187,6 @@
         }
       }
     },
-    "Garmin Connect n'apparaît dans cette liste qu'une fois la connexion établie : une app y entre quand elle a demandé l'accès, jamais avant. Donc pas dans la liste = la connexion n'a jamais été faite, commence par Garmin Connect ci-dessus. Dans la liste = tout se règle là, même si tu avais répondu « Ne pas autoriser »." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Garmin Connect only appears in this list once the connection is made: an app gets there when it has asked for access, never before. So not in the list = the connection was never made, start with Garmin Connect above. In the list = everything is set there, even if you answered “Don’t Allow”."
-          }
-        }
-      }
-    },
     "Glacial" : {
       "localizations" : {
         "en" : {
@@ -4521,16 +4491,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The workout reminder comes 10 minutes before it starts."
-          }
-        }
-      }
-    },
-    "Le transfert vers Santé n'a lieu que quand l'app est au premier plan. Fermée, il se met en pause et ne reprend qu'à la synchro suivante. Compte quelques minutes (environ 5) avant de voir tes données dans Foulée — ce n'est pas instantané. Journée en retard ? Ouvre Garmin Connect et laisse-la ouverte un moment." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The transfer to Health only happens while the app is in the foreground. Closed, it pauses and only resumes at the next sync. Allow a few minutes (about 5) before your data shows in Foulée — it isn’t instant. Day lagging behind? Open Garmin Connect and leave it open for a while."
           }
         }
       }
@@ -5889,16 +5849,6 @@
         }
       }
     },
-    "Santé → Résumé → ta photo en haut à droite → sous « Confidentialité », « Apps » → « Connect ». Attention : l'entrée porte ce nom-là, donc elle est classée à la lettre C, pas à G — c'est ce qui fait chercher en vain. Tu y retrouves les mêmes catégories, à cocher ou décocher quand tu veux." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Health → Summary → your picture at the top right → under “Privacy”, “Apps” → “Connect”. Careful: that is the entry’s name, so it is filed under C, not G — which is why people look in vain. You’ll find the same categories there, to turn on or off whenever you like."
-          }
-        }
-      }
-    },
     "Semaine" : {
       "localizations" : {
         "en" : {
@@ -6449,16 +6399,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A quiet stretch. The next one will be it!"
-          }
-        }
-      }
-    },
-    "Une seule chose à obtenir : que Garmin Connect ait le droit d'écrire dans Santé. Foulée y lit ensuite tes données comme celles d'une Apple Watch — rien ne passe par un serveur. La connexion se lance depuis Garmin Connect." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Just one thing to get: Garmin Connect allowed to write to Health. Foulée then reads your data there like an Apple Watch’s — nothing goes through a server. The connection starts from Garmin Connect."
           }
         }
       }
@@ -8175,6 +8115,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It draws your route on the map. iOS will ask for it; without it, your workout still counts."
+          }
+        }
+      }
+    },
+    "Donne à Garmin Connect le droit d'écrire dans Santé : Foulée y lit ensuite tes données, sans serveur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give Garmin Connect the right to write to Health: Foulée then reads your data there, with no server."
+          }
+        }
+      }
+    },
+    "Santé → Résumé → ta photo en haut à droite → sous « Confidentialité », « Apps » → « Connect ». L'entrée est classée à la lettre C, pas à G. Tu y coches ou décoches les catégories quand tu veux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health → Summary → your picture at the top right → under “Privacy”, “Apps” → “Connect”. The entry is filed under C, not G. You turn the categories on or off there whenever you like."
+          }
+        }
+      }
+    },
+    "Pas dans la liste : la connexion n'a jamais été faite, commence par Garmin Connect. Dans la liste : tout se règle là, même si tu avais répondu « Ne pas autoriser »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in the list: the connection was never made, start with Garmin Connect. In the list: everything is set there, even if you answered “Don’t Allow”."
+          }
+        }
+      }
+    },
+    "Le transfert vers Santé n'a lieu que quand l'app est au premier plan. Compte environ 5 minutes avant de voir tes données dans Foulée. Journée en retard ? Ouvre Garmin Connect et laisse-la ouverte un moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transfer to Health only happens while the app is in the foreground. Allow about 5 minutes before your data shows in Foulée. Day lagging behind? Open Garmin Connect and leave it open for a while."
+          }
+        }
+      }
+    },
+    "Les menus ont un autre nom ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menus named differently?"
           }
         }
       }

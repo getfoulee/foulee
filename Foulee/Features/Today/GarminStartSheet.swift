@@ -13,6 +13,7 @@ struct GarminStartSheet: View {
             Text("Sur ta \(watchName)")
                 .font(FouleeFont.title2)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.trailing, 48)
             Text("Ta montre mesure mieux ta sortie : cardio et parcours. L'iPhone ne peut pas la lancer à ta place.")
                 .font(FouleeFont.callout)
                 .foregroundStyle(.secondary)
@@ -23,7 +24,6 @@ struct GarminStartSheet: View {
                 step(3, "Ta sortie s'affiche ici, avec l'heure de sa dernière mise à jour")
             }
             Spacer(minLength: 0)
-            SecondaryButton(title: "Compris", systemIcon: nil, action: onClose)
         }
         .screenColumn()
         .padding(.top, 28)
