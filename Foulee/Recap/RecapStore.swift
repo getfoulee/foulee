@@ -143,6 +143,7 @@ final class RecapStore {
     func content(for period: RecapPeriod) -> RecapPeriodContent? {
         if let cached = cache[period] { return cached }
         guard let source else { return nil }
+        let outings = OutingDay.days(in: period, from: source.inputs.workouts)
         let content = RecapPeriodContent(
             recap: Recap.make(
                 period: period,
@@ -150,11 +151,21 @@ final class RecapStore {
                 goalMinutes: source.goalMinutes,
                 activeDays: source.activeDays
             ),
-            outings: OutingDay.days(in: period, from: source.inputs.workouts),
+            outings: outings,
+            headlines: Self.headlines(of: outings.flatMap(\.workouts)),
             water: source.water.map { RecapWater.make(period: period, series: $0.series, goalML: $0.goalML) }
         )
         cache[period] = content
         return content
+    }
+
+    /// Each outing's figures under its name (#1340), with the sets the watch
+    /// sent: worked out with the period, not by each row of the list.
+    private static func headlines(of workouts: [WorkoutSummary]) -> [WorkoutSummary.ID: [SessionFigure]] {
+        Dictionary(
+            workouts.map { ($0.id, SessionFigures.headline(of: $0, details: SessionDetailStore.details(of: $0.outingLegs))) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     /// The outings of the last read `outing` can be merged with (issue #552).
@@ -246,6 +257,8 @@ struct RecapPeriodContent {
     let recap: Recap
     /// The period's days with their outings, in the order of the recap's days.
     let outings: [OutingDay]
+    /// Each outing's figures under its name in the list, by outing.
+    let headlines: [WorkoutSummary.ID: [SessionFigure]]
     /// `nil` while hydration is off, or when the water could not be read.
     let water: RecapWater?
 }

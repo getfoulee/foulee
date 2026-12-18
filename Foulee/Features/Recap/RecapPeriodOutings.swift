@@ -8,6 +8,8 @@ import SwiftUI
 /// day picked on the rings stands out, and the list scrolls to it.
 struct RecapPeriodOutings: View {
     let outings: PeriodOutings
+    /// Each outing's figures, worked out with the period (#1340).
+    let headlines: [WorkoutSummary.ID: [SessionFigure]]
     let recap: Recap
     let selectedDay: Date?
 
@@ -38,7 +40,7 @@ struct RecapPeriodOutings: View {
                     dayHeader(day)
                     ForEach(day.workouts) { workout in
                         NavigationLink(value: workout) {
-                            RecapOutingRow(workout: workout)
+                            RecapOutingRow(workout: workout, headline: headlines[workout.id] ?? [])
                         }
                         .buttonStyle(.pressable)
                     }
@@ -92,10 +94,10 @@ struct RecapPeriodOutings: View {
 /// duration, its hour and figures (#905), and its portions as a bar (#1215).
 struct RecapOutingRow: View {
     let workout: WorkoutSummary
+    /// Its figures with the sets the watch sent, read by the store (#1340).
+    let headline: [SessionFigure]
 
     var body: some View {
-        // Read once for the text and its spoken twin (#1041).
-        let headline = SessionFigures.headline(of: workout, details: SessionDetailStore.details(of: workout.outingLegs))
         let tint = workout.activity.tint
         HStack(alignment: .top, spacing: 12) {
             RoundedRectangle(cornerRadius: 12, style: .continuous)

@@ -27,7 +27,7 @@ struct FinishedSessionView: View {
                 VStack(spacing: 16) {
                     header
                     if session.activity.sport.descriptor.tracksRoute, route.count > 1 {
-                        WorkoutDetailRouteMap(route: [segment], legs: [session.summary], height: 190)
+                        WorkoutDetailRouteMap(drawing: .init(route: [segment], legs: [session.summary]), height: 190)
                     }
                     figures
                     if let goal { FinishedGoalCard(goal: goal) }

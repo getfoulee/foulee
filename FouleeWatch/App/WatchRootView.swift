@@ -17,6 +17,9 @@ struct WatchRootView: View {
     @State private var showsWelcome: Bool? = WatchRootView.welcomeWithoutHealth()
     /// A free strength session waiting for its first set (#949).
     @State private var strengthWaitingForStart: SessionActivity?
+    /// When the phone's session was last checked: the idle route reads it at
+    /// this date, moved on only when what it shows would change.
+    @State private var phoneCheckedAt = Date.now
     private let pendingStart = WatchPendingStart.shared
     /// A session that outlived the app, to pick up (issue #554).
     private let recovery = WatchWorkoutRecovery.shared
@@ -28,29 +31,25 @@ struct WatchRootView: View {
         Group {
             switch store.state {
             case .idle:
-                // Re-read on a timer, not only on a redraw: a phone gone quiet
-                // gives the home back without a touch (#1008).
-                TimelineView(.periodic(from: .now, by: 10)) { context in
-                    if let snapshot = phoneSession.shown(at: context.date) {
-                        WatchPhoneSessionPager(
-                            snapshot: snapshot,
-                            isSending: phoneSession.isSending,
-                            errorMessage: phoneSession.errorMessage,
-                            onCommand: { command in Task { await phoneSession.send(command) } },
-                            onHide: phoneSession.isQuiet(at: context.date) ? { phoneSession.hide() } : nil
-                        )
-                    } else if showsWelcome == true {
-                        WatchWelcomeView {
-                            WatchWelcome.markSeen()
-                            showsWelcome = false
-                        }
-                    } else if showsWelcome == nil {
-                        // A new install only, for as long as Santé takes: the
-                        // home would raise Santé's sheet before the welcome.
-                        ProgressView()
-                    } else {
-                        idleScreen
+                if let snapshot = phoneSession.shown(at: phoneCheckedAt) {
+                    WatchPhoneSessionPager(
+                        snapshot: snapshot,
+                        isSending: phoneSession.isSending,
+                        errorMessage: phoneSession.errorMessage,
+                        onCommand: { command in Task { await phoneSession.send(command) } },
+                        onHide: phoneSession.isQuiet(at: phoneCheckedAt) ? { phoneSession.hide() } : nil
+                    )
+                } else if showsWelcome == true {
+                    WatchWelcomeView {
+                        WatchWelcome.markSeen()
+                        showsWelcome = false
                     }
+                } else if showsWelcome == nil {
+                    // A new install only, for as long as Santé takes: the
+                    // home would raise Santé's sheet before the welcome.
+                    ProgressView()
+                } else {
+                    idleScreen
                 }
             case .active(let metrics):
                 WatchSessionPager(
@@ -109,6 +108,18 @@ struct WatchRootView: View {
                     onRetry: { Task { await store.retrySave() } },
                     onDone: { store.reset() }
                 )
+            }
+        }
+        // Re-read on a timer, not only on a redraw: a phone gone quiet gives
+        // the home back without a touch (#1008). Only the check runs every
+        // 10 s; the home is drawn again when its answer changes (#1340).
+        .background {
+            if store.state == .idle {
+                TimelineView(.periodic(from: .now, by: 10)) { context in
+                    Color.clear.onChange(of: PhoneSessionCheck(phoneSession, at: context.date), initial: true) {
+                        phoneCheckedAt = context.date
+                    }
+                }
             }
         }
         .animation(.easeOut(duration: 0.25), value: store.state)
@@ -313,5 +324,26 @@ struct WatchRootView: View {
         syncedTo defaults: UserDefaults = WatchSyncStore.sharedDefaults
     ) -> SportChoice.Resolved {
         SportChoice.synced(from: defaults)
+    }
+}
+
+/// What the idle route shows of the phone's session at a date: the session or
+/// the home, and « Masquer » or not. The phone's last word counts too, so a
+/// late one is judged at the date it was checked, not at an older check.
+private struct PhoneSessionCheck: Equatable {
+    let sentAt: Date?
+    let isShown: Bool
+    let isQuiet: Bool
+
+    init(_ session: WatchPhoneSession, at date: Date) {
+        sentAt = session.snapshot?.sentAt
+        isShown = session.shown(at: date) != nil
+        isQuiet = session.isQuiet(at: date)
+    }
+
+    // Written out: Periphery takes fields read only by a synthesized `==`
+    // for assign-only.
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.sentAt == rhs.sentAt && lhs.isShown == rhs.isShown && lhs.isQuiet == rhs.isQuiet
     }
 }
