@@ -19,4 +19,16 @@ nonisolated extension SessionActivity {
         case .downhillSkiing, .crossCountrySkiing, .snowboarding: ActivityPalette.snow
         }
     }
+
+    /// The same colour on small text — the sport's name over a live outing
+    /// (#1337): deeper in light mode, where the walk's cyan, the run's orange
+    /// and the hike's green fall under the 4.5:1 text needs.
+    public var labelTint: Color {
+        switch self {
+        case .walking, .downhillSkiing, .crossCountrySkiing, .snowboarding: ReadablePalette.cyanText
+        case .running, .trailRunning, .indoorRunning: ReadablePalette.orangeText
+        case .hiking: ReadablePalette.greenText
+        default: tint
+        }
+    }
 }
