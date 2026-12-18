@@ -1,6 +1,6 @@
 # ADR 0026 — Une app fluide : dernier état connu, emplacements réservés, un seul vocabulaire haptique
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12). Les retours de la montre (démarrage, enregistrement en fond, eau) : voir [ADR 0034](0034-audit-ux-montre.md).
 - **Issues** : épic [#908](https://github.com/getfoulee/foulee/issues/908) — [#909](https://github.com/getfoulee/foulee/issues/909) à [#921](https://github.com/getfoulee/foulee/issues/921)
 - **Complète** : ADR 0008 (interface montre), ADR 0014 (fiabilité et diagnostics)
 

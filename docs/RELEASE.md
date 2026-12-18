@@ -436,7 +436,7 @@ tools/capture_screenshots.sh --watch "Apple Watch SE 3 (40mm)" probe-40  # a pro
 ```
 
 Same script, same result bundle, same export; another platform, another scheme
-(`FouleeWatchScreenshots`) and another folder — the four PNGs land in
+(`FouleeWatchScreenshots`) and another folder — the three PNGs land in
 `appstore-screenshots/raw/watch/`. About a minute.
 
 **Only the 46 mm run may omit the set name.** The `watch` folder is the one the

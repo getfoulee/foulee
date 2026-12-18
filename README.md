@@ -194,10 +194,20 @@ home back after a minute without news (fifteen when paused), or at once with
 - During an outing, the ring counts down to the goal (« 9 min avant ton objectif »), on the Lock Screen too, and the block under the duration leads with the sport's own figure: the live pace on foot, the climb on a hike, the speed on a bike, the estimated calories in a gym. « Arrêter » is held about a second.
 - The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « Terminer » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every outing of the week or the month.
 
+**The watch answers every gesture** ([ADR 0034](docs/adr/0034-audit-ux-montre.md), French):
+- « Démarrer » turns into « Démarrage… » with a spinner and a tap on the wrist; a failed start says why just above the button.
+- « Arrêter » shows the summary at once while the save runs behind it (« Enregistrement… », then « Dans Santé »); « OK » waits for Santé. After a failed save, « Annuler la séance » asks first and « Réessayer » runs one try at a time.
+- A session has five pages at most: « Contrôles », « Séance », « Musique », « Journée » (with « J'ai bu », two swipes from « Séance ») and « Plan » for the sports with a route. The « Jambes » page is gone; the recap keeps the breakdown by sport.
+- A double tap of the fingers runs the screen's pinned action. « Contrôles » adds « Verrouiller » under « Arrêter » and « Pause », and on a walk or a run « Garder : Course » (or « Marche ») to stop the switches until the end, « Détection auto » to hand them back.
+- A confirmed switch is said by the sport's name, in the earphones when announcements are on, to VoiceOver otherwise. The « Séance » page's captions are larger, the cadence is live, and the sport's kilometres read « km de course » or « km de marche ».
+- The home has « Autre sport » in its top bar; the interval plan and strength entry pin their action at the bottom, and a paused strength session shows « Reprendre ».
+- « J'ai bu » answers at the tap and can be taken back for five seconds with « Annuler »; two Controls (« J'ai bu », « Démarrer ») sit in Control Center and the Smart Stack.
+- At 10 % battery an outing warns « Batterie faible : ta sortie s'arrêtera à 5 % »; a session picked up after a crash says « Séance reprise ».
+
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
-« Ouvrir Santé » or « Ouvrir les réglages ». A watch outing under 5 % battery
-stops itself and is saved rather than lost. Réglages › À propos ›
+« Ouvrir Santé » or « Ouvrir les réglages ». A watch outing warns at 10 %
+battery, then under 5 % stops itself and is saved rather than lost. Réglages › À propos ›
 « Signaler un problème » opens a report with a summary of the crashes and
 hangs the iPhone kept, only if you choose to attach it: see
 [ADR 0014](docs/adr/0014-fiabilite-et-diagnostics.md) (French).
@@ -505,7 +515,7 @@ secrets the workflows need.
 - **Shared code** — models and pure logic go in `FouleeDomain`, tested on macOS; what other targets use is `public` ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md))
 - **Sports and metrics** — a sport is a `SportDescriptor`, a day metric a `MetricID`, both in `FouleeDomain`; adding one never adds a `switch` to a view. System clients go in `FouleeHealth` (one `WorkoutEngine` for the iPhone and the watch), shared UI in `FouleeDesignSystem` ([ADR 0018](docs/adr/0018-un-sport-est-une-configuration.md), [ADR 0019](docs/adr/0019-socle-multi-sport.md))
 - **Concurrency** — the iPhone and watch apps are main-actor by default: data types, pure logic and system clients are `nonisolated`, heavy async work is `@concurrent` ([ADR 0006](docs/adr/0006-isolation-main-actor-par-defaut.md))
-- **Watch screens** — one main action per screen, pinned at the bottom; a choice closes with the system's close button; session pages follow the Exercice app's order ([ADR 0008](docs/adr/0008-interface-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
+- **Watch screens** — one main action per screen, pinned at the bottom and run by a double tap; a choice closes with the system's close button; session pages follow the Exercice app's order, a new page goes at the end of the row; every action answers at once and its result is felt when known ([ADR 0008](docs/adr/0008-interface-montre.md), [ADR 0034](docs/adr/0034-audit-ux-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it with `@Dependency(\.date)` / `\.continuousClock`, on the phone and the watch alike; a precondition is `try #require(…)`, not a `guard` that records an issue and returns; nothing sleeps: a test waits for the condition it checks
 - **Icons and colours** — named in `FouleeIcon` and `FouleeColor`, never spelled in a screen: a SwiftLint rule refuses it, App Intents and App Shortcuts aside ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md), D5)
 - **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294):
