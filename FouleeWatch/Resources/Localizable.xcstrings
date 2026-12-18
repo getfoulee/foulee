@@ -2705,6 +2705,46 @@
           }
         }
       }
+    },
+    "Séance reprise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session resumed"
+          }
+        }
+      }
+    },
+    "Envoi à l'iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending to iPhone"
+          }
+        }
+      }
+    },
+    "Une partie est déjà dans Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of it is already in Health"
+          }
+        }
+      }
+    },
+    "Annonces vocales et favoris : dans Foulée sur ton iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements and favorites: in Foulée on your iPhone."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

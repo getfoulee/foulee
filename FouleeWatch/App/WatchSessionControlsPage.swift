@@ -35,7 +35,7 @@ struct WatchSessionControlsPage: View {
     var onDetectSport: () -> Void = {}
     var onStop: () -> Void
     /// « Annuler la séance » (#1047), while nothing of the session is saved
-    /// yet; `nil` hides it.
+    /// yet; `nil` greys it, with the reason (#1332).
     var onDiscard: (() -> Void)?
 
     @State private var isChoosingRest = false
@@ -139,13 +139,18 @@ struct WatchSessionControlsPage: View {
                 }
 
                 // Last, under everything else (#1047): a sport tapped by
-                // mistake leaves no workout behind.
-                if onDiscard != nil {
-                    Button("Annuler la séance", systemImage: FouleeIcon.delete, role: .destructive) {
-                        isConfirmingDiscard = true
-                    }
-                    .disabled(isSaving)
-                    .padding(.top, 6)
+                // mistake leaves no workout behind. Once a part is saved it
+                // stays, greyed with the reason, rather than vanish (#1332).
+                Button("Annuler la séance", systemImage: FouleeIcon.delete, role: .destructive) {
+                    isConfirmingDiscard = true
+                }
+                .disabled(isSaving || onDiscard == nil)
+                .padding(.top, 6)
+                if onDiscard == nil && !isSaving {
+                    Text("Une partie est déjà dans Santé")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
             }
             .padding(.horizontal, 6)

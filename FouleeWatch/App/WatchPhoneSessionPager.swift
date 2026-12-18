@@ -33,6 +33,7 @@ struct WatchPhoneSessionPager: View {
                 snapshot: snapshot,
                 metrics: metrics,
                 isSending: isSending,
+                errorMessage: errorMessage,
                 onCommand: onCommand,
                 onHide: onHide
             )
@@ -54,6 +55,8 @@ private struct WatchPhoneSessionControlsPage: View {
     let snapshot: SessionSnapshot
     let metrics: WatchWorkoutMetrics
     var isSending: Bool
+    /// The command's failure, under the buttons that sent it (#1332).
+    var errorMessage: String?
     var onCommand: (PhoneSessionCommand) -> Void
     var onHide: (() -> Void)?
 
@@ -82,6 +85,18 @@ private struct WatchPhoneSessionControlsPage: View {
                         tint: isPaused ? FouleeColor.resume : FouleeColor.pausing,
                         action: { onCommand(isPaused ? .resume : .pause) }
                     )
+                }
+
+                // Where the tap was (#1332): the iPhone takes a moment to
+                // answer, and may not answer at all.
+                if isSending {
+                    ProgressView()
+                        .accessibilityLabel("Envoi à l'iPhone")
+                } else if let errorMessage {
+                    Label(errorMessage, systemImage: FouleeIcon.warning)
+                        .font(.caption2)
+                        .foregroundStyle(FouleeColor.attention)
+                        .multilineTextAlignment(.center)
                 }
 
                 // How old the figures are, rather than a pretence of live (ADR 0003, D2).

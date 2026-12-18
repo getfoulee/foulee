@@ -147,6 +147,8 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var lockWater: @MainActor () -> Void = { WKInterfaceDevice.current().enableWaterLock() }
     /// The outing was stopped before the battery could stop it (issue #614).
     var endedOnLowBattery = false
+    /// What the session tells on its own, without a tap (#1332).
+    var notice: WatchSessionNotice?
 
     init(
         engine: WorkoutEngine = .live(collecting: .measured),
@@ -303,6 +305,7 @@ final class WatchWorkoutStore: NSObject {
         intervals = nil
         saveIntervals()
         endedOnLowBattery = false
+        notice = nil
         state = .idle
         lastError = nil
     }
@@ -403,7 +406,7 @@ extension WatchWorkoutStore {
         Task {
             await self.splitIfDue(at: now)
             await self.mirrorIfDue(at: now)
-            await self.endIfBatteryCritical()
+            await self.checkBattery()
         }
     }
 }

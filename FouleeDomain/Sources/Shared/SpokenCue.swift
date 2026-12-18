@@ -13,6 +13,15 @@ nonisolated public enum SpokenCue {
     public static func resumed(locale: Locale = .app) -> String {
         kitText("Reprise", locale: locale)
     }
+
+    /// « Batterie faible : ta sortie s'arrêtera à 5 % » (#1332), « ta séance »
+    /// in a gym or a pool. The wrist shows the same words.
+    public static func lowBattery(isOuting: Bool, locale: Locale = .app) -> String {
+        let level = BatteryReading.criticalLevel.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+        return isOuting
+            ? kitText("Batterie faible : ta sortie s'arrêtera à \(level)", locale: locale)
+            : kitText("Batterie faible : ta séance s'arrêtera à \(level)", locale: locale)
+    }
 }
 
 nonisolated public extension IntervalStep {

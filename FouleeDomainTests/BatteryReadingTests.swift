@@ -26,4 +26,18 @@ struct BatteryReadingTests {
     func unknownLevel() {
         #expect(!BatteryReading(level: -1, isCharging: false).isCritical)
     }
+
+    @Test("Between the warning and the end, the battery is low")
+    func lowLevel() {
+        #expect(BatteryReading(level: 0.10, isCharging: false).isLow)
+        #expect(BatteryReading(level: 0.06, isCharging: false).isLow)
+        #expect(!BatteryReading(level: 0.11, isCharging: false).isLow)
+    }
+
+    @Test("A critical, charging or unknown battery is not merely low")
+    func notLow() {
+        #expect(!BatteryReading(level: 0.05, isCharging: false).isLow)
+        #expect(!BatteryReading(level: 0.08, isCharging: true).isLow)
+        #expect(!BatteryReading(level: -1, isCharging: false).isLow)
+    }
 }

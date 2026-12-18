@@ -9,6 +9,9 @@ import Foundation
 nonisolated public struct BatteryReading: Equatable, Sendable {
     /// Saving takes seconds; 5 % leaves room for them, and for the summary.
     public static let criticalLevel: Float = 0.05
+    /// Where the wearer is told the outing will end (#1332): far enough from
+    /// the end to finish a lap, or to head home.
+    public static let lowLevel: Float = 0.10
 
     /// 0…1, negative when the system cannot tell (monitoring off, simulator).
     public var level: Float
@@ -24,5 +27,12 @@ nonisolated public struct BatteryReading: Equatable, Sendable {
     /// ending a healthy outing on a misread costs more than the risk.
     public var isCritical: Bool {
         !isCharging && level >= 0 && level <= Self.criticalLevel
+    }
+
+    /// Low enough to warn that the outing will end, not yet low enough to end
+    /// it (#1332). The same rules as `isCritical`: never on the charger, never
+    /// on an unknown level.
+    public var isLow: Bool {
+        !isCharging && level >= 0 && level <= Self.lowLevel && !isCritical
     }
 }

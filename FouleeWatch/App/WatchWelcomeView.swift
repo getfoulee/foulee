@@ -6,7 +6,8 @@ import SwiftUI
 
 /// What the watch app says the first time it opens (#926), before Santé asks
 /// for anything: what it records, and that the iPhone follows. One tap, then
-/// the home screen loads and Santé's sheet comes up.
+/// the home screen loads and Santé's sheet comes up, then Position and
+/// Mouvements (#1332).
 struct WatchWelcomeView: View {
     var onContinue: () -> Void
 
@@ -24,6 +25,12 @@ struct WatchWelcomeView: View {
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                 Text("Ton iPhone les suit, et chaque sport compte pour ta série.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                // The voice is off until the iPhone turns it on (#1332): say
+                // where, rather than leave the wrist silent with no reason.
+                Text("Annonces vocales et favoris : dans Foulée sur ton iPhone.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
