@@ -59,7 +59,7 @@ struct SessionShareSheet: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
                     .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
                     .frame(maxHeight: .infinity)
                     .accessibilityLabel(Text("Aperçu de l'image partagée : \(spokenSummary)"))

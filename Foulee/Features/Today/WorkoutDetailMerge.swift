@@ -30,10 +30,7 @@ struct WorkoutDetailMerge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Regrouper")
-                .textCase(.uppercase)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
+                .sectionEyebrow()
             ForEach([options.previous, options.next].compactMap { $0 }) { other in
                 action(.verbatim(Self.mergeTitle(with: other)), icon: FouleeIcon.merge) { proposed = other }
             }
@@ -46,7 +43,7 @@ struct WorkoutDetailMerge: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .sensoryFeedback(FouleeHaptic.success, trigger: done)
         .confirmationDialog(
             "Fusionner les deux séances ?",

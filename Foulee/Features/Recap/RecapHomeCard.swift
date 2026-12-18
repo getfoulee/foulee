@@ -26,7 +26,7 @@ struct RecapHomeCard: View {
             .accessibilityIdentifier(TodayAccessibility.weekCard)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .fouleeGlass(cornerRadius: 22)
+            .fouleeGlass()
             .zoomSource(id: RecapPresentation.zoomID, in: zoom)
             .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
                 await store.load(goalMinutes: goalMinutes, activeDays: activeDays)

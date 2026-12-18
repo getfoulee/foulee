@@ -45,7 +45,7 @@ struct HydrationTodayHero: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 24, tint: FouleeColor.water)
+        .fouleeGlass(tint: FouleeColor.water)
         // Read as the home card says it: « 0,9 / 2 L » combined came out as
         // « 0,9 barre oblique 2 L ».
         .accessibilityElement(children: .ignore)
@@ -130,7 +130,7 @@ struct HydrationTimeline: View {
                     .frame(width: 10, height: 10)
                     .padding(.top, 3)
                 Rectangle()
-                    .fill(isLast ? Color.clear : Color.gray.opacity(0.25))
+                    .fill(isLast ? Color.clear : FouleeColor.hairline)
                     .frame(width: 2)
                     .frame(maxHeight: .infinity)
             }
@@ -249,7 +249,7 @@ struct HydrationWeekView: View {
                 progress: HydrationMath.progress(intakeML: day.milliliters, goalML: history.goalML),
                 lineWidth: 4.5,
                 arc: FouleeColor.water.gradient,
-                track: Color.gray.opacity(0.18)
+                track: FouleeColor.track
             )
             if held {
                 Circle()

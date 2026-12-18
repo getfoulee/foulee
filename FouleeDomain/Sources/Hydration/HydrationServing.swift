@@ -25,12 +25,12 @@ nonisolated public struct HydrationServing: Identifiable, Equatable, Sendable {
         let glass = max(glassML, 10)
         let large = rounded(Double(glass) * 1.6)
         return [
-            HydrationServing(label: kitText( "Petit verre"), systemImage: "drop", milliliters: rounded(Double(glass) * 0.6)),
-            HydrationServing(label: kitText( "Verre"), systemImage: "drop.fill", milliliters: glass),
-            HydrationServing(label: kitText( "Grand verre"), systemImage: "drop.halffull", milliliters: large),
+            HydrationServing(label: kitText( "Petit verre"), systemImage: WaterGlyph.smallGlass, milliliters: rounded(Double(glass) * 0.6)),
+            HydrationServing(label: kitText( "Verre"), systemImage: WaterGlyph.glass, milliliters: glass),
+            HydrationServing(label: kitText( "Grand verre"), systemImage: WaterGlyph.largeGlass, milliliters: large),
             HydrationServing(
                 label: kitText( "Bouteille"),
-                systemImage: "waterbottle.fill",
+                systemImage: WaterGlyph.bottle,
                 milliliters: large < bottleML ? bottleML : rounded(Double(large) * 1.5)
             )
         ]

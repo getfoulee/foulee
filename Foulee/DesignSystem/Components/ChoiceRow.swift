@@ -34,9 +34,9 @@ struct ChoiceRow: View {
                     .accessibilityHidden(true)
             }
             .padding(14)
-            .fouleeGlass(cornerRadius: 18)
+            .fouleeGlass(cornerRadius: FouleeRadius.inner)
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
                     .stroke(FouleeColor.accentMid.opacity(isSelected ? 0.8 : 0), lineWidth: 2)
             }
         }
@@ -45,7 +45,7 @@ struct ChoiceRow: View {
     }
 
     private var icon: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
             .fill(
                 isSelected
                     ? AnyShapeStyle(FouleeColor.accentGradient)

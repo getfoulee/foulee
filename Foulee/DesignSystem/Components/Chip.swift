@@ -7,7 +7,7 @@ struct Chip: View {
     var label: LocalizedStringResource
     var systemIcon: String?
     var tint: Color = .primary
-    var fill: Color = Color.gray.opacity(0.16)
+    var fill: Color = FouleeColor.subtleFill
 
     var body: some View {
         HStack(spacing: 6) {

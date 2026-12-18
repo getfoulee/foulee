@@ -86,7 +86,7 @@ struct GarminSetupSheet: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     /// What helps only when something goes wrong, folded (#1319): the steps
@@ -137,7 +137,7 @@ struct GarminSetupSheet: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private func fold(

@@ -130,7 +130,7 @@ struct HydrationScreen: View {
                     // one label takes two lines.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.vertical, 12)
-                    .fouleeGlass(cornerRadius: 18)
+                    .fouleeGlass(cornerRadius: FouleeRadius.inner)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("J'ai bu : \(serving.label), \(serving.milliliters) millilitres")

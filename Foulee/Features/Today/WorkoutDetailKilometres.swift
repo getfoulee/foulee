@@ -12,9 +12,7 @@ struct WorkoutDetailKilometres: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("KILOMÈTRES")
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1)
+                .sectionEyebrow()
                 .accessibilityAddTraits(.isHeader)
             ForEach(kilometres.splits) { split in
                 row(split)
@@ -25,7 +23,7 @@ struct WorkoutDetailKilometres: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private func row(_ split: KilometreSplit) -> some View {

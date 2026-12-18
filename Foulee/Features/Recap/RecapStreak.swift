@@ -18,7 +18,7 @@ struct RecapStreakHeader: View {
             // The flame above the text at the accessibility sizes: beside it,
             // « JOURS D'AFFILÉE » broke mid-word (issue #658).
             AdaptiveStack(stacked: VStackLayout(alignment: .leading, spacing: 14), regular: HStackLayout(spacing: 14)) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
                     .fill(FouleeColor.streakGradient)
                     .frame(width: 56, height: 56)
                     .overlay {
@@ -30,9 +30,7 @@ struct RecapStreakHeader: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("JOURS D'AFFILÉE")
-                        .font(FouleeFont.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .tracking(1)
+                        .sectionEyebrow()
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         // The days before the streak began are hidden (#1055).
                         if streak.currentIsAtLeast {
@@ -74,7 +72,7 @@ struct RecapStreakHeader: View {
         .padding(18)
         .contentShape(.rect)
         .onTapGesture { toggle() }
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private func toggle() {

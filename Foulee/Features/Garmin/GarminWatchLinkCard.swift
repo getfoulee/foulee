@@ -35,7 +35,7 @@ struct GarminWatchLinkCard: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         .onAppear(perform: refresh)
         // After `FouleeApp` stored the answer: a task runs once every handler
         // of this URL has.

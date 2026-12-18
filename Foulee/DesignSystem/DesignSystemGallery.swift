@@ -34,7 +34,7 @@ struct DesignSystemGallery: View {
                 swatch("Warning", FouleeColor.warning)
                 swatch("Danger", FouleeColor.danger)
             }
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
                 .fill(FouleeColor.accentGradient)
                 .frame(height: 56)
         }
@@ -99,7 +99,7 @@ struct DesignSystemGallery: View {
                 MetricTile(.calories, value: "142", unit: "kcal", size: .small)
             }
             .padding(18)
-            .fouleeGlass(cornerRadius: 24)
+            .fouleeGlass()
         }
     }
 
@@ -134,16 +134,14 @@ struct DesignSystemGallery: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title.uppercased())
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
+                .sectionEyebrow()
             content()
         }
     }
 
     private func swatch(_ name: String, _ color: Color) -> some View {
         VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
                 .fill(color)
                 .frame(height: 56)
             Text(name).font(FouleeFont.caption)

@@ -40,6 +40,19 @@ public enum FouleeColor {
     public static let onward = Color(hex: 0x0A84FF)
     /// The glow under the Bilan's streak.
     public static let streakGlow = Color(hex: 0xFF6B00)
+    // The greys (#1339): five steps of the system grey, each for one role, so
+    // a track or a rule reads the same on every screen. The grey of text,
+    // `.secondary`, stays SwiftUI's own.
+    /// A surface barely there: a day still to come, a thumbnail's backdrop.
+    public static let faint = Color.gray.opacity(0.1)
+    /// A small control's fill: a chip, a secondary button, a round icon.
+    public static let subtleFill = Color.gray.opacity(0.16)
+    /// The empty part of a ring or a bar.
+    public static let track = Color.gray.opacity(0.18)
+    /// A rule between two things: a separator, a chip's outline.
+    public static let hairline = Color.gray.opacity(0.25)
+    /// A mark left out: a goal not reached, a day off, a step still to come.
+    public static let muted = Color.gray.opacity(0.3)
     /// Water, filled: the app's teal, the widgets' too (#1071).
     public static let waterGradient = LinearGradient(
         colors: [water.opacity(0.7), water],

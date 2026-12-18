@@ -57,7 +57,7 @@ struct SportPickerSheet: View {
             ForEach(routines.routines) { routine in
                 RoutineRow(routine: routine)
                     .padding(12)
-                    .fouleeGlass(cornerRadius: 16)
+                    .fouleeGlass(cornerRadius: FouleeRadius.inner)
                     .contextMenu {
                         Button("Modifier", systemImage: FouleeIcon.edit) { editing = routine }
                     }

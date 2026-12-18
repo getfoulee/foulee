@@ -63,7 +63,7 @@ struct WatchHydrationCard: View {
             }
         }
         .padding(8)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
         // Felt at the tap, not when Santé answers (#1327).
         .sensoryFeedback(trigger: store.glassWrite) { _, write in
             switch write {

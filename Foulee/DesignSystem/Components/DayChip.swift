@@ -25,7 +25,7 @@ struct DayChip: View {
                 )
                 .overlay(
                     Circle()
-                        .stroke(Color.gray.opacity(active ? 0 : 0.25), lineWidth: 1)
+                        .stroke(active ? Color.clear : FouleeColor.hairline, lineWidth: 1)
                 )
                 .shadow(color: FouleeColor.accentMid.opacity(active ? 0.35 : 0), radius: 10, x: 0, y: 4)
                 // The touch area reaches into the gap between chips.

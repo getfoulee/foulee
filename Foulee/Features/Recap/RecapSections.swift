@@ -18,7 +18,7 @@ struct RecapHero: View {
                 progress: isRevealed ? recap.goalRate : 0,
                 lineWidth: 14,
                 gradient: FouleeColor.activityGradient,
-                trackColor: Color.gray.opacity(0.18)
+                trackColor: FouleeColor.track
             ) {
                 VStack(spacing: 0) {
                     Text(recap.goalDaysPlanned > 0 ? "\(recap.goalDaysMet)/\(recap.goalDaysPlanned)" : "–")
@@ -52,7 +52,7 @@ struct RecapHero: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 24, tint: FouleeColor.success)
+        .fouleeGlass(tint: FouleeColor.success)
     }
 
     private var isWeek: Bool { recap.period.kind == .week }
@@ -134,7 +134,7 @@ struct RecapComparison: View {
                         }
                     }
                     bar(row.now, of: row, style: row.tint)
-                    bar(row.before, of: row, style: AnyShapeStyle(Color.gray.opacity(0.35)))
+                    bar(row.before, of: row, style: AnyShapeStyle(FouleeColor.muted))
                     caption(for: row)
                 }
                 .accessibilityElement(children: .ignore)
@@ -223,7 +223,7 @@ struct RecapHighlights: View {
             size: .medium
         )
         .padding(14)
-        .fouleeGlass(cornerRadius: 20)
+        .fouleeGlass()
     }
 }
 
@@ -256,7 +256,7 @@ struct RecapHydration: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.gray.opacity(0.18))
+                    Capsule().fill(FouleeColor.track)
                     Capsule()
                         .fill(FouleeColor.water.gradient)
                         .frame(width: geo.size.width * (isRevealed ? goalRate : 0))

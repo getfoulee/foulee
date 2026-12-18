@@ -20,10 +20,7 @@ struct LiveSportBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(session.activity.label)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .tracking(0.8)
-                .foregroundStyle(session.activity.tint)
+                .sectionEyebrow(tint: session.activity.tint)
             HStack(alignment: .firstTextBaseline) {
                 figure(lead.value, caption: lead.caption, alignment: .leading, size: lead.isPlaceholder ? 28 : 40)
                 Spacer(minLength: 8)
@@ -172,17 +169,15 @@ struct LiveGoalRing: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
                         ForEach(Array(row.enumerated()), id: \.offset) { _, figure in
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(figure.value)
-                                    .scaledNumericFont(size: 22, weight: .bold)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                                Text(figure.caption)
-                                    .font(FouleeFont.footnote)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(figure.spoken)
+                            MetricTile(
+                                title: figure.caption,
+                                value: figure.value,
+                                icon: nil,
+                                tint: .secondary,
+                                shape: .legend,
+                                size: .medium,
+                                speech: .spoken(label: figure.spoken, value: nil)
+                            )
                         }
                     }
                 }
@@ -240,7 +235,7 @@ struct LiveRoutePreview: View {
     var body: some View {
         SessionRouteMap(strokes: SessionRouteMap.strokes(route: route, tint: tint))
             .frame(height: 150)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Button("Agrandir", action: onExpand)
                     .font(FouleeFont.footnote.weight(.semibold))
@@ -391,6 +386,6 @@ struct LiveWatchHint: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .fouleeGlass(cornerRadius: 22)
+            .fouleeGlass()
     }
 }

@@ -14,10 +14,7 @@ struct WatchKilometreDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Kilomètre \(split.kilometre)")
-                .scaledSystemFont(size: captionSize, weight: .semibold)
-                .textCase(.uppercase)
-                .tracking(0.6)
-                .foregroundStyle(MetricPalette.distance)
+                .sectionEyebrow(wristSize: captionSize, tint: MetricPalette.distance)
             HStack(alignment: .firstTextBaseline) {
                 Text(split.duration.walkClockText)
                     .scaledNumericFont(size: figureSize, weight: .semibold)
