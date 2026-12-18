@@ -7549,6 +7549,16 @@
         }
       }
     },
+    "Encore une séance pour voir ta progression" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more session to see your progress"
+          }
+        }
+      }
+    },
     "Aucune salle" : {
       "localizations" : {
         "en" : {

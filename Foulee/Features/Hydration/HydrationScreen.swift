@@ -57,6 +57,14 @@ struct HydrationScreen: View {
                         Label("Impossible de lire ton historique d'eau pour le moment.", systemImage: FouleeIcon.warningOutline)
                             .font(FouleeFont.callout)
                             .foregroundStyle(.secondary)
+                    } else {
+                        // Its place kept while Santé is read (#1341), as the
+                        // Bilan does (#914): an empty week, greyed.
+                        GlassSection("Cette semaine") {
+                            HydrationWeekView(history: .make(series: [], goalML: goalML, now: date.now))
+                                .redacted(reason: .placeholder)
+                                .accessibilityHidden(true)
+                        }
                     }
                     settingsLink
                 }
