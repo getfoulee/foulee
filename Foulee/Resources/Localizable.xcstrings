@@ -4465,6 +4465,16 @@
         }
       }
     },
+    "Lecture de ton bilan…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading your summary…"
+          }
+        }
+      }
+    },
     "Le dimanche à 19 h, et le 1er du mois à 9 h." : {
       "localizations" : {
         "en" : {
