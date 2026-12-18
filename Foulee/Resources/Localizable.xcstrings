@@ -842,12 +842,12 @@
         }
       }
     },
-    "%lld sorties · %@" : {
+    "%lld séances · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld workouts · %2$@"
+            "value" : "%1$lld sessions · %2$@"
           }
         }
       }
@@ -857,7 +857,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this workout"
+            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this outing"
+          }
+        }
+      }
+    },
+    "%lld / %lld min d'activité, dont %lld min pour cette séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this session"
           }
         }
       }
@@ -1901,46 +1911,6 @@
         }
       }
     },
-    "%lld sorties" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workout"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workouts"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sortie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sorties"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -2041,12 +2011,12 @@
         }
       }
     },
-    "Affiche les sorties de ce jour" : {
+    "Affiche les séances de ce jour" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows this day’s workouts"
+            "value" : "Shows this day’s sessions"
           }
         }
       }
@@ -2181,12 +2151,12 @@
         }
       }
     },
-    "Maintiens appuyé pour terminer la sortie" : {
+    "Maintiens appuyé pour arrêter" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold to end the outing"
+            "value" : "Hold to stop"
           }
         }
       }
@@ -2611,22 +2581,22 @@
         }
       }
     },
-    "Sorties de la semaine" : {
+    "Séances de la semaine" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This week's workouts"
+            "value" : "This week's sessions"
           }
         }
       }
     },
-    "Sorties du mois" : {
+    "Séances du mois" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This month's workouts"
+            "value" : "This month's sessions"
           }
         }
       }
@@ -2711,22 +2681,22 @@
         }
       }
     },
-    "Ta montre mesure mieux ta sortie : cardio et parcours. L'iPhone ne peut pas la lancer à ta place." : {
+    "Ta montre mesure mieux ta séance : cardio et parcours. L'iPhone ne peut pas la lancer à ta place." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your watch measures your outing better: heart rate and route. The iPhone can't start it for you."
+            "value" : "Your watch measures your session better: heart rate and route. The iPhone can't start it for you."
           }
         }
       }
     },
-    "Ta sortie s'affiche ici, avec l'heure de sa dernière mise à jour" : {
+    "Ta séance s'affiche ici, avec l'heure de sa dernière mise à jour" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your outing shows here, with the time of its last update"
+            "value" : "Your session shows here, with the time of its last update"
           }
         }
       }
@@ -2736,7 +2706,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your streak counts all your workouts, at any time."
+            "value" : "Your streak counts all your sessions, at any time."
           }
         }
       }
@@ -2771,12 +2741,12 @@
         }
       }
     },
-    "Voir les %lld sorties" : {
+    "Voir les %lld séances" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See all %lld workouts"
+            "value" : "See all %lld sessions"
           }
         }
       }
@@ -3021,12 +2991,12 @@
         }
       }
     },
-    "Le sport de ta dernière sortie" : {
+    "Le sport de ta dernière séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sport of your last workout"
+            "value" : "The sport of your last session"
           }
         }
       }
@@ -3381,12 +3351,12 @@
         }
       }
     },
-    "Tes réglages reviennent à zéro et tes sorties fusionnées sont séparées, sur cet iPhone et tes autres appareils. Tes données Santé restent intactes." : {
+    "Tes réglages reviennent à zéro et tes séances fusionnées sont séparées, sur cet iPhone et tes autres appareils. Tes données Santé restent intactes." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your settings go back to their defaults and your merged outings are split again, on this iPhone and your other devices. Your Health data stays as it is."
+            "value" : "Your settings go back to their defaults and your merged sessions are split again, on this iPhone and your other devices. Your Health data stays as it is."
           }
         }
       }
@@ -3535,12 +3505,12 @@
         }
       }
     },
-    "C'est l'heure de bouger — ta sortie t'attend." : {
+    "C'est l'heure de bouger — ta séance t'attend." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time to move — your workout is waiting."
+            "value" : "Time to move — your session is waiting."
           }
         }
       }
@@ -3599,12 +3569,12 @@
         }
       }
     },
-    "Chaque sortie compte : vise un jour de plus la prochaine fois." : {
+    "Chaque séance compte : vise un jour de plus la prochaine fois." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every workout counts: aim for one more day next time."
+            "value" : "Every session counts: aim for one more day next time."
           }
         }
       }
@@ -3669,22 +3639,22 @@
         }
       }
     },
-    "Commencer une sortie" : {
+    "Commencer une séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start an outing"
+            "value" : "Start a session"
           }
         }
       }
     },
-    "Compté toute la journée, ta sortie incluse." : {
+    "Compté toute la journée, tes séances incluses." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Counted all day, your workout included."
+            "value" : "Counted all day, your sessions included."
           }
         }
       }
@@ -4175,12 +4145,12 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "Foulée lit tes pas, tes sorties et quelques mesures de ta journée.\nAucune donnée n'est partagée." : {
+    "Foulée lit tes pas, tes séances et quelques mesures de ta journée.\nAucune donnée n'est partagée." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée reads your steps, your workouts and a few measures of your day.\nNo data is shared."
+            "value" : "Foulée reads your steps, your sessions and a few measures of your day.\nNo data is shared."
           }
         }
       }
@@ -4205,12 +4175,12 @@
         }
       }
     },
-    "Barre de la sortie" : {
+    "Barre de la séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout timeline"
+            "value" : "Session timeline"
           }
         }
       }
@@ -4255,22 +4225,22 @@
         }
       }
     },
-    "Fusionner avec la sortie de %@" : {
+    "Fusionner avec la séance de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merge with the %@ workout"
+            "value" : "Merge with the %@ session"
           }
         }
       }
     },
-    "Fusionner les deux sorties ?" : {
+    "Fusionner les deux séances ?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merge the two workouts?"
+            "value" : "Merge the two sessions?"
           }
         }
       }
@@ -4603,12 +4573,12 @@
         }
       }
     },
-    "Le rappel de sortie arrive 10 minutes avant son début." : {
+    "Le rappel de séance arrive 10 minutes avant son début." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The workout reminder comes 10 minutes before it starts."
+            "value" : "The session reminder comes 10 minutes before it starts."
           }
         }
       }
@@ -4832,7 +4802,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last workout · %1$@ · %2$@"
+            "value" : "Last session · %1$@ · %2$@"
           }
         }
       }
@@ -5077,12 +5047,12 @@
         }
       }
     },
-    "Ouvre Foulée et démarre une sortie." : {
+    "Ouvre Foulée et démarre une séance." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Foulée and starts an outing."
+            "value" : "Opens Foulée and starts a session."
           }
         }
       }
@@ -5127,12 +5097,12 @@
         }
       }
     },
-    "Ouvre le bilan de la semaine et ses sorties" : {
+    "Ouvre le bilan de la semaine et ses séances" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the week’s recap and its workouts"
+            "value" : "Opens the week’s recap and its sessions"
           }
         }
       }
@@ -5272,7 +5242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout route"
+            "value" : "Outing route"
           }
         }
       }
@@ -5397,12 +5367,12 @@
         }
       }
     },
-    "Pas de sortie prévue aujourd'hui — profite de ta pause." : {
+    "Pas de séance prévue aujourd'hui — profite de ta pause." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No workout planned today — enjoy your break."
+            "value" : "No session planned today — enjoy your break."
           }
         }
       }
@@ -5457,12 +5427,12 @@
         }
       }
     },
-    "Pas encore de sortie aujourd'hui" : {
+    "Pas encore de séance aujourd'hui" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No workout today yet"
+            "value" : "No session today yet"
           }
         }
       }
@@ -5562,7 +5532,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last workout"
+            "value" : "Last session"
           }
         }
       }
@@ -5657,22 +5627,22 @@
         }
       }
     },
-    "Quand une sortie arrive de ta montre : rythme, records, régularité." : {
+    "Quand une séance arrive de ta montre : rythme, records, régularité." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When a workout arrives from your watch: pace, records, consistency."
+            "value" : "When a session arrives from your watch: pace, records, consistency."
           }
         }
       }
     },
-    "Rappel avant ta sortie" : {
+    "Rappel avant ta séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reminder before your workout"
+            "value" : "Reminder before your session"
           }
         }
       }
@@ -5707,12 +5677,12 @@
         }
       }
     },
-    "Rappels de sortie" : {
+    "Rappels de séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout reminders"
+            "value" : "Session reminders"
           }
         }
       }
@@ -5992,7 +5962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout"
+            "value" : "Outing"
           }
         }
       }
@@ -6002,7 +5972,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout in progress"
+            "value" : "Outing in progress"
+          }
+        }
+      }
+    },
+    "Séance en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session in progress"
           }
         }
       }
@@ -6012,7 +5992,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout finished"
+            "value" : "Outing finished"
           }
         }
       }
@@ -6147,12 +6127,12 @@
         }
       }
     },
-    "Séparer les sorties" : {
+    "Séparer les séances" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Split the workouts"
+            "value" : "Split the sessions"
           }
         }
       }
@@ -6211,12 +6191,12 @@
         }
       }
     },
-    "Ta sortie" : {
+    "Ta séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your workout"
+            "value" : "Your session"
           }
         }
       }
@@ -6501,12 +6481,12 @@
         }
       }
     },
-    "Une sortie, même courte, et ton bilan prend vie, jour après jour." : {
+    "Une séance, même courte, et ton bilan prend vie, jour après jour." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One workout, even a short one, and your recap comes to life, day after day."
+            "value" : "One session, even a short one, and your recap comes to life, day after day."
           }
         }
       }
@@ -7502,7 +7482,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stops the workout without saving it"
+            "value" : "Stops the session without saving it"
           }
         }
       }
@@ -7857,12 +7837,12 @@
         }
       }
     },
-    "Pas de sortie prévue, et tu bouges quand même : bravo." : {
+    "Pas de séance prévue, et tu bouges quand même : bravo." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No outing planned, and you are moving anyway: well done."
+            "value" : "No session planned, and you are moving anyway: well done."
           }
         }
       }
@@ -8087,12 +8067,12 @@
         }
       }
     },
-    "Ton iPhone ou ta montre enregistre tes sorties" : {
+    "Ton iPhone ou ta montre enregistre tes séances" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your iPhone or your watch records your workouts"
+            "value" : "Your iPhone or your watch records your sessions"
           }
         }
       }
@@ -8222,7 +8202,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It draws your route on the map. iOS will ask for it; without it, your workout still counts."
+            "value" : "It draws your route on the map. iOS will ask for it; without it, your outing still counts."
           }
         }
       }

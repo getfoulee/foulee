@@ -63,7 +63,7 @@ struct RecapHero: View {
         case .perfect: isWeek ? "Semaine parfaite : objectif tenu chaque jour prévu." : "Mois parfait : objectif tenu chaque jour prévu."
         case .steady: "Belle régularité, continue comme ça."
         case .improving: "En progrès par rapport à la période d'avant."
-        case .started: "Chaque sortie compte : vise un jour de plus la prochaine fois."
+        case .started: "Chaque séance compte : vise un jour de plus la prochaine fois."
         }
     }
 }
@@ -204,7 +204,7 @@ struct RecapHighlights: View {
                 title: "Énergie",
                 value: recap.totals.calories.groupedText(),
                 unit: String(localized: "kcal actives"),
-                detail: String(localized: "\(recap.totals.outings) sorties")
+                detail: String(localized: "\(recap.totals.outings) séances")
             )
         }
     }

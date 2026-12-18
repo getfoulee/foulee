@@ -163,12 +163,12 @@
         }
       }
     },
-    "%@ sortie de la semaine" : {
+    "%@ séance de la semaine" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ workout this week"
+            "value" : "%@ session this week"
           }
         }
       }
@@ -1349,12 +1349,12 @@
         }
       }
     },
-    "Sortie enregistrée" : {
+    "Séance enregistrée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout saved"
+            "value" : "Session saved"
           }
         }
       }
@@ -1539,12 +1539,12 @@
         }
       }
     },
-    "sortie" : {
+    "séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "workout"
+            "value" : "session"
           }
         }
       }
@@ -1709,12 +1709,12 @@
         }
       }
     },
-    "Pas de pas en direct pendant une sortie, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages." : {
+    "Pas de pas en direct pendant une séance, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No live steps during an outing, and no telling walks from runs. Allow “Motion & Fitness” in Settings."
+            "value" : "No live steps during a session, and no telling walks from runs. Allow “Motion & Fitness” in Settings."
           }
         }
       }

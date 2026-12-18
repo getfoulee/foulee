@@ -49,7 +49,7 @@ struct WorkoutDetailOuting: View {
             BarMark(
                 xStart: .value("Début", leg.startedAt),
                 xEnd: .value("Fin", leg.endedAt),
-                y: .value("Sortie", "Sortie")
+                y: .value("Séance", "Séance")
             )
             .foregroundStyle(leg.activity.tint)
             .cornerRadius(4)
@@ -67,7 +67,7 @@ struct WorkoutDetailOuting: View {
         // The times ran into « 12:… »; each portion's row below has them.
         .cappedTextSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Barre de la sortie")
+        .accessibilityLabel("Barre de la séance")
         .accessibilityValue(OutingBreakdown.timelineDescription(of: summary.legs))
     }
 

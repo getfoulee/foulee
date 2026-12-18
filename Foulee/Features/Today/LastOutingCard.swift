@@ -51,7 +51,7 @@ struct LastOutingCard: View {
         // One element for VoiceOver: the texts it draws are not separate ones
         // (the Bilan's own row says « Marche et course »).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Dernière sortie")
+        .accessibilityLabel(outing.isOuting ? "Dernière sortie" : "Dernière séance")
         .accessibilityValue(spoken)
         .accessibilityHint("Ouvre son détail")
         .accessibilityAddTraits(.isButton)

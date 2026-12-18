@@ -39,7 +39,7 @@ struct SettingsResetSection: View {
     }
 
     private static let message: LocalizedStringResource = """
-        Tes réglages reviennent à zéro et tes sorties fusionnées sont séparées, \
+        Tes réglages reviennent à zéro et tes séances fusionnées sont séparées, \
         sur cet iPhone et tes autres appareils. Tes données Santé restent intactes.
         """
 }

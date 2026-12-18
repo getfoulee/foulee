@@ -58,8 +58,8 @@ struct WalkActivityAttributesTests {
         // started before the app recorded what it was, so it may well be a
         // run. Naming it walking would put back the exact wrong label #225
         // removes, on the one payload that cannot be checked.
-        #expect(attributes.title(isPaused: false) == "Ta sortie")
-        #expect(attributes.title(isPaused: true) == "Ta sortie · En pause")
+        #expect(attributes.title(isPaused: false) == "Ta séance")
+        #expect(attributes.title(isPaused: true) == "Ta séance · En pause")
         #expect(attributes.glyph == "figure.mixed.cardio")
     }
 
@@ -88,7 +88,7 @@ struct WalkActivityAttributesTests {
 
         #expect(decoded.goalMinutes == 30)
         #expect(decoded.activity == nil)
-        #expect(decoded.title(isPaused: false) == "Ta sortie")
+        #expect(decoded.title(isPaused: false) == "Ta séance")
         #expect(decoded.glyph == "figure.mixed.cardio")
     }
 
@@ -119,7 +119,7 @@ struct WalkActivityAttributesTests {
 
         #expect(decoded.goalMinutes == 30)
         #expect(decoded.activity == nil)
-        #expect(decoded.title(isPaused: false) == "Ta sortie")
+        #expect(decoded.title(isPaused: false) == "Ta séance")
     }
 
     @Test("The tolerance holds under the property-list coder, not just JSON")

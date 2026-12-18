@@ -44,11 +44,11 @@ struct SessionActivityAttributesTests {
         #expect(attributes.headlineMetric == .calories)
     }
 
-    @Test("An unnamed outing draws a walk's figures as « Ta sortie »")
+    @Test("An unnamed outing draws a walk's figures as « Ta séance »")
     func unnamedOuting() {
         let attributes = SessionActivityAttributes(goalMinutes: 30, activity: nil)
         #expect(attributes.metrics == [.steps, .distance, .calories])
-        #expect(attributes.title(isPaused: false) == "Ta sortie")
+        #expect(attributes.title(isPaused: false) == "Ta séance")
         #expect(attributes.glyph == ActivityGlyph.mixedCardio)
     }
 

@@ -20,7 +20,7 @@ struct DayWidget: Widget {
                 .containerBackground(FouleeColor.nightGradient, for: .widget)
         }
         .configurationDisplayName("Ta journée")
-        .description("Ce qu'il te reste à faire aujourd'hui, et de quoi démarrer une sortie.")
+        .description("Ce qu'il te reste à faire aujourd'hui, et de quoi démarrer une séance.")
         .supportedFamilies([.systemMedium])
     }
 }

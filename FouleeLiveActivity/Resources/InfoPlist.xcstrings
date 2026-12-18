@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée Workout"
+            "value" : "Foulée Session"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée Sortie"
+            "value" : "Foulée Séance"
           }
         }
       }

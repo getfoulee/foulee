@@ -173,12 +173,12 @@
         }
       }
     },
-    "Ta sortie" : {
+    "Ta séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your workout"
+            "value" : "Your session"
           }
         }
       }

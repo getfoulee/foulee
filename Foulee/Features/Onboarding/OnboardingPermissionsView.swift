@@ -135,7 +135,7 @@ struct OnboardingPermissionsView: View {
             // No "uniquement": the very next tap shows a Santé sheet listing
             // seven types (`LiveHealthStore`), so the narrowing was false.
             // The half that carries the reassurance is the second sentence.
-            Text("Foulée lit tes pas, tes sorties et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
+            Text("Foulée lit tes pas, tes séances et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
                 .font(FouleeFont.body)
                 .foregroundStyle(.secondary)
         }
