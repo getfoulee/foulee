@@ -23,4 +23,12 @@ nonisolated public extension Int {
     func groupedText(locale: Locale = .app) -> String {
         formatted(.number.locale(locale))
     }
+
+    /// `self` per cent, spaced the way `locale` writes it — « 45 % » with a
+    /// narrow no-break space in France, « 45% » in the US (issue #1302).
+    /// Foundation puts a full no-break space before the sign; French
+    /// typography wants the narrow one, as before « : » or « ; ».
+    func percentText(locale: Locale = .app) -> String {
+        formatted(.percent.locale(locale)).replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
+    }
 }

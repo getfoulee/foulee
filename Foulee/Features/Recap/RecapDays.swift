@@ -67,7 +67,7 @@ struct RecapChangeChip: View {
             let percent = Int((change * 100).rounded())
             let isUp = percent >= 0
             Label {
-                Text(percent == 0 ? "=" : "\(abs(percent)) %")
+                Text(verbatim: percent == 0 ? "=" : abs(percent).percentText())
             } icon: {
                 Image(systemName: percent == 0 ? "equal" : (isUp ? FouleeIcon.up : FouleeIcon.down))
             }
@@ -77,7 +77,9 @@ struct RecapChangeChip: View {
             .padding(.vertical, 3)
             .background((isUp ? FouleeColor.success : Color.gray).opacity(0.14), in: Capsule())
             .accessibilityLabel(
-                percent == 0 ? Text("Stable") : isUp ? Text("En hausse de \(abs(percent)) %") : Text("En baisse de \(abs(percent)) %")
+                percent == 0
+                    ? Text("Stable")
+                    : isUp ? Text("En hausse de \(abs(percent).percentText())") : Text("En baisse de \(abs(percent).percentText())")
             )
         }
     }

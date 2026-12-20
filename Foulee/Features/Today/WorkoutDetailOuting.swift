@@ -26,7 +26,8 @@ struct WorkoutDetailOuting: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("PORTIONS")
+            Text("Portions")
+                .textCase(.uppercase)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(1)

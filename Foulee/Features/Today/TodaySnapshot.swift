@@ -51,7 +51,7 @@ nonisolated extension TodaySnapshot {
 
     /// « 8° · Ensoleillé », as the home's top card says it; `nil` without one.
     var weatherText: String? {
-        weather.isAvailable ? "\(weather.temperatureCelsius)° · \(weather.condition)" : nil
+        weather.isAvailable ? "\(TemperatureText.figure(celsius: weather.temperatureCelsius)) · \(weather.condition)" : nil
     }
 
     /// The steps ring is full but the day does not count yet: the streak counts

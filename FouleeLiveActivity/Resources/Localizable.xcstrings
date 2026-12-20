@@ -31,10 +31,6 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "%lld %%" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "%lld minutes avant ton objectif" : {
       "localizations" : {
         "en" : {
@@ -44,10 +40,6 @@
           }
         }
       }
-    },
-    "%lld%%" : {
-      "localizations" : {},
-      "shouldTranslate" : false
     },
     "Allure inconnue" : {
       "localizations" : {

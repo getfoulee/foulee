@@ -54,10 +54,11 @@ struct WeatherDetailSheet: View {
                     .symbolRenderingMode(.hierarchical)
                     .accessibilityHidden(true)
             }
-            Text("\(weather.temperatureCelsius)°C")
+            Text(TemperatureText.full(celsius: weather.temperatureCelsius))
                 .scaledNumericFont(size: 64)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                .accessibilityLabel(TemperatureText.spoken(celsius: weather.temperatureCelsius))
             Text(weather.condition)
                 .font(FouleeFont.title2)
             adviceRow

@@ -65,12 +65,12 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "%lld %% de l'objectif" : {
+    "%@ de l'objectif" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% of goal"
+            "value" : "%@ of goal"
           }
         }
       }

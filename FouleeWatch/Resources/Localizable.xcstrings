@@ -160,46 +160,6 @@
         }
       }
     },
-    "%lld mouvements de bras" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld arm stroke"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld arm strokes"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mouvement de bras"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mouvements de bras"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld mètres" : {
       "localizations" : {
         "en" : {
@@ -240,126 +200,6 @@
         }
       }
     },
-    "%lld mètres de descente" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld metre of descent"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld metres of descent"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mètre de descente"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mètres de descente"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld tours par minute" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld revolution per minute"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld revolutions per minute"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tour par minute"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tours par minute"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld watts" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld watt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld watts"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld watt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld watts"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Annuler" : {
       "localizations" : {
         "en" : {
@@ -386,16 +226,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
-          }
-        }
-      }
-    },
-    "Aucun dénivelé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No elevation change"
           }
         }
       }
@@ -466,16 +296,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Well done"
-          }
-        }
-      }
-    },
-    "Cadence inconnue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cadence unknown"
           }
         }
       }
@@ -880,16 +700,6 @@
         }
       }
     },
-    "Puissance inconnue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Power unknown"
-          }
-        }
-      }
-    },
     "Quel bassin ?" : {
       "localizations" : {
         "en" : {
@@ -1172,16 +982,6 @@
         }
       }
     },
-    "Rythme inconnu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pace unknown"
-          }
-        }
-      }
-    },
     "Réessayer" : {
       "localizations" : {
         "en" : {
@@ -1318,16 +1118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SWOLF %lld"
-          }
-        }
-      }
-    },
-    "SWOLF inconnu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SWOLF unknown"
           }
         }
       }
@@ -1548,16 +1338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lock"
-          }
-        }
-      }
-    },
-    "Vitesse inconnue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speed unknown"
           }
         }
       }
@@ -2352,16 +2132,6 @@
         }
       }
     },
-    "Corrige les répétitions et la charge de la série faite" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrects the reps and load of the set done"
-          }
-        }
-      }
-    },
     "Objectif %@" : {
       "localizations" : {
         "en" : {
@@ -2372,32 +2142,12 @@
         }
       }
     },
-    "Règle l'objectif de la série" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets the set's objective"
-          }
-        }
-      }
-    },
     "Série %lld faite" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set %lld done"
-          }
-        }
-      }
-    },
-    "Répétitions et charge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reps and load"
           }
         }
       }
@@ -2428,16 +2178,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session stopped by the watch."
-          }
-        }
-      }
-    },
-    "Allure inconnue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pace unknown"
           }
         }
       }

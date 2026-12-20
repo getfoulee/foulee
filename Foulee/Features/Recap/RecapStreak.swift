@@ -29,7 +29,8 @@ struct RecapStreakHeader: View {
                     .shadow(color: FouleeColor.streakGlow.opacity(0.35), radius: 14, y: 6)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("JOURS D'AFFILÉE")
+                    Text("Jours d'affilée")
+                        .textCase(.uppercase)
                         .font(FouleeFont.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .tracking(1)
@@ -121,7 +122,7 @@ struct RecapYear: View {
             FigureRow {
                 total(value: "\(streak.walks)", label: streak.walks == 1 ? "objectif tenu" : "objectifs tenus")
                 total(value: durationText(minutes: streak.minutes), label: "d'activité")
-                total(value: "\(streak.rate) %", label: "réussite")
+                total(value: streak.rate.percentText(), label: "réussite")
             }
         }
         GlassSection("Tes jours les plus réguliers") {

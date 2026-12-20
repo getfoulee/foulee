@@ -41,6 +41,24 @@ struct LocaleFormattingTests {
         #expect(MetricID.steps.formatted(5_391, locale: american) == "5,391")
     }
 
+    @Test("Per cents take a narrow no-break space in French and none in English")
+    func percents() {
+        #expect(45.percentText(locale: french) == "45\u{202F}%")
+        #expect(45.percentText(locale: american) == "45%")
+    }
+
+    @Test("Temperatures follow the unit the person chose, in the screen's words")
+    func temperatures() {
+        let fahrenheit = Locale(identifier: "fr-FR-u-mu-fahrenhe")
+        #expect(TemperatureText.figure(celsius: 21, unitLocale: french) == "21°")
+        #expect(TemperatureText.figure(celsius: 21, unitLocale: american) == "70°")
+        #expect(plain(TemperatureText.full(celsius: 21, unitLocale: french, locale: french)) == "21 °C")
+        #expect(TemperatureText.full(celsius: 21, unitLocale: american, locale: american) == "70°F")
+        #expect(plain(TemperatureText.full(celsius: 21, unitLocale: fahrenheit, locale: french)) == "70 °F")
+        #expect(plain(TemperatureText.spoken(celsius: 21, unitLocale: french, locale: french)) == "21 degrés Celsius")
+        #expect(TemperatureText.spoken(celsius: -3, unitLocale: french, locale: american) == "-3 degrees Celsius")
+    }
+
     @Test("Durations read « 1 h 05 » in French, « 1 hr, 5 min » in English")
     func durations() {
         #expect(durationText(minutes: 45, locale: french) == "45 min")
