@@ -135,7 +135,7 @@ struct ActiveSessionStoreTests {
             store.start()
             await store.stop()
 
-            #expect(store.lastError == "Sauvegarde KO")
+            #expect(store.lastError?.detail == "Sauvegarde KO")
             _ = try #require(store.state.finishedSession)
         }
     }

@@ -57,7 +57,7 @@ struct WatchRootView: View {
                     metrics: metrics,
                     today: todayStore,
                     route: store.route,
-                    errorMessage: store.lastError,
+                    errorMessage: store.lastError?.message,
                     notice: store.notice,
                     isSaving: store.isSaving,
                     isDiscarding: store.isDiscarding,
@@ -103,7 +103,7 @@ struct WatchRootView: View {
                     // The one sentence that explains a failure, shown where the
                     // failure is (issue #256). It used to reach only the home
                     // screen, which `reset()` clears on the way there.
-                    errorMessage: store.lastError,
+                    failure: store.lastError,
                     endedOnLowBattery: store.endedOnLowBattery,
                     isRetrying: store.isRetrying,
                     isSaving: store.isSaving,
@@ -224,7 +224,7 @@ struct WatchRootView: View {
     private var idleScreen: some View {
         WatchIdleScreen(
             today: todayStore,
-            errorMessage: store.lastError,
+            failure: store.lastError,
             isChoosingActivity: isChoosingActivity,
             isStarting: store.isStarting,
             onStart: { begin($0) },

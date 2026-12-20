@@ -44,13 +44,13 @@ struct WatchClimbTests {
         var metrics = WatchWorkoutMetrics.zero
         metrics.steps = 3_100
         metrics.distanceMeters = 2_400
-        let flat = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let flat = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(!flat.figuresText.contains("↑"))
         metrics.climbMeters = 119.6
-        let hilly = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let hilly = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(hilly.figuresText.hasSuffix(" · ↑ 120 m"))
         metrics.descentMeters = 114.8
-        let loop = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let loop = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(loop.figuresText.hasSuffix(" · ↑ 120 m · ↓ 115 m"))
     }
 
@@ -61,7 +61,7 @@ struct WatchClimbTests {
         metrics.steps = 3_100
         metrics.distanceMeters = 2_400
         metrics.climbMeters = 119.6
-        let view = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let view = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(plain(view.summarySpokenText) == "25 minutes et 12 secondes, 3 100 pas, 2,4 kilomètres, 120 mètres de montée, "
             + "10 minutes et 30 secondes par kilomètre")
     }
@@ -80,12 +80,12 @@ struct WatchClimbTests {
             )
         }
         metrics.legs = [leg(600, rate: 120), leg(1_200, rate: 150), leg(300, rate: nil)]
-        let view = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let view = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(plain(view.effortText) == "10'30\"/km · 210 kcal · 140 bpm moy.")
 
         metrics.activity = .strength
         metrics.legs = []
-        let strength = WatchFinishedView(metrics: metrics, saveFailed: false, errorMessage: nil, onRetry: {}, onDone: {})
+        let strength = WatchFinishedView(metrics: metrics, saveFailed: false, onRetry: {}, onDone: {})
         #expect(plain(strength.effortText) == "210 kcal")
     }
 }

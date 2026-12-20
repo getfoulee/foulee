@@ -41,7 +41,7 @@ final class RecapStore {
     /// read with the history.
     private(set) var streak: StreakSummary?
     private(set) var isLoading = false
-    private(set) var lastError: String?
+    private(set) var lastError: FailureNotice?
 
     /// What the last read returned, kept to work out any period on demand.
     private var source: Source?
@@ -114,7 +114,7 @@ final class RecapStore {
                 : nil
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            lastError = FailureNotice(.refresh, error: error)
         }
     }
 

@@ -26,7 +26,7 @@ final class ActiveSessionStore {
     }
 
     private(set) var state: State = .idle
-    private(set) var lastError: String?
+    private(set) var lastError: FailureNotice?
     /// What the finished outing has best, once Santé has it (issue #531).
     private(set) var highlight: SessionHighlight?
 
@@ -330,11 +330,15 @@ final class ActiveSessionStore {
         }
     }
 
-    private func runOrTrap<T: Sendable>(_ body: () async throws -> T) async -> T? {
+    private func runOrTrap<T: Sendable>(
+        _ step: FailureNotice.Step,
+        isOuting: Bool,
+        _ body: () async throws -> T
+    ) async -> T? {
         do {
             return try await body()
         } catch {
-            lastError = error.localizedDescription
+            lastError = FailureNotice(step, error: error, isOuting: isOuting)
             return nil
         }
     }
@@ -352,7 +356,9 @@ extension ActiveSessionStore {
             try await workoutSession.finish(recorded)
         } ?? false
         if !savedBySession {
-            await runOrTrap { try await healthWorkouts.saveWorkout(recorded) }
+            await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
+                try await healthWorkouts.saveWorkout(recorded)
+            }
         }
     }
 
