@@ -144,13 +144,13 @@ let iphoneShots: [Shot] = [
     // product page shows without scrolling. App Store Connect takes ten per
     // family at most; the review-only captures (11_minutes, 12_settings,
     // 13_onboarding) are never boarded.
-    Shot(family: .iphone, file: "01_home", lines: ["Ta série,", "chaque jour"], english: ["Your streak,", "every day"], scrolls: true),
-    Shot(family: .iphone, file: "02_watch", lines: ["Ta sortie Watch,", "sur ton iPhone"], english: ["Your Watch outing,", "on your iPhone"]),
+    Shot(family: .iphone, file: "01_home", lines: ["Tes jours d'affilée,", "d'un coup d'œil"], english: ["Your streak,", "every day"], scrolls: true),
+    Shot(family: .iphone, file: "02_watch", lines: ["Ta sortie au poignet,", "sur ton iPhone"], english: ["Your watch outing,", "on your iPhone"]),
     // Pushed inside the Bilan's sheet, so it carries the same dimmed band.
     Shot(family: .iphone, file: "03_outing", lines: ["Marche et course,", "chacune comptée"], english: ["Walk and run,", "each one counted"], scrolls: true, trimTop: sheetDimBand),
     Shot(family: .iphone, file: "04_summary", lines: ["Ta semaine,", "en un bilan"], english: ["Your week,", "in one recap"], scrolls: true, trimTop: sheetDimBand),
     Shot(family: .iphone, file: "05_garmin", lines: ["Ta Garmin aussi,", "en direct"], english: ["Your Garmin too,", "live"]),
-    Shot(family: .iphone, file: "06_streak", lines: ["Ta série,", "mois après mois"], english: ["Your streak,", "month after month"], scrolls: true, trimTop: sheetDimBand),
+    Shot(family: .iphone, file: "06_streak", lines: ["Tes jours d'affilée,", "mois après mois"], english: ["Your streak,", "month after month"], scrolls: true, trimTop: sheetDimBand),
     Shot(family: .iphone, file: "07_session", lines: ["Sans montre,", "l'iPhone suffit"], english: ["No watch?", "Your iPhone will do"]),
     Shot(family: .iphone, file: "08_hydration", lines: ["Ton eau,", "verre après verre"], english: ["Your water,", "glass by glass"], scrolls: true, trimTop: sheetDimBand),
     Shot(family: .iphone, file: "09_stats", lines: ["Tes progrès,", "jour après jour"], english: ["Your progress,", "day after day"], scrolls: true),
@@ -160,7 +160,7 @@ let iphoneShots: [Shot] = [
 let watchShots: [Shot] = [
     // Apple Watch — the same order as the phone: the streak, the outing, the
     // walk/run split, then hydration.
-    Shot(family: .watch, file: "watch-01-today", lines: ["Ta série", "au poignet"], english: ["Your streak", "on your wrist"], scrolls: true),
+    Shot(family: .watch, file: "watch-01-today", lines: ["Tes jours d'affilée", "au poignet"], english: ["Your streak", "on your wrist"], scrolls: true),
     // The one watch board that does **not** scroll, since issue #274. It used
     // to: « Arrêter » and the per-sport counters shared the screen with the
     // clock and the tiles, so the capture cut below the tiles and the fade said

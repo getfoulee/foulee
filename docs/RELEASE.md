@@ -585,10 +585,12 @@ Each board is the brand gradient, the two caption lines in white, and the
 capture below with rounded corners and a shadow. **Captions are data**: the
 `shots` table at the top of the script is the one place to edit them. Keep them
 short (they auto-shrink to fit, which is a safety net, not a licence), keep the
-tutoiement, and keep the vocabulary the app uses — « sortie » is the noun for
-what the user does, « séance » is reserved for a HealthKit workout record.
-Each board carries its French `lines` and its `english` ones; « outing » and
-« recap » are the English words for « sortie » and « bilan », as in the app.
+tutoiement, and keep the vocabulary the app uses (the README's « Words »
+glossary, [ADR 0036](adr/0036-un-mot-par-idee.md)): « séance » by default,
+« sortie » only for a sport done outdoors, « jours d'affilée » for the streak.
+Each board carries its French `lines` and its `english` ones; « session »,
+« outing », « streak » and « recap » are the English words for « séance »,
+« sortie », « jours d'affilée » and « bilan », as in the app.
 
 ### 9.3 Upload
 
