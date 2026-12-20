@@ -33,8 +33,17 @@ cancelled on the watch before it is saved is never written to Health.
 
 When you **share a session** or your Bilan, Foulée draws the picture on
 your iPhone and sends it only to whom you pick in the iOS share sheet. A
-session's picture carries its sport, its day, two or three figures and the
-shape of its route, with no map, no place name and no coordinates.
+session's picture carries its sport, its day, two or three figures and its
+route on the Apple Maps map, as in the session's detail: it shows where it
+took place, start and finish included. To draw that map, your iPhone asks
+Apple Maps for the tiles of the area covered, as for any map in the app.
+
+You choose what the picture shows, in Settings › Privacy › "Shared route":
+the full map, the map without the first and last 200 metres (so as not to
+show where you start from, your home for instance), or the route alone, with
+no map. When sharing, you can also put a photo in the background: you pick it
+in the iOS picker, Foulée asks for no access to your photos, sees only that
+one and does not keep it.
 
 This health data **never leaves your device**: it is neither passed on to a
 third party nor stored anywhere other than Apple's Health app, which you fully
@@ -42,11 +51,11 @@ control.
 
 ### Scheduled challenges
 
-When you schedule a challenge from the Bilan, Foulée asks, the first time, for
+When you schedule a challenge from Settings › Your watch, Foulée asks, the first time, for
 permission to schedule workouts. It then hands **WorkoutKit**, on your iPhone,
 the challenge's sport, duration and time, so that it shows up in your Apple
 Watch's Workout app. Nothing else is passed on, and nothing leaves your devices.
-You can delete an upcoming challenge from the Bilan.
+You can delete an upcoming challenge in the same place.
 
 ## Garmin watches
 
@@ -248,7 +257,7 @@ iCloud sync, run by Apple and not by Foulée.
 **To turn it off**: iOS Settings → your name → iCloud, then turn Foulée off in
 the list of apps using iCloud. Your settings then stay on this iPhone only.
 
-**To erase everything**: Settings › "Reset Foulée" puts every setting back to
+**To erase everything**: Settings › About › "Reset Foulée" puts every setting back to
 its default and undoes every merge, on this iPhone and, through iCloud, on the
 others. Nothing in Health is touched.
 

@@ -14,11 +14,16 @@ releases to find, are written up in
 
 The **onboarding** is four short screens: every sport counts, your favourite
 sports, a goal of days and minutes (no time slot until you choose one in
-Réglages), then Santé and your watch. Santé is the only permission it asks
-for: the position comes at the first outing with a route, the notifications
-after the first session, a sport's own Health types at its first use. The
-Watch greets its first launch with one screen before Santé asks: see
-[ADR 0024](docs/adr/0024-onboarding-et-autorisations.md) (French).
+Réglages), then Santé and your watch. Its last screen asks for Santé (the
+weight included) and « Mouvements et forme », each with an « Autoriser »
+button that turns to « Demandé » once the sheet was shown; the watch is one
+folded row, « J'ai une montre ». Nothing is asked between « Démarrer » and the
+clock: the position is announced by a « Ta position » screen at the first
+outing with a route, the notifications come after the first session, a
+sport's own Health types at its first use. The Watch greets its first launch
+with one screen before Santé asks: see
+[ADR 0024](docs/adr/0024-onboarding-et-autorisations.md) and
+[ADR 0035](docs/adr/0035-audit-ux-iphone.md) D8 (French).
 
 **« Démarrer » starts the last sport** in one tap on the iPhone and the Watch;
 « Autre sport » opens « Quel sport ? », favourites first. On Garmin, START opens
@@ -44,8 +49,8 @@ A **triathlon** on the Watch is one Health workout, `swimBikeRun`: an
 open-water swim, a timed transition, a ride, a second transition and a run,
 moved through with « Suivant », each discipline measured as itself. **Downhill
 skiing, cross-country skiing and snowboarding** are the Watch's too, and a day
-on the slopes counts its runs from the barometer. The Bilan offers
-« Planifier un défi »: a sport, 10 to 60 minutes and a time, handed to
+on the slopes counts its runs from the barometer. Réglages › Ta montre offers
+« Programmer sur ta montre »: a sport, 10 to 60 minutes and a time, handed to
 WorkoutKit for the Watch's Workout app, with no training engine of Foulée's
 own: see [ADR 0022](docs/adr/0022-seances-avancees.md) (French).
 
@@ -110,17 +115,19 @@ place, each sport's share at its own pace: see
 - The Watch offers a pace tile, the kilometre alert and the Plan page only to sports that use them. It calls a gym or pool session a « séance », never a « sortie ».
 - The home's distance reads « À pied ». « Semaine » and « Mois » mean the calendar week and month on every screen.
 - When the steps are in but the minutes are not, the home says what the streak still needs.
-- The iPhone offers the Watch card and « Planifier un défi » only when they can work. A sport picked in « Quel sport ? » is only selected: the home's buttons then start it on either; the round button at the end of its row starts it at once, on the Watch when one is paired. Routines are listed under the sports only with a Watch, which runs them.
-- It asks for motion and location before the clock starts, never during a session. Réglages › Autorisations counts a permission never asked as « à autoriser ».
+- The iPhone offers the Watch card and « Programmer sur ta montre » only when they can work. A sport picked in « Quel sport ? » is only selected: the home's buttons then start it on either; the round button at the end of its row starts it at once, on the Watch when one is paired. Routines are listed under the sports only with a Watch, which runs them.
+- It asks for motion at setup and announces the location before its sheet, never during a session. Réglages › Autorisations names a permission never asked as « À autoriser ».
 
 See [ADR 0030](docs/adr/0030-chaque-ecran-parle-du-sport.md) (French).
 
 The **Bilan** opens on the streak and its record, then reviews the week or
 the month in progress — minutes, steps, distance, sessions, the days the goal
 was met, the change from the period before, and the water drunk when hydration
-is on — and pages back a week or a month at a time over twelve months, whose
-totals and most regular weekdays close it. A tap on a day lays out its outings
-on a timeline; the streak badge on the home opens it on the month. The Bilan can be shared as an image —
+is on — and pages back a week or a month at a time over twelve months. The
+year's totals and most regular weekdays open under the streak card, with a
+tap on it or on « Voir tes 12 mois ». A tap on a day lays out its outings
+on a timeline. « Ta semaine » on the home opens the Bilan on the week, the
+streak badge (« 34 j ») on the month. The Bilan can be shared as an image —
 square or story — with the period's headline figures and nothing that says
 where or when you go out. A notification announces it every Sunday
 evening and every 1st of the month: see
@@ -136,6 +143,9 @@ long press. The home card draws the goal as a row of glasses filling up, and
 says where the day stands against the hydration window set in Réglages — on
 track, a glass behind, ahead. A tap on the card opens the day glass by glass
 and the week so far: see [ADR 0005](docs/adr/0005-hydratation.md) (French).
+A glass logged there is confirmed in the sheet with « Annuler »; a glass the
+iPhone wrote can be deleted with a swipe, and « Régler l'objectif, le verre et
+les rappels » opens Réglages › Hydratation ([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D7).
 
 The **time slot** is optional ([ADR 0025](docs/adr/0025-plage-horaire-facultative.md),
 French). Without one — the default for a new install — the home speaks of
@@ -152,10 +162,13 @@ complications only when the iPhone's data changed, a
 session's sets are decoded once, and the watch opens CoreMotion and the
 barometer only for the sports that read them — none at the gym.
 
-**Réglages** opens from the gear on the home screen: one row per theme —
-goals, planning, hydration, notifications, appearance, the Garmin guide and
-*À propos* — each showing its current value, and a tap away from its page.
-The notifications page gathers every reminder, and says so — with a way to
+**Réglages** opens from the gear on the home screen: eight rows — Objectifs
+(days, goals, the optional « Créneau », favourite sports), Hydratation, « Ta
+montre » (Apple Watch settings, routines, gyms, the challenge, the Garmin
+guide), Notifications, Autorisations, Confidentialité (« Parcours partagé »,
+« Écran verrouillé »), Apparence and *À propos* (« Réinitialiser Foulée » at
+its foot) — each showing its current value, and a tap away from its page
+([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D9). The notifications page gathers every reminder, and says so — with a way to
 fix it — when iOS blocks Foulée's notifications.
 
 **After an outing** from a watch or another app, one notification says it
@@ -203,6 +216,14 @@ home back after a minute without news (fifteen when paused), or at once with
 - The home has « Autre sport » in its top bar; the interval plan and strength entry pin their action at the bottom, and a paused strength session shows « Reprendre ».
 - « J'ai bu » answers at the tap and can be taken back for five seconds with « Annuler »; two Controls (« J'ai bu », « Démarrer ») sit in Control Center and the Smart Stack.
 - At 10 % battery an outing warns « Batterie faible : ta sortie s'arrêtera à 5 % »; a session picked up after a crash says « Séance reprise ».
+
+**The iPhone: one action, one path** ([ADR 0035](docs/adr/0035-audit-ux-iphone.md), French):
+- The home's chip says « Objectif atteint » until a session is in Santé today, then « Sortie terminée » (« Séance terminée » at the gym, the pool or yoga); the main button always says « Démarrer · <sport> ». The ring has a legend (« ● 8 240 pas », « ● 42 min »), the streak badge reads « 34 j », and the weather draws the forecast's own sky.
+- The row under « Démarrer » stays the same all day: the other device (« Sur l'iPhone », « Sur ma Forerunner ») and « Autre sport ». The Bilan opens from « Ta semaine » and the streak badge only. « Dernière sortie » and « Voir le détail » open the detail in its own sheet, which closes back to the home.
+- An outing followed from an Apple Watch or a Garmin stops with the held « Arrêter », like the iPhone's own (« Maintiens pour arrêter »). The Lock Screen and the Dynamic Island pause and resume the outing without unlocking; stopping stays in the app.
+- During an iPhone outing the ring counts the day's minutes, and a missing pace says « Calcul… » or « GPS faible ». The detail shows each figure once, and says « Séance pas encore dans Santé » rather than waiting forever.
+- On the very first launch, the home and the Bilan draw their own outline while Santé is read, instead of a spinner.
+- A sheet that edits nothing closes with the round « × »; the Garmin guide folds what is not a step; « Statistique Foulée » offers « Pas et minutes d'activité », and « Aujourd'hui Foulée » is no longer put forward in the gallery (widgets already placed keep working).
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
@@ -447,14 +468,16 @@ the boards are versioned — the capture and upload procedure is, in
 
 ## Shortcuts and Siri
 
-Three App Intents carry the gestures made without looking at the screen.
-Each one only calls the existing stores ([ADR 0013](docs/adr/0013-raccourcis-et-siri.md)).
+Five App Intents carry the gestures made without looking at the screen.
+Each one only calls the existing stores ([ADR 0013](docs/adr/0013-raccourcis-et-siri.md),
+[ADR 0035](docs/adr/0035-audit-ux-iphone.md) D4).
 
 | Intent | Does | Appears in | Code |
 |---|---|---|---|
 | « Commencer une sortie » | Opens Foulée and starts an outing: the last sport, or any sport by name | Siri, Raccourcis, Spotlight, Control Center, Lock Screen, Action button (iPhone and Apple Watch Ultra), Siri on the watch, watch Control Center and Smart Stack | `Foulee/Shared/StartOutingIntent.swift`, `FouleeWatch/Shared/StartOutingIntent.swift` |
 | « Où j'en suis aujourd'hui » | Answers with the streak, minutes and steps, without opening the app; unlocked iPhone only | Siri, Raccourcis, Spotlight | `Foulee/App/TodayStatusIntent.swift` |
 | « J'ai bu un verre » | Logs a glass of water to Santé, without opening the app; on the iPhone the system's « Annuler » takes it back out | Siri, Raccourcis, Spotlight, hydration widget, Control Center, Action button, Siri on the watch, watch Control Center and Smart Stack | `FouleeIntents/Sources/LogWaterIntent.swift`, `FouleeWatch/Shared/LogWaterIntent.swift` |
+| « Mettre ma séance en pause », « Reprendre ma séance » | Pause or resume the iPhone outing, or the Apple Watch outing it mirrors, without unlocking; a Garmin outing answers « Mets ta séance en pause depuis ta Garmin. ». No stop: that stays in the app | Siri, Raccourcis, Spotlight, the Live Activity's button on the Lock Screen and in the Dynamic Island | `FouleeLiveActivityModel/Sources/OutingPauseIntents.swift` |
 
 - Siri phrases and Raccourcis tiles: `Foulee/App/FouleeShortcuts.swift`
   and `FouleeWatch/App/FouleeWatchShortcuts.swift`.
