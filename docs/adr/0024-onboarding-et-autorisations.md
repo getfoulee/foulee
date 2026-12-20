@@ -1,6 +1,6 @@
 # ADR 0024 — Un onboarding court, et chaque autorisation au moment où elle sert
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12). Santé, le poids et Mouvements se demandent à l'installation, et la position s'annonce avant sa feuille : voir [ADR 0035](0035-audit-ux-iphone.md) D8.
 - **Issues** : épic [#922](https://github.com/getfoulee/foulee/issues/922) — [#923](https://github.com/getfoulee/foulee/issues/923), [#757](https://github.com/getfoulee/foulee/issues/757), [#924](https://github.com/getfoulee/foulee/issues/924), [#925](https://github.com/getfoulee/foulee/issues/925), [#926](https://github.com/getfoulee/foulee/issues/926), [#927](https://github.com/getfoulee/foulee/issues/927)
 - **Complète** : ADR 0015 (iPhone Duo), ADR 0016 (une nouvelle installation ne voit pas « Nouveautés »), ADR 0020 (sélecteur de sport)
 

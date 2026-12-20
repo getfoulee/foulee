@@ -57,11 +57,11 @@ contrôles entièrement.
 
 ### Défis planifiés
 
-Quand tu planifies un défi depuis le Bilan, Foulée demande, la première fois,
+Quand tu planifies un défi depuis Réglages › Ta montre, Foulée demande, la première fois,
 l'autorisation de planifier des entraînements. Elle confie alors à **WorkoutKit**,
 sur ton iPhone, le sport, la durée et l'heure du défi, pour qu'il apparaisse dans
 l'app Exercice de ton Apple Watch. Rien d'autre n'est transmis, et rien ne
-quitte tes appareils. Tu peux supprimer un défi à venir depuis le Bilan.
+quitte tes appareils. Tu peux supprimer un défi à venir au même endroit.
 
 ## Montres Garmin
 
@@ -278,7 +278,7 @@ qui a sa propre synchronisation iCloud, gérée par Apple et non par Foulée.
 dans la liste des apps qui utilisent iCloud. Tes réglages restent alors sur
 cet iPhone seulement.
 
-**Pour tout effacer** : Réglages › « Réinitialiser Foulée » remet chaque
+**Pour tout effacer** : Réglages › À propos › « Réinitialiser Foulée » remet chaque
 réglage par défaut et défait chaque fusion, sur cet iPhone et, par iCloud, sur
 les autres. Rien n'est touché dans Santé.
 

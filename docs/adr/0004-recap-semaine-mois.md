@@ -1,6 +1,6 @@
 # ADR 0004 — Récap de la semaine et du mois
 
-- **Statut** : acceptée (2026-10)
+- **Statut** : acceptée (2026-10). L'année (« Sur 12 mois », « Tes jours les plus réguliers ») s'ouvre sous la carte de la série au lieu de fermer le Bilan : voir [ADR 0035](0035-audit-ux-iphone.md) D10.
 - **Issues** : [#344](https://github.com/getfoulee/foulee/issues/344), [#346](https://github.com/getfoulee/foulee/issues/346), [#348](https://github.com/getfoulee/foulee/issues/348), [#350](https://github.com/getfoulee/foulee/issues/350), [#356](https://github.com/getfoulee/foulee/issues/356), [#361](https://github.com/getfoulee/foulee/issues/361), [#363](https://github.com/getfoulee/foulee/issues/363), [#443](https://github.com/getfoulee/foulee/issues/443), [#444](https://github.com/getfoulee/foulee/issues/444), [#445](https://github.com/getfoulee/foulee/issues/445), [#454](https://github.com/getfoulee/foulee/issues/454)
 
 ## Contexte

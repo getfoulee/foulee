@@ -1,6 +1,6 @@
 # ADR 0022 — Séances avancées : un triathlon est une seule séance, la glisse compte ses descentes, les défis passent par WorkoutKit
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12). Le défi se programme depuis Réglages › Ta montre, plus depuis le Bilan : voir [ADR 0035](0035-audit-ux-iphone.md) D10.
 - **Issues** : épic [#801](https://github.com/getfoulee/foulee/issues/801) — [#754](https://github.com/getfoulee/foulee/issues/754), [#755](https://github.com/getfoulee/foulee/issues/755), [#756](https://github.com/getfoulee/foulee/issues/756)
 - **Complète** : ADR 0018 (un sport est une configuration), ADR 0019 (socle multi-sport), ADR 0021 (vélo et natation)
 
