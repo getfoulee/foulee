@@ -35,7 +35,7 @@ struct StreakWeekdayBreakdown: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stat.weekday.fullName)
-        .accessibilityValue(stat.isActive ? Text("\(stat.rate) % de réussite") : Text("jour de repos"))
+        .accessibilityValue(stat.isActive ? Text("\(stat.rate.percentText()) de réussite") : Text("jour de repos"))
     }
 
     private func fill(for stat: WeekdayStat) -> AnyShapeStyle {
@@ -52,7 +52,7 @@ struct StreakWeekdayBreakdown: View {
     private var caption: some View {
         Group {
             if let best {
-                Text("Ton jour le plus régulier : le \(best.weekday.fullName) (\(best.rate) %)")
+                Text("Ton jour le plus régulier : le \(best.weekday.fullName) (\(best.rate.percentText()))")
             } else {
                 Text("Pas encore assez de données")
             }

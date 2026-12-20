@@ -14,7 +14,7 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
     var label: String {
         switch self {
         case .square: String(localized: "Carré")
-        case .story: String(localized: "Story")
+        case .story: String(localized: "Format story")
         }
     }
 

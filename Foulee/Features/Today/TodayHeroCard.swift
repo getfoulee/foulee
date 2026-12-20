@@ -199,7 +199,8 @@ struct TodayHeroCard: View {
         .padding(.vertical, -14)
         .accessibilityLabel(weatherLabel)
         .accessibilityValue(
-            "\(snapshot.weather.temperatureCelsius) degrés, \(snapshot.weather.condition), \(snapshot.weather.advice)"
+            "\(TemperatureText.spoken(celsius: snapshot.weather.temperatureCelsius)), \(snapshot.weather.condition), "
+                + snapshot.weather.advice
         )
         .accessibilityHint("Voir le détail météo")
         // Same handle the old weather card carried: the App Store capture
@@ -221,7 +222,7 @@ struct TodayHeroCard: View {
                 Image(systemName: sky.glyph)
                     .foregroundStyle(sky.tint)
             }
-            Text("\(snapshot.weather.temperatureCelsius)° · \(snapshot.weather.condition)")
+            Text("\(TemperatureText.figure(celsius: snapshot.weather.temperatureCelsius)) · \(snapshot.weather.condition)")
                 .foregroundStyle(.secondary)
         }
         .font(FouleeFont.footnote)

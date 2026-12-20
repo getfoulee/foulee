@@ -100,11 +100,11 @@ enum ScreenshotCapture {
 
         static let english = Labels(
             start: "Get started", heroWatch: "Session under way on your Watch",
-            heroGarmin: "Session under way on your Garmin", currentStreak: "CURRENT STREAK",
+            heroGarmin: "Session under way on your Garmin", currentStreak: "DAYS IN A ROW",
             seeInHealth: "See in Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
-            portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
+            portions: "SEGMENTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
             close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
             next: "Continue", healthPermission: "Allow Health", finishSetup: "Finish setup",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",

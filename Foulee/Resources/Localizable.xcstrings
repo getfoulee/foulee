@@ -603,146 +603,6 @@
         }
       }
     },
-    "%@ pas, %@, %lld kilocalories, %lld mètres de montée, %lld mètres de descente" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ steps, %2$@, %#@kcal@, %#@up@, %#@down@"
-          },
-          "substitutions" : {
-            "kcal" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalorie"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalories"
-                    }
-                  }
-                }
-              }
-            },
-            "up" : {
-              "argNum" : 4,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meter up"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meters up"
-                    }
-                  }
-                }
-              }
-            },
-            "down" : {
-              "argNum" : 5,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meter down"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meters down"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ pas, %2$@, %#@kcal@, %#@up@, %#@down@"
-          },
-          "substitutions" : {
-            "kcal" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalorie"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalories"
-                    }
-                  }
-                }
-              }
-            },
-            "up" : {
-              "argNum" : 4,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètre de montée"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètres de montée"
-                    }
-                  }
-                }
-              }
-            },
-            "down" : {
-              "argNum" : 5,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètre de descente"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètres de descente"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%@ · %@" : {
       "localizations" : {
         "fr" : {
@@ -1204,160 +1064,16 @@
         }
       }
     },
-    "%@, %@, %lld kilocalories, %lld mètres de montée, %lld mètres de descente" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, %#@kcal@, %#@up@, %#@down@"
-          },
-          "substitutions" : {
-            "kcal" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalorie"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalories"
-                    }
-                  }
-                }
-              }
-            },
-            "up" : {
-              "argNum" : 4,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meter up"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meters up"
-                    }
-                  }
-                }
-              }
-            },
-            "down" : {
-              "argNum" : 5,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meter down"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg meters down"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@, %#@kcal@, %#@up@, %#@down@"
-          },
-          "substitutions" : {
-            "kcal" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalorie"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kilocalories"
-                    }
-                  }
-                }
-              }
-            },
-            "up" : {
-              "argNum" : 4,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètre de montée"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètres de montée"
-                    }
-                  }
-                }
-              }
-            },
-            "down" : {
-              "argNum" : 5,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètre de descente"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg mètres de descente"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "%lld %%" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "%lld %% de réussite" : {
+    "%@ de réussite" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld %% success"
+            "value" : "%@ success"
           }
         }
       }
@@ -1416,66 +1132,6 @@
     "%lld bpm" : {
       "localizations" : {},
       "shouldTranslate" : false
-    },
-    "%lld degrés, %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@deg@, %2$@, %3$@"
-          },
-          "substitutions" : {
-            "deg" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg degree"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg degrees"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@deg@, %2$@, %3$@"
-          },
-          "substitutions" : {
-            "deg" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg degré"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg degrés"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
     },
     "Avec une Apple Watch." : {
       "localizations" : {
@@ -1952,30 +1608,7 @@
       },
       "shouldTranslate" : false
     },
-    "%lld° · %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld° · %2$@"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
-    "%lld°C" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "/ %@ L" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "1 342" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "1 712" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -1984,10 +1617,6 @@
       "shouldTranslate" : false
     },
     "60 min" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "=" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -2121,12 +1750,12 @@
         }
       }
     },
-    "KILOMÈTRES" : {
+    "Kilomètres" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KILOMETERS"
+            "value" : "Kilometers"
           }
         }
       }
@@ -2357,16 +1986,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Weather, data sources"
-          }
-        }
-      }
-    },
-    "Appui long pour choisir une autre quantité" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long press to pick another amount"
           }
         }
       }
@@ -2801,16 +2420,6 @@
         }
       }
     },
-    "avant l'objectif" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "to your goal"
-          }
-        }
-      }
-    },
     "avant ton objectif" : {
       "localizations" : {
         "en" : {
@@ -2957,26 +2566,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attach the summary"
-          }
-        }
-      }
-    },
-    "KCAL" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KCAL"
-          }
-        }
-      }
-    },
-    "KM/H MOY." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AVG KM/H"
           }
         }
       }
@@ -3411,16 +3000,6 @@
         }
       }
     },
-    "vitesse moyenne inconnue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "average speed unknown"
-          }
-        }
-      }
-    },
     "Voir le résumé" : {
       "localizations" : {
         "en" : {
@@ -3447,16 +3026,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nice and steady, keep it up."
-          }
-        }
-      }
-    },
-    "Body — bouge un peu, chaque jour." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Body — move a little, every day."
           }
         }
       }
@@ -3725,16 +3294,6 @@
         }
       }
     },
-    "DURÉE" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DURATION"
-          }
-        }
-      }
-    },
     "Dans 1 heure" : {
       "localizations" : {
         "en" : {
@@ -3889,22 +3448,12 @@
         }
       }
     },
-    "EN COURS" : {
+    "En cours" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IN PROGRESS"
-          }
-        }
-      }
-    },
-    "EN PAUSE" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PAUSED"
+            "value" : "In progress"
           }
         }
       }
@@ -3919,22 +3468,22 @@
         }
       }
     },
-    "En baisse de %lld %%" : {
+    "En baisse de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Down %lld %%"
+            "value" : "Down %@"
           }
         }
       }
     },
-    "En hausse de %lld %%" : {
+    "En hausse de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Up %lld %%"
+            "value" : "Up %@"
           }
         }
       }
@@ -4099,10 +3648,6 @@
         }
       }
     },
-    "Footnote" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "Format" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -4260,10 +3805,6 @@
           }
         }
       }
-    },
-    "Headline" : {
-      "localizations" : {},
-      "shouldTranslate" : false
     },
     "Hier" : {
       "localizations" : {
@@ -4475,26 +4016,12 @@
         }
       }
     },
-    "Large title" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "Le %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@s"
-          }
-        }
-      }
-    },
-    "Le contenu de la section." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The section’s content."
           }
         }
       }
@@ -4749,16 +4276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Average / day"
-          }
-        }
-      }
-    },
-    "Dernière séance · %@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last session · %1$@ · %2$@"
           }
         }
       }
@@ -5103,22 +4620,12 @@
         }
       }
     },
-    "PAS" : {
+    "Portions" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STEPS"
-          }
-        }
-      }
-    },
-    "PORTIONS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PARTS"
+            "value" : "Segments"
           }
         }
       }
@@ -5943,7 +5450,7 @@
         }
       }
     },
-    "Story" : {
+    "Format story" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5989,16 +5496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
-          }
-        }
-      }
-    },
-    "JOURS D'AFFILÉE" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CURRENT STREAK"
           }
         }
       }
@@ -6167,16 +5664,6 @@
         }
       }
     },
-    "Terminée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finished"
-          }
-        }
-      }
-    },
     "Tes jours les plus réguliers" : {
       "localizations" : {
         "en" : {
@@ -6196,10 +5683,6 @@
           }
         }
       }
-    },
-    "Title 2" : {
-      "localizations" : {},
-      "shouldTranslate" : false
     },
     "Ton bilan" : {
       "localizations" : {
@@ -6260,7 +5743,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap a part for its details"
+            "value" : "Tap a segment for its details"
           }
         }
       }
@@ -6331,12 +5814,12 @@
         }
       }
     },
-    "Ton jour le plus régulier : le %@ (%lld %%)" : {
+    "Ton jour le plus régulier : le %@ (%@)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your most consistent day: %1$@ (%2$lld %%)"
+            "value" : "Your most consistent day: %1$@ (%2$@)"
           }
         }
       }
@@ -6357,16 +5840,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A card on the home screen and a “Had a glass” button. Water is saved in Health."
-          }
-        }
-      }
-    },
-    "Une note sous le contenu." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A note under the content."
           }
         }
       }
@@ -6957,22 +6430,12 @@
         }
       }
     },
-    "SÉRIES" : {
+    "Intervalles" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SETS"
-          }
-        }
-      }
-    },
-    "INTERVALLES" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "INTERVALS"
+            "value" : "Intervals"
           }
         }
       }
