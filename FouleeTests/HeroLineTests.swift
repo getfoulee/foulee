@@ -23,13 +23,6 @@ struct HeroLineTests {
         )
     }
 
-    @Test("Steps met with minutes left says what the streak still needs")
-    func stepsMetMinutesLeft() {
-        #expect(snapshot(steps: 9_530, minutes: 0).stepsMetMinutesLeft)
-        #expect(!snapshot(steps: 6_000, minutes: 0).stepsMetMinutesLeft)
-        #expect(!snapshot(steps: 9_530, minutes: 30, walked: true).stepsMetMinutesLeft)
-    }
-
     @Test("A rest day with a full steps ring or some activity is greeted, an idle one is not")
     func movedOnRestDay() {
         #expect(snapshot(steps: 9_530, minutes: 0, restDay: true).movedOnRestDay)

@@ -54,12 +54,6 @@ nonisolated extension TodaySnapshot {
         weather.isAvailable ? "\(TemperatureText.figure(celsius: weather.temperatureCelsius)) · \(weather.condition)" : nil
     }
 
-    /// The steps ring is full but the day does not count yet: the streak counts
-    /// the activity minutes, so the hero says what is left for it (#1083).
-    var stepsMetMinutesLeft: Bool {
-        !hasWalkedToday && stepsGoal > 0 && steps >= stepsGoal && minutes < minutesGoal
-    }
-
     /// A rest day the user moved anyway: the hero greets it rather than
     /// « profite de ta pause » beside a full ring (#1083).
     var movedOnRestDay: Bool {

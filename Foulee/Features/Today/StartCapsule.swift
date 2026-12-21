@@ -17,17 +17,9 @@ struct StartCapsule: View {
         HStack(spacing: 10) {
             if canStartOnWatch {
                 StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
-                Button(action: onStart) {
-                    Image(systemName: FouleeIcon.play)
-                        .font(FouleeFont.headline)
-                        .foregroundStyle(.primary)
-                        .frame(width: 50, height: 50)
-                        .background(.thinMaterial, in: Circle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Sur l'iPhone")
+                RoundActionButton(label: "Sur l'iPhone", systemImage: FouleeIcon.phone, size: .regular, action: onStart)
             } else {
-                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
+                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: FouleeIcon.play, action: onStart)
             }
         }
         .padding(8)

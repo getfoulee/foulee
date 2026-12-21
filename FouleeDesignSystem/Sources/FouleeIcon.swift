@@ -67,7 +67,6 @@ nonisolated public enum FouleeIcon {
     public static let done = "checkmark.circle.fill"
     public static let down = "arrow.down"
     public static let edit = "pencil"
-    public static let evening = "moon.stars.fill"
     public static let external = "arrow.up.right"
     public static let feedback = "exclamationmark.bubble.fill"
     public static let finish = "flag.checkered"
@@ -91,7 +90,6 @@ nonisolated public enum FouleeIcon {
     public static let report = "chart.bar.doc.horizontal"
     public static let reset = "arrow.counterclockwise"
     public static let rising = "arrowtriangle.up.fill"
-    public static let settings = "gearshape.fill"
     public static let settingsOutline = "gear"
     public static let share = "square.and.arrow.up"
     /// A photo chosen as the shared picture's background (#1238).
