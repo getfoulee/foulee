@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "trailRunning.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "trailRunning@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "trailRunning@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

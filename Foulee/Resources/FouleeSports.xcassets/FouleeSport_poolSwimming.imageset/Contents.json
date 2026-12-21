@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "poolSwimming.jpg",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "poolSwimming@2x.jpg",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "poolSwimming@3x.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

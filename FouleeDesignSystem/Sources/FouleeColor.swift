@@ -40,6 +40,9 @@ public enum FouleeColor {
     public static let onward = Color(hex: 0x0A84FF)
     /// The glow under the Bilan's streak.
     public static let streakGlow = Color(hex: 0xFF6B00)
+    /// Under white text laid over a sport's illustration (#1412): the dark
+    /// end of `SportPanorama`'s gradient. One token so it follows the palette.
+    public static let panoramaShade = Color(hex: 0x1A0E2E)
     /// Water, filled: the app's teal, the widgets' too (#1071).
     public static let waterGradient = LinearGradient(
         colors: [water.opacity(0.7), water],

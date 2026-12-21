@@ -20,6 +20,7 @@ struct DesignSystemGallery: View {
                 stats
                 buttons
                 sheetChrome
+                panoramas
             }
             .padding(20)
         }
@@ -124,6 +125,20 @@ struct DesignSystemGallery: View {
                 GlassSection("Cette semaine", footer: .verbatim("Une note sous le contenu.")) {
                     Text(verbatim: "Le contenu de la section.").font(FouleeFont.body)
                 }
+            }
+        }
+    }
+
+    private var panoramas: some View {
+        section("Panoramas") {
+            VStack(spacing: 12) {
+                SportPanorama(.walking) {
+                    Text(SportID.walking.descriptor.label).font(FouleeFont.title2.weight(.bold))
+                }
+                // A missing illustration: the sport's tint and glyph.
+                SportPanorama(sport: .cycling, photo: nil, overlay: Text(SportID.cycling.descriptor.label)
+                    .font(FouleeFont.title2.weight(.bold)))
+                SportPanorama(.running)
             }
         }
     }
