@@ -22,7 +22,7 @@ struct ChoiceRow: View {
                     if let subtitle {
                         subtitle
                             .font(FouleeFont.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                 }
                 Spacer()
@@ -55,7 +55,7 @@ struct ChoiceRow: View {
             .overlay {
                 Image(systemName: systemIcon)
                     .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? AnyShapeStyle(Color.white) : AnyShapeStyle(FouleeColor.accentMid))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(FouleeColor.onAccent) : AnyShapeStyle(FouleeColor.accentMid))
             }
             .accessibilityHidden(true)
     }

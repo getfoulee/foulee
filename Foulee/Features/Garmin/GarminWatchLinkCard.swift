@@ -21,7 +21,7 @@ struct GarminWatchLinkCard: View {
                 et y voir tes jours d'affilée, choisis ta montre dans Garmin Connect.
                 """)
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             if !devices.isEmpty {
                 Label(devices.map(\.friendlyName).formatted(.list(type: .and).locale(.app)), systemImage: FouleeIcon.done)
                     .font(FouleeFont.footnote.weight(.semibold))

@@ -23,7 +23,7 @@ struct LocationNoticeView: View {
                         .accessibilityAddTraits(.isHeader)
                     Text("Elle trace ton parcours sur la carte. iOS va te la demander ; sans elle, ta sortie compte quand même.")
                         .font(FouleeFont.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }

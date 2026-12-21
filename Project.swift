@@ -198,14 +198,7 @@ let project = Project(
             product: .appExtension,
             bundleId: "\(bundleIdBase).widget",
             deploymentTargets: deploymentTargets,
-            infoPlist: .extendingDefault(with: [
-                "CFBundleDisplayName": "Foulée",
-                "CFBundleShortVersionString": "$(MARKETING_VERSION)",
-                "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-                "NSExtension": [
-                    "NSExtensionPointIdentifier": "com.apple.widgetkit-extension"
-                ]
-            ]),
+            infoPlist: .extendingDefault(with: phoneWidgetExtensionInfoPlist(displayName: "Foulée")),
             sources: [
                 "FouleeWidget/**",
                 // Declared in each process rather than in FouleeIntents: Siri's
@@ -216,7 +209,8 @@ let project = Project(
                 .glob(
                     pattern: "FouleeWidget/Resources/**",
                     excluding: ["FouleeWidget/Resources/FouleeWidget.entitlements"]
-                )
+                ),
+                embeddedFontsGlob
             ],
             entitlements: .file(path: "FouleeWidget/Resources/FouleeWidget.entitlements"),
             dependencies: [
@@ -233,17 +227,10 @@ let project = Project(
             product: .appExtension,
             bundleId: "\(bundleIdBase).liveactivity",
             deploymentTargets: deploymentTargets,
-            infoPlist: .extendingDefault(with: [
-                // Surfaced by Réglages and by Stockage/Batterie next to the
-                // app. "Séance" names any session, indoors too (#1297);
-                // "Marche" named an activity the user may not do (#222).
-                "CFBundleDisplayName": "Foulée Séance",
-                "CFBundleShortVersionString": "$(MARKETING_VERSION)",
-                "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-                "NSExtension": [
-                    "NSExtensionPointIdentifier": "com.apple.widgetkit-extension"
-                ]
-            ]),
+            // Surfaced by Réglages and by Stockage/Batterie next to the app.
+            // "Séance" names any session, indoors too (#1297); "Marche" named
+            // an activity the user may not do (#222).
+            infoPlist: .extendingDefault(with: phoneWidgetExtensionInfoPlist(displayName: "Foulée Séance")),
             sources: [
                 "FouleeLiveActivity/**"
             ],
@@ -251,7 +238,8 @@ let project = Project(
                 .glob(
                     pattern: "FouleeLiveActivity/Resources/**",
                     excluding: ["FouleeLiveActivity/Resources/FouleeLiveActivity.entitlements"]
-                )
+                ),
+                embeddedFontsGlob
             ],
             entitlements: .file(path: "FouleeLiveActivity/Resources/FouleeLiveActivity.entitlements"),
             dependencies: [

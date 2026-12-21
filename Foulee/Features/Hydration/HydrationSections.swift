@@ -35,7 +35,7 @@ struct HydrationTodayHero: View {
                         .contentTransition(.numericText())
                     Text("/ \(litres(goalML)) L")
                         .font(FouleeFont.callout.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Label(pace.text, systemImage: pace.systemImage)
                     .font(FouleeFont.callout.weight(.semibold))
@@ -96,10 +96,10 @@ struct HydrationTimeline: View {
             HStack(spacing: 12) {
                 Image(systemName: FouleeIcon.waterOutline)
                     .scaledSystemFont(size: 18)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 Text("Pas encore de verre aujourd'hui")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 Spacer()
             }
         } else {
@@ -119,7 +119,7 @@ struct HydrationTimeline: View {
         HStack(alignment: .top, spacing: 10) {
             Text(sample.date.clockText)
                 .font(FouleeFont.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 // A minimum, not a width: at the accessibility sizes a fixed
                 // 42 pt broke « 14:20 » over two lines (issue #408).
                 .fixedSize()
@@ -143,7 +143,7 @@ struct HydrationTimeline: View {
                 } else {
                     Text(sample.sourceName)
                         .font(FouleeFont.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         // Wraps rather than truncates: held to one line, the
                         // audit found « Apple Watch » cut (issue #658).
                         .multilineTextAlignment(.trailing)
@@ -199,7 +199,7 @@ struct HydrationWeekView: View {
                         ring(day)
                         Text(day.date.weekdayInitial.uppercased())
                             .font(FouleeFont.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                         Text(day.milliliters > 0 ? litres(day.milliliters) : "–")
                             .font(FouleeFont.caption.monospacedDigit())
                             .foregroundStyle(day.milliliters > 0 ? .primary : .tertiary)
@@ -227,7 +227,7 @@ struct HydrationWeekView: View {
                 Label("Objectif tenu \(history.goalDaysMet)/\(history.days.count)", systemImage: FouleeIcon.done)
                     .foregroundStyle(FouleeColor.water)
                 Text("· \(litres(history.averageML)) L par jour en moyenne")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .font(FouleeFont.footnote.weight(.semibold))
             .accessibilityElement(children: .ignore)

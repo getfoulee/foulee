@@ -397,10 +397,11 @@ the diff before committing, since a line added there is a regression accepted.
 What the baseline still accepts is known and kept on purpose (#1337,
 [ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D6):
 
-- **Contrast of the system grey.** `.secondary` text (eyebrows such as
-  « FOULÉE », units such as « / 10 000 », captions, the day letters) falls
-  under 4.5:1 on the glass. The owner keeps the system grey; a brand colour
-  on small text, though, always takes its `ReadablePalette.*Text` shade.
+- **Contrast of the system grey**, recorded before the redesign (#1409): the
+  iPhone's quieter text (eyebrows, units such as « / 10 000 », captions, the
+  day letters) now takes `FouleeColor.secondaryText`, a tone of the palette at
+  6:1 on the glass; the watch keeps the system grey. A brand colour on small
+  text always takes its `ReadablePalette.*Text` shade.
 - **Contrast misread by the audit**: black text on a light card while a sheet
   or the onboarding is still fading in, the timer's thin digits, a text cut by
   the edge of a scroll view.
@@ -593,3 +594,5 @@ secrets the workflows need.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+The DM Sans font in `Foulee/Resources/Fonts` is © The DM Sans Project Authors, under the SIL Open Font License 1.1 — see [OFL.txt](Foulee/Resources/Fonts/OFL.txt).

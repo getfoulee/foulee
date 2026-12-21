@@ -71,7 +71,7 @@ struct WorkoutDetailHeartRate: View {
             if let device = detail.heartRateDevice {
                 Text("Mesurée par \(device)")
                     .font(FouleeFont.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .padding(18)
@@ -96,7 +96,7 @@ struct WorkoutDetailHeartRate: View {
                 .scaledNumericFont(size: 18, weight: .semibold)
             Text(label)
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -146,7 +146,7 @@ struct WorkoutDetailHeartRate: View {
     @ChartContentBuilder
     private func selection(_ reading: HeartRateSample) -> some ChartContent {
         RuleMark(x: .value("Temps", reading.date))
-            .foregroundStyle(Color.secondary.opacity(0.5))
+            .foregroundStyle(FouleeColor.secondaryText.opacity(0.5))
             .lineStyle(StrokeStyle(lineWidth: 1))
             .annotation(
                 position: .top,
@@ -174,7 +174,7 @@ struct WorkoutDetailHeartRate: View {
             Text(reading.date.clockText)
                 .font(FouleeFont.caption)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             if let leg {
                 Label(leg.activity.label, systemImage: leg.activity.icon)
                     .font(FouleeFont.caption.weight(.semibold))

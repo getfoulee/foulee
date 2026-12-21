@@ -95,7 +95,7 @@ struct OnboardingPermissionsView: View {
                     Text("Apple Watch").font(FouleeFont.headline)
                     Text("Foulée s'y installe : démarre tes séances au poignet, ton iPhone les suit.")
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,7 +111,7 @@ struct OnboardingPermissionsView: View {
                     .foregroundStyle(.primary)
             }
         }
-        .tint(.secondary)
+        .tint(FouleeColor.secondaryText)
         .padding(14)
         .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
@@ -137,7 +137,7 @@ struct OnboardingPermissionsView: View {
             // The half that carries the reassurance is the second sentence.
             Text("Foulée lit tes pas, tes séances et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
                 .font(FouleeFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -145,11 +145,11 @@ struct OnboardingPermissionsView: View {
         HStack(spacing: 8) {
             Image(systemName: FouleeIcon.sparkle)
                 .scaledSystemFont(size: 14)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .accessibilityHidden(true)
             Text("La position et les notifications te seront demandées au moment où elles servent.")
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -214,7 +214,7 @@ private struct PermissionRow: View {
                 Text(title).font(FouleeFont.headline)
                 Text(subtitle)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
@@ -237,7 +237,7 @@ private struct PermissionRow: View {
             } label: {
                 Text("Autoriser")
                     .font(FouleeFont.callout.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.onAction)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 36)
                     .background(FouleeColor.buttonGradient, in: Capsule())

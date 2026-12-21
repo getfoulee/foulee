@@ -50,7 +50,7 @@ struct OnboardingGoalView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Les jours où tu veux bouger, et combien de minutes.")
                 .font(FouleeFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -69,7 +69,7 @@ struct OnboardingGoalView: View {
             if preferences.activeDays.isEmpty {
                 Text("Choisis au moins un jour.")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
     }
@@ -87,7 +87,7 @@ struct OnboardingGoalView: View {
                         .scaledNumericFont(size: 44)
                     Text("minutes")
                         .font(.title3.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 // The slider below says it, as its value.
                 .accessibilityHidden(true)
@@ -104,9 +104,9 @@ struct OnboardingGoalView: View {
                 .tint(FouleeColor.accentMid)
                 .accessibilityValue("\(preferences.minutesGoal) minutes")
                 HStack {
-                    Text("10 min").font(FouleeFont.caption).foregroundStyle(.secondary)
+                    Text("10 min").font(FouleeFont.caption).foregroundStyle(FouleeColor.secondaryText)
                     Spacer()
-                    Text("60 min").font(FouleeFont.caption).foregroundStyle(.secondary)
+                    Text("60 min").font(FouleeFont.caption).foregroundStyle(FouleeColor.secondaryText)
                 }
                 .accessibilityHidden(true)
             }

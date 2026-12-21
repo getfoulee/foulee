@@ -20,7 +20,7 @@ struct SettingsToggle: View {
                     .font(FouleeFont.headline)
                 Text(detail)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .tint(FouleeColor.success)

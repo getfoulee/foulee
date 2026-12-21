@@ -65,7 +65,7 @@ struct SportPickerSheet: View {
             }
             Text("Lance une routine depuis ta montre.")
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -111,7 +111,7 @@ struct SportPickerRow: View {
             Button(action: start) {
                 Image(systemName: startsOnWatch ? FouleeIcon.watch : FouleeIcon.play)
                     .font(FouleeFont.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.onAction)
                     .frame(width: 50, height: 50)
                     .background(FouleeColor.buttonGradient, in: Circle())
             }

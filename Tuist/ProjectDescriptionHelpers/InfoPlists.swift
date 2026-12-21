@@ -15,6 +15,30 @@ public let garminReturnURLScheme = "foulee-ciq"
 private let garminBluetoothUsage =
     "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
 
+// DM Sans, the redesign's face (#1409), in its two weights: embedded in the
+// iPhone app and in each of its extensions, which run in processes of their
+// own and register their own copy. Never in a watch target, which keeps the
+// system's face. The files sit in `Foulee/Resources/Fonts`, beside their
+// licence (SIL Open Font License 1.1).
+public let embeddedFonts: Plist.Value = ["DMSans-Regular.ttf", "DMSans-Bold.ttf"]
+
+/// Where the fonts are, for an extension's resources.
+public let embeddedFontsGlob: ResourceFileElement = .glob(pattern: "Foulee/Resources/Fonts/**")
+
+/// The Info.plist of the iPhone's WidgetKit extensions, the widgets and the
+/// Live Activity, with their own copy of the fonts.
+public func phoneWidgetExtensionInfoPlist(displayName: String) -> [String: Plist.Value] {
+    [
+        "CFBundleDisplayName": .string(displayName),
+        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+        "UIAppFonts": embeddedFonts,
+        "NSExtension": [
+            "NSExtensionPointIdentifier": "com.apple.widgetkit-extension"
+        ]
+    ]
+}
+
 // The usage strings below are the French source. Their English lives in each
 // target's `InfoPlist.xcstrings` (issue #591), whose "fr" value has to match
 // the string here word for word.
@@ -56,6 +80,7 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // so declare both.
     "NSBluetoothAlwaysUsageDescription": .string(garminBluetoothUsage),
     "NSBluetoothPeripheralUsageDescription": .string(garminBluetoothUsage),
+    "UIAppFonts": embeddedFonts,
     "UILaunchScreen": [:],
     "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
     // Activity-neutral, and no time of day (#222): these four alerts fire from

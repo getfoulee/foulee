@@ -57,7 +57,7 @@ struct OnboardingWelcomeView: View {
                 .rotationEffect(.degrees(-2))
             Image(systemName: FouleeIcon.sparkle)
                 .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(FouleeColor.onAccent)
         }
         .accessibilityHidden(true)
     }
@@ -70,7 +70,7 @@ struct OnboardingWelcomeView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Bouge un peu,\nchaque jour.")
                 .font(.title3.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 32)

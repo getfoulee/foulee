@@ -57,7 +57,7 @@ struct WorkoutDetailSets: View {
             section("Séries") {
                 Text("Aucune série notée sur ta montre pour cette séance.")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -148,7 +148,7 @@ struct WorkoutDetailSets: View {
                 if let caption {
                     Text(caption)
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             Spacer()

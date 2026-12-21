@@ -187,7 +187,7 @@ struct WorkoutDetailSheet: View {
         if GarminPendingOutings.isPending(summary) {
             Text("Garmin Connect l'ajoutera à Santé à sa prochaine synchronisation.")
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
         } else {
             healthAppLink

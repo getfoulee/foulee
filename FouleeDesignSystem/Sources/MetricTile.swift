@@ -134,7 +134,7 @@ public struct MetricTile: View {
                 if let unit {
                     Text(unit)
                         .font(size.captionFont)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.quietText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -142,7 +142,7 @@ public struct MetricTile: View {
             if let detail {
                 Text(detail)
                     .font(size == .small ? .caption2 : FouleeFont.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.quietText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

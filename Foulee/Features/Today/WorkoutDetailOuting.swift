@@ -90,7 +90,7 @@ struct WorkoutDetailOuting: View {
             } else {
                 Text("Glisse le doigt sur la barre pour le détail d'une portion")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2, reservesSpace: true)
@@ -116,7 +116,7 @@ struct WorkoutDetailOuting: View {
                     Text(detailText(share))
                         .font(FouleeFont.footnote)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(share.duration.walkClockText)

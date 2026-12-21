@@ -17,7 +17,7 @@ struct DayChip: View {
                 .font(.system(.subheadline, weight: .semibold))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-                .foregroundStyle(active ? AnyShapeStyle(Color.white) : AnyShapeStyle(Color.primary))
+                .foregroundStyle(active ? AnyShapeStyle(FouleeColor.onAction) : AnyShapeStyle(.primary))
                 .frame(width: 40, height: 40)
                 .background(
                     Circle()
@@ -27,7 +27,7 @@ struct DayChip: View {
                     Circle()
                         .stroke(active ? Color.clear : FouleeColor.hairline, lineWidth: 1)
                 )
-                .shadow(color: FouleeColor.accentMid.opacity(active ? 0.35 : 0), radius: 10, x: 0, y: 4)
+                .shadow(color: FouleeColor.action.opacity(active ? 0.35 : 0), radius: 10, x: 0, y: 4)
                 // The touch area reaches into the gap between chips.
                 .touchTarget(drawn: 40)
         }

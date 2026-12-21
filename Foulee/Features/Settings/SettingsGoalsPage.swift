@@ -79,7 +79,7 @@ struct SettingsGoalsPage: View {
             }
             Text("En tête de « Autre sport ». Tes jours d'affilée comptent toutes tes activités, quel que soit ce choix.")
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

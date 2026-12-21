@@ -25,7 +25,7 @@ struct WorkoutDetailZones: View {
                     .font(FouleeFont.caption.weight(.semibold))
                 Text(verbatim: zone.rangeText())
                     .font(FouleeFont.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .frame(width: 84, alignment: .leading)
             // The watch's colours (#1178, #1213): the same zone, the same colour.
@@ -33,7 +33,7 @@ struct WorkoutDetailZones: View {
                 .frame(height: 8)
             Text(verbatim: shortDurationText(seconds: zone.seconds))
                 .font(FouleeFont.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .frame(minWidth: 44, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)

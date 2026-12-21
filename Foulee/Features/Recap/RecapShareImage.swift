@@ -79,7 +79,7 @@ struct RecapShareImage: View {
                 .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
             Text(card.periodTitle)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -106,7 +106,7 @@ struct RecapShareImage: View {
                     .minimumScaleFactor(0.6)
                 Text("d'activité")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 if let goalLine = card.goalLine {
                     Text(goalLine)
                         .font(.system(size: 13, weight: .semibold))
@@ -130,7 +130,7 @@ struct RecapShareImage: View {
                         .minimumScaleFactor(0.6)
                     Text(stat.label)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
@@ -196,7 +196,7 @@ private struct RecapShareDays: View {
             ring()
             Text(Weekday.allCases[index % 7].shortLabel)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
     }
@@ -208,7 +208,7 @@ private struct RecapShareDays: View {
                 ForEach(Weekday.allCases, id: \.self) { weekday in
                     Text(weekday.shortLabel)
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             ForEach(Array(recap.calendarWeeks.enumerated()), id: \.offset) { _, week in

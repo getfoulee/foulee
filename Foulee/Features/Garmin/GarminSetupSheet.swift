@@ -62,7 +62,7 @@ struct GarminSetupSheet: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Donne à Garmin Connect le droit d'écrire dans Santé : Foulée y lit ensuite tes données, sans serveur.")
                 .font(FouleeFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .padding(.trailing, 48)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,7 +74,7 @@ struct GarminSetupSheet: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(index + 1)")
                         .font(FouleeFont.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(FouleeColor.onAccent)
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(FouleeColor.accentGradient))
                         .accessibilityHidden(true)
@@ -159,13 +159,13 @@ struct GarminSetupSheet: View {
                     .foregroundStyle(FouleeColor.accentMid)
             }
         }
-        .tint(.secondary)
+        .tint(FouleeColor.secondaryText)
     }
 
     private func detail(_ text: LocalizedStringResource) -> some View {
         Text(text)
             .font(FouleeFont.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(FouleeColor.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -187,12 +187,12 @@ struct GarminSetupLink: View {
                         .foregroundStyle(.primary)
                     Text("Activer la synchro vers Santé")
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: FouleeIcon.chevron)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Without this the hit area is the glyphs only, not the row.

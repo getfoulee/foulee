@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Each metric's colour, in one place (issue #366): the home's tiles, the
 /// stats screen and the Bilan's comparison draw a metric in the colour of its
-/// ring — steps purple like the outer ring, minutes green like the inner one —
+/// ring — steps in Lilas like the outer ring, minutes in Piste like the inner
+/// one —
 /// so a number reads as the ring it fills. Its symbol is the kit's
 /// `MetricID.glyph`, which every target reads.
 extension MetricID {
@@ -22,7 +23,7 @@ extension MetricID {
     public var labelTint: Color {
         switch self {
         case .steps: ReadablePalette.purpleText
-        case .minutes: ReadablePalette.greenText
+        case .minutes: FouleeColor.minutesText
         case .distance: ReadablePalette.blueText
         case .calories: ReadablePalette.orangeText
         }
@@ -32,8 +33,8 @@ extension MetricID {
     /// (#725): the bright shade, which `tint` keeps for dark mode alone.
     public var brightTint: Color {
         switch self {
-        case .steps: MetricPalette.steps
-        case .minutes: ReadablePalette.brightGreen
+        case .steps: FouleeColor.lilasBright
+        case .minutes: FouleeColor.minutesBright
         case .distance: MetricPalette.distance
         case .calories: ReadablePalette.brightOrange
         }

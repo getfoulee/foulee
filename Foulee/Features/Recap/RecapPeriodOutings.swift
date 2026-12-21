@@ -34,7 +34,7 @@ struct RecapPeriodOutings: View {
                 Spacer(minLength: 8)
                 Text(totals)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             ForEach(shownDays) { day in
                 VStack(alignment: .leading, spacing: 8) {
@@ -74,10 +74,10 @@ struct RecapPeriodOutings: View {
         let isSelected = selectedDay.map { Calendar.current.isDate($0, inSameDayAs: day.day) } ?? false
         return HStack(spacing: 6) {
             Text(day.day.dayText.capitalized(with: .app))
-                .foregroundStyle(isSelected ? AnyShapeStyle(FouleeColor.accentMid) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isSelected ? AnyShapeStyle(FouleeColor.accentMid) : AnyShapeStyle(FouleeColor.secondaryText))
             if let ring, ring.minutes > 0 {
                 Text(verbatim: "· \(durationText(minutes: ring.minutes))")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 if ring.minutes >= recap.goalMinutes {
                     Text("· objectif atteint")
                         .foregroundStyle(FouleeColor.success)
@@ -123,7 +123,7 @@ struct RecapOutingRow: View {
                 }
                 Text(line(headline))
                     .font(FouleeFont.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .lineLimit(2)
                     .accessibilityLabel(line(headline, spoken: true))
                 OutingLegsBar(workout: workout)

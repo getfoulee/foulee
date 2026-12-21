@@ -23,8 +23,18 @@ private struct ScaledSystemFont: ViewModifier {
         #else
         let points = size * scale
         #endif
-        let font = Font.system(size: points, weight: weight, design: design)
-        content.font(numeric ? font.monospacedDigit() : font)
+        content.font(font(size: points))
+    }
+
+    /// A counter is set in DM Sans on the iPhone (#1409), in the system's
+    /// rounded face on the watch; any other text in the system's face.
+    private func font(size: CGFloat) -> Font {
+        guard numeric else { return .system(size: size, weight: weight, design: design) }
+        #if os(watchOS)
+        return .system(size: size, weight: weight, design: design).monospacedDigit()
+        #else
+        return .custom(FouleeFont.face(weight), fixedSize: size).monospacedDigit()
+        #endif
     }
 }
 
@@ -71,7 +81,8 @@ extension View {
         modifier(ScaledSystemFont(size: size, weight: weight, design: design, numeric: false))
     }
 
-    /// Dynamic Type-aware counterpart of `FouleeFont.numeric`.
+    /// Dynamic Type-aware counterpart of `FouleeFont.numeric`: DM Sans with
+    /// tabular figures on the iPhone, rounded on the watch.
     public func scaledNumericFont(size: CGFloat, weight: Font.Weight = .bold) -> some View {
         modifier(ScaledSystemFont(size: size, weight: weight, design: .rounded, numeric: true))
     }

@@ -64,7 +64,7 @@ struct HydrationHomeCard: View {
                 .foregroundStyle(FouleeColor.warning)
             Text("Verre non enregistré — réessaie")
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             Spacer(minLength: 0)
         }
         .padding(12)

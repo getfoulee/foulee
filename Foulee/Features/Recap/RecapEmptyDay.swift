@@ -19,11 +19,11 @@ struct RecapEmptyDay: View {
             HStack(spacing: 12) {
                 Image(systemName: emptyIcon)
                     .scaledSystemFont(size: 18)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(emptyTitle)
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                     if let emptyHint {
                         Text(emptyHint)
                             .font(FouleeFont.footnote.weight(.semibold))
@@ -45,7 +45,7 @@ struct RecapEmptyDay: View {
                 if ring.minutes > 0 {
                     Text("\(durationText(minutes: ring.minutes)) d'activité")
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 if ring.minutes >= goalMinutes, ring.minutes > 0 {
                     Label("Objectif atteint", systemImage: FouleeIcon.check)

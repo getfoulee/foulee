@@ -11,7 +11,7 @@ struct CelebrationBurst: View {
     var radius: CGFloat = 130
 
     private let palette: [Color] = [
-        FouleeColor.accentStart,
+        FouleeColor.action,
         FouleeColor.accentMid,
         FouleeColor.accentEnd,
         FouleeColor.success,

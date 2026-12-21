@@ -94,7 +94,7 @@ struct TodayStatsGrid: View {
                 MetricTile(metric, value: value, unit: sub, spokenValue: spoken)
                 HStack(spacing: 4) {
                     Text("Semaine")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                     Text(weekText)
                         .fontWeight(.semibold)
                         .monospacedDigit()

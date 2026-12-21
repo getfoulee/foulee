@@ -7,7 +7,7 @@ import WidgetKit
 /// Today's two daily goals at a glance — steps and activity minutes — as a
 /// double progress ring. On the Lock Screen (accessory families) the system
 /// renders it monochrome, so the two goals read as two concentric arcs; on the
-/// Home Screen they keep their colours (purple steps, green activity).
+/// Home Screen they keep their colours (Lilas steps, Piste minutes).
 ///
 /// Since #1319 the rings are a choice of the « Statistique » widget
 /// (`StatMetric.stepsAndMinutes`), so this one leaves the gallery's favoured
@@ -229,12 +229,12 @@ struct TodayProgressView: View {
         }
     }
 
-    /// In the tinted and accented Home Screen modes (issue #601) the purple
-    /// and the green both turn to one shade: the steps ring takes the accent
+    /// In the tinted and accented Home Screen modes (issue #601) the Lilas
+    /// and the Piste both turn to one shade: the steps ring takes the accent
     /// colour and the minutes ring stays white, so the two still part.
     private func rings(lineWidth: CGFloat, inset: CGFloat) -> some View {
         ZStack {
-            WidgetRing(progress: stepsProgress, lineWidth: lineWidth, gradient: FouleeColor.accentGradient)
+            WidgetRing(progress: stepsProgress, lineWidth: lineWidth, gradient: FouleeColor.accentGradientOnNight)
             WidgetRing(
                 progress: minutesProgress, lineWidth: lineWidth,
                 gradient: FouleeColor.activityGradientOnNight, accentable: false

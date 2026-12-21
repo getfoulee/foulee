@@ -112,7 +112,7 @@ struct FinishedSessionView: View {
             title: caption,
             value: value,
             icon: nil,
-            tint: .secondary,
+            tint: FouleeColor.secondaryText,
             shape: .compact,
             size: .medium,
             speech: .spoken(label: spoken, value: nil)
@@ -125,7 +125,7 @@ struct FinishedSessionView: View {
                 .font(FouleeFont.headline)
             Text(highlight.body)
                 .font(FouleeFont.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
@@ -183,7 +183,7 @@ private struct FinishedGoalCard: View {
                     ? "\(goal.totalMinutes) / \(goal.day.goal) min d'activité, dont \(goal.outingMinutes) min pour cette sortie"
                     : "\(goal.totalMinutes) / \(goal.day.goal) min d'activité, dont \(goal.outingMinutes) min pour cette séance")
                     .font(FouleeFont.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 if goal.streak > 0 {
                     Label {
                         Text("\(goal.streak) jours d'affilée")

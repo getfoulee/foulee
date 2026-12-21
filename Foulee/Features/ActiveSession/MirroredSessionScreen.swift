@@ -128,7 +128,7 @@ struct MirroredSessionScreen: View {
                     .scaledNumericFont(size: 56, weight: .semibold)
                 Text(store.figures?.isPaused == true ? String(localized: "En pause") : activityLabel)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(
@@ -185,7 +185,7 @@ struct MirroredSessionScreen: View {
         } else {
             Text("En attente des chiffres de \(device.name)")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
@@ -196,7 +196,7 @@ struct MirroredSessionScreen: View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
             Text(Self.ageText(figures.age(at: date.now)))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -234,7 +234,7 @@ struct MirroredSessionScreen: View {
             title: title,
             value: value,
             icon: nil,
-            tint: .secondary,
+            tint: FouleeColor.secondaryText,
             shape: .compact,
             size: .large,
             speech: .spoken(label: spoken, value: nil)
@@ -269,6 +269,6 @@ struct MirroredSessionScreen: View {
     private var origin: some View {
         Label(device == .garmin ? "Mesurée par ta montre Garmin" : "Mesurée par ton Apple Watch", systemImage: device.icon)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(FouleeColor.secondaryText)
     }
 }

@@ -50,7 +50,7 @@ struct HydrationCard: View {
             if typeSize.isAccessibilitySize {
                 Label(pace.text, systemImage: pace.systemImage)
                     .font(FouleeFont.footnote.weight(reached ? .semibold : .regular))
-                    .foregroundStyle(reached ? FouleeColor.water : .secondary)
+                    .foregroundStyle(reached ? FouleeColor.water : FouleeColor.secondaryText)
                     .accessibilityHidden(true)
             }
             bar

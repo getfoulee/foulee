@@ -20,7 +20,7 @@ struct DegradedBanner: View {
                         .font(FouleeFont.footnote.weight(.semibold))
                     Text(verbatim: state.message)
                         .font(FouleeFont.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)

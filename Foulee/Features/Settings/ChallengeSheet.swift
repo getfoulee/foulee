@@ -41,7 +41,7 @@ struct ChallengeSheet: View {
                 } else {
                     Label("Il faut une Apple Watch jumelée pour planifier un défi.", systemImage: FouleeIcon.noWatch)
                         .font(FouleeFont.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             .screenColumn()
@@ -81,7 +81,7 @@ struct ChallengeSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("La planification est refusée : autorise-la dans les réglages de Foulée.")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 RemedyButton(remedy: .openSettings)
             }
         }
@@ -105,7 +105,7 @@ struct ChallengeSheet: View {
                             .font(FouleeFont.headline)
                         Text(scheduled.date, format: .dateTime.weekday(.wide).day().month().hour().minute())
                             .font(FouleeFont.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     .accessibilityElement(children: .combine)
                     Spacer()
@@ -113,7 +113,7 @@ struct ChallengeSheet: View {
                         Task { await store.remove(scheduled) }
                     } label: {
                         Image(systemName: FouleeIcon.delete)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     .buttonStyle(.pressable)
                     .accessibilityLabel(Text("Supprimer \(scheduled.title)"))

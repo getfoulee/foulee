@@ -52,7 +52,7 @@ struct SettingsAboutPage: View {
                 DisclosureGroup("Voir le résumé") {
                     Text(verbatim: report.summary)
                         .font(FouleeFont.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .textSelection(.enabled)
                 }
@@ -97,7 +97,7 @@ struct SettingsAboutPage: View {
                 Divider()
                 Text("Aucune trace reçue pour l'instant.")
                     .font(FouleeFont.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(traces, id: \.self) { url in
@@ -142,7 +142,7 @@ struct SettingsAboutPage: View {
         HStack {
             Text(label).font(FouleeFont.body)
             Spacer()
-            Text(value).font(FouleeFont.body.monospacedDigit()).foregroundStyle(.secondary)
+            Text(value).font(FouleeFont.body.monospacedDigit()).foregroundStyle(FouleeColor.secondaryText)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

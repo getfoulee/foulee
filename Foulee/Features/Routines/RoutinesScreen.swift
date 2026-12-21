@@ -90,7 +90,7 @@ struct RoutineRow: View {
                     .font(FouleeFont.headline)
                 Text("\(routine.activity.label) · \(routine.summary())")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             Spacer()
         }

@@ -27,7 +27,7 @@ struct WeatherAttributionView: View {
             }
             // The system grey, not a shade of the link's accent: that one
             // fell to 1.7:1 on the sheet (issue #658).
-            .foregroundStyle(Color.secondary)
+            .foregroundStyle(FouleeColor.secondaryText)
         }
         .accessibilityLabel("Apple Weather, sources des données")
     }

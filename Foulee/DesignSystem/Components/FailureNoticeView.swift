@@ -18,7 +18,7 @@ struct FailureNoticeView: View {
                 if let detail = notice.shownDetail {
                     Text(verbatim: detail)
                         .font(FouleeFont.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             .multilineTextAlignment(alignment == .center ? .center : .leading)

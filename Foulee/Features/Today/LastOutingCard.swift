@@ -36,13 +36,13 @@ struct LastOutingCard: View {
                 OutingLegsBar(workout: outing)
                 Text(subtitle)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Image(systemName: FouleeIcon.chevron)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .padding(14)
         .contentShape(Rectangle())

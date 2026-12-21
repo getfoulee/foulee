@@ -38,11 +38,11 @@ struct StartOnWatchButton: View {
     private var starting: some View {
         HStack(spacing: 8) {
             ProgressView()
-                .tint(.white)
+                .tint(FouleeColor.onAction)
             Text("Démarrage sur ta montre…")
         }
         .font(FouleeFont.headline)
-        .foregroundStyle(.white)
+        .foregroundStyle(FouleeColor.onAction)
         .frame(maxWidth: .infinity, minHeight: 50)
         .background(FouleeColor.buttonGradient, in: Capsule())
         .accessibilityElement(children: .combine)

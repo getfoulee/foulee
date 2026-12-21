@@ -36,13 +36,13 @@ struct RecapStreakHeader: View {
                         if streak.currentIsAtLeast {
                             Text("au moins")
                                 .font(FouleeFont.title3)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(FouleeColor.secondaryText)
                         }
                         Text("\(streak.current)")
                             .scaledNumericFont(size: 36)
                         Text(streak.current == 1 ? "jour" : "jours")
                             .font(FouleeFont.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -56,7 +56,7 @@ struct RecapStreakHeader: View {
                     if streak.best > 0 {
                         Text("\(streak.current) / \(streak.best)")
                             .scaledNumericFont(size: 15, weight: .semibold)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                             .accessibilityLabel(
                                 streak.isHistoryLimited
                                     ? Text("Record d'au moins \(streak.best) jours")
@@ -135,7 +135,7 @@ struct RecapYear: View {
                 .lineLimit(1)
             Text(label)
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
