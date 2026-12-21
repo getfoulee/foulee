@@ -272,9 +272,7 @@ struct TodayScreen: View {
         ) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(formatted(date: snapshot.date))
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .tracking(1.2)
+                    .sectionEyebrow()
                 Text("Aujourd'hui")
                     .font(FouleeFont.largeTitle)
                     // Shrinks rather than breaking into « Aujourd'-hui » when

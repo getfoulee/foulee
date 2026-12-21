@@ -1,3 +1,4 @@
+import AppIntents
 import FouleeDomain
 import Foundation
 import Testing
@@ -42,6 +43,17 @@ struct WatchStartOutingIntentTests {
         let styles = StartWorkoutOutingIntent.suggestedWorkouts.map(\.workoutStyle)
         #expect(styles.first == .last)
         #expect(styles.dropFirst().compactMap(\.activity) == SessionActivity.allCases)
+    }
+
+    /// The symbols stay literals for the AppIntents metadata (#1339): this
+    /// keeps them the sports' own, so Siri and the app draw the same figure.
+    @Test("Each sport Siri lists shows the sport's own symbol")
+    func eachSportShowsItsOwnSymbol() throws {
+        for activity in SessionActivity.allCases {
+            let outing = try #require(WatchOutingActivity(rawValue: activity.rawValue))
+            let representation = try #require(WatchOutingActivity.caseDisplayRepresentations[outing])
+            #expect(representation.image == DisplayRepresentation.Image(systemName: activity.icon), "\(activity)")
+        }
     }
 
     @Test("Every sport keeps its raw value, so saved shortcuts still resolve (#747)")

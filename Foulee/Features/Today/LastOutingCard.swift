@@ -47,7 +47,7 @@ struct LastOutingCard: View {
         .padding(14)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
         // One element for VoiceOver: the texts it draws are not separate ones
         // (the Bilan's own row says « Marche et course »).
         .accessibilityElement(children: .ignore)
@@ -65,8 +65,8 @@ struct LastOutingCard: View {
     private var thumbnail: some View {
         let lines = RouteSketch.lines(of: route.map(\.coordinates), fitting: CGSize(width: 48, height: 48))
         return ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.gray.opacity(0.12))
+            RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
+                .fill(FouleeColor.faint)
             if lines.contains(where: { $0.count > 1 }) {
                 ZStack {
                     ForEach(Array(zip(route, lines).enumerated()), id: \.offset) { _, pair in

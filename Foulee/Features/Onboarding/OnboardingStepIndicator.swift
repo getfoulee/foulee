@@ -14,7 +14,7 @@ struct OnboardingStepIndicator: View {
                     .fill(
                         candidate.rawValue <= step.rawValue
                             ? AnyShapeStyle(FouleeColor.accentMid)
-                            : AnyShapeStyle(Color.gray.opacity(0.3))
+                            : AnyShapeStyle(FouleeColor.muted)
                     )
                     .frame(width: candidate == step ? 22 : 8, height: 8)
                     .motionAnimation(.easeOut(duration: 0.2), value: step)

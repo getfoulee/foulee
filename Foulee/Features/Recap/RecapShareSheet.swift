@@ -45,7 +45,7 @@ struct RecapShareSheet: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
                 .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
                 .accessibilityLabel("Aperçu de l'image partagée : \(card.summary)")
         } else {

@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import SwiftUI
 
 /// Figures side by side, split by thin rules — or one under the other at the
@@ -27,7 +28,7 @@ struct FigureRow<Content: View>: View {
 
     private var rule: some View {
         Rectangle()
-            .fill(Color.gray.opacity(0.25))
+            .fill(FouleeColor.hairline)
             .frame(width: 1, height: ruleHeight)
     }
 }

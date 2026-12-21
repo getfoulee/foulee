@@ -111,15 +111,12 @@ struct OnboardingGoalView: View {
                 .accessibilityHidden(true)
             }
             .padding(18)
-            .fouleeGlass(cornerRadius: 18)
+            .fouleeGlass(cornerRadius: FouleeRadius.inner)
         }
     }
 
     private func sectionLabel(_ title: LocalizedStringResource) -> some View {
         Text(title)
-            .textCase(.uppercase)
-            .font(FouleeFont.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .tracking(1)
+            .sectionEyebrow()
     }
 }

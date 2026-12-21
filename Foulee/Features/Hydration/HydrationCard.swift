@@ -56,8 +56,8 @@ struct HydrationCard: View {
             bar
         }
         .padding(16)
-        .fouleeGlass(cornerRadius: 24)
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .fouleeGlass()
+        .contentShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
         .onTapGesture(perform: onOpen)
         .motionAnimation(.spring(duration: 0.6, bounce: 0.25), value: intakeML)
         .sensoryFeedback(.increase, trigger: intakeML)

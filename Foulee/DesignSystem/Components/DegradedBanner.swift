@@ -31,7 +31,7 @@ struct DegradedBanner: View {
             Spacer(minLength: 0)
         }
         .padding(12)
-        .fouleeGlass(cornerRadius: 16)
+        .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 }
 

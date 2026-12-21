@@ -8,7 +8,7 @@ public extension View {
     ///
     /// `tint` colors the glass itself, faintly: a fill behind the card would
     /// be hidden by it.
-    func fouleeGlass(cornerRadius: CGFloat = 24, tint: Color? = nil) -> some View {
+    func fouleeGlass(cornerRadius: CGFloat = FouleeRadius.card, tint: Color? = nil) -> some View {
         glassEffect(.regular.tint(tint?.opacity(0.12)), in: .rect(cornerRadius: cornerRadius))
     }
 }

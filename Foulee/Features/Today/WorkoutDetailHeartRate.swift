@@ -75,7 +75,7 @@ struct WorkoutDetailHeartRate: View {
             }
         }
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     private var header: some View {
@@ -185,7 +185,7 @@ struct WorkoutDetailHeartRate: View {
         .padding(.vertical, 6)
         // Opaque, not a material: the chart is flattened by `drawingGroup()`,
         // and a blur does not survive being drawn into a bitmap.
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
     }
 

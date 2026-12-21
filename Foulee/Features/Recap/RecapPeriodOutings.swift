@@ -59,7 +59,7 @@ struct RecapPeriodOutings: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .fouleeGlass(cornerRadius: 22)
+        .fouleeGlass()
     }
 
     /// « 3 sorties · 1 h 22 ».
@@ -101,7 +101,7 @@ struct RecapOutingRow: View {
     var body: some View {
         let tint = workout.activity.tint
         HStack(alignment: .top, spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
                 .fill(tint.opacity(0.18))
                 .frame(width: 40, height: 40)
                 .overlay {
@@ -131,7 +131,7 @@ struct RecapOutingRow: View {
             }
         }
         .padding(12)
-        .background(.background.opacity(0.35), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(.background.opacity(0.35), in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 

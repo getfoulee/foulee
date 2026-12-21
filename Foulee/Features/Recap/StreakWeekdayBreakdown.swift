@@ -26,7 +26,7 @@ struct StreakWeekdayBreakdown: View {
     private func column(_ stat: WeekdayStat) -> some View {
         VStack(spacing: 6) {
             ZStack(alignment: .bottom) {
-                Capsule().fill(Color.gray.opacity(0.15)).frame(width: 9, height: maxBarHeight)
+                Capsule().fill(FouleeColor.track).frame(width: 9, height: maxBarHeight)
                 Capsule().fill(fill(for: stat)).frame(width: 9, height: barHeight(stat))
             }
             Text(stat.weekday.shortLabel)
@@ -41,7 +41,7 @@ struct StreakWeekdayBreakdown: View {
     private func fill(for stat: WeekdayStat) -> AnyShapeStyle {
         stat.isActive
             ? AnyShapeStyle(FouleeColor.accentGradient)
-            : AnyShapeStyle(Color.gray.opacity(0.3))
+            : AnyShapeStyle(FouleeColor.muted)
     }
 
     private func barHeight(_ stat: WeekdayStat) -> CGFloat {
