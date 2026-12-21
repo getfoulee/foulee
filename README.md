@@ -328,7 +328,7 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ├── FouleeDomain/          # Shared models and pure logic (iOS, watchOS, macOS)
 ├── FouleeDomainTests/     # Their tests, on macOS — no simulator
 ├── FouleeHealth/          # HealthKit, CoreMotion and location clients, WorkoutEngine (iOS, watchOS)
-├── FouleeDesignSystem/    # Colors, fonts, icons, palettes, MetricTile, native glass (iOS, watchOS)
+├── FouleeDesignSystem/    # Colors, greys, radii, fonts, icons, palettes, section title, MetricTile, native glass (iOS, watchOS)
 ├── FouleeIntents/         # App Intents shared by the app and the widget
 ├── FouleeLiveActivityModel/ # Live Activity attributes (app + extension)
 ├── Foulee/                # iPhone app sources
@@ -394,7 +394,8 @@ finding, `tools/accessibility_audit.sh --record` rewrites it — or take the
 the diff before committing, since a line added there is a regression accepted.
 `tools/accessibility_audit.sh` alone runs the same check as CI.
 
-What the baseline still accepts is known and kept on purpose (#1337):
+What the baseline still accepts is known and kept on purpose (#1337,
+[ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D6):
 
 - **Contrast of the system grey.** `.secondary` text (eyebrows such as
   « FOULÉE », units such as « / 10 000 », captions, the day letters) falls
@@ -558,6 +559,8 @@ secrets the workflows need.
 - **Watch screens** — one main action per screen, pinned at the bottom and run by a double tap; a choice closes with the system's close button; session pages follow the Exercice app's order, a new page goes at the end of the row; every action answers at once and its result is felt when known ([ADR 0008](docs/adr/0008-interface-montre.md), [ADR 0034](docs/adr/0034-audit-ux-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it with `@Dependency(\.date)` / `\.continuousClock`, on the phone and the watch alike; a precondition is `try #require(…)`, not a `guard` that records an issue and returns; nothing sleeps: a test waits for the condition it checks
 - **Icons and colours** — named in `FouleeIcon` and `FouleeColor`, never spelled in a screen: a SwiftLint rule refuses it, App Intents and App Shortcuts aside ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md), D5)
+- **Design system** — one token per role, in `FouleeDesignSystem`, never rebuilt in a screen: the small section title is `sectionEyebrow` (`sectionEyebrow(wristSize:)` on the watch, also used by `SheetHeader`); greys are `FouleeColor.faint`, `.subtleFill`, `.track`, `.hairline` and `.muted`, no `Color.gray.opacity` elsewhere, and text grey stays `.secondary`; corner radii are `FouleeRadius.hero` 28, `.card` 22, `.inner` 16, `.chip` 12, `.icon` 9; figures are `MetricTile` (`.legend` beside a ring); water's symbols are `WaterGlyph` in `FouleeDomain`. A new need extends a token instead of adding one beside it ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D7). The iPhone's redesign (epics #1405–#1408) will change its palette and font from these tokens; the watch keeps its look
+- **Accessibility** — every control answers on 44 × 44 pt (`touchTarget(drawn:)` when drawn smaller); animations go through `motionAnimation` / `motionTransition`, so nothing travels under Reduce Motion; text uses a `FouleeFont` text style or `scaledSystemFont` / `scaledNumericFont`, widgets included, and nothing is drawn under 11 pt; brand-coloured small text takes its `ReadablePalette.*Text` or `labelTint` shade; colour never speaks alone (a glyph or a word beside it); a VoiceOver label on every figure; a line added to the accessibility audit's baseline is justified in its PR ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md))
 - **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294, [ADR 0036](docs/adr/0036-un-mot-par-idee.md), French):
 
   | Idea | Word | Never |
