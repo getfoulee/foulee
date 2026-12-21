@@ -87,7 +87,6 @@ nonisolated public enum FouleeIcon {
     public static let notificationsOffOutline = "bell.slash"
     public static let phone = "iphone"
     public static let privacy = "hand.raised.fill"
-    public static let report = "chart.bar.doc.horizontal"
     public static let reset = "arrow.counterclockwise"
     public static let rising = "arrowtriangle.up.fill"
     public static let settingsOutline = "gear"

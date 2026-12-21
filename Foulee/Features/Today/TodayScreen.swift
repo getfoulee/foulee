@@ -210,19 +210,24 @@ struct TodayScreen: View {
                         GarminSyncHintCard()
                     }
                     heroCard(snapshot: snapshot)
-                    TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
-                    // The outing most often opened again (#913, #1208).
-                    if let last = RecapStore.home.lastOuting {
-                        LastOutingCard(outing: last) { openedOuting = .outing(last) }
-                    }
-                    HydrationHomeCard(preferences: preferences, store: hydration)
-                        .id("hydrationCard")
+                    Rectangle()
+                        .fill(FouleeColor.hairline)
+                        .frame(height: 1)
+                        .accessibilityHidden(true)
+                    // The week, then the outing most often opened again
+                    // (#913, #1208), right under the start (#1415).
                     RecapHomeCard(
                         goalMinutes: store.minutesGoal,
                         activeDays: preferences.activeDays,
                         todayMinutes: snapshot.minutes,
                         zoom: cards
                     ) { RecapRouter.shared.open(.week) }
+                    if let last = RecapStore.home.lastOuting {
+                        LastOutingCard(outing: last) { openedOuting = .outing(last) }
+                    }
+                    TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
+                    HydrationHomeCard(preferences: preferences, store: hydration)
+                        .id("hydrationCard")
                     if snapshot.weather.isAvailable {
                         // Guideline 5.2.5: WeatherKit data on screen needs Apple
                         // Weather's attribution on the same screen.
