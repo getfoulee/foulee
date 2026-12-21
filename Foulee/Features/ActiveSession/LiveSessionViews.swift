@@ -2,231 +2,113 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The sport under way, under the duration (#1211, maquette
-/// `docs/design/iphone`, « Sortie en cours »): its name in its colour, its lead
-/// on the left — the pace on foot, the climb on a hike, the speed on a bike,
-/// the estimated calories in a gym (#1230) — and the kilometres on the right
-/// for a sport that has them. Without a pace yet, it says why (#1311):
-/// « Calcul… » the first minute, « GPS faible » when the fixes stop.
-struct LiveSportBlock: View {
-    let session: SessionRecord
-    /// Over the last few hundred metres; `nil` before.
-    let recentPace: TimeInterval?
-    /// The outing's elapsed time at its latest GPS fix.
-    var lastFixElapsed: TimeInterval?
-
-    private var descriptor: SportDescriptor { session.activity.sport.descriptor }
+/// The sport under way, above the duration (#1418): its figure and its name
+/// in its colour, in capitals.
+struct LiveSportLabel: View {
+    let activity: SessionActivity
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(session.activity.label)
-                .sectionEyebrow(tint: session.activity.labelTint)
-            HStack(alignment: .firstTextBaseline) {
-                figure(lead.value, caption: lead.caption, alignment: .leading, size: lead.isPlaceholder ? 28 : 40)
-                Spacer(minLength: 8)
-                if descriptor.measuresDistance {
-                    figure(session.distanceKm.kmValue(), caption: MetricID.distance.unit, alignment: .trailing)
+        Label {
+            Text(activity.label)
+                .textCase(.uppercase)
+                .kerning(1.4)
+        } icon: {
+            Image(systemName: activity.icon)
+        }
+        .font(FouleeFont.headline)
+        .foregroundStyle(activity.labelTint)
+    }
+}
+
+/// The two figures the sport puts first, side by side under the duration
+/// (#1418), a rule between them; one alone, centred, in a gym.
+struct LiveMainFigures: View {
+    let figures: [LiveFigure]
+    var scale: CGFloat = 1
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(figures.enumerated()), id: \.offset) { index, figure in
+                if index > 0 {
+                    Rectangle()
+                        .fill(FouleeColor.hairline)
+                        .frame(width: 1)
+                        .padding(.vertical, 4)
                 }
+                column(figure)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func column(_ figure: LiveFigure) -> some View {
+        VStack(spacing: 2) {
+            Text(figure.value)
+                .scaledNumericFont(size: (figure.isPlaceholder ? 26 : 40) * scale, weight: .bold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(figure.caption)
+                .font(FouleeFont.callout)
+                .foregroundStyle(FouleeColor.secondaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(figure.caption)
+        .accessibilityValue(figure.spoken)
+    }
+}
+
+/// The other figures the sport measures, quieter, on one line (#1418).
+struct LiveSecondaryFigures: View {
+    let figures: [LiveFigure]
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 24) {
+            ForEach(Array(figures.enumerated()), id: \.offset) { _, figure in
+                VStack(spacing: 0) {
+                    Text(figure.value)
+                        .tabularFont(.headline, weight: .bold)
+                    Text(figure.caption)
+                        .font(FouleeFont.footnote)
+                        .foregroundStyle(FouleeColor.secondaryText)
+                }
+                .lineLimit(1)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(figure.spoken)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The day's minutes goal, one line (#1418): « Objectif atteint » in Soleil
+/// once there, the minutes left before it. It counts the day, not the outing
+/// alone (#1311): the minutes already made today come first.
+struct LiveGoalStatus: View {
+    let goal: FinishedOutingGoal
+
+    var body: some View {
+        Group {
+            if goal.minutesLeft > 0 {
+                Text("\(goal.minutesLeft) min avant ton objectif")
+                    .font(FouleeFont.callout)
+                    .foregroundStyle(FouleeColor.secondaryText)
+            } else {
+                Label("Objectif atteint", systemImage: FouleeIcon.check)
+                    .font(FouleeFont.headline)
+                    .foregroundStyle(FouleeColor.goalReached)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(session.activity.label)
-        .accessibilityValue(spokenValue)
-    }
-
-    private var spokenValue: String {
-        guard descriptor.measuresDistance else { return lead.spoken }
-        return "\(lead.spoken), \(MetricID.distance.spokenText(session.distanceKm))"
-    }
-
-    private struct LeadFigure {
-        let value: String
-        let caption: String
-        let spoken: String
-        var isPlaceholder = false
-    }
-
-    private var gap: LivePaceGap {
-        LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
-    }
-
-    /// The pace or the speed not known yet, and why.
-    private func missing(caption: String, computing: String, unknown: String) -> LeadFigure {
-        switch gap {
-        case .computing:
-            LeadFigure(value: String(localized: "Calcul…"), caption: caption, spoken: computing, isPlaceholder: true)
-        case .weakGPS:
-            LeadFigure(
-                value: String(localized: "GPS faible"),
-                caption: caption,
-                spoken: String(localized: "Signal GPS faible"),
-                isPlaceholder: true
-            )
-        case .unknown:
-            LeadFigure(value: "—", caption: caption, spoken: unknown)
-        }
-    }
-
-    private var lead: LeadFigure {
-        switch descriptor.liveBlockLead {
-        case .climb:
-            let climb = Int(session.elevationGainMeters)
-            return LeadFigure(
-                value: "↑ \(climb) m",
-                caption: String(localized: "montée"),
-                spoken: String(localized: "\(climb) mètres de montée")
-            )
-        case .calories:
-            let kcal = session.estimatedCalories
-            return LeadFigure(
-                value: "\(kcal)",
-                caption: String(localized: "kcal estimées"),
-                spoken: MetricID.calories.spokenText(Double(kcal))
-            )
-        case .speed:
-            guard let recentPace else {
-                return missing(
-                    caption: "km/h",
-                    computing: String(localized: "Vitesse en cours de calcul"),
-                    unknown: String(localized: "Vitesse inconnue")
-                )
-            }
-            return LeadFigure(
-                value: "\(Int((3_600 / recentPace).rounded()))",
-                caption: "km/h",
-                spoken: spokenSpeedText(secondsPerKm: recentPace)
-            )
-        case .pace:
-            guard let recentPace, let pace = recentPace.paceText(overKm: 1) else {
-                return missing(
-                    caption: String(localized: "allure /km"),
-                    computing: String(localized: "Allure en cours de calcul"),
-                    unknown: String(localized: "Allure inconnue")
-                )
-            }
-            return LeadFigure(
-                value: pace.replacingOccurrences(of: "/km", with: ""),
-                caption: String(localized: "allure /km"),
-                spoken: spokenPaceText(secondsPerKm: recentPace)
-            )
-        }
-    }
-
-    private func figure(_ value: String, caption: String, alignment: HorizontalAlignment, size: CGFloat = 40) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text(value)
-                .scaledNumericFont(size: size, weight: .bold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(caption)
-                .font(FouleeFont.footnote)
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
+        .accessibilityLabel("Objectif de minutes")
+        .accessibilityValue(goal.minutesLeft > 0 ? "\(goal.minutesLeft) minutes avant ton objectif" : "Objectif atteint")
     }
 }
 
-/// The ring says what it measures (#1211): the time left to the minutes goal
-/// in its middle, « Objectif atteint » once there; beside it, the figures the
-/// sport decides (#1018). It counts the day, not the outing alone (#1311):
-/// the minutes already made today come first, as on the end screen.
-struct LiveGoalRing: View {
-    let session: SessionRecord
-    let goal: FinishedOutingGoal
-    var scale: CGFloat = 1
-
-    private var descriptor: SportDescriptor { session.activity.sport.descriptor }
-    private var minutesLeft: Int { goal.minutesLeft }
-
-    var body: some View {
-        AdaptiveStack(stacked: VStackLayout(spacing: 16), regular: HStackLayout(spacing: 20)) {
-            ProgressRing(progress: goal.progress, lineWidth: 12) {
-                VStack(spacing: 2) {
-                    if minutesLeft > 0 {
-                        Text("\(minutesLeft) min")
-                            .scaledNumericFont(size: 30 * scale)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Text("avant ton objectif")
-                            .font(FouleeFont.caption)
-                            .foregroundStyle(FouleeColor.secondaryText)
-                            .multilineTextAlignment(.center)
-                    } else {
-                        Image(systemName: FouleeIcon.check)
-                            .font(.system(size: 26 * scale, weight: .bold))
-                            .foregroundStyle(FouleeColor.success)
-                        Text("Objectif atteint")
-                            .font(FouleeFont.caption.weight(.semibold))
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .padding(12)
-            }
-            .frame(width: 150 * scale, height: 150 * scale)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Objectif de minutes")
-            .accessibilityValue(minutesLeft > 0 ? "\(minutesLeft) minutes avant ton objectif" : "Objectif atteint")
-            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 14) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    GridRow {
-                        ForEach(Array(row.enumerated()), id: \.offset) { _, figure in
-                            MetricTile(
-                                title: figure.caption,
-                                value: figure.value,
-                                icon: nil,
-                                tint: FouleeColor.secondaryText,
-                                shape: .legend,
-                                size: .medium,
-                                speech: .spoken(label: figure.spoken, value: nil)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private struct Figure {
-        let value: String
-        let caption: String
-        let spoken: String
-    }
-
-    /// Steps on foot, the calories, and the climb and descent where the sport
-    /// has them; two by two.
-    private var rows: [[Figure]] {
-        var figures: [Figure] = []
-        if descriptor.liveLead == .steps || descriptor.liveLead == .climb {
-            figures.append(Figure(
-                value: session.steps.groupedText(),
-                caption: String(localized: "pas"),
-                spoken: MetricID.steps.spokenText(Double(session.steps))
-            ))
-        }
-        // The block above already leads with them in a gym (#1230).
-        if descriptor.liveBlockLead != .calories { figures.append(Figure(
-            value: "\(session.estimatedCalories)",
-            caption: "kcal",
-            spoken: MetricID.calories.spokenText(Double(session.estimatedCalories))
-        )) }
-        if descriptor.showsElevation {
-            let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
-            figures.append(Figure(
-                value: "↑ \(up) m",
-                caption: String(localized: "montée"),
-                spoken: String(localized: "\(up) mètres de montée")
-            ))
-            figures.append(Figure(
-                value: "↓ \(down) m",
-                caption: String(localized: "descente"),
-                spoken: String(localized: "\(down) mètres de descente")
-            ))
-        }
-        return stride(from: 0, to: figures.count, by: 2).map { Array(figures[$0..<min($0 + 2, figures.count)]) }
-    }
-}
-
-/// The route in a 150 pt preview (#1211), in the sport's colour, with
-/// « Agrandir » for the whole map: the « Carte » button goes.
+/// The route in a 210 pt card under the figures (#1211, #1418), in the
+/// sport's colour, with « Agrandir » for the whole map.
 struct LiveRoutePreview: View {
     let route: [Coordinate]
     let tint: Color
@@ -234,8 +116,8 @@ struct LiveRoutePreview: View {
 
     var body: some View {
         SessionRouteMap(strokes: SessionRouteMap.strokes(route: route, tint: tint))
-            .frame(height: 150)
-            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
+            .frame(height: 210)
+            .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Button("Agrandir", action: onExpand)
                     .font(FouleeFont.footnote.weight(.semibold))
@@ -299,7 +181,7 @@ struct HoldToStopButton: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, action)
             Text(label)
-                .font(FouleeFont.footnote.weight(.semibold))
+                .font(FouleeFont.headline)
                 .foregroundStyle(showsHint ? FouleeColor.ink : FouleeColor.secondaryText)
                 .cappedTextSize()
                 .accessibilityHidden(true)
@@ -353,29 +235,13 @@ struct LiveSessionControls: View {
     private func pauseButton(isPaused: Bool) -> some View {
         let icon = isPaused ? FouleeIcon.play : FouleeIcon.pause
         let label: LocalizedStringResource = isPaused ? "Reprendre" : "Pause"
-        return VStack(spacing: 6) {
-            Button(action: onTogglePause) {
-                Image(systemName: icon)
-                    .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(FouleeColor.onAction)
-                    .frame(width: 80, height: 80)
-                    .background(FouleeColor.pausing, in: Circle())
-                    .shadow(color: FouleeColor.pausing.opacity(0.4), radius: 18, x: 0, y: 6)
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(Text(label))
+        return RoundActionButton(label: label, systemImage: icon, role: .pause, size: .large, showsCaption: true, action: onTogglePause)
             // Capped like a tab bar's labels, with the system's large content
-            // viewer past it: « Pause » broke in two, and the labels pushed
-            // the ring off screen.
+            // viewer past it: « Reprendre » pushed the controls off screen.
+            .cappedTextSize()
             .accessibilityShowsLargeContentViewer {
                 Label { Text(label) } icon: { Image(systemName: icon) }
             }
-            Text(label)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(FouleeColor.secondaryText)
-                .cappedTextSize()
-                .accessibilityHidden(true)
-        }
     }
 }
 

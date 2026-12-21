@@ -3,9 +3,9 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Live walk screen — chip "EN COURS" + big timer + progress ring with
-/// pas/distance/kcal + control row. Renders three distinct presentations
-/// depending on `store.state`.
+/// The outing under way (#1418): its title, the sport, the duration in large,
+/// two figures, the goal and the route, over the control row. Renders three
+/// distinct presentations depending on `store.state`.
 struct ActiveSessionScreen: View {
     let minutesGoal: Int
     /// What Santé will record this session as (issue #223): the sport the
@@ -22,6 +22,9 @@ struct ActiveSessionScreen: View {
     /// Cancelled in its first seconds (#916). Distinct from `onDismiss`, which
     /// carries a finished session for the home to overlay: there is none here.
     var onCancel: () -> Void
+    /// The app's theme, for the end screen and the position's notice: the
+    /// outing under way is always drawn on the night (#1418).
+    let colorScheme: ColorScheme?
 
     @State private var store: ActiveSessionStore
     @State private var showRoute = false
@@ -46,7 +49,8 @@ struct ActiveSessionScreen: View {
         goalDay: FinishedOutingGoal.Day? = nil,
         onDismiss: @escaping (SessionRecord) -> Void,
         onSeeDetail: @escaping (SessionRecord) -> Void = { _ in },
-        onCancel: @escaping () -> Void = {}
+        onCancel: @escaping () -> Void = {},
+        colorScheme: ColorScheme? = nil
     ) {
         self.minutesGoal = minutesGoal
         self.activity = activity
@@ -54,6 +58,7 @@ struct ActiveSessionScreen: View {
         self.onDismiss = onDismiss
         self.onSeeDetail = onSeeDetail
         self.onCancel = onCancel
+        self.colorScheme = colorScheme
         _store = State(wrappedValue: store)
     }
 
@@ -71,6 +76,18 @@ struct ActiveSessionScreen: View {
         }
         // The session's start, pause, resume and end, felt as on the watch (#919).
         .sessionHaptics(phase)
+        // Dark while it runs, in every theme, as the maquettes draw it: the
+        // status bar turns light with it.
+        .preferredColorScheme(isLive ? .dark : colorScheme)
+    }
+
+    /// The outing's own screen, before the end and past the position's notice.
+    private var isLive: Bool {
+        switch store.state {
+        case .idle: !showsLocationNotice
+        case .active, .paused, .stopping: true
+        case .finished: false
+        }
     }
 
     private var phase: SessionPhase {
@@ -79,27 +96,6 @@ struct ActiveSessionScreen: View {
         case .active: .running
         case .paused: .paused
         case .stopping, .finished: .ended
-        }
-    }
-
-    /// What the session in flight is called — « Ta marche » / « Ta course »,
-    /// through the same `SessionActivity.sessionTitle` the Live Activity's
-    /// Lock Screen row reads (#225).
-    ///
-    /// The two are under the user's eyes at the same moment, so they say the
-    /// same thing rather than « Ta sortie » here and « Ta course » there; a
-    /// literal in each would let them drift, which is what happened when #225
-    /// moved only the Lock Screen. Read off the session in flight rather than
-    /// off what this screen was handed, for the reason
-    /// `ActiveSessionStore.liveActivityAttributes` is: the session is what Santé
-    /// gets stamped with. « Ta séance » stays for the states where there is no
-    /// session to name.
-    private var sessionTitle: String {
-        switch store.state {
-        case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
-            session.activity.sessionTitle
-        case .idle:
-            String(localized: "Ta séance")
         }
     }
 
@@ -127,25 +123,35 @@ struct ActiveSessionScreen: View {
     }
 
     private func walkBody(session: SessionRecord, paused: Bool) -> some View {
-        VStack(spacing: 0) {
+        let figures = LiveFigures(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
+        return VStack(spacing: 0) {
             HStack(spacing: LiveSessionLayout.spacing) {
                 // Scrolls above the controls once the text is too large for the
                 // screen (#597): it used to push the title under the status bar
                 // and the controls' labels off the bottom.
                 ScrollView {
                     VStack(spacing: 0) {
-                        header(session: session, paused: paused)
+                        LiveSessionHeader(session: session, paused: paused) {
+                            await store.cancel()
+                            onCancel()
+                        }
+                        .padding(.horizontal, 20)
                         ForEach(store.degradedStates, id: \.self) { state in
                             DegradedBanner(state: state)
                                 .padding(.horizontal, 20)
                                 .padding(.top, 12)
                         }
+                        // The sport, the duration, its two figures and the
+                        // goal, in that order of size (#1418).
+                        LiveSportLabel(activity: session.activity)
+                            .padding(.top, isShort ? 16 : 28)
                         timer(session: session)
-                        // The sport under way, the ring and its figures, the
-                        // route in preview (#1211).
                         VStack(spacing: 20) {
-                            LiveSportBlock(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
-                            LiveGoalRing(session: session, goal: dayGoal(session), scale: layout.scale)
+                            LiveMainFigures(figures: figures.main, scale: layout.scale)
+                            LiveGoalStatus(goal: dayGoal(session))
+                            if !figures.secondary.isEmpty {
+                                LiveSecondaryFigures(figures: figures.secondary)
+                            }
                             if !tracksRoute(session) {
                                 LiveWatchHint()
                             } else if !layout.isSideBySide {
@@ -153,7 +159,7 @@ struct ActiveSessionScreen: View {
                             }
                         }
                         .padding(.horizontal, 20)
-                        .padding(.top, 20)
+                        .padding(.top, 12)
                     }
                     .screenColumn(gutter: 0)
                 }
@@ -161,54 +167,38 @@ struct ActiveSessionScreen: View {
                 // Wider than tall, the route sits beside the figures rather
                 // than behind the « Carte » button (#662).
                 if layout.isSideBySide, tracksRoute(session) {
-                    SessionRouteMap(strokes: SessionRouteMap.strokes(route: store.route))
+                    SessionRouteMap(strokes: SessionRouteMap.strokes(route: store.route, tint: session.activity.tint))
                         .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
                         .padding(.trailing, 20)
                 }
             }
             controls(paused: paused)
-                .padding(.bottom, isShort ? 16 : 40)
+                .padding(.top, 16)
+                .padding(.bottom, isShort ? 8 : 24)
         }
         // The whole space the walk is given, inside the safe area: on the
         // inner screen the hinge and the camera take their margins from it.
         .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
-        .padding(.top, isShort ? 36 : 60)
-        .padding(.bottom, isShort ? 16 : 56)
+        .padding(.top, isShort ? 12 : 24)
+        .padding(.bottom, isShort ? 8 : 16)
         // Measured outside the margins it sets, so it never feeds back.
         .onGeometryChange(for: Bool.self) { $0.size.height < LiveSessionLayout.shortHeight } action: { isShort = $0 }
     }
 
-    private func header(session: SessionRecord, paused: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SessionStatusRow(session: session, paused: paused) {
-                await store.cancel()
-                onCancel()
-            }
-            // Names the session's activity (#225) — see `sessionTitle`. No
-            // longer tied to a time of day (#222), and the chip above already
-            // says whether it is running or paused.
-            Text(sessionTitle)
-                .font(FouleeFont.largeTitle)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-    }
-
+    /// The duration, the screen's largest figure (#1418): DM Sans's tabular
+    /// figures, so « 9:59 », « 10:00 » and every second after keep their
+    /// width, and the colon its own.
     private func timer(session: SessionRecord) -> some View {
-        VStack(spacing: 6) {
-            Text(session.elapsed.walkClockText)
-                .kerning(-2)
-                .scaledNumericFont(size: 86, weight: .ultraLight)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            Text("Durée")
-                .sectionEyebrow()
-        }
-        // « 12:34 » alone is read as a time of day.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Durée")
-        .accessibilityValue(spokenDurationText(seconds: session.elapsed))
-        .padding(.top, 30)
+        Text(session.elapsed.walkClockText)
+            .kerning(-3)
+            .scaledNumericFont(size: 96 * layout.scale, weight: .bold)
+            .foregroundStyle(FouleeColor.ink)
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+            .padding(.horizontal, 20)
+            // « 12:34 » alone is read as a time of day.
+            .accessibilityLabel("Durée")
+            .accessibilityValue(spokenDurationText(seconds: session.elapsed))
     }
 
     /// The day's goal with this outing in it (#1311); the outing alone when

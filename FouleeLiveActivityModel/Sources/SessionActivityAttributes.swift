@@ -111,8 +111,8 @@ nonisolated public protocol SessionActivityContent {
 
 nonisolated extension SessionActivityContent {
     /// Title for the Lock Screen row: « Ta marche », « Ta course · En pause »,
-    /// from `SessionActivity.sessionTitle` like the phone's own live screen
-    /// (#222). « Ta séance » for a session the app cannot name.
+    /// from `SessionActivity.sessionTitle` (#222). « Ta séance » for a
+    /// session the app cannot name.
     public func title(isPaused: Bool) -> String {
         isPaused ? String(localized: "\(baseTitle) · En pause") : baseTitle
     }

@@ -65,6 +65,10 @@ extension FouleeColor {
     public static let action = piste
     /// Where `buttonGradient` ends, a touch deeper.
     static let actionDeep = Color(hex: 0xF2502A)
+    /// A goal reached, said in words on a dark surface (#1418): Soleil,
+    /// 13:1 on the night. The iPhone's live outing only; the watch keeps
+    /// its green.
+    public static let goalReached = soleil
     /// What sits on Piste or Soleil: Encre, 4.8:1 and 13:1.
     public static let onAction = encre
     /// The quiet controls (#1410): a round « × » or bell, a secondary pill.
