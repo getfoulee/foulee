@@ -7,17 +7,59 @@ import SwiftUI
 ///
 /// Shared with the watch (issue #600), whose counters were frozen the same way.
 private struct ScaledSystemFont: ViewModifier {
+    #if os(watchOS)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #else
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    #endif
     let size: CGFloat
     let weight: Font.Weight
     let design: Font.Design
     let numeric: Bool
 
     func body(content: Content) -> some View {
-        let font = Font.system(size: size * scale, weight: weight, design: design)
+        #if os(watchOS)
+        let points = size * LargeTitleCurve.scale(at: dynamicTypeSize)
+        #else
+        let points = size * scale
+        #endif
+        let font = Font.system(size: points, weight: weight, design: design)
         content.font(numeric ? font.monospacedDigit() : font)
     }
 }
+
+#if os(watchOS)
+/// On watchOS `@ScaledMetric` cannot be trusted: drawn off screen it stays at
+/// 1 whatever the environment or the watch's setting, so a
+/// `.dynamicTypeSize(_:)` above it changed nothing (#1336). Correcting it by
+/// the watch's setting made a picture depend on the simulator it was taken
+/// on — « XL » on a 46 mm watch, « L » on a 42 mm one. The environment alone
+/// sets the scale: in the app it carries the watch's setting.
+private enum LargeTitleCurve {
+    static func scale(at size: DynamicTypeSize) -> CGFloat {
+        points(size) / points(.large)
+    }
+
+    /// `.largeTitle`'s point size at each step (Human Interface Guidelines).
+    private static func points(_ size: DynamicTypeSize) -> CGFloat {
+        switch size {
+        case .xSmall: 31
+        case .small: 32
+        case .medium: 33
+        case .large: 34
+        case .xLarge: 36
+        case .xxLarge: 38
+        case .xxxLarge: 40
+        case .accessibility1: 44
+        case .accessibility2: 48
+        case .accessibility3: 52
+        case .accessibility4: 56
+        case .accessibility5: 60
+        @unknown default: 34
+        }
+    }
+}
+#endif
 
 extension View {
     /// System font frozen at a design point size, rescaled with Dynamic Type.

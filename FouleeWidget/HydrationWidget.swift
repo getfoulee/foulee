@@ -121,15 +121,15 @@ struct HydrationWidgetView: View {
             }
         case .accessoryRectangular:
             Label("Hydratation à activer", systemImage: FouleeIcon.waterOutline)
-                .font(.system(size: 13, weight: .semibold))
+                .font(FouleeFont.footnote.weight(.semibold))
         case .systemSmall:
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: FouleeIcon.waterOutline)
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                Text("Hydratation").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                Text("Hydratation").font(FouleeFont.subheadline.weight(.bold)).foregroundStyle(.white)
                 Text("Active-la dans Foulée")
-                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
+                    .font(FouleeFont.caption2).foregroundStyle(.white.opacity(0.7))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
@@ -157,7 +157,7 @@ struct HydrationWidgetView: View {
                     Text("\(Int((progress * 100).rounded()).percentText()) de l'objectif")
                         .lockScreenFigure()
                 }
-                .font(.system(size: 12, weight: .semibold))
+                .font(FouleeFont.caption.weight(.semibold))
             }
             .widgetSummary(summaryLabel, value: spokenIntake)
             Spacer(minLength: 0)
@@ -171,7 +171,7 @@ struct HydrationWidgetView: View {
         addGlassButton { glassML in
             VStack(spacing: 0) {
                 Image(systemName: FouleeIcon.water).font(.system(size: 11, weight: .bold))
-                Text("+\(glassML)").font(.system(size: 10, weight: .bold, design: .rounded))
+                Text("+\(glassML)").font(FouleeFont.caption2.weight(.bold)).fontDesign(.rounded)
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
@@ -200,7 +200,7 @@ struct HydrationWidgetView: View {
                     .foregroundStyle(.white)
                     .lockScreenFigure()
                 Text("sur \(litres(entry.goalML)) L")
-                    .font(.system(size: 11))
+                    .font(FouleeFont.caption2)
                     .foregroundStyle(.white.opacity(0.7))
                     .lockScreenFigure()
             }
@@ -214,7 +214,7 @@ struct HydrationWidgetView: View {
     private var smallAddButton: some View {
         addGlassButton { glassML in
             Label("+\(glassML) ml", systemImage: FouleeIcon.water)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(FouleeFont.caption2.weight(.bold)).fontDesign(.rounded)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 6)
