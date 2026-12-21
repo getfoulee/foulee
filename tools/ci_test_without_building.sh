@@ -6,8 +6,10 @@
 #   tools/ci_test_without_building.sh <scheme> <destination> <name>
 #
 # The simulator often fails to launch the test host, whatever the tests
-# (#1192). That failure, and only that one, gets one more attempt on the same
-# simulator, rebooted; a red test fails at once.
+# (#1192), or, on the Xcode 27.3 image, times out preparing the runner or
+# drops out of the destination list mid-run. Those failures, and only those,
+# get one more attempt on the same simulator, rebooted; a red test fails at
+# once.
 #
 # `-collect-test-diagnostics never` (issue #420): at the end of a run,
 # xcodebuild asks the simulator for diagnostics, and the iOS 27 one never
@@ -37,7 +39,7 @@ for attempt in 1 2; do
         exit 0
     fi
     if [ "$attempt" = 2 ] \
-        || ! grep -qE "failed to launch com\.eno33\.foulee|test runner hung before establishing connection" "$log"; then
+        || ! grep -qE "failed to launch com\.eno33\.foulee|test runner hung before establishing connection|test runner timed out while preparing to run tests|Unable to find a device matching the provided destination" "$log"; then
         exit 1
     fi
     echo "::warning::The simulator did not launch the $scheme test host; trying once more after a reboot (#1192)."
