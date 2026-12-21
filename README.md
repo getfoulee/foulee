@@ -205,12 +205,12 @@ home back after a minute without news (fifteen when paused), or at once with
 **The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): violet says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
 - The home's top card has one main button and the other starts as links; when it scrolls away, a capsule keeps « Démarrer » at the bottom. The « Ta journée » widget starts the last sport and logs a glass.
 - During an outing, the ring counts down to the goal (« 9 min avant ton objectif »), on the Lock Screen too, and the block under the duration leads with the sport's own figure: the live pace on foot, the climb on a hike, the speed on a bike, the estimated calories in a gym. « Arrêter » is held about a second.
-- The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « OK » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every outing of the week or the month.
+- The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « OK » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every session of the week or the month.
 
 **The watch answers every gesture** ([ADR 0034](docs/adr/0034-audit-ux-montre.md), French):
 - « Démarrer » turns into « Démarrage… » with a spinner and a tap on the wrist; a failed start says why just above the button.
 - « Arrêter » shows the summary at once while the save runs behind it (« Enregistrement… », then « Dans Santé »); « OK » waits for Santé. After a failed save, « Annuler la séance » asks first and « Réessayer » runs one try at a time.
-- A session has five pages at most: « Contrôles », « Séance », « Musique », « Journée » (with « J'ai bu », two swipes from « Séance ») and « Plan » for the sports with a route. The « Jambes » page is gone; the recap keeps the breakdown by sport.
+- A session has five pages at most: « Contrôles », « Séance », « Musique », « Journée » (with « J'ai bu », two swipes from « Séance ») and « Carte » for the sports with a route. The « Jambes » page is gone; the recap keeps the breakdown by sport.
 - A double tap of the fingers runs the screen's pinned action. « Contrôles » adds « Verrouiller » under « Arrêter » and « Pause », and on a walk or a run « Garder : Course » (or « Marche ») to stop the switches until the end, « Détection auto » to hand them back.
 - A confirmed switch is said by the sport's name, in the earphones when announcements are on, to VoiceOver otherwise. The « Séance » page's captions are larger, the cadence is live, and the sport's kilometres read « km de course » or « km de marche ».
 - The home has « Autre sport » in its top bar; the interval plan and strength entry pin their action at the bottom, and a paused strength session shows « Reprendre ».
@@ -397,7 +397,7 @@ the diff before committing, since a line added there is a regression accepted.
 What the baseline still accepts is known and kept on purpose (#1337):
 
 - **Contrast of the system grey.** `.secondary` text (eyebrows such as
-  « RÉCAP », units such as « / 10 000 », captions, the day letters) falls
+  « FOULÉE », units such as « / 10 000 », captions, the day letters) falls
   under 4.5:1 on the glass. The owner keeps the system grey; a brand colour
   on small text, though, always takes its `ReadablePalette.*Text` shade.
 - **Contrast misread by the audit**: black text on a light card while a sheet
@@ -558,7 +558,7 @@ secrets the workflows need.
 - **Watch screens** — one main action per screen, pinned at the bottom and run by a double tap; a choice closes with the system's close button; session pages follow the Exercice app's order, a new page goes at the end of the row; every action answers at once and its result is felt when known ([ADR 0008](docs/adr/0008-interface-montre.md), [ADR 0034](docs/adr/0034-audit-ux-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it with `@Dependency(\.date)` / `\.continuousClock`, on the phone and the watch alike; a precondition is `try #require(…)`, not a `guard` that records an issue and returns; nothing sleeps: a test waits for the condition it checks
 - **Icons and colours** — named in `FouleeIcon` and `FouleeColor`, never spelled in a screen: a SwiftLint rule refuses it, App Intents and App Shortcuts aside ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md), D5)
-- **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294):
+- **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294, [ADR 0036](docs/adr/0036-un-mot-par-idee.md), French):
 
   | Idea | Word | Never |
   |---|---|---|
@@ -584,7 +584,7 @@ secrets the workflows need.
   | How fresh a figure is | **il y a 3 min** | « MAJ », « Relevé il y a » |
   | Statistics | **Statistiques** | « STATS », « Auj. » |
 
-  An error message names what to do, in one sentence; the system's own text is never shown alone.
+  An error message names what to do, in one sentence, from the kit's closed list `FailureNotice`; the system's own text is never shown alone.
 - **Positive code** — guard-based early returns, declarative SwiftUI, no flag-based branches when a value-based one will do
 
 ## License

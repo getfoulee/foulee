@@ -15,7 +15,7 @@ La connexion se lance **depuis Garmin Connect**, pas depuis Santé.
 3. Touche **« Apple Health »** — l'entrée garde son nom anglais, même dans
    l'app en français.
 4. Touche **« Se connecter avec Apple Health »**.
-5. iOS affiche alors sa **fenêtre d'autorisation Santé** : **active les
+5. Santé te demande alors l'**autorisation** : **active les
    catégories** — pas, distance, entraînements, fréquence cardiaque, calories,
    et eau si tu suis ton hydratation.
 
@@ -37,7 +37,7 @@ libellés-là sont ceux d'Apple et ne bougent pas :
 5. **Vérifie les catégories** : pas, distance, entraînements, fréquence
    cardiaque, calories — et eau si tu suis ton hydratation.
 
-Si tu avais touché « Ne pas autoriser » sur la fenêtre d'autorisation, c'est
+Si tu avais touché « Ne pas autoriser » à cette demande d'autorisation, c'est
 ici que ça se répare : Garmin Connect ne la repropose pas.
 
 ### Garmin Connect n'apparaît pas dans cette liste
@@ -64,7 +64,7 @@ tes données restent côté Garmin et Santé (donc Foulée) ne les voit pas.
 
 **La solution : ouvre Garmin Connect.** La synchro se déclenche, les données
 arrivent dans Santé, et Foulée se met à jour au refresh suivant. Bonne
-nouvelle : si des minutes arrivent après coup, ta série est **réparée
+nouvelle : si des minutes arrivent après coup, tes jours d'affilée sont **réparés
 rétroactivement** — un jour validé en retard compte quand même.
 
 ## Puis-je tester sans montre ?
@@ -76,9 +76,9 @@ et jamais Garmin. C'est le moyen le plus simple de vérifier que ta connexion
 fonctionne : saisis une activité, laisse Garmin Connect ouverte quelques
 minutes, et regarde l'anneau des minutes bouger.
 
-## Ma série ne valide pas alors que j'ai marché
+## Mon jour ne se valide pas alors que j'ai marché
 
-Si tes pas sont bien là mais que ta série refuse de valider, c'est
+Si tes pas sont bien là mais que le jour refuse de se valider, c'est
 probablement que ta marche n'a **pas été enregistrée comme activité**.
 
 Les « minutes d'exercice » d'Apple n'existent que si tu portes une Apple
@@ -86,7 +86,7 @@ Watch : aucune app tierce, Garmin comprise, ne peut en écrire — Garmin préci
 d'ailleurs que ses données ne font pas avancer les anneaux d'Apple. Foulée les
 remplace donc par la **durée de tes activités enregistrées** — toutes
 disciplines confondues, pas seulement la marche. C'est ce qui permet à une
-montre Garmin de faire avancer ta série.
+montre Garmin de faire avancer tes jours d'affilée.
 
 La conséquence : une marche que ta montre n'a comptée qu'en pas ne donne
 aucune minute. **Enregistre ta marche comme une activité** sur la Garmin
@@ -124,7 +124,7 @@ premier — pas un bug de l'app.** Le test : ouvre l'app Santé et cherche la
 donnée manquante. Si elle n'y est pas, Foulée ne peut pas l'afficher — reprends
 « Activer le partage » et « Vérifier ou réparer, côté Santé » ci-dessus, puis
 ouvre Garmin Connect pour déclencher une synchro. Si elle y est mais pas dans Foulée, vérifie d'abord
-qu'il ne s'agit pas des minutes d'exercice (voir « Ma série ne valide pas alors
+qu'il ne s'agit pas des minutes d'exercice (voir « Mon jour ne se valide pas alors
 que j'ai marché » : elles viennent de tes activités enregistrées, pas de tes
 pas) — sinon, écris-nous : **contact@getfoulee.app**.
 
