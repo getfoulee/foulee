@@ -128,7 +128,7 @@ struct RecapComparison: View {
                             .font(FouleeFont.footnote.weight(.semibold))
                         Spacer()
                         Text(row.text(row.now))
-                            .font(FouleeFont.callout.weight(.bold).monospacedDigit())
+                            .tabularFont(.callout, weight: .bold)
                         if remaining(in: row) == nil {
                             RecapChangeChip(old: row.before, new: row.now)
                         }
@@ -291,7 +291,7 @@ struct RecapSports: View {
                         Text(sport.activity.label)
                             .font(FouleeFont.footnote.weight(.semibold))
                         Text(Self.figures(of: sport).joined(separator: " · "))
-                            .font(FouleeFont.caption.monospacedDigit())
+                            .tabularFont(.caption)
                             .foregroundStyle(FouleeColor.secondaryText)
                     }
                     Spacer(minLength: 0)

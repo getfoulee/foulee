@@ -59,7 +59,7 @@ struct RecapHomeCard: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(durationText(minutes: recap.totals.minutes))
-                        .font(FouleeFont.callout.weight(.bold).monospacedDigit())
+                        .tabularFont(.callout, weight: .bold)
                         .foregroundStyle(.primary)
                     if recap.goalDaysPlanned > 0 {
                         Text("· objectif tenu \(recap.goalDaysMet)/\(recap.goalDaysPlanned)")

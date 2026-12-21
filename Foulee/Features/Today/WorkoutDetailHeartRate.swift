@@ -172,8 +172,7 @@ struct WorkoutDetailHeartRate: View {
                 .scaledNumericFont(size: 15, weight: .semibold)
                 .foregroundStyle(FouleeColor.danger)
             Text(reading.date.clockText)
-                .font(FouleeFont.caption)
-                .monospacedDigit()
+                .tabularFont(.caption)
                 .foregroundStyle(FouleeColor.secondaryText)
             if let leg {
                 Label(leg.activity.label, systemImage: leg.activity.icon)

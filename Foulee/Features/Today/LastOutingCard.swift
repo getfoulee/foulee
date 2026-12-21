@@ -31,7 +31,7 @@ struct LastOutingCard: View {
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Text(outing.durationSeconds.walkClockText)
-                        .font(FouleeFont.headline.monospacedDigit())
+                        .tabularFont(.headline, weight: .semibold)
                 }
                 OutingLegsBar(workout: outing)
                 Text(subtitle)

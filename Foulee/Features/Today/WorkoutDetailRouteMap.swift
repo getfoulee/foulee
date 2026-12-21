@@ -163,8 +163,7 @@ struct WorkoutDetailRouteMap: View {
                     Text(leg.activity.label)
                         .font(FouleeFont.headline)
                     Text(OutingBreakdown.legText(leg))
-                        .font(FouleeFont.footnote)
-                        .monospacedDigit()
+                        .tabularFont(.footnote)
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Spacer(minLength: 0)

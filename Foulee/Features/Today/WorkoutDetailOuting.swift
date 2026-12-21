@@ -84,7 +84,7 @@ struct WorkoutDetailOuting: View {
                     Image(systemName: leg.activity.icon)
                         .foregroundStyle(leg.activity.tint)
                     Text("\(leg.activity.label) · \(OutingBreakdown.legText(leg))")
-                        .monospacedDigit()
+                        .tabularFont(.footnote, weight: .semibold)
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
             } else {
@@ -114,8 +114,7 @@ struct WorkoutDetailOuting: View {
                         .font(FouleeFont.headline)
                         .foregroundStyle(share.activity.labelTint)
                     Text(detailText(share))
-                        .font(FouleeFont.footnote)
-                        .monospacedDigit()
+                        .tabularFont(.footnote)
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

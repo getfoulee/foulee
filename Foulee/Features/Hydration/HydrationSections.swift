@@ -118,7 +118,7 @@ struct HydrationTimeline: View {
     private func row(_ sample: WaterSample, isLast: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(sample.date.clockText)
-                .font(FouleeFont.caption.weight(.semibold).monospacedDigit())
+                .tabularFont(.caption, weight: .semibold)
                 .foregroundStyle(FouleeColor.secondaryText)
                 // A minimum, not a width: at the accessibility sizes a fixed
                 // 42 pt broke « 14:20 » over two lines (issue #408).
@@ -136,7 +136,7 @@ struct HydrationTimeline: View {
             }
             HStack {
                 Text("\(sample.milliliters) ml")
-                    .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
+                    .tabularFont(.callout, weight: .semibold)
                 Spacer()
                 if revealed == sample.id {
                     deleteButton(sample)
@@ -201,7 +201,7 @@ struct HydrationWeekView: View {
                             .font(FouleeFont.caption.weight(.semibold))
                             .foregroundStyle(FouleeColor.secondaryText)
                         Text(day.milliliters > 0 ? litres(day.milliliters) : "–")
-                            .font(FouleeFont.caption.monospacedDigit())
+                            .tabularFont(.caption)
                             .foregroundStyle(day.milliliters > 0 ? .primary : .tertiary)
                     }
                     .frame(maxWidth: .infinity)

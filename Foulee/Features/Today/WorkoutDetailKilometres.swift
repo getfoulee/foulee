@@ -29,7 +29,7 @@ struct WorkoutDetailKilometres: View {
     private func row(_ split: KilometreSplit) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text(verbatim: "\(split.kilometre)")
-                .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
+                .tabularFont(.callout, weight: .semibold)
                 .frame(minWidth: 22, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 bar(split.parts)
@@ -41,7 +41,7 @@ struct WorkoutDetailKilometres: View {
                 }
             }
             Text(split.duration.walkClockText)
-                .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
+                .tabularFont(.callout, weight: .semibold)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Kilomètre \(split.kilometre)"))
@@ -71,7 +71,7 @@ struct WorkoutDetailKilometres: View {
             ProgressCapsule(progress: remainder.meters / 1_000, fill: remainder.activity?.tint ?? ActivityPalette.neutral)
                 .frame(height: 8)
             Text((remainder.meters / 1_000).kmText(fractionDigits: 1))
-                .font(FouleeFont.callout.monospacedDigit())
+                .tabularFont(.callout)
                 .foregroundStyle(FouleeColor.secondaryText)
         }
         .accessibilityElement(children: .ignore)

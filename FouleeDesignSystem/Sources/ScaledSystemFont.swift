@@ -33,7 +33,30 @@ private struct ScaledSystemFont: ViewModifier {
         #if os(watchOS)
         return .system(size: size, weight: weight, design: design).monospacedDigit()
         #else
-        return .custom(FouleeFont.face(weight), fixedSize: size).monospacedDigit()
+        return FouleeFont.tabular(size: size, weight: weight)
+        #endif
+    }
+}
+
+/// A text style's size in DM Sans with tabular figures (#1409), scaled with
+/// Dynamic Type on that style's own curve: figures in a column or a line that
+/// updates, at the size of the text around them.
+private struct TabularFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let style: Font.TextStyle
+    let weight: Font.Weight
+
+    init(style: Font.TextStyle, weight: Font.Weight) {
+        self.style = style
+        self.weight = weight
+        _size = ScaledMetric(wrappedValue: FouleeFont.pointSize(style), relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        #if os(watchOS)
+        content.font(.system(style, weight: weight).monospacedDigit())
+        #else
+        content.font(FouleeFont.tabular(size: size, weight: weight))
         #endif
     }
 }
@@ -85,5 +108,11 @@ extension View {
     /// tabular figures on the iPhone, rounded on the watch.
     public func scaledNumericFont(size: CGFloat, weight: Font.Weight = .bold) -> some View {
         modifier(ScaledSystemFont(size: size, weight: weight, design: .rounded, numeric: true))
+    }
+
+    /// `FouleeFont`'s `style` with tabular figures and proportional
+    /// punctuation: figures that line up, in a column or as they change.
+    public func tabularFont(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> some View {
+        modifier(TabularFont(style: style, weight: weight))
     }
 }

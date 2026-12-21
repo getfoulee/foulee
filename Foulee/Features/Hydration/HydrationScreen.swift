@@ -115,7 +115,7 @@ struct HydrationScreen: View {
                             .scaledSystemFont(size: 20, weight: .semibold)
                             .foregroundStyle(FouleeColor.water)
                         Text("\(serving.milliliters) ml")
-                            .font(FouleeFont.footnote.weight(.semibold).monospacedDigit())
+                            .tabularFont(.footnote, weight: .semibold)
                             .foregroundStyle(.primary)
                         // Wraps rather than shrinks (issue #658): a quarter
                         // of the width cuts « Grand verre » at large sizes.

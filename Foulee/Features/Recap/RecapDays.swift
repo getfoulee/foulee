@@ -113,7 +113,7 @@ struct RecapDaysView: View {
                             .font(FouleeFont.caption.weight(.semibold))
                             .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
                         Text(day.minutes > 0 ? "\(day.minutes)" : "–")
-                            .font(FouleeFont.caption.monospacedDigit())
+                            .tabularFont(.caption)
                             .foregroundStyle(day.minutes > 0 ? .primary : .tertiary)
                     }
                     .padding(.vertical, 8)

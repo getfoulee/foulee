@@ -32,7 +32,7 @@ struct WorkoutDetailZones: View {
             ProgressCapsule(progress: zones.share(of: zone), fill: HeartRateZonePalette.color(of: zone.number))
                 .frame(height: 8)
             Text(verbatim: shortDurationText(seconds: zone.seconds))
-                .font(FouleeFont.caption.monospacedDigit())
+                .tabularFont(.caption)
                 .foregroundStyle(FouleeColor.secondaryText)
                 .frame(minWidth: 44, alignment: .trailing)
         }

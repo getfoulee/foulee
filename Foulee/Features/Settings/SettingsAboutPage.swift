@@ -109,7 +109,7 @@ struct SettingsAboutPage: View {
                             .frame(width: 24)
                             .accessibilityHidden(true)
                         Text(verbatim: url.deletingPathExtension().lastPathComponent)
-                            .font(FouleeFont.body.monospacedDigit())
+                            .tabularFont(.body)
                             .foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         Image(systemName: FouleeIcon.share)
@@ -142,7 +142,7 @@ struct SettingsAboutPage: View {
         HStack {
             Text(label).font(FouleeFont.body)
             Spacer()
-            Text(value).font(FouleeFont.body.monospacedDigit()).foregroundStyle(FouleeColor.secondaryText)
+            Text(value).tabularFont(.body).foregroundStyle(FouleeColor.secondaryText)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
