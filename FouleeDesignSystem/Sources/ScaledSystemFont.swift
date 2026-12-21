@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(watchOS)
-import WatchKit
-#endif
 
 /// `Font.system(size:)` ignores Dynamic Type. This modifier re-derives the
 /// point size through `@ScaledMetric` on `.largeTitle`'s curve: display-scale
@@ -10,50 +7,38 @@ import WatchKit
 ///
 /// Shared with the watch (issue #600), whose counters were frozen the same way.
 private struct ScaledSystemFont: ViewModifier {
-    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    #if os(watchOS)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #else
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    #endif
     let size: CGFloat
     let weight: Font.Weight
     let design: Font.Design
     let numeric: Bool
 
     func body(content: Content) -> some View {
-        let points = size * scale * LargeTitleCurve.environmentCorrection(for: dynamicTypeSize)
+        #if os(watchOS)
+        let points = size * LargeTitleCurve.scale(at: dynamicTypeSize)
+        #else
+        let points = size * scale
+        #endif
         let font = Font.system(size: points, weight: weight, design: design)
         content.font(numeric ? font.monospacedDigit() : font)
     }
 }
 
-/// On watchOS `@ScaledMetric` follows the watch's own text size setting and
-/// never the environment's: a `.dynamicTypeSize(_:)` above it, or a test
-/// drawing at another size, changed nothing — the XXL picture of the board
-/// matched the default one byte for byte (#1336). The ratio between the
-/// environment's size and the setting's brings the environment back; it is
-/// 1 whenever they agree, as they do in the app. iOS needs no correction.
+#if os(watchOS)
+/// On watchOS `@ScaledMetric` cannot be trusted: drawn off screen it stays at
+/// 1 whatever the environment or the watch's setting, so a
+/// `.dynamicTypeSize(_:)` above it changed nothing (#1336). Correcting it by
+/// the watch's setting made a picture depend on the simulator it was taken
+/// on — « XL » on a 46 mm watch, « L » on a 42 mm one. The environment alone
+/// sets the scale: in the app it carries the watch's setting.
 private enum LargeTitleCurve {
-    @MainActor
-    static func environmentCorrection(for size: DynamicTypeSize) -> CGFloat {
-        #if os(watchOS)
-        guard let setting = settingSize else { return 1 }
-        return points(size) / points(setting)
-        #else
-        return 1
-        #endif
+    static func scale(at size: DynamicTypeSize) -> CGFloat {
+        points(size) / points(.large)
     }
-
-    #if os(watchOS)
-    /// The watch's text size setting, « UICTContentSizeCategoryXL ».
-    @MainActor
-    private static var settingSize: DynamicTypeSize? {
-        let name = WKInterfaceDevice.current().preferredContentSizeCategory
-        return settingSizes[name.replacingOccurrences(of: "UICTContentSizeCategory", with: "")]
-    }
-
-    private static let settingSizes: [String: DynamicTypeSize] = [
-        "XS": .xSmall, "S": .small, "M": .medium, "L": .large, "XL": .xLarge, "XXL": .xxLarge, "XXXL": .xxxLarge,
-        "AccessibilityM": .accessibility1, "AccessibilityL": .accessibility2, "AccessibilityXL": .accessibility3,
-        "AccessibilityXXL": .accessibility4, "AccessibilityXXXL": .accessibility5,
-    ]
 
     /// `.largeTitle`'s point size at each step (Human Interface Guidelines).
     private static func points(_ size: DynamicTypeSize) -> CGFloat {
@@ -73,8 +58,8 @@ private enum LargeTitleCurve {
         @unknown default: 34
         }
     }
-    #endif
 }
+#endif
 
 extension View {
     /// System font frozen at a design point size, rescaled with Dynamic Type.
