@@ -74,9 +74,9 @@ nonisolated public enum RecordedActivity: String, Equatable, Hashable, Sendable,
         sport?.descriptor.benchmarks ?? .paced
     }
 
-    /// « Ta plus longue marche »; « sortie » for an activity Foulée cannot name.
+    /// « Ta plus longue marche »; « séance » for an activity Foulée cannot name.
     var noun: String {
-        sport?.descriptor.noun ?? kitText("sortie")
+        sport?.descriptor.noun ?? kitText("séance")
     }
 
     /// « tu marches 15 s/km plus vite ».

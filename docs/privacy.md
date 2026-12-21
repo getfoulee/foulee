@@ -1,13 +1,13 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 13 décembre 2026_
+_Dernière mise à jour : 20 décembre 2026_
 
-Foulée est une application **locale**. Elle t'aide à entretenir une série de
-sorties, quel que soit le sport, à partir de tes données d'activité. **Aucune
+Foulée est une application **locale**. Elle t'aide à enchaîner les jours
+d'affilée, quel que soit le sport, à partir de tes données d'activité. **Aucune
 donnée n'est envoyée vers un serveur qui nous appartiendrait, et il n'y a aucun
 compte à créer.** Tout reste sur tes appareils : ton iPhone, ton Apple Watch, et ta
 montre Garmin si tu y installes l'app Connect IQ de Foulée. Seuls tes réglages
-et tes fusions de sorties passent aussi par **ton iCloud**, chez Apple, pour
+et tes fusions de séances passent aussi par **ton iCloud**, chez Apple, pour
 suivre tes autres iPhone (voir « iCloud »).
 
 ## Données de santé (HealthKit)
@@ -18,14 +18,14 @@ cardiaque, l'eau que tu as bue, ton poids, tes séances et leur parcours. Pendan
 à vélo sur l'Apple Watch, elle enregistre aussi la vitesse, la cadence et la
 puissance qu'envoie un capteur Bluetooth, si tu en as un ; pendant une séance
 en piscine, tes longueurs et tes mouvements de bras. Ces données servent uniquement à
-afficher tes statistiques et tes sorties dans l'app, et à calculer ta série. Ton
+afficher tes statistiques et tes séances dans l'app, et à compter tes jours d'affilée. Ton
 poids sert seulement à estimer les calories d'une séance lancée sur l'iPhone ; sans
 lui, l'estimation suppose 70 kg.
 L'écran Hydratation affiche aussi chaque verre du jour avec le nom de l'app qui
 l'a enregistré dans Santé.
 
-Foulée **écrit** aussi dans l'app Santé, si tu le souhaites : tes sorties
-(sous forme de séances, avec leur parcours quand elles sont enregistrées sur
+Foulée **écrit** aussi dans l'app Santé, si tu le souhaites : tes séances
+(avec leur parcours quand ce sont des sorties enregistrées sur
 l'Apple Watch) et l'eau que tu enregistres dans le suivi d'hydratation.
 Quand tu **annules un verre**, Foulée supprime de Santé l'enregistrement
 qu'elle vient d'écrire, et seulement celui-là : Santé ne permet pas à une app
@@ -47,7 +47,7 @@ tuiles du quartier parcouru, comme pour toute carte de l'app.
 Tu choisis ce que l'image montre, dans Réglages › Confidentialité › « Parcours
 partagé » : la carte complète, la carte sans les 200 premiers et derniers
 mètres (pour ne pas montrer d'où tu pars, ton domicile par exemple), ou le
-tracé seul, sans carte. Au moment de partager, tu peux aussi mettre une
+parcours seul, sans carte (« Parcours seul »). Au moment de partager, tu peux aussi mettre une
 photo en fond : tu la choisis dans le sélecteur d'iOS, Foulée ne demande
 aucun accès à tes photos, ne voit que celle-là et ne la garde pas.
 
@@ -57,11 +57,11 @@ contrôles entièrement.
 
 ### Défis planifiés
 
-Quand tu planifies un défi depuis le Bilan, Foulée demande, la première fois,
+Quand tu planifies un défi depuis Réglages › Ta montre, Foulée demande, la première fois,
 l'autorisation de planifier des entraînements. Elle confie alors à **WorkoutKit**,
 sur ton iPhone, le sport, la durée et l'heure du défi, pour qu'il apparaisse dans
 l'app Exercice de ton Apple Watch. Rien d'autre n'est transmis, et rien ne
-quitte tes appareils. Tu peux supprimer un défi à venir depuis le Bilan.
+quitte tes appareils. Tu peux supprimer un défi à venir au même endroit.
 
 ## Montres Garmin
 
@@ -95,7 +95,7 @@ randonnée, trail). La montre note aussi le sport de Foulée dans le fichier de
 l'activité, pour Garmin Connect. Une séance enregistrée part dans **Garmin Connect** comme
 n'importe quelle activité de ta montre, et Garmin Connect l'écrit dans Santé ;
 une séance supprimée ne laisse aucune trace. L'app Foulée de la montre ne garde
-de la position que le tracé de la séance, allégé, pour ton iPhone (ci-dessous) :
+de la position que le parcours de la séance, allégé, pour ton iPhone (ci-dessous) :
 il ne reste sur la montre que le temps que l'iPhone le reçoive.
 
 **Pendant la séance**, quand ton iPhone est à portée, elle lui envoie aussi
@@ -118,13 +118,13 @@ téléphone n'est pas à portée, la montre n'envoie rien et attend simplement l
 prochain passage.
 
 **À la fin d'une séance enregistrée**, elle envoie aussi son résumé : le
-sport, heure de début et de fin, durée, distance, montée et descente, pas et **le tracé de la
+sport, heure de début et de fin, durée, distance, montée et descente, pas et **le parcours de la
 séance**, réduit à 64 points au plus. Il sert à l'iPhone à afficher la sortie
 et sa carte en attendant que Garmin Connect l'écrive dans Santé, qui la reçoit
-sans tracé. Le résumé attend sur la montre que l'iPhone l'ait reçu (avec les
+sans parcours. Le résumé attend sur la montre que l'iPhone l'ait reçu (avec les
 fins de séance et les verres, les trente-deux derniers messages au plus) ; la
-fréquence cardiaque n'en fait pas partie. L'iPhone garde le tracé avec la
-sortie en attente, et l'oublie avec elle.
+fréquence cardiaque n'en fait pas partie. L'iPhone garde le parcours avec la
+séance en attente, et l'oublie avec elle.
 
 **Quand tu touches « J'ai bu »** dans le menu de la montre, elle envoie le
 verre : son heure, sa quantité et un identifiant. La montre ne peut pas
@@ -221,7 +221,7 @@ gardés : ils sont enregistrés avec la séance dans Santé, comme sa distance.
 
 ## Préférences
 
-Tes réglages (objectif, activité, fenêtre, thème, rappels) sont enregistrés
+Tes réglages (objectif, minutes d'activité, créneau, thème, rappels) sont enregistrés
 sur ton appareil, et suivent tes autres iPhone par ton iCloud (voir
 « iCloud »).
 
@@ -233,13 +233,13 @@ données Santé que Foulée lit déjà. Sa notification est programmée localeme
 rien n'est envoyé nulle part pour la produire.
 
 La **notification qui suit une séance** arrivée d'une montre se calcule de la
-même façon : ton iPhone compare la sortie à celles des six derniers mois, lues
+même façon : ton iPhone compare la séance à celles des six derniers mois, lues
 dans Santé, et programme lui-même la notification. Rien ne quitte ton iPhone
 pour l'écrire.
 
-Quand tu **fusionnes deux sorties**, Foulée retient sur ton iPhone quelles
+Quand tu **fusionnes deux séances**, Foulée retient sur ton iPhone quelles
 séances n'en font qu'une, et rien d'autre : Santé n'est pas modifié. La fusion
-suit tes autres iPhone par ton iCloud (voir « iCloud »). Séparer les sorties
+suit tes autres iPhone par ton iCloud (voir « iCloud »). Séparer les séances
 efface ce lien, partout.
 
 Les **séries de renfo** (exercice, répétitions, charge) et les **étapes de tes
@@ -262,12 +262,12 @@ compte iCloud les reçoivent.
 
 **Ce qui passe par iCloud** :
 
-- tes **réglages** : jours actifs, créneau de sortie, objectifs de pas et de
+- tes **réglages** : jours actifs, créneau, objectifs de pas et de
   minutes, sports favoris, thème, notifications (rappels, bilan, séance) et
   hydratation (activée ou non, objectif, taille d'un verre, rappels et leur
   créneau) ;
-- tes **fusions de sorties** : les identifiants des séances de Santé qui n'en
-  font qu'une, et l'heure de début de la sortie, qui sert à oublier la fusion
+- tes **fusions de séances** : les identifiants des séances de Santé qui n'en
+  font qu'une, et l'heure de début de la séance, qui sert à oublier la fusion
   quand elle devient trop ancienne.
 
 **Ce qui n'y passe pas** : tes données de santé — pas, distance, fréquence
@@ -278,7 +278,7 @@ qui a sa propre synchronisation iCloud, gérée par Apple et non par Foulée.
 dans la liste des apps qui utilisent iCloud. Tes réglages restent alors sur
 cet iPhone seulement.
 
-**Pour tout effacer** : Réglages › « Réinitialiser Foulée » remet chaque
+**Pour tout effacer** : Réglages › À propos › « Réinitialiser Foulée » remet chaque
 réglage par défaut et défait chaque fusion, sur cet iPhone et, par iCloud, sur
 les autres. Rien n'est touché dans Santé.
 

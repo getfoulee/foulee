@@ -62,4 +62,14 @@ struct DayCompletionTests {
         let late = workout(.walking, startedHoursAgo: 18.25, minutes: 30)
         #expect(completion(goalReached: true, [late]) == .recorded(isOuting: true))
     }
+
+    @Test func anOutingWithALegOutdoorsIsAnOuting() {
+        var outing = workout(.other, startedHoursAgo: 3)
+        outing.legs = [workout(.poolSwimming, startedHoursAgo: 3), workout(.cycling, startedHoursAgo: 2.5)]
+        #expect(outing.isOuting)
+        outing.legs = [workout(.poolSwimming, startedHoursAgo: 3), workout(.strength, startedHoursAgo: 2.5)]
+        #expect(!outing.isOuting)
+        #expect(!workout(.yoga, startedHoursAgo: 3).isOuting)
+        #expect(workout(.walking, startedHoursAgo: 3).isOuting)
+    }
 }

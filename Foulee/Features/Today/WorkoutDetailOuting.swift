@@ -26,7 +26,8 @@ struct WorkoutDetailOuting: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("PORTIONS")
+            Text("Portions")
+                .textCase(.uppercase)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(1)
@@ -49,7 +50,7 @@ struct WorkoutDetailOuting: View {
             BarMark(
                 xStart: .value("Début", leg.startedAt),
                 xEnd: .value("Fin", leg.endedAt),
-                y: .value("Sortie", "Sortie")
+                y: .value("Séance", "Séance")
             )
             .foregroundStyle(leg.activity.tint)
             .cornerRadius(4)
@@ -67,7 +68,7 @@ struct WorkoutDetailOuting: View {
         // The times ran into « 12:… »; each portion's row below has them.
         .cappedTextSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Barre de la sortie")
+        .accessibilityLabel("Barre de la séance")
         .accessibilityValue(OutingBreakdown.timelineDescription(of: summary.legs))
     }
 
@@ -77,8 +78,8 @@ struct WorkoutDetailOuting: View {
 
     /// The leg under the finger, in words — or, until a finger lands, the
     /// hint that there is something to find. The same number of lines either
-    /// way, so the block never jumps in height while scrubbing: one, or three
-    /// at the accessibility sizes, where one cut the hint mid-sentence.
+    /// way, so the block never jumps in height while scrubbing: two, or three
+    /// at the accessibility sizes — one cut the hint mid-sentence (#1337).
     private var selectionLine: some View {
         Group {
             if let leg = selectedLeg {
@@ -95,7 +96,7 @@ struct WorkoutDetailOuting: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1, reservesSpace: true)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2, reservesSpace: true)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -114,7 +115,7 @@ struct WorkoutDetailOuting: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(share.activity.label)
                         .font(FouleeFont.headline)
-                        .foregroundStyle(share.activity.tint)
+                        .foregroundStyle(share.activity.labelTint)
                     Text(detailText(share))
                         .font(FouleeFont.footnote)
                         .monospacedDigit()

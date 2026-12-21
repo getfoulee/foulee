@@ -12,7 +12,7 @@ final class HydrationDetailStore {
     /// for (issue #361).
     private(set) var samples: [WaterSample] = []
     private(set) var history: HydrationHistory?
-    private(set) var lastError: String?
+    private(set) var lastError: FailureNotice?
 
     @ObservationIgnored
     @Dependency(\.healthWater) private var healthWater
@@ -29,7 +29,7 @@ final class HydrationDetailStore {
             history = HydrationHistory.make(series: days, goalML: goalML, now: date.now)
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            lastError = FailureNotice(.read, error: error)
         }
     }
 }

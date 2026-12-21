@@ -34,7 +34,7 @@ class HomeDelegate extends WatchUi.BehaviorDelegate {
         var menu = new WatchUi.Menu2({:title => WatchUi.loadResource($.Rez.Strings.Hydration) as String});
         menu.addItem(new WatchUi.MenuItem(
             WatchUi.loadResource($.Rez.Strings.Drank) as String,
-            glassML.format("%d") + " mL",
+            glassML.format("%d") + " ml",
             :drank,
             null
         ));
@@ -60,7 +60,7 @@ class WaterMenuDelegate extends WatchUi.Menu2InputDelegate {
         $.deliverOutbox(null);
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         if (WatchUi has :showToast) {
-            WatchUi.showToast(WatchUi.loadResource($.Rez.Strings.GlassNoted) as String, null);
+            WatchUi.showToast(Lang.format(WatchUi.loadResource($.Rez.Strings.GlassNoted) as String, [_glassML]), null);
         }
     }
 }

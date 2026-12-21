@@ -14,17 +14,17 @@ struct StartOutingControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: Self.kind, intent: StartOutingControlConfiguration.self) { configuration in
             ControlWidgetButton(action: StartOutingIntent(activity: configuration.activity)) {
-                Label(configuration.activity?.controlTitle ?? "Commencer une sortie",
+                Label(configuration.activity?.controlTitle ?? "Commencer une séance",
                       systemImage: configuration.activity?.symbolName ?? ActivityGlyph.walk)
             }
         }
-        .displayName("Commencer une sortie")
-        .description("Ouvre Foulée et démarre une sortie.")
+        .displayName("Commencer une séance")
+        .description("Ouvre Foulée et démarre une séance.")
     }
 }
 
 struct StartOutingControlConfiguration: ControlConfigurationIntent {
-    static var title: LocalizedStringResource { "Commencer une sortie" }
+    static var title: LocalizedStringResource { "Commencer une séance" }
 
     @Parameter(title: "Sport")
     var activity: OutingActivity?
@@ -52,7 +52,7 @@ private extension OutingActivity {
         switch self {
         case .walking: "Commencer une marche"
         case .running: "Commencer une course"
-        case .automatic: "Commencer une sortie"
+        case .automatic: "Commencer une séance"
         case .hiking: "Commencer une randonnée"
         case .trailRunning: "Commencer un trail"
         case .strength: "Commencer une séance de renfo"

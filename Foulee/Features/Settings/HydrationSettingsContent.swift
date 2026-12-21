@@ -36,7 +36,7 @@ struct HydrationSettingsContent: View {
                         range: 50...500,
                         step: 10,
                         tint: FouleeColor.water
-                    ) { "\($0) mL" }
+                    ) { "\($0) ml" }
                 }
                 Divider()
                 HydrationReminderSettings(preferences: preferences)

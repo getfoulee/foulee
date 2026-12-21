@@ -11,7 +11,8 @@ struct WorkoutDetailKilometres: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("KILOMÈTRES")
+            Text("Kilomètres")
+                .textCase(.uppercase)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(1)

@@ -17,8 +17,8 @@ struct NotificationTextTests {
 
     @Test("Reminders and their actions read in English")
     func reminders() {
-        #expect(text("C'est l'heure de bouger — ta sortie t'attend.", in: american) == "Time to move — your workout is waiting.")
-        #expect(text("Ton récap de la semaine est prêt : minutes, pas et objectifs tenus.", in: american)
+        #expect(text("C'est l'heure de bouger — ta séance t'attend.", in: american) == "Time to move — your session is waiting.")
+        #expect(text("Ton bilan de la semaine est prêt : minutes, pas et objectifs tenus.", in: american)
             == "Your weekly recap is ready: minutes, steps and goals met.")
     }
 

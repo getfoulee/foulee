@@ -264,6 +264,9 @@ final class TodayStore {
         snapshot?.weather = weather
     }
 
+    /// The home's outline while the very first launch waits for Santé (#1318).
+    var outline: TodaySnapshot { snapshotBuilder.outline }
+
     /// The day's derivation, at the store's one instant.
     private var snapshotBuilder: TodaySnapshotBuilder {
         TodaySnapshotBuilder(

@@ -54,7 +54,7 @@ struct WorkoutDetailSets: View {
     @ViewBuilder
     private var content: some View {
         if expectsSets, !details.contains(where: { !($0.strength?.sets.isEmpty ?? true) }) {
-            section("SÉRIES") {
+            section("Séries") {
                 Text("Aucune série notée sur ta montre pour cette séance.")
                     .font(FouleeFont.footnote)
                     .foregroundStyle(.secondary)
@@ -63,7 +63,7 @@ struct WorkoutDetailSets: View {
         }
         ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
             if let strength = detail.strength, !strength.sets.isEmpty {
-                section("SÉRIES", edit: { editing = detail }, rows: {
+                section("Séries", edit: { editing = detail }, rows: {
                     headline(SessionFigures.strength(strength.sets))
                     ForEach(StrengthProgress.records(in: detail, among: SessionDetailStore.all()), id: \.exercise) { record in
                         Label(
@@ -89,7 +89,7 @@ struct WorkoutDetailSets: View {
                 })
             }
             if let steps = detail.intervals, !steps.isEmpty {
-                section("INTERVALLES") {
+                section("Intervalles") {
                     headline(SessionFigures.intervals(steps))
                     ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                         row(
@@ -123,6 +123,7 @@ struct WorkoutDetailSets: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(title)
+                    .textCase(.uppercase)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .tracking(1)

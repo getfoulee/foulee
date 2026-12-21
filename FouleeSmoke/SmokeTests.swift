@@ -33,7 +33,7 @@ final class SmokeTests: XCTestCase {
     }
 
     /// « Démarrer » starts the timer straight away; « Arrêter », held about a
-    /// second (#1211), ends the outing, and « Terminer » brings the home back.
+    /// second (#1211), ends the outing, and « OK » brings the home back.
     func testOuting() {
         let app = launchInCaptureMode()
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")

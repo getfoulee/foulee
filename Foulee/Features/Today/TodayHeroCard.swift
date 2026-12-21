@@ -14,8 +14,8 @@ import SwiftUI
 /// for them. Only the ring glyph names a sport, the last one done (#1027) —
 /// it can say "course" in one symbol without a sentence having to commit to
 /// it.
-/// "Sortie" is the app's single user-facing noun for the thing you go and
-/// do; "séance" is kept for the HealthKit record it produces.
+/// "Séance" names any session; "sortie" only one done outdoors
+/// (`SportDescriptor.isOuting`, #1297).
 struct TodayHeroCard: View {
     var snapshot: TodaySnapshot
     /// What the reached goal came with: a session recorded today or not.
@@ -135,8 +135,11 @@ struct TodayHeroCard: View {
                     tint: ReadablePalette.greenText,
                     fill: FouleeColor.success.opacity(0.16)
                 )
-                Text("Bravo, \(Text(durationText(minutes: snapshot.minutes)).foregroundStyle(MetricID.minutes.tint)) d'activité")
+                Text("Bravo, \(Text(durationText(minutes: snapshot.minutes)).foregroundStyle(MetricID.minutes.labelTint)) d'activité")
                     .font(FouleeFont.title3)
+                    // Text-sized, so the deeper green (#1337); on as many
+                    // lines as it needs beside the ring, never cut.
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("Bravo, \(spokenDurationText(minutes: snapshot.minutes)) d'activité")
                 // The weather stays once the outing is done, in one line —
                 // where « Streak prolongée à N jours » used to be, which the
@@ -154,8 +157,8 @@ struct TodayHeroCard: View {
                     fill: FouleeColor.accentSecondary.opacity(0.16)
                 )
                 Text(snapshot.movedOnRestDay
-                    ? "Pas de sortie prévue, et tu bouges quand même : bravo."
-                    : "Pas de sortie prévue aujourd'hui — profite de ta pause.")
+                    ? "Pas de séance prévue, et tu bouges quand même : bravo."
+                    : "Pas de séance prévue aujourd'hui — profite de ta pause.")
                     .font(FouleeFont.title3)
                 if snapshot.weather.isAvailable {
                     weatherButton
@@ -196,7 +199,8 @@ struct TodayHeroCard: View {
         .padding(.vertical, -14)
         .accessibilityLabel(weatherLabel)
         .accessibilityValue(
-            "\(snapshot.weather.temperatureCelsius) degrés, \(snapshot.weather.condition), \(snapshot.weather.advice)"
+            "\(TemperatureText.spoken(celsius: snapshot.weather.temperatureCelsius)), \(snapshot.weather.condition), "
+                + snapshot.weather.advice
         )
         .accessibilityHint("Voir le détail météo")
         // Same handle the old weather card carried: the App Store capture
@@ -218,7 +222,7 @@ struct TodayHeroCard: View {
                 Image(systemName: sky.glyph)
                     .foregroundStyle(sky.tint)
             }
-            Text("\(snapshot.weather.temperatureCelsius)° · \(snapshot.weather.condition)")
+            Text("\(TemperatureText.figure(celsius: snapshot.weather.temperatureCelsius)) · \(snapshot.weather.condition)")
                 .foregroundStyle(.secondary)
         }
         .font(FouleeFont.footnote)
@@ -316,7 +320,7 @@ struct TodayHeroCard: View {
                 .background(Color.gray.opacity(0.16), in: Circle())
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("Rappels de sortie")
+        .accessibilityLabel("Rappels de séance")
         .accessibilityValue(Text(bellAccessibilityValue))
         .accessibilityHint(
             snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"
@@ -364,7 +368,7 @@ extension TodayHeroCard {
     /// What is left of the activity goal, and that the steps are already in
     /// when they are: the streak counts the minutes alone (#1083).
     private var minutesToGoText: some View {
-        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.tint)
+        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.labelTint)
         let spoken = spokenDurationText(minutes: minutesToGo)
         return Group {
             if snapshot.stepsMetMinutesLeft {
@@ -420,7 +424,7 @@ extension TodayHeroCard {
         if snapshot.weather.isAvailable {
             weatherButton
         } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
-            Text("Fenêtre à \(start.clockText)")
+            Text("Créneau à \(start.clockText)")
                 .font(FouleeFont.footnote)
                 .foregroundStyle(.secondary)
         }

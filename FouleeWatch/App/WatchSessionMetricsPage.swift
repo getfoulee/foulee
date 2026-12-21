@@ -34,7 +34,7 @@ struct WatchSessionMetricsPage: View {
     @State private var isPickingNextExercise = false
     @State private var isEnteringSet = false
     @State private var isSettingTarget = false
-    /// « Autre exercice » chose one: its objective comes next (#997).
+    /// « Changer d'exercice » chose one: its objective comes next (#997).
     @State private var isSettingNextTarget = false
 
     /// A walk or a run, outside a triathlon's transition (#1176).
@@ -143,7 +143,7 @@ extension WatchSessionMetricsPage {
             // The objective pushed last time is popped, or the list would open
             // on the previous exercise's objective (#997).
             .sheet(isPresented: $isPickingNextExercise, onDismiss: { isSettingNextTarget = false }, content: {
-                // « Autre exercice » (#981), then its objective (#997).
+                // « Changer d'exercice » (#981), then its objective (#997).
                 NavigationStack {
                     WatchExercisePicker(
                         library: strength.library(),

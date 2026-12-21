@@ -23,7 +23,7 @@ struct LiveSportBlock: View {
                 .font(FouleeFont.footnote.weight(.semibold))
                 .textCase(.uppercase)
                 .tracking(0.8)
-                .foregroundStyle(session.activity.tint)
+                .foregroundStyle(session.activity.labelTint)
             HStack(alignment: .firstTextBaseline) {
                 figure(lead.value, caption: lead.caption, alignment: .leading, size: lead.isPlaceholder ? 28 : 40)
                 Spacer(minLength: 8)
@@ -244,6 +244,8 @@ struct LiveRoutePreview: View {
             .overlay(alignment: .topTrailing) {
                 Button("Agrandir", action: onExpand)
                     .font(FouleeFont.footnote.weight(.semibold))
+                    // The accent on text, readable on the material (#1337).
+                    .tint(ReadablePalette.purpleText)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(.regularMaterial, in: Capsule())
@@ -298,7 +300,7 @@ struct HoldToStopButton: View {
             .sensoryFeedback(.impact(weight: .light), trigger: quickTaps)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Arrêter")
-            .accessibilityHint("Maintiens appuyé pour terminer la sortie")
+            .accessibilityHint("Maintiens appuyé pour arrêter")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, action)
             Text(label)

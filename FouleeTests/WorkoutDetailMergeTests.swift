@@ -28,7 +28,7 @@ struct WorkoutDetailMergeTests {
     @Test("A neighbour is named by the hour it began")
     func title() {
         let other = Self.outing(from: Self.at(hour: 10, minute: 42), minutes: 20, km: 1.5)
-        #expect(WorkoutDetailMerge.mergeTitle(with: other) == "Fusionner avec la sortie de 10:42")
+        #expect(WorkoutDetailMerge.mergeTitle(with: other) == "Fusionner avec la séance de 10:42")
     }
 
     @Test("The confirmation says what the merge gives, whichever part was opened")

@@ -79,9 +79,9 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .waterWriteDenied:
             kitText("Foulée ne peut pas compter tes verres. Autorise l'eau dans Santé.")
         case .locationDenied:
-            kitText("Pas de météo locale ni de tracé de tes sorties. Autorise la localisation dans Réglages.")
+            kitText("Pas de météo locale ni de parcours pour tes sorties. Autorise la localisation dans Réglages.")
         case .motionDenied:
-            kitText("Pas de pas en direct pendant une sortie, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages.")
+            kitText("Pas de pas en direct pendant une séance, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages.")
         case .weatherUnavailable:
             kitText("La météo n'a pas répondu. Réessaie dans un moment.")
         case .noData:

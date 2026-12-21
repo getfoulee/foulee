@@ -28,6 +28,6 @@ nonisolated public enum DayCompletion: Equatable, Sendable {
             self = .goalReached
             return
         }
-        self = .recorded(isOuting: today.contains { $0.activity.sport?.descriptor.isOuting ?? false })
+        self = .recorded(isOuting: today.contains(where: \.isOuting))
     }
 }

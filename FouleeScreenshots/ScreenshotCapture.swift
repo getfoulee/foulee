@@ -86,13 +86,13 @@ enum ScreenshotCapture {
         let forecastAtNoon: String
 
         static let french = Labels(
-            start: "Commencer", heroWatch: "Séance en cours sur ta Watch",
+            start: "Commencer", heroWatch: "Séance en cours sur ta montre",
             heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "JOURS D'AFFILÉE",
             seeInHealth: "Voir dans Santé", stopSession: "Arrêter",
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "EN COURS", goAgain: "Démarrer · Marche",
-            close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "Terminer",
+            close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
             next: "Continuer", healthPermission: "Autoriser Santé", finishSetup: "Terminer l'installation",
             shareSummary: "Partager le bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
@@ -100,12 +100,12 @@ enum ScreenshotCapture {
 
         static let english = Labels(
             start: "Get started", heroWatch: "Session under way on your Watch",
-            heroGarmin: "Session under way on your Garmin", currentStreak: "CURRENT STREAK",
+            heroGarmin: "Session under way on your Garmin", currentStreak: "DAYS IN A ROW",
             seeInHealth: "See in Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
-            portions: "PARTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
-            close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "Finish",
+            portions: "SEGMENTS", settings: "Settings", inProgress: "IN PROGRESS", goAgain: "Start · Walk",
+            close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
             next: "Continue", healthPermission: "Allow Health", finishSetup: "Finish setup",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
             forecastAtNoon: "Forecast at 12:00"

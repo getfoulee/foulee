@@ -46,8 +46,16 @@ nonisolated struct TodaySnapshotBuilder {
     /// launch, which has nothing to show yet.
     func lastKnown(_ stored: WidgetSnapshot?) -> TodaySnapshot? {
         guard let stored else { return nil }
-        let day = stored.zeroedIfStale(today: Calendar.current.startOfDay(for: now))
-        return TodaySnapshot(
+        return shown(stored.zeroedIfStale(today: Calendar.current.startOfDay(for: now)))
+    }
+
+    /// The home's outline on the very first launch (#1318), drawn redacted
+    /// until Santé answers instead of a lone spinner: zeros, no weather.
+    var outline: TodaySnapshot { shown(.placeholder) }
+
+    /// `day` as the home shows it before Santé has answered this launch.
+    private func shown(_ day: WidgetSnapshot) -> TodaySnapshot {
+        TodaySnapshot(
             date: now,
             steps: day.steps,
             stepsGoal: stepsGoal,

@@ -183,7 +183,7 @@ struct SessionHighlightTests {
         ))
         #expect(highlight == SessionHighlight(
             angle: .regularity,
-            title: "3ᵉ sortie de la semaine",
+            title: "3ᵉ séance de la semaine",
             body: "Déjà 1 h 45 cette semaine, autant que toute la semaine dernière."
         ))
     }
@@ -258,7 +258,7 @@ struct SessionHighlightTests {
         var mixed = outing(km: 0, minutes: 75)
         mixed.legs = [outing(), outing(.running)]
         let highlight = SessionHighlight.pick(for: benchmark(mixed))
-        #expect(highlight.title == "Sortie enregistrée")
+        #expect(highlight.title == "Séance enregistrée")
         #expect(highlight.body == "1 h 15. Le détail t'attend.")
     }
 

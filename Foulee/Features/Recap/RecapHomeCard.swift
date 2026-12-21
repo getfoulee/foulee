@@ -79,7 +79,7 @@ struct RecapHomeCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ta semaine")
         .accessibilityValue(weekAccessibilityValue)
-        .accessibilityHint("Ouvre le bilan de la semaine et ses sorties")
+        .accessibilityHint("Ouvre le bilan de la semaine et ses séances")
     }
 
     /// « 1 heure et 5 minutes, objectif tenu 3 jours sur 4 » — written

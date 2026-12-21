@@ -121,10 +121,12 @@ struct WatchLowBatteryTests {
             metrics: .zero, saveFailed: false, endedOnLowBattery: true, onRetry: {}, onDone: {}
         )
         #expect(lowBattery.reasonText != nil)
+        let failure = FailureNotice(.save, cause: .other, detail: "boom")
         let failed = WatchFinishedView(
-            metrics: .zero, saveFailed: true, errorMessage: "boom", endedOnLowBattery: true, onRetry: {}, onDone: {}
+            metrics: .zero, saveFailed: true, failure: failure, endedOnLowBattery: true, onRetry: {}, onDone: {}
         )
-        #expect(failed.reasonText == "boom")
+        // What to do, never HealthKit's sentence alone (#1301).
+        #expect(failed.reasonText == failure.remedyText)
         let ordinary = WatchFinishedView(metrics: .zero, saveFailed: false, onRetry: {}, onDone: {})
         #expect(ordinary.reasonText == nil)
     }

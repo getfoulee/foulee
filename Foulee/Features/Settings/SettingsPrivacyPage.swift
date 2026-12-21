@@ -11,7 +11,7 @@ struct SettingsPrivacyPage: View {
             "Parcours partagé",
             footer: """
             Ce que montre l'image d'une séance que tu partages. « Départ et arrivée masqués » retire \
-            les 200 premiers et derniers mètres, du tracé comme de la carte.
+            les 200 premiers et derniers mètres, du parcours comme de la carte.
             """
         ) {
             Picker("Parcours partagé", selection: $preferences.sharedRouteDisplay) {

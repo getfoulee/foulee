@@ -158,7 +158,7 @@ struct WatchSessionControlsPage: View {
         }
         .confirmationDialog("Annuler la séance ?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
             Button("Annuler la séance", role: .destructive) { onDiscard?() }
-            Button("Poursuivre", role: .cancel) {}
+            Button("Continuer la séance", role: .cancel) {}
         } message: {
             Text("Rien ne sera enregistré dans Santé.")
         }

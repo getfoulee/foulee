@@ -28,7 +28,7 @@ struct WorkoutDetailSheet: View {
 
     @State private var detail: WorkoutDetail?
     @State private var isLoading = true
-    @State private var lastError: String?
+    @State private var failure: FailureNotice?
     @State private var isSharing = false
     /// What the watch counted beyond Santé (#881): the sets and the interval
     /// steps, which the figures and the sets section both read.
@@ -113,11 +113,8 @@ struct WorkoutDetailSheet: View {
                     if summary.isDeletable {
                         deleteButton
                     }
-                    if let lastError {
-                        Text(lastError)
-                            .font(FouleeFont.footnote)
-                            .foregroundStyle(FouleeColor.danger)
-                            .multilineTextAlignment(.center)
+                    if let failure {
+                        FailureNoticeView(notice: failure, alignment: .center)
                             .padding(.horizontal, 32)
                     }
                 }
@@ -223,7 +220,7 @@ struct WorkoutDetailSheet: View {
         do {
             try await healthWorkouts.deleteWorkouts(summary.workoutIDs)
         } catch {
-            lastError = String(localized: "Santé n'a pas supprimé la séance.")
+            failure = FailureNotice(.delete, error: error)
             return
         }
         SessionDetailStore.remove(summary.outingLegs)
@@ -257,7 +254,7 @@ struct WorkoutDetailSheet: View {
                 : WorkoutDetailRouteMap.Drawing(route: read.route, legs: RouteSegment.sources(of: read.summary))
             detail = read
         } catch {
-            lastError = error.localizedDescription
+            failure = FailureNotice(.read, error: error)
             detail = nil
         }
     }

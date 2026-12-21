@@ -16,7 +16,7 @@ struct StartOnWatchButton: View {
             if state == .starting {
                 starting
             } else {
-                PrimaryButton(title: "\(sport.label) sur ma Watch", systemIcon: FouleeIcon.watch, action: action)
+                PrimaryButton(title: "\(sport.label) sur ta montre", systemIcon: FouleeIcon.watch, action: action)
             }
             if state == .failed {
                 Text("Ta montre ne répond pas : rapproche-la de ton iPhone ou ouvre Foulée dessus.")

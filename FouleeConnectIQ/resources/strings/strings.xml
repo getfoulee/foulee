@@ -24,7 +24,7 @@
     <string id="PoolTitle">Pool length</string>
     <string id="PoolOther">Other length</string>
     <string id="PoolLengths">$1$ lengths</string>
-    <string id="ChooseSport">Activity</string>
+    <string id="ChooseSport">Sport</string>
     <string id="Paused">Paused</string>
     <string id="Resume">Resume</string>
     <string id="Save">Save</string>
@@ -32,10 +32,10 @@
     <string id="DiscardConfirm">Discard this session?</string>
     <string id="KilometerDone">km $1$</string>
     <string id="SessionSaved">Session saved</string>
-    <string id="Done">Done</string>
+    <string id="Done">OK</string>
     <string id="Hydration">Hydration</string>
     <string id="Drank">Log a glass</string>
-    <string id="GlassNoted">Glass logged</string>
+    <string id="GlassNoted">Glass logged: +$1$ ml</string>
     <string id="ComplicationStreak">Foulee streak</string>
     <string id="ComplicationStreakShort">STRK</string>
 </resources>

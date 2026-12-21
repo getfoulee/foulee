@@ -71,7 +71,7 @@ module SessionFlow {
     }
 
     //! A saved session ends on its summary: the overlays are popped and the
-    //! session's pages replaced by the summary, which « Terminer » closes.
+    //! session's pages replaced by the summary, which « OK » closes.
     function finish(summary as Dictionary<Symbol, Number>) as Void {
         _recorder = null;
         popOverlays();

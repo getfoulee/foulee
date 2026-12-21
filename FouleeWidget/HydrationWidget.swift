@@ -154,7 +154,7 @@ struct HydrationWidgetView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
                         .lockScreenFigure()
-                    Text("\(Int((progress * 100).rounded())) % de l'objectif")
+                    Text("\(Int((progress * 100).rounded()).percentText()) de l'objectif")
                         .lockScreenFigure()
                 }
                 .font(FouleeFont.caption.weight(.semibold))

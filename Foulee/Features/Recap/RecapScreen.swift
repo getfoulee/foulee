@@ -97,7 +97,7 @@ struct RecapScreen: View {
             ScrollView {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
-                        SheetHeader(eyebrow: "Récap", title: "Ton bilan")
+                        SheetHeader(eyebrow: "Foulée", title: "Ton bilan")
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
                         if let streak = store.streak {
@@ -137,13 +137,15 @@ struct RecapScreen: View {
                             .id(period)
                             .transition(reduceMotion ? .opacity : .push(from: arrival))
                         } else if store.isLoading {
-                            ProgressView()
-                                .frame(maxWidth: .infinity)
-                                .padding(.top, 60)
-                        } else if store.lastError != nil {
-                            Label("Impossible de lire tes données Santé pour le moment.", systemImage: FouleeIcon.warningOutline)
-                                .font(FouleeFont.callout)
-                                .foregroundStyle(.secondary)
+                            // A period's first read (#1318): its outline, not a lone spinner.
+                            RecapSkeleton(recap: Recap.make(
+                                period: period,
+                                from: Recap.Inputs(),
+                                goalMinutes: goalMinutes,
+                                activeDays: activeDays
+                            ))
+                        } else if let failure = store.lastError {
+                            FailureNoticeView(notice: failure)
                         }
                         // Once the read is in, not while a seeded or kept
                         // Bilan is refreshed underneath (#914): the link closes
@@ -286,6 +288,27 @@ private struct RecapPeriodNavigator: View {
 }
 
 /// One recap, laid out.
+/// The days and the comparison of a period still being read, redacted: the
+/// page keeps its shape until the figures arrive (#1318).
+private struct RecapSkeleton: View {
+    let recap: Recap
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            GlassSection {
+                RecapDaysView(recap: recap, selection: .constant(nil), isRevealed: false)
+            }
+            GlassSection {
+                RecapComparison(recap: recap, isInProgress: false, isRevealed: false)
+            }
+        }
+        .redacted(reason: .placeholder)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Lecture de ton bilan…")
+    }
+}
+
 private struct RecapContent: View {
     let recap: Recap
     let outings: [OutingDay]
@@ -370,7 +393,7 @@ private struct RecapContent: View {
             Label { Text(emptyTitle) } icon: { Image(systemName: ActivityGlyph.walk) }
         } description: {
             Text(isInProgress
-                ? "Une sortie, même courte, et ton bilan prend vie, jour après jour."
+                ? "Une séance, même courte, et ton bilan prend vie, jour après jour."
                 : isWeek
                     ? "Rien n'a été enregistré dans Santé cette semaine-là."
                     : "Rien n'a été enregistré dans Santé ce mois-là.")

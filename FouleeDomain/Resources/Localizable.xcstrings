@@ -163,12 +163,12 @@
         }
       }
     },
-    "%@ sortie de la semaine" : {
+    "%@ séance de la semaine" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ workout this week"
+            "value" : "%@ session this week"
           }
         }
       }
@@ -519,6 +519,26 @@
         }
       }
     },
+    "Arrête la sortie pour garder ce qui est mesuré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the outing to keep what was measured."
+          }
+        }
+      }
+    },
+    "Arrête la séance pour garder ce qui est mesuré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the session to keep what was measured."
+          }
+        }
+      }
+    },
     "Calories" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -529,6 +549,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Run"
+          }
+        }
+      }
+    },
+    "Déverrouille ta montre, puis réessaie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your watch, then try again."
+          }
+        }
+      }
+    },
+    "Déverrouille ton iPhone, puis réessaie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone, then try again."
+          }
+        }
+      }
+    },
+    "Ferme et rouvre cette page pour réessayer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close and reopen this page to try again."
+          }
+        }
+      }
+    },
+    "La mesure s'est arrêtée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking has stopped."
+          }
+        }
+      }
+    },
+    "La sortie n'a pas démarré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The outing didn't start."
+          }
+        }
+      }
+    },
+    "La séance n'a pas démarré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The session didn't start."
+          }
+        }
+      }
+    },
+    "Le sport n'a pas changé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sport didn't change."
+          }
+        }
+      }
+    },
+    "Redémarre ta montre, puis réessaie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart your watch, then try again."
+          }
+        }
+      }
+    },
+    "Redémarre ton iPhone, puis réessaie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart your iPhone, then try again."
+          }
+        }
+      }
+    },
+    "Réessaie dans un moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again in a moment."
+          }
+        }
+      }
+    },
+    "Réessaie, ou supprime-la depuis Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again, or delete it from Health."
+          }
+        }
+      }
+    },
+    "Santé n'a pas répondu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health didn't answer."
+          }
+        }
+      }
+    },
+    "Santé n'a pas supprimé la séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health did not delete the session."
+          }
+        }
+      }
+    },
+    "Santé n'est pas disponible sur cet appareil. Note ton verre depuis ton iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health isn’t available on this device. Log your glass from your iPhone."
+          }
+        }
+      }
+    },
+    "Santé ne répond pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health isn't answering."
+          }
+        }
+      }
+    },
+    "Sortie non enregistrée dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outing not saved in Health."
+          }
+        }
+      }
+    },
+    "Séance non enregistrée dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session not saved in Health."
+          }
+        }
+      }
+    },
+    "Tire vers le bas pour réessayer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull down to try again."
           }
         }
       }
@@ -649,16 +849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strength"
-          }
-        }
-      }
-    },
-    "Santé n'est pas disponible sur cet appareil." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Health isn’t available on this device."
           }
         }
       }
@@ -1083,6 +1273,36 @@
         }
       }
     },
+    "Vérifie que Foulée peut lire tes données dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that Foulée can read your data in Health."
+          }
+        }
+      }
+    },
+    "Vérifie que Foulée peut écrire dans Santé, puis réessaie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that Foulée can write to Health, then try again."
+          }
+        }
+      }
+    },
+    "Vérifie que Foulée peut écrire dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that Foulée can write to Health."
+          }
+        }
+      }
+    },
     "Yoga" : {
       "localizations" : {
         "en" : {
@@ -1349,12 +1569,12 @@
         }
       }
     },
-    "Sortie enregistrée" : {
+    "Séance enregistrée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout saved"
+            "value" : "Session saved"
           }
         }
       }
@@ -1539,12 +1759,12 @@
         }
       }
     },
-    "sortie" : {
+    "séance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "workout"
+            "value" : "session"
           }
         }
       }
@@ -1699,7 +1919,7 @@
         }
       }
     },
-    "Pas de météo locale ni de tracé de tes sorties. Autorise la localisation dans Réglages." : {
+    "Pas de météo locale ni de parcours pour tes sorties. Autorise la localisation dans Réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1709,12 +1929,12 @@
         }
       }
     },
-    "Pas de pas en direct pendant une sortie, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages." : {
+    "Pas de pas en direct pendant une séance, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No live steps during an outing, and no telling walks from runs. Allow “Motion & Fitness” in Settings."
+            "value" : "No live steps during a session, and no telling walks from runs. Allow “Motion & Fitness” in Settings."
           }
         }
       }

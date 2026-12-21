@@ -16,11 +16,12 @@ struct SessionStatusRow: View {
         let isOffered = ActiveSessionStore.canCancel(session)
         HStack {
             Chip(
-                label: paused ? "EN PAUSE" : "EN COURS",
+                label: paused ? "En pause" : "En cours",
                 systemIcon: paused ? FouleeIcon.pause : nil,
                 tint: paused ? ReadablePalette.orangeText : ReadablePalette.greenText,
                 fill: (paused ? FouleeColor.warning : FouleeColor.success).opacity(0.16)
             )
+            .textCase(.uppercase)
             Spacer()
             if isOffered {
                 Button("Annuler") { Task { await cancel() } }

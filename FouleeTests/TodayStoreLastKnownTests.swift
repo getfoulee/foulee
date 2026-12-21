@@ -51,6 +51,18 @@ struct TodayStoreLastKnownTests {
         #expect(shown.streak == 12)
     }
 
+    @Test("The first launch's outline is an empty day with the user's goals")
+    func outline() {
+        let shown = Self.builder.outline
+
+        #expect(shown.steps == 0)
+        #expect(shown.minutes == 0)
+        #expect(shown.streak == 0)
+        #expect(shown.stepsGoal == DailyGoals.Defaults.steps)
+        #expect(!shown.weather.isAvailable)
+        #expect(shown.isLastKnown)
+    }
+
     @Test("Santé's figures are on screen before the weather has answered")
     func figuresBeforeWeather() async throws {
         let (gate, release) = AsyncStream<Void>.makeStream()

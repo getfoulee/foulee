@@ -208,7 +208,7 @@ struct WatchWorkoutActivitySwitchingTests {
         #expect(stub.finishCalls == 1)
         _ = try #require(store.state.activeMetrics)
         // And the reason is on record rather than swallowed.
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
     }
 
     /// Even with no session left, « Terminer » must work — otherwise the outing
@@ -243,7 +243,7 @@ struct WatchWorkoutActivitySwitchingTests {
         // The builder is still alive, so « Terminer » can still finish the leg
         // that would not close.
         #expect(stub.handleToken != nil)
-        #expect(store.lastError == "boom")
+        #expect(store.lastError?.detail == "boom")
     }
 
     /// #1360: the leg that would not close was also kept among the saved

@@ -18,8 +18,11 @@ struct TodayStatsGrid: View {
     var onSelectMetric: (MetricID) -> Void
 
     @Dependency(\.healthMetrics) private var healthMetrics
-    /// Pas, distance and calories since Monday; `nil` until read.
-    @State private var weekTotals: WeekTotals?
+    /// Pas, distance and calories since Monday, with the Monday they count
+    /// from; `nil` until read.
+    @State private var weekRead: (monday: Date?, totals: WeekTotals)?
+
+    private var weekTotals: WeekTotals? { weekRead?.totals }
 
     var body: some View {
         AdaptiveGrid(columns: 2, accessibilityColumns: 1, spacing: 18) {
@@ -30,7 +33,17 @@ struct TodayStatsGrid: View {
         // Again whenever the day's figures move: today is part of the week, so
         // a step taken now has to reach its total too.
         .task(id: snapshot) {
-            weekTotals = await loadWeekTotals()
+            let monday = ISOWeek.days(containing: snapshot.date).first
+            // A read that fails, or that the next refresh cuts short, keeps
+            // the week's last totals on screen instead of flashing « — »
+            // (#1318); a new week drops them.
+            let totals = await loadWeekTotals()
+            guard !Task.isCancelled else { return }
+            if let totals {
+                weekRead = (monday, totals)
+            } else if weekRead?.monday != monday {
+                weekRead = nil
+            }
         }
     }
 

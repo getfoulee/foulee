@@ -91,7 +91,7 @@ struct SessionRouteMap: View {
                 Image(systemName: FouleeIcon.location)
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(FouleeColor.accentMid)
-                Text("Tracé en attente")
+                Text("Parcours en attente")
                     .font(FouleeFont.title3)
                 Text("Ton parcours apparaîtra ici dès les premiers points GPS.")
                     .font(FouleeFont.callout)

@@ -43,12 +43,12 @@ struct DesignSystemGallery: View {
     private var typography: some View {
         section("Typographie") {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Large title").font(FouleeFont.largeTitle)
-                Text("Title 2").font(FouleeFont.title2)
-                Text("Headline").font(FouleeFont.headline)
-                Text("Body — bouge un peu, chaque jour.").font(FouleeFont.body)
-                Text("Footnote").font(FouleeFont.footnote).foregroundStyle(.secondary)
-                Text("1 712").font(FouleeFont.numeric(size: 32))
+                Text(verbatim: "Large title").font(FouleeFont.largeTitle)
+                Text(verbatim: "Title 2").font(FouleeFont.title2)
+                Text(verbatim: "Headline").font(FouleeFont.headline)
+                Text(verbatim: "Body — bouge un peu, chaque jour.").font(FouleeFont.body)
+                Text(verbatim: "Footnote").font(FouleeFont.footnote).foregroundStyle(.secondary)
+                Text(verbatim: "1 712").font(FouleeFont.numeric(size: 32))
             }
         }
     }
@@ -59,7 +59,7 @@ struct DesignSystemGallery: View {
                 Chip(label: "Départ dans 18 min", systemIcon: FouleeIcon.timer,
                      tint: FouleeColor.accentMid,
                      fill: FouleeColor.accentMid.opacity(0.16))
-                Chip(label: "Terminée", systemIcon: FouleeIcon.check,
+                Chip(label: .verbatim("Terminée"), systemIcon: FouleeIcon.check,
                      tint: FouleeColor.success,
                      fill: FouleeColor.success.opacity(0.16))
             }
@@ -74,7 +74,7 @@ struct DesignSystemGallery: View {
                         Image(systemName: FouleeIcon.mixedCardio)
                             .font(.title2)
                             .foregroundStyle(FouleeColor.accentMid)
-                        Text("1 342").font(FouleeFont.numeric(size: 20))
+                        Text(verbatim: "1 342").font(FouleeFont.numeric(size: 20))
                         Text("pas").font(FouleeFont.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -118,11 +118,11 @@ struct DesignSystemGallery: View {
         section("Feuilles") {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
-                    SheetHeader(eyebrow: "Récap", title: "Ton bilan")
+                    SheetHeader(eyebrow: "Foulée", title: "Ton bilan")
                     SheetCloseButton {}
                 }
-                GlassSection("Cette semaine", footer: "Une note sous le contenu.") {
-                    Text("Le contenu de la section.").font(FouleeFont.body)
+                GlassSection("Cette semaine", footer: .verbatim("Une note sous le contenu.")) {
+                    Text(verbatim: "Le contenu de la section.").font(FouleeFont.body)
                 }
             }
         }

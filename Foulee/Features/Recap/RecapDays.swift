@@ -67,7 +67,7 @@ struct RecapChangeChip: View {
             let percent = Int((change * 100).rounded())
             let isUp = percent >= 0
             Label {
-                Text(percent == 0 ? "=" : "\(abs(percent)) %")
+                Text(verbatim: percent == 0 ? "=" : abs(percent).percentText())
             } icon: {
                 Image(systemName: percent == 0 ? "equal" : (isUp ? FouleeIcon.up : FouleeIcon.down))
             }
@@ -77,7 +77,9 @@ struct RecapChangeChip: View {
             .padding(.vertical, 3)
             .background((isUp ? FouleeColor.success : Color.gray).opacity(0.14), in: Capsule())
             .accessibilityLabel(
-                percent == 0 ? Text("Stable") : isUp ? Text("En hausse de \(abs(percent)) %") : Text("En baisse de \(abs(percent)) %")
+                percent == 0
+                    ? Text("Stable")
+                    : isUp ? Text("En hausse de \(abs(percent).percentText())") : Text("En baisse de \(abs(percent).percentText())")
             )
         }
     }
@@ -190,7 +192,7 @@ struct RecapDaysView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(Text(accessibilityText(for: day)))
-        .accessibilityHint("Affiche les sorties de ce jour")
+        .accessibilityHint("Affiche les séances de ce jour")
         .accessibilityAddTraits(day.date == selection ? .isSelected : [])
     }
 
@@ -198,7 +200,7 @@ struct RecapDaysView: View {
         let date = day.date.dayText
         guard day.isPlanned || day.minutes > 0 else { return "\(date) : jour de repos" }
         guard day.minutes >= recap.goalMinutes, day.minutes > 0 else { return "\(date) : \(day.minutes) minutes" }
-        return "\(date) : \(day.minutes) minutes, objectif tenu"
+        return "\(date) : \(day.minutes) minutes, objectif atteint"
     }
 
     /// Columns before the 1st in a Monday-first grid.

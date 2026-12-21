@@ -219,7 +219,7 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
             kitText("Déjà \(total) cette semaine.")
         }
         let rank = ordinal(volume.outingsThisWeek)
-        return SessionHighlight(angle: .regularity, title: kitText("\(rank) sortie de la semaine"), body: body)
+        return SessionHighlight(angle: .regularity, title: kitText("\(rank) séance de la semaine"), body: body)
     }
 
     /// The outing itself: it arrived, and here is what it was.
@@ -232,7 +232,7 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         }
         return SessionHighlight(
             angle: .arrival,
-            title: benchmark.activity?.recordedLabel ?? kitText("Sortie enregistrée"),
+            title: benchmark.activity?.recordedLabel ?? kitText("Séance enregistrée"),
             body: kitText("\(figures). Le détail t'attend.")
         )
     }

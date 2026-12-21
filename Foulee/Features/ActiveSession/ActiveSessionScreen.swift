@@ -92,14 +92,14 @@ struct ActiveSessionScreen: View {
     /// moved only the Lock Screen. Read off the session in flight rather than
     /// off what this screen was handed, for the reason
     /// `ActiveSessionStore.liveActivityAttributes` is: the session is what Santé
-    /// gets stamped with. « Ta sortie » stays for the states where there is no
+    /// gets stamped with. « Ta séance » stays for the states where there is no
     /// session to name.
     private var sessionTitle: String {
         switch store.state {
         case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
             session.activity.sessionTitle
         case .idle:
-            String(localized: "Ta sortie")
+            String(localized: "Ta séance")
         }
     }
 
@@ -201,7 +201,8 @@ struct ActiveSessionScreen: View {
                 .scaledNumericFont(size: 86, weight: .ultraLight)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-            Text("DURÉE")
+            Text("Durée")
+                .textCase(.uppercase)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(1.2)

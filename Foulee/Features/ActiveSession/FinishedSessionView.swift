@@ -5,13 +5,13 @@ import SwiftUI
 /// The end of an outing (#1212, maquette `docs/design/iphone`, « Fin de
 /// sortie »): the sport and its hours, the route, four figures, the day's goal
 /// and the streak, the outing's best (#531), then « Voir le détail »,
-/// « Terminer » and « Partager ».
+/// « OK » and « Partager ».
 struct FinishedSessionView: View {
     let session: SessionRecord
     let route: [Coordinate]
     let goal: FinishedOutingGoal?
     let highlight: SessionHighlight?
-    let lastError: String?
+    let lastError: FailureNotice?
     var onSeeDetail: () -> Void
     var onFinish: () -> Void
 
@@ -31,13 +31,10 @@ struct FinishedSessionView: View {
                         WorkoutDetailRouteMap(drawing: .init(route: [segment], legs: [session.summary]), height: 190)
                     }
                     figures
-                    if let goal { FinishedGoalCard(goal: goal) }
+                    if let goal { FinishedGoalCard(goal: goal, isOuting: session.activity.sport.descriptor.isOuting) }
                     if let highlight { highlightCard(highlight) }
                     if let lastError {
-                        Text(lastError)
-                            .font(FouleeFont.footnote)
-                            .foregroundStyle(FouleeColor.danger)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        FailureNoticeView(notice: lastError)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -147,7 +144,7 @@ struct FinishedSessionView: View {
     private var actions: some View {
         HStack(spacing: 10) {
             SecondaryButton(title: "Voir le détail", action: onSeeDetail)
-            PrimaryButton(title: "Terminer", action: onFinish)
+            PrimaryButton(title: "OK", action: onFinish)
             Button { isSharing = true } label: {
                 Image(systemName: FouleeIcon.share)
                     .font(.system(size: 20, weight: .semibold))
@@ -165,8 +162,10 @@ struct FinishedSessionView: View {
 
 /// « Objectif du jour atteint », the minutes ring, « 44 / 30 min d'activité,
 /// dont 32 min pour cette sortie » and the streak; or the minutes still to go.
+/// « séance » rather than « sortie » for a gym, a pool or yoga (#1297).
 private struct FinishedGoalCard: View {
     let goal: FinishedOutingGoal
+    let isOuting: Bool
 
     var body: some View {
         HStack(spacing: 16) {
@@ -187,7 +186,9 @@ private struct FinishedGoalCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(goal.isReached ? "Objectif du jour atteint" : "Encore \(goal.minutesLeft) min pour ton objectif")
                     .font(FouleeFont.headline)
-                Text("\(goal.totalMinutes) / \(goal.day.goal) min d'activité, dont \(goal.outingMinutes) min pour cette sortie")
+                Text(isOuting
+                    ? "\(goal.totalMinutes) / \(goal.day.goal) min d'activité, dont \(goal.outingMinutes) min pour cette sortie"
+                    : "\(goal.totalMinutes) / \(goal.day.goal) min d'activité, dont \(goal.outingMinutes) min pour cette séance")
                     .font(FouleeFont.callout)
                     .foregroundStyle(.secondary)
                 if goal.streak > 0 {

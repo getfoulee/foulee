@@ -79,7 +79,7 @@ struct MirroredSessionScreen: View {
 
     /// Clear of the « × » in the corner.
     private var header: some View {
-        Text("Sortie en cours")
+        Text(store.session?.activity.sport.descriptor.isOuting == true ? "Sortie en cours" : "Séance en cours")
             .font(FouleeFont.largeTitle)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -267,7 +267,7 @@ struct MirroredSessionScreen: View {
     /// Says where the session lives, so « pourquoi ça s'arrête depuis ma
     /// montre ? » has an answer on screen rather than in a support thread.
     private var origin: some View {
-        Label(device == .garmin ? "Mesurée par ta montre Garmin" : "Mesurée par ta Apple Watch", systemImage: device.icon)
+        Label(device == .garmin ? "Mesurée par ta montre Garmin" : "Mesurée par ton Apple Watch", systemImage: device.icon)
             .font(.footnote)
             .foregroundStyle(.secondary)
     }

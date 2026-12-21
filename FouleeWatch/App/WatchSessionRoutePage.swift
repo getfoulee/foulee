@@ -39,7 +39,7 @@ struct WatchSessionRoutePage: View {
                 emptyState
             }
         }
-        .sessionPage("Plan du parcours")
+        .sessionPage("Carte")
     }
 
     private func map(_ portions: [WatchRoutePortion]) -> some View {
@@ -74,7 +74,7 @@ struct WatchSessionRoutePage: View {
             Image(systemName: route.isDenied ? FouleeIcon.locationOff : "location")
                 .font(.title2)
                 .foregroundStyle(.tint)
-            Text(route.isDenied ? "Position désactivée" : "Tracé en attente")
+            Text(route.isDenied ? "Position désactivée" : "Parcours en attente")
                 .font(.headline)
             Text(
                 route.isDenied

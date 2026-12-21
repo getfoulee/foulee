@@ -19,14 +19,14 @@ struct SettingsNotificationsPage: View {
                 outingReminderToggle
                 Divider()
                 SettingsToggle(
-                    "Récap de la semaine et du mois",
+                    "Bilan de la semaine et du mois",
                     detail: "Le dimanche à 19 h, et le 1er du mois à 9 h.",
                     isOn: $preferences.recapNotificationsEnabled
                 )
                 Divider()
                 SettingsToggle(
                     "Après une séance",
-                    detail: "Quand une sortie arrive de ta montre : rythme, records, régularité.",
+                    detail: "Quand une séance arrive de ta montre : rythme, records, régularité.",
                     isOn: $preferences.sessionNotificationsEnabled
                 )
                 if preferences.hydrationEnabled {
@@ -43,7 +43,7 @@ struct SettingsNotificationsPage: View {
     private var outingReminderToggle: some View {
         if preferences.timeSlotEnabled {
             SettingsToggle(
-                "Rappel avant ta sortie",
+                "Rappel avant ta séance",
                 detail: "10 minutes avant ton créneau, sur les jours actifs.",
                 isOn: $preferences.notificationsEnabled
             )

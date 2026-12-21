@@ -28,7 +28,7 @@ struct RecapPeriodOutings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(isWeek ? "Sorties de la semaine" : "Sorties du mois")
+                Text(isWeek ? "Séances de la semaine" : "Séances du mois")
                     .font(FouleeFont.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
@@ -49,7 +49,7 @@ struct RecapPeriodOutings: View {
                 .id(day.day)
             }
             if !isWeek, !showsAll, outings.count > Self.monthLimit {
-                Button("Voir les \(outings.count) sorties") {
+                Button("Voir les \(outings.count) séances") {
                     withAnimation(reduceMotion ? nil : .snappy) { showsAll = true }
                 }
                 .font(FouleeFont.callout.weight(.semibold))
@@ -65,7 +65,7 @@ struct RecapPeriodOutings: View {
     /// « 3 sorties · 1 h 22 ».
     private var totals: String {
         let minutes = Int(outings.totalSeconds / 60)
-        return String(localized: "\(outings.count) sorties · \(durationText(minutes: minutes))")
+        return String(localized: "\(outings.count) séances · \(durationText(minutes: minutes))")
     }
 
     /// « Mardi 15 · 44 min · objectif tenu », in the accent when picked.
@@ -79,7 +79,7 @@ struct RecapPeriodOutings: View {
                 Text(verbatim: "· \(durationText(minutes: ring.minutes))")
                     .foregroundStyle(.secondary)
                 if ring.minutes >= recap.goalMinutes {
-                    Text("· objectif tenu")
+                    Text("· objectif atteint")
                         .foregroundStyle(FouleeColor.success)
                 }
             }
