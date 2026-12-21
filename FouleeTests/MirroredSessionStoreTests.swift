@@ -294,8 +294,40 @@ struct MirroredSessionStoreTests {
             MirroredSessionStore()
         }
         store.apply(.garmin(state(at: 10)))
-        await store.requestStop()
+        let delivered = await store.requestStop()
+        #expect(delivered)
         #expect(stopped.value)
         #expect(store.isMirroring)
+    }
+
+    @Test("« Arrêter » that cannot reach the Apple Watch says so, and ends nothing")
+    func watchStopUndelivered() async {
+        let store = withDependencies {
+            $0.mirroredWorkout = .testValue
+            $0.mirroredWorkout.send = { _ in throw URLError(.notConnectedToInternet) }
+        } operation: {
+            MirroredSessionStore()
+        }
+        store.apply(mirror(.walking, at: 0))
+        let delivered = await store.requestStop()
+        #expect(!delivered)
+        #expect(store.isMirroring)
+    }
+
+    @Test("« Pause » that reaches the Apple Watch says so; a Garmin takes none")
+    func pauseDelivery() async {
+        let sent = LockedRef<[MirrorCommand]>([])
+        let store = withDependencies {
+            $0.mirroredWorkout = .testValue
+            $0.mirroredWorkout.send = { command in sent.set(sent.value + [command]) }
+        } operation: {
+            MirroredSessionStore()
+        }
+        store.apply(mirror(.walking, at: 0))
+        #expect(await store.requestPause(true))
+        #expect(sent.value == [.pause])
+        let garmin = self.store()
+        garmin.apply(.garmin(state(at: 10)))
+        #expect(await !garmin.requestPause(true))
     }
 }

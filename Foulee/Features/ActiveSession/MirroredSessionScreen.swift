@@ -28,8 +28,12 @@ struct MirroredSessionScreen: View {
     /// and the pinned one in a capture run, where the outing's start is seeded
     /// against it.
     @Dependency(\.date) private var date
+    /// How long a request waits for the watch's answer (#1419).
+    @Dependency(\.continuousClock) private var answerClock
 
     @State private var isShowingRoute = false
+    /// What the watch has not confirmed yet, and whether it is in reach (#1419).
+    @State private var commands = MirroredControlState()
     /// Measured, never guessed from the device (#662).
     @State private var layout = LiveSessionLayout(size: LiveSessionLayout.referenceSize)
 
@@ -64,12 +68,22 @@ struct MirroredSessionScreen: View {
                     }
                 }
                 .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
+                if commands.isLinkLost {
+                    linkLostNotice
+                }
                 controls
                     .padding(.top, 12)
                     .padding(.bottom, 24)
             }
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onDismiss) }
+        // A batch from the watch: it is in reach, and its pause is the one
+        // the buttons show.
+        .sensoryFeedback(trigger: commands.isLinkLost) { _, lost in lost ? FouleeHaptic.error : nil }
+        .onChange(of: store.figures) { _, figures in
+            guard let figures else { return }
+            commands.heard(isPaused: figures.isPaused)
+        }
         .sheet(isPresented: $isShowingRoute) {
             // Read inside the sheet, so the map grows with each wake
             // rather than freezing on the route it opened with.
@@ -255,13 +269,48 @@ struct MirroredSessionScreen: View {
     /// takes no pause from the phone. The label follows the watch's next
     /// snapshot, not the tap: until then it has not paused.
     private var controls: some View {
-        let isPaused = device == .appleWatch ? store.figures?.isPaused : nil
-        return LiveSessionControls(isPaused: isPaused) {
-            Task { await store.requestStop() }
-        } onTogglePause: {
-            guard let isPaused else { return }
-            Task { await store.requestPause(!isPaused) }
+        LiveSessionControls(pause: pauseControl, onStop: requestStop) {
+            guard let isPaused = store.figures?.isPaused else { return }
+            requestPause(!isPaused)
         }
+    }
+
+    private var pauseControl: LiveSessionControls.PauseControl {
+        guard device == .appleWatch else { return .onGarmin }
+        guard let isPaused = store.figures?.isPaused else { return .none }
+        return .toggle(isPaused: isPaused, isWaiting: commands.isWaiting)
+    }
+
+    /// `false` when the request never left the phone, or when the outing still
+    /// runs once the watch had time to answer: « Arrêter » answers again.
+    private func requestStop() async -> Bool {
+        let delivered = await store.requestStop()
+        commands.stopSent(delivered: delivered)
+        guard delivered else { return false }
+        try? await answerClock.sleep(for: MirroredControlState.answerWait)
+        return !store.isMirroring
+    }
+
+    private func requestPause(_ pausing: Bool) {
+        guard commands.ask(pausing: pausing) else { return }
+        Task {
+            let delivered = await store.requestPause(pausing)
+            commands.sent(delivered: delivered)
+            guard delivered else { return }
+            try? await answerClock.sleep(for: MirroredControlState.answerWait)
+            commands.expire(pausing: pausing)
+        }
+    }
+
+    /// The last request never reached the watch: what to do, in its words.
+    private var linkLostNotice: some View {
+        Label("Ta montre ne répond pas : rapproche-la de ton iPhone ou ouvre Foulée dessus.", systemImage: FouleeIcon.warning)
+            .font(FouleeFont.footnote)
+            .foregroundStyle(ReadablePalette.orangeText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
     }
 
     /// Says where the session lives, so « pourquoi ça s'arrête depuis ma
