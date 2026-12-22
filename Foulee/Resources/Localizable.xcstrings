@@ -1473,16 +1473,6 @@
         }
       }
     },
-    "Durée : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duration: %@"
-          }
-        }
-      }
-    },
     "Dernière sortie" : {
       "localizations" : {
         "en" : {
@@ -1950,12 +1940,12 @@
         }
       }
     },
-    "Fréquence cardiaque moyenne : %lld battements par minute" : {
+    "Fréquence cardiaque moyenne" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average heart rate: %lld beats per minute"
+            "value" : "Average heart rate"
           }
         }
       }
@@ -2856,16 +2846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "estimated kcal"
-          }
-        }
-      }
-    },
-    "durée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "duration"
           }
         }
       }

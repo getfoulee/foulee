@@ -25,7 +25,6 @@ struct SportPanorama<Overlay: View>: View {
         ZStack(alignment: .bottomLeading) {
             Color.clear
                 .aspectRatio(Self.aspectRatio, contentMode: .fit)
-                .background { backdrop.accessibilityHidden(true) }
             if Overlay.self != EmptyView.self {
                 LinearGradient(
                     colors: [FouleeColor.panoramaShade.opacity(0.75), FouleeColor.panoramaShade.opacity(0)],
@@ -38,6 +37,10 @@ struct SportPanorama<Overlay: View>: View {
                     .padding(16)
             }
         }
+        // Behind the whole card, not the box alone: a title taller than the
+        // box at a large text size grows the card, and the illustration
+        // follows it rather than leaving the gradient bare (#1420).
+        .background { backdrop.accessibilityHidden(true) }
         .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
     }
 
