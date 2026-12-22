@@ -58,6 +58,9 @@ extension FouleeColor {
     /// A surface that stays dark in every mode (#1410): the goal's card, the
     /// stop button. Encre itself; what sits on it reads the dark-mode shades.
     public static let inkSurface = encre
+    /// Soleil on a dark surface or an illustration (#1416): the title over
+    /// the Bilan's streak, 12:1 on Encre.
+    public static let highlight = soleil
 
     // MARK: Actions
 

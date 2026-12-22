@@ -195,6 +195,28 @@ nonisolated public struct RecapPeriod: Hashable, Sendable {
         return kitText("Du \(first) au \(Self.dayFormatter.string(from: last))")
     }
 
+    /// The period's name between the Bilan's chevrons (#1416), the whole
+    /// week even while it is in progress: « 14 – 20 décembre » for a week
+    /// within one month, « 28 déc. – 3 janv. » across
+    /// two, « Décembre 2026 » for a month.
+    public var heading: String { heading(calendar: .iso8601Monday, locale: .app) }
+
+    public func heading(calendar: Calendar, locale: Locale) -> String {
+        guard kind == .week else {
+            return DateFormatter(template: "LLLLyyyy", locale: locale, calendar: calendar).string(from: start)
+                .capitalized(with: locale)
+        }
+        // The whole week, its days to come included: the chart draws them.
+        let last = calendar.date(byAdding: .day, value: 6, to: start) ?? end.addingTimeInterval(-1)
+        guard calendar.isDate(start, equalTo: last, toGranularity: .month) else {
+            let day = DateFormatter(template: "dMMM", locale: locale, calendar: calendar)
+            return kitText("\(day.string(from: start)) – \(day.string(from: last))", locale: locale)
+        }
+        let day = DateFormatter(template: "d", locale: locale, calendar: calendar)
+        let month = DateFormatter(template: "MMMM", locale: locale, calendar: calendar).string(from: start)
+        return kitText("\(day.string(from: start)) – \(day.string(from: last)) \(month)", locale: locale)
+    }
+
     private static func period(_ kind: Kind, containing date: Date, calendar: Calendar) -> RecapPeriod {
         let interval = calendar.dateInterval(of: kind.component, for: date)
             ?? DateInterval(start: calendar.startOfDay(for: date), duration: 86_400)

@@ -59,6 +59,12 @@ struct RecapScreen: View {
         store.content(for: period)
     }
 
+    /// The illustration behind the streak (#1416): the sport of the period's
+    /// newest outing, Encre while it is read or when it has none.
+    private var bannerSport: SportID? {
+        content.flatMap { PeriodOutings(days: $0.outings).panoramaSport }
+    }
+
     /// The recap on screen, when there is something in it to share.
     private var shareable: Recap? {
         content.flatMap { $0.recap.isEmpty ? nil : $0.recap }
@@ -97,11 +103,15 @@ struct RecapScreen: View {
             ScrollView {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
-                        SheetHeader(eyebrow: "Foulée", title: "Ton bilan")
+                        Text("Bilan")
+                            .font(FouleeFont.largeTitle)
+                            .accessibilityAddTraits(.isHeader)
+                            // Beside the corner buttons, at their height.
+                            .frame(minHeight: 44)
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
                         if let streak = store.streak {
-                            RecapStreakHeader(streak: streak, isYearShown: $isYearShown)
+                            RecapStreakBanner(streak: streak, sport: bannerSport, isYearShown: $isYearShown)
                             // The year doesn't page with the period: it stays put.
                             if isYearShown {
                                 RecapYear(streak: streak)
@@ -110,7 +120,7 @@ struct RecapScreen: View {
                             // Santé shares only part of the history (#1055).
                             if streak.isHistoryLimited { DegradedBanner(state: .historyLimited) }
                         } else {
-                            RecapStreakHeader(streak: .placeholder)
+                            RecapStreakBanner(streak: .placeholder)
                                 .redacted(reason: .placeholder)
                                 .accessibilityHidden(true)
                         }
@@ -119,7 +129,7 @@ struct RecapScreen: View {
                         }
                         .periodPickerStyle()
                         RecapPeriodNavigator(
-                            title: period.title,
+                            title: period.heading,
                             earlier: period.hasEarlier(at: date.now) ? { page(by: -1) } : nil,
                             later: period.later(at: date.now) != nil ? { page(by: 1) } : nil
                         )
@@ -156,7 +166,7 @@ struct RecapScreen: View {
                         }
                     }
                     .screenColumn()
-                    .padding(.top, 28)
+                    .padding(.top, 20)
                     .padding(.bottom, 40)
                     // Alongside the vertical scroll, never instead of it: only a
                     // drag clearly sideways turns the page.
@@ -251,9 +261,10 @@ struct RecapScreen: View {
     }
 }
 
-/// The period's name between a chevron back and a chevron forward (issue
-/// #444). The swipe does the same; the chevrons are what VoiceOver reads, and
-/// what says there is somewhere to go. A `nil` action greys its chevron out.
+/// The period's name between a chevron back and a chevron forward (issues
+/// #444, #1416). The swipe does the same; the chevrons are what VoiceOver
+/// reads, and what says there is somewhere to go. A `nil` action greys its
+/// chevron out.
 private struct RecapPeriodNavigator: View {
     let title: String
     let earlier: (() -> Void)?
@@ -264,7 +275,9 @@ private struct RecapPeriodNavigator: View {
             chevron(FouleeIcon.back, label: "Période précédente", action: earlier)
             Spacer(minLength: 0)
             Text(title)
-                .font(FouleeFont.headline)
+                .font(FouleeFont.title3.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .contentTransition(.opacity)
             Spacer(minLength: 0)
             chevron(FouleeIcon.chevron, label: "Période suivante", action: later)
@@ -272,35 +285,23 @@ private struct RecapPeriodNavigator: View {
     }
 
     private func chevron(_ icon: String, label: LocalizedStringResource, action: (() -> Void)?) -> some View {
-        Button { action?() } label: {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(.primary)
-                .frame(width: 34, height: 34)
-                .background(.ultraThinMaterial, in: Circle())
-                .touchTarget(drawn: 34)
-        }
-        .buttonStyle(.pressable)
-        .disabled(action == nil)
-        .opacity(action == nil ? 0.3 : 1)
-        .accessibilityLabel(Text(label))
+        RoundActionButton(label: label, systemImage: icon) { action?() }
+            .disabled(action == nil)
     }
 }
 
 /// One recap, laid out.
-/// The days and the comparison of a period still being read, redacted: the
+/// The headline, days and totals of a period still being read, redacted: the
 /// page keeps its shape until the figures arrive (#1318).
 private struct RecapSkeleton: View {
     let recap: Recap
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GlassSection {
-                RecapDaysView(recap: recap, selection: .constant(nil), isRevealed: false)
-            }
-            GlassSection {
-                RecapComparison(recap: recap, isInProgress: false, isRevealed: false)
-            }
+            RecapPeriodHeadline(recap: recap, isRevealed: false)
+            RecapDaysView(recap: recap, selection: .constant(nil), isRevealed: false)
+            Divider()
+            RecapPeriodTotals(totals: recap.totals)
         }
         .redacted(reason: .placeholder)
         .allowsHitTesting(false)
@@ -344,16 +345,17 @@ private struct RecapContent: View {
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: 16) {
-            RecapHero(recap: recap, isRevealed: isRevealed)
+            RecapPeriodHeadline(recap: recap, isRevealed: isRevealed)
+            RecapDaysView(recap: recap, selection: $selectedDay, isRevealed: isRevealed)
+            if !isWeek { legend }
+            Divider()
+            RecapPeriodTotals(totals: recap.totals)
+            Divider()
             if recap.isEmpty {
-                // Rings with nothing in them say nothing (#369): say what the
+                // Bars with nothing in them say nothing (#369): say what the
                 // period is waiting for instead.
                 emptyState
             } else {
-                GlassSection(daysTitle) {
-                    RecapDaysView(recap: recap, selection: $selectedDay, isRevealed: isRevealed)
-                    legend
-                }
                 // A day without an outing says so, and what is left today
                 // (#443); the outings are all in the list below (#1215).
                 if let day = outings.first(where: { $0.day == selectedDay }), day.workouts.isEmpty,
@@ -403,10 +405,6 @@ private struct RecapContent: View {
         .fouleeGlass()
     }
 
-    private var daysTitle: LocalizedStringResource {
-        isWeek ? LocalizedStringResource("Jour par jour") : LocalizedStringResource("Le mois en un coup d'œil")
-    }
-
     /// Says what the comparison is with (#454): the same days of the period
     /// before while this one is open, the whole of it once it is over.
     private var comparisonTitle: LocalizedStringResource {
@@ -429,8 +427,8 @@ private struct RecapContent: View {
         }
     }
 
-    /// Each kind of ring the days draw, drawn the same (#1316): the goal
-    /// reached, a day begun but short of it, a rest day. In a row while it
+    /// Each kind of ring the month's days draw, drawn the same (#1316): the
+    /// goal reached, a day begun but short of it, a rest day. In a row while it
     /// fits, one under the other past that.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {

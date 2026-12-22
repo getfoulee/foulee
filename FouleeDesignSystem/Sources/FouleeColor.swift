@@ -54,8 +54,6 @@ public enum FouleeColor {
     #endif
     /// Moving on: the next step, the map.
     public static let onward = Color(hex: 0x0A84FF)
-    /// The glow under the Bilan's streak.
-    public static let streakGlow = Color(hex: 0xFF6B00)
     /// Under white text laid over a sport's illustration (#1412): the dark
     /// end of `SportPanorama`'s gradient. One token so it follows the palette.
     public static let panoramaShade = Color(hex: 0x1A0E2E)
