@@ -17,6 +17,7 @@ struct DesignSystemGallery: View {
                 typography
                 chips
                 ring
+                goalTracks
                 stats
                 buttons
                 sheetChrome
@@ -88,6 +89,24 @@ struct DesignSystemGallery: View {
                 }
                 .frame(width: 132, height: 132)
             }
+        }
+    }
+
+    /// The guide's figures, then nothing yet, a goal met and a figure unknown.
+    private var goalTracks: some View {
+        section("Objectif du jour") {
+            GoalTrackCard(minutes: .minutes(18, goal: 30), steps: .steps(8_250, goal: 8_000)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Encore 12 min")
+                        .font(FouleeFont.largeTitle)
+                        .foregroundStyle(FouleeColor.ink)
+                    Text(verbatim: "pour atteindre ton objectif")
+                        .font(FouleeFont.body)
+                        .foregroundStyle(FouleeColor.secondaryText)
+                }
+            }
+            GoalTrackCard(minutes: .minutes(0, goal: 30), steps: .steps(nil, goal: 8_000)) {}
+            GoalTrackCard(minutes: .minutes(30, goal: 30), steps: .steps(8_000, goal: 0)) {}
         }
     }
 

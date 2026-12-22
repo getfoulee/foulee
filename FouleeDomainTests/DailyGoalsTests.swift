@@ -35,3 +35,32 @@ struct DailyGoalsTests {
         #expect(!DailyGoals(steps: false, minutes: true).closesARing(since: both))
     }
 }
+
+/// The fill of the goal's tracks (#1411): bounded, the figures never.
+@Suite("Goal fill")
+struct GoalFillTests {
+    @Test("18 of 30 minutes fill 60 %, 8 250 of 8 000 steps fill the track")
+    func guideFigures() throws {
+        let minutes = try #require(GoalFill.fraction(value: 18, goal: 30))
+        #expect(abs(minutes - 0.6) < 1e-9)
+        #expect(GoalFill.fraction(value: 8_250, goal: 8_000) == 1)
+    }
+
+    @Test("Nothing, the goal itself, and a negative count")
+    func bounds() {
+        #expect(GoalFill.fraction(value: 0, goal: 30) == 0)
+        #expect(GoalFill.fraction(value: 30, goal: 30) == 1)
+        #expect(GoalFill.fraction(value: -5, goal: 30) == 0)
+    }
+
+    @Test("A goal of zero fills nothing instead of dividing by it")
+    func zeroGoal() {
+        #expect(GoalFill.fraction(value: 12, goal: 0) == 0)
+        #expect(GoalFill.fraction(value: 12, goal: -1) == 0)
+    }
+
+    @Test("An unknown value has no fill")
+    func unknown() {
+        #expect(GoalFill.fraction(value: nil, goal: 30) == nil)
+    }
+}

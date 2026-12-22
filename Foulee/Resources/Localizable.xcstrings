@@ -225,6 +225,26 @@
       },
       "shouldTranslate" : false
     },
+    "%@ / %@ min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@ min"
+          }
+        }
+      }
+    },
+    "%@ / %@ pas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / %@ steps"
+          }
+        }
+      }
+    },
     "%@ : %@, contre %@ avant" : {
       "localizations" : {
         "en" : {

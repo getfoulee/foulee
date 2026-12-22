@@ -60,16 +60,14 @@ struct TodayHeroCard: View {
 
     /// Step-goal fill (outer ring), clamped so overshoot doesn't wrap.
     private var stepsProgress: Double {
-        guard snapshot.stepsGoal > 0 else { return 0 }
-        return min(max(Double(snapshot.steps) / Double(snapshot.stepsGoal), 0), 1)
+        GoalFill.fraction(value: snapshot.steps, goal: snapshot.stepsGoal) ?? 0
     }
 
     /// Activity-goal fill (inner ring). Full once the session is marked done so
     /// the ring closes even if the logged minutes round just under the goal.
     private var minutesProgress: Double {
         if snapshot.hasWalkedToday { return 1 }
-        guard snapshot.minutesGoal > 0 else { return 0 }
-        return min(max(Double(snapshot.minutes) / Double(snapshot.minutesGoal), 0), 1)
+        return GoalFill.fraction(value: snapshot.minutes, goal: snapshot.minutesGoal) ?? 0
     }
 
     var body: some View {

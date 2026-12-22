@@ -55,6 +55,10 @@ extension FouleeColor {
         darkContrast: 0x17101F
     )
 
+    /// A surface that stays dark in every mode (#1410): the goal's card, the
+    /// stop button. Encre itself; what sits on it reads the dark-mode shades.
+    public static let inkSurface = encre
+
     // MARK: Actions
 
     /// The main action: Piste, in every mode.
@@ -84,6 +88,9 @@ extension FouleeColor {
     #else
     public static let minutes = Color.identity(light: 0xE8521F, dark: 0xFF6036, lightContrast: 0xC2410C, darkContrast: 0xFF7A55)
     #endif
+    /// The empty part of a track on `inkSurface` (#1411): Encre lit toward
+    /// Lilas, so the track's whole course stays visible before it fills.
+    public static let trackOnInk = Color(hex: 0x48374E)
     /// Where the minutes' ring ends.
     static let minutesDeep = Color.identity(light: 0xD8461A, dark: 0xF2502A, lightContrast: 0xB83A14, darkContrast: 0xFF6036)
     /// The minutes on small text: 5:1 on the glass in light mode.
