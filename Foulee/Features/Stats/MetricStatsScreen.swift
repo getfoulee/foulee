@@ -207,22 +207,24 @@ struct MetricStatsScreen: View {
         return top > 0 ? top * 1.25 : 1
     }
 
-    /// Tooltip shown above the scrubbed bar. Solid metric-coloured pill with
-    /// white text — translucent materials washed out over the pale light-mode
-    /// gradient, so this stays unmistakable in both themes.
+    /// Tooltip shown above the scrubbed bar: a solid Encre bubble, the
+    /// redesign's dark card (#1417), its text in the palette's dark-mode
+    /// shades. Opaque so it stays unmistakable in both themes, and readable
+    /// whatever the bar's colour — white on Piste was only 3:1.
     private func callout(_ point: MetricPoint) -> some View {
         VStack(spacing: 1) {
             Text(point.date, format: calloutFormat)
                 .font(FouleeFont.caption.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(FouleeColor.secondaryText)
             Text(metric.formattedWithUnit(point.value))
                 .scaledNumericFont(size: 15, weight: .semibold)
-                .foregroundStyle(.white)
+                .foregroundStyle(FouleeColor.ink)
         }
+        .environment(\.colorScheme, .dark)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(metric.tint, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
-        .shadow(color: metric.tint.opacity(0.45), radius: 8, y: 3)
+        .background(FouleeColor.inkSurface, in: RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous))
+        .shadow(color: FouleeColor.inkSurface.opacity(0.3), radius: 8, y: 3)
         .fixedSize()
     }
 

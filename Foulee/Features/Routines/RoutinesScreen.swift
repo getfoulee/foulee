@@ -40,6 +40,7 @@ struct RoutinesScreen: View {
                 .onMove { store.move(from: $0, to: $1) }
             } footer: {
                 Text("Tes routines apparaissent sur ta montre au démarrage d'une séance.")
+                    .font(FouleeFont.footnote)
             }
             Section { NewRoutineButtons { editing = $0 } }
         }

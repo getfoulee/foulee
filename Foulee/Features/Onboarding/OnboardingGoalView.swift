@@ -45,7 +45,7 @@ struct OnboardingGoalView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Ton objectif")
-                .scaledSystemFont(size: 30, weight: .bold)
+                .font(FouleeFont.largeTitle)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
             Text("Les jours où tu veux bouger, et combien de minutes.")
@@ -86,7 +86,7 @@ struct OnboardingGoalView: View {
                     Text("\(preferences.minutesGoal)")
                         .scaledNumericFont(size: 44)
                     Text("minutes")
-                        .font(.title3.weight(.medium))
+                        .font(FouleeFont.lead)
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
                 // The slider below says it, as its value.
@@ -101,7 +101,8 @@ struct OnboardingGoalView: View {
                 ) {
                     Text("Objectif quotidien")
                 }
-                .tint(FouleeColor.accentMid)
+                // The minutes' colour, as on the home's track.
+                .tint(FouleeColor.minutes)
                 .accessibilityValue("\(preferences.minutesGoal) minutes")
                 HStack {
                     Text("10 min").font(FouleeFont.caption).foregroundStyle(FouleeColor.secondaryText)

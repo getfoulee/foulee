@@ -129,7 +129,7 @@ struct OnboardingPermissionsView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Connectons\nSanté")
-                .scaledSystemFont(size: 30, weight: .bold)
+                .font(FouleeFont.largeTitle)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
             // No "uniquement": the very next tap shows a Santé sheet listing

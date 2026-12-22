@@ -51,6 +51,7 @@ struct GymsScreen: View {
                 .onMove { store.move(from: $0, to: $1) }
             } footer: {
                 Text("Ta montre te demande ta salle au début d'une séance de renfo.")
+                    .font(FouleeFont.footnote)
             }
             Section { newGymButton }
         }
