@@ -48,16 +48,18 @@ struct OnboardingWelcomeView: View {
         .padding(.bottom, 32)
     }
 
+    /// The redesign's Encre card in small (#1417), its spark in Piste: the
+    /// colours of the home's goal card and its « Démarrer ».
     private var appIcon: some View {
         ZStack {
             RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous)
-                .fill(FouleeColor.accentGradient)
+                .fill(FouleeColor.inkSurface)
                 .frame(width: 110, height: 110)
-                .shadow(color: FouleeColor.accentMid.opacity(0.45), radius: 30, x: 0, y: 18)
+                .shadow(color: FouleeColor.inkSurface.opacity(0.25), radius: 24, x: 0, y: 14)
                 .rotationEffect(.degrees(-2))
             Image(systemName: FouleeIcon.sparkle)
                 .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(FouleeColor.onAccent)
+                .foregroundStyle(FouleeColor.action)
         }
         .accessibilityHidden(true)
     }
@@ -66,10 +68,10 @@ struct OnboardingWelcomeView: View {
         VStack(spacing: 8) {
             Text("Foulée")
                 .kerning(-1)
-                .scaledSystemFont(size: 40, weight: .heavy)
+                .scaledDisplayFont(size: 44)
                 .accessibilityAddTraits(.isHeader)
             Text("Bouge un peu,\nchaque jour.")
-                .font(.title3.weight(.medium))
+                .font(FouleeFont.lead)
                 .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
         }

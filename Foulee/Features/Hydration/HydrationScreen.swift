@@ -91,15 +91,13 @@ struct HydrationScreen: View {
         .task(id: store.intakeML) { await detail.load(goalML: goalML) }
     }
 
-    /// The goal, the glass and the reminders, a tap away from the water.
+    /// The goal, the glass and the reminders, a tap away from the water: the
+    /// quiet pill of a screen's second action (#1417), as « Voir le bilan »
+    /// under the statistics.
     private var settingsLink: some View {
-        Button { isShowingSettings = true } label: {
-            Label("Régler l'objectif, le verre et les rappels", systemImage: FouleeIcon.adjust)
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(FouleeColor.water)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        SecondaryButton(title: "Régler l'objectif, le verre et les rappels", systemIcon: FouleeIcon.adjust) {
+            isShowingSettings = true
         }
-        .buttonStyle(.pressable)
     }
 
     /// Every quick amount on view, rather than behind the home's long press.

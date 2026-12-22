@@ -43,7 +43,7 @@ struct OnboardingActivityView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Quels sont\ntes sports ?")
-                .scaledSystemFont(size: 30, weight: .bold)
+                .font(FouleeFont.largeTitle)
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
             Text("Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités.")

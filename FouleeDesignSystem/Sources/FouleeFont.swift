@@ -24,6 +24,10 @@ public enum FouleeFont {
     public static let title2 = text(.title2, weight: .bold)
     public static let title3 = text(.title3, weight: .semibold)
     public static let headline = text(.headline, weight: .semibold)
+    /// The line under a screen's title (« Bouge un peu, chaque jour. »,
+    /// « minutes » beside the goal): the title-3 size in Regular, a step
+    /// above the body without competing with the title.
+    public static let lead = text(.title3, weight: .regular)
     public static let body = text(.body, weight: .regular)
     public static let callout = text(.callout, weight: .regular)
     public static let subheadline = text(.subheadline, weight: .regular)

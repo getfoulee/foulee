@@ -3,7 +3,8 @@ import SwiftUI
 
 /// A warning with the one button that acts on it, at the top of a Réglages
 /// page: notifications cut in iOS (issue #394), what Santé never tells
-/// (issue #611).
+/// (issue #611). The button is the redesign's quiet pill (#1417), the one
+/// way back from a refusal on every page.
 struct SettingsBanner: View {
     let message: LocalizedStringResource
     let icon: String
@@ -17,15 +18,7 @@ struct SettingsBanner: View {
             } icon: {
                 Image(systemName: icon).foregroundStyle(FouleeColor.warning)
             }
-            Button(action: perform) {
-                Text(action)
-                    .font(FouleeFont.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(FouleeColor.accentMid.opacity(0.16), in: Capsule())
-                    .foregroundStyle(FouleeColor.accentMid)
-            }
-            .buttonStyle(.pressable)
+            SecondaryButton(title: action, systemIcon: nil, action: perform)
         }
     }
 }
