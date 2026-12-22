@@ -9,12 +9,13 @@ import UIKit
 /// The image is decoration: VoiceOver skips it and reads the overlay, which
 /// must name the sport. Its asset is `FouleeSport_<rawValue>` in the iPhone
 /// bundle (`FouleeSports.xcassets`), never per-sport code; when it is missing,
-/// the card falls back to the sport's tint and glyph rather than a blank.
+/// the card falls back to the sport's tint and glyph rather than a blank, and
+/// a sport Foulée cannot name (`nil`) to the neutral tint and glyph.
 struct SportPanorama<Overlay: View>: View {
     /// The illustrations' shape: 432 × 176 points, 1×, 2× and 3×.
     static var aspectRatio: CGFloat { 432 / 176 }
 
-    let sport: SportID
+    let sport: SportID?
     let photo: UIImage?
     let overlay: Overlay
 
@@ -50,10 +51,10 @@ struct SportPanorama<Overlay: View>: View {
 
     /// The card before the illustrations: the sport's tint and glyph.
     private var fallback: some View {
-        let tint = SessionActivity(rawValue: sport.rawValue)?.tint ?? ActivityPalette.neutral
+        let tint = sport.flatMap { SessionActivity(rawValue: $0.rawValue) }?.tint ?? ActivityPalette.neutral
         return ZStack(alignment: .trailing) {
             LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0.8)], startPoint: .leading, endPoint: .trailing)
-            Image(systemName: sport.descriptor.glyph)
+            Image(systemName: sport?.descriptor.glyph ?? ActivityGlyph.mixedCardio)
                 .font(.system(size: 64, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.9))
                 .padding(.trailing, 28)
@@ -64,8 +65,8 @@ struct SportPanorama<Overlay: View>: View {
 extension SportPanorama {
     /// The illustration of `sport`, with `overlay` on its left — the sport's
     /// name, a figure.
-    init(_ sport: SportID, @ViewBuilder overlay: () -> Overlay) {
-        self.init(sport: sport, photo: sport.panoramaPhoto(), overlay: overlay())
+    init(_ sport: SportID?, @ViewBuilder overlay: () -> Overlay) {
+        self.init(sport: sport, photo: sport?.panoramaPhoto(), overlay: overlay())
     }
 }
 

@@ -3,11 +3,11 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The way into the Bilan from the home (issues #344, #346, #350, #363): the
-/// week so far at a glance — a ring per day, Monday first, the minutes, the
-/// goals held — so the card already tells something before it is tapped. A
-/// tap opens the week and its outings; the month is one tap away in the
-/// Bilan, so the card no longer carries its own link to it (#1313).
+/// The way into the Bilan from the home (issues #344, #346, #350, #363,
+/// #1415): « Ta semaine », « 4/7 jours tenus › » and the seven days, Monday
+/// first — kept, today, missed, rest or still to come — so the section already
+/// tells something before it is tapped. A tap opens the week and its outings;
+/// the month is one tap away in the Bilan (#1313).
 struct RecapHomeCard: View {
     let goalMinutes: Int
     let activeDays: Set<Weekday>
@@ -19,56 +19,42 @@ struct RecapHomeCard: View {
     var onOpen: () -> Void
 
     private let store = RecapStore.home
+    @Dependency(\.date) private var date
 
     var body: some View {
         Button(action: onOpen) { weekPreview }
             .buttonStyle(.pressable)
             .accessibilityIdentifier(TodayAccessibility.weekCard)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .fouleeGlass()
             .zoomSource(id: RecapPresentation.zoomID, in: zoom)
             .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
                 await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
             }
     }
 
+    private var strip: WeekStrip? {
+        store.recaps[.week].map { WeekStrip(recap: $0, activeDays: activeDays, now: date.now) }
+    }
+
     private var weekPreview: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label("Ta semaine", systemImage: FouleeIcon.report)
-                    .font(FouleeFont.headline)
-                    .foregroundStyle(.primary)
-                Spacer()
+        let strip = strip
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Ta semaine")
+                    .font(FouleeFont.title2)
+                    .foregroundStyle(FouleeColor.ink)
+                Spacer(minLength: 8)
+                if let strip, strip.plannedDays > 0 {
+                    Text("\(strip.keptDays)/\(strip.plannedDays) jours tenus")
+                        .tabularFont(.callout)
+                        .foregroundStyle(FouleeColor.secondaryText)
+                }
                 Image(systemName: FouleeIcon.chevron)
                     .font(FouleeFont.footnote.weight(.semibold))
                     .foregroundStyle(FouleeColor.secondaryText)
             }
-            if let recap = store.recaps[.week] {
-                HStack(spacing: 6) {
-                    ForEach(recap.days) { day in
-                        RecapDayRing(day: day, goalMinutes: recap.goalMinutes, lineWidth: 3.5)
-                            .frame(maxWidth: 34)
-                            .frame(maxWidth: .infinity)
-                    }
-                    ForEach(recap.period.daysToCome(), id: \.self) { _ in
-                        UpcomingDayRing(lineWidth: 3.5)
-                            .frame(maxWidth: 34)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(durationText(minutes: recap.totals.minutes))
-                        .tabularFont(.callout, weight: .bold)
-                        .foregroundStyle(.primary)
-                    if recap.goalDaysPlanned > 0 {
-                        Text("· objectif tenu \(recap.goalDaysMet)/\(recap.goalDaysPlanned)")
-                            .font(FouleeFont.footnote)
-                            .foregroundStyle(FouleeColor.secondaryText)
-                    }
-                    // No change here (#454): unlabelled, it read as a verdict on
-                    // today. The Bilan's comparison says what it compares.
-                }
+            if let strip {
+                WeekStripRow(strip: strip)
             } else {
                 Text("Ta semaine, du lundi à aujourd'hui, jour par jour.")
                     .font(FouleeFont.footnote)
@@ -78,17 +64,17 @@ struct RecapHomeCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ta semaine")
-        .accessibilityValue(weekAccessibilityValue)
+        .accessibilityValue(weekAccessibilityValue(strip))
         .accessibilityHint("Ouvre le bilan de la semaine et ses séances")
     }
 
-    /// « 1 heure et 5 minutes, objectif tenu 3 jours sur 4 » — written
-    /// « 1 h 05 · objectif tenu 3/4 », which VoiceOver reads as a fraction.
-    private var weekAccessibilityValue: String {
-        guard let recap = store.recaps[.week] else { return "" }
+    /// « 4 jours tenus sur 7, 1 heure et 5 minutes » — written « 4/7 jours
+    /// tenus », which VoiceOver would read as a fraction.
+    private func weekAccessibilityValue(_ strip: WeekStrip?) -> String {
+        guard let recap = store.recaps[.week], let strip else { return "" }
         let minutes = spokenDurationText(minutes: recap.totals.minutes)
-        guard recap.goalDaysPlanned > 0 else { return minutes }
-        return "\(minutes), \(String(localized: "Objectif tenu \(recap.goalDaysMet) jours sur \(recap.goalDaysPlanned)"))"
+        guard strip.plannedDays > 0 else { return minutes }
+        return "\(String(localized: "\(strip.keptDays) jours tenus sur \(strip.plannedDays)")), \(minutes)"
     }
 }
 

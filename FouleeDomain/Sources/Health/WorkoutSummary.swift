@@ -103,6 +103,14 @@ nonisolated public extension WorkoutSummary {
         legs.isEmpty ? [activity] : legs.map(\.activity).firstOccurrences
     }
 
+    /// The sport whose illustration stands for the row (#1415): its own, or
+    /// the leg done longest in an outing that changed sport. `nil` for a
+    /// sport Foulée cannot name.
+    var panoramaSport: SportID? {
+        let longest = legs.max { $0.durationSeconds < $1.durationSeconds }
+        return (longest ?? self).activity.sport
+    }
+
     /// Whether the row is an outing, « sortie », or a session, « séance »
     /// (#1297): one of its sports was done outdoors. A sport Foulée cannot
     /// name is a « séance ».

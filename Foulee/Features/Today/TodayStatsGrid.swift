@@ -95,11 +95,10 @@ struct TodayStatsGrid: View {
                 HStack(spacing: 4) {
                     Text("Semaine")
                         .foregroundStyle(FouleeColor.secondaryText)
+                        .font(FouleeFont.footnote)
                     Text(weekText)
-                        .fontWeight(.semibold)
-                        .monospacedDigit()
+                        .tabularFont(.footnote, weight: .semibold)
                 }
-                .font(.footnote)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             }

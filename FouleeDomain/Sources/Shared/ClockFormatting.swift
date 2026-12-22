@@ -53,6 +53,16 @@ nonisolated public extension Date {
     /// « M », « T » — the weekday's initial, for a calendar's column.
     var weekdayInitial: String { Self.weekdayInitialFormatter.string(from: self) }
 
+    /// « Lun », « Mon » — the weekday shortened, capitalised and without its
+    /// period, for the home's week (#1415).
+    var weekdayShortText: String { weekdayShortText(locale: .app) }
+
+    func weekdayShortText(locale: Locale) -> String {
+        let text = DateFormatter(template: "EEE", locale: locale).string(from: self)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return text.prefix(1).uppercased(with: locale) + text.dropFirst()
+    }
+
     private static let dayFormatter = DateFormatter(template: "EEEEdMMMM")
     private static let shortDayFormatter = DateFormatter(template: "EEEEdMMM")
     private static let weekdayInitialFormatter = DateFormatter(template: "EEEEE")
