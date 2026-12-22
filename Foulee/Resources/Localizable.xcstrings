@@ -2120,6 +2120,16 @@
         }
       }
     },
+    "Arrêt en cours…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping…"
+          }
+        }
+      }
+    },
     "Arrêter" : {
       "localizations" : {
         "en" : {

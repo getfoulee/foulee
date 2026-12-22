@@ -217,8 +217,12 @@ struct ActiveSessionScreen: View {
 /// inside the length budget.
 private extension ActiveSessionScreen {
     func controls(paused: Bool) -> some View {
-        LiveSessionControls(isPaused: paused) {
-            Task { await store.stop() }
+        // The label follows the store's state, which a Siri or Lock Screen
+        // pause changes too (#1317): the row always shows the confirmed one.
+        LiveSessionControls(pause: .toggle(isPaused: paused)) {
+            // `stop()` acts once (#1003): the row is disabled while it saves.
+            await store.stop()
+            return true
         } onTogglePause: {
             if paused {
                 store.resume()

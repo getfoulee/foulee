@@ -236,19 +236,25 @@ final class MirroredSessionStore {
     ///
     /// A Garmin watch gets a command message instead (ADR 0009, D7), fire and
     /// forget: its end comes back through its outbox like any other.
-    func requestStop() async {
+    ///
+    /// Returns whether the request left the phone (#1419), so the screen can
+    /// say the watch is out of reach and offer « Arrêter » again.
+    @discardableResult
+    func requestStop() async -> Bool {
         if session?.device == .garmin {
             garminConnectIQ.requestStop()
             FouleeLog.session.notice("arrêt demandé à la Garmin")
-            return
+            return true
         }
         do {
             try await client.send(.stop)
             FouleeLog.session.notice("arrêt demandé à la Watch")
+            return true
         } catch {
             FouleeLog.session.notice(
                 "arrêt non transmis : \(error.localizedDescription, privacy: .public)"
             )
+            return false
         }
     }
 }
@@ -256,15 +262,18 @@ final class MirroredSessionStore {
 extension MirroredSessionStore {
     /// « Pause » or « Reprendre » on the iPhone (#1049): asked of the Apple
     /// Watch, which pauses and says so in its next snapshot. A Garmin watch
-    /// has no such command.
-    func requestPause(_ pausing: Bool) async {
-        guard session?.device != .garmin else { return }
+    /// has no such command. Returns whether the request left the phone (#1419).
+    @discardableResult
+    func requestPause(_ pausing: Bool) async -> Bool {
+        guard session?.device != .garmin else { return false }
         do {
             try await client.send(pausing ? .pause : .resume)
+            return true
         } catch {
             FouleeLog.session.notice(
                 "pause non transmise : \(error.localizedDescription, privacy: .public)"
             )
+            return false
         }
     }
 }
