@@ -37,32 +37,34 @@ struct LiveActivitySnapshotTests {
 
     private let attributes = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
 
-    /// The banner's background: the system's, which a picture does not have.
-    private func banner(_ view: some View, look: Snapshot.Look) -> some View {
-        view.frame(maxWidth: .infinity, maxHeight: .infinity).background(look.colorScheme == .dark ? Color.black : Color.white)
+    /// The banner's background, Encre in every mode (#1421): the activity's
+    /// `activityBackgroundTint`, which a picture drawn outside ActivityKit
+    /// does not have.
+    private func banner(_ view: some View) -> some View {
+        view.frame(maxWidth: .infinity, maxHeight: .infinity).background(FouleeColor.inkSurface)
     }
 
     @Test("Lock Screen, a walk", arguments: Snapshot.Look.all)
     func lockScreenWalk(_ look: Snapshot.Look) throws {
         let view = LockScreenView(state: walk, attributes: attributes).padding(14)
-        try Snapshot.check(banner(view, look: look), named: "lockscreen-walk", size: Self.lockScreen, look: look)
+        try Snapshot.check(banner(view), named: "lockscreen-walk", size: Self.lockScreen, look: look)
     }
 
-    /// The paused walk with « Reprendre » beside it (#1317), as the iPhone's
-    /// own outing and an Apple Watch's draw it.
+    /// The paused walk with « Reprendre » beside it (#1317) in Soleil (#1421),
+    /// as the iPhone's own outing and an Apple Watch's draw it.
     @Test("Lock Screen, a walk with its pause button", arguments: [Snapshot.Look.light, .largeText])
     func lockScreenPauseButton(_ look: Snapshot.Look) throws {
         var pausable = attributes
         pausable.offersPause = true
         let view = LockScreenView(state: walk, attributes: pausable).padding(14)
-        try Snapshot.check(banner(view, look: look), named: "lockscreen-pause-button", size: Self.lockScreen, look: look)
+        try Snapshot.check(banner(view), named: "lockscreen-pause-button", size: Self.lockScreen, look: look)
     }
 
     @Test("Lock Screen, a sport without a distance")
     func lockScreenWithoutDistance() throws {
         let caloriesOnly = SessionActivityAttributes(goalMinutes: 30, activity: nil, metrics: [.calories], showsElevation: false)
         let view = LockScreenView(state: walk, attributes: caloriesOnly).padding(14)
-        try Snapshot.check(banner(view, look: .light), named: "lockscreen-calories", size: Self.lockScreen)
+        try Snapshot.check(banner(view), named: "lockscreen-calories", size: Self.lockScreen)
     }
 
     @Test("Expanded Dynamic Island", arguments: [Snapshot.Look.dark, .largeText])

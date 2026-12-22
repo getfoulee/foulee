@@ -20,6 +20,10 @@ import WidgetKit
 /// are the only channel that carries it — the title, the glyph and the figures
 /// are derived there, once, so the places below cannot disagree.
 ///
+/// Drawn in the redesign's identity (#1421): on Encre like the Home Screen
+/// widgets, the clock and figures in DM Sans, a pause in Soleil, the minutes
+/// left in Piste.
+///
 /// Generic over the attributes type: `SessionActivityAttributes` for every new
 /// activity, `WalkActivityAttributes` for one left running by a build before
 /// #732, drawn the same way.
@@ -29,16 +33,18 @@ where Attributes.ContentState == SessionActivityState {
         ActivityConfiguration(for: Attributes.self) { context in
             SessionActivityContentView(state: context.state, attributes: context.attributes)
                 .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                .activityBackgroundTint(FouleeColor.inkSurface)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Label {
                         SessionClock(state: context.state)
-                            .font(.system(.title2, design: .rounded, weight: .semibold))
+                            .tabularFont(.title2, weight: .bold)
                     } icon: {
                         Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(context.attributes.glyphTint(isPaused: context.state.isPaused))
                     }
+                    .onInk()
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     ExpandedSessionFigures(state: context.state, attributes: context.attributes)
@@ -61,6 +67,7 @@ where Attributes.ContentState == SessionActivityState {
             } minimal: {
                 sessionGlyph(context)
             }
+            .keylineTint(FouleeColor.action)
         }
         .supplementalActivityFamilies([.small])
     }
@@ -69,7 +76,8 @@ where Attributes.ContentState == SessionActivityState {
     /// title: « Ta marche », « Ta course · En pause » (issue #601).
     private func sessionGlyph(_ context: ActivityViewContext<Attributes>) -> some View {
         Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
-            .foregroundStyle(.tint)
+            .foregroundStyle(context.attributes.glyphTint(isPaused: context.state.isPaused))
+            .onInk()
             .accessibilityLabel(context.attributes.title(isPaused: context.state.isPaused))
     }
 }
@@ -84,24 +92,22 @@ struct ExpandedSessionFigures: View {
         VStack(alignment: .trailing, spacing: 1) {
             if let headline = attributes.headlineMetric {
                 Text(state.text(for: headline))
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .monospacedDigit()
+                    .tabularFont(.title3, weight: .bold)
+                    .foregroundStyle(FouleeColor.ink)
                     .accessibilityLabel(state.spokenText(for: headline))
             }
             // A run's pace under its distance (#1214).
             if attributes.showsPace {
                 Text(state.paceText ?? "—")
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .tabularFont(.caption2)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .accessibilityLabel(state.spokenPaceText)
             }
             // A ride's average speed under its distance (#750).
             if attributes.showsSpeed, let speed = state.averageSpeedText {
                 Text(speed)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .tabularFont(.caption2)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .accessibilityLabel(state.spokenAverageSpeedText ?? speed)
             }
             // The climb under the headline, when there is one
@@ -109,12 +115,15 @@ struct ExpandedSessionFigures: View {
             if attributes.showsElevation,
                let elevation = state.elevation, let text = elevation.text {
                 Text(text)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .tabularFont(.caption2)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .accessibilityLabel(elevation.spokenText ?? text)
             }
         }
+        // DM Sans runs wider: a line shrinks rather than cuts at a large size.
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .onInk()
     }
 }
 
@@ -145,6 +154,7 @@ struct ExpandedSessionCells: View {
             }
             GoalCountdownCell(state: state, attributes: attributes)
         }
+        .onInk()
     }
 
     /// `spoken` is the whole cell for VoiceOver: « — kcal » would be read
@@ -154,7 +164,7 @@ struct ExpandedSessionCells: View {
             title: label,
             value: value,
             icon: icon,
-            tint: .secondary,
+            tint: FouleeColor.secondaryText,
             shape: .compact,
             size: .small,
             speech: .spoken(label: spoken, value: nil)
@@ -170,9 +180,6 @@ struct LockScreenView: View {
 
     private var progress: Double { attributes.goalProgress(state) }
 
-    /// The sport's colour, on its glyph and its title (#1214).
-    private var sportTint: Color { attributes.activity?.tint ?? .primary }
-
     var body: some View {
         HStack(spacing: 12) {
             row
@@ -181,6 +188,7 @@ struct LockScreenView: View {
                 OutingPauseButton(isPaused: state.isPaused)
             }
         }
+        .onInk()
     }
 
     private var row: some View {
@@ -195,15 +203,15 @@ struct LockScreenView: View {
                     attributes.title(isPaused: state.isPaused),
                     systemImage: state.isPaused ? FouleeIcon.pause : attributes.glyph
                 )
-                .font(.system(.callout, weight: .semibold))
-                .foregroundStyle(sportTint)
+                .font(FouleeFont.callout.weight(.bold))
+                .foregroundStyle(attributes.glyphTint(isPaused: state.isPaused))
                 // Shrinks rather than cuts « En pause » beside the button
                 // in large text (#1317).
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 SessionClock(state: state)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundStyle(state.isPaused ? .secondary : .primary)
+                    .font(FouleeFont.numeric(size: 28))
+                    .foregroundStyle(state.isPaused ? FouleeColor.secondaryText : FouleeColor.ink)
                 // The clock alone while the figures are hidden (#717).
                 if !redactionReasons.hidesFigures(of: attributes) {
                     figures
@@ -220,17 +228,16 @@ struct LockScreenView: View {
     /// average speed: « 12,4 km · 24 km/h » (#750).
     @ViewBuilder private var figures: some View {
         Text(attributes.rowTexts(state).joined(separator: " · "))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(FouleeFont.footnote)
+            .foregroundStyle(FouleeColor.secondaryText)
             .accessibilityLabel(Text(attributes.rowSpokenTexts(state).joined(separator: ", ")))
             .lockScreenFigure()
         // Its own line: beside the steps and the distance it would
         // truncate on a small phone (issue #576).
         if attributes.showsElevation, let elevation = state.elevation, let text = elevation.text {
             Text(text)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .font(FouleeFont.footnote)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .accessibilityLabel(elevation.spokenText ?? text)
                 .lockScreenFigure()
         }
@@ -241,23 +248,25 @@ struct LockScreenView: View {
     /// frozen by a pause.
     private var ring: some View {
         ZStack {
-            GoalRing(progress: progress, lineWidth: 7, arc: .tint, track: .tint.opacity(0.15))
+            GoalRing(progress: progress, lineWidth: 7, arc: FouleeColor.minutesBright, track: FouleeColor.trackOnInk)
             if attributes.isGoalReached(state) {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(.title3, weight: .bold))
+                    .foregroundStyle(FouleeColor.minutesBright)
             } else {
                 // Inside the arc, whatever the text size.
                 VStack(spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
                         GoalMinutesLeft(state: state, attributes: attributes)
-                            .font(.system(.title3, design: .rounded, weight: .bold))
+                            .tabularFont(.title3, weight: .bold)
+                            .foregroundStyle(FouleeColor.ink)
                         Text("min")
-                            .font(.system(.caption2, design: .rounded))
-                            .foregroundStyle(.secondary)
+                            .font(FouleeFont.caption2)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     Text("restantes")
-                        .font(.system(.caption2, design: .rounded))
-                        .foregroundStyle(.secondary)
+                        .font(FouleeFont.caption2)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -279,7 +288,23 @@ extension RedactionReasons {
     }
 }
 
+extension SessionActivityContent {
+    /// The glyph's and the title's colour: Soleil on a pause, as on the
+    /// outing's own Pause button (#1421), the sport's colour otherwise (#1214),
+    /// Piste for an outing the app cannot name.
+    func glyphTint(isPaused: Bool) -> Color {
+        isPaused ? FouleeColor.pausing : activity?.labelTint ?? FouleeColor.action
+    }
+}
+
 extension View {
+    /// The Live Activity sits on Encre on the Lock Screen and on black in the
+    /// Dynamic Island (#1421): the identity's text roles take their dark-mode
+    /// shades, Ivoire for `ink`, whatever the iPhone's appearance.
+    func onInk() -> some View {
+        environment(\.colorScheme, .dark)
+    }
+
     /// The session clock for VoiceOver (issue #601): « 18:24 » is read as a
     /// time of day. Running, a `.relative` text the system ticks like the
     /// timer itself, « 18 min 24 s »; paused, the frozen duration in words.

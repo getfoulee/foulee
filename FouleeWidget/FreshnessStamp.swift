@@ -35,6 +35,17 @@ extension View {
     }
 }
 
+extension View {
+    /// The Home Screen widgets sit on Encre in every mode (#725): their text
+    /// takes the redesign's dark-mode shades (#1421), Ivoire for `ink` and the
+    /// lit grey for `secondaryText`, whatever the iPhone's appearance. The
+    /// Lock Screen's families, drawn by the system in one colour, keep its
+    /// `.primary` and `.secondary`.
+    func onWidgetNight() -> some View {
+        environment(\.colorScheme, .dark)
+    }
+}
+
 extension EnvironmentValues {
     /// The family a widget draws outside WidgetKit, in a snapshot test
     /// (#728): `widgetFamily` is set by WidgetKit alone and stays on its

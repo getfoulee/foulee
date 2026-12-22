@@ -160,7 +160,7 @@ struct StatWidgetView: View {
         if let day = entry.day {
             TodayProgressView(entry: day)
         } else if let metric = entry.metric.metricID {
-            StatFigureView(entry: entry, metric: metric)
+            StatFigureView(entry: entry, metric: metric).onWidgetNight()
         }
     }
 }
@@ -211,7 +211,7 @@ private struct StatFigureView: View {
                     AccessoryWidgetBackground()
                     VStack(spacing: 1) {
                         Image(systemName: icon).font(.system(size: 11, weight: .bold))
-                        Text(compactValue).font(.system(size: 15, weight: .bold, design: .rounded))
+                        Text(compactValue).font(FouleeFont.numeric(size: 15))
                             .minimumScaleFactor(0.5)
                             .lockScreenFigure()
                     }
@@ -247,19 +247,19 @@ private struct StatFigureView: View {
                     .widgetAccentable()
                 Spacer()
                 if hasGoal {
-                    Text("/ \(goalText)").font(FouleeFont.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.6)).monospacedDigit()
+                    Text("/ \(goalText)").tabularFont(.caption, weight: .semibold)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .lockScreenFigure()
                 }
             }
             Spacer(minLength: 4)
             Text(valueText)
-                .font(.system(size: 42, weight: .heavy, design: .rounded))
-                .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
-                .foregroundStyle(.white)
+                .font(FouleeFont.numeric(size: 42))
+                .minimumScaleFactor(0.5).lineLimit(1)
+                .foregroundStyle(FouleeColor.ink)
                 .lockScreenFigure()
-            Text(label).font(FouleeFont.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
-            FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.white.opacity(0.5))
+            Text(label).font(FouleeFont.caption.weight(.semibold)).foregroundStyle(FouleeColor.secondaryText)
+            FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)

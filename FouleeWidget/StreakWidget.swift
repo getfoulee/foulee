@@ -77,11 +77,14 @@ struct StreakWidgetView: View {
     var body: some View {
         // The medium size summarises only its figure: the tagline and the
         // encouragement beside it read as written.
-        if family == .systemMedium {
-            systemMediumView
-        } else {
-            compactView.widgetSummary(spokenStreak)
+        Group {
+            if family == .systemMedium {
+                systemMediumView
+            } else {
+                compactView.widgetSummary(spokenStreak)
+            }
         }
+        .onWidgetNight()
     }
 
     @ViewBuilder private var compactView: some View {
@@ -106,8 +109,7 @@ struct StreakWidgetView: View {
                 .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
             Text(verbatim: entry.figure)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .monospacedDigit()
+                .font(FouleeFont.numeric(size: 22))
                 .lockScreenFigure()
             Text("j")
                 .font(FouleeFont.caption2.weight(.semibold))
@@ -123,8 +125,7 @@ struct StreakWidgetView: View {
                 .widgetAccentable()
             VStack(alignment: .leading, spacing: 0) {
                 Text(entry.daysText)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .font(FouleeFont.numeric(size: 18))
                     .lockScreenFigure()
                 Text("d'affilée · Foulée")
                     .font(FouleeFont.caption2)
@@ -145,7 +146,7 @@ struct StreakWidgetView: View {
             HStack {
                 Image(systemName: activityIcon)
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(FouleeColor.ink)
                 Spacer()
                 Image(systemName: FouleeIcon.flame)
                     .font(.system(size: 18, weight: .bold))
@@ -155,13 +156,12 @@ struct StreakWidgetView: View {
             Spacer(minLength: 4)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: entry.figure)
-                    .font(.system(size: 56, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .font(FouleeFont.numeric(size: 56))
+                    .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
                 Text(daysInARow)
                     .font(FouleeFont.caption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .padding(14)
@@ -177,29 +177,28 @@ struct StreakWidgetView: View {
                     .widgetAccentable()
                 Spacer(minLength: 0)
                 Text(verbatim: entry.figure)
-                    .font(.system(size: 56, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .font(FouleeFont.numeric(size: 56))
+                    .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
                 Text(daysInARow)
                     .font(FouleeFont.caption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .widgetSummary(spokenStreak)
             Rectangle()
-                .fill(.white.opacity(0.15))
+                .fill(FouleeColor.trackOnInk)
                 .frame(width: 1)
             VStack(alignment: .leading, spacing: 6) {
                 Label("Foulée", systemImage: activityIcon)
                     .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.ink)
                 Text("Bouge un peu, chaque jour.")
                     .font(FouleeFont.caption2)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(FouleeColor.secondaryText)
                 Spacer(minLength: 0)
                 Text(streakCopy)
                     .font(FouleeFont.footnote.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(FouleeColor.ink)
                     .multilineTextAlignment(.leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -1,4 +1,7 @@
 import CoreGraphics
+#if os(iOS)
+import CoreText
+#endif
 import Foundation
 import ImageIO
 import SwiftUI
@@ -128,6 +131,9 @@ nonisolated enum Snapshot {
     /// A picture read back empty is drawn again after a pause instead.
     @MainActor
     static func render(_ view: some View, size: CGSize, look: Look) -> CGImage? {
+        #if os(iOS)
+        _ = fontsRegistered
+        #endif
         let renderer = ImageRenderer(
             content: view
                 .frame(width: size.width, height: size.height)
@@ -146,6 +152,19 @@ nonisolated enum Snapshot {
         }
         return nil
     }
+
+    #if os(iOS)
+    /// DM Sans, which the widgets and the Live Activity draw with (#1409):
+    /// their extensions register it from their Info.plist, this test bundle
+    /// has none, so without it a picture fell back to the system's face and
+    /// lost DM Sans's weights (#1421). Registered once, for the process.
+    private static let fontsRegistered: Bool = {
+        let fonts = Bundle(for: BundleToken.self).urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
+        return fonts.allSatisfy { CTFontManagerRegisterFontsForURL($0 as CFURL, .process, nil) }
+    }()
+
+    private final class BundleToken {}
+    #endif
 
     /// How many times a picture read back empty is drawn again, and the
     /// pause before each: at most 5 s, against the 11 s a test took on the
