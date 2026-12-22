@@ -85,11 +85,14 @@ struct HydrationWidgetView: View {
     }
 
     var body: some View {
-        if entry.enabled {
-            activeView
-        } else {
-            disabledView
+        Group {
+            if entry.enabled {
+                activeView
+            } else {
+                disabledView
+            }
         }
+        .onWidgetNight()
     }
 
     /// The button families summarise their figures inside, so the button
@@ -126,10 +129,10 @@ struct HydrationWidgetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: FouleeIcon.waterOutline)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
-                Text("Hydratation").font(FouleeFont.subheadline.weight(.bold)).foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.secondaryText)
+                Text("Hydratation").font(FouleeFont.subheadline.weight(.bold)).foregroundStyle(FouleeColor.ink)
                 Text("Active-la dans Foulée")
-                    .font(FouleeFont.caption2).foregroundStyle(.white.opacity(0.7))
+                    .font(FouleeFont.caption2).foregroundStyle(FouleeColor.secondaryText)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
@@ -171,7 +174,7 @@ struct HydrationWidgetView: View {
         addGlassButton { glassML in
             VStack(spacing: 0) {
                 Image(systemName: FouleeIcon.water).font(.system(size: 11, weight: .bold))
-                Text("+\(glassML)").font(FouleeFont.caption2.weight(.bold)).fontDesign(.rounded)
+                Text("+\(glassML)").font(FouleeFont.caption2.weight(.bold))
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
@@ -196,12 +199,12 @@ struct HydrationWidgetView: View {
             .frame(width: 60, height: 60)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(litres(entry.waterML)) L")
-                    .font(.system(size: 17, weight: .bold, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(.white)
+                    .font(FouleeFont.numeric(size: 17))
+                    .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
                 Text("sur \(litres(entry.goalML)) L")
                     .font(FouleeFont.caption2)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .lockScreenFigure()
             }
         }
@@ -214,11 +217,14 @@ struct HydrationWidgetView: View {
     private var smallAddButton: some View {
         addGlassButton { glassML in
             Label("+\(glassML) ml", systemImage: FouleeIcon.water)
-                .font(FouleeFont.caption2.weight(.bold)).fontDesign(.rounded)
-                .foregroundStyle(.white)
+                .font(FouleeFont.caption2.weight(.bold))
+                .foregroundStyle(FouleeColor.ink)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 6)
-                .background(.white.opacity(0.18), in: Capsule())
+                .background(FouleeColor.controlFill, in: Capsule())
+                // Laid over the figures' corner: at a large text size it would
+                // cover « sur 2,0 L », so it stops growing past the default.
+                .dynamicTypeSize(...DynamicTypeSize.large)
         }
     }
 

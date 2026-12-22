@@ -31,23 +31,23 @@ private struct SmallSessionView: View {
         VStack(alignment: .leading, spacing: 2) {
             Label {
                 SessionClock(state: state)
-                    .font(.system(.headline, design: .rounded, weight: .semibold))
+                    .tabularFont(.headline, weight: .bold)
             } icon: {
                 Image(systemName: state.isPaused ? FouleeIcon.pause : attributes.glyph)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(attributes.glyphTint(isPaused: state.isPaused))
                     .accessibilityLabel(attributes.title(isPaused: state.isPaused))
             }
             if let headline = attributes.headlineMetric, !redactionReasons.hidesFigures(of: attributes) {
                 Text(state.text(for: headline))
-                    .font(.system(.footnote, design: .rounded, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .tabularFont(.footnote, weight: .bold)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .accessibilityLabel(state.spokenText(for: headline))
                     .lockScreenFigure()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
+        .onInk()
         .accessibilityElement(children: .combine)
     }
 }
@@ -68,9 +68,10 @@ struct CompactSessionClock: View {
 
     fileprivate var clock: some View {
         SessionClock(state: state)
-            .font(.system(.caption, design: .rounded, weight: .semibold))
-            .foregroundStyle(state.isPaused ? .secondary : .primary)
+            .tabularFont(.caption, weight: .bold)
+            .foregroundStyle(state.isPaused ? FouleeColor.pausing : FouleeColor.ink)
             .frame(maxWidth: 60)
+            .onInk()
     }
 }
 
@@ -88,6 +89,8 @@ private struct WidthAwareClock: View {
 
 /// The outing's clock, ticking on its own between two updates and frozen
 /// during a pause.
+/// Its caller sets a tabular face (`tabularFont`, `FouleeFont.numeric`), so the
+/// digits hold still as they tick.
 struct SessionClock: View {
     let state: SessionActivityState
 
@@ -98,7 +101,6 @@ struct SessionClock: View {
             countsDown: false,
             showsHours: true
         )
-        .monospacedDigit()
         .sessionClockAccessibility(state)
     }
 }
@@ -114,13 +116,11 @@ struct GoalMinutesLeft: View {
         let goal = attributes.goalReachedAt(state)
         if state.isPaused || goal <= .now {
             Text(verbatim: "\(attributes.minutesLeft(state))")
-                .monospacedDigit()
         } else {
             Text(
                 .currentDate,
                 format: .timer(countingDownIn: Date.now..<goal, showsHours: false, maxFieldCount: 1, maxPrecision: .seconds(60))
             )
-            .monospacedDigit()
         }
     }
 }
@@ -136,18 +136,25 @@ struct GoalCountdownCell: View {
             if attributes.isGoalReached(state) {
                 Image(systemName: FouleeIcon.check)
                     .font(.system(.headline, weight: .bold))
+                    .foregroundStyle(FouleeColor.minutesBright)
                 Text("Objectif atteint")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(FouleeFont.caption2)
+                    .foregroundStyle(FouleeColor.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             } else {
                 HStack(spacing: 3) {
                     GoalMinutesLeft(state: state, attributes: attributes)
                     Text("min")
                 }
-                .font(.system(.headline, design: .rounded, weight: .semibold))
+                .tabularFont(.headline, weight: .bold)
+                .foregroundStyle(FouleeColor.ink)
                 Text("avant l'objectif")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(FouleeFont.caption2)
+                    .foregroundStyle(FouleeColor.secondaryText)
+                    // DM Sans runs wider: shrinks rather than cuts at a large size.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity)

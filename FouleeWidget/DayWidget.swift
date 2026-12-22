@@ -67,7 +67,7 @@ struct DayWidgetView: View {
                 rings
                     .frame(width: 76, height: 76)
                 FreshnessStamp(fetchedAt: entry.fetchedAt)
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             VStack(alignment: .leading, spacing: 6) {
                 summary
@@ -77,6 +77,7 @@ struct DayWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(4)
+        .onWidgetNight()
     }
 
     private var rings: some View {
@@ -98,8 +99,8 @@ struct DayWidgetView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(isGoalMet ? "Bravo, \(snapshot.minutes) min d'activité" : "Encore \(minutesLeft) min d'activité")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .font(FouleeFont.headline)
+                .foregroundStyle(FouleeColor.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .lockScreenFigure()
@@ -107,13 +108,13 @@ struct DayWidgetView: View {
                 if snapshot.streak > 0 {
                     Label("\(snapshot.streak) jours d'affilée", systemImage: FouleeIcon.flame)
                         .font(FouleeFont.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .lockScreenFigure()
                 }
             } else if departure != nil || snapshot.weatherText != nil {
                 detail
                     .font(FouleeFont.caption)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .lineLimit(1)
             }
         }
@@ -151,7 +152,7 @@ struct DayWidgetView: View {
         HStack(spacing: 8) {
             Button(intent: StartOutingIntent()) {
                 Label(startTitle, systemImage: FouleeIcon.play)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(FouleeFont.subheadline.weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -165,7 +166,7 @@ struct DayWidgetView: View {
                     Image(systemName: FouleeIcon.water)
                         .font(.system(size: 15, weight: .semibold))
                         .frame(width: 38, height: 36)
-                        .background(.white.opacity(0.15), in: Capsule())
+                        .background(FouleeColor.controlFill, in: Capsule())
                         .foregroundStyle(FouleeColor.water)
                 }
                 .buttonStyle(.plain)

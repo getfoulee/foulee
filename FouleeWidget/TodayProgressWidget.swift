@@ -146,10 +146,12 @@ struct TodayProgressView: View {
     }
 
     var body: some View {
-        content.widgetSummary(
-            Text("Aujourd'hui"), value: spokenFigures,
-            fetchedAt: showsStamp ? entry.fetchedAt : nil
-        )
+        content
+            .widgetSummary(
+                Text("Aujourd'hui"), value: spokenFigures,
+                fetchedAt: showsStamp ? entry.fetchedAt : nil
+            )
+            .onWidgetNight()
     }
 
     @ViewBuilder private var content: some View {
@@ -210,7 +212,7 @@ struct TodayProgressView: View {
                           value: "\(entry.steps.groupedText())", unit: "pas", accentable: true)
                 legendRow(color: MetricID.minutes.brightTint,
                           value: "\(entry.minutes)", unit: "min")
-                FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.white.opacity(0.5))
+                FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -222,10 +224,10 @@ struct TodayProgressView: View {
     private func legendRow(color: Color, value: String, unit: LocalizedStringResource, accentable: Bool = false) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 7, height: 7).widgetAccentable(accentable)
-            Text(value).font(.system(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
-                .foregroundStyle(.white)
+            Text(value).font(FouleeFont.numeric(size: 15))
+                .foregroundStyle(FouleeColor.ink)
                 .lockScreenFigure()
-            Text(unit).font(FouleeFont.caption2).foregroundStyle(.white.opacity(0.7))
+            Text(unit).font(FouleeFont.caption2).foregroundStyle(FouleeColor.secondaryText)
         }
     }
 

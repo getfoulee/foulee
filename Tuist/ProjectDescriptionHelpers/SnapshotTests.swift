@@ -5,6 +5,8 @@ import ProjectDescription
 /// compiled in here, without their `@main` bundles and their `#Preview`s; no
 /// host app either, nothing of it is drawn. Run by the `Foulee` scheme, so by
 /// CI's existing « Test (iOS) » step.
+/// DM Sans comes along as a resource, which `Snapshot` registers: the
+/// extensions declare it in their Info.plist, a test bundle cannot (#1421).
 public func snapshotTests(settings: SettingsDictionary) -> Target {
     .target(
         name: "FouleeSnapshotTests",
@@ -21,6 +23,7 @@ public func snapshotTests(settings: SettingsDictionary) -> Target {
                 "FouleeLiveActivity/SessionLiveActivityPreviews.swift"
             ])
         ],
+        resources: [embeddedFontsGlob],
         dependencies: [
             .target(name: "FouleeDomain"),
             .target(name: "FouleeDesignSystem"),
