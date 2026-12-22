@@ -81,9 +81,9 @@ struct RoundActionButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
-        .accessibilityElement(children: .ignore)
+        // The button stays the one element: wrapping it in a new one left
+        // the glyph inside as a second button, read by its symbol's name.
         .accessibilityLabel(Text(label))
-        .accessibilityAddTraits(.isButton)
     }
 
     private var circle: some View {
