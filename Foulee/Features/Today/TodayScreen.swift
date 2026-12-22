@@ -380,9 +380,10 @@ private extension TodayScreen {
             onCancel: {
                 isWalking = false
                 recoveredWalk = nil
-            }
+            },
+            // Applied by the screen, which draws the outing under way dark.
+            colorScheme: preferredScheme
         )
-        .preferredColorScheme(preferredScheme)
     }
 
     func finishWalk(_ session: SessionRecord) {

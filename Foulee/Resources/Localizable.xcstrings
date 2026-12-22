@@ -682,6 +682,16 @@
         }
       }
     },
+    "%lld min avant ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min to your goal"
+          }
+        }
+      }
+    },
     "%lld routines" : {
       "localizations" : {
         "en" : {
@@ -812,6 +822,26 @@
         }
       }
     },
+    "Allure · min/km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace · min/km"
+          }
+        }
+      }
+    },
+    "Annuler la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the session"
+          }
+        }
+      }
+    },
     "Aucune séance en cours." : {
       "localizations" : {
         "en" : {
@@ -828,6 +858,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Working out…"
+          }
+        }
+      }
+    },
+    "Distance · km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance · km"
           }
         }
       }
@@ -918,6 +958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause my session"
+          }
+        }
+      }
+    },
+    "Montée · m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Climb · m"
           }
         }
       }
@@ -1018,6 +1068,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speed being worked out"
+          }
+        }
+      }
+    },
+    "Vitesse · km/h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed · km/h"
           }
         }
       }

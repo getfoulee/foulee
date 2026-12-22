@@ -86,14 +86,11 @@ struct SessionActivityTests {
         #expect(run.estimatedCalories == 450)
     }
 
-    @Test("One title per activity, shared by the live screen and the Lock Screen")
+    @Test("One title per activity, the one the Lock Screen reads")
     func sessionTitleIsTheOneSpelling() {
-        // Read by `ActiveSessionScreen`'s header and, through
-        // `WalkActivityAttributes.title(isPaused:)`, by the Live Activity's row
-        // — both visible at the same moment, so a literal in each would let
-        // them drift (#222's one-voice rule, which #225 nearly broke by moving
-        // only the Lock Screen). The screen is a SwiftUI view and cannot be
-        // asserted from here; the string it draws can.
+        // Read, through `WalkActivityAttributes.title(isPaused:)`, by the Live
+        // Activity's row (#222's one-voice rule). The live screen has said
+        // « Sortie en cours » since #1418, as the mirrored one does.
         #expect(SessionActivity.walking.sessionTitle == "Ta marche")
         #expect(SessionActivity.running.sessionTitle == "Ta course")
         #expect(
