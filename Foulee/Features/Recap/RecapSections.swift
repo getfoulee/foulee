@@ -46,31 +46,11 @@ struct RecapPeriodTotals: View {
     let totals: Recap.Totals
 
     var body: some View {
-        AdaptiveStack(
-            stacked: VStackLayout(alignment: .leading, spacing: 12),
-            regular: HStackLayout(alignment: .top, spacing: 12)
-        ) {
-            figure(totals.steps.groupedText(), label: "Pas")
-            figure(totals.distanceKm.kmText(fractionDigits: 1), label: "À pied")
-            figure("\(totals.outings)", label: "Séances")
+        FigureColumns {
+            FigureColumn(value: totals.steps.groupedText(), caption: Text("Pas"))
+            FigureColumn(value: totals.distanceKm.kmText(fractionDigits: 1), caption: Text("À pied"))
+            FigureColumn(value: "\(totals.outings)", caption: Text("Séances"))
         }
-    }
-
-    private func figure(_ value: String, label: LocalizedStringResource) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .tabularFont(.title2, weight: .bold)
-                .foregroundStyle(FouleeColor.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(FouleeFont.subheadline)
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
-        .accessibilityValue(value)
     }
 }
 

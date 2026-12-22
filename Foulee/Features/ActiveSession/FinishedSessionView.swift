@@ -2,10 +2,10 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The end of an outing (#1212, maquette `docs/design/iphone`, « Fin de
-/// sortie »): the sport and its hours, the route, four figures, the day's goal
-/// and the streak, the outing's best (#531), then « Voir le détail »,
-/// « OK » and « Partager ».
+/// The end of an outing (#1212, #1420): the banner the detail opens with —
+/// the sport over its illustration, the duration, the hours — then the
+/// route, three figures, the day's goal and the streak, the outing's best
+/// (#531), and « Voir le détail », « OK » and « Partager ».
 struct FinishedSessionView: View {
     let session: SessionRecord
     let route: [Coordinate]
@@ -19,8 +19,6 @@ struct FinishedSessionView: View {
     @State private var hasAppeared = false
     @State private var segmentID = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var tint: Color { session.activity.tint }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,62 +59,34 @@ struct FinishedSessionView: View {
         RouteSegment(id: segmentID, activity: RecordedActivity(sport: session.activity.sport), coordinates: route)
     }
 
+    /// The Bilan's banner for this session (#1420), with the end's check in
+    /// the illustration's sky.
     private var header: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(hoursLine)
-                    .sectionEyebrow(tint: tint)
-                Text(session.finishedTitle)
-                    .font(FouleeFont.largeTitle)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+        SessionBanner(summary: session.summary, title: session.finishedTitle) {
             ZStack {
                 CelebrationBurst()
                 Image(systemName: FouleeIcon.check)
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(FouleeColor.accentGradient)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(FouleeColor.panoramaShade.opacity(0.55), in: Circle())
                     .symbolEffect(.bounce, value: hasAppeared && !reduceMotion)
             }
+            .padding(8)
             .accessibilityHidden(true)
         }
     }
 
-    /// « Course · 12:10 – 12:42 ».
-    private var hoursLine: String {
-        let end = session.endedAt ?? session.startedAt.addingTimeInterval(session.elapsed)
-        return "\(session.activity.label) · \(session.startedAt.clockText) – \(end.clockText)"
-    }
-
-    /// The duration, then the first three figures the sport decides (#1018).
-    private var figures: some View {
-        FigureRow(spacing: 8, ruleHeight: 28) {
-            tile(
-                value: session.elapsed.walkClockText,
-                caption: String(localized: "durée"),
-                spoken: String(localized: "Durée : \(spokenDurationText(seconds: session.elapsed))")
-            )
-            ForEach(session.finishedFigures().prefix(3)) { figure in
-                tile(value: figure.value, caption: figure.title, spoken: "\(figure.spokenTitle) : \(figure.spokenValue)")
+    /// The first three figures the sport decides (#1018), in the Bilan's row:
+    /// the duration is the banner's.
+    @ViewBuilder private var figures: some View {
+        let figures = session.finishedFigures().prefix(3)
+        if !figures.isEmpty {
+            FigureColumns {
+                ForEach(figures) { FigureColumn($0) }
             }
+            .padding(.horizontal, 4)
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 8)
-        .fouleeGlass()
-    }
-
-    private func tile(value: String, caption: String, spoken: String) -> some View {
-        MetricTile(
-            title: caption,
-            value: value,
-            icon: nil,
-            tint: FouleeColor.secondaryText,
-            shape: .compact,
-            size: .medium,
-            speech: .spoken(label: spoken, value: nil)
-        )
     }
 
     private func highlightCard(_ highlight: SessionHighlight) -> some View {
@@ -138,14 +108,7 @@ struct FinishedSessionView: View {
         HStack(spacing: 10) {
             SecondaryButton(title: "Voir le détail", action: onSeeDetail)
             PrimaryButton(title: "OK", action: onFinish)
-            Button { isSharing = true } label: {
-                Image(systemName: FouleeIcon.share)
-                    .font(.system(size: 20, weight: .semibold))
-                    .frame(width: 54, height: 54)
-                    .background(.ultraThinMaterial, in: Circle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Partager")
+            RoundActionButton(label: "Partager", systemImage: FouleeIcon.share, size: .regular) { isSharing = true }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
