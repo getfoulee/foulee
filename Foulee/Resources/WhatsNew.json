@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.73",
+    "items": [
+      {
+        "icon": "paintpalette",
+        "title": {
+          "fr": "Une nouvelle allure",
+          "en": "A new look"
+        },
+        "text": {
+          "fr": "Des couleurs plus chaudes, une nouvelle police et une illustration pour chacun de tes sports.",
+          "en": "Warmer colours, a new typeface and an illustration for each of your sports."
+        }
+      },
+      {
+        "icon": "house",
+        "title": {
+          "fr": "Ta journée d'abord",
+          "en": "Your day first"
+        },
+        "text": {
+          "fr": "Minutes et pas en deux pistes, « Démarrer » juste dessous, ta semaine et ta dernière sortie.",
+          "en": "Minutes and steps as two tracks, \"Start\" right below, your week and your last outing."
+        }
+      },
+      {
+        "icon": "figure.run",
+        "title": {
+          "fr": "Une séance claire",
+          "en": "A clear session"
+        },
+        "text": {
+          "fr": "La durée d'abord, « Pause » à gauche, « Arrêter » à part ; un résumé illustré à la fin.",
+          "en": "Duration first, \"Pause\" on the left, \"Stop\" apart; an illustrated summary at the end."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.72",
     "items": [
       {
