@@ -27,15 +27,18 @@ struct SheetCloseButton: View {
 }
 
 /// Small caps eyebrow over a large title — the opening line of a sheet
-/// (« FOULÉE / Ton bilan », « HYDRATATION / Aujourd'hui »…).
+/// (« FOULÉE / Ton bilan », « HYDRATATION / Aujourd'hui »…), or the title
+/// alone when it says enough (« Quel sport ? »).
 struct SheetHeader: View {
-    var eyebrow: LocalizedStringResource
+    var eyebrow: LocalizedStringResource?
     var title: LocalizedStringResource
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(eyebrow)
-                .sectionEyebrow()
+            if let eyebrow {
+                Text(eyebrow)
+                    .sectionEyebrow()
+            }
             Text(title)
                 .font(FouleeFont.largeTitle)
                 .accessibilityAddTraits(.isHeader)

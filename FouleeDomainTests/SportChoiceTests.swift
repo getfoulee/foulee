@@ -119,4 +119,28 @@ struct SportChoiceTests {
         #expect(SportChoice.defaultActivity(last: indoor, favorites: [.running], on: .phone) == .running)
         #expect(SportChoice.defaultActivity(last: indoor, favorites: [.running], on: .watch) == .indoorCycling)
     }
+
+    /// « Quel sport ? » with no favourite, several, or the same ones ticked
+    /// in another order (#1414).
+    static let favoriteSets: [[SportID]] = [[], [.yoga, .running, .cycling], [.cycling, .running, .yoga], SportID.allCases]
+
+    @Test("Each sport a device records is listed once, whatever the favourites (#1414)", arguments: favoriteSets)
+    func sectionsCoverEverySportOnce(favorites: [SportID]) {
+        for device in [SportChoice.Device.phone, .watch] {
+            let sections = SportChoice.sections(favorites: Set(favorites), on: device)
+            let listed = sections.favorites + sections.others
+            #expect(listed.count == Set(listed).count)
+            #expect(Set(listed) == Set(SportChoice.recordable(on: device)))
+            #expect(sections.favorites.allSatisfy { favorites.contains($0.sport) })
+        }
+        #expect(SportChoice.recordable(on: .watch).count == SportID.allCases.count)
+    }
+
+    @Test("Ticking the same favourites in another order lists them the same way (#1414)")
+    func favoriteOrderDoesNotMatter() {
+        let first = SportChoice.sections(favorites: Set([.yoga, .running, .cycling]), on: .phone)
+        let second = SportChoice.sections(favorites: Set([.cycling, .running, .yoga]), on: .phone)
+        #expect(first == second)
+        #expect(first.favorites == [.running, .yoga, .cycling])
+    }
 }

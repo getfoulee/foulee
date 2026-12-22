@@ -2540,12 +2540,12 @@
         }
       }
     },
-    "Favoris" : {
+    "Tes favoris" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorites"
+            "value" : "Your favorites"
           }
         }
       }
@@ -6900,22 +6900,22 @@
         }
       }
     },
-    "Démarrer : %@" : {
+    "Démarrer %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start: %@"
+            "value" : "Start %@"
           }
         }
       }
     },
-    "Démarrer sur ta montre : %@" : {
+    "Démarrer %@ sur ta montre" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start on your watch: %@"
+            "value" : "Start %@ on your watch"
           }
         }
       }
@@ -7230,12 +7230,12 @@
         }
       }
     },
-    "Choisir" : {
+    "Choisir %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose"
+            "value" : "Choose %@"
           }
         }
       }

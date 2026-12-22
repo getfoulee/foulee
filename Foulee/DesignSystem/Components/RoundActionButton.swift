@@ -15,6 +15,9 @@ struct RoundActionButton: View {
         case pause
         /// Encre under a Piste glyph: stop.
         case stop
+        /// The text's colour under the background's: start a sport other
+        /// than the current one, beside the one `start` button (#1414).
+        case ink
         /// The quiet fill under `ink`: close, a reminder, share.
         case quiet
 
@@ -23,6 +26,7 @@ struct RoundActionButton: View {
             case .start: FouleeColor.action
             case .pause: FouleeColor.pausing
             case .stop: FouleeColor.inkSurface
+            case .ink: FouleeColor.ink
             case .quiet: FouleeColor.controlFill
             }
         }
@@ -31,6 +35,7 @@ struct RoundActionButton: View {
             switch self {
             case .start, .pause: FouleeColor.onAction
             case .stop: FouleeColor.action
+            case .ink: FouleeColor.background
             case .quiet: FouleeColor.ink
             }
         }

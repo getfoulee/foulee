@@ -24,7 +24,7 @@ struct TodayScreen: View {
     @State private var startingActivity = SessionActivity.walking
     @State private var isChoosingSport = false
     /// The sport a row of « Quel sport ? » started (#1307), until its sheet closes.
-    @State private var pickedStart: SessionActivity?
+    @State private var pickedStart: SportPickerAction?
     /// The cards the statistics and the Bilan zoom out of (#918).
     @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
@@ -137,19 +137,7 @@ struct TodayScreen: View {
                     sections: store.sportChoice.sections,
                     current: store.startActivity,
                     canStartOnWatch: mirroredSession.canStartOnWatch,
-                    // Choosing only selects (#1120): the home's buttons then
-                    // start it on the iPhone or the watch.
-                    onChoose: { sport in
-                        store.select(sport, preferences: preferences)
-                        isChoosingSport = false
-                    },
-                    // A row's own button starts it (#1307), once the sheet is
-                    // gone: a cover cannot rise from a closing sheet.
-                    onStart: { sport in
-                        pickedStart = sport
-                        isChoosingSport = false
-                    },
-                    onClose: { isChoosingSport = false }
+                    onFinish: finishSportPicker
                 )
             }
             .sheet(isPresented: $isShowingWeather) {
@@ -377,11 +365,25 @@ private extension TodayScreen {
         startWalk(request.activity, donates: false)
     }
 
-    /// A sport « Quel sport ? » started (#1307), where the home's main button would.
+    /// What « Quel sport ? » ended with (#1414). Choosing only selects
+    /// (#1120): the home's buttons then start it on the iPhone or the watch.
+    /// A row's own button starts it (#1307) once the sheet is gone, as a cover
+    /// cannot rise from a closing sheet.
+    func finishSportPicker(_ action: SportPickerAction) {
+        switch action {
+        case .choose(let sport): store.select(sport, preferences: preferences)
+        case .start: pickedStart = action
+        case .close: break
+        }
+        isChoosingSport = false
+    }
+
+    /// A sport « Quel sport ? » started (#1307), on the device its button
+    /// named; on the iPhone if the watch went away meanwhile.
     func startPickedSport() {
-        guard let sport = pickedStart else { return }
+        guard case .start(let sport, let onWatch)? = pickedStart else { return }
         pickedStart = nil
-        guard mirroredSession.canStartOnWatch else { return startWalk(sport) }
+        guard onWatch, mirroredSession.canStartOnWatch else { return startWalk(sport) }
         startOnWatch(sport)
     }
 
