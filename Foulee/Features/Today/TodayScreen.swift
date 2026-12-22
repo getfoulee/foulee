@@ -40,8 +40,8 @@ struct TodayScreen: View {
     @State private var recapAfterStats: RecapPeriod.Kind?
     @State private var isShowingWeather = false
     @State private var scrollToHydration = false
-    /// Whether the top card is on screen: once it is not, its main button
-    /// stays within reach at the bottom (#1210).
+    /// Whether the main button is on screen: once it is not, it stays
+    /// within reach at the bottom (#1210).
     @State private var isHeroVisible = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -198,8 +198,13 @@ struct TodayScreen: View {
                 // repeated on each card — and wider than the 12 pt it was, so the
                 // home reads as separate blocks instead of one dense column.
                 VStack(spacing: Self.sectionSpacing) {
-                    header(snapshot: snapshot)
-                        .padding(.top, 8)
+                    TodayHeader(
+                        snapshot: snapshot,
+                        onWeatherTap: { isShowingWeather = true },
+                        onOpenRecap: { RecapRouter.shared.open(.month) },
+                        onOpenSettings: { isShowingSettings = true }
+                    )
+                    .padding(.top, 8)
                     // One card at most. A failed fetch outranks the Garmin hint —
                     // a day can perfectly well hold data *and* a failed fetch, and
                     // only the banner explains why the numbers may be wrong.
@@ -217,7 +222,6 @@ struct TodayScreen: View {
                         GarminSyncHintCard()
                     }
                     heroCard(snapshot: snapshot)
-                        .onScrollVisibilityChange(threshold: 0.15) { isHeroVisible = $0 }
                     TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
                     // The outing most often opened again (#913, #1208).
                     if let last = RecapStore.home.lastOuting {
@@ -242,70 +246,30 @@ struct TodayScreen: View {
                 .padding(.bottom, 100)
             }
         }
-        .overlay(alignment: .bottom) {
-            if !isHeroVisible, mirroredSession.session == nil {
-                StartCapsule(
-                    sport: store.startActivity,
-                    canStartOnWatch: mirroredSession.canStartOnWatch,
-                    watchStart: mirroredSession.watchStart,
-                    onStartOnWatch: { startOnWatch() },
-                    onStart: { startWalk() }
-                )
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
-            }
-        }
+        .overlay(alignment: .bottom) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: isHeroVisible)
         .refreshable { await store.refresh() }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))
         }
     }
 
+    /// The main button within reach once it has scrolled away (#1210).
+    @ViewBuilder
+    private var startCapsule: some View {
+        if !isHeroVisible, mirroredSession.session == nil {
+            StartCapsule(
+                sport: store.startActivity,
+                canStartOnWatch: mirroredSession.canStartOnWatch,
+                watchStart: mirroredSession.watchStart,
+                onStartOnWatch: { startOnWatch() },
+                onStart: { startWalk() }
+            )
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+        }
+    }
+
     /// The gap between two sections of the home.
     private static let sectionSpacing: CGFloat = 20
-
-    private func header(snapshot: TodaySnapshot) -> some View {
-        // The streak and the gear under the title at the accessibility sizes:
-        // beside it, « Aujourd'hui » was cut to « Aujou… ».
-        AdaptiveStack(
-            stacked: VStackLayout(alignment: .leading, spacing: 8),
-            regular: HStackLayout(alignment: .center, spacing: 12)
-        ) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(formatted(date: snapshot.date))
-                    .sectionEyebrow()
-                Text("Aujourd'hui")
-                    .font(FouleeFont.largeTitle)
-                    // Shrinks rather than breaking into « Aujourd'-hui » when
-                    // the streak beside it runs to three digits, or the text
-                    // size is large, on a narrow iPhone.
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The screen's title, read once with its date.
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 12) {
-                // The streak lives in the Bilan, on the month in progress (#445).
-                TodayStreakBadge(streak: snapshot.streak, bestStreak: snapshot.bestStreak, limit: snapshot.streakLimit) {
-                    RecapRouter.shared.open(.month)
-                }
-                Button { isShowingSettings = true } label: {
-                    Image(systemName: FouleeIcon.settings)
-                        .scaledSystemFont(size: 32)
-                        .foregroundStyle(FouleeColor.accentMid)
-                        .symbolRenderingMode(.hierarchical)
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Réglages")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func formatted(date: Date) -> String {
-        date.dayText.uppercased()
-    }
 
     /// Only steps + minutes have a daily goal to draw on the stats chart.
     private func dailyGoal(for metric: MetricID) -> Double? {
@@ -456,7 +420,6 @@ extension TodayScreen {
             notificationsEnabled: preferences.notificationsEnabled,
             notificationsDenied: store.notificationsAuthorizationStatus == .denied,
             onStart: { startWalk() },
-            onWeatherTap: { isShowingWeather = true },
             onSnooze: { interval in
                 Task { await scheduler.snooze(after: interval) }
             },
@@ -467,7 +430,8 @@ extension TodayScreen {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                     openURL(url)
                 }
-            }
+            },
+            onStartVisibilityChange: { isHeroVisible = $0 }
         )
     }
 }

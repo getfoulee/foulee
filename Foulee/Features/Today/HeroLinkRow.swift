@@ -13,8 +13,8 @@ struct HeroLink: Identifiable {
 }
 
 /// The hero card's other actions as links under its one main button (#1207):
-/// 15 pt semibold, readable purple, 44 pt high at least, a thin rule between
-/// two. At the accessibility sizes, one under the other.
+/// in Encre since the redesign (#1413), 44 pt high at least, a thin rule
+/// between two. At the accessibility sizes, one under the other.
 struct HeroLinkRow: View {
     let links: [HeroLink]
 
@@ -29,8 +29,8 @@ struct HeroLinkRow: View {
                 }
                 Button(action: link.action) {
                     Label(link.title, systemImage: link.icon)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ReadablePalette.purpleText)
+                        .font(FouleeFont.headline)
+                        .foregroundStyle(FouleeColor.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, minHeight: 44)

@@ -87,9 +87,23 @@ struct RoundActionButton: View {
     }
 
     private var circle: some View {
+        RoundActionCircle(systemImage: systemImage, role: role, size: size)
+    }
+}
+
+/// A round action's circle alone, for a control that is not a plain button:
+/// the reminders' menu beside « Démarrer » (#1413). `glyph` overrides the
+/// role's colour when the symbol carries a state.
+struct RoundActionCircle: View {
+    var systemImage: String
+    var role = RoundActionButton.Role.quiet
+    var size = RoundActionButton.Size.compact
+    var glyph: AnyShapeStyle?
+
+    var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: size.side * 0.36, weight: .bold))
-            .foregroundStyle(role.glyph)
+            .foregroundStyle(glyph ?? AnyShapeStyle(role.glyph))
             .frame(width: size.side, height: size.side)
             .background(role.fill, in: Circle())
             .overlay {

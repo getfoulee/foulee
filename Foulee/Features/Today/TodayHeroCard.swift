@@ -2,18 +2,17 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The big top card of the Today screen. Switches between
-/// "sortie à venir" and "objectif atteint" presentations driven by
-/// `snapshot.hasWalkedToday`; once the goal is reached, `completion` says
-/// whether a session was recorded (« Sortie terminée ») or not (#1305).
+/// The top of the Today screen under its header (#1413): the goal's message
+/// and its two tracks on the Encre card, then « Démarrer · [sport] », the
+/// bell, the device and « Autre sport ». The message follows the day:
+/// minutes left, a rest day, the goal reached with a session recorded
+/// (« Sortie terminée ») or without (« Objectif atteint », #1305).
 /// The bell next to the primary CTA opens a menu to snooze the reminder
 /// or flip the global notifications toggle without leaving the screen.
 ///
 /// The copy is activity-neutral on purpose (#222): the card is read every
 /// day, and naming one activity is what made a runner feel the app wasn't
-/// for them. Only the ring glyph names a sport, the last one done (#1027) —
-/// it can say "course" in one symbol without a sentence having to commit to
-/// it.
+/// for them. Only the main button names a sport, the one it starts (#743).
 /// "Séance" names any session; "sortie" only one done outdoors
 /// (`SportDescriptor.isOuting`, #1297).
 struct TodayHeroCard: View {
@@ -44,13 +43,14 @@ struct TodayHeroCard: View {
     /// iOS delivers nothing), so the bell surfaces the real state instead.
     var notificationsDenied: Bool
     var onStart: () -> Void
-    /// The forecast on the card opens its detail.
-    var onWeatherTap: () -> Void = {}
     var onSnooze: (TimeInterval) -> Void
     var onToggleNotifications: () -> Void
     var onOpenNotificationSettings: () -> Void
+    /// Whether the main button is on screen: once it is not, the start
+    /// capsule takes its place at the bottom (#1210).
+    var onStartVisibilityChange: (Bool) -> Void = { _ in }
 
-    /// Bumped each time a ring closes while the card is on screen (#368): it
+    /// Bumped each time a goal is met while the card is on screen (#368): it
     /// replays the burst and the haptic, both keyed on it.
     @State private var celebrations = 0
     /// Reminders put off, for their haptic (#919).
@@ -58,38 +58,27 @@ struct TodayHeroCard: View {
     /// « Sur ma Forerunner »'s sheet (#1207).
     @State private var isShowingGarminStart = false
 
-    /// Step-goal fill (outer ring), clamped so overshoot doesn't wrap.
-    private var stepsProgress: Double {
-        GoalFill.fraction(value: snapshot.steps, goal: snapshot.stepsGoal) ?? 0
-    }
-
-    /// Activity-goal fill (inner ring). Full once the session is marked done so
-    /// the ring closes even if the logged minutes round just under the goal.
-    private var minutesProgress: Double {
-        if snapshot.hasWalkedToday { return 1 }
-        return GoalFill.fraction(value: snapshot.minutes, goal: snapshot.minutesGoal) ?? 0
-    }
-
     var body: some View {
-        VStack(spacing: 20) {
-            // The ring above the text at the accessibility sizes: beside it,
-            // the text column was so narrow that « Sortie terminée » broke
-            // into syllables.
-            AdaptiveStack(stacked: VStackLayout(alignment: .leading, spacing: 18), regular: HStackLayout(spacing: 18)) {
-                ring
-                content
+        VStack(spacing: 16) {
+            GoalTrackCard(minutes: .todayMinutes(snapshot), steps: .todaySteps(snapshot)) {
+                message
+            }
+            .overlay {
+                if celebrations > 0 {
+                    CelebrationBurst(radius: 100)
+                        .id(celebrations)
+                }
             }
             VStack(spacing: 6) {
                 actionRow
+                    // Half of it gone and the capsule shows: the two never
+                    // offer the start at once.
+                    .onScrollVisibilityChange(threshold: 0.5, onStartVisibilityChange)
                 if !links.isEmpty {
                     HeroLinkRow(links: links)
                 }
             }
         }
-        // 22, not more: on an iPhone SE every extra point of margin comes out
-        // of « Sortie terminée » and the links, which then truncate and wrap.
-        .padding(22)
-        .fouleeGlass(cornerRadius: FouleeRadius.hero)
         .sheet(isPresented: $isShowingGarminStart) {
             GarminStartSheet(watchName: garminName ?? "") { isShowingGarminStart = false }
         }
@@ -102,135 +91,11 @@ struct TodayHeroCard: View {
         }
     }
 
-    /// The ring and, under it, which ring is which (#1309): two unlabelled
-    /// circles left a first look guessing.
-    private var ring: some View {
-        VStack(spacing: 10) {
-            DualProgressRing(outerProgress: stepsProgress, innerProgress: minutesProgress) {
-                ringCenter
-            }
-            .frame(width: 128, height: 128)
-            .overlay {
-                if celebrations > 0 {
-                    CelebrationBurst(radius: 100)
-                        .id(celebrations)
-                }
-            }
-            TodayRingLegend(steps: snapshot.steps, minutes: snapshot.minutes)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Progression du jour")
-        .accessibilityValue(ringAccessibilityValue)
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        if snapshot.hasWalkedToday {
-            VStack(alignment: .leading, spacing: 10) {
-                Chip(
-                    label: completionLabel,
-                    systemIcon: completion == .goalReached ? FouleeIcon.target : FouleeIcon.check,
-                    tint: ReadablePalette.greenText,
-                    fill: FouleeColor.success.opacity(0.16)
-                )
-                Text("Bravo, \(Text(durationText(minutes: snapshot.minutes)).foregroundStyle(MetricID.minutes.labelTint)) d'activité")
-                    .font(FouleeFont.title3)
-                    // Text-sized, so the deeper green (#1337); on as many
-                    // lines as it needs beside the ring, never cut.
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Bravo, \(spokenDurationText(minutes: snapshot.minutes)) d'activité")
-                // The weather stays once the outing is done, in one line —
-                // where « Streak prolongée à N jours » used to be, which the
-                // flame in the header now says.
-                if snapshot.weather.isAvailable {
-                    weatherButton
-                }
-            }
-        } else if snapshot.isRestDay {
-            VStack(alignment: .leading, spacing: 10) {
-                Chip(
-                    label: "Jour de repos",
-                    systemIcon: FouleeIcon.evening,
-                    tint: ReadablePalette.indigoText,
-                    fill: FouleeColor.accentSecondary.opacity(0.16)
-                )
-                Text(snapshot.movedOnRestDay
-                    ? "Pas de séance prévue, et tu bouges quand même : bravo."
-                    : "Pas de séance prévue aujourd'hui — profite de ta pause.")
-                    .font(FouleeFont.title3)
-                if snapshot.weather.isAvailable {
-                    weatherButton
-                }
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 10) {
-                Chip(
-                    label: countdownLabel,
-                    systemIcon: snapshot.walkWindowStart == nil ? FouleeIcon.target : FouleeIcon.timer,
-                    tint: ReadablePalette.purpleText,
-                    fill: FouleeColor.accentMid.opacity(0.16)
-                )
-                // Same shape as « Bravo » once done: what the day is at, then
-                // the weather on one line.
-                minutesToGoText
-                    .font(FouleeFont.title3)
-                windowDetail
-            }
-        }
-    }
-
-    /// The forecast on one line, opening its detail — the same in every state
-    /// of the card.
-    private var weatherButton: some View {
-        // A `Button` already reads as one element; `.accessibilityElement`
-        // here would make it stop reading as a button.
-        //
-        // 44 pt tall to the finger (issue #658), without moving the card: the
-        // line is a footnote, 16 pt high, and the padding inside the button
-        // is taken back outside it.
-        Button(action: onWeatherTap) {
-            weatherLine
-                .padding(.vertical, 14)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.pressable)
-        .padding(.vertical, -14)
-        .accessibilityLabel(weatherLabel)
-        .accessibilityValue(
-            "\(TemperatureText.spoken(celsius: snapshot.weather.temperatureCelsius)), \(snapshot.weather.condition), "
-                + snapshot.weather.advice
-        )
-        .accessibilityHint("Voir le détail météo")
-        // Same handle the old weather card carried: the App Store capture
-        // (issue #235) taps it to open the sheet.
-        .accessibilityIdentifier(TodayAccessibility.weatherCard)
-    }
-
-    /// « Météo à 12:00 » for the slot's forecast, « Météo actuelle » without
-    /// a slot (#931).
-    private var weatherLabel: LocalizedStringResource {
-        guard let start = snapshot.walkWindowStart else { return "Météo actuelle" }
-        return "Météo à \(start.clockText)"
-    }
-
-    private var weatherLine: some View {
-        HStack(spacing: 6) {
-            // The sky's own symbol (#1310): a sun beside « Pluie » contradicted it.
-            if let sky = snapshot.weather.sky {
-                Image(systemName: sky.glyph)
-                    .foregroundStyle(sky.tint)
-            }
-            Text("\(TemperatureText.figure(celsius: snapshot.weather.temperatureCelsius)) · \(snapshot.weather.condition)")
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
-        .font(FouleeFont.footnote)
-    }
-
     /// One main gesture on the whole width (#1207), the bell beside it all day
     /// (#1313): it used to vanish once the goal was met, so the row changed
     /// shape under the thumb.
     private var actionRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             if let mirroring {
                 PrimaryButton(title: "Séance en cours sur \(mirroring.name)", systemIcon: mirroring.icon, action: onStart)
             } else if canStartOnWatch {
@@ -241,7 +106,7 @@ struct TodayHeroCard: View {
             } else {
                 // « Démarrer » whatever the day (#1305): « Repartir » claimed an
                 // outing the goal alone does not prove.
-                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: sport.icon, action: onStart)
+                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: FouleeIcon.play, action: onStart)
                 reminderMenu
             }
         }
@@ -266,7 +131,7 @@ struct TodayHeroCard: View {
     /// the watch, the Garmin otherwise, nothing without either.
     private var otherDevice: HeroLink? {
         if canStartOnWatch {
-            return HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.play, action: onStart)
+            return HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.phone, action: onStart)
         }
         guard let garminName else { return nil }
         return HeroLink(title: String(localized: "Sur ma \(garminName)"), icon: FouleeIcon.watch) {
@@ -311,11 +176,11 @@ struct TodayHeroCard: View {
                 )
             }
         } label: {
-            Image(systemName: notificationsEnabled && !remindersBlocked ? FouleeIcon.bell : FouleeIcon.notificationsOff)
-                .font(.system(size: 20))
-                .foregroundStyle(bellStyle)
-                .frame(width: 50, height: 50)
-                .background(FouleeColor.subtleFill, in: Circle())
+            RoundActionCircle(
+                systemImage: notificationsEnabled && !remindersBlocked ? FouleeIcon.bellOutline : FouleeIcon.notificationsOffOutline,
+                size: .regular,
+                glyph: bellStyle
+            )
         }
         .menuOrder(.fixed)
         .accessibilityLabel("Rappels de séance")
@@ -335,23 +200,12 @@ extension TodayHeroCard {
     }
 }
 
-// MARK: - The chip and the bell
+// MARK: - The bell
 
 extension TodayHeroCard {
-    /// « Sortie terminée » only after a session recorded today (#1305): the
-    /// goal alone, reached by a watch counting housework, is « Objectif
-    /// atteint ». A gym or pool session never says « sortie ».
-    fileprivate var completionLabel: LocalizedStringResource {
-        switch completion {
-        case .recorded(isOuting: true): "Sortie terminée"
-        case .recorded(isOuting: false): "Séance terminée"
-        case .pending, .goalReached: "Objectif atteint"
-        }
-    }
-
-    fileprivate var bellStyle: some ShapeStyle {
-        if remindersBlocked { return AnyShapeStyle(FouleeColor.flame) }
-        return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(FouleeColor.secondaryText)
+    fileprivate var bellStyle: AnyShapeStyle {
+        if remindersBlocked { return AnyShapeStyle(FouleeColor.minutesText) }
+        return AnyShapeStyle(notificationsEnabled ? FouleeColor.ink : FouleeColor.secondaryText)
     }
 
     fileprivate var bellAccessibilityValue: LocalizedStringResource {
@@ -360,103 +214,97 @@ extension TodayHeroCard {
     }
 }
 
-// MARK: - What is left, and the window countdown
+// MARK: - The goal's message
 
 extension TodayHeroCard {
-    /// What is left of the activity goal, and that the steps are already in
-    /// when they are: the streak counts the minutes alone (#1083).
-    private var minutesToGoText: some View {
-        let left = Text(durationText(minutes: minutesToGo)).foregroundStyle(MetricID.minutes.labelTint)
-        let spoken = spokenDurationText(minutes: minutesToGo)
-        return Group {
-            if snapshot.stepsMetMinutesLeft {
-                Text("Pas atteints · encore \(left) pour l'objectif")
-                    .accessibilityLabel("Pas atteints, encore \(spoken) d'activité pour l'objectif")
-            } else {
-                Text("Encore \(left) d'activité")
-                    .accessibilityLabel("Encore \(spoken) d'activité")
+    /// The day in large over the tracks, what it means under it, and the
+    /// slot's countdown above them when there is one.
+    fileprivate var message: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if case .minutesLeft = goalMessage, let countdown = countdownLabel {
+                Text(countdown)
+                    .font(FouleeFont.headline)
+                    .foregroundStyle(FouleeColor.pausing)
             }
+            Text(title)
+                .scaledNumericFont(size: 40, weight: .bold)
+                .foregroundStyle(FouleeColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(subtitle)
+                .font(FouleeFont.body)
+                .foregroundStyle(FouleeColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spokenMessage))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    fileprivate var goalMessage: TodayGoalMessage { TodayGoalMessage(snapshot, completion: completion) }
+
+    private var title: LocalizedStringResource {
+        switch goalMessage {
+        case .minutesLeft(let left): "Encore \(durationText(minutes: left))"
+        case .restDay: "Jour de repos"
+        case .reached(let completion, _): Self.completionLabel(completion)
         }
     }
 
-    /// Minutes between `Date.now` and `snapshot.walkWindowStart` (today).
+    private var subtitle: LocalizedStringResource {
+        switch goalMessage {
+        case .minutesLeft: "pour atteindre ton objectif"
+        case .restDay(let moved):
+            moved ? "Pas de séance prévue, et tu bouges quand même : bravo." : "Pas de séance prévue aujourd'hui — profite de ta pause."
+        case .reached(_, let minutes): "Bravo, \(durationText(minutes: minutes)) d'activité"
+        }
+    }
+
+    /// The figures said in words: « 12 minutes », not « 12 min ».
+    private var spokenMessage: String {
+        var parts: [String] = []
+        if case .minutesLeft = goalMessage, let countdown = countdownLabel {
+            parts.append(String(localized: countdown))
+        }
+        switch goalMessage {
+        case .minutesLeft(let left):
+            parts.append(String(localized: "Encore \(spokenDurationText(minutes: left)) d'activité"))
+        case .restDay:
+            parts += [String(localized: title), String(localized: subtitle)]
+        case .reached(_, let minutes):
+            parts += [String(localized: title), String(localized: "Bravo, \(spokenDurationText(minutes: minutes)) d'activité")]
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    /// « Sortie terminée » only after a session recorded today (#1305): the
+    /// goal alone, reached by a watch counting housework, is « Objectif
+    /// atteint ». A gym or pool session never says « sortie ».
+    fileprivate static func completionLabel(_ completion: DayCompletion) -> LocalizedStringResource {
+        switch completion {
+        case .recorded(isOuting: true): "Sortie terminée"
+        case .recorded(isOuting: false): "Séance terminée"
+        case .pending, .goalReached: "Objectif atteint"
+        }
+    }
+
+    /// Minutes between `now` and `snapshot.walkWindowStart` (today).
     /// Negative when the window already opened today, `nil` without one.
-    private var minutesUntilWindow: Int? {
+    private func minutesUntilWindow(now: Date = .now) -> Int? {
         guard let start = snapshot.walkWindowStart else { return nil }
         let calendar = Calendar.current
-        var components = calendar.dateComponents([.year, .month, .day], from: .now)
+        var components = calendar.dateComponents([.year, .month, .day], from: now)
         components.hour = start.hour
         components.minute = start.minute
         guard let windowStart = calendar.date(from: components) else { return nil }
-        return Int(windowStart.timeIntervalSinceNow / 60)
+        return Int(windowStart.timeIntervalSince(now) / 60)
     }
 
-    /// "Départ dans …" rather than the old "Marche dans …" / "Marche du midi":
-    /// the chip counts down to the window, and the window is the same one
-    /// whatever the user does inside it (#222).
-    ///
-    /// Without a time slot (#931) there is nothing to count down to: the chip
-    /// names the day's goal, which the line below spells out.
-    private var countdownLabel: LocalizedStringResource {
-        guard let minutes = minutesUntilWindow else { return "Objectif du jour" }
+    /// "Départ dans …" counts down to the window, the same one whatever the
+    /// user does inside it (#222). Nothing without a time slot (#931): the
+    /// message already names the day's goal.
+    private var countdownLabel: LocalizedStringResource? {
+        guard let minutes = minutesUntilWindow() else { return nil }
         if minutes <= 0 { return "C'est l'heure de bouger" }
         return "Départ dans \(durationText(minutes: minutes))"
-    }
-
-    /// What is left of the day's activity goal — never below zero.
-    private var minutesToGo: Int {
-        max(snapshot.minutesGoal - snapshot.minutes, 0)
-    }
-
-    /// Under the countdown: the weather for the outing, on one line.
-    ///
-    /// It replaced « Ta fenêtre est ouverte », which only repeated the chip.
-    /// The forecast is for the window's start (`WeatherClient.forecast`), so
-    /// here it is the weather the user will go out in.
-    ///
-    /// Without a forecast (location refused, WeatherKit down), the opening
-    /// time takes the line before the window; once it is open, the chip
-    /// already says everything.
-    @ViewBuilder
-    private var windowDetail: some View {
-        if snapshot.weather.isAvailable {
-            weatherButton
-        } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
-            Text("Créneau à \(start.clockText)")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
-    }
-}
-
-// MARK: - Inside the ring, and its spoken value
-
-extension TodayHeroCard {
-    fileprivate var ringAccessibilityValue: Text {
-        let steps = snapshot.steps.groupedText()
-        let stepsGoal = snapshot.stepsGoal.groupedText()
-        return Text("Pas \(steps) sur \(stepsGoal), activité \(snapshot.minutes) sur \(snapshot.minutesGoal) minutes")
-    }
-
-    @ViewBuilder
-    fileprivate var ringCenter: some View {
-        if snapshot.hasWalkedToday {
-            VStack(spacing: 2) {
-                Image(systemName: FouleeIcon.check)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(FouleeColor.accentMid)
-                // Inside a 100 pt ring, a larger word runs over the stroke;
-                // the ring's own label already reads it out.
-                Text("Fait")
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    .cappedTextSize()
-            }
-        } else {
-            // The sport « Démarrer » starts, the last one done (#1027): a
-            // strength or cycling user no longer sees a walker.
-            Image(systemName: sport.icon)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(FouleeColor.accentMid)
-        }
     }
 }

@@ -2,14 +2,15 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The streak, as a flame and « 34 j » beside the profile button.
+/// The streak, as a flame and « 34 j » in a Piste capsule beside
+/// « Aujourd'hui » (#1413).
 ///
 /// It had a whole card to itself, beside the weather. The number is the part
 /// read every day; the record and the year are one tap away, at the head of
 /// the Bilan on the month in progress (issue #445).
 ///
-/// **No capsule behind it.** With one, the badge was wide enough on an iPhone
-/// SE to push « Aujourd'hui » onto two lines.
+/// The capsule came back once the settings moved up to the date's line: the
+/// title now has the row to share with the badge alone.
 struct TodayStreakBadge: View {
     var streak: Int
     var bestStreak: Int
@@ -27,15 +28,19 @@ struct TodayStreakBadge: View {
 
     private var badge: some View {
         Button(action: onTap) {
-            HStack(spacing: 4) {
+            HStack(spacing: 6) {
                 Image(systemName: FouleeIcon.flame)
-                    .scaledSystemFont(size: 20, weight: .semibold)
-                    .foregroundStyle(FouleeColor.warning)
+                    .scaledSystemFont(size: 18, weight: .semibold)
                 // « 34 j », the glossary's badge and the widgets' own text: a
                 // bare number did not say it counts days.
                 Text(verbatim: StreakText.days(streak, isAtLeast: limit.isAtLeast))
-                    .scaledNumericFont(size: 22, weight: .semibold)
+                    .scaledNumericFont(size: 20, weight: .bold)
             }
+            // The minutes' text shade on Piste's tint: 4.5:1 in light mode.
+            .foregroundStyle(FouleeColor.minutesText)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .background(FouleeColor.action.opacity(0.16), in: Capsule())
         }
         .buttonStyle(.pressable)
         // No `.accessibilityElement(children: .ignore)`: on a `Button` it swaps

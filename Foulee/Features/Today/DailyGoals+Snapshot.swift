@@ -2,7 +2,7 @@ import FouleeDomain
 import Foundation
 
 extension DailyGoals {
-    /// The home's rings for `snapshot` (`TodayHeroCard`).
+    /// The home's goals for `snapshot` (`TodayHeroCard`).
     init(_ snapshot: TodaySnapshot) {
         self.init(
             steps: snapshot.steps,
