@@ -85,14 +85,21 @@ struct RecapChangeChip: View {
     }
 }
 
-/// The period day by day (issues #346, #350, #363): the week's seven rings,
-/// Monday first, those still to come pale; a calendar for the month. Each day
-/// lived is a button that picks it, so the Bilan can show its outings.
+/// The period day by day (issues #346, #350, #363, #1416): the week's seven
+/// bars, Monday first, each day's minutes above its bar; a calendar of rings
+/// for the month. Each day lived is a button that picks it, so the Bilan can
+/// show its outings.
+///
+/// A day lived without minutes keeps a flat mark and a « 0 » (« – » for a
+/// rest day); a day still to come has the mark alone, without a figure.
 struct RecapDaysView: View {
     let recap: Recap
     @Binding var selection: Date?
     var isRevealed = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The tallest bar's height, which the busiest day reaches.
+    @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 100
 
     var body: some View {
         switch recap.period.kind {
@@ -102,46 +109,69 @@ struct RecapDaysView: View {
     }
 
     private var week: some View {
-        HStack(spacing: 6) {
+        let busiest = max(recap.days.map(\.minutes).max() ?? 0, 1)
+        return HStack(alignment: .bottom, spacing: 6) {
             ForEach(Array(recap.days.enumerated()), id: \.element.id) { index, day in
                 let isSelected = day.date == selection
                 dayButton(day) {
-                    VStack(spacing: 6) {
-                        RecapDayRing(day: day, goalMinutes: recap.goalMinutes, lineWidth: 4.5, isRevealed: isRevealed)
+                    weekColumn(day.date, isSelected: isSelected) {
+                        Text(dayFigure(day))
+                            .tabularFont(.subheadline, weight: day.minutes > 0 ? .bold : .regular)
+                            .foregroundStyle(day.minutes > 0 ? FouleeColor.ink : FouleeColor.secondaryText)
+                        bar(day, busiest: busiest, isSelected: isSelected)
                             .motionAnimation(.easeOut(duration: 0.6).delay(Double(index) * 0.05), value: isRevealed)
-                        Text(day.date.weekdayInitial.uppercased())
-                            .font(FouleeFont.caption.weight(.semibold))
-                            .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
-                        Text(day.minutes > 0 ? "\(day.minutes)" : "–")
-                            .tabularFont(.caption)
-                            .foregroundStyle(day.minutes > 0 ? .primary : .tertiary)
-                    }
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity)
-                    .background {
-                        RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
-                            .fill(isSelected ? FouleeColor.accentMid.opacity(0.14) : .clear)
                     }
                 }
             }
             ForEach(recap.period.daysToCome(), id: \.self) { date in
-                VStack(spacing: 6) {
-                    UpcomingDayRing(lineWidth: 4.5)
-                    Text(date.weekdayInitial.uppercased())
-                        .font(FouleeFont.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                    // Holds the row's height; hidden, or the audit reads an empty
-                    // text with no contrast (issue #658).
-                    Text(" ")
-                        .font(FouleeFont.caption)
-                        .hidden()
+                weekColumn(date, isSelected: false) {
+                    flatMark(FouleeColor.faint)
                 }
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(date.dayText) : à venir")
             }
         }
+    }
+
+    /// The figure above a bar: its minutes, « 0 » on a day short of any,
+    /// « – » on a rest day.
+    private func dayFigure(_ day: Recap.Day) -> String {
+        day.minutes > 0 || day.isPlanned ? "\(day.minutes)" : "–"
+    }
+
+    /// A column of the week: what stands above the line, the weekday below.
+    private func weekColumn<Content: View>(_ date: Date, isSelected: Bool, @ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 8) {
+            VStack(spacing: 6) { content() }
+                .frame(height: chartHeight + 28, alignment: .bottom)
+            Text(date.weekdayShortText)
+                .font(isSelected ? FouleeFont.subheadline.weight(.bold) : FouleeFont.subheadline)
+                .foregroundStyle(isSelected ? FouleeColor.ink : FouleeColor.secondaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+    }
+
+    /// The day's minutes against the busiest day's: Piste for the day picked,
+    /// Lilas for the others; a flat mark without minutes.
+    @ViewBuilder
+    private func bar(_ day: Recap.Day, busiest: Int, isSelected: Bool) -> some View {
+        if day.minutes > 0 {
+            let height = isRevealed ? max(chartHeight * CGFloat(day.minutes) / CGFloat(busiest), 8) : 8
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(isSelected ? FouleeColor.minutes : FouleeColor.accentMid)
+                .frame(width: 26, height: height)
+        } else {
+            flatMark(FouleeColor.muted)
+        }
+    }
+
+    private func flatMark(_ color: Color) -> some View {
+        Capsule()
+            .fill(color)
+            .frame(width: 26, height: 3)
     }
 
     private var month: some View {

@@ -87,7 +87,7 @@ enum ScreenshotCapture {
 
         static let french = Labels(
             start: "Commencer", heroWatch: "Séance en cours sur ta montre",
-            heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "JOURS D'AFFILÉE",
+            heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "Jours d'affilée",
             seeInHealth: "Voir dans Santé", stopSession: "Arrêter",
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
@@ -100,7 +100,7 @@ enum ScreenshotCapture {
 
         static let english = Labels(
             start: "Get started", heroWatch: "Session under way on your Watch",
-            heroGarmin: "Session under way on your Garmin", currentStreak: "DAYS IN A ROW",
+            heroGarmin: "Session under way on your Garmin", currentStreak: "Days in a row",
             seeInHealth: "See in Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",

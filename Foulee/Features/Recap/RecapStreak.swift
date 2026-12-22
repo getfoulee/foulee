@@ -2,77 +2,72 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The streak at the head of the Bilan (issue #445): the flame, the days in a
-/// row, and how far the record is.
+/// The streak at the head of the Bilan (issues #445, #1416): « Jours
+/// d'affilée », the days in a row and the record, laid over the illustration
+/// of the period's newest outing — Encre for a period without one.
 ///
-/// With `isYearShown`, a tap anywhere on it, or on its « Voir tes 12 mois » row,
-/// opens the year below (#1316): those figures are about the streak, not the
-/// period, so they wait for the asking.
-struct RecapStreakHeader: View {
+/// With `isYearShown`, a tap anywhere on it, or on its round button, opens the
+/// year below (#1316): those figures are about the streak, not the period, so
+/// they wait for the asking. The button keeps 44 pt for a finger (#1396).
+struct RecapStreakBanner: View {
     let streak: StreakSummary
+    /// The sport whose illustration stands behind, `nil` for Encre.
+    var sport: SportID?
     var isYearShown: Binding<Bool>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // The flame above the text at the accessibility sizes: beside it,
-            // « JOURS D'AFFILÉE » broke mid-word (issue #658).
-            AdaptiveStack(stacked: VStackLayout(alignment: .leading, spacing: 14), regular: HStackLayout(spacing: 14)) {
-                RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
-                    .fill(FouleeColor.streakGradient)
-                    .frame(width: 56, height: 56)
-                    .overlay {
-                        Image(systemName: FouleeIcon.flame)
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    .shadow(color: FouleeColor.streakGlow.opacity(0.35), radius: 14, y: 6)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Jours d'affilée")
-                        .sectionEyebrow()
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        // The days before the streak began are hidden (#1055).
-                        if streak.currentIsAtLeast {
-                            Text("au moins")
-                                .font(FouleeFont.title3)
-                                .foregroundStyle(FouleeColor.secondaryText)
-                        }
-                        Text("\(streak.current)")
-                            .scaledNumericFont(size: 36)
-                        Text(streak.current == 1 ? "jour" : "jours")
-                            .font(FouleeFont.title3)
-                            .foregroundStyle(FouleeColor.secondaryText)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 0)
+        backdrop
+            .overlay(alignment: .topTrailing) {
+                if let isYearShown { yearToggle(isYearShown) }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(recordTitle)
-                        .font(FouleeFont.headline)
-                    Spacer()
-                    if streak.best > 0 {
-                        Text("\(streak.current) / \(streak.best)")
-                            .scaledNumericFont(size: 15, weight: .semibold)
-                            .foregroundStyle(FouleeColor.secondaryText)
-                            .accessibilityLabel(
-                                streak.isHistoryLimited
-                                    ? Text("Record d'au moins \(streak.best) jours")
-                                    : Text("Record : \(streak.best) jours")
-                            )
-                    }
-                }
-                ProgressCapsule(progress: streak.recordProgress, fill: FouleeColor.streakGradient)
-                    .frame(height: 8)
+            .contentShape(.rect)
+            .onTapGesture { toggle() }
+    }
+
+    @ViewBuilder private var backdrop: some View {
+        if let sport {
+            SportPanorama(sport) { figures }
+        } else {
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                    .aspectRatio(SportPanorama<EmptyView>.aspectRatio, contentMode: .fit)
+                figures
+                    .foregroundStyle(.white)
+                    .padding(16)
             }
-            if let isYearShown { yearToggle(isYearShown) }
+            .background(
+                FouleeColor.inkSurface,
+                in: RoundedRectangle(cornerRadius: SportPanorama<EmptyView>.cornerRadius, style: .continuous)
+            )
         }
-        .padding(18)
-        .contentShape(.rect)
-        .onTapGesture { toggle() }
-        .fouleeGlass()
+    }
+
+    private var figures: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label("Jours d'affilée", systemImage: FouleeIcon.flame)
+                .font(FouleeFont.headline)
+                .foregroundStyle(FouleeColor.highlight)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    // The days before the streak began are hidden (#1055).
+                    if streak.currentIsAtLeast {
+                        Text("au moins")
+                            .font(FouleeFont.title3)
+                    }
+                    Text("\(streak.current)")
+                        .scaledNumericFont(size: 58)
+                        .accessibilityLabel(Text("\(streak.current) jours"))
+                }
+                Text(recordTitle)
+                    .font(FouleeFont.subheadline.weight(.bold))
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func toggle() {
@@ -80,31 +75,29 @@ struct RecapStreakHeader: View {
         withAnimation(reduceMotion ? nil : .snappy) { isYearShown.wrappedValue.toggle() }
     }
 
-    /// The row that says the header opens, and what VoiceOver reaches.
+    /// The round button that says the banner opens, and what VoiceOver
+    /// reaches: 44 × 44 pt in the illustration's sky.
     private func yearToggle(_ isShown: Binding<Bool>) -> some View {
         Button(action: toggle) {
-            HStack(spacing: 6) {
-                Text(isShown.wrappedValue ? "Masquer tes 12 mois" : "Voir tes 12 mois")
-                    .contentTransition(.opacity)
-                Spacer(minLength: 0)
-                Image(systemName: FouleeIcon.chevron)
-                    .rotationEffect(.degrees(isShown.wrappedValue ? -90 : 90))
-                    .accessibilityHidden(true)
-            }
-            .font(FouleeFont.footnote.weight(.semibold))
-            .foregroundStyle(ReadablePalette.purpleText)
-            .contentShape(.rect)
+            Image(systemName: FouleeIcon.chevron)
+                .font(.system(size: 15, weight: .bold))
+                .rotationEffect(.degrees(isShown.wrappedValue ? -90 : 90))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(FouleeColor.panoramaShade.opacity(0.55), in: Circle())
         }
         .buttonStyle(.pressable)
+        .padding(8)
+        .accessibilityLabel(Text(isShown.wrappedValue ? "Masquer tes 12 mois" : "Voir tes 12 mois"))
         .accessibilityHint(Text("Tes totaux de l'année et tes jours les plus réguliers."))
     }
 
     private var recordTitle: LocalizedStringResource {
         if streak.best == 0 { return "Démarre ta suite de jours 🔥" }
         // Santé hides the older days: the record is only the best it shares.
-        if streak.isHistoryLimited { return "Record sur l'historique partagé" }
-        guard let remaining = streak.daysToRecord else { return "🔥 Nouveau record !" }
-        return "Plus que \(remaining) jours pour ton record"
+        if streak.isHistoryLimited { return "Record d'au moins \(streak.best) jours" }
+        guard streak.daysToRecord != nil else { return "🔥 Nouveau record !" }
+        return "Record : \(streak.best) jours"
     }
 }
 

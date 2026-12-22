@@ -14,6 +14,8 @@ import UIKit
 struct SportPanorama<Overlay: View>: View {
     /// The illustrations' shape: 432 × 176 points, 1×, 2× and 3×.
     static var aspectRatio: CGFloat { 432 / 176 }
+    /// Its corners, which a card standing in for it shares.
+    static var cornerRadius: CGFloat { 24 }
 
     let sport: SportID?
     let photo: UIImage?
@@ -36,7 +38,7 @@ struct SportPanorama<Overlay: View>: View {
                     .padding(16)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
     }
 
     @ViewBuilder private var backdrop: some View {

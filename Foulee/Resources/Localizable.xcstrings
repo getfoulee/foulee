@@ -972,6 +972,16 @@
         }
       }
     },
+    "Bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        }
+      }
+    },
     "Calcul…" : {
       "localizations" : {
         "en" : {
@@ -1178,6 +1188,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your session is back on."
+          }
+        }
+      }
+    },
+    "Tes séances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sessions"
           }
         }
       }
@@ -6532,6 +6552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When you turn it on, Health imports the previous two weeks of your Garmin data. Anything older stays behind."
+          }
+        }
+      }
+    },
+    "À pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On foot"
           }
         }
       }

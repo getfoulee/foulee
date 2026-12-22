@@ -2,69 +2,75 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The top of a recap (issue #346): the goal ring, the minutes, and one
-/// sentence that says what the period meant — before any detail.
-struct RecapHero: View {
+/// The top of a period (issues #346, #1416): « 3 h 40 d'activité », and
+/// « 5/7 jours tenus » beside it — before any detail.
+struct RecapPeriodHeadline: View {
     let recap: Recap
     var isRevealed = true
 
     var body: some View {
-        // The ring above the text at the accessibility sizes (#371).
-        AdaptiveStack(
-            stacked: VStackLayout(alignment: .leading, spacing: 18),
-            regular: HStackLayout(alignment: .center, spacing: 18)
-        ) {
-            ProgressRing(
-                progress: isRevealed ? recap.goalRate : 0,
-                lineWidth: 14,
-                gradient: FouleeColor.activityGradient,
-                trackColor: FouleeColor.track
-            ) {
-                VStack(spacing: 0) {
-                    Text(recap.goalDaysPlanned > 0 ? "\(recap.goalDaysMet)/\(recap.goalDaysPlanned)" : "–")
-                        .scaledNumericFont(size: 22)
-                    Text("jours tenus")
-                        .font(FouleeFont.caption)
-                        .foregroundStyle(FouleeColor.secondaryText)
-                }
-                // The ring keeps its 104 pt: beyond, « jours tenus » overflowed
-                // it (issue #658). VoiceOver says the whole of it.
-                .cappedTextSize()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                minutes
+                Spacer(minLength: 8)
+                daysMet
             }
-            .frame(width: 104, height: 104)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Objectif tenu \(recap.goalDaysMet) jours sur \(recap.goalDaysPlanned)"))
-
-            // No period name here: the navigator right above says it (#444).
-            // No change beside the minutes either: unlabelled, « -69 % » read
-            // as a verdict on today (#454). The comparison has its own section.
-            VStack(alignment: .leading, spacing: 6) {
-                Text(durationText(minutes: isRevealed ? recap.totals.minutes : 0))
-                    .scaledNumericFont(size: 34)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .contentTransition(.numericText())
-                    .accessibilityLabel(spokenDurationText(minutes: recap.totals.minutes))
-                Text(verdictText)
-                    .font(FouleeFont.callout.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                minutes
+                daysMet
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
-        .fouleeGlass(tint: FouleeColor.success)
     }
 
-    private var isWeek: Bool { recap.period.kind == .week }
+    private var minutes: some View {
+        Text("\(durationText(minutes: isRevealed ? recap.totals.minutes : 0)) d'activité")
+            .font(FouleeFont.title2)
+            .foregroundStyle(FouleeColor.ink)
+            .contentTransition(.numericText())
+            .accessibilityLabel(Text("\(spokenDurationText(minutes: recap.totals.minutes)) d'activité"))
+    }
 
-    private var verdictText: LocalizedStringResource {
-        switch recap.verdict {
-        case .quiet: "Une période au calme. La prochaine sera la bonne !"
-        case .perfect: isWeek ? "Semaine parfaite : objectif tenu chaque jour prévu." : "Mois parfait : objectif tenu chaque jour prévu."
-        case .steady: "Belle régularité, continue comme ça."
-        case .improving: "En progrès par rapport à la période d'avant."
-        case .started: "Chaque séance compte : vise un jour de plus la prochaine fois."
+    @ViewBuilder private var daysMet: some View {
+        if recap.goalDaysPlanned > 0 {
+            Text("\(recap.goalDaysMet)/\(recap.goalDaysPlanned) jours tenus")
+                .font(FouleeFont.subheadline)
+                .foregroundStyle(FouleeColor.secondaryText)
+                .accessibilityLabel(Text("\(recap.goalDaysMet) jours tenus sur \(recap.goalDaysPlanned)"))
         }
+    }
+}
+
+/// The period's totals in a row under its chart (#1416): the steps, the
+/// distance on foot, the sessions.
+struct RecapPeriodTotals: View {
+    let totals: Recap.Totals
+
+    var body: some View {
+        AdaptiveStack(
+            stacked: VStackLayout(alignment: .leading, spacing: 12),
+            regular: HStackLayout(alignment: .top, spacing: 12)
+        ) {
+            figure(totals.steps.groupedText(), label: "Pas")
+            figure(totals.distanceKm.kmText(fractionDigits: 1), label: "À pied")
+            figure("\(totals.outings)", label: "Séances")
+        }
+    }
+
+    private func figure(_ value: String, label: LocalizedStringResource) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .tabularFont(.title2, weight: .bold)
+                .foregroundStyle(FouleeColor.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(FouleeFont.subheadline)
+                .foregroundStyle(FouleeColor.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(value)
     }
 }
 

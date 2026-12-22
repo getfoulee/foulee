@@ -87,6 +87,14 @@ nonisolated public struct PeriodOutings: Equatable, Sendable {
 
     public var count: Int { days.reduce(0) { $0 + $1.workouts.count } }
 
+    /// The sport whose illustration heads the Bilan (#1416): the newest
+    /// outing's, so the banner only changes with what was done. `nil` for a
+    /// period without one, or whose newest outing is a sport Foulée cannot
+    /// name: the banner is then neutral.
+    public var panoramaSport: SportID? {
+        days.first?.workouts.first?.panoramaSport
+    }
+
     public var totalSeconds: TimeInterval {
         days.reduce(0) { $0 + $1.workouts.reduce(0) { $0 + $1.durationSeconds } }
     }

@@ -68,4 +68,11 @@ nonisolated public extension DateFormatter {
         self.locale = locale
         setLocalizedDateFormatFromTemplate(template)
     }
+
+    /// The same in `calendar` and its time zone, for a test that pins them.
+    convenience init(template: String, locale: Locale, calendar: Calendar) {
+        self.init(template: template, locale: locale)
+        self.calendar = calendar
+        timeZone = calendar.timeZone
+    }
 }
