@@ -20,6 +20,9 @@ struct DesignSystemGallery: View {
                 goalTracks
                 stats
                 buttons
+                roundActions
+                cards
+                rows
                 sheetChrome
                 panoramas
             }
@@ -31,7 +34,13 @@ struct DesignSystemGallery: View {
     private var colors: some View {
         section("Couleurs") {
             HStack(spacing: 12) {
-                swatch("Accent", FouleeColor.accentMid)
+                swatch("Encre", FouleeColor.inkSurface)
+                swatch("Piste", FouleeColor.action)
+                swatch("Lilas", FouleeColor.accentMid)
+                swatch("Soleil", FouleeColor.pausing)
+                swatch("Fond", FouleeColor.controlFill)
+            }
+            HStack(spacing: 12) {
                 swatch("Success", FouleeColor.success)
                 swatch("Warning", FouleeColor.warning)
                 swatch("Danger", FouleeColor.danger)
@@ -117,6 +126,8 @@ struct DesignSystemGallery: View {
                 MetricTile(.minutes, value: "24", unit: "/ 20")
                 MetricTile(.distance, value: "1,8 km", shape: .compact, size: .medium)
                 MetricTile(.calories, value: "142", unit: "kcal", size: .small)
+                // No figure yet: a dash, never a zero, and « indisponible » to VoiceOver.
+                MetricTile(.distance, value: "—", spokenValue: String(localized: "indisponible"))
             }
             .padding(18)
             .fouleeGlass()
@@ -126,10 +137,62 @@ struct DesignSystemGallery: View {
     private var buttons: some View {
         section("Boutons") {
             VStack(spacing: 12) {
-                PrimaryButton(title: "Démarrer ta sortie",
-                              systemIcon: FouleeIcon.play) {}
-                SecondaryButton(title: "Voir le bilan",
-                                systemIcon: FouleeIcon.sparkle) {}
+                PrimaryButton(title: "Démarrer · \(SessionActivity.running.label)", systemIcon: FouleeIcon.play) {}
+                SecondaryButton(title: "Voir le détail", systemIcon: FouleeIcon.sparkle) {}
+                PrimaryButton(title: "Continuer") {}
+                    .disabled(true)
+                PrimaryButton(title: "Démarrage sur ta montre…", isLoading: true) {}
+                // A long title wraps at the accessibility sizes, never shrinks.
+                PrimaryButton(title: "Terminer l'installation", systemIcon: FouleeIcon.play) {}
+                    .dynamicTypeSize(.accessibility3)
+            }
+        }
+    }
+
+    private var roundActions: some View {
+        section("Actions rondes") {
+            HStack(alignment: .top, spacing: 28) {
+                RoundActionButton(label: "Démarrer", systemImage: FouleeIcon.play, role: .start, size: .large, showsCaption: true) {}
+                RoundActionButton(label: "Pause", systemImage: FouleeIcon.pause, role: .pause, size: .large, showsCaption: true) {}
+                RoundActionButton(label: "Arrêter", systemImage: FouleeIcon.stop, role: .stop, size: .large, showsCaption: true) {}
+            }
+            HStack(spacing: 20) {
+                RoundActionButton(label: "Démarrer", systemImage: FouleeIcon.play, role: .start) {}
+                RoundActionButton(label: "Rappels", systemImage: FouleeIcon.bellOutline, size: .regular) {}
+                RoundActionButton(label: "Fermer", systemImage: FouleeIcon.close) {}
+                RoundActionButton(label: "Fermer", systemImage: FouleeIcon.close) {}
+                    .disabled(true)
+            }
+        }
+    }
+
+    private var cards: some View {
+        section("Cartes") {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: "Encore 12 min")
+                    .font(FouleeFont.largeTitle)
+                    .foregroundStyle(FouleeColor.ink)
+                Text(verbatim: "pour atteindre ton objectif")
+                    .font(FouleeFont.body)
+                    .foregroundStyle(FouleeColor.secondaryText)
+            }
+            .inkCard()
+            GlassSection("Cette semaine") {
+                Text(verbatim: "Le contenu de la carte en verre.").font(FouleeFont.body)
+            }
+        }
+    }
+
+    private var rows: some View {
+        section("Lignes") {
+            VStack(spacing: 10) {
+                ChoiceRow(title: Text(SessionActivity.running.label), systemIcon: SessionActivity.running.icon, isSelected: true) {}
+                ChoiceRow(
+                    title: Text(verbatim: "Une ligne au titre assez long pour passer à la ligne"),
+                    subtitle: Text(verbatim: "Et un sous-titre, lui aussi un peu long"),
+                    systemIcon: SessionActivity.walking.icon,
+                    isSelected: false
+                ) {}
             }
         }
     }

@@ -53,6 +53,15 @@ struct IdentityPaletteTests {
         }
     }
 
+    @Test("Text on a quiet control's fill reaches 4.5:1", arguments: 0..<4)
+    func onControlFill(look: Int) throws {
+        let (style, contrast) = Self.looks[look]
+        let traits = WCAGContrast.traits(style, contrast)
+        let fill = try WCAGContrast.hex(FouleeColor.controlFill, traits: traits)
+        let ratio = try WCAGContrast.ratio(FouleeColor.ink, on: fill, traits: traits)
+        #expect(ratio >= 4.5, "on \(String(fill, radix: 16)): \(ratio)")
+    }
+
     @Test("What sits on the Lilas fill reaches 4.5:1", arguments: 0..<4)
     func onAccent(look: Int) throws {
         let (style, contrast) = Self.looks[look]

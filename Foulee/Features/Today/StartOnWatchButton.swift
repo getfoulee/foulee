@@ -13,8 +13,9 @@ struct StartOnWatchButton: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            // Same pill while the watch wakes, so nothing moves.
             if state == .starting {
-                starting
+                PrimaryButton(title: "Démarrage sur ta montre…", isLoading: true) {}
             } else {
                 PrimaryButton(title: "\(sport.label) sur ta montre", systemIcon: FouleeIcon.watch, action: action)
             }
@@ -32,19 +33,5 @@ struct StartOnWatchButton: View {
             case .idle: nil
             }
         }
-    }
-
-    /// Same pill, same height, so nothing moves while the watch wakes.
-    private var starting: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .tint(FouleeColor.onAction)
-            Text("Démarrage sur ta montre…")
-        }
-        .font(FouleeFont.headline)
-        .foregroundStyle(FouleeColor.onAction)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(FouleeColor.buttonGradient, in: Capsule())
-        .accessibilityElement(children: .combine)
     }
 }

@@ -67,6 +67,15 @@ extension FouleeColor {
     static let actionDeep = Color(hex: 0xF2502A)
     /// What sits on Piste or Soleil: Encre, 4.8:1 and 13:1.
     public static let onAction = encre
+    /// The quiet controls (#1410): a round « × » or bell, a secondary pill.
+    /// Ivoire a shade deeper, a plum a shade lighter than a dark card, under
+    /// `ink` (12:1 and 11:1).
+    public static let controlFill = Color.identity(
+        light: 0xEFE9E2,
+        dark: 0x33273F,
+        lightContrast: 0xE2D9CF,
+        darkContrast: 0x40324E
+    )
     /// What sits on `accentGradient`: white on the deep Lilas of light mode,
     /// Encre on the pale one of dark mode.
     public static let onAccent = Color.identity(

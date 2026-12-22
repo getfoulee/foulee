@@ -1,27 +1,17 @@
 import FouleeDesignSystem
 import SwiftUI
 
-/// A round glass button for a sheet's top corner (issues #392, #410): the
-/// « × » every sheet closes with, and the actions that sit beside it. One
-/// definition so the sheets stop drifting apart — the shadow keeps it readable
-/// over a map as well as over the sheet gradient.
+/// The round button of a sheet's top corner (issues #392, #410): the « × »
+/// every sheet closes with, and the actions that sit beside it. The quiet
+/// round action of the redesign (#1410), opaque so it reads over a map as
+/// well as over the sheet.
 struct SheetRoundButton: View {
     var systemImage: String
     var accessibilityLabel: LocalizedStringResource
     var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.primary)
-                .frame(width: 40, height: 40)
-                .background(.ultraThinMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-                .touchTarget(drawn: 40)
-        }
-        .buttonStyle(.pressable)
-        .accessibilityLabel(Text(accessibilityLabel))
+        RoundActionButton(label: accessibilityLabel, systemImage: systemImage, action: action)
     }
 }
 
