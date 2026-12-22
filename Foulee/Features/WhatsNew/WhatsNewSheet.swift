@@ -71,7 +71,7 @@ struct WhatsNewSheet: View {
                     .font(FouleeFont.headline)
                 Text(verbatim: item.text(in: language))
                     .font(FouleeFont.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             .fixedSize(horizontal: false, vertical: true)
         }

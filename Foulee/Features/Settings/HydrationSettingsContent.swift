@@ -15,7 +15,7 @@ struct HydrationSettingsContent: View {
                         .font(FouleeFont.headline)
                     Text("Une carte sur l'accueil et un bouton « J'ai bu ». L'eau est enregistrée dans Santé.")
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             .tint(FouleeColor.water)

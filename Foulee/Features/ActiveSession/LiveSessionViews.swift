@@ -120,7 +120,7 @@ struct LiveSportBlock: View {
                 .minimumScaleFactor(0.6)
             Text(caption)
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 }
@@ -148,7 +148,7 @@ struct LiveGoalRing: View {
                             .minimumScaleFactor(0.6)
                         Text("avant ton objectif")
                             .font(FouleeFont.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                             .multilineTextAlignment(.center)
                     } else {
                         Image(systemName: FouleeIcon.check)
@@ -173,7 +173,7 @@ struct LiveGoalRing: View {
                                 title: figure.caption,
                                 value: figure.value,
                                 icon: nil,
-                                tint: .secondary,
+                                tint: FouleeColor.secondaryText,
                                 shape: .legend,
                                 size: .medium,
                                 speech: .spoken(label: figure.spoken, value: nil)
@@ -300,7 +300,7 @@ struct HoldToStopButton: View {
             .accessibilityAction(.default, action)
             Text(label)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(showsHint ? .primary : .secondary)
+                .foregroundStyle(showsHint ? FouleeColor.ink : FouleeColor.secondaryText)
                 .cappedTextSize()
                 .accessibilityHidden(true)
         }
@@ -357,10 +357,10 @@ struct LiveSessionControls: View {
             Button(action: onTogglePause) {
                 Image(systemName: icon)
                     .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.onAction)
                     .frame(width: 80, height: 80)
-                    .background(FouleeColor.accentGradient, in: Circle())
-                    .shadow(color: FouleeColor.accentMid.opacity(0.4), radius: 18, x: 0, y: 6)
+                    .background(FouleeColor.pausing, in: Circle())
+                    .shadow(color: FouleeColor.pausing.opacity(0.4), radius: 18, x: 0, y: 6)
             }
             .buttonStyle(.pressable)
             .accessibilityLabel(Text(label))
@@ -372,7 +372,7 @@ struct LiveSessionControls: View {
             }
             Text(label)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .cappedTextSize()
                 .accessibilityHidden(true)
         }
@@ -385,7 +385,7 @@ struct LiveWatchHint: View {
     var body: some View {
         Label("Avec une montre : fréquence cardiaque et zones", systemImage: FouleeIcon.heart)
             .font(FouleeFont.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(FouleeColor.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .fouleeGlass()

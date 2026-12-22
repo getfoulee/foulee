@@ -29,19 +29,19 @@ struct WorkoutDetailKilometres: View {
     private func row(_ split: KilometreSplit) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text(verbatim: "\(split.kilometre)")
-                .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
+                .tabularFont(.callout, weight: .semibold)
                 .frame(minWidth: 22, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 bar(split.parts)
                 if split.parts.count > 1 {
                     Text(split.parts.map { "\($0.shareText) \($0.activity.label.lowercased())" }.joined(separator: " · "))
                         .font(FouleeFont.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Text(split.duration.walkClockText)
-                .font(FouleeFont.callout.weight(.semibold).monospacedDigit())
+                .tabularFont(.callout, weight: .semibold)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Kilomètre \(split.kilometre)"))
@@ -66,13 +66,13 @@ struct WorkoutDetailKilometres: View {
         HStack(spacing: 12) {
             Text(verbatim: "+")
                 .font(FouleeFont.callout.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .frame(minWidth: 22, alignment: .leading)
             ProgressCapsule(progress: remainder.meters / 1_000, fill: remainder.activity?.tint ?? ActivityPalette.neutral)
                 .frame(height: 8)
             Text((remainder.meters / 1_000).kmText(fractionDigits: 1))
-                .font(FouleeFont.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .tabularFont(.callout)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Dernier bout")

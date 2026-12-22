@@ -41,7 +41,7 @@ struct SessionShareImage: View {
                         .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
                     Text(summary.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Spacer(minLength: 8)
                 if let lead {
@@ -66,7 +66,7 @@ struct SessionShareImage: View {
                             .minimumScaleFactor(0.6)
                         Text(figure.title)
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                             .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

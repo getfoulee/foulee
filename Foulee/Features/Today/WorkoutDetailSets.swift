@@ -57,7 +57,7 @@ struct WorkoutDetailSets: View {
             section("Séries") {
                 Text("Aucune série notée sur ta montre pour cette séance.")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -109,8 +109,7 @@ struct WorkoutDetailSets: View {
     /// rows (#903).
     private func headline(_ figures: [SessionFigure]) -> some View {
         Text(figures.map(\.text).joined(separator: " · "))
-            .font(FouleeFont.headline)
-            .monospacedDigit()
+            .tabularFont(.headline, weight: .semibold)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(Text(figures.map { "\($0.spokenTitle) : \($0.spokenValue)" }.joined(separator: ", ")))
     }
@@ -148,13 +147,12 @@ struct WorkoutDetailSets: View {
                 if let caption {
                     Text(caption)
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             Spacer()
             Text(value)
-                .font(FouleeFont.body)
-                .monospacedDigit()
+                .tabularFont(.body)
                 .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .ignore)

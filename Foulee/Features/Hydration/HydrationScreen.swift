@@ -46,7 +46,7 @@ struct HydrationScreen: View {
                         if deleteFailed {
                             Label("Impossible de supprimer ce verre — vérifie Santé.", systemImage: FouleeIcon.warningOutline)
                                 .font(FouleeFont.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(FouleeColor.secondaryText)
                         }
                     }
                     if let history = detail.history {
@@ -115,13 +115,13 @@ struct HydrationScreen: View {
                             .scaledSystemFont(size: 20, weight: .semibold)
                             .foregroundStyle(FouleeColor.water)
                         Text("\(serving.milliliters) ml")
-                            .font(FouleeFont.footnote.weight(.semibold).monospacedDigit())
+                            .tabularFont(.footnote, weight: .semibold)
                             .foregroundStyle(.primary)
                         // Wraps rather than shrinks (issue #658): a quarter
                         // of the width cuts « Grand verre » at large sizes.
                         Text(serving.label)
                             .font(FouleeFont.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                     // The row's height, so the four tiles stay level when

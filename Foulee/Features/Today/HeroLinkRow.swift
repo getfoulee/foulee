@@ -23,7 +23,7 @@ struct HeroLinkRow: View {
             ForEach(Array(links.enumerated()), id: \.element.id) { index, link in
                 if index > 0 {
                     Rectangle()
-                        .fill(.secondary.opacity(0.3))
+                        .fill(FouleeColor.secondaryText.opacity(0.3))
                         .frame(width: 1, height: 20)
                         .accessibilityHidden(true)
                 }

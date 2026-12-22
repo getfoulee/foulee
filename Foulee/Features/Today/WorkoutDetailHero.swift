@@ -16,7 +16,7 @@ struct WorkoutDetailHero: View {
             VStack(spacing: 10) {
                 Text("\(dateLabel) · \(detail.summary.timeRangeText)")
                     .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .tracking(1.1)
                 // The session clock's own format: hours once past the hour,
                 // « 1:06:31 », never « 66:31 ».
@@ -24,7 +24,7 @@ struct WorkoutDetailHero: View {
                     .scaledNumericFont(size: 44)
                 Text("\(detail.summary.activityLabel) · \(detail.summary.sourceName)")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .multilineTextAlignment(.center)
             }
             // One element: the clock alone, « 24:10 », is read as a time of day.
@@ -40,7 +40,7 @@ struct WorkoutDetailHero: View {
                                 .minimumScaleFactor(0.6)
                             Text(tile.caption)
                                 .font(FouleeFont.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(FouleeColor.secondaryText)
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)

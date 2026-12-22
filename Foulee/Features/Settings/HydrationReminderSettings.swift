@@ -14,7 +14,7 @@ struct HydrationReminderSettings: View {
                     Text("Rappels").font(FouleeFont.headline)
                     Text("Des notifications « Pense à boire » avec « J'ai bu » et « Rappelle-moi ».")
                         .font(FouleeFont.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
             .tint(FouleeColor.water)

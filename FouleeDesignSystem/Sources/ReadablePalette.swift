@@ -51,12 +51,18 @@ nonisolated public enum ReadablePalette {
     )
     /// Walking and the slopes, on text (#1337).
     public static let cyanText = Color.readable(dark: .cyan, light: 0x006577, increasedContrast: 0x006577)
-    /// Steps, and the accent on text.
-    public static let purpleText = Color.readable(
-        dark: Color(.sRGB, red: 191 / 255, green: 90 / 255, blue: 242 / 255),
-        light: 0x751BC9,
-        increasedContrast: 0x751BC9
+    /// Steps, and the accent on text: Lilas on the iPhone (#1409), the
+    /// violet it always was on the watch.
+    #if os(watchOS)
+    public static let purpleText = Color(.sRGB, red: 191 / 255, green: 90 / 255, blue: 242 / 255)
+    #else
+    public static let purpleText = Color.identity(
+        light: 0x6A4BD0,
+        dark: 0xC5AFFF,
+        lightContrast: 0x5E3FC4,
+        darkContrast: 0xD9CCFF
     )
+    #endif
     public static let blueText = Color.readable(
         dark: Color(.sRGB, red: 10 / 255, green: 132 / 255, blue: 255 / 255),
         light: 0x0050A5,

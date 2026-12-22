@@ -36,8 +36,7 @@ struct RecapMuscles: View {
             .frame(height: 8)
             .frame(maxWidth: .infinity)
             Text("\(sets)")
-                .font(FouleeFont.body.weight(.semibold))
-                .monospacedDigit()
+                .tabularFont(.body, weight: .semibold)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(group.label))

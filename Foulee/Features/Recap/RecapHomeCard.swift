@@ -42,7 +42,7 @@ struct RecapHomeCard: View {
                 Spacer()
                 Image(systemName: FouleeIcon.chevron)
                     .font(FouleeFont.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             if let recap = store.recaps[.week] {
                 HStack(spacing: 6) {
@@ -59,12 +59,12 @@ struct RecapHomeCard: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(durationText(minutes: recap.totals.minutes))
-                        .font(FouleeFont.callout.weight(.bold).monospacedDigit())
+                        .tabularFont(.callout, weight: .bold)
                         .foregroundStyle(.primary)
                     if recap.goalDaysPlanned > 0 {
                         Text("· objectif tenu \(recap.goalDaysMet)/\(recap.goalDaysPlanned)")
                             .font(FouleeFont.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     // No change here (#454): unlabelled, it read as a verdict on
                     // today. The Bilan's comparison says what it compares.
@@ -72,7 +72,7 @@ struct RecapHomeCard: View {
             } else {
                 Text("Ta semaine, du lundi à aujourd'hui, jour par jour.")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .contentShape(Rectangle())

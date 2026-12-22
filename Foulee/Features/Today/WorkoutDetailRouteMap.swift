@@ -163,9 +163,8 @@ struct WorkoutDetailRouteMap: View {
                     Text(leg.activity.label)
                         .font(FouleeFont.headline)
                     Text(OutingBreakdown.legText(leg))
-                        .font(FouleeFont.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .tabularFont(.footnote)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Spacer(minLength: 0)
                 Text(leg.durationSeconds.walkClockText)
@@ -198,7 +197,7 @@ struct WorkoutDetailRouteMap: View {
                         .foregroundStyle(activity.tint)
                     Text(activity.label)
                         .font(FouleeFont.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
             }
         }

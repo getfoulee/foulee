@@ -16,7 +16,7 @@ struct GarminStartSheet: View {
                 .padding(.trailing, 48)
             Text("Ta montre mesure mieux ta séance : fréquence cardiaque et parcours. L'iPhone ne peut pas la lancer à ta place.")
                 .font(FouleeFont.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 12) {
                 step(1, "Ouvre Foulée sur ta montre")

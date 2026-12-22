@@ -75,7 +75,7 @@ struct SessionRouteMap: View {
                     // nothing here knows whether it was walked or run.
                     Image(systemName: FouleeIcon.mixedCardio)
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(FouleeColor.onAccent)
                         .padding(8)
                         .background(FouleeColor.accentGradient, in: Circle())
                         .shadow(color: FouleeColor.accentMid.opacity(0.4), radius: 6, y: 3)
@@ -95,7 +95,7 @@ struct SessionRouteMap: View {
                     .font(FouleeFont.title3)
                 Text("Ton parcours apparaîtra ici dès les premiers points GPS.")
                     .font(FouleeFont.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
             }

@@ -81,7 +81,7 @@ struct DayWidgetView: View {
 
     private var rings: some View {
         ZStack {
-            WidgetRing(progress: progress(snapshot.steps, snapshot.stepsGoal), lineWidth: 10, gradient: FouleeColor.accentGradient)
+            WidgetRing(progress: progress(snapshot.steps, snapshot.stepsGoal), lineWidth: 10, gradient: FouleeColor.accentGradientOnNight)
             WidgetRing(
                 progress: progress(snapshot.minutes, snapshot.minutesGoal), lineWidth: 10,
                 gradient: FouleeColor.activityGradientOnNight, accentable: false
@@ -157,7 +157,7 @@ struct DayWidgetView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background(FouleeColor.buttonGradient, in: Capsule())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FouleeColor.onAction)
             }
             .buttonStyle(.plain)
             if snapshot.hydrationEnabled {

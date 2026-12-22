@@ -48,7 +48,7 @@ struct DesignSystemGallery: View {
                 Text(verbatim: "Title 2").font(FouleeFont.title2)
                 Text(verbatim: "Headline").font(FouleeFont.headline)
                 Text(verbatim: "Body — bouge un peu, chaque jour.").font(FouleeFont.body)
-                Text(verbatim: "Footnote").font(FouleeFont.footnote).foregroundStyle(.secondary)
+                Text(verbatim: "Footnote").font(FouleeFont.footnote).foregroundStyle(FouleeColor.secondaryText)
                 Text(verbatim: "1 712").font(FouleeFont.numeric(size: 32))
             }
         }
@@ -76,7 +76,7 @@ struct DesignSystemGallery: View {
                             .font(.title2)
                             .foregroundStyle(FouleeColor.accentMid)
                         Text(verbatim: "1 342").font(FouleeFont.numeric(size: 20))
-                        Text("pas").font(FouleeFont.caption).foregroundStyle(.secondary)
+                        Text("pas").font(FouleeFont.caption).foregroundStyle(FouleeColor.secondaryText)
                     }
                 }
                 .frame(width: 132, height: 132)

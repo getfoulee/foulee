@@ -84,10 +84,10 @@ struct SharePictureLink: View {
         ) {
             Label("Partager", systemImage: FouleeIcon.share)
                 .font(FouleeFont.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(FouleeColor.onAction)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(FouleeColor.buttonGradient, in: Capsule())
-                .shadow(color: FouleeColor.accentMid.opacity(0.35), radius: 12, x: 0, y: 8)
+                .shadow(color: FouleeColor.action.opacity(0.35), radius: 12, x: 0, y: 8)
         }
         .buttonStyle(.pressable)
     }

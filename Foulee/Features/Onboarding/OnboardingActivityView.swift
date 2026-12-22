@@ -48,7 +48,7 @@ struct OnboardingActivityView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités.")
                 .font(FouleeFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 

@@ -92,7 +92,7 @@ private struct GymRow: View {
                     .font(FouleeFont.headline)
                 Text("\(gym.exercisesWithEmptyWeight.count) poids à vide")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             Spacer()
         }

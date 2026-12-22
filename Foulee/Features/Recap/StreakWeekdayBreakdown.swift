@@ -31,7 +31,7 @@ struct StreakWeekdayBreakdown: View {
             }
             Text(stat.weekday.shortLabel)
                 .font(FouleeFont.caption)
-                .foregroundStyle(best?.id == stat.id ? FouleeColor.accentMid : .secondary)
+                .foregroundStyle(best?.id == stat.id ? FouleeColor.accentMid : FouleeColor.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stat.weekday.fullName)
@@ -58,7 +58,7 @@ struct StreakWeekdayBreakdown: View {
             }
         }
         .font(FouleeFont.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(FouleeColor.secondaryText)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

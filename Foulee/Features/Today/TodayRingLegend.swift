@@ -17,7 +17,7 @@ struct TodayRingLegend: View {
             row(.steps, "\(steps.groupedText()) pas")
             row(.minutes, "\(minutes) min")
         }
-        .font(FouleeFont.footnote.weight(.semibold).monospacedDigit())
+        .tabularFont(.footnote, weight: .semibold)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }

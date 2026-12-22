@@ -24,7 +24,7 @@ struct StrengthExerciseSheet: View {
                     ForEach(history.reversed(), id: \.date) { session in
                         LabeledContent {
                             Text(loadText(kilograms: session.volumeKilograms))
-                                .monospacedDigit()
+                                .tabularFont(.body)
                         } label: {
                             Text(session.date, format: .dateTime.day().month().year())
                         }

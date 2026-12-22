@@ -31,18 +31,18 @@ struct LastOutingCard: View {
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Text(outing.durationSeconds.walkClockText)
-                        .font(FouleeFont.headline.monospacedDigit())
+                        .tabularFont(.headline, weight: .semibold)
                 }
                 OutingLegsBar(workout: outing)
                 Text(subtitle)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Image(systemName: FouleeIcon.chevron)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .padding(14)
         .contentShape(Rectangle())

@@ -438,7 +438,7 @@ private struct RecapContent: View {
             VStack(alignment: .leading, spacing: 6) { legendItems }
         }
         .font(FouleeFont.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(FouleeColor.secondaryText)
     }
 
     @ViewBuilder

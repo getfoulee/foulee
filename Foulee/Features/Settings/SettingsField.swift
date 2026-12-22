@@ -21,7 +21,7 @@ struct SettingsField<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
     }

@@ -21,7 +21,7 @@ struct GarminSyncHintCard: View {
                     .font(FouleeFont.footnote.weight(.semibold))
                 Text("Ta montre envoie ses données à Santé par rafales, quand tu ouvres l'app Garmin Connect.")
                     .font(FouleeFont.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             Spacer(minLength: 0)
         }

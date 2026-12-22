@@ -72,7 +72,7 @@ struct RecapChangeChip: View {
                 Image(systemName: percent == 0 ? "equal" : (isUp ? FouleeIcon.up : FouleeIcon.down))
             }
             .font(FouleeFont.caption.weight(.bold))
-            .foregroundStyle(isUp ? FouleeColor.success : Color.secondary)
+            .foregroundStyle(isUp ? FouleeColor.success : FouleeColor.secondaryText)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background((isUp ? FouleeColor.success : Color.gray).opacity(0.14), in: Capsule())
@@ -111,9 +111,9 @@ struct RecapDaysView: View {
                             .motionAnimation(.easeOut(duration: 0.6).delay(Double(index) * 0.05), value: isRevealed)
                         Text(day.date.weekdayInitial.uppercased())
                             .font(FouleeFont.caption.weight(.semibold))
-                            .foregroundStyle(isSelected ? ReadablePalette.purpleText : .secondary)
+                            .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
                         Text(day.minutes > 0 ? "\(day.minutes)" : "–")
-                            .font(FouleeFont.caption.monospacedDigit())
+                            .tabularFont(.caption)
                             .foregroundStyle(day.minutes > 0 ? .primary : .tertiary)
                     }
                     .padding(.vertical, 8)
@@ -152,7 +152,7 @@ struct RecapDaysView: View {
             ForEach(Weekday.allCases, id: \.self) { weekday in
                 Text(weekday.shortLabel)
                     .font(FouleeFont.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             ForEach(0..<leading, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
             ForEach(Array(recap.days.enumerated()), id: \.element.id) { index, day in
@@ -162,7 +162,7 @@ struct RecapDaysView: View {
                         .overlay {
                             Text("\(index + 1)")
                                 .scaledSystemFont(size: 10, weight: .semibold, design: .rounded)
-                                .foregroundStyle(isSelected ? ReadablePalette.purpleText : .secondary)
+                                .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
                         }
                         .background {
                             Circle().fill(isSelected ? FouleeColor.accentMid.opacity(0.16) : .clear)

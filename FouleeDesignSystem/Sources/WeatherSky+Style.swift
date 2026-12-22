@@ -8,6 +8,6 @@ extension WeatherSky {
     public var tint: Color {
         if isSunny { return FouleeColor.warning }
         if isWet { return ReadablePalette.blueText }
-        return .secondary
+        return FouleeColor.secondaryText
     }
 }

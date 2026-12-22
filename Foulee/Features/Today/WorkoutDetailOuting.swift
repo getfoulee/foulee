@@ -84,13 +84,13 @@ struct WorkoutDetailOuting: View {
                     Image(systemName: leg.activity.icon)
                         .foregroundStyle(leg.activity.tint)
                     Text("\(leg.activity.label) · \(OutingBreakdown.legText(leg))")
-                        .monospacedDigit()
+                        .tabularFont(.footnote, weight: .semibold)
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
             } else {
                 Text("Glisse le doigt sur la barre pour le détail d'une portion")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2, reservesSpace: true)
@@ -114,9 +114,8 @@ struct WorkoutDetailOuting: View {
                         .font(FouleeFont.headline)
                         .foregroundStyle(share.activity.labelTint)
                     Text(detailText(share))
-                        .font(FouleeFont.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .tabularFont(.footnote)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(share.duration.walkClockText)

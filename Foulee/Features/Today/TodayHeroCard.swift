@@ -223,7 +223,7 @@ struct TodayHeroCard: View {
                     .foregroundStyle(sky.tint)
             }
             Text("\(TemperatureText.figure(celsius: snapshot.weather.temperatureCelsius)) · \(snapshot.weather.condition)")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .font(FouleeFont.footnote)
     }
@@ -353,7 +353,7 @@ extension TodayHeroCard {
 
     fileprivate var bellStyle: some ShapeStyle {
         if remindersBlocked { return AnyShapeStyle(FouleeColor.flame) }
-        return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
+        return notificationsEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(FouleeColor.secondaryText)
     }
 
     fileprivate var bellAccessibilityValue: LocalizedStringResource {
@@ -426,7 +426,7 @@ extension TodayHeroCard {
         } else if let start = snapshot.walkWindowStart, let minutes = minutesUntilWindow, minutes > 0 {
             Text("Créneau à \(start.clockText)")
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 }

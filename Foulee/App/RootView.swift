@@ -46,6 +46,10 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(preferences.themeMode.colorScheme)
+        // The redesign's text (#1409): Encre in DM Sans wherever a view sets
+        // neither, and the level `.primary` and `.tertiary` are drawn from.
+        .foregroundStyle(FouleeColor.ink)
+        .font(FouleeFont.body)
         // Réinitialiser, felt (#1341): the one way back to the onboarding.
         .sensoryFeedback(FouleeHaptic.success, trigger: preferences.hasCompletedOnboarding) { done, now in done && !now }
         .environment(preferences)

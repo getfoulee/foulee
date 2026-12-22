@@ -15,7 +15,7 @@ private struct SectionEyebrow: ViewModifier {
         styled(content)
             .textCase(.uppercase)
             .tracking(wristSize == nil ? 1.2 : 0.6)
-            .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
+            .foregroundStyle(tint.map(AnyShapeStyle.init) ?? FouleeColor.quietText)
     }
 
     @ViewBuilder private func styled(_ content: Content) -> some View {

@@ -289,7 +289,7 @@ struct MetricStatsScreen: View {
                 .lineLimit(1)
             Text(label)
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

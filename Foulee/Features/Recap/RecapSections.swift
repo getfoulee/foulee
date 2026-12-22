@@ -25,7 +25,7 @@ struct RecapHero: View {
                         .scaledNumericFont(size: 22)
                     Text("jours tenus")
                         .font(FouleeFont.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FouleeColor.secondaryText)
                 }
                 // The ring keeps its 104 pt: beyond, « jours tenus » overflowed
                 // it (issue #658). VoiceOver says the whole of it.
@@ -118,7 +118,7 @@ struct RecapComparison: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(recap.period.previous().span)
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -128,7 +128,7 @@ struct RecapComparison: View {
                             .font(FouleeFont.footnote.weight(.semibold))
                         Spacer()
                         Text(row.text(row.now))
-                            .font(FouleeFont.callout.weight(.bold).monospacedDigit())
+                            .tabularFont(.callout, weight: .bold)
                         if remaining(in: row) == nil {
                             RecapChangeChip(old: row.before, new: row.now)
                         }
@@ -152,7 +152,7 @@ struct RecapComparison: View {
     private func caption(for row: Row) -> some View {
         HStack(spacing: 8) {
             Text("Avant : \(row.text(row.before))")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             if let left = remaining(in: row) {
                 Spacer(minLength: 0)
                 Text("Encore \(row.text(left)) pour égaler")
@@ -250,7 +250,7 @@ struct RecapHydration: View {
                     .scaledNumericFont(size: 26)
                 Text("par jour en moyenne")
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
                 Spacer()
                 RecapChangeChip(old: Double(water.previousAverageML), new: Double(water.averageML))
             }
@@ -265,7 +265,7 @@ struct RecapHydration: View {
             .frame(height: 8)
             Text(goalText)
                 .font(FouleeFont.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Hydratation")
@@ -291,8 +291,8 @@ struct RecapSports: View {
                         Text(sport.activity.label)
                             .font(FouleeFont.footnote.weight(.semibold))
                         Text(Self.figures(of: sport).joined(separator: " · "))
-                            .font(FouleeFont.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .tabularFont(.caption)
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     Spacer(minLength: 0)
                 }

@@ -53,7 +53,7 @@ struct TimeWindowPicker: View {
         VStack(alignment: alignment, spacing: 4) {
             Text(label)
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .accessibilityHidden(true)
             // Labelled even though the label is hidden: VoiceOver reads it.
             DatePicker(label, selection: selection, in: range, displayedComponents: .hourAndMinute)

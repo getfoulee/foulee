@@ -27,7 +27,7 @@ struct SettingsRow: View {
                     .foregroundStyle(.primary)
                 Text(summary)
                     .font(FouleeFont.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FouleeColor.secondaryText)
             }
             Spacer(minLength: 0)
             Image(systemName: FouleeIcon.chevron)

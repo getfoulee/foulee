@@ -65,7 +65,7 @@ struct WeatherDetailSheet: View {
             Spacer()
             forecastTimeText
                 .font(FouleeFont.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
             WeatherAttributionView()
                 .padding(.bottom, 8)
         }
@@ -110,7 +110,7 @@ struct WeatherDetailSheet: View {
         VStack(spacing: 16) {
             Image(systemName: FouleeIcon.cloud)
                 .font(.system(size: 44, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FouleeColor.secondaryText)
                 .accessibilityHidden(true)
             DegradedBanner(state: .weather(location: location))
         }
