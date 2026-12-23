@@ -100,6 +100,10 @@ nonisolated public extension GarminSessionSummary {
     static let maximumSteps = 200_000
     static let maximumDistanceMeters = 1_000_000
     static let maximumClimbMeters = 20_000
+    /// The watch thins a route to 64 points (`RouteMath.MAX_POINTS`); twice
+    /// that leaves room for a future watch app, and past it the route is a
+    /// bug that would swell the pending outings kept in `UserDefaults`.
+    static let maximumRoutePoints = 128
 
     /// Tolerant decoder for a raw Connect IQ message, in the manner of
     /// `GarminDailySnapshot.decode`:
@@ -113,8 +117,8 @@ nonisolated public extension GarminSessionSummary {
     /// - an unknown `sport` → walking, the phone's own default;
     /// - missing or non-numeric metric → 0, negative → 0; a `duration` past
     ///   the wall clock is cut to it;
-    /// - a malformed `route` costs the map, never the outing: it is dropped
-    ///   whole.
+    /// - a malformed `route`, or one longer than `maximumRoutePoints`, costs
+    ///   the map, never the outing: it is dropped whole.
     static func decode(_ message: Any, now: Date) -> GarminSessionSummary? {
         guard let fields = message as? [AnyHashable: Any],
               fields[Key.type] as? String == messageType,
@@ -157,7 +161,8 @@ nonisolated public extension GarminSessionSummary {
     /// Pairs of fixed-point degrees, each on the globe; anything else is no
     /// route at all, rather than a line through a point nobody walked.
     private static func route(_ value: Any?) -> [Coordinate] {
-        guard let flat = value as? [Any], flat.count.isMultiple(of: 2) else { return [] }
+        guard let flat = value as? [Any], flat.count.isMultiple(of: 2),
+              flat.count <= 2 * maximumRoutePoints else { return [] }
         let degrees = flat.compactMap { ConnectIQField.finiteDouble($0) }.map { $0 / routeScale }
         guard degrees.count == flat.count else { return [] }
         let points = stride(from: 0, to: degrees.count, by: 2).map {
