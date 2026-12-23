@@ -5,17 +5,38 @@ import SwiftUI
 /// (#1416, #1420): the Bilan's totals, a session's figures under its banner.
 /// One under the other at the accessibility sizes, where a third of the width
 /// cut the figures past reading.
+///
+/// The row shares one size (#1459): the largest of `valueStyles` at which
+/// every figure fits, rather than each figure shrinking on its own, which
+/// made one look bigger than its neighbours for no reason. When even the
+/// smallest is too wide, the figures go two to a row.
 struct FigureColumns<Content: View>: View {
     @ViewBuilder var content: Content
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The value's sizes, largest first.
+    private static var valueStyles: [Font.TextStyle] { [.title2, .title3, .headline] }
+
     var body: some View {
-        AdaptiveStack(
-            stacked: VStackLayout(alignment: .leading, spacing: 12),
-            regular: HStackLayout(alignment: .top, spacing: 12)
-        ) {
-            content
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 12) { content }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                ForEach(Self.valueStyles, id: \.self) { style in
+                    HStack(alignment: .top, spacing: 12) { content }
+                        .environment(\.figureValueStyle, style)
+                }
+                ColumnsLayout(columns: 2, spacing: 12) { content }
+                    .environment(\.figureValueStyle, .title3)
+            }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The size `FigureColumns` gives its row's values.
+    @Entry var figureValueStyle: Font.TextStyle = .title2
 }
 
 /// One figure of `FigureColumns`: « 38,6 km » over « À pied », read by
@@ -28,10 +49,12 @@ struct FigureColumn: View {
     var spokenCaption: Text?
     var spokenValue: String?
 
+    @Environment(\.figureValueStyle) private var valueStyle
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .tabularFont(.title2, weight: .bold)
+                .tabularFont(valueStyle, weight: .bold)
                 .foregroundStyle(FouleeColor.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

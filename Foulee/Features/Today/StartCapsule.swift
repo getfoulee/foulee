@@ -19,12 +19,20 @@ struct StartCapsule: View {
                 StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
                 RoundActionButton(label: "Sur l'iPhone", systemImage: FouleeIcon.phone, size: .regular, action: onStart)
             } else {
-                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: FouleeIcon.play, action: onStart)
+                PrimaryButton(title: sport.startTitle, systemIcon: FouleeIcon.play, action: onStart)
             }
         }
         .padding(8)
         .fouleeGlass(cornerRadius: 34)
         .screenColumn()
         .padding(.bottom, 8)
+    }
+}
+
+extension SessionActivity {
+    /// « Démarrer · Marche », the home's main button: a no-break space before
+    /// the dot, so a second line never starts with « · Marche » (#1459).
+    var startTitle: LocalizedStringResource {
+        "Démarrer\u{00A0}· \(label)"
     }
 }
