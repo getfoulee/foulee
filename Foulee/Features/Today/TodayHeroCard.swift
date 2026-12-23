@@ -107,8 +107,10 @@ struct TodayHeroCard: View {
                 // « Démarrer » whatever the day (#1305): « Repartir » claimed an
                 // outing the goal alone does not prove.
                 PrimaryButton(title: sport.startTitle, systemIcon: FouleeIcon.play, action: onStart)
-                reminderMenu
             }
+            // Beside every main button (ADR 0035, D2; #1472): with a watch
+            // too, « Plus tard » and the switch have no other home.
+            reminderMenu
         }
     }
 
