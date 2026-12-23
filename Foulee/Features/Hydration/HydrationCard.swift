@@ -91,7 +91,7 @@ struct HydrationCard: View {
         Button { onDrink(glassML) } label: {
             Label("J'ai bu", systemImage: FouleeIcon.water)
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(FouleeColor.onSignal)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(FouleeColor.water, in: Capsule())

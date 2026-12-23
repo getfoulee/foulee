@@ -43,24 +43,16 @@ struct HydrationActionToast: View {
                     Label(message, systemImage: isError ? FouleeIcon.warning : FouleeIcon.done)
                     if let undo {
                         Button("Annuler") { take(back: undo) }
-                            .font(FouleeFont.footnote.weight(.bold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(.white.opacity(0.22), in: Capsule())
-                            .buttonStyle(.pressable)
+                            .toastAction()
                             .accessibilityLabel("Annuler ce verre")
                     }
                     if let remedy {
                         Button { openURL(remedy.url) } label: { Text(verbatim: remedy.title) }
-                            .font(FouleeFont.footnote.weight(.bold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(.white.opacity(0.22), in: Capsule())
-                            .buttonStyle(.pressable)
+                            .toastAction()
                     }
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(FouleeColor.onSignal)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(tint, in: Capsule())
@@ -142,5 +134,18 @@ struct HydrationActionToast: View {
                 self.remedy = nil
             }
         }
+    }
+}
+
+private extension View {
+    /// A button inside the toast. A ring rather than a lighter fill: its word
+    /// stays on the toast's own colour, at the contrast `onSignal` is
+    /// checked for (#1460).
+    func toastAction() -> some View {
+        font(FouleeFont.footnote.weight(.bold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .overlay(Capsule().strokeBorder(FouleeColor.onSignal.opacity(0.6), lineWidth: 1))
+            .buttonStyle(.pressable)
     }
 }
