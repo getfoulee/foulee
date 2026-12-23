@@ -15,7 +15,7 @@ struct WidgetSnapshotDayTests {
         #expect(decoded.walkWindowMinutes == nil)
         #expect(decoded.weatherText == nil)
         #expect(decoded.weatherSky == nil)
-        #expect(decoded.walkWindowStart(on: .now) == nil)
+        #expect(decoded.walkWindowStart(on: referenceNoon) == nil)
         #expect(decoded.startActivity == nil)
     }
 

@@ -8,8 +8,8 @@ struct RouteSegmentTests {
     private func session(_ activity: RecordedActivity) -> WorkoutSummary {
         WorkoutSummary(
             id: UUID(),
-            startedAt: .now,
-            endedAt: .now,
+            startedAt: referenceNoon,
+            endedAt: referenceNoon,
             durationSeconds: 0,
             distanceKm: 0,
             activeCalories: 0,

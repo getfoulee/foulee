@@ -4,7 +4,7 @@ import Testing
 
 @Suite("WidgetSnapshot")
 struct WidgetSnapshotTests {
-    private let today = Calendar.current.startOfDay(for: .now)
+    private let today = Calendar.current.startOfDay(for: referenceNoon)
 
     /// The app group as the app left it: counters already merged, and how much
     /// of them the widget process cannot re-measure travelling alongside (#214).
@@ -282,7 +282,7 @@ struct WidgetSnapshotTests {
         // exact #189 symptom — for the one render before the app or a
         // background wake republishes. So absence means "unrecorded", and this
         // snapshot keeps the rule it was written under: max against the total.
-        let day = Calendar.current.startOfDay(for: .now).timeIntervalSinceReferenceDate
+        let day = today.timeIntervalSinceReferenceDate
         let json = """
         {"steps":9000,"stepsGoal":6000,"minutes":44,"minutesGoal":20,\
         "distanceKm":7.0,"calories":260,"streak":3,"waterML":500,\
@@ -306,7 +306,7 @@ struct WidgetSnapshotTests {
         // The counterpart, and why the two cases need distinct encodings: the
         // same totals, the same live 0, but written by a build that *did* look
         // and found nothing lifted. Here the fall is real and must show.
-        let day = Calendar.current.startOfDay(for: .now).timeIntervalSinceReferenceDate
+        let day = today.timeIntervalSinceReferenceDate
         let json = """
         {"steps":9000,"stepsGoal":6000,"minutes":44,"minutesGoal":20,\
         "distanceKm":7.0,"calories":260,"streak":3,"waterML":500,\

@@ -6,15 +6,16 @@ import Testing
 /// Garmin day can silently be counted twice, replaced by a stale aggregate, or
 /// resurrected the morning after.
 ///
-/// Every case runs against a fixed `now` (local noon today) so the day-stamp
+/// Every case runs against a fixed `now` (local noon, `referenceNoon`) so the day-stamp
 /// assertions can't flake near midnight, and the merge takes `now` as a
 /// parameter precisely so they can.
 @Suite("Garmin Connect IQ overlay")
 struct GarminSnapshotOverlayTests {
     private let calendar = Calendar.current
 
-    /// Local noon today — far from both midnight boundaries.
-    private var now: Date { calendar.startOfDay(for: .now).addingTimeInterval(12 * 60 * 60) }
+    /// Local noon on a plain day — far from both midnight boundaries, and
+    /// read once: a computed `now` could change day between two reads.
+    private let now = referenceNoon
 
     /// A watch snapshot assembled `minutesAgo` before `now`, or on another day
     /// when `daysAgo` is given.

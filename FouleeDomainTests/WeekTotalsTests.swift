@@ -14,7 +14,7 @@ struct WeekTotalsTests {
 
     /// 2024-05-27 was a Monday.
     private func day(_ offset: Int) -> Date {
-        calendar.date(byAdding: .day, value: offset, to: Date(timeIntervalSince1970: 1_716_768_000)) ?? .now
+        calendar.date(byAdding: .day, value: offset, to: Date(timeIntervalSince1970: 1_716_768_000)) ?? referenceNoon
     }
 
     @Test("Monday is day one of the week, Sunday day seven", arguments: [(0, 1), (3, 4), (6, 7)])

@@ -10,7 +10,7 @@ import Testing
 /// which therefore must never be able to take a snapshot down with it.
 @Suite("WidgetSnapshot activity mode")
 struct WidgetSnapshotActivityModeTests {
-    private let today = Calendar.current.startOfDay(for: .now)
+    private let today = Calendar.current.startOfDay(for: referenceNoon)
 
     private func snapshot(day: Date?) -> WidgetSnapshot {
         WidgetSnapshot(
