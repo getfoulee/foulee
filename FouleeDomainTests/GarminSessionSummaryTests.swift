@@ -111,6 +111,15 @@ struct GarminSessionSummaryTests {
         #expect(try #require(Self.decode(Self.message())).route.isEmpty)
     }
 
+    @Test("A route past the ceiling costs the map, never the outing")
+    func oversizedRoute() throws {
+        let point = [4_884_000, 235_000]
+        let atCeiling = try #require(Self.decode(Self.message(["route": Array(repeating: point, count: 128).flatMap(\.self)])))
+        #expect(atCeiling.route.count == 128)
+        let past = try #require(Self.decode(Self.message(["route": Array(repeating: point, count: 129).flatMap(\.self)])))
+        #expect(past.route.isEmpty)
+    }
+
     @Test("A summary stored before routes existed still reads back")
     func storedWithoutRoute() throws {
         let stored = Data("""
