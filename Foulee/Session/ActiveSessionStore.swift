@@ -27,6 +27,9 @@ final class ActiveSessionStore {
 
     private(set) var state: State = .idle
     private(set) var lastError: FailureNotice?
+    /// Santé is writing the outing, at the end or on « Réessayer » (#1448):
+    /// « OK » and « Réessayer » wait for its answer.
+    private(set) var isSaving = false
     /// What the finished outing has best, once Santé has it (issue #531).
     private(set) var highlight: SessionHighlight?
 
@@ -219,16 +222,26 @@ final class ActiveSessionStore {
         // Before the save: the workout it writes wakes the Health observer,
         // which must find the outing already told by the end screen (#529).
         sessionNotifications.recordedHere(recorded.startedAt, recorded.endedAt ?? date.now)
-        await save(recorded)
+        let saved = await save(recorded)
         await endLiveActivity(with: session)
         // After the first session (#757).
         _ = await FouleeLog.session.fallback("autorisation des notifications") { try await notifications.requestAuthorization() }
+        if saved { await landed(recorded) }
+    }
 
+    /// « Réessayer » after a failed save (#1448): the outing is still held
+    /// here, so it is written again rather than lost with the screen.
+    func retrySave() async {
+        guard case .finished(let recorded) = state, lastError != nil, !isSaving else { return }
+        if await save(recorded) { await landed(recorded) }
+    }
+
+    /// The outing is in Santé: the widgets and its best follow.
+    private func landed(_ recorded: SessionRecord) async {
         // Today's walk just landed in HealthKit — push the streak +
         // exercise-minute widgets to refresh right away rather than
         // waiting for the next tick; the water widget has nothing new (#787).
         for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
-        // Read back from Santé: an outing that failed to save shows none.
         let readBack = { [healthWorkouts] in try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack) }
         if let workouts = await FouleeLog.session.fallback("relecture", readBack) {
             let end = recorded.endedAt ?? date.now
@@ -257,6 +270,7 @@ final class ActiveSessionStore {
         route = []
         state = .idle
         lastError = nil
+        isSaving = false
         highlight = nil
         tellWatch()
     }
@@ -330,16 +344,16 @@ final class ActiveSessionStore {
         }
     }
 
-    private func runOrTrap<T: Sendable>(
-        _ step: FailureNotice.Step,
-        isOuting: Bool,
-        _ body: () async throws -> T
-    ) async -> T? {
+    /// The single error boundary: a failure is kept as `lastError`, cleared
+    /// by the next attempt.
+    private func runOrTrap(_ step: FailureNotice.Step, isOuting: Bool, _ body: () async throws -> Void) async -> Bool {
+        lastError = nil
         do {
-            return try await body()
+            try await body()
+            return true
         } catch {
             lastError = FailureNotice(step, error: error, isOuting: isOuting)
-            return nil
+            return false
         }
     }
 }
@@ -348,17 +362,19 @@ final class ActiveSessionStore {
 
 extension ActiveSessionStore {
     /// The session's builder saves the outing; without a session, the outing
-    /// is saved here (#729).
-    private func save(_ recorded: SessionRecord) async {
+    /// is saved here (#729). A failed session discards itself, so a retry
+    /// finds none and saves here. `true` once Santé has the outing.
+    private func save(_ recorded: SessionRecord) async -> Bool {
+        isSaving = true
+        defer { isSaving = false }
         await sessionOpening?.value
         sessionOpening = nil
         let savedBySession = await FouleeLog.session.fallback("session iPhone non terminée, enregistrement sans elle") {
             try await workoutSession.finish(recorded)
         } ?? false
-        if !savedBySession {
-            await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
-                try await healthWorkouts.saveWorkout(recorded)
-            }
+        if savedBySession { return true }
+        return await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
+            try await healthWorkouts.saveWorkout(recorded)
         }
     }
 

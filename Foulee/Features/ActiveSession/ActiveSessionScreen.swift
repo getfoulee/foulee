@@ -114,15 +114,16 @@ struct ActiveSessionScreen: View {
             walkBody(session: session, paused: true)
         case .stopping(let session):
             // The figures stay while Santé saves, the commands no longer
-            // answer (#1003).
-            walkBody(session: session, paused: true)
+            // answer (#1003), and the title says so rather than « En pause »
+            // (#1448).
+            walkBody(session: session, paused: true, stopping: true)
                 .disabled(true)
         case .finished(let session):
             finishedBody(session: session)
         }
     }
 
-    private func walkBody(session: SessionRecord, paused: Bool) -> some View {
+    private func walkBody(session: SessionRecord, paused: Bool, stopping: Bool = false) -> some View {
         let figures = LiveFigures(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
         return VStack(spacing: 0) {
             HStack(spacing: LiveSessionLayout.spacing) {
@@ -131,7 +132,7 @@ struct ActiveSessionScreen: View {
                 // and the controls' labels off the bottom.
                 ScrollView {
                     VStack(spacing: 0) {
-                        LiveSessionHeader(session: session, paused: paused) {
+                        LiveSessionHeader(session: session, paused: paused, stopping: stopping) {
                             await store.cancel()
                             onCancel()
                         }
@@ -172,7 +173,7 @@ struct ActiveSessionScreen: View {
                         .padding(.trailing, 20)
                 }
             }
-            controls(paused: paused)
+            controls(paused: paused, stopping: stopping)
                 .padding(.top, 16)
                 .padding(.bottom, isShort ? 8 : 24)
         }
@@ -216,10 +217,11 @@ struct ActiveSessionScreen: View {
 /// The control row. In an extension so the screen's own type body stays
 /// inside the length budget.
 private extension ActiveSessionScreen {
-    func controls(paused: Bool) -> some View {
+    func controls(paused: Bool, stopping: Bool) -> some View {
         // The label follows the store's state, which a Siri or Lock Screen
         // pause changes too (#1317): the row always shows the confirmed one.
-        LiveSessionControls(pause: .toggle(isPaused: paused)) {
+        // Stopping, there is nothing left to pause (#1448).
+        LiveSessionControls(pause: stopping ? .none : .toggle(isPaused: paused)) {
             // `stop()` acts once (#1003): the row is disabled while it saves.
             await store.stop()
             return true
@@ -244,7 +246,9 @@ private extension ActiveSessionScreen {
             goal: goalDay.map { FinishedOutingGoal(day: $0, outingElapsed: session.elapsed) },
             highlight: store.highlight,
             lastError: store.lastError,
+            isSaving: store.isSaving,
             onSeeDetail: { onSeeDetail(session) },
+            onRetry: { Task { await store.retrySave() } },
             onFinish: { onDismiss(session) }
         )
     }
