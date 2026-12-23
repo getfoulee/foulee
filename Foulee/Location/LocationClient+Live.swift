@@ -19,8 +19,18 @@ private final class LocationBridge: NSObject, CLLocationManagerDelegate {
 
     var access: Access { manager.authorizationStatus.access }
 
+    /// How old a fix may be and still serve the weather card (#1478): a
+    /// kilometre is all the forecast needs, and the forecast itself is cached
+    /// for thirty minutes (ADR 0031 D2).
+    private static let reusableFixAge: TimeInterval = 15 * 60
+
     func currentLocation() async -> Coordinate? {
         guard manager.authorizationStatus.allowsLocation else { return nil }
+        // The last fix, when recent: every home refresh asks for the
+        // position, and a new request wakes the radios, sometimes the GPS.
+        if let last = manager.location, -last.timestamp.timeIntervalSinceNow < Self.reusableFixAge {
+            return Coordinate(last.coordinate)
+        }
         return await withCheckedContinuation { continuation in
             // A second request can arrive before CoreLocation answers the first
             // (e.g. a HealthKit observer triggers a refresh mid-fetch). Resume
