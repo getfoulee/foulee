@@ -46,12 +46,13 @@ extension ActiveSessionStore {
     /// The route is thinned and the snapshot encoded off the main actor
     /// (#786): every few seconds, over a route of thousands of points. A
     /// change of phase told meanwhile is newer, and the wrist keeps the
-    /// newest.
+    /// newest. Nothing is built for a wrist that does not listen (#1480).
     func tellWatchIfDue() async {
         guard let last = lastWatchUpdateAt else { return tellWatch() }
         let now = date.now
         guard now.timeIntervalSince(last) >= Self.watchInterval, let (session, phase) = watchPhase else { return }
         lastWatchUpdateAt = now
+        guard watchLive.isListening() else { return }
         await Self.retell(session: session, phase: phase, route: route, at: now, to: watchLive)
     }
 

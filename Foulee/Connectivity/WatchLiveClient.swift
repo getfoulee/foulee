@@ -14,12 +14,16 @@ nonisolated struct WatchLiveClient: Sendable {
     /// The same phase retold with fresh figures (#1039): live only, the
     /// context left as it is.
     var retell: @Sendable (SessionSnapshot) -> Void = { _ in }
+    /// Whether a wrist listens right now (#1480): without one, the retold
+    /// snapshot is not even built.
+    var isListening: @Sendable () -> Bool = { true }
 }
 
 nonisolated extension WatchLiveClient: DependencyKey {
     static let liveValue = WatchLiveClient(
         publish: { PhoneWatchSync.shared.publish(session: $0) },
-        retell: { PhoneWatchSync.shared.send(session: $0) }
+        retell: { PhoneWatchSync.shared.send(session: $0) },
+        isListening: { PhoneWatchSync.isWristReachable }
     )
     static let previewValue = WatchLiveClient { _ in }
     static let testValue = previewValue

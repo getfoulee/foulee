@@ -122,6 +122,9 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
     /// When a snapshot last went to the phone; nil until the first (issue #278).
     @ObservationIgnored var lastMirrorSendAt: Date?
+    /// No phone mirrors this leg (#1480): iOS refused the offer, or the last send failed.
+    @ObservationIgnored var isMirrorRefused = false
+    @ObservationIgnored var isMirrorUnheard = false
     /// The wearer's recent speed, smoothed (issue #300).
     @ObservationIgnored var paceEstimator = PaceEstimator()
     /// The outing's distance over time, to check a run's pace (issue #390).
@@ -332,7 +335,7 @@ final class WatchWorkoutStore: NSObject {
     ) async {
         if let outing { outingID = outing }
         sessionHandle = handle
-        lastMirrorSendAt = nil
+        (lastMirrorSendAt, isMirrorRefused, isMirrorUnheard) = (nil, false, false)
         paceEstimator = PaceEstimator(startingAt: start)
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()

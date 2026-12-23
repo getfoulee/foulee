@@ -76,8 +76,11 @@ extension WatchWorkoutStore {
         do {
             // Bounded (#1007): a change of sport awaits it, and `stop()` the change.
             try await bounded(Self.sideDeadline) { try await startMirroring() }
+            isMirrorRefused = false
             FouleeLog.session.notice("miroir offert à l'iPhone")
         } catch {
+            // Nothing to build the snapshots for until the next leg (#1480).
+            isMirrorRefused = true
             FouleeLog.session.error(
                 "miroir refusé : \(error.localizedDescription, privacy: .public)"
             )

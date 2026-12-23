@@ -14,6 +14,7 @@ struct ActiveSessionStoreWatchTests {
     private func withStore(
         now: LockedRef<Date>? = nil,
         retold: LockedRef<[SessionSnapshot]> = LockedRef([]),
+        listening: Bool = true,
         _ body: (ActiveSessionStore, LockedRef<[SessionSnapshot?]>) async throws -> Void
     ) async throws {
         let told = LockedRef<[SessionSnapshot?]>([])
@@ -25,7 +26,8 @@ struct ActiveSessionStoreWatchTests {
             $0.continuousClock = TestClock()
             $0.watchLive = WatchLiveClient(
                 publish: { told.set(told.value + [$0]) },
-                retell: { retold.set(retold.value + [$0]) }
+                retell: { retold.set(retold.value + [$0]) },
+                isListening: { listening }
             )
         } operation: {
             try await body(ActiveSessionStore(), told)
@@ -85,6 +87,22 @@ struct ActiveSessionStoreWatchTests {
             #expect(told.value.count == 1)
             #expect(retold.value.count == 1)
             #expect(retold.value.first?.sentAt == now.value)
+        }
+    }
+
+    /// No Apple Watch, or Foulée closed on it (#1480): the route is not
+    /// thinned nor the snapshot built every few seconds for nobody.
+    @Test("Nothing is retold to a wrist that does not listen")
+    func nothingForAnAbsentWrist() async throws {
+        let now = LockedRef(frozen)
+        let retold = LockedRef<[SessionSnapshot]>([])
+        try await withStore(now: now, retold: retold, listening: false) { store, told in
+            store.start()
+            now.set(frozen.addingTimeInterval(ActiveSessionStore.watchInterval))
+            await store.tellWatchIfDue()
+            #expect(retold.value.isEmpty)
+            // A change of phase still goes to the context, for later.
+            #expect(told.value.count == 1)
         }
     }
 
