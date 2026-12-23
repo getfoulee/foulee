@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The last outing on the home (#1208, #1415): the illustration of the sport
 /// it was — never the sport about to start — with « DERNIÈRE SORTIE »,
-/// « Vélo » and « 25,4 km · 1 h 08 » laid over it. An outing that changed
+/// « Vélo » and « Ce matin · 25,4 km · 1 h 08 » laid over it. An outing that changed
 /// sport shows the sport done longest and names them all; its route, its
 /// portions and their glyphs are in its detail, which a tap opens in a sheet
 /// of its own (#1312).
@@ -38,9 +38,13 @@ struct LastOutingCard: View {
         .accessibilityHint("Ouvre son détail")
     }
 
-    /// « 25,4 km · 1 h 08 »: the sport's first figure (#905), then the time.
+    /// « Ce matin · 25,4 km · 1 h 08 »: when (#1473), so an outing three
+    /// weeks old does not pass for this morning's, the sport's first figure
+    /// (#905), then the time.
     private var figures: String {
-        (SessionFigures.headline(of: outing).prefix(1).map(\.text) + [durationText(minutes: minutes)])
+        ([OutingMoment.text(of: outing.startedAt, now: date.now)]
+            + SessionFigures.headline(of: outing).prefix(1).map(\.text)
+            + [durationText(minutes: minutes)])
             .joined(separator: " · ")
     }
 
