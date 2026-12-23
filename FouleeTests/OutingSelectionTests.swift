@@ -53,7 +53,7 @@ struct OutingSelectionTests {
         components.day = 27
         components.hour = 20
         components.minute = 5
-        let date = Calendar.current.date(from: components) ?? .now
+        let date = Calendar.current.date(from: components) ?? referenceNoon
         #expect(date.clockText == "20:05")
     }
 

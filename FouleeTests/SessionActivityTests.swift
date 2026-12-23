@@ -101,6 +101,6 @@ struct SessionActivityTests {
 
     @Test("A session defaults to walking when no activity is given")
     func defaultsToWalking() {
-        #expect(SessionRecord(startedAt: .now).activity == .walking)
+        #expect(SessionRecord(startedAt: referenceNoon).activity == .walking)
     }
 }

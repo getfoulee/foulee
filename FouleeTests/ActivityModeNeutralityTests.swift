@@ -92,7 +92,7 @@ struct ActivityModeNeutralityTests {
         let windows = LockedRef<[Int]>([])
         let history = StreakTestSupport.windowed { StreakTestSupport.walkedDays(Self.walkedOffsets) }
         return await withDependencies {
-            $0.date = .constant(.now)
+            $0.date = .constant(referenceNoon)
             $0.healthMetrics.dailyMinutes = { daysBack in
                 windows.set(windows.value + [daysBack])
                 return try await history(daysBack)
