@@ -75,10 +75,16 @@ final class WatchRouteStore {
                 FouleeLog.route.notice("tracé : position refusée")
                 return
             }
+            // Kept a few at a time (#1481); a stopped outing needs no journal.
+            var pending: [CLLocation] = []
             for await fix in source.updates() {
                 self?.locations.append(fix)
-                journal?.append(fix, to: outing)
                 self?.onFix?(fix)
+                pending.append(fix)
+                guard pending.count >= RouteJournal.batchSize else { continue }
+                let batch = pending
+                pending = []
+                await journal?.write(batch, to: outing)
             }
         }
     }
