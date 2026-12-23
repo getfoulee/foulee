@@ -75,10 +75,7 @@ struct StrengthExerciseSheet: View {
     @ViewBuilder
     private var chart: some View {
         if loaded.count < 2 {
-            ContentUnavailableView {
-                Label("Encore une séance pour voir ta progression", systemImage: FouleeIcon.record)
-                    .font(FouleeFont.headline)
-            }
+            EmptyState(systemImage: FouleeIcon.record, title: Text("Encore une séance pour voir ta progression"))
         } else {
             loadChart
         }

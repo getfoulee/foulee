@@ -178,9 +178,11 @@ struct RecapScreen: View {
             // Merging or separating closes the detail on the Bilan, read
             // again with the outing changed (#552).
             .navigationDestination(for: WorkoutSummary.self) { outing in
-                WorkoutDetailSheet(summary: outing, merging: store.mergeOptions(for: outing) { path = [] }) {
-                    Task { await reload() }
-                }
+                WorkoutDetailSheet(
+                    summary: outing,
+                    merging: store.mergeOptions(for: outing) { path = [] },
+                    onDeleted: { Task { await reload() } }
+                )
             }
         }
         .onChange(of: content?.outings, initial: true) { openPendingOuting() }
@@ -391,17 +393,15 @@ private struct RecapContent: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label { Text(emptyTitle) } icon: { Image(systemName: ActivityGlyph.walk) }
-        } description: {
-            Text(isInProgress
+        EmptyState(
+            systemImage: ActivityGlyph.walk,
+            title: Text(emptyTitle),
+            message: Text(isInProgress
                 ? "Une séance, même courte, et ton bilan prend vie, jour après jour."
                 : isWeek
                     ? "Rien n'a été enregistré dans Santé cette semaine-là."
                     : "Rien n'a été enregistré dans Santé ce mois-là.")
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        )
         .fouleeGlass()
     }
 

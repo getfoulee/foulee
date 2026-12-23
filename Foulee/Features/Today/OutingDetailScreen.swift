@@ -41,9 +41,12 @@ struct OutingDetailScreen: View {
         NavigationStack {
             Group {
                 if let outing {
-                    WorkoutDetailSheet(summary: outing, merging: store.mergeOptions(for: outing, onChange: onClose)) {
-                        Task { await store.reload() }
-                    }
+                    WorkoutDetailSheet(
+                        summary: outing,
+                        merging: store.mergeOptions(for: outing, onChange: onClose),
+                        onDeleted: { Task { await store.reload() } },
+                        onClose: onClose
+                    )
                 } else if isMissing {
                     missing
                 } else {
@@ -51,10 +54,11 @@ struct OutingDetailScreen: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Fermer", systemImage: FouleeIcon.close, action: onClose)
-                }
+            // The detail draws its own corners (#1465); the wait and the
+            // missing session take the sheets' round « × ».
+            .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .topTrailing) {
+                if outing == nil { SheetCloseButton(action: onClose) }
             }
         }
         .presentationBackground { SheetBackground() }
@@ -62,11 +66,12 @@ struct OutingDetailScreen: View {
     }
 
     private var missing: some View {
-        ContentUnavailableView {
-            Label("Séance pas encore dans Santé", systemImage: FouleeIcon.heart)
-        } description: {
-            Text("Rouvre-la depuis l'accueil dans un instant.")
-        }
+        EmptyState(
+            systemImage: FouleeIcon.heart,
+            title: Text("Séance pas encore dans Santé"),
+            message: Text("Rouvre-la depuis l'accueil dans un instant.")
+        )
+        .frame(maxHeight: .infinity)
     }
 
     /// The session that just finished, once a read of the home has it.

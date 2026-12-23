@@ -306,15 +306,13 @@ private extension MetricStatsScreen {
     /// Says why the chart is empty and what to try (#369), rather than a bare
     /// « Aucune donnée ».
     var emptyChart: some View {
-        ContentUnavailableView {
-            Label("Pas encore de données", systemImage: metric.glyph)
-        } description: {
-            if store.shownRange == .today {
-                Text("Rien n'est encore enregistré aujourd'hui. Choisis une autre période pour voir tes jours passés.")
-            } else {
-                Text(verbatim: DegradedState.noData.message)
-            }
-        } actions: {
+        EmptyState(
+            systemImage: metric.glyph,
+            title: Text("Pas encore de données"),
+            message: store.shownRange == .today
+                ? Text("Rien n'est encore enregistré aujourd'hui. Choisis une autre période pour voir tes jours passés.")
+                : Text(verbatim: DegradedState.noData.message)
+        ) {
             // A past period with nothing in it is the one hint of a refused
             // read: HealthKit never says so (issue #611). Today is just early.
             if store.shownRange != .today, let remedy = DegradedState.noData.remedy {

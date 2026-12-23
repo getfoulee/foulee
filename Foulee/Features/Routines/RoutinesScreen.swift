@@ -49,11 +49,11 @@ struct RoutinesScreen: View {
 
     /// Every routine deleted (#917): what they are for, and the way to make one.
     private var empty: some View {
-        ContentUnavailableView {
-            Label("Aucune routine", systemImage: ActivityGlyph.strength)
-        } description: {
-            Text("Prépare une séance de renfo ou des intervalles : ta montre te guidera.")
-        } actions: {
+        EmptyState(
+            systemImage: ActivityGlyph.strength,
+            title: Text("Aucune routine"),
+            message: Text("Prépare une séance de renfo ou des intervalles : ta montre te guidera.")
+        ) {
             NewRoutineButtons { editing = $0 }
                 .buttonStyle(.borderedProminent)
         }
