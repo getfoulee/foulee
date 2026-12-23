@@ -230,6 +230,10 @@ home back after a minute without news (fifteen when paused), or at once with
 - A session shows its duration first, « Pause » in Soleil on the left and the held « Arrêter » apart on the right. Its end and its detail open on the sport's illustration with the duration large, like the Bilan's banner.
 - The widgets and the Live Activity sit on Encre; the Lock Screen's « Pause » / « Reprendre » is a Soleil disc. The shared pictures are set in DM Sans, with the same content and privacy settings.
 
+**The audit of 23/12/2026** (on v1.73.0):
+- When Santé refuses an iPhone outing, the end screen keeps it: « Réessayer » becomes the main button, the celebration, the goal card and « Voir le détail » are hidden until Santé has it, and « OK » asks « Abandonner cette sortie ? » (« séance » indoors) first. While the outing is being saved the title says « Enregistrement… » and « OK » waits, as on the watch ([ADR 0029](docs/adr/0029-seances-fiables.md) D9).
+- A glass Santé refused says so on the home card (« Verre non enregistré dans Santé. ») with « Ouvrir Santé », and the reason goes to the `background` log category for a diagnostics report.
+
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
 « Ouvrir Santé » or « Ouvrir les réglages ». A watch outing warns at 10 %
@@ -661,7 +665,7 @@ secrets the workflows need.
   | Go on after a pause | **Reprendre** | « Repartir », « Poursuivre » |
   | Start | **Démarrer** | « Repartir » |
   | Stop recording | **Arrêter**; the summary closes with **OK** | « Terminer » after stopping |
-  | Drop a session not yet saved | **Annuler la séance** | « Supprimer » (reserved for deleting from Santé) |
+  | Drop a session not yet saved | **Annuler la séance**; an iPhone outing Santé refused is dropped with **Abandonner** | « Supprimer » (reserved for deleting from Santé) |
   | A glass logged | **Verre noté : +250 ml** | « C'est noté », « Verre enregistré », « mL » |
   | How fresh a figure is | **il y a 3 min** | « MAJ », « Relevé il y a » |
   | Statistics | **Statistiques** | « STATS », « Auj. » |

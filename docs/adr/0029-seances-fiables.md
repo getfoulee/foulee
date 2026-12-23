@@ -1,7 +1,7 @@
 # ADR 0029 — Des séances fiables : un seul arrêt, rien de perdu, tout borné
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : épic [#1002](https://github.com/getfoulee/foulee/issues/1002) — [#1003](https://github.com/getfoulee/foulee/issues/1003) à [#1016](https://github.com/getfoulee/foulee/issues/1016), [#1096](https://github.com/getfoulee/foulee/issues/1096)
+- **Issues** : épic [#1002](https://github.com/getfoulee/foulee/issues/1002) — [#1003](https://github.com/getfoulee/foulee/issues/1003) à [#1016](https://github.com/getfoulee/foulee/issues/1016), [#1096](https://github.com/getfoulee/foulee/issues/1096) ; D9 : épic [#1447](https://github.com/getfoulee/foulee/issues/1447) — [#1448](https://github.com/getfoulee/foulee/issues/1448), [#1449](https://github.com/getfoulee/foulee/issues/1449)
 - **Complète** : ADR 0003 (séance partagée iPhone et montre), ADR 0011 (sorties coupées en deux, reprise de la séance), ADR 0014 (fiabilité et diagnostics), ADR 0028 (renfo en salle)
 
 ## Contexte
@@ -49,6 +49,14 @@ L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins
 ### D8 — Un repli laisse une trace (#1014)
 
 - `Logger.fallback(_:_:)` remplace les `try?` du store de séance iPhone et des annonces de sortie. Il rend `nil` comme avant, mais écrit dans la catégorie `session` quelle étape a échoué et pourquoi. Aucune valeur de santé ni position n'est journalisée (ADR 0014).
+
+### D9 — L'iPhone garde une sortie que Santé a refusée (audit du 23/12/2026, épic [#1447](https://github.com/getfoulee/foulee/issues/1447))
+
+- `ActiveSessionStore` garde le `SessionRecord` tant que Santé ne l'a pas. Sur l'écran de fin, « Réessayer » devient le bouton principal et réécrit la sortie, une tentative à la fois, avec les mêmes mots que la montre (#1448).
+- Tant que Santé n'a pas la sortie, la célébration, la carte d'objectif et « Voir le détail » sont masqués : l'écran ne félicite pas et ne mène pas au détail « Séance pas encore dans Santé ».
+- « OK » après un échec demande d'abord « Abandonner cette sortie ? » (« séance » hors extérieur), « Elle ne sera pas dans Santé. », avec « Abandonner » et « Réessayer ». Pendant l'enregistrement, « OK » et « Voir le détail » attendent, comme « OK » sur la montre ; le titre dit « Enregistrement… » au lieu de « En pause », et la pause et « × » sont masqués.
+- Un verre que Santé refuse a sa propre étape, `FailureNotice.Step.logWater` (« Verre non enregistré dans Santé. »), avec « Ouvrir Santé » ; la cause HealthKit est journalisée dans la catégorie `background` (#1449). Les mots de la montre et de Siri ne changent pas.
+- À vérifier sur un appareil : un vrai refus de Santé (accès retiré), puis « Réessayer » une fois l'accès rendu.
 
 ## Conséquences
 
