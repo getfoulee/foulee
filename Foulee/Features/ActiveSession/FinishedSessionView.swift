@@ -6,16 +6,25 @@ import SwiftUI
 /// the sport over its illustration, the duration, the hours — then the
 /// route, three figures, the day's goal and the streak, the outing's best
 /// (#531), and « Voir le détail », « OK » and « Partager ».
+///
+/// A failed save keeps the outing (#1448), as the watch does: no
+/// celebration and no goal, « Réessayer » as the main button, and « OK »
+/// asks before the outing is dropped. « Voir le détail » waits for Santé,
+/// which the detail reads.
 struct FinishedSessionView: View {
     let session: SessionRecord
     let route: [Coordinate]
     let goal: FinishedOutingGoal?
     let highlight: SessionHighlight?
     let lastError: FailureNotice?
+    /// Santé is writing the outing: « OK » and « Réessayer » wait.
+    var isSaving = false
     var onSeeDetail: () -> Void
+    var onRetry: () -> Void = {}
     var onFinish: () -> Void
 
     @State private var isSharing = false
+    @State private var isConfirmingDrop = false
     @State private var hasAppeared = false
     @State private var segmentID = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -29,7 +38,7 @@ struct FinishedSessionView: View {
                         WorkoutDetailRouteMap(drawing: .init(route: [segment], legs: [session.summary]), height: 190)
                     }
                     figures
-                    if let goal { FinishedGoalCard(goal: goal, isOuting: session.activity.sport.descriptor.isOuting) }
+                    if let goal, lastError == nil { FinishedGoalCard(goal: goal, isOuting: session.activity.sport.descriptor.isOuting) }
                     if let highlight { highlightCard(highlight) }
                     if let lastError {
                         FailureNoticeView(notice: lastError)
@@ -46,6 +55,12 @@ struct FinishedSessionView: View {
         .padding(.bottom, 24)
         .motionAnimation(.snappy, value: highlight)
         .onAppear { hasAppeared = true }
+        .confirmationDialog(dropTitle, isPresented: $isConfirmingDrop, titleVisibility: .visible) {
+            Button("Abandonner", role: .destructive, action: onFinish)
+            Button("Réessayer", action: onRetry)
+        } message: {
+            Text("Elle ne sera pas dans Santé.")
+        }
         .sheet(isPresented: $isSharing) {
             SessionShareSheet(
                 summary: session.summary,
@@ -63,7 +78,13 @@ struct FinishedSessionView: View {
     /// the illustration's sky.
     private var header: some View {
         SessionBanner(summary: session.summary, title: session.finishedTitle) {
-            ZStack {
+            // Nothing to celebrate while Santé does not have it.
+            if lastError == nil { celebration }
+        }
+    }
+
+    private var celebration: some View {
+        ZStack {
                 CelebrationBurst()
                 Image(systemName: FouleeIcon.check)
                     .font(.system(size: 20, weight: .bold))
@@ -74,7 +95,6 @@ struct FinishedSessionView: View {
             }
             .padding(8)
             .accessibilityHidden(true)
-        }
     }
 
     /// The first three figures the sport decides (#1018), in the Bilan's row:
@@ -104,10 +124,24 @@ struct FinishedSessionView: View {
         .motionTransition(.opacity.combined(with: .scale(scale: 0.95)))
     }
 
+    private var isOuting: Bool { session.activity.sport.descriptor.isOuting }
+
+    private var dropTitle: LocalizedStringResource {
+        isOuting ? "Abandonner cette sortie ?" : "Abandonner cette séance ?"
+    }
+
     private var actions: some View {
         HStack(spacing: 10) {
-            SecondaryButton(title: "Voir le détail", action: onSeeDetail)
-            PrimaryButton(title: "OK", action: onFinish)
+            if lastError != nil {
+                SecondaryButton(title: "OK") { isConfirmingDrop = true }
+                    .disabled(isSaving)
+                PrimaryButton(title: "Réessayer", isLoading: isSaving, action: onRetry)
+            } else {
+                SecondaryButton(title: "Voir le détail", action: onSeeDetail)
+                    .disabled(isSaving)
+                PrimaryButton(title: "OK", action: onFinish)
+                    .disabled(isSaving)
+            }
             RoundActionButton(label: "Partager", systemImage: FouleeIcon.share, size: .regular) { isSharing = true }
         }
         .padding(.horizontal, 20)

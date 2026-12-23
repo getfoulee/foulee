@@ -86,10 +86,12 @@ struct LiveFiguresTests {
         #expect(!live.secondary.contains { $0.kind == .distance })
     }
 
-    @Test("The title says outing, session or pause")
+    @Test("The title says outing, session, pause or saving")
     func headerTitle() {
         #expect(LiveSessionHeader.title(isOuting: true, paused: false).key == "Sortie en cours")
         #expect(LiveSessionHeader.title(isOuting: false, paused: false).key == "Séance en cours")
         #expect(LiveSessionHeader.title(isOuting: true, paused: true).key == "En pause")
+        // Stopping is not a pause (#1448).
+        #expect(LiveSessionHeader.title(isOuting: true, paused: true, stopping: true).key == "Enregistrement…")
     }
 }
