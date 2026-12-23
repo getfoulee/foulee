@@ -21,7 +21,7 @@ final class SmokeTests: XCTestCase {
         waitForHome(app)
 
         openWeekRecap(app)
-        waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
+        waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan loaded")
         close(app)
         waitForHome(app)
         scrollHomeToTop(app)

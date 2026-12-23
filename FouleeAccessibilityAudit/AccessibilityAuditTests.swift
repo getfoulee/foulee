@@ -105,7 +105,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launchHome()
         openWeekRecap(app)
         // The link only shows once the Bilan has loaded (issues #348, #350).
-        waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan")
+        waitForScreen(app.buttons.labeled(ScreenshotCapture.label.seeInHealth), "Bilan loaded")
         return app
     }
 

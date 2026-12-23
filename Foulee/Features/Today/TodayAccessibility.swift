@@ -21,6 +21,9 @@ nonisolated enum TodayAccessibility {
     static let weatherCard = "today.card.weather"
     static let otherSport = "today.button.otherSport"
     static let weekCard = "today.card.week"
+    /// The Bilan's page (#1492): the capture target tells « the sheet never
+    /// opened » from « its read never finished ».
+    static let recapScreen = "recap.screen"
 
     static func metricCard(_ metric: MetricID) -> String {
         "today.card.metric.\(metric.rawValue)"
