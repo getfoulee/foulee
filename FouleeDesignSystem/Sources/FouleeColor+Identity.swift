@@ -92,6 +92,17 @@ extension FouleeColor {
         darkContrast: 0x241731
     )
 
+    /// What sits on the system's teal and orange fills, `water` and
+    /// `attention` (#1460): « J'ai bu » and the hydration toast. White fell
+    /// near 2.3:1 there; Encre reaches 6:1, and white takes over with
+    /// « Augmenter le contraste » in light mode, where both fills darken.
+    public static let onSignal = Color.identity(
+        light: 0x241731,
+        dark: 0x241731,
+        lightContrast: 0xFFFFFF,
+        darkContrast: 0x241731
+    )
+
     // MARK: Metrics
 
     /// Lilas as a ring and as text: deepened in light mode, 4.6:1 on the glass.
