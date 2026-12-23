@@ -11,6 +11,7 @@ struct DegradedBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: FouleeIcon.warning)
+                // swiftlint:disable:next system_text_style
                 .font(.callout)
                 .foregroundStyle(FouleeColor.warning)
                 .accessibilityHidden(true)

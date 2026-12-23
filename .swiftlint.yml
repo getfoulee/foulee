@@ -108,4 +108,24 @@ custom_rules:
       - "Tests/"
     excluded_match_kinds: [comment, doccomment, string]
     message: "Use referenceNoon, ManualClock or the injected date, never the real clock"
+  # The iPhone's text is DM Sans (ADR 0038): `.monospacedDigit()` spaces its
+  # figures badly (« 6 , 1  km »), and a system text style sets the text in
+  # San Francisco. A symbol sized by a text style says so on the line before.
+  monospaced_digit_ios:
+    name: "Monospaced digits on DM Sans"
+    regex: '\.monospacedDigit\(\)'
+    included:
+      - "Foulee/"
+      - "FouleeWidget/"
+      - "FouleeLiveActivity/"
+    message: "Use tabularFont, scaledNumericFont or FouleeFont.numeric"
+    severity: error
+  system_text_style:
+    name: "System text style on the iPhone"
+    regex: '\.font\(\.(largeTitle|title[23]?|headline|subheadline|body|callout|footnote|caption2?)\b'
+    included:
+      - "Foulee/"
+      - "FouleeWidget/"
+      - "FouleeLiveActivity/"
+    message: "Text takes FouleeFont; a symbol takes imageScale or scaledSystemFont"
     severity: error

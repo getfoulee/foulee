@@ -83,6 +83,7 @@ struct DesignSystemGallery: View {
                 ProgressRing(progress: 0.42) {
                     VStack(spacing: 2) {
                         Image(systemName: FouleeIcon.mixedCardio)
+                            // swiftlint:disable:next system_text_style
                             .font(.title2)
                             .foregroundStyle(FouleeColor.accentMid)
                         Text(verbatim: "1 342").font(FouleeFont.numeric(size: 20))

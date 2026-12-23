@@ -113,6 +113,7 @@ struct SettingsAboutPage: View {
                             .foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         Image(systemName: FouleeIcon.share)
+                            // swiftlint:disable:next system_text_style
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
@@ -169,6 +170,7 @@ struct SettingsAboutPage: View {
                 .foregroundStyle(.primary)
             Spacer(minLength: 0)
             Image(systemName: trailing)
+                // swiftlint:disable:next system_text_style
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
