@@ -235,6 +235,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A glass Santé refused says so on the home card (« Verre non enregistré dans Santé. ») with « Ouvrir Santé », and the reason goes to the `background` log category for a diagnostics report.
 - « Départ et arrivée masqués » hides a radius, not only a length of route: a loop passing the door again no longer shows the home. « Tracé seul » offers no map in the share sheet. A photo that cannot be read says « Photo illisible. Choisis-en une autre. » ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - A Garmin summary whose route holds more than 128 points keeps its outing but drops its route ([docs/garmin-messages.md](docs/garmin-messages.md)). The privacy policy now matches the code: what the watch writes into Santé, the copies kept on the devices, iCloud settings and the hidden detection traces.
+- At large text sizes nothing hides under the start capsule, « Sur ta Forerunner » and both share sheets scroll (the preview keeps 55 % of the height, « Partager » stays pinned), a row of figures takes one size or goes two to a row, « Démarrer · Marche » keeps its dot on the first line, and at the accessibility sizes the end of a session puts « OK » on the whole width. « J'ai bu » and the hydration toast are written in Encre on the teal and orange (`FouleeColor.onSignal`) ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md) D3, [ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md) D1).
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
@@ -483,7 +484,9 @@ Each role has four shades — light, dark, and both with « Augmenter le
 contraste » — and `IdentityPaletteTests` checks 4.5:1 for text and 3:1 for a
 ring or a bar. Text on Piste or Soleil is Encre: white on Piste is only 3:1.
 Quieter text is `FouleeColor.secondaryText`. The sport's colour, the
-heart-rate zones, water's teal and the streak's flame keep their own colours.
+heart-rate zones, water's teal and the streak's flame keep their own colours;
+text on the teal or the system orange is `FouleeColor.onSignal`, Encre, which
+turns white in light mode with « Augmenter le contraste ».
 
 **Picking a text style.** Take a `FouleeFont` style (`largeTitle` …
 `caption2`): it is DM Sans at the system style's size and follows Dynamic
@@ -518,7 +521,8 @@ gallery (`DesignSystemGallery.swift`): the pills `PrimaryButton`,
 `SecondaryButton` and `Chip`; the round actions `RoundActionButton` (start,
 pause, stop, other sport, quiet) and its bare `RoundActionCircle`; `InkCard`,
 the goal's Encre card, with `GoalTracks`; `FigureColumns` for a row of figures
-over their captions; `SportPanorama`; and `SessionBanner` (in
+over their captions, all at one size (the largest every figure fits at, then
+two to a row); `SportPanorama`; and `SessionBanner` (in
 `Foulee/Features/Today`) for the head of a session. A new screen extends them
 rather than drawing its own.
 

@@ -35,6 +35,7 @@ Cet ADR écrit les règles qui en sortent, pour garder le design cohérent et po
 - Chaque rôle a quatre teintes : clair, sombre, et les deux avec « Augmenter le contraste ». Un texte atteint 4,5:1, un anneau ou une barre 3:1, sur Ivoire, sur le verre et sur le fond de nuit (`IdentityPaletteTests`). Piste et Lilas sont foncés en mode clair quand la couleur pure n'y suffit pas.
 - Sur Piste et Soleil, le texte est en Encre (`onAction`, 4,8:1 et 13:1). Le blanc sur Piste n'atteint que 3:1 : il n'est jamais utilisé.
 - La couleur du sport (`SessionActivity.tint`, ADR 0030) et les zones de fréquence cardiaque (ADR 0033 D1) ne changent pas. L'eau (sarcelle) et la flamme des jours d'affilée (orange) restent aussi : aucun des cinq rôles ne les couvre.
+- **Mise à jour (audit du 23/12/2026, #1460)** : un texte sur la sarcelle ou l'orange du système (« J'ai bu », le toast d'hydratation, un verre refusé) prend le rôle `FouleeColor.onSignal`, l'Encre, au lieu du blanc qui tombait vers 2,3:1 en mode clair. Les fonds ne changent pas, ni sur l'iPhone ni sur la montre. En mode clair avec « Augmenter le contraste », iOS fonce les deux fonds et le texte passe en blanc. `IdentityPaletteTests` vérifie 4,5:1 sur `water` et `attention` dans les quatre apparences. Reste sous 4,5:1 en mode clair : le chiffre « 1,2 / 2,0 L » en sarcelle sur le verre de la carte d'hydratation.
 - Une couleur ne parle toujours jamais seule (ADR 0037 D5).
 
 ### D2 — Le texte discret prend `secondaryText` sur l'iPhone, la montre garde `.secondary`
