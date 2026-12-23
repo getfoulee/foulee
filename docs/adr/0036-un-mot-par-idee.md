@@ -41,6 +41,8 @@ L'audit UX/UI du 17/12/2026 sur la 1.71, validé en entier par le propriétaire 
 - Le bilan de la semaine et du mois est le **Bilan**, jamais « récap » ; l'heure préférée est le **créneau** ; la fréquence cardiaque s'écrit en toutes lettres, unité « bpm » ; l'Apple Watch est « ta montre » ; le chemin parcouru est le **parcours**, et sa vue la **carte**.
 - Pas d'abréviation ni de jargon dans un texte lu : « Montée » et « Descente » au lieu de « D+ » et « D− », « Il y a 3 min » au lieu de « MAJ », « Max estimé (1 répétition) » au lieu de « 1RM », « Regrouper » au lieu de « FUSION ». Le SWOLF reste, avec une phrase qui l'explique.
 - Un verre noté se confirme partout par « Verre noté : +250 ml », depuis le kit.
+- **Mise à jour (audit du 23/12/2026, #1474)** : le lien vers l'app Santé est « Ouvrir Santé » partout (« Voir dans Santé » et « Ouvrir dans Santé » ouvraient aussi l'accueil de Santé) ; « Bilan » garde sa majuscule dans les phrases et les indications VoiceOver ; « Démarre ta suite de jours 🔥 » devient « Commence tes jours d'affilée 🔥 » ; l'autorisation de localisation est la **position** (« Position » dans Réglages, « Position refusée », « Autorise la position dans Réglages »). Le glossaire du README le dit.
+- **Pluriels lus par VoiceOver (#1474)** : « 1 minute avant ton objectif », « 1 jour, record 3 jours ». Les litres passent par les unités de Foundation (`spokenLitresText`), qui accordent un nombre décimal (« 1,5 litre sur 2,0 litres »), plutôt que par une variante de pluriel du catalogue, qui ne sait pas accorder un argument texte ; la montre, les widgets et la complication lisent la même phrase.
 
 ### D5 — Des verbes qui ne se contredisent pas (#1300)
 
