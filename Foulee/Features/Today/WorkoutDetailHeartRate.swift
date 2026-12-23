@@ -14,7 +14,7 @@ import SwiftUI
 /// for rendering only — min/avg/max are still computed on the full
 /// set in `WorkoutDetail`, so accuracy isn't affected.
 struct WorkoutDetailHeartRate: View {
-    private static let maxChartPoints = 60
+    static let maxChartPoints = 60
 
     let detail: WorkoutDetail
 
@@ -29,9 +29,11 @@ struct WorkoutDetailHeartRate: View {
         self.chartSamples = Self.downsample(detail.heartRateSamples)
     }
 
-    private static func downsample(_ all: [HeartRateSample]) -> [HeartRateSample] {
+    /// Every `step`-th reading, the step rounded up (#1484): rounded down, 119
+    /// readings kept all 119.
+    static func downsample(_ all: [HeartRateSample]) -> [HeartRateSample] {
         guard all.count > maxChartPoints else { return all }
-        let step = max(all.count / maxChartPoints, 1)
+        let step = (all.count + maxChartPoints - 1) / maxChartPoints
         return all.enumerated().compactMap { offset, sample in
             offset % step == 0 ? sample : nil
         }
