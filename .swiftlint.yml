@@ -97,3 +97,15 @@ custom_rules:
       - "Tests/"
     message: "Name the colour in FouleeColor"
     severity: error
+  # Tests never read the real clock (#1493): a `now` read on either side of
+  # midnight gives two days, and the result depends on the runner's time
+  # zone. `Self.now`, `clock.now` and `$0.date.now` are injected instants and
+  # pass; so does `ContinuousClock.now`, a deadline that is only measured.
+  real_clock_in_tests:
+    name: "Real clock in a test"
+    regex: '\bDate\.now\b|\bDate\(\)|(?<![\w)\]])\.now\b'
+    included:
+      - "Tests/"
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use referenceNoon, ManualClock or the injected date, never the real clock"
+    severity: error

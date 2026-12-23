@@ -17,7 +17,7 @@ struct WidgetSnapshotTests {
     /// its own clock when it draws, whatever a test injects: read the moment
     /// before, it says « Il y a 0 s » (or « 1 s », one glyph, well inside the
     /// tolerance) on every run.
-    private let fetchedAt = Date.now
+    private let fetchedAt = Date.now // swiftlint:disable:this real_clock_in_tests
 
     /// The size of each family drawn, in points, as on a 6.1" iPhone.
     private static func size(of family: WidgetFamily) -> CGSize {
