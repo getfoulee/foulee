@@ -167,6 +167,11 @@ struct FouleeApp: App {
     // data, and on that path no UI is ever mounted. Re-registering the known
     // devices immediately is what makes the wake useful.
     //
+    // Only for someone who chose a Garmin watch (#1485): without one there is
+    // nothing to restore, and the SDK's start is main-thread work at every
+    // cold launch. « Choisir ma montre » starts it on demand, and the
+    // selection's answer registers the devices it brings.
+    //
     // Each decoded snapshot then goes to `GarminSnapshotIngestion`, which owns
     // the day-stamped overlay and the merge (#189). None of the day's counters
     // is ever written to HealthKit: Garmin Connect syncs the same day later,
@@ -176,8 +181,10 @@ struct FouleeApp: App {
     private static let startGarminConnectIQOnce: Void = {
         @Dependency(\.garminConnectIQ) var garminConnectIQ
         @Dependency(\.healthWater) var healthWater
-        garminConnectIQ.initialize()
-        garminConnectIQ.startReceiving()
+        if !garminConnectIQ.knownDevices().isEmpty {
+            garminConnectIQ.initialize()
+            garminConnectIQ.startReceiving()
+        }
         // Everything the two tasks need is read here, before either starts:
         // a property wrapper sent to one task can't be touched again by the
         // next, the streams and the client can.
