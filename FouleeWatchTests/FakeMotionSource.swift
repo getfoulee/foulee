@@ -83,22 +83,6 @@ extension MotionActivityClient {
     )
 }
 
-/// Yield until `condition` holds, up to thirty seconds. A fixed sleep is what
-/// makes a suite flaky; this one returns as soon as the behaviour appears and
-/// only spends the full budget when it never does. Four seconds were not
-/// enough on a CI runner busy with other simulators (#1096). It never sleeps
-/// (#1077): it hands the actor back until the condition holds.
-func waitUntil(
-    _ condition: @MainActor () -> Bool,
-    sourceLocation: SourceLocation = #_sourceLocation
-) async {
-    let deadline = ContinuousClock.now.advanced(by: .seconds(30))
-    while !condition(), ContinuousClock.now < deadline {
-        await Task.yield()
-    }
-    #expect(condition(), sourceLocation: sourceLocation)
-}
-
 /// A pedometer that does what the test says (issue #331). Exists for the same
 /// reason as `FakeMotionSource`: no simulator reports a cadence.
 final class FakePedometerSource {

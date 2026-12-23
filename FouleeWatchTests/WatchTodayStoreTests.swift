@@ -5,15 +5,6 @@ import Testing
 
 @Suite("WatchTodayStore")
 struct WatchTodayStoreTests {
-    /// The store's signal observers hop to the main actor through a `Task` —
-    /// yield until the assignment lands (bounded so a regression fails the
-    /// assertion instead of hanging the test).
-    private func settle(until landed: () -> Bool) async {
-        for _ in 0..<1_000 where !landed() {
-            await Task.yield()
-        }
-    }
-
     @Test("Init starts with no hydration error and no denial")
     func initIsInert() throws {
         let store = try WatchTodayStore.isolated()
@@ -26,7 +17,7 @@ struct WatchTodayStoreTests {
         let center = NotificationCenter()
         let store = try WatchTodayStore.isolated(notifications: center)
         center.post(name: .watchHydrationActionFailed, object: nil)
-        await settle { store.hydrationError != nil }
+        await waitUntil { store.hydrationError != nil }
         #expect(store.hydrationError == "Verre non enregistré — réessaie")
     }
 
@@ -35,7 +26,7 @@ struct WatchTodayStoreTests {
         let center = NotificationCenter()
         let store = try WatchTodayStore.isolated(notifications: center)
         center.post(name: .watchHydrationActionDenied, object: nil)
-        await settle { store.waterDenied }
+        await waitUntil { store.waterDenied }
         #expect(store.waterDenied)
     }
 
@@ -173,7 +164,7 @@ struct WatchTodayStoreTests {
 
         fake.water = 1_250
         fake.waterChanged()
-        await settle { store.waterML == 1_250 }
+        await waitUntil { store.waterML == 1_250 }
         #expect(store.waterML == 1_250)
     }
 }

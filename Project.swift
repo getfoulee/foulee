@@ -419,6 +419,8 @@ let project = Project(
                 // a routed view too (issue #224), and two divergent probes
                 // would be two things to keep true.
                 "FouleeTests/ViewTreeProbe.swift",
+                // The one wait the two suites share (#1493).
+                "FouleeTests/WaitUntil.swift",
                 // The picture checks of the phone's suite (#728).
                 "FouleeSnapshotTests/Snapshot.swift"
             ],

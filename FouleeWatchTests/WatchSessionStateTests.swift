@@ -108,9 +108,7 @@ private final class AltitudeFeed: Sendable {
     }
 
     private func waitFor(_ done: @escaping @Sendable ((listening: Int, stopped: Int)) -> Bool) async -> Bool {
-        for _ in 0..<1_000 where !counts.withLock({ done($0) }) {
-            await Task.yield()
-        }
-        return counts.withLock { done($0) }
+        // Qualified: the methods above would otherwise shadow the shared wait.
+        await FouleeWatchTests.waitUntil { counts.withLock { done($0) } }
     }
 }

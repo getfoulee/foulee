@@ -55,7 +55,7 @@ struct TodayStoreWeatherTimeTests {
 
             preferences.walkWindowStart = TimeOfDay(hour: 18, minute: 30)
             store.apply(preferences: preferences)
-            await yieldUntil { hourAndMinute(asked.all.last ?? first) == [18, 30] }
+            await waitUntil { hourAndMinute(asked.all.last ?? first) == [18, 30] }
             #expect(hourAndMinute(try #require(asked.all.last)) == [18, 30])
         }
     }

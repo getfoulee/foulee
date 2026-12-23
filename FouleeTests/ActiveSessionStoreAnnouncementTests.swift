@@ -17,9 +17,7 @@ struct ActiveSessionStoreAnnouncementTests {
 
     /// The lines are said from a task: yields until `count` have been heard.
     private func lines(_ heard: LockedRef<[String]>, count: Int) async -> [String] {
-        for _ in 0..<1_000 where heard.value.count < count {
-            await Task.yield()
-        }
+        await waitUntil { heard.value.count >= count }
         return heard.value
     }
 
@@ -80,7 +78,8 @@ struct ActiveSessionStoreAnnouncementTests {
             store.noteKilometres(of: SessionRecord(startedAt: start, elapsed: 400, distanceMeters: 1_200))
             await store.pause()
 
-            #expect(await lines(heard, count: 1).isEmpty)
+            await drainMainActor()
+            #expect(heard.value.isEmpty)
         }
     }
 }

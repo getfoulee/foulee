@@ -26,12 +26,6 @@ struct WatchGlassUndoTests {
         }
     }
 
-    private func settle(until landed: () -> Bool) async {
-        for _ in 0..<1_000 where !landed() {
-            await Task.yield()
-        }
-    }
-
     @Test("A logged glass offers « Annuler » for five seconds, then lets it go")
     func undoWindowCloses() async throws {
         let gate = Gate()
@@ -43,7 +37,7 @@ struct WatchGlassUndoTests {
         #expect(WatchTodayStore.undoDuration == .seconds(5))
 
         gate.open()
-        await settle { store.undoableGlassML == nil }
+        await waitUntil { store.undoableGlassML == nil }
         #expect(store.undoableGlassML == nil)
     }
 
