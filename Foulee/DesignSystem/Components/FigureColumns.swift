@@ -6,37 +6,46 @@ import SwiftUI
 /// One under the other at the accessibility sizes, where a third of the width
 /// cut the figures past reading.
 ///
-/// The row shares one size (#1459): the largest of `valueStyles` at which
-/// every figure fits, rather than each figure shrinking on its own, which
-/// made one look bigger than its neighbours for no reason. When even the
-/// smallest is too wide, the figures go two to a row.
+/// The row shares one size (#1459): every figure at the same style, side by
+/// side in equal columns while the widest fits its column, else two to a row,
+/// rather than each figure shrinking on its own, which made one look bigger
+/// than its neighbours for no reason. A layout rather than `ViewThatFits`,
+/// whose measured candidates the accessibility audit read as clipped text.
 struct FigureColumns<Content: View>: View {
     @ViewBuilder var content: Content
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// The value's sizes, largest first.
-    private static var valueStyles: [Font.TextStyle] { [.title2, .title3, .headline] }
-
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 12) { content }
         } else {
-            ViewThatFits(in: .horizontal) {
-                ForEach(Self.valueStyles, id: \.self) { style in
-                    HStack(alignment: .top, spacing: 12) { content }
-                        .environment(\.figureValueStyle, style)
-                }
-                ColumnsLayout(columns: 2, spacing: 12) { content }
-                    .environment(\.figureValueStyle, .title3)
-            }
+            FigureRowLayout(spacing: 12) { content }
         }
     }
 }
 
-extension EnvironmentValues {
-    /// The size `FigureColumns` gives its row's values.
-    @Entry var figureValueStyle: Font.TextStyle = .title2
+/// `FigureColumns`' row: one equal column per figure when the widest figure
+/// fits its column, else two columns, the rows `ColumnsLayout` lays out.
+struct FigureRowLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        rows(for: proposal.replacingUnspecifiedDimensions().width, subviews: subviews)
+            .sizeThatFits(proposal: proposal, subviews: subviews, cache: &cache)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        rows(for: bounds.width, subviews: subviews)
+            .placeSubviews(in: bounds, proposal: proposal, subviews: subviews, cache: &cache)
+    }
+
+    private func rows(for width: CGFloat, subviews: Subviews) -> ColumnsLayout {
+        let count = max(subviews.count, 1)
+        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let column = (width - spacing * CGFloat(count - 1)) / CGFloat(count)
+        return ColumnsLayout(columns: widest <= column ? count : min(2, count), spacing: spacing)
+    }
 }
 
 /// One figure of `FigureColumns`: « 38,6 km » over « À pied », read by
@@ -49,12 +58,10 @@ struct FigureColumn: View {
     var spokenCaption: Text?
     var spokenValue: String?
 
-    @Environment(\.figureValueStyle) private var valueStyle
-
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .tabularFont(valueStyle, weight: .bold)
+                .tabularFont(.title2, weight: .bold)
                 .foregroundStyle(FouleeColor.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
