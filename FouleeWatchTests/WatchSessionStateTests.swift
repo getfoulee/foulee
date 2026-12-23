@@ -37,8 +37,7 @@ struct WatchSessionStateTests {
         let store = stub.makeStore()
         await store.start(activity: .walking)
         store.follow(.ended)
-        let saveFailed = try #require(ended(store))
-        #expect(saveFailed)
+        #expect(ended(store) == true)
         #expect(store.lastError != nil)
     }
 

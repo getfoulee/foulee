@@ -70,13 +70,16 @@ struct GarminPendingOutingStoreTests {
                 return outing
             }
 
+            // UserDefaults is thread-safe, which is what this test leans on;
+            // the box only says so to the compiler.
+            let shared = UncheckedSendableBox(defaults)
             DispatchQueue.concurrentPerform(iterations: rounds * 2) { index in
                 if index.isMultiple(of: 2) {
-                    GarminPendingOutingStore.add(outings[index / 2], to: defaults)
+                    GarminPendingOutingStore.add(outings[index / 2], to: shared.value)
                 } else {
-                    GarminPendingOutingStore.add(covered, to: defaults)
+                    GarminPendingOutingStore.add(covered, to: shared.value)
                     _ = GarminPendingOutingStore.remaining(
-                        healthKitWorkouts: [garminConnect], now: now, defaults: defaults
+                        healthKitWorkouts: [garminConnect], now: now, defaults: shared.value
                     )
                 }
             }

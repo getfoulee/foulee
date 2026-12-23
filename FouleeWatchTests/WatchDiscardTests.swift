@@ -24,7 +24,7 @@ struct WatchDiscardTests {
         await store.discard()
 
         // « Annulation… », never « Enregistrement… » (#1324).
-        #expect(try #require(discardingWhileEnding))
+        #expect(discardingWhileEnding == true)
         #expect(savingWhileEnding == false)
         #expect(store.isDiscarding == false)
 

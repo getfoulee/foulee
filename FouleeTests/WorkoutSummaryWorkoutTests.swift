@@ -24,31 +24,21 @@ struct WorkoutSummaryWorkoutTests {
     private static let start = Date(timeIntervalSince1970: 1_700_000_000)
     private static let end = start.addingTimeInterval(1_800)
 
-    /// Builds a workout the way HealthKit hands one back.
-    ///
-    /// The initialiser is deprecated in favour of `HKWorkoutBuilder`, which
-    /// needs an authorized `HKHealthStore` and therefore a device — this is the
-    /// only way to get an `HKWorkout` with known statistics inside a test
-    /// process, so the one deprecation warning it raises is deliberate.
-    /// Silencing it by marking this function (or the suite) deprecated is not
-    /// an option: Swift Testing refuses `@Test` on deprecated declarations.
+    /// Builds a workout the way HealthKit hands one back, through
+    /// `LegacyWorkout` below: the only initialiser that needs no authorized
+    /// store is deprecated.
     private func makeWorkout(
         energyKcal: Double?,
         distanceMeters: Double?,
         metadata: [String: Any]?,
         activityType: HKWorkoutActivityType = .walking
     ) -> HKWorkout {
-        HKWorkout(
+        (LegacyWorkout.self as any WorkoutFactory.Type).make(
             activityType: activityType,
             start: Self.start,
             end: Self.end,
-            workoutEvents: nil,
-            totalEnergyBurned: energyKcal.map {
-                HKQuantity(unit: .kilocalorie(), doubleValue: $0)
-            },
-            totalDistance: distanceMeters.map {
-                HKQuantity(unit: .meter(), doubleValue: $0)
-            },
+            energyKcal: energyKcal,
+            distanceMeters: distanceMeters,
             metadata: metadata
         )
     }
@@ -141,5 +131,46 @@ extension WorkoutSummaryWorkoutTests {
             activityType: type
         )
         #expect(WorkoutSummary(workout: workout).activity == expected)
+    }
+}
+
+/// The way to an `HKWorkout` with known statistics inside a test process.
+/// Its initialiser is deprecated in favour of `HKWorkoutBuilder`, which needs
+/// an authorized `HKHealthStore` and therefore a device. Called through this
+/// protocol, the deprecated implementation raises no warning (#1494) — and
+/// Swift Testing refuses `@Test` on a deprecated declaration, so marking the
+/// suite deprecated is not an option.
+private protocol WorkoutFactory {
+    // swiftlint:disable:next function_parameter_count
+    static func make(
+        activityType: HKWorkoutActivityType,
+        start: Date,
+        end: Date,
+        energyKcal: Double?,
+        distanceMeters: Double?,
+        metadata: [String: Any]?
+    ) -> HKWorkout
+}
+
+private enum LegacyWorkout: WorkoutFactory {
+    @available(iOS, deprecated: 17.0, message: "HKWorkoutBuilder needs an authorized store")
+    // swiftlint:disable:next function_parameter_count
+    static func make(
+        activityType: HKWorkoutActivityType,
+        start: Date,
+        end: Date,
+        energyKcal: Double?,
+        distanceMeters: Double?,
+        metadata: [String: Any]?
+    ) -> HKWorkout {
+        HKWorkout(
+            activityType: activityType,
+            start: start,
+            end: end,
+            workoutEvents: nil,
+            totalEnergyBurned: energyKcal.map { HKQuantity(unit: .kilocalorie(), doubleValue: $0) },
+            totalDistance: distanceMeters.map { HKQuantity(unit: .meter(), doubleValue: $0) },
+            metadata: metadata
+        )
     }
 }

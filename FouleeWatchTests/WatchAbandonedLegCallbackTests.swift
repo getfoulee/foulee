@@ -99,7 +99,8 @@ struct WatchAbandonedLegCallbackTests {
 
         #expect(isActive(store), "the outing must survive the change of sport")
         #expect(store.lastError == nil)
-        #expect(store.isCurrentLeg(session: try #require(stub.handleIDs.last)))
+        let current = try #require(stub.handleIDs.last)
+        #expect(store.isCurrentLeg(session: current))
     }
 
     /// #1357: the next leg's builder is accepted as soon as it opens, while

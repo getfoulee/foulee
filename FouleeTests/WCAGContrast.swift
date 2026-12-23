@@ -21,6 +21,9 @@ nonisolated enum WCAGContrast {
         try components(color, traits: traits).reduce(0) { ($0 << 8) | UInt32(($1 * 255).rounded()) }
     }
 
+    /// On the main actor, which owns the traits the closure sets: a closure
+    /// formed here inherits that isolation (#1494).
+    @MainActor
     static func traits(_ style: UIUserInterfaceStyle, _ contrast: UIAccessibilityContrast = .normal) -> UITraitCollection {
         UITraitCollection { traits in
             traits.userInterfaceStyle = style

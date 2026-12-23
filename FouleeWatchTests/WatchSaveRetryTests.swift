@@ -22,7 +22,7 @@ struct WatchSaveRetryTests {
 
         await store.retrySave()
 
-        #expect(try #require(retryingWhileFinishing))
+        #expect(retryingWhileFinishing == true)
         #expect(store.isRetrying == false)
         #expect(store.state.ended?.saveFailed == false)
     }

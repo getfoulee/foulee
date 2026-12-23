@@ -454,14 +454,7 @@ nonisolated public extension WorkoutEngine {
               let startedAt = builder.startDate ?? session.startDate else {
             FouleeLog.session.error("séance retrouvée illisible")
             session.end()
-            switch collection {
-            case .measured:
-                builder.endCollection(withEnd: .now) { _, _ in
-                    builder.finishWorkout { _, _ in }
-                }
-            case .nothing:
-                builder.discardWorkout()
-            }
+            settleUnreadable(builder, collecting: collection)
             return nil
         }
         FouleeLog.session.notice("séance retrouvée après relance : \(activity.label, privacy: .public)")
@@ -475,5 +468,20 @@ nonisolated public extension WorkoutEngine {
             activitiesBegun: builder.workoutActivities.count,
             segments: builder.workoutEvents.filter { $0.type == .segment }.map(\.dateInterval)
         )
+    }
+
+    /// Finishes what an unreadable recovered session measured, so it still
+    /// lands in Santé, or drops a session that measured nothing. Fire and
+    /// forget, from a synchronous context on purpose: awaiting HealthKit here
+    /// would hold the relaunch on a call that may never answer (#972).
+    @MainActor private static func settleUnreadable(_ builder: HKLiveWorkoutBuilder, collecting collection: WorkoutCollection) {
+        switch collection {
+        case .measured:
+            builder.endCollection(withEnd: .now) { _, _ in
+                builder.finishWorkout { _, _ in }
+            }
+        case .nothing:
+            builder.discardWorkout()
+        }
     }
 }

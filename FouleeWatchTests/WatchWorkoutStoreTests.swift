@@ -220,7 +220,8 @@ final class WorkoutHealthKitStub {
 
 /// A wait that never ends, with no clock behind it: a cancelled task leaves it.
 @Sendable func never() async {
-    for await _ in AsyncStream<Never> { _ in } {}
+    let silence = AsyncStream<Never> { _ in }
+    for await _ in silence {}
 }
 
 @Suite("WatchWorkoutStore state machine")
