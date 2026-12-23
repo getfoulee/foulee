@@ -23,8 +23,7 @@ struct ShareRouteMap {
     /// cannot draw it (offline): the picture then draws the route alone.
     static func make(of segments: [RouteSegment], size: CGSize, hidingEnds: Bool = false) async -> ShareRouteMap? {
         let full = segments.map(\.coordinates)
-        let pastilles = hidingEnds ? SharedRoute.visibleKilometres(of: full) : Int.max
-        // The ends left out of the line and of the frame alike (#1237).
+        // The ends left out of the line, of the frame and of the pastilles alike (#1237, #1452).
         let segments = hidingEnds ? Self.hidingEnds(of: segments) : segments
         let coordinates = segments.flatMap(\.coordinates).map(\.locationCoordinate)
         guard coordinates.count > 1, let rect = RouteLine.rect(fitting: coordinates) else { return nil }
@@ -38,18 +37,21 @@ struct ShareRouteMap {
         let strokes = segments.map { segment in
             Stroke(tint: segment.activity.tint, points: segment.coordinates.map { snapshot.point(for: $0.locationCoordinate) })
         }
-        let kilometres = RouteMarks.kilometres(along: full).prefix(pastilles).map {
+        let marks = RouteMarks.kilometres(along: full)
+        let kilometres = (hidingEnds ? SharedRoute.hidingEnds(of: marks, along: full) : marks).map {
             snapshot.point(for: $0.coordinate.locationCoordinate)
         }
-        return ShareRouteMap(image: snapshot.image, strokes: strokes, kilometres: Array(kilometres))
+        return ShareRouteMap(image: snapshot.image, strokes: strokes, kilometres: kilometres)
     }
 
-    /// Each leg without the route's first and last 200 m, its sport kept.
+    /// Each leg's stretches away from the route's start and finish, its sport kept.
     private static func hidingEnds(of segments: [RouteSegment]) -> [RouteSegment] {
-        zip(segments, SharedRoute.hidingEnds(of: segments.map(\.coordinates))).compactMap { segment, kept in
-            var shown = segment
-            shown.coordinates = kept
-            return kept.count > 1 ? shown : nil
+        zip(segments, SharedRoute.hidingEnds(of: segments.map(\.coordinates))).flatMap { segment, stretches in
+            stretches.filter { $0.count > 1 }.map { kept in
+                var shown = segment
+                shown.coordinates = kept
+                return shown
+            }
         }
     }
 }
