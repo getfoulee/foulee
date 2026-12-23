@@ -191,6 +191,7 @@ struct GarminSetupLink: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: FouleeIcon.chevron)
+                    // swiftlint:disable:next system_text_style
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(FouleeColor.secondaryText)
             }
