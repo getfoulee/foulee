@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+# A pull request's newer push replaces its older run. On main, the run in
+# progress always finishes (#1489): runs queued behind it are dropped for the
+# newest, so the last commit is tested, and a merge that broke main is never
+# hidden by the next merge cancelling its run.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -579,19 +583,23 @@ jobs:
   # button out of reach in one posture is a rejection under Guideline 2.1(a).
   # The simulator cannot be folded, so the outer screen is not covered here.
   # On a push to main only, and in the nightly (#1388): on pull requests, the
-  # macOS runners go to the « Apple » job.
+  # macOS runners go to the « Apple » job. After « Apple », whatever its
+  # outcome, never beside it (#1489): a push holds one macOS runner at a time,
+  # and the tests do not slow down past their limits sharing the Mac.
   duo:
     name: iPhone Duo
-    needs: changes
-    if: github.event_name == 'push' && needs.changes.outputs.duo == 'true'
+    needs: [changes, apple]
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.changes.outputs.duo == 'true' }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/prepare-project
+        timeout-minutes: 15
 
       - name: Smoke test (iPhone Duo)
+        timeout-minutes: 20
         run: tools/smoke_test.sh
 
       - uses: ./.github/actions/report-test-failure

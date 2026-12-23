@@ -381,13 +381,18 @@ so a pull request takes one (#1388).
 
 **Build & Test** waits for every job, allows the ones the change did not need
 to skip, and is the required check on `main`, with **Lint**. A push to `main`
-runs the same jobs, without the dead-code scan, and the **iPhone Duo** walk.
+runs the same jobs, without the dead-code scan, and then the **iPhone Duo**
+walk, after **Apple** rather than beside it. On `main` a run in progress is
+never cancelled: a push made meanwhile waits, and only the newest one waiting
+runs (#1489).
 
 Two slow checks run once a night on `main`, and by hand before a release
 (Actions › Nightly › Run workflow), rather than on every pull request (#1202):
 each took 25 to 35 minutes of a macOS runner, and neither had failed on a
 finding, only on the simulator. The **iPhone Duo** walk runs there too, and on
-a push to `main`, but no longer on pull requests (#1388).
+a push to `main`, but no longer on pull requests (#1388). The three nightly
+jobs run one after the other, each whatever the previous one's outcome, so
+they hold one macOS runner at a time (#1489).
 
 **Accessibility audit** (nightly) runs Xcode's accessibility audit (labels, contrast,
 hit regions, clipped text, Dynamic Type) on eleven screens of the iPhone app,
