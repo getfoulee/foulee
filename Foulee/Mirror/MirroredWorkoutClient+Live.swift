@@ -143,8 +143,8 @@ nonisolated private final class MirrorBridge: NSObject, HKWorkoutSessionDelegate
     /// **An array**, not one payload: HealthKit caches what a mirrored session
     /// sends and hands over everything that accumulated since the last wake, so
     /// a single delivery routinely carries several minutes of snapshots. Each is
-    /// a complete state, so they can simply all be yielded — the store keeps the
-    /// newest by `sentAt` and drops the rest.
+    /// a complete state, so only the newest — the last — is decoded (#1480),
+    /// each one carrying the whole route; an older one only if it is unreadable.
     ///
     /// Not filtered by session on purpose, unlike the state callbacks. A leg
     /// that was replaced a second ago may still deliver figures that are the
@@ -154,7 +154,7 @@ nonisolated private final class MirrorBridge: NSObject, HKWorkoutSessionDelegate
         didReceiveDataFromRemoteWorkoutSession data: [Data]
     ) {
         let decoder = JSONDecoder()
-        for payload in data {
+        for payload in data.reversed() {
             guard let snapshot = try? decoder.decode(SessionSnapshot.self, from: payload) else {
                 // A payload from a build this one does not understand. The
                 // decoder is written to degrade rather than throw, so reaching
@@ -163,6 +163,7 @@ nonisolated private final class MirrorBridge: NSObject, HKWorkoutSessionDelegate
                 continue
             }
             yield(.snapshot(snapshot))
+            return
         }
     }
 

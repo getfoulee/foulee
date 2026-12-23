@@ -277,6 +277,40 @@ struct WatchMirrorSnapshotTests {
         #expect(stub.sentSnapshots.count == 1)
     }
 
+    /// #1480: an unheard send is retried now and then, not every few seconds.
+    @Test("After an unheard send, the next waits longer")
+    func anUnheardSendSpacesTheNext() async {
+        let stub = WorkoutHealthKitStub()
+        stub.sendError = StubError()
+        let store = stub.makeStore()
+        await store.start(activity: .walking)
+        await store.mirrorIfDue(at: base)
+
+        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.mirrorInterval))
+        #expect(stub.sentSnapshots.count == 1)
+
+        stub.sendError = nil
+        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.unheardMirrorInterval))
+        #expect(stub.sentSnapshots.count == 2)
+        let heardAgain = WatchWorkoutStore.unheardMirrorInterval + WatchWorkoutStore.mirrorInterval
+        await store.mirrorIfDue(at: base.addingTimeInterval(heardAgain))
+        #expect(stub.sentSnapshots.count == 3)
+    }
+
+    /// #1480: a leg iOS would not mirror builds no snapshot every few seconds.
+    @Test("A refused mirror sends no periodic snapshot")
+    func aRefusedMirrorSendsNothing() async {
+        let stub = WorkoutHealthKitStub()
+        stub.mirrorError = StubError()
+        let store = stub.makeStore()
+        await store.start(activity: .walking)
+        await store.mirrorOffer?.value
+        let afterStart = stub.sentSnapshots.count
+
+        await store.mirrorIfDue(at: base.addingTimeInterval(3_600))
+        #expect(stub.sentSnapshots.count == afterStart)
+    }
+
     // MARK: - The route (issue #334)
 
     @Test("The route travels with the figures, by portion")

@@ -28,6 +28,10 @@ extension WatchWorkoutStore {
     /// finds something recent. Nothing hangs on the exact figure — the phone
     /// dates what it shows.
     static let mirrorInterval: TimeInterval = 8
+    /// The interval once a send went unheard (#1480): an iPhone out of range
+    /// or not mirroring is asked again now and then, not every few seconds
+    /// over the whole route.
+    static let unheardMirrorInterval: TimeInterval = 60
 
     /// Send if the interval has elapsed. Called from every HealthKit delivery,
     /// which is far more often than this fires.
@@ -40,9 +44,13 @@ extension WatchWorkoutStore {
     /// session would carry `isEnded: false` and un-end, on the phone, an outing
     /// that is over. That includes the seconds spent saving after « Arrêter »
     /// (issue #436): the state is still `.active`, but the end has been sent.
+    ///
+    /// **Only while a phone may listen** (#1480): nothing is built for a leg
+    /// whose mirror iOS refused, and an unheard send spaces the next ones.
     func mirrorIfDue(at now: Date) async {
-        guard let metrics = mirrorableMetrics else { return }
-        if let last = lastMirrorSendAt, now.timeIntervalSince(last) < Self.mirrorInterval {
+        guard !isMirrorRefused, let metrics = mirrorableMetrics else { return }
+        let interval = isMirrorUnheard ? Self.unheardMirrorInterval : Self.mirrorInterval
+        if let last = lastMirrorSendAt, now.timeIntervalSince(last) < interval {
             return
         }
         await mirrorNow(metrics, at: now, isEnded: false)
@@ -110,7 +118,9 @@ extension WatchWorkoutStore {
         do {
             // Bounded (#972): `stop()` awaits this send before saving.
             try await bounded(Self.sideDeadline) { try await handle.sendToRemote(data) }
+            isMirrorUnheard = false
         } catch {
+            isMirrorUnheard = true
             // The ordinary case, not the exception: no phone is mirroring.
             // Swallowed on purpose — a wrist that cannot reach a phone is still
             // a wrist that is recording perfectly well.

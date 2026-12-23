@@ -131,13 +131,17 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         #if DEBUG
         guard !Self.isMuted else { return }
         #endif
-        guard WCSession.isSupported(), WCSession.default.isReachable,
-              let data = try? JSONEncoder().encode(snapshot) else { return }
+        guard Self.isWristReachable, let data = try? JSONEncoder().encode(snapshot) else { return }
         WCSession.default.sendMessage([PhoneSessionKey.snapshot: data], replyHandler: nil) { error in
             FouleeLog.session.notice(
                 "séance non transmise en direct : \(error.localizedDescription, privacy: .public)"
             )
         }
+    }
+
+    /// A paired watch with Foulée open right now: what a live message needs.
+    static var isWristReachable: Bool {
+        WCSession.isSupported() && WCSession.default.isReachable
     }
 
     private func update(_ change: @Sendable (inout Context) -> Void) {
