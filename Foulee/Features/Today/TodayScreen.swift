@@ -235,11 +235,13 @@ struct TodayScreen: View {
                     }
                 }
                 .screenColumn()
-                // Room for the last card above the start capsule (#1210).
-                .padding(.bottom, 100)
+                .padding(.bottom, Self.sectionSpacing)
             }
         }
-        .overlay(alignment: .bottom) { startCapsule }
+        // An inset rather than an overlay over a fixed margin: it reserves the
+        // capsule's real height, which grows with the text size, so the last
+        // card and Apple Weather's attribution are never left under it (#1458).
+        .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: isHeroVisible)
         .refreshable { await store.refresh() }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))
