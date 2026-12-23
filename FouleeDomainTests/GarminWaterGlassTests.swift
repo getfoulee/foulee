@@ -52,8 +52,8 @@ struct GarminWaterGlassTests {
 
     @Test("The same glass delivered twice waits once")
     func adding() {
-        let glass = GarminWaterGlass(id: "a", loggedAt: .now, milliliters: 250)
-        let other = GarminWaterGlass(id: "b", loggedAt: .now, milliliters: 250)
+        let glass = GarminWaterGlass(id: "a", loggedAt: Self.now, milliliters: 250)
+        let other = GarminWaterGlass(id: "b", loggedAt: Self.now, milliliters: 250)
         let pending = GarminWaterGlass.adding(other, to: GarminWaterGlass.adding(glass, to: []))
         #expect(GarminWaterGlass.adding(glass, to: pending) == [glass, other])
     }

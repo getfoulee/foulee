@@ -144,7 +144,8 @@ let project = Project(
             product: .unitTests,
             bundleId: "\(bundleIdBase).kit.tests",
             deploymentTargets: .macOS("15.0"),
-            sources: ["FouleeDomainTests/**"],
+            // The instant the phone's suite runs at, shared (#1493).
+            sources: ["FouleeDomainTests/**", "FouleeTests/ReferenceNoon.swift"],
             // Recorded outings the detection is replayed against (#727).
             resources: ["FouleeDomainTests/Traces/**"],
             dependencies: [

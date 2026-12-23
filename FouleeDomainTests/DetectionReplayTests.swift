@@ -146,7 +146,7 @@ struct DetectionTraceRecordingTests {
 
     @Test("A trace file is named by when its outing began")
     func fileName() {
-        let trace = DetectionTrace(title: "", startedAt: .now, startedAs: .running, hasPedometerRhythm: false, events: [])
+        let trace = DetectionTrace(title: "", startedAt: referenceNoon, startedAs: .running, hasPedometerRhythm: false, events: [])
         #expect(trace.fileName.wholeMatch(of: /trace-\d{8}-\d{6}\.json/) != nil)
     }
 

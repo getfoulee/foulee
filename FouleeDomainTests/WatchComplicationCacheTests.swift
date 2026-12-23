@@ -13,10 +13,11 @@ struct WatchComplicationCacheTests {
         try body(defaults)
     }
 
+    private let now = referenceNoon
+
     @Test("Write then read round-trips a value stamped today")
     func roundTrip() throws {
         try withDefaults { defaults in
-            let now = Date.now
             WatchComplicationCache.write(4_200, for: "steps", now: now, to: defaults)
             #expect(WatchComplicationCache.read(for: "steps", now: now, from: defaults) == 4_200)
         }
@@ -25,7 +26,6 @@ struct WatchComplicationCacheTests {
     @Test("A value stamped yesterday reads as nil today")
     func dayGuard() throws {
         try withDefaults { defaults in
-            let now = Date.now
             let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
             WatchComplicationCache.write(4_200, for: "steps", now: yesterday, to: defaults)
             #expect(WatchComplicationCache.read(for: "steps", now: now, from: defaults) == nil)
@@ -35,7 +35,6 @@ struct WatchComplicationCacheTests {
     @Test("A legitimate zero is stored and read back as zero, not nil")
     func legitimateZero() throws {
         try withDefaults { defaults in
-            let now = Date.now
             WatchComplicationCache.write(0, for: WatchComplicationCache.waterKey, now: now, to: defaults)
             let read = WatchComplicationCache.read(for: WatchComplicationCache.waterKey, now: now, from: defaults)
             #expect(read == 0)
@@ -52,7 +51,6 @@ struct WatchComplicationCacheTests {
     @Test("Metric keys are independent")
     func keysAreIndependent() throws {
         try withDefaults { defaults in
-            let now = Date.now
             WatchComplicationCache.write(30, for: "minutes", now: now, to: defaults)
             #expect(WatchComplicationCache.read(for: "distance", now: now, from: defaults) == nil)
         }
@@ -62,8 +60,7 @@ struct WatchComplicationCacheTests {
     func suiteIsolation() throws {
         try withDefaults { first in
             try withDefaults { second in
-                let now = Date.now
-                WatchComplicationCache.write(1_500, for: "calories", now: now, to: first)
+                    WatchComplicationCache.write(1_500, for: "calories", now: now, to: first)
                 #expect(WatchComplicationCache.read(for: "calories", now: now, from: second) == nil)
                 #expect(WatchComplicationCache.read(for: "calories", now: now, from: first) == 1_500)
             }
