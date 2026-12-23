@@ -9,7 +9,8 @@ import SwiftUI
 /// The background (#1238) starts from Réglages › « Parcours partagé »: the map,
 /// or the route alone; a photo can take its place for this share. The photo
 /// comes through the system picker, so Foulée asks for no access to Photos and
-/// sees only the one chosen, kept for this sheet only.
+/// sees only the one chosen, kept for this sheet only. With « Parcours seul »,
+/// the map is not offered at all (#1452): it would show the start and finish.
 struct SessionShareSheet: View {
     let summary: WorkoutSummary
     let figures: [SessionFigure]
@@ -34,6 +35,8 @@ struct SessionShareSheet: View {
     }
 
     @State private var format = RecapShareFormat.square
+    /// What the picture may show of the route, from Réglages (#1237).
+    private let display = SharedRouteDisplay.stored()
     @State private var background: Background = SharedRouteDisplay.stored() == .routeOnly ? .plain : .map
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: UIImage?
@@ -47,7 +50,7 @@ struct SessionShareSheet: View {
             }
             .pickerStyle(.segmented)
             Picker("Fond", selection: $background) {
-                ForEach(Background.allCases) { Text($0.label).tag($0) }
+                ForEach(backgrounds) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             if background == .photo {
@@ -84,11 +87,10 @@ struct SessionShareSheet: View {
         // Drawn again when the format, the background or the photo changes.
         .task(id: [AnyHashable(format), AnyHashable(background), AnyHashable(photo)]) {
             image = nil
-            // What the picture may show of the route, from Réglages (#1237).
-            let hidingEnds = SharedRouteDisplay.stored() == .hiddenEnds
+            let hidingEnds = display == .hiddenEnds
             let size = SessionShareImage.sketchSize(in: format)
             let map = background == .map ? await ShareRouteMap.make(of: route, size: size, hidingEnds: hidingEnds) : nil
-            let sketch = hidingEnds ? SharedRoute.hidingEnds(of: route.map(\.coordinates)) : route.map(\.coordinates)
+            let sketch = hidingEnds ? SharedRoute.hidingEnds(of: route.map(\.coordinates)).flatMap(\.self) : route.map(\.coordinates)
             image = ShareRenderer.image(
                 of: SessionShareImage(
                     summary: summary,
@@ -100,6 +102,11 @@ struct SessionShareSheet: View {
                 )
             )
         }
+    }
+
+    /// The backgrounds on offer: never the map with « Parcours seul ».
+    private var backgrounds: [Background] {
+        display == .routeOnly ? Background.allCases.filter { $0 != .map } : Background.allCases
     }
 
     private var spokenSummary: String {
