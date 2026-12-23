@@ -40,7 +40,7 @@ struct SessionShareSheet: View {
     @State private var image: UIImage?
 
     var body: some View {
-        VStack(spacing: 18) {
+        SharePictureSheetLayout(onClose: onClose) {
             SheetHeader(eyebrow: "Partager", title: .verbatim(summary.activityLabel))
             Picker("Format", selection: $format) {
                 ForEach(RecapShareFormat.allCases) { Text($0.label).tag($0) }
@@ -55,30 +55,27 @@ struct SessionShareSheet: View {
                     Label(photo == nil ? "Choisir une photo" : "Changer de photo", systemImage: FouleeIcon.photo)
                 }
             }
+        } preview: {
             if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.card, style: .continuous))
                     .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
-                    .frame(maxHeight: .infinity)
                     .accessibilityLabel(Text("Aperçu de l'image partagée : \(spokenSummary)"))
+            } else {
+                ProgressView()
+            }
+        } share: {
+            if let image {
                 SharePictureLink(
                     image: image,
                     subject: summary.activityLabel,
                     message: String(localized: "Ma séance de \(summary.activityLabel.lowercased()) avec Foulée."),
                     previewTitle: summary.activityLabel
                 )
-            } else {
-                ProgressView()
-                    .frame(maxHeight: .infinity)
             }
         }
-        .screenColumn()
-        .padding(.top, 28)
-        .padding(.bottom, 20)
-        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
         .task(id: photoItem) {
             guard let photoItem,
                   let data = try? await photoItem.loadTransferable(type: Data.self) else { return }

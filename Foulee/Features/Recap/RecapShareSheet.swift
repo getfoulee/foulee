@@ -21,21 +21,17 @@ struct RecapShareSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 18) {
+        SharePictureSheetLayout(onClose: onClose) {
             SheetHeader(eyebrow: "Partager", title: .verbatim(card.heading))
             Picker("Format", selection: $format) {
                 ForEach(RecapShareFormat.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
+        } preview: {
             preview
-                .frame(maxHeight: .infinity)
+        } share: {
             shareButton
         }
-        .screenColumn()
-        .padding(.top, 28)
-        .padding(.bottom, 20)
-        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
         .task(id: format) { image = ShareRenderer.image(of: RecapShareImage(recap: recap, card: card, format: format)) }
     }
 
@@ -63,6 +59,38 @@ struct RecapShareSheet: View {
                 previewTitle: "\(card.heading) · \(card.periodTitle)"
             )
         }
+    }
+}
+
+/// The shape both share sheets take (#1458): the controls and the preview
+/// scroll, so nothing is cut at large text sizes, while « Partager » stays
+/// pinned under them. The preview keeps a share of the visible height rather
+/// than whatever the controls leave it.
+struct SharePictureSheetLayout<Controls: View, Preview: View, Share: View>: View {
+    var onClose: () -> Void
+    @ViewBuilder var controls: Controls
+    @ViewBuilder var preview: Preview
+    @ViewBuilder var share: Share
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                controls
+                preview
+                    .containerRelativeFrame(.vertical) { height, _ in height * 0.55 }
+            }
+            .screenColumn()
+            .padding(.top, 28)
+            .padding(.bottom, 12)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            share
+                .screenColumn()
+                .padding(.bottom, 20)
+        }
+        .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
+        .presentationBackground { SheetBackground() }
     }
 }
 
