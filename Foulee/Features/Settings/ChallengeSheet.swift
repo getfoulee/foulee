@@ -62,7 +62,7 @@ struct ChallengeSheet: View {
                 }
             }
             .pickerStyle(.menu)
-            .tint(ReadablePalette.purpleText)
+            .tint(FouleeColor.accentText)
         }
         GlassSection("Durée") {
             SettingsSlider(
@@ -75,7 +75,7 @@ struct ChallengeSheet: View {
         }
         GlassSection("Quand", footer: "Ton défi t'attend dans l'app Exercice de ta montre, à l'heure choisie.") {
             DatePicker("Quand", selection: $when, in: date.now..., displayedComponents: [.date, .hourAndMinute])
-                .tint(ReadablePalette.purpleText)
+                .tint(FouleeColor.accentText)
         }
         if store.isDenied {
             VStack(alignment: .leading, spacing: 6) {
@@ -98,7 +98,7 @@ struct ChallengeSheet: View {
             ForEach(store.upcoming) { scheduled in
                 HStack(spacing: 12) {
                     Image(systemName: scheduled.glyph)
-                        .foregroundStyle(ReadablePalette.purpleText)
+                        .foregroundStyle(FouleeColor.accentText)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: scheduled.title)

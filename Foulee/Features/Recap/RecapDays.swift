@@ -75,7 +75,7 @@ struct RecapChangeChip: View {
             .foregroundStyle(isUp ? FouleeColor.success : FouleeColor.secondaryText)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background((isUp ? FouleeColor.success : Color.gray).opacity(0.14), in: Capsule())
+            .background((isUp ? FouleeColor.success : FouleeColor.secondaryText).opacity(0.14), in: Capsule())
             .accessibilityLabel(
                 percent == 0
                     ? Text("Stable")
@@ -191,7 +191,7 @@ struct RecapDaysView: View {
                         .overlay {
                             Text("\(index + 1)")
                                 .monthDayNumber()
-                                .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
+                                .foregroundStyle(isSelected ? FouleeColor.accentText : FouleeColor.secondaryText)
                         }
                         .background {
                             Circle().fill(isSelected ? FouleeColor.accentMid.opacity(0.16) : .clear)
