@@ -118,17 +118,10 @@ struct MirroredSessionScreen: View {
     @ViewBuilder
     private var routeButton: some View {
         if isRouteDrawable && !layout.isSideBySide {
-            Button {
+            // The redesign's quiet pill (#1464), not the system's bordered one.
+            SecondaryButton(title: "Voir le parcours", systemIcon: FouleeIcon.map) {
                 isShowingRoute = true
-            } label: {
-                Label("Voir le parcours", systemImage: FouleeIcon.map)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
             }
-            .buttonStyle(.bordered)
-            // The accent is too light for its text (issue #658).
-            .tint(ReadablePalette.purpleText)
         }
     }
 
@@ -141,7 +134,7 @@ struct MirroredSessionScreen: View {
                 Text(elapsed(at: now).walkClockText)
                     .scaledNumericFont(size: 56, weight: .semibold)
                 Text(store.figures?.isPaused == true ? String(localized: "En pause") : activityLabel)
-                    .font(.subheadline)
+                    .font(FouleeFont.subheadline)
                     .foregroundStyle(FouleeColor.secondaryText)
             }
             .accessibilityElement(children: .combine)
@@ -182,23 +175,21 @@ struct MirroredSessionScreen: View {
                 // distance averages out and the duration is exact (issue #298).
                 if let pace = figures.averagePaceText {
                     Label(pace, systemImage: FouleeIcon.speed)
-                        .font(.subheadline)
-                        .monospacedDigit()
+                        .tabularFont(.subheadline)
                         .accessibilityLabel("Allure moyenne \(figures.averagePaceSpokenText ?? pace)")
                 }
                 // The wrist's climb and descent, when its barometer measured
                 // any (issue #535).
                 if let elevation = figures.elevationText {
                     Label(elevation, systemImage: FouleeIcon.climb)
-                        .font(.subheadline)
-                        .monospacedDigit()
+                        .tabularFont(.subheadline)
                         .accessibilityLabel(figures.elevationSpokenText ?? elevation)
                 }
                 freshness(figures)
             }
         } else {
             Text("En attente des chiffres de \(device.name)")
-                .font(.footnote)
+                .font(FouleeFont.footnote)
                 .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -209,7 +200,7 @@ struct MirroredSessionScreen: View {
     private func freshness(_ figures: SessionSnapshot) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
             Text(Self.ageText(figures.age(at: date.now)))
-                .font(.caption)
+                .font(FouleeFont.caption)
                 .foregroundStyle(FouleeColor.secondaryText)
         }
     }
@@ -317,7 +308,7 @@ struct MirroredSessionScreen: View {
     /// montre ? » has an answer on screen rather than in a support thread.
     private var origin: some View {
         Label(device == .garmin ? "Mesurée par ta montre Garmin" : "Mesurée par ton Apple Watch", systemImage: device.icon)
-            .font(.footnote)
+            .font(FouleeFont.footnote)
             .foregroundStyle(FouleeColor.secondaryText)
     }
 }
