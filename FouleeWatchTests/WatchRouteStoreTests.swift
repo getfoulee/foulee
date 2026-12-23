@@ -137,7 +137,7 @@ struct RouteRecorderAccuracyTests {
             altitude: 0,
             horizontalAccuracy: accuracy,
             verticalAccuracy: -1,
-            timestamp: .now
+            timestamp: ManualClock.origin
         )
     }
 
