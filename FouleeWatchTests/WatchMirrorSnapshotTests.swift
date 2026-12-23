@@ -98,10 +98,10 @@ struct WatchMirrorSnapshotTests {
         await store.start(activity: .walking)
         await store.mirrorIfDue(at: base)
 
-        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.mirrorInterval - 1))
+        await store.mirrorIfDue(at: base.addingTimeInterval(MirrorSendSchedule.interval - 1))
         #expect(stub.sentSnapshots.count == 1)
 
-        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.mirrorInterval))
+        await store.mirrorIfDue(at: base.addingTimeInterval(MirrorSendSchedule.interval))
         #expect(stub.sentSnapshots.count == 2)
     }
 
@@ -286,13 +286,13 @@ struct WatchMirrorSnapshotTests {
         await store.start(activity: .walking)
         await store.mirrorIfDue(at: base)
 
-        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.mirrorInterval))
+        await store.mirrorIfDue(at: base.addingTimeInterval(MirrorSendSchedule.interval))
         #expect(stub.sentSnapshots.count == 1)
 
         stub.sendError = nil
-        await store.mirrorIfDue(at: base.addingTimeInterval(WatchWorkoutStore.unheardMirrorInterval))
+        await store.mirrorIfDue(at: base.addingTimeInterval(MirrorSendSchedule.unheardInterval))
         #expect(stub.sentSnapshots.count == 2)
-        let heardAgain = WatchWorkoutStore.unheardMirrorInterval + WatchWorkoutStore.mirrorInterval
+        let heardAgain = MirrorSendSchedule.unheardInterval + MirrorSendSchedule.interval
         await store.mirrorIfDue(at: base.addingTimeInterval(heardAgain))
         #expect(stub.sentSnapshots.count == 3)
     }

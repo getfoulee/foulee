@@ -2,27 +2,6 @@ import FouleeDomain
 import FouleeHealth
 import Foundation
 
-/// An interval plan under way (#880), and when its step began on the clock:
-/// the plan counts active time, Santé's segments want dates.
-nonisolated struct IntervalRun: Codable, Equatable, Sendable {
-    var progress: IntervalProgress
-    var stepStartedAt: Date
-    /// The steps done, for the iPhone (#881).
-    var done: [IntervalStepRecord] = []
-
-    /// Closes the step under way at `end`, having covered up to `distance`.
-    mutating func record(endingAt end: Date, distance: Double, measuresDistance: Bool) {
-        guard let step = progress.currentStep else { return }
-        done.append(IntervalStepRecord(
-            kind: step.kind,
-            repetition: step.repetition,
-            start: stepStartedAt,
-            end: max(end, stepStartedAt),
-            distanceMeters: measuresDistance ? max(0, distance - progress.stepStartDistance) : nil
-        ))
-    }
-}
-
 /// Custom intervals on the wrist (#880), as Garmin's « Intervalles » button
 /// builds them: the plan is chosen before the session starts, the steps hand
 /// over on their own at their goal, « Suivant » ends an open one.
@@ -53,10 +32,9 @@ extension WatchWorkoutStore {
         if isPaused { resume() }
         let now = date.now
         let outing = WatchActivityTotals.of(allLegs(at: now), at: now)
-        let interval = DateInterval(start: run.stepStartedAt, end: max(now, run.stepStartedAt))
-        run.record(endingAt: now, distance: outing.distanceMeters, measuresDistance: measuresDistance)
-        run.progress.skip(elapsed: outing.elapsed, distance: outing.distanceMeters)
-        run.stepStartedAt = now
+        let interval = run.skip(
+            at: now, elapsed: outing.elapsed, distance: outing.distanceMeters, measuresDistance: measuresDistance
+        )
         intervals = run
         saveIntervals()
         refreshActivityTotals(at: now)
@@ -66,32 +44,12 @@ extension WatchWorkoutStore {
     /// The plan at these totals, a step whose goal is met handed to the next.
     func intervalStatus(at now: Date, elapsed: TimeInterval, distance: Double) -> IntervalStatus? {
         guard var run = intervals else { return nil }
-        let before = run
-        if !run.progress.advance(elapsed: elapsed, distance: distance).isEmpty {
-            // The new step began where the goal was met, before `now` by the
-            // active time since: pauses inside that gap are ignored.
-            let began = now.addingTimeInterval(-max(0, elapsed - run.progress.stepStartElapsed))
-            let finished = DateInterval(start: run.stepStartedAt, end: max(began, run.stepStartedAt))
-            // The step that ended, up to where the next one began.
-            var ended = before
-            ended.record(endingAt: began, distance: run.progress.stepStartDistance, measuresDistance: measuresDistance)
-            run.done = ended.done
-            run.stepStartedAt = began
+        if let finished = run.advance(at: now, elapsed: elapsed, distance: distance, measuresDistance: measuresDistance) {
             intervals = run
             saveIntervals()
             Task { await markSegment(finished) }
         }
-        let progress = run.progress
-        let remaining = progress.remaining(elapsed: elapsed, distance: distance)
-        let endsAt: Date? = if case .time(let left)? = remaining, pausedSince == nil { now.addingTimeInterval(left) } else { nil }
-        return IntervalStatus(
-            step: progress.currentStep,
-            stepIndex: progress.stepIndex,
-            repeats: progress.plan.repeats,
-            remaining: remaining,
-            endsAt: endsAt,
-            effortsDone: progress.plan.effortsDone(before: progress.stepIndex)
-        )
+        return run.status(at: now, elapsed: elapsed, distance: distance, isPaused: pausedSince != nil)
     }
 
     private var measuresDistance: Bool {
@@ -103,18 +61,18 @@ extension WatchWorkoutStore {
     /// The wrist keeps each exercise's last set for the next start (#949).
     /// Returns what it sent, for the workout to keep too (#995).
     func sendSessionDetail(endingAt end: Date) -> SessionDetail? {
-        rememberLastSets()
+        strength.rememberLastSets()
         var steps = intervals
         let outing = WatchActivityTotals.of(allLegs(at: end), at: end)
         steps?.record(endingAt: end, distance: outing.distanceMeters, measuresDistance: measuresDistance)
-        let library = exerciseLibrary
+        let library = strength.exerciseLibrary
         let names = Dictionary(uniqueKeysWithValues: library.custom.map { ($0.id, $0.name) })
         let detail = SessionDetail(
             leg: OutingLeg(outingID: outingID, index: finishedLegs.count),
             start: legStartedAt,
-            strength: strength?.session,
+            strength: strength.tracker?.session,
             intervals: steps?.done,
-            exerciseNames: names.filter { id, _ in strength?.sets.contains { $0.exercise == id } == true }
+            exerciseNames: names.filter { id, _ in strength.tracker?.sets.contains { $0.exercise == id } == true }
         )
         guard !detail.isEmpty else { return nil }
         sendDetail(detail)
@@ -130,12 +88,12 @@ extension WatchWorkoutStore {
 
     /// The plan of a session the watch relaunches, kept until then.
     func savedIntervalRun() -> IntervalRun? {
-        strengthPreferences.decoded(IntervalRun.self, forKey: Self.intervalRunKey)
+        strength.preferences.decoded(IntervalRun.self, forKey: Self.intervalRunKey)
     }
 
     /// Keeps the plan under way for a relaunch; clears it without one.
     func saveIntervals() {
-        strengthPreferences.setEncoded(intervals, forKey: Self.intervalRunKey)
+        strength.preferences.setEncoded(intervals, forKey: Self.intervalRunKey)
     }
 
     /// Writes a set or a step into the workout. A segment that will not save

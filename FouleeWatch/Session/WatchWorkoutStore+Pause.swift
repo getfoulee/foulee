@@ -32,7 +32,7 @@ extension WatchWorkoutStore {
         guard case .active = state, pausedSince == nil, !isEnding else { return }
         let now = date.now
         pausedSince = now
-        trace?.record(.paused(at: now))
+        traces.record(.paused(at: now))
         sessionHandle?.pause()
         detection.stop()
         pendingSplit = nil
@@ -46,7 +46,7 @@ extension WatchWorkoutStore {
         let now = date.now
         legPausedDuration += max(0, now.timeIntervalSince(since))
         pausedSince = nil
-        trace?.record(.resumed(at: now))
+        traces.record(.resumed(at: now))
         sessionHandle?.resume()
         beginActivityDetection(from: currentActivity)
         refreshActivityTotals(at: now)

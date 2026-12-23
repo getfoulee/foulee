@@ -72,7 +72,7 @@ struct WatchRootView: View {
                         endRest: { store.endRest() },
                         adjustRest: { store.adjustRest(by: $0) },
                         chooseRest: { store.chooseRest($0) },
-                        library: { store.exerciseLibrary },
+                        library: { store.strength.exerciseLibrary },
                         chooseExercise: { store.chooseExercise($0) },
                         createExercise: { store.createExercise(named: $0) },
                         enterSet: { store.enterSet(reps: $0, loadKilograms: $1) },
@@ -164,12 +164,12 @@ struct WatchRootView: View {
         )) {
             if let activity = strengthWaitingForStart {
                 WatchStrengthStartView(
-                    library: store.exerciseLibrary,
-                    lastSets: store.lastSets,
-                    gyms: store.gyms,
-                    gym: store.gym,
+                    library: store.strength.exerciseLibrary,
+                    lastSets: store.strength.lastSets,
+                    gyms: store.strength.gyms,
+                    gym: store.strength.gym,
                     onChooseGym: { store.chooseGym($0) },
-                    onCreate: { store.addExercise(named: $0) },
+                    onCreate: { store.strength.addExercise(named: $0) },
                     onStart: { beginStrength(activity, opening: $0) },
                     onCancel: { strengthWaitingForStart = nil }
                 )
@@ -192,7 +192,7 @@ struct WatchRootView: View {
         .onChange(of: recovery.requests) { _, _ in Task { await store.recover() } }
         // The iPhone may send new exercises or gyms mid-session (#1036).
         .onReceive(NotificationCenter.default.publisher(for: .watchSyncReceived)) { _ in
-            store.forgetStrengthReferences()
+            store.strength.forgetReferences()
         }
         .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
         // A hydration reminder rings at rest, and only shows mid-outing (#1327).

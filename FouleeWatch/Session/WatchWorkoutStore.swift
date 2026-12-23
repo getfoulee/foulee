@@ -77,7 +77,9 @@ final class WatchWorkoutStore: NSObject {
     /// HealthKit refuses to segment a single session (#256).
     @ObservationIgnored var finishedLegs: [WatchWorkoutSegment] = []
     /// When the leg in flight began. Its own builder counts from here.
-    @ObservationIgnored var legStartedAt: Date
+    @ObservationIgnored var legStartedAt: Date {
+        didSet { strength.legStartedAt = legStartedAt }
+    }
     /// The sport the leg in flight is **recorded** as: the display follows
     /// detection at once, the recording waits (see `applySwitch`).
     @ObservationIgnored var legActivity: SessionActivity = .walking
@@ -107,24 +109,14 @@ final class WatchWorkoutStore: NSObject {
     /// A triathlon's stage and when it began (#754); nil for any other sport.
     @ObservationIgnored var triathlon: TriathlonProgress?
     /// A strength session's sets, and where its rest and exercises are kept (#876, #878).
-    @ObservationIgnored var strength: StrengthSetTracker? {
-        // Kept at every change, so a relaunch finds each set's exercise,
-        // reps and load (#1005).
-        didSet { strengthChanged(from: oldValue) }
-    }
-    @ObservationIgnored var strengthPreferences: SettingsKeyValueStore = WatchSyncStore.sharedDefaults
-    /// What a strength session reads on every HealthKit batch, read once (#1036).
-    @ObservationIgnored var strengthReferences: StrengthReferences?
+    @ObservationIgnored let strength: WatchStrengthSession
     /// The interval plan under way (#880); nil without one.
     @ObservationIgnored var intervals: IntervalRun?
     /// Whether the iPhone's switch lets a ride pause itself, read as each
     /// outing starts.
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
-    /// When a snapshot last went to the phone; nil until the first (issue #278).
-    @ObservationIgnored var lastMirrorSendAt: Date?
-    /// No phone mirrors this leg (#1480): iOS refused the offer, or the last send failed.
-    @ObservationIgnored var isMirrorRefused = false
-    @ObservationIgnored var isMirrorUnheard = false
+    /// When the next snapshot goes to the phone (issues #278, #1480).
+    @ObservationIgnored var mirrorSchedule = MirrorSendSchedule()
     /// The wearer's recent speed, smoothed (issue #300).
     @ObservationIgnored var paceEstimator = PaceEstimator()
     /// The outing's distance over time, to check a run's pace (issue #390).
@@ -138,11 +130,7 @@ final class WatchWorkoutStore: NSObject {
     /// The outing's climb, stamped on each leg as it is saved (issue #535).
     @ObservationIgnored let climb: WatchClimbStore
     /// The outing's sensors, kept when the hidden switch asks for it (#727).
-    @ObservationIgnored var trace: DetectionTrace?
-    /// Where a finished trace goes: the iPhone, through WatchConnectivity.
-    @ObservationIgnored var sendTrace: (DetectionTrace) -> Void = DetectionTraceTransfer.send
-    /// Whether the iPhone's hidden switch is on, read as each outing starts.
-    @ObservationIgnored var recordsTraces: () -> Bool = { WatchSyncStore.read()?.recordsDetectionTraces == true }
+    @ObservationIgnored let traces: WatchTraceRecorder
     /// The watch's charge, read at every batch (issue #614).
     @ObservationIgnored let battery: @MainActor () -> BatteryReading
     /// A swim's pool and the water lock it turns on (#751).
@@ -167,10 +155,13 @@ final class WatchWorkoutStore: NSObject {
         self.detection = detection
         self.route = route
         self.climb = climb
+        traces = WatchTraceRecorder(detection: detection, climb: climb)
         self.battery = battery
         self.deadline = deadline
         // Not `date`: self is not ready before super.init.
-        legStartedAt = Dependency(\.date).wrappedValue.now
+        let now = Dependency(\.date).wrappedValue.now
+        legStartedAt = now
+        strength = WatchStrengthSession(legStartedAt: now)
         super.init()
         route.onFix = { [weak self] fix in self?.hear(fix) }
     }
@@ -202,18 +193,9 @@ final class WatchWorkoutStore: NSObject {
             lastError = FailureNotice(.start, cause: .unavailable, isOuting: activity.sport.descriptor.isOuting)
             return
         }
-        var writeTypes = Self.writeTypes(for: activity.sport)
-        var readTypes = Set(writeTypes.map { $0 as HKObjectType })
-        // Starting a walk is the most visible authorization prompt on the
-        // watch — ride the water type along when hydration is on, so "J'ai bu"
-        // is covered by the same sheet instead of never getting authorized.
-        if WatchSyncStore.read()?.hydrationEnabled == true {
-            let waterType = HKQuantityType(.dietaryWater)
-            writeTypes.insert(waterType)
-            readTypes.insert(waterType)
-        }
+        let types = Self.authorizationTypes(for: activity.sport, hydration: WatchSyncStore.read()?.hydrationEnabled == true)
         let granted = await runOrTrap("autorisation HealthKit", as: .start, isOuting: activity.sport.descriptor.isOuting) {
-            try await engine.requestAuthorization(writeTypes, readTypes)
+            try await engine.requestAuthorization(types.write, types.read)
             return true
         }
         guard granted == true else { return }
@@ -238,10 +220,10 @@ final class WatchWorkoutStore: NSObject {
         route.stop()
         climb.stop()
         let end = date.now
-        finishTrace()
+        traces.finish()
         // The set under way when « Arrêter » is touched is a set (#1004).
-        let closedSet = strength?.close(at: end)
-        if closedSet != nil { metrics.strength = strengthStatus(at: end) }
+        let closedSet = strength.close(at: end)
+        if closedSet != nil { metrics.strength = strength.status(at: end) }
         let detail = sendSessionDetail(endingAt: end)
         // Close the leg in flight so every leg of the outing has an end, and
         // the summary can give each sport its own figures (issue #265).
@@ -298,7 +280,7 @@ final class WatchWorkoutStore: NSObject {
     func reset() {
         detection.stop()
         climb.stop()
-        finishTrace()
+        traces.finish()
         route.reset()
         sessionHandle = nil
         finishedLegs = []
@@ -335,7 +317,7 @@ final class WatchWorkoutStore: NSObject {
     ) async {
         if let outing { outingID = outing }
         sessionHandle = handle
-        (lastMirrorSendAt, isMirrorRefused, isMirrorUnheard) = (nil, false, false)
+        mirrorSchedule = MirrorSendSchedule()
         paceEstimator = PaceEstimator(startingAt: start)
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
@@ -353,11 +335,10 @@ final class WatchWorkoutStore: NSObject {
         resetPause()
         startAutoPause(for: activity, at: start)
         triathlon = nil
-        strength = activity.sport.descriptor.capabilities.contains(.sets) ? StrengthSetTracker(start: start) : nil
+        strength.begin(at: start, countsSets: activity.sport.descriptor.capabilities.contains(.sets))
         intervals = nil
         saveIntervals()
-        saveRoutinePlan()
-        state = .active(.empty(for: activity, pool: pool, strength: strengthStatus(at: start)))
+        state = .active(.empty(for: activity, pool: pool, strength: strength.status(at: start)))
         lockWaterIfSwimming(activity)
         beginActivityDetection(from: activity)
         // No GPS, no prompt, without a route (#745).
@@ -443,7 +424,7 @@ extension WatchWorkoutStore {
         detection.stop()
         route.stop()
         climb.stop()
-        finishTrace()
+        traces.finish()
         guard case .active(let metrics) = state else { return }
         state = .ended(metrics, saveFailed: true)
         // Same debt again — a session that died on its own (issue #278).

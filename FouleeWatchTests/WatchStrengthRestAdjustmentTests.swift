@@ -11,7 +11,7 @@ struct WatchStrengthRestAdjustmentTests {
     private func resting() async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = WatchStrengthTests.Preferences()
+        store.strength.preferences = WatchStrengthTests.Preferences()
         await store.start(activity: .strength)
         store.startSet()
         stub.clock.advance(by: 45)
@@ -36,7 +36,7 @@ struct WatchStrengthRestAdjustmentTests {
         #expect(status.restUntil == setEnd.addingTimeInterval(105))
         #expect(status.restSince == setEnd)
         #expect(status.rest == RestDuration(seconds: 105))
-        #expect(RestDurationPreference.read(from: store.strengthPreferences) == RestDuration(seconds: 105))
+        #expect(RestDurationPreference.read(from: store.strength.preferences) == RestDuration(seconds: 105))
     }
 
     @Test("« −15 s » down to zero ends the rest, and no set starts on its own")
@@ -69,7 +69,7 @@ struct WatchStrengthRestAdjustmentTests {
     func routineKeepsItsRests() async throws {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = WatchStrengthTests.Preferences()
+        store.strength.preferences = WatchStrengthTests.Preferences()
         await store.start(activity: .strength)
         store.startRoutine(Routine(name: "Haut", content: .strength([
             RoutineExercise(exercise: StrengthExerciseID(rawValue: "squat"), sets: 2, reps: 8, loadKilograms: 60, restSeconds: 120)
@@ -81,6 +81,6 @@ struct WatchStrengthRestAdjustmentTests {
         store.adjustRest(by: 15)
 
         #expect(try #require(status(store)).restUntil == setEnd.addingTimeInterval(135))
-        #expect(RestDurationPreference.read(from: store.strengthPreferences) == .standard)
+        #expect(RestDurationPreference.read(from: store.strength.preferences) == .standard)
     }
 }

@@ -19,7 +19,7 @@ extension WatchWorkoutStore {
 
     /// One fix kept by the route: into the trace, and to the rule.
     func hear(_ fix: CLLocation) {
-        trace?.record(.location(at: fix.timestamp, horizontalAccuracy: fix.horizontalAccuracy))
+        traces.record(.location(at: fix.timestamp, horizontalAccuracy: fix.horizontalAccuracy))
         guard let decision = autoPause?.record(speed: fix.speed, at: date.now) else { return }
         apply(decision)
     }

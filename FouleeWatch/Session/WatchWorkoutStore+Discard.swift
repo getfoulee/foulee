@@ -27,8 +27,7 @@ extension WatchWorkoutStore {
         await mirrorNow(metrics, at: end, isEnded: true)
         sessionHandle?.discard()
         sessionHandle?.end()
-        strength = nil
-        saveRoutinePlan()
+        strength.drop()
         reset()
     }
 }

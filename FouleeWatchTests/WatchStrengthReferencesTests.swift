@@ -24,7 +24,7 @@ struct WatchStrengthReferencesTests {
     ) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         await store.start(activity: .strength)
         store.startSet()
         return (stub, store)
@@ -46,19 +46,19 @@ struct WatchStrengthReferencesTests {
     @Test("An exercise created mid-session is in the library at once")
     func writesRefresh() async throws {
         let (_, store) = await session()
-        _ = store.exerciseLibrary
-        let id = try #require(store.addExercise(named: "Tirage poitrine"))
-        #expect(store.exerciseLibrary.exercise(id)?.name == "Tirage poitrine")
+        _ = store.strength.exerciseLibrary
+        let id = try #require(store.strength.addExercise(named: "Tirage poitrine"))
+        #expect(store.strength.exerciseLibrary.exercise(id)?.name == "Tirage poitrine")
     }
 
     @Test("What the iPhone sends mid-session is read again")
     func syncRefreshes() async {
         let preferences = CountingPreferences()
         let (_, store) = await session(preferences)
-        _ = store.exerciseLibrary
+        _ = store.strength.exerciseLibrary
         let before = preferences.reads
-        store.forgetStrengthReferences()
-        _ = store.exerciseLibrary
+        store.strength.forgetReferences()
+        _ = store.strength.exerciseLibrary
         #expect(preferences.reads > before)
     }
 }

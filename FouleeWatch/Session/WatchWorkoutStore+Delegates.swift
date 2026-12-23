@@ -143,7 +143,7 @@ extension WatchWorkoutStore {
     func beginActivityDetection(from activity: SessionActivity) {
         let now = date.now
         currentActivity = activity
-        guard activity.sport.descriptor.readsMotion || recordsTraces() else { return detection.stop() }
+        guard activity.sport.descriptor.readsMotion || traces.isOn() else { return detection.stop() }
         detection.start(from: activity, at: now) { [weak self] confirmed in
             self?.applySwitch(confirmed)
         }
