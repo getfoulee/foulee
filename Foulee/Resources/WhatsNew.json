@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.74",
+    "items": [
+      {
+        "icon": "arrow.clockwise",
+        "title": {
+          "fr": "Plus rien ne se perd",
+          "en": "Nothing gets lost"
+        },
+        "text": {
+          "fr": "Si Santé refuse une sortie, « Réessayer » la garde jusqu'à ce qu'elle soit enregistrée.",
+          "en": "If Health refuses an outing, \"Try again\" keeps it until it is saved."
+        }
+      },
+      {
+        "icon": "location.slash",
+        "title": {
+          "fr": "Ton domicile reste caché",
+          "en": "Your home stays hidden"
+        },
+        "text": {
+          "fr": "Un parcours partagé efface tout ce qui passe à moins de 200 m du départ et de l'arrivée.",
+          "en": "A shared route removes everything within 200 m of the start and the finish."
+        }
+      },
+      {
+        "icon": "leaf",
+        "title": {
+          "fr": "Plus sobre",
+          "en": "Lighter"
+        },
+        "text": {
+          "fr": "Moins de lectures Santé et de rechargements de widgets, une séance plus légère pour la batterie.",
+          "en": "Fewer Health reads and widget reloads, and a session easier on the battery."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.73",
     "items": [
       {
