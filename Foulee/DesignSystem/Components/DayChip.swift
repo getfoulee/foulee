@@ -14,7 +14,7 @@ struct DayChip: View {
             // The circle stays 40 pt (7 chips must fit one row), so the label
             // scales with Dynamic Type until it hits the circle, then shrinks.
             Text(day.shortLabel)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(FouleeFont.subheadline.weight(.semibold))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .foregroundStyle(active ? AnyShapeStyle(FouleeColor.onAction) : AnyShapeStyle(.primary))

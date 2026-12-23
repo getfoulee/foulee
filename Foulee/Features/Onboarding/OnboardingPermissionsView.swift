@@ -235,13 +235,7 @@ private struct PermissionRow: View {
             Button {
                 Task { await ask() }
             } label: {
-                Text("Autoriser")
-                    .font(FouleeFont.callout.weight(.semibold))
-                    .foregroundStyle(FouleeColor.onAction)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 36)
-                    .background(FouleeColor.buttonGradient, in: Capsule())
-                    .contentShape(Capsule())
+                ActionPillLabel(title: "Autoriser", style: .primary, size: .compact)
             }
             .buttonStyle(.pressable)
             .accessibilityLabel(Text(askLabel))
