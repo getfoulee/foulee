@@ -72,6 +72,11 @@ let project = Project(
             "SWIFT_VERSION": "6",
             "SWIFT_STRICT_CONCURRENCY": "complete",
             "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+            // Zero warnings, kept at zero (#1494): a new one fails the Debug
+            // build that CI and tools/check_build.sh run, instead of hiding
+            // among the old. Release is spared, so a newer Xcode's warnings
+            // never block a release on the day.
+            "SWIFT_TREAT_WARNINGS_AS_ERRORS[config=Debug]": "YES",
             // Version + build number shared by every target. The release CI
             // overrides these on the xcodebuild command line (version from the
             // git tag, build number from the commit count); locally they stay

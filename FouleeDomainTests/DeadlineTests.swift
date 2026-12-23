@@ -9,7 +9,8 @@ struct DeadlineTests {
 
     /// A wait that never returns, with no clock behind it.
     private static let never: @Sendable () async -> Void = {
-        for await _ in AsyncStream<Never> { _ in } {}
+        let silence = AsyncStream<Never> { _ in }
+        for await _ in silence {}
     }
 
     @Test("A call that answers gives its result")

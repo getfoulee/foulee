@@ -28,10 +28,7 @@ struct ReadablePaletteTests {
 
     @Test("« Augmenter le contraste » reaches 4.5:1, the threshold for text")
     func increasedContrast() throws {
-        let traits = UITraitCollection { traits in
-            traits.userInterfaceStyle = .light
-            traits.accessibilityContrast = .high
-        }
+        let traits = WCAGContrast.traits(.light, .high)
         for (name, color) in Self.colors {
             for background in Self.lightBackgrounds {
                 let ratio = try Self.contrast(color, on: background, traits: traits)
@@ -57,10 +54,7 @@ struct ReadablePaletteTests {
         arguments: [UIAccessibilityContrast.normal, .high]
     )
     func textShades(contrast: UIAccessibilityContrast) throws {
-        let traits = UITraitCollection { traits in
-            traits.userInterfaceStyle = .light
-            traits.accessibilityContrast = contrast
-        }
+        let traits = WCAGContrast.traits(.light, contrast)
         for (name, color) in Self.textColors {
             for background in Self.lightBackgrounds + [Self.glass] {
                 let ratio = try Self.contrast(color, on: background, traits: traits)

@@ -74,7 +74,7 @@ struct TodayStoreActivityTests {
     @Test("A sport started on the wrist becomes the iPhone's « Démarrer », an older one does not (#830)")
     func watchLastSportReachesTheHome() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        try await withDependencies {
+        try withDependencies {
             $0.date = .constant(now)
         } operation: {
             let suiteName = "TodayStoreActivityTests-\(UUID().uuidString)"

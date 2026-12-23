@@ -42,7 +42,7 @@ struct WatchSummaryFirstTests {
 
         await store.stop()
 
-        #expect(try #require(endedWhileSending))
+        #expect(endedWhileSending == true)
         #expect(stub.sentSnapshots.last?.isEnded == true)
         #expect(stub.sentAfterEnd.last == false)
     }
