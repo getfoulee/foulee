@@ -1,5 +1,6 @@
 import SwiftUI
 #if os(iOS)
+import os
 import UIKit
 #endif
 
@@ -88,14 +89,36 @@ public enum FouleeFont {
 
     #if os(iOS)
     /// DM Sans at `size`, its digits tabular and its punctuation not.
+    ///
+    /// Built once for each face and half point (#1483): `scaledNumericFont`
+    /// and `tabularFont` ask at every render, the session clock every second,
+    /// and a font made anew from a `CTFont` is not equal to the last one, so
+    /// SwiftUI would lay the text out again each time.
     static func tabular(size: CGFloat, weight: Font.Weight) -> Font {
+        let key = TabularKey(face: face(weight), halfPoints: Int((size * 2).rounded()))
+        return tabularFonts.withLock { fonts in
+            if let font = fonts[key] { return font }
+            let font = makeTabular(face: key.face, size: CGFloat(key.halfPoints) / 2)
+            fonts[key] = font
+            return font
+        }
+    }
+
+    private struct TabularKey: Hashable {
+        let face: String
+        let halfPoints: Int
+    }
+
+    private static let tabularFonts = OSAllocatedUnfairLock<[TabularKey: Font]>(initialState: [:])
+
+    private static func makeTabular(face: String, size: CGFloat) -> Font {
         let features: [[UIFontDescriptor.FeatureKey: Any]] = ["tnum", "ss10"].map { tag in
             [
                 UIFontDescriptor.FeatureKey(rawValue: kCTFontOpenTypeFeatureTag as String): tag,
                 UIFontDescriptor.FeatureKey(rawValue: kCTFontOpenTypeFeatureValue as String): 1
             ]
         }
-        let descriptor = UIFontDescriptor(name: face(weight), size: size)
+        let descriptor = UIFontDescriptor(name: face, size: size)
             .addingAttributes([.featureSettings: features])
         return Font(UIFont(descriptor: descriptor, size: size) as CTFont)
     }

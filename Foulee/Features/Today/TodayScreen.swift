@@ -426,7 +426,7 @@ extension TodayScreen {
             ),
             mirroring: mirroredSession.session?.device,
             canStartOnWatch: mirroredSession.canStartOnWatch,
-            garminName: GarminDeviceStore.read().first?.friendlyName,
+            garminName: store.garminName,
             onStartOnWatch: { startOnWatch() },
             watchStart: mirroredSession.watchStart,
             sport: store.startActivity,
