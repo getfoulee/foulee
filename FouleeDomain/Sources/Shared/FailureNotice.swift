@@ -24,6 +24,8 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
         case record
         /// Writing the session to Santé.
         case save
+        /// Writing a glass of water to Santé (#1449).
+        case logWater
         /// Deleting a session from Santé.
         case delete
     }
@@ -74,7 +76,7 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
     /// in Santé; so is a save or a deletion that Santé would not do.
     public var remedy: DegradedState.Remedy? {
         switch (step, cause) {
-        case (_, .denied), (.save, _), (.delete, _): .openHealth
+        case (_, .denied), (.save, _), (.logWater, _), (.delete, _): .openHealth
         default: nil
         }
     }
@@ -90,6 +92,7 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
         case .record: kitText("La mesure s'est arrêtée.")
         case .save:
             if isOuting { kitText("Sortie non enregistrée dans Santé.") } else { kitText("Séance non enregistrée dans Santé.") }
+        case .logWater: kitText("Verre non enregistré dans Santé.")
         case .delete: kitText("Santé n'a pas supprimé la séance.")
         }
     }
@@ -99,7 +102,8 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
         switch (step, cause) {
         case (.read, .denied), (.refresh, .denied):
             kitText("Vérifie que Foulée peut lire tes données dans Santé.")
-        case (.save, .denied), (.save, .timedOut), (.save, .other):
+        case (.save, .denied), (.save, .timedOut), (.save, .other),
+             (.logWater, .denied), (.logWater, .timedOut), (.logWater, .other):
             kitText("Vérifie que Foulée peut écrire dans Santé.")
         case (_, .denied):
             kitText("Vérifie que Foulée peut écrire dans Santé, puis réessaie.")

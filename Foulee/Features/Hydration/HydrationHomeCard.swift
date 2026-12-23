@@ -20,8 +20,12 @@ struct HydrationHomeCard: View {
             VStack(spacing: 8) {
                 if store.writeDenied {
                     DegradedBanner(state: .waterWriteDenied)
-                } else if store.lastError != nil {
-                    failureBanner
+                } else if let failure = store.lastError {
+                    // What failed and « Ouvrir Santé » (#1449), as every
+                    // other failure says it.
+                    FailureNoticeView(notice: failure)
+                        .padding(12)
+                        .fouleeGlass(cornerRadius: FouleeRadius.inner)
                 }
                 // Re-read every minute: the rhythm moves with the clock even
                 // when nothing is drunk (#353).
@@ -53,21 +57,5 @@ struct HydrationHomeCard: View {
             window: HydrationPace.Window(start: preferences.hydrationWindowStart, end: preferences.hydrationWindowEnd),
             now: date.now
         )
-    }
-
-    /// The last "J'ai bu" write failed for another reason — say so instead of
-    /// letting the glass vanish. Cleared on the next successful log.
-    private var failureBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: FouleeIcon.warning)
-                .font(.system(size: 14))
-                .foregroundStyle(FouleeColor.warning)
-            Text("Verre non enregistré — réessaie")
-                .font(FouleeFont.caption)
-                .foregroundStyle(FouleeColor.secondaryText)
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 }

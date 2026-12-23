@@ -28,6 +28,9 @@ struct HydrationActionToast: View {
     @State private var message: String?
     @State private var isError = false
     @State private var undo: HydrationNotification.Undo?
+    /// Where a failed glass is fixed (#1449): « Ouvrir Santé » in the toast.
+    @State private var remedy: DegradedState.Remedy?
+    @Environment(\.openURL) private var openURL
     @State private var hideTask: Task<Void, Never>?
 
     /// Stamps older than this are stale (app reopened long after the tap).
@@ -46,6 +49,14 @@ struct HydrationActionToast: View {
                             .background(.white.opacity(0.22), in: Capsule())
                             .buttonStyle(.pressable)
                             .accessibilityLabel("Annuler ce verre")
+                    }
+                    if let remedy {
+                        Button { openURL(remedy.url) } label: { Text(verbatim: remedy.title) }
+                            .font(FouleeFont.footnote.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(.white.opacity(0.22), in: Capsule())
+                            .buttonStyle(.pressable)
                     }
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
@@ -83,7 +94,9 @@ struct HydrationActionToast: View {
             onLogged()
             show(WaterLogOutcome.logged(milliliters: amount).dialog, undo: HydrationNotification.Undo(stamp: stamp))
         case "failed":
-            show(String(localized: "Verre non enregistré — vérifie Santé"), asError: true)
+            // The closed list's words and remedy (#1449), as on the home card.
+            let failure = FailureNotice(.logWater, cause: .other)
+            show(failure.problem, asError: true, remedy: failure.remedy)
         default:
             show(String(localized: "Rappel dans \(amount) min"))
         }
@@ -106,20 +119,27 @@ struct HydrationActionToast: View {
         }
     }
 
-    private func show(_ text: String, asError: Bool = false, undo: HydrationNotification.Undo? = nil) {
+    private func show(
+        _ text: String,
+        asError: Bool = false,
+        undo: HydrationNotification.Undo? = nil,
+        remedy: DegradedState.Remedy? = nil
+    ) {
         isError = asError
         withAnimation(.spring(duration: 0.35)) {
             message = text
             self.undo = undo
+            self.remedy = remedy
         }
         // Cancellable so a rapid second toast isn't hidden by the first's timer.
         hideTask?.cancel()
         hideTask = Task {
-            try? await Task.sleep(for: .seconds(undo == nil ? 2.8 : 5))
+            try? await Task.sleep(for: .seconds(undo == nil && remedy == nil ? 2.8 : 5))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.3)) {
                 message = nil
                 self.undo = nil
+                self.remedy = nil
             }
         }
     }

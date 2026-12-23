@@ -67,6 +67,13 @@ struct FailureNoticeTests {
         #expect(outing.remedy == .openHealth)
     }
 
+    @Test("A glass Santé refused says so and opens Santé (#1449)")
+    func water() {
+        let notice = FailureNotice(.logWater, cause: .other)
+        #expect(notice.message == "Verre non enregistré dans Santé. Vérifie que Foulée peut écrire dans Santé.")
+        #expect(notice.remedy == .openHealth)
+    }
+
     @Test("A deletion Santé refused can be retried, or done in Santé")
     func delete() {
         let notice = FailureNotice(.delete, cause: .other)

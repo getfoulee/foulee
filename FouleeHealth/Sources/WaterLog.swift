@@ -47,6 +47,9 @@ nonisolated public enum WaterLog {
         do {
             try await store.save(sample)
         } catch {
+            // The cause stays in the diagnostics (#1449): a locked device and
+            // a HealthKit error otherwise look the same.
+            FouleeLog.background.error("verre non inscrit : \(error.localizedDescription, privacy: .public)")
             return (.failed, nil)
         }
         return (.logged(milliliters: milliliters), sample)
