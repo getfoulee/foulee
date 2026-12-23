@@ -19,6 +19,8 @@ L'iPhone avait grandi écran par écran. L'accueil empilait quatre boutons de d�
 
 Une couleur ne parle jamais seule : chaque sport est aussi nommé ou dessiné, chaque zone numérotée.
 
+*Sur l'iPhone, le violet de l'objectif est remplacé par Piste pour les minutes et l'action principale, et Lilas pour les pas (ADR 0038, D1). La couleur du sport et les zones restent.*
+
 ### D2 — Un bouton principal, le reste en liens
 
 - La carte du haut de l'accueil a un seul bouton plein : « Marche sur ma Watch » quand une montre peut lancer la sortie, sinon « Démarrer · Marche » (#1207).
