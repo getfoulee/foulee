@@ -222,6 +222,19 @@ struct ClimbTrailTests {
         #expect(trail.total == up(30))
         #expect(trail.elevation(from: at(10), to: at(5)) == .zero)
     }
+
+    /// #1481: on the flat the barometer repeats itself for hours.
+    @Test("A reading that changes nothing is not kept, and nothing is lost")
+    func repeatsAreDropped() {
+        var trail = ClimbTrail()
+        trail.record(up(10), at: at(0))
+        trail.record(up(10), at: at(1))
+        trail.record(up(10), at: at(2))
+        trail.record(up(25), at: at(3))
+        #expect(trail.samples.count == 2)
+        #expect(trail.elevation(from: at(1.5), to: at(3)) == up(15))
+        #expect(trail.total == up(25))
+    }
 }
 
 @Suite("Elevation")

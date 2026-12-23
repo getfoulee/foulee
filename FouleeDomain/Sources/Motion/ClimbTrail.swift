@@ -14,14 +14,16 @@ nonisolated public struct ClimbTrail: Equatable, Sendable {
         var elevation: Elevation
     }
 
-    private var samples: [Sample] = []
+    private(set) var samples: [Sample] = []
 
     public init() {}
 
     /// The outing's cumulative climb and descent as of `date`. Readings come
-    /// in order; one out of order is dropped rather than rewriting the past.
+    /// in order; one out of order is dropped rather than rewriting the past,
+    /// and one that changes nothing is not kept (#1481): on the flat, the
+    /// barometer repeats itself twice a second for hours.
     public mutating func record(_ elevation: Elevation, at date: Date) {
-        if let last = samples.last, date < last.date { return }
+        if let last = samples.last, date < last.date || elevation == last.elevation { return }
         samples.append(Sample(date: date, elevation: elevation))
     }
 

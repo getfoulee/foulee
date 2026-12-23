@@ -10,8 +10,9 @@ import Foundation
 /// turns the relative altitude into a climb and a descent, the barometer's
 /// noise left out, and where the device has it the GPS-corrected absolute
 /// altitude keeps the barometer from drifting (#1287). Both readings come on
-/// the main queue, so the accumulator they share sees them one at a time, on
-/// one clock (`CMLogItem.timestamp`). Needs `NSMotionUsageDescription`, which
+/// one serial queue of their own, off the main thread (#1481), so the
+/// accumulator they share sees them one at a time, on one clock
+/// (`CMLogItem.timestamp`). Needs `NSMotionUsageDescription`, which
 /// the pedometer already declares.
 nonisolated public struct AltitudeClient: Sendable {
     /// Opens the barometer for one outing. Ending the iteration closes it.
@@ -30,13 +31,16 @@ nonisolated public struct AltitudeClient: Sendable {
                 return
             }
             let altimeter = CMAltimeter()
+            let queue = OperationQueue()
+            queue.maxConcurrentOperationCount = 1
+            queue.name = "com.eno33.foulee.altimeter"
             var accumulator = ElevationAccumulator()
-            altimeter.startRelativeAltitudeUpdates(to: .main) { data, _ in
+            altimeter.startRelativeAltitudeUpdates(to: queue) { data, _ in
                 guard let data else { return }
                 continuation.yield(accumulator.add(relativeAltitude: data.relativeAltitude.doubleValue, at: data.timestamp))
             }
             if CMAltimeter.isAbsoluteAltitudeAvailable() {
-                altimeter.startAbsoluteAltitudeUpdates(to: .main) { data, _ in
+                altimeter.startAbsoluteAltitudeUpdates(to: queue) { data, _ in
                     guard let data else { return }
                     continuation.yield(accumulator.add(absoluteAltitude: data.altitude, accuracy: data.accuracy, at: data.timestamp))
                 }

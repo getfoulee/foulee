@@ -50,12 +50,29 @@ nonisolated struct RouteJournal: Sendable {
         directory.appending(path: "\(outing.uuidString).jsonl")
     }
 
-    /// Adds `fix` to the outing's file. A write that fails costs that fix
-    /// after a crash only, logged; the route on screen and in Santé keeps it.
-    func append(_ fix: CLLocation, to outing: UUID) {
+    /// How many fixes are written at once (#1481): one opening of the file
+    /// every ten seconds or so rather than every fix. A crash loses at most
+    /// these few from the journal; the route on screen keeps them.
+    static let batchSize = 5
+
+    /// Adds `fixes` to the outing's file, off the main actor (#1481).
+    @concurrent
+    func write(_ fixes: [CLLocation], to outing: UUID) async {
+        append(fixes, to: outing)
+    }
+
+    /// Adds `fixes` to the outing's file, in one write. A write that fails
+    /// costs those fixes after a crash only, logged; the route on screen and
+    /// in Santé keeps them.
+    func append(_ fixes: [CLLocation], to outing: UUID) {
+        guard !fixes.isEmpty else { return }
         do {
-            var line = try JSONEncoder().encode(Fix(fix))
-            line.append(0x0A)
+            let encoder = JSONEncoder()
+            var line = Data()
+            for fix in fixes {
+                line.append(try encoder.encode(Fix(fix)))
+                line.append(0x0A)
+            }
             let url = file(of: outing)
             guard let handle = try? FileHandle(forWritingTo: url) else {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
