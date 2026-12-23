@@ -14,6 +14,10 @@
 # `-collect-test-diagnostics never` (issue #420): at the end of a run,
 # xcodebuild asks the simulator for diagnostics, and the iOS 27 one never
 # answers — every run waited out the full 600 s timeout.
+#
+# Test timeouts (#1488): a test that hangs fails by name after two minutes
+# (five at most, for one that asks for more), instead of holding the step to
+# its 30-minute limit and leaving an unfinished result bundle behind.
 
 set -uo pipefail
 
@@ -35,6 +39,9 @@ for attempt in 1 2; do
         -derivedDataPath build/dd \
         -resultBundlePath "$bundle" \
         -collect-test-diagnostics never \
+        -test-timeouts-enabled YES \
+        -default-test-execution-time-allowance 120 \
+        -maximum-test-execution-time-allowance 300 \
         test-without-building 2>&1 | tee "$log" | xcbeautify; then
         exit 0
     fi

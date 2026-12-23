@@ -573,8 +573,11 @@ jobs:
       # Once, for every suite that went red: each one's failures in the log,
       # the crash reports, and all the result bundles (with the snapshot
       # pictures and their diffs) in the `test-results-apple` artifact.
+      # Ten minutes at most (#1488): xcresulttool can hang on a bundle a
+      # timeout cut short, and once held the job to its two-hour limit.
       - uses: ./.github/actions/report-test-failure
         if: ${{ failure() && (steps.kit.outcome == 'failure' || steps.test_ios.outcome == 'failure' || steps.test_watch.outcome == 'failure') }}
+        timeout-minutes: 10
         with:
           name: apple
 
@@ -604,6 +607,7 @@ jobs:
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
+        timeout-minutes: 10
         with:
           name: smoke
 

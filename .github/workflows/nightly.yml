@@ -59,6 +59,7 @@ jobs:
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
+        timeout-minutes: 10
         with:
           name: accessibility
 
@@ -93,6 +94,7 @@ jobs:
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
+        timeout-minutes: 10
         with:
           name: launch
 
@@ -116,5 +118,6 @@ jobs:
 
       - uses: ./.github/actions/report-test-failure
         if: failure()
+        timeout-minutes: 10
         with:
           name: smoke
