@@ -308,7 +308,11 @@ Before pushing, `tools/check_build.sh` compiles what CI compiles — SwiftLint,
 the FouleeDomain tests on macOS, the iPhone app with its extensions and tests, the
 watch app with its tests — and prints only the errors. With `--periphery` it
 also runs CI's dead-code scan, when Periphery is installed, from an index of
-its own.
+its own. With `--tests` it then runs the iPhone and watch tests on what it
+built, through the script CI uses, and prints how many ran: on the first
+simulator each scheme accepts (newest OS, a booted one preferred), or on the
+ones `IOS_SIMULATOR` and `WATCH_SIMULATOR` name. `--periphery --tests` is
+what CI's « Apple » job checks, for when its runners are down (ADR 0038, D10).
 
 ### Signing (required for WeatherKit)
 
