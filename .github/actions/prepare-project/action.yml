@@ -57,14 +57,19 @@ runs:
       shell: bash
       run: brew install xcbeautify
 
+    # The packages' checkouts where each build resolves them (#1491): CI's
+    # « Apple » job builds into build/dd, the scripts of the Duo walk and the
+    # nightly into their own folder under DerivedData. Keyed on the pinned
+    # versions too, so a bump does not restore the old checkouts alone.
     - name: Cache Tuist + SPM artefacts
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/Library/Caches/tuist
           ~/Library/Caches/org.tuist.Tuist
+          build/dd/SourcePackages
           ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
-        key: ${{ runner.os }}-tuist-${{ hashFiles('Tuist.swift', 'Project.swift', 'Tuist/**/*.swift') }}
+        key: ${{ runner.os }}-tuist-${{ hashFiles('Tuist.swift', 'Project.swift', 'Tuist/**/*.swift', '.package.resolved') }}
         restore-keys: |
           ${{ runner.os }}-tuist-
 
