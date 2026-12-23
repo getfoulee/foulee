@@ -9,8 +9,9 @@ import WidgetKit
 /// `.systemMedium`).
 ///
 /// Wires its own `StreakSnapshotProvider` (the Watch target has a separate
-/// `StreakProvider` reading `WatchSyncStore`); both follow the shared
-/// `WidgetRefresh` cadence so the two surfaces move together.
+/// `StreakProvider` reading `WatchSyncStore`). Both read a value the app
+/// pushes, with a reload, whenever it changes: their own timeline only wakes
+/// them at midnight, when the day turns (#1482).
 /// Reads the current streak from the snapshot the app writes to the app group
 /// (no HealthKit in the widget, so it still works while the phone is locked).
 nonisolated struct StreakSnapshotProvider: TimelineProvider {
@@ -21,7 +22,7 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
-        completion(Timeline(entries: [entry()], policy: .after(WidgetRefresh.nextRefresh(after: .now))))
+        completion(Timeline(entries: [entry()], policy: .after(WidgetRefresh.nextMidnight(after: .now))))
     }
 
     private func entry() -> StreakEntry {
