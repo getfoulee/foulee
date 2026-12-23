@@ -77,7 +77,7 @@ struct TodayStoreLastKnownTests {
         } operation: {
             let store = TodayStore()
             let refresh = Task { await store.refresh() }
-            await yieldUntil { store.snapshot != nil }
+            await waitUntil { store.snapshot != nil }
 
             let first = try #require(store.snapshot)
             #expect(!first.weather.isAvailable)

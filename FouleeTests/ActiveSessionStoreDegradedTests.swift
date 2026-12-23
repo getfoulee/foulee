@@ -25,11 +25,7 @@ struct ActiveSessionStoreDegradedTests {
         } operation: {
             let store = ActiveSessionStore()
             store.start()
-            var spins = 0
-            while store.degradedStates.isEmpty, spins < 1_000 {
-                await Task.yield()
-                spins += 1
-            }
+            await waitUntil { !store.degradedStates.isEmpty }
             #expect(store.degradedStates == [.locationDenied, .motionDenied])
             store.reset()
             #expect(store.degradedStates.isEmpty)

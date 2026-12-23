@@ -82,7 +82,7 @@ struct WatchSummaryFirstTests {
         await store.start(activity: .walking)
 
         let stopping = Task { await store.stop() }
-        while store.state.ended == nil { await Task.yield() }
+        await waitUntil { store.state.ended != nil }
 
         #expect(store.state.ended?.saveFailed == false)
         #expect(store.isSaving)

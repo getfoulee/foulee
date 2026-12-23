@@ -35,7 +35,7 @@ struct WatchHikeAndTrailTests {
         for offset in stride(from: 60.0, through: 240, by: 30) {
             motion.deliver(motionEstimate(startDate: base.addingTimeInterval(offset), running: true))
         }
-        for _ in 0..<20 { await Task.yield() }
+        await drainMainActor()
         await store.splitIfDue(at: base.addingTimeInterval(600))
 
         let metrics = try #require(store.state.activeMetrics)

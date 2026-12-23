@@ -204,11 +204,7 @@ struct ActiveSessionStoreTests {
             let store = ActiveSessionStore()
             store.start()
             // Drain the immediate, finite route stream.
-            var spins = 0
-            while store.route.count < fixes.count, spins < 1_000 {
-                await Task.yield()
-                spins += 1
-            }
+            await waitUntil { store.route.count >= fixes.count }
             #expect(store.route == fixes)
         }
     }

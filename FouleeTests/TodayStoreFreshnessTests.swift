@@ -65,12 +65,7 @@ struct TodayStoreErrorFreshnessTests {
         } operation: {
             let store = TodayStore()
             let stalePass = Task { await store.refresh() }
-            var spins = 0
-            while !parked.value, spins < 10_000 {
-                await Task.yield()
-                spins += 1
-            }
-            #expect(parked.value)
+            await waitUntil { parked.value }
 
             // A newer pass starts and finishes while the stale one is parked.
             await store.refresh()

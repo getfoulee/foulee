@@ -31,7 +31,7 @@ struct WatchIndoorSessionTests {
             let indoorRoute = FakeRouteSource()
             let indoor = WorkoutHealthKitStub().makeStore(route: WatchRouteStore(source: indoorRoute.source))
             await indoor.start(activity: activity)
-            for _ in 0..<20 { await Task.yield() }
+            await drainMainActor()
             #expect(indoorRoute.authorizationRequests == 0)
             #expect(indoorRoute.openedStreams == 0)
         }

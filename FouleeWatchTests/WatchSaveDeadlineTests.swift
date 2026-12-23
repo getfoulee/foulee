@@ -69,9 +69,6 @@ extension WorkoutHealthKitStub {
     /// call's closure, and so the handle, until it returns a moment later:
     /// `stop()` returning is not yet the release, so give it a few turns.
     func handleReleased() async -> Bool {
-        for _ in 0..<1_000 where handleToken != nil {
-            await Task.yield()
-        }
-        return handleToken == nil
+        await waitUntil { handleToken == nil }
     }
 }

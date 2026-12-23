@@ -157,7 +157,7 @@ struct ActiveSessionStoreSessionTests {
         } operation: {
             let ride = ActiveSessionStore()
             ride.start(activity: .cycling)
-            for _ in 0..<100 where ride.route.count < fixes.count { await Task.yield() }
+            await waitUntil { ride.route.count >= fixes.count }
             await ride.stop()
             let distance = finished.value?.distanceMeters ?? 0
             #expect(abs(distance - 222.4) < 1)

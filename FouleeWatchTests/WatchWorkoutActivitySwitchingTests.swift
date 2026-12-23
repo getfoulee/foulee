@@ -343,7 +343,7 @@ struct WatchWorkoutActivitySwitchingTests {
         let stop = Task { await store.stop() }
         // Room for « Arrêter » to run as far as it goes before the walk's
         // save answers: to the end of the outing, without #1007.
-        for _ in 0..<100 { await Task.yield() }
+        await drainMainActor()
         release.yield()
         await split.value
         await stop.value
