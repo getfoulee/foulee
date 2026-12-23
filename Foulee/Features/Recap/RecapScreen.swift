@@ -173,6 +173,7 @@ struct RecapScreen: View {
                     .gesture(HorizontalSwipeGesture { page(by: $0 == .left ? 1 : -1) })
                 }
             }
+            .accessibilityIdentifier(TodayAccessibility.recapScreen)
             .overlay(alignment: .topTrailing) { cornerButtons }
             .toolbar(.hidden, for: .navigationBar)
             // Merging or separating closes the detail on the Bilan, read

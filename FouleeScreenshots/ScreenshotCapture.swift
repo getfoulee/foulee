@@ -127,6 +127,9 @@ enum ScreenshotCapture {
         static func metric(_ name: String) -> String { "today.card.metric.\(name)" }
     }
 
+    /// The Bilan's page, as `TodayAccessibility.recapScreen` spells it.
+    static let recapScreen = "recap.screen"
+
     /// How long a screen gets to appear before the run is called broken. Wide,
     /// because a capture run is unattended and a cold simulator launch on a
     /// loaded machine is genuinely slow — not because anything here is racy.
@@ -257,6 +260,15 @@ extension XCTestCase {
         }
         settleAfterScrolling()
         tapWhenReady(week, "Ta semaine")
+        // A tap that lands while the scroll still moves opens nothing, and
+        // nothing used to notice (#1492): one more tap once it has settled.
+        // The caller then waits for the read, under a message of its own.
+        let recap = app.descendants(matching: .any).matching(identifier: ScreenshotCapture.recapScreen).firstMatch
+        if !recap.waitForExistence(timeout: 5) {
+            settleAfterScrolling()
+            if week.exists, week.isHittable { week.tap() }
+        }
+        waitForScreen(recap, "Bilan sheet")
     }
 
     /// Whether `element` is drawn whole inside the window, clear of the
