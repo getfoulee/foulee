@@ -127,10 +127,11 @@ struct SessionShareSheet: View {
     }
 
     /// The system picker: Foulée sees only the photo chosen.
-    private func photoPicker(_ title: LocalizedStringKey) -> some View {
+    private func photoPicker(_ title: LocalizedStringResource) -> some View {
         PhotosPicker(selection: $photoItem, matching: .images) {
-            Label(title, systemImage: FouleeIcon.photo)
+            ActionPillLabel(title: title, systemIcon: FouleeIcon.photo, style: .secondary)
         }
+        .buttonStyle(.pressable)
     }
 
     /// The backgrounds on offer: never the map with « Parcours seul ».
