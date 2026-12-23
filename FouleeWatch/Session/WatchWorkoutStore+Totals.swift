@@ -22,7 +22,7 @@ extension WatchWorkoutStore {
         metrics.timerBasis = pausedSince == nil ? now.addingTimeInterval(-outing.elapsed) : nil
         metrics.isPaused = pausedSince != nil
         metrics.triathlon = triathlon
-        metrics.strength = strengthStatus(at: now)
+        metrics.strength = strength.status(at: now)
         metrics.intervals = intervalStatus(at: now, elapsed: outing.elapsed, distance: outing.distanceMeters)
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
         metrics.gaitDetection = gaitDetection

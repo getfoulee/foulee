@@ -35,6 +35,21 @@ extension WatchWorkoutStore {
             .union([HKWorkoutType.workoutType(), HKSeriesType.workoutRoute()])
     }
 
+    /// What a start asks Santé for. Starting a walk is the most visible
+    /// authorization prompt on the watch — the water type rides along when
+    /// hydration is on, so « J'ai bu » is covered by the same sheet instead of
+    /// never getting authorized.
+    static func authorizationTypes(for sport: SportID, hydration: Bool) -> (write: Set<HKSampleType>, read: Set<HKObjectType>) {
+        var write = writeTypes(for: sport)
+        var read = Set(write.map { $0 as HKObjectType })
+        if hydration {
+            let waterType = HKQuantityType(.dietaryWater)
+            write.insert(waterType)
+            read.insert(waterType)
+        }
+        return (write, read)
+    }
+
     /// The shortest stretch that deserves a workout of its own.
     ///
     /// Chosen with the user, and low on purpose: they would rather tidy an
@@ -76,11 +91,11 @@ extension WatchWorkoutStore {
         do {
             // Bounded (#1007): a change of sport awaits it, and `stop()` the change.
             try await bounded(Self.sideDeadline) { try await startMirroring() }
-            isMirrorRefused = false
+            mirrorSchedule.isRefused = false
             FouleeLog.session.notice("miroir offert à l'iPhone")
         } catch {
             // Nothing to build the snapshots for until the next leg (#1480).
-            isMirrorRefused = true
+            mirrorSchedule.isRefused = true
             FouleeLog.session.error(
                 "miroir refusé : \(error.localizedDescription, privacy: .public)"
             )

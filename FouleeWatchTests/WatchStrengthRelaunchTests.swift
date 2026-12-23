@@ -12,7 +12,7 @@ struct WatchStrengthRelaunchTests {
         let preferences = WatchStrengthTests.Preferences()
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         let start = stub.clock.now
         await store.start(activity: .strength)
         store.startSet()
@@ -26,14 +26,14 @@ struct WatchStrengthRelaunchTests {
             activity: .strength, startedAt: start, elapsed: 60, segments: [DateInterval(start: start, duration: 40)]
         )
         let recovered = relaunched.makeStore()
-        recovered.strengthPreferences = preferences
+        recovered.strength.preferences = preferences
         await recovered.recover()
 
-        let set = try #require(recovered.strength?.sets.first)
-        #expect(recovered.strength?.sets.count == 1)
+        let set = try #require(recovered.strength.tracker?.sets.first)
+        #expect(recovered.strength.tracker?.sets.count == 1)
         #expect(set.reps == 10)
         #expect(set.loadKilograms == 90)
-        #expect(set.exercise.flatMap { recovered.exerciseLibrary.exercise($0)?.name } == "Presse à cuisses")
+        #expect(set.exercise.flatMap { recovered.strength.exerciseLibrary.exercise($0)?.name } == "Presse à cuisses")
     }
 
     @Test("A kept session of another start is ignored: the sets come from Santé")
@@ -41,7 +41,7 @@ struct WatchStrengthRelaunchTests {
         let preferences = WatchStrengthTests.Preferences()
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         await store.start(activity: .strength)
         store.startSet()
         stub.clock.advance(by: 40)
@@ -54,10 +54,10 @@ struct WatchStrengthRelaunchTests {
             activity: .strength, startedAt: other, elapsed: 60, segments: [DateInterval(start: other, duration: 30)]
         )
         let recovered = relaunched.makeStore()
-        recovered.strengthPreferences = preferences
+        recovered.strength.preferences = preferences
         await recovered.recover()
 
-        let set = try #require(recovered.strength?.sets.first)
+        let set = try #require(recovered.strength.tracker?.sets.first)
         #expect(set.start == other)
         #expect(set.reps == nil)
     }

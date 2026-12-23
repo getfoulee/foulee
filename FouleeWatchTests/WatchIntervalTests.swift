@@ -22,7 +22,7 @@ struct WatchIntervalTests {
     ) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         await store.start(activity: .hiit)
         store.startIntervals(plan)
         return (stub, store)
@@ -104,7 +104,7 @@ struct WatchIntervalTests {
         let relaunched = WorkoutHealthKitStub()
         relaunched.recoverable = RecoverableSession(activity: .hiit, startedAt: relaunched.clock.now.addingTimeInterval(-45), elapsed: 45)
         let recovered = relaunched.makeStore()
-        recovered.strengthPreferences = preferences
+        recovered.strength.preferences = preferences
         await recovered.recover()
         #expect(try #require(status(recovered)).step?.kind == .recovery)
 

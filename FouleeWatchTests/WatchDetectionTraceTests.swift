@@ -17,13 +17,13 @@ struct WatchDetectionTraceTests {
         motion.isAvailable = true
         let store = stub.makeStore(detection: WatchActivityDetection(source: motion.source, pedometer: .inert))
         var sent: [DetectionTrace] = []
-        store.recordsTraces = { true }
-        store.sendTrace = { sent.append($0) }
+        store.traces.isOn = { true }
+        store.traces.send = { sent.append($0) }
 
         await store.start(activity: .walking)
         await waitUntil { motion.isStreaming }
         motion.deliver(motionEstimate(startDate: base, walking: true))
-        await waitUntil { store.trace?.events.isEmpty == false }
+        await waitUntil { store.traces.trace?.events.isEmpty == false }
         store.pause()
         store.resume()
         await store.stop()
@@ -34,7 +34,7 @@ struct WatchDetectionTraceTests {
         #expect(trace.events.contains { if case .motion = $0 { true } else { false } })
         #expect(trace.events.contains { if case .paused = $0 { true } else { false } })
         #expect(trace.events.contains { if case .resumed = $0 { true } else { false } })
-        #expect(store.trace == nil)
+        #expect(store.traces.trace == nil)
     }
 
     @Test("With the switch off, nothing is recorded or sent")
@@ -42,11 +42,11 @@ struct WatchDetectionTraceTests {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
         var sent: [DetectionTrace] = []
-        store.recordsTraces = { false }
-        store.sendTrace = { sent.append($0) }
+        store.traces.isOn = { false }
+        store.traces.send = { sent.append($0) }
 
         await store.start(activity: .walking)
-        #expect(store.trace == nil)
+        #expect(store.traces.trace == nil)
         await store.stop()
         #expect(sent.isEmpty)
     }

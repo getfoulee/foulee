@@ -12,7 +12,7 @@ import Foundation
 /// workout app can be suspended for excessive CPU use; this is not the place
 /// to spend it.
 ///
-/// So: one snapshot every `mirrorInterval`, plus the moments that carry
+/// So: one snapshot every `MirrorSendSchedule.interval`, plus the moments that carry
 /// information a tick cannot — the outing starting, the sport changing, the
 /// outing ending.
 extension WatchWorkoutStore {
@@ -24,16 +24,7 @@ extension WatchWorkoutStore {
         return metrics
     }
 
-    /// Long enough to be free, short enough that a phone woken at any moment
-    /// finds something recent. Nothing hangs on the exact figure — the phone
-    /// dates what it shows.
-    static let mirrorInterval: TimeInterval = 8
-    /// The interval once a send went unheard (#1480): an iPhone out of range
-    /// or not mirroring is asked again now and then, not every few seconds
-    /// over the whole route.
-    static let unheardMirrorInterval: TimeInterval = 60
-
-    /// Send if the interval has elapsed. Called from every HealthKit delivery,
+    /// Send if `MirrorSendSchedule` says a snapshot is due. Called from every HealthKit delivery,
     /// which is far more often than this fires.
     ///
     /// Riding on `ingest` rather than a timer of its own is deliberate: a timer
@@ -48,11 +39,7 @@ extension WatchWorkoutStore {
     /// **Only while a phone may listen** (#1480): nothing is built for a leg
     /// whose mirror iOS refused, and an unheard send spaces the next ones.
     func mirrorIfDue(at now: Date) async {
-        guard !isMirrorRefused, let metrics = mirrorableMetrics else { return }
-        let interval = isMirrorUnheard ? Self.unheardMirrorInterval : Self.mirrorInterval
-        if let last = lastMirrorSendAt, now.timeIntervalSince(last) < interval {
-            return
-        }
+        guard mirrorSchedule.isDue(at: now), let metrics = mirrorableMetrics else { return }
         await mirrorNow(metrics, at: now, isEnded: false)
     }
 
@@ -114,13 +101,13 @@ extension WatchWorkoutStore {
         guard let handle = sessionHandle,
               let data = await Self.mirrorPayload(metrics, route: route.locations, at: now, isEnded: isEnded)
         else { return }
-        lastMirrorSendAt = now
+        mirrorSchedule.sending(at: now)
         do {
             // Bounded (#972): `stop()` awaits this send before saving.
             try await bounded(Self.sideDeadline) { try await handle.sendToRemote(data) }
-            isMirrorUnheard = false
+            mirrorSchedule.heard(true)
         } catch {
-            isMirrorUnheard = true
+            mirrorSchedule.heard(false)
             // The ordinary case, not the exception: no phone is mirroring.
             // Swallowed on purpose — a wrist that cannot reach a phone is still
             // a wrist that is recording perfectly well.

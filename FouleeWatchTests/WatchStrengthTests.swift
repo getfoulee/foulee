@@ -22,7 +22,7 @@ struct WatchStrengthTests {
     ) async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = Preferences()
+        store.strength.preferences = Preferences()
         await store.start(activity: activity)
         if startingSet { store.startSet() }
         return (stub, store)
@@ -159,7 +159,7 @@ struct WatchStrengthTests {
         stub.clock.advance(by: 40)
         await store.finishSet()
 
-        let sets = try #require(store.strength?.sets)
+        let sets = try #require(store.strength.tracker?.sets)
         #expect(sets.map(\.exercise) == [chest, back, chest])
         #expect(sets.last?.loadKilograms == 40)
         #expect(stub.segments.count == 3)
@@ -200,7 +200,7 @@ struct WatchStrengthTests {
         ]
         stub.recoverable = RecoverableSession(activity: .strength, startedAt: start, elapsed: 600, segments: sets)
         let store = stub.makeStore()
-        store.strengthPreferences = Preferences()
+        store.strength.preferences = Preferences()
         await store.recover()
 
         let status = try #require(status(store))
@@ -213,7 +213,7 @@ struct WatchStrengthTests {
     func chooseExercise() async throws {
         let (stub, store) = await strength()
         let preferences = Preferences()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         store.chooseExercise(StrengthExerciseID(rawValue: "squat"))
         #expect(try #require(status(store)).exerciseName == nil, "nothing to name before a first set")
 
@@ -222,12 +222,12 @@ struct WatchStrengthTests {
         store.chooseExercise(StrengthExerciseID(rawValue: "squat"))
         let named = try #require(status(store))
         #expect(named.exerciseName == StrengthCatalog.exercise(StrengthExerciseID(rawValue: "squat"))?.name)
-        #expect(store.exerciseLibrary.recentIDs.first?.rawValue == "squat")
+        #expect(store.strength.exerciseLibrary.recentIDs.first?.rawValue == "squat")
 
         store.startSet()
         stub.clock.advance(by: 45)
         await store.finishSet()
-        #expect(store.strength?.sets.last?.exercise?.rawValue == "squat")
+        #expect(store.strength.tracker?.sets.last?.exercise?.rawValue == "squat")
     }
 
     @Test("A new exercise is kept and named on the set")
@@ -237,7 +237,7 @@ struct WatchStrengthTests {
         await store.finishSet()
         store.createExercise(named: "Presse à mollets")
         #expect(try #require(status(store)).exerciseName == "Presse à mollets")
-        #expect(store.exerciseLibrary.custom.map(\.name) == ["Presse à mollets"])
+        #expect(store.strength.exerciseLibrary.custom.map(\.name) == ["Presse à mollets"])
     }
 
     @Test("Reps and load entered during the rest go on the set just done, and on to the next")
@@ -256,7 +256,7 @@ struct WatchStrengthTests {
         stub.clock.advance(by: 45)
         await store.finishSet()
         store.enterSet(reps: 8, loadKilograms: nil)
-        let sets = try #require(store.strength?.sets)
+        let sets = try #require(store.strength.tracker?.sets)
         #expect(sets.map(\.reps) == [10, 8])
         #expect(sets.map(\.loadKilograms) == [40, nil])
     }
@@ -332,7 +332,7 @@ extension WatchStrengthTests {
         let preferences = Preferences()
         let stub = WorkoutHealthKitStub()
         let store = stub.makeStore()
-        store.strengthPreferences = preferences
+        store.strength.preferences = preferences
         await store.start(activity: .strength)
         store.startRoutine(upperBody)
         store.startSet()
@@ -348,7 +348,7 @@ extension WatchStrengthTests {
             segments: [DateInterval(start: start, duration: 40)]
         )
         let recovered = relaunched.makeStore()
-        recovered.strengthPreferences = preferences
+        recovered.strength.preferences = preferences
         await recovered.recover()
         let status = try #require(status(recovered))
         #expect(status.sets == 1)
@@ -395,7 +395,7 @@ extension WatchStrengthTests {
         let recap = try #require(status(store)).recap
         #expect(recap.map(\.name) == [press, back].map { StrengthCatalog.exercise($0)?.name })
         #expect(recap.count == 2)
-        #expect(store.strength?.sets.map(\.loadKilograms) == [90, 95, 35])
+        #expect(store.strength.tracker?.sets.map(\.loadKilograms) == [90, 95, 35])
     }
 }
 
@@ -410,11 +410,11 @@ extension WatchStrengthTests {
         let (stub, store) = await strength()
         let legPress = StrengthExerciseID(rawValue: "leg-press")
         let gym = Gym(name: "Salle du centre", emptyWeights: [legPress: 50])
-        GymBookPreference.write(GymBook(updatedAt: stub.clock.now, gyms: [gym]), to: store.strengthPreferences)
+        GymBookPreference.write(GymBook(updatedAt: stub.clock.now, gyms: [gym]), to: store.strength.preferences)
         // As the iPhone's sync does (#1036).
-        store.forgetStrengthReferences()
-        #expect(store.gyms == [gym])
-        #expect(store.gym == nil)
+        store.strength.forgetReferences()
+        #expect(store.strength.gyms == [gym])
+        #expect(store.strength.gym == nil)
 
         store.chooseGym(gym.id)
         stub.clock.advance(by: 45)
