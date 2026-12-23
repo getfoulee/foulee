@@ -6,11 +6,18 @@ included:
   - FouleeWatchWidget
   - FouleeWidget
   - FouleeLiveActivity
+  - FouleeLiveActivityModel
   - FouleeDomain
   - FouleeDesignSystem
   - FouleeHealth
   - FouleeIntents
   - FouleeDomainTests
+  - FouleeScreenshots
+  - FouleeWatchScreenshots
+  - FouleeSmoke
+  - FouleeAccessibilityAudit
+  - FouleeSnapshotTests
+  - FouleeLaunchTime
   - Project.swift
   - Tuist
   - Tuist.swift
