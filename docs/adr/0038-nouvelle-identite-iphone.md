@@ -37,6 +37,8 @@ Cet ADR écrit les règles qui en sortent, pour garder le design cohérent et po
 - La couleur du sport (`SessionActivity.tint`, ADR 0030) et les zones de fréquence cardiaque (ADR 0033 D1) ne changent pas. L'eau (sarcelle) et la flamme des jours d'affilée (orange) restent aussi : aucun des cinq rôles ne les couvre.
 - **Mise à jour (audit du 23/12/2026, #1460)** : un texte sur la sarcelle ou l'orange du système (« J'ai bu », le toast d'hydratation, un verre refusé) prend le rôle `FouleeColor.onSignal`, l'Encre, au lieu du blanc qui tombait vers 2,3:1 en mode clair. Les fonds ne changent pas, ni sur l'iPhone ni sur la montre. En mode clair avec « Augmenter le contraste », iOS fonce les deux fonds et le texte passe en blanc. `IdentityPaletteTests` vérifie 4,5:1 sur `water` et `attention` dans les quatre apparences. Reste sous 4,5:1 en mode clair : le chiffre « 1,2 / 2,0 L » en sarcelle sur le verre de la carte d'hydratation.
 - Une couleur ne parle toujours jamais seule (ADR 0037 D5).
+- **Mise à jour (audit du 23/12/2026, #1469)** : l'accent d'un petit texte s'appelle par son rôle, `FouleeColor.accentText` : Lilas sur l'iPhone (foncé en mode clair), le violet de toujours sur la montre. `ReadablePalette.purpleText` y renvoie ; aucune couleur n'a bougé à l'écran. Un test garde l'`AccentColor` du catalogue égale à Lilas (`accentMid`) dans les quatre apparences. La puce de tendance du Bilan prend `secondaryText` au lieu d'un gris codé en dur.
+- **Mise à jour (#1463)** : l'anneau d'objectif de la fin de séance dessine les minutes en Piste (`activityGradient`), comme la séance et l'activité en direct. Atteint, il passe en Soleil (`goalReached`) en mode sombre seulement ; en mode clair il reste Piste, car Soleil sur Ivoire passe sous le 3:1 d'un anneau.
 
 ### D2 — Le texte discret prend `secondaryText` sur l'iPhone, la montre garde `.secondary`
 
@@ -52,6 +54,8 @@ Cet ADR écrit les règles qui en sortent, pour garder le design cohérent et po
 - `FouleeFont` garde les styles de texte du système (`largeTitle` … `caption2`) et les dessine en DM Sans, à la taille du style par défaut, puis suit Dynamic Type. Semi-gras et plus gras deviennent Bold, le reste Regular.
 - Un texte garde les chiffres proportionnels de DM Sans. Des chiffres qui doivent rester alignés (chrono, compteur, colonne) passent par `tabularFont`, `scaledNumericFont` ou `FouleeFont.numeric` : chiffres tabulaires et ponctuation proportionnelle (jeu stylistique 10 de DM Sans).
 - **Jamais `.monospacedDigit()` sur du DM Sans** : il donne aussi à l'espace, à la virgule et aux deux-points la largeur d'un chiffre (« 6 , 1  km »).
+- **Mise à jour (audit du 23/12/2026, #1464, #1469)** : deux règles SwiftLint, en erreur, gardent l'iPhone, ses widgets et l'activité en direct : `monospaced_digit_ios` refuse `.monospacedDigit()`, `system_text_style` refuse un style de texte du système (`.font(.body)`…). Un symbole dimensionné par un style de texte s'en exempte sur la ligne d'avant (`swiftlint:disable:next`). La séance suivie depuis la montre ou une Garmin et les puces de jours des Réglages sont passées en DM Sans pour les respecter.
+- **Mise à jour (#1468)** : les dates et les listes suivent la langue de l'app (`.locale(.app)`), pas celle de l'appareil : l'image partagée (« mercredi 23 décembre »), les autorisations refusées des Réglages, le défi planifié, l'historique d'un exercice. La bannière de séance et l'en-tête de l'accueil partagent `sentenceDayText`, avec majuscule (« Jeudi 14 mai · 12:05 → 12:47 »).
 - Les grands chiffres des widgets et de l'activité en direct gardent leurs tailles fixes (ADR 0037 D3), en `FouleeFont.numeric`. Les images de partage utilisent `FouleeFont.fixed`, en DM Sans aussi (#1440).
 
 ### D4 — 18 illustrations de sport, versionnées, cible iPhone seulement (#1412)
@@ -74,6 +78,11 @@ Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGa
 - **`GoalTracks`** : les deux pistes de la carte d'objectif, les minutes en Piste, les pas en Lilas (« 18 / 30 min », « 8 250 / 8 000 pas »). Elles remplacent l'anneau double et sa légende sur l'accueil.
 - **`FigureColumns`** : des chiffres en rangée, chacun au-dessus de sa légende, alignés à gauche, l'un sous l'autre aux tailles d'accessibilité. La même rangée sert aux totaux du Bilan et aux chiffres d'une séance (#1416, #1420).
 - **`SessionBanner`** : la tête d'une séance, en fin de séance et dans le détail. Le panorama du sport, son nom en Soleil (« Course terminée », « Course »), la durée en grand, puis « Aujourd'hui · 12:10 → 12:42 ». C'est la bannière du Bilan appliquée à une séance (#1420).
+- **Mise à jour (audit du 23/12/2026, épic [#1462](https://github.com/getfoulee/foulee/issues/1462))** :
+  - **`EmptyState`** : un état vide ou manquant, en DM Sans, aux couleurs de l'app (Bilan vide, « Séance pas encore dans Santé », « Pas encore de données », « Aucune routine », « Aucune salle »), montré dans la galerie (#1465).
+  - Le détail d'une séance n'a plus de barre système : sa bannière fait office de titre, « Partager » et le « × » rond sont dans le coin, et un bouton rond « Retour » le précède quand il vient du Bilan. L'éditeur « Séries » garde sa barre système, comme une page de Réglages (#1465).
+  - « Partager » sous une image partagée est `PrimaryButton` (56 pt, sans l'ombre de l'ancienne pilule). « Autoriser » de l'accueil prend une taille `.compact` (36 pt dessinés, 44 pt au toucher). « Choisir une photo » et « Changer de photo » sont `SecondaryButton`, comme « Voir le parcours » de la séance suivie depuis la montre. `ActionPillLabel` porte les styles `.primary` / `.secondary` et les tailles `.regular` / `.compact` pour un contrôle qui n'est pas un simple bouton (#1464, #1466).
+  - « Quel sport ? » et « Sur ta Forerunner » s'ouvrent dans le thème choisi, comme les autres feuilles de l'accueil (#1467).
 - Ces composants partent des jetons de l'ADR 0037 (`FouleeRadius`, `sectionEyebrow`, `touchTarget(drawn:)`, `motionAnimation`) au lieu d'en créer de concurrents. Un besoin nouveau étend un composant existant.
 
 ### D6 — Widgets et activité en direct sur Encre (#1421)
@@ -101,7 +110,7 @@ Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGa
 - Les parcours des ADR 0033 à 0036 restent : un bouton principal, « Démarrer » nomme le sport, l'arrêt maintenu, le chemin vers le Bilan, le vocabulaire du README.
 - L'icône de l'app ne change pas, et il n'y a pas de logo en plus.
 - Le moteur de séance, le protocole avec la montre et le format des données ne changent pas.
-- Laissés de côté volontairement (#1417, #1422) : les titres de la barre de navigation des Réglages (police système, il faudrait un réglage global de `UINavigationBar`) ; les carrés colorés des lignes de Réglages ; le sélecteur Semaine / Mois du Bilan, contrôle segmenté du système ; les boutons `.borderedProminent` des listes vides de routines et de salles.
+- Laissés de côté volontairement (#1417, #1422) : les titres de la barre de navigation des Réglages (police système, il faudrait un réglage global de `UINavigationBar`) ; les carrés colorés des lignes de Réglages ; le sélecteur Semaine / Mois du Bilan, contrôle segmenté du système ; les boutons `.borderedProminent` des listes vides de routines et de salles (toujours là dans `EmptyState`, audit du 23/12/2026) ; le fond clair de la séance suivie depuis la montre ou une Garmin, laissé au propriétaire.
 
 ### D10 — La procédure de livraison
 
