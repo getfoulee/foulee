@@ -103,7 +103,7 @@ struct ChallengeSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: scheduled.title)
                             .font(FouleeFont.headline)
-                        Text(scheduled.date, format: .dateTime.weekday(.wide).day().month().hour().minute())
+                        Text(scheduled.date, format: .dateTime.weekday(.wide).day().month().hour().minute().locale(.app))
                             .font(FouleeFont.footnote)
                             .foregroundStyle(FouleeColor.secondaryText)
                     }

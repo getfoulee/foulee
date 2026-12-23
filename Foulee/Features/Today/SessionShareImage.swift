@@ -39,7 +39,8 @@ struct SessionShareImage: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.activityLabel)
                         .font(FouleeFont.fixed(size: format.isStory ? 34 : 28, weight: .bold))
-                    Text(summary.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    // In the app's language, not the device's (#1468): the picture is public.
+                    Text(verbatim: summary.startedAt.dayText)
                         .font(FouleeFont.fixed(size: 14, weight: .semibold))
                         .foregroundStyle(FouleeColor.secondaryText)
                 }

@@ -47,6 +47,16 @@ nonisolated public extension Date {
     /// « mardi 27 octobre », « Tuesday, October 27 ».
     var dayText: String { Self.dayFormatter.string(from: self) }
 
+    /// « Mardi 27 octobre »: the day as a sentence starts, beside
+    /// « Aujourd'hui » and « Hier » (#1468).
+    var sentenceDayText: String { Self.capitalisingFirst(dayText, locale: .app) }
+
+    /// The same in `locale` and `calendar`, for a test that pins them.
+    func sentenceDayText(locale: Locale, calendar: Calendar) -> String {
+        let text = DateFormatter(template: "EEEEdMMMM", locale: locale, calendar: calendar).string(from: self)
+        return Self.capitalisingFirst(text, locale: locale)
+    }
+
     /// « mardi 27 oct. », « Tuesday, Oct 27 ».
     var shortDayText: String { Self.shortDayFormatter.string(from: self) }
 
@@ -60,7 +70,11 @@ nonisolated public extension Date {
     func weekdayShortText(locale: Locale) -> String {
         let text = DateFormatter(template: "EEE", locale: locale).string(from: self)
             .trimmingCharacters(in: CharacterSet(charactersIn: "."))
-        return text.prefix(1).uppercased(with: locale) + text.dropFirst()
+        return Self.capitalisingFirst(text, locale: locale)
+    }
+
+    private static func capitalisingFirst(_ text: String, locale: Locale) -> String {
+        text.prefix(1).uppercased(with: locale) + text.dropFirst()
     }
 
     private static let dayFormatter = DateFormatter(template: "EEEEdMMMM")

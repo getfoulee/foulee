@@ -26,7 +26,7 @@ struct StrengthExerciseSheet: View {
                             Text(loadText(kilograms: session.volumeKilograms))
                                 .tabularFont(.body)
                         } label: {
-                            Text(session.date, format: .dateTime.day().month().year())
+                            Text(session.date, format: .dateTime.day().month().year().locale(.app))
                         }
                         .font(FouleeFont.body)
                         .accessibilityElement(children: .combine)

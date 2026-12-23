@@ -60,7 +60,7 @@ struct SessionBanner<Badge: View>: View {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) { return String(localized: "Aujourd'hui") }
         if calendar.isDateInYesterday(date) { return String(localized: "Hier") }
-        return date.dayText
+        return date.sentenceDayText
     }
 }
 

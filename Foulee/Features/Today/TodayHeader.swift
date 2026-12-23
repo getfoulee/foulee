@@ -15,7 +15,7 @@ struct TodayHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text(verbatim: dayText)
+                Text(verbatim: snapshot.date.sentenceDayText)
                     .font(FouleeFont.headline)
                     .foregroundStyle(FouleeColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -41,7 +41,7 @@ struct TodayHeader: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(Text(verbatim: "\(String(localized: "Aujourd'hui")), \(dayText)"))
+                    .accessibilityLabel(Text(verbatim: "\(String(localized: "Aujourd'hui")), \(snapshot.date.sentenceDayText)"))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilitySortPriority(1)
                 // The streak lives in the Bilan, on the month in progress (#445).
@@ -55,12 +55,6 @@ struct TodayHeader: View {
         }
         .accessibilityElement(children: .contain)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// « Vendredi 18 décembre »: the day as a sentence starts.
-    private var dayText: String {
-        let day = snapshot.date.dayText
-        return day.prefix(1).uppercased() + day.dropFirst()
     }
 
     /// The sky and the temperature, opening the forecast's detail.
