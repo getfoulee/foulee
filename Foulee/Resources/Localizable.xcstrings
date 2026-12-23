@@ -1162,6 +1162,16 @@
         }
       }
     },
+    "Photo illisible. Choisis-en une autre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo can’t be read. Pick another one."
+          }
+        }
+      }
+    },
     "Réessayer" : {
       "localizations" : {
         "en" : {

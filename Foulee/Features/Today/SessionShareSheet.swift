@@ -11,6 +11,9 @@ import SwiftUI
 /// comes through the system picker, so Foulée asks for no access to Photos and
 /// sees only the one chosen, kept for this sheet only. With « Parcours seul »,
 /// the map is not offered at all (#1452): it would show the start and finish.
+/// « Photo » with no photo yet shows the picker in place of the preview, and
+/// nothing to share (#1455): a picture without its background is not the one
+/// meant.
 struct SessionShareSheet: View {
     let summary: WorkoutSummary
     let figures: [SessionFigure]
@@ -40,6 +43,8 @@ struct SessionShareSheet: View {
     @State private var background: Background = SharedRouteDisplay.stored() == .routeOnly ? .plain : .map
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: UIImage?
+    /// The last photo chosen could not be read (iCloud, format).
+    @State private var photoUnreadable = false
     @State private var image: UIImage?
 
     var body: some View {
@@ -53,13 +58,20 @@ struct SessionShareSheet: View {
                 ForEach(backgrounds) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
-            if background == .photo {
-                PhotosPicker(selection: $photoItem, matching: .images) {
-                    Label(photo == nil ? "Choisir une photo" : "Changer de photo", systemImage: FouleeIcon.photo)
-                }
+            if background == .photo, photo != nil {
+                photoPicker("Changer de photo")
+            }
+            if background == .photo, photoUnreadable {
+                Text("Photo illisible. Choisis-en une autre.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(FouleeColor.danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         } preview: {
-            if let image {
+            if needsPhoto {
+                photoPicker("Choisir une photo")
+                    .frame(maxHeight: .infinity)
+            } else if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -70,7 +82,7 @@ struct SessionShareSheet: View {
                 ProgressView()
             }
         } share: {
-            if let image {
+            if let image, !needsPhoto {
                 SharePictureLink(
                     image: image,
                     subject: summary.activityLabel,
@@ -80,9 +92,14 @@ struct SessionShareSheet: View {
             }
         }
         .task(id: photoItem) {
-            guard let photoItem,
-                  let data = try? await photoItem.loadTransferable(type: Data.self) else { return }
-            photo = UIImage(data: data)
+            guard let photoItem else { return }
+            let data = try? await photoItem.loadTransferable(type: Data.self)
+            guard let loaded = data.flatMap(UIImage.init(data:)) else {
+                photoUnreadable = true
+                return
+            }
+            photoUnreadable = false
+            photo = loaded
         }
         // Drawn again when the format, the background or the photo changes.
         .task(id: [AnyHashable(format), AnyHashable(background), AnyHashable(photo)]) {
@@ -101,6 +118,18 @@ struct SessionShareSheet: View {
                     photo: background == .photo ? photo : nil
                 )
             )
+        }
+    }
+
+    /// « Photo » chosen, and no photo to put behind the route yet.
+    private var needsPhoto: Bool {
+        background == .photo && photo == nil
+    }
+
+    /// The system picker: Foulée sees only the photo chosen.
+    private func photoPicker(_ title: LocalizedStringKey) -> some View {
+        PhotosPicker(selection: $photoItem, matching: .images) {
+            Label(title, systemImage: FouleeIcon.photo)
         }
     }
 
