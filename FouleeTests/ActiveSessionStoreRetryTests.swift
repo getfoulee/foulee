@@ -89,3 +89,46 @@ struct ActiveSessionStoreRetryTests {
         }
     }
 }
+
+/// The screen draws the clock itself (#1479): the store tells it when the
+/// clock started and redraws the rest only every few seconds.
+@Suite("ActiveSessionStore clock")
+struct ActiveSessionStoreClockTests {
+    private let start = Date(timeIntervalSince1970: 1_700_000_000)
+
+    @Test("The clock's basis follows the outing: set running, cleared paused, shifted on resume")
+    func clockBasis() async throws {
+        let now = LockedRef(start)
+        await withDependencies {
+            $0.date = DateGenerator { now.value }
+            $0.pedometer = .testValue
+            $0.healthWorkouts = .testValue
+            $0.continuousClock = TestClock()
+        } operation: {
+            let store = ActiveSessionStore()
+            #expect(store.clockBasis == nil)
+            store.start()
+            #expect(store.clockBasis == start)
+
+            now.set(start.addingTimeInterval(60))
+            await store.pause()
+            #expect(store.clockBasis == nil)
+
+            // Two minutes paused: the clock resumes at 1:00, not 3:00.
+            now.set(start.addingTimeInterval(180))
+            store.resume()
+            #expect(store.clockBasis == start.addingTimeInterval(120))
+
+            await store.stop()
+            #expect(store.clockBasis == nil)
+        }
+    }
+
+    @Test("The tick redraws every few seconds and at the end of « Annuler »")
+    func redrawSteps() {
+        #expect(!ActiveSessionStore.redraws(from: 1, to: 2))
+        #expect(ActiveSessionStore.redraws(from: 4.9, to: 5.9))
+        #expect(ActiveSessionStore.redraws(from: 9.5, to: 10.5))
+        #expect(!ActiveSessionStore.redraws(from: 61, to: 62))
+    }
+}

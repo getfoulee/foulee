@@ -85,6 +85,10 @@ struct TodayScreen: View {
                     Task { await hydration.refresh() }
                 }
             }
+            // Nobody sees the home under an outing or in the background (#1479).
+            .onChange(of: isWalking || scenePhase != .active) { _, paused in
+                Task { await store.setObservationPaused(paused) }
+            }
             // Today's goal just reached: without a time slot, today's evening
             // reminder moves to next week (#932).
             .onChange(of: store.snapshot?.hasWalkedToday == true) { _, done in

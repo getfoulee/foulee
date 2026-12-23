@@ -95,6 +95,10 @@ final class TodayStore {
 
     /// Long-lived subscription to HealthKit changes (live step updates).
     @ObservationIgnored var observerTask: Task<Void, Never>?
+    /// Set during an outing on the phone and in the background (#1479): a
+    /// change in Santé is noted, not read, until the home is seen again.
+    @ObservationIgnored var isObservationPaused = false
+    @ObservationIgnored var missedHealthChange = false
 
     /// The walk baseline and the post-walk overlay (see `PendingWalkTracker`).
     @ObservationIgnored private(set) var walk = PendingWalkTracker()
@@ -194,6 +198,7 @@ final class TodayStore {
     func refresh(seedError: String? = nil) async {
         refreshGeneration += 1
         let generation = refreshGeneration
+        missedHealthChange = false
         // Clean slate for this pass (a superseded pass may have left its
         // verdict behind); bootstrap seeds its auth error here.
         passError = seedError

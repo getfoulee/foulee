@@ -72,7 +72,9 @@ struct ActiveSessionScreen: View {
         .task(id: locationAnnounced) { await startSession() }
         .onDisappear { store.reset() }
         .sheet(isPresented: $showRoute) {
-            SessionRouteMapView(route: store.route) { showRoute = false }
+            LiveRouteReader(store: store) { route in
+                SessionRouteMapView(route: route) { showRoute = false }
+            }
         }
         // The session's start, pause, resume and end, felt as on the watch (#919).
         .sessionHaptics(phase)
@@ -124,8 +126,7 @@ struct ActiveSessionScreen: View {
     }
 
     private func walkBody(session: SessionRecord, paused: Bool, stopping: Bool = false) -> some View {
-        let figures = LiveFigures(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             HStack(spacing: LiveSessionLayout.spacing) {
                 // Scrolls above the controls once the text is too large for the
                 // screen (#597): it used to push the title under the status bar
@@ -146,21 +147,10 @@ struct ActiveSessionScreen: View {
                         // goal, in that order of size (#1418).
                         LiveSportLabel(activity: session.activity)
                             .padding(.top, isShort ? 16 : 28)
-                        timer(session: session)
-                        VStack(spacing: 20) {
-                            LiveMainFigures(figures: figures.main, scale: layout.scale)
-                            LiveGoalStatus(goal: dayGoal(session))
-                            if !figures.secondary.isEmpty {
-                                LiveSecondaryFigures(figures: figures.secondary)
-                            }
-                            if !tracksRoute(session) {
-                                LiveWatchHint()
-                            } else if !layout.isSideBySide {
-                                LiveRoutePreview(route: store.route, tint: session.activity.tint) { showRoute = true }
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
+                        LiveClock(store: store, frozen: session.elapsed, scale: layout.scale)
+                        figureStack(session: session)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
                     }
                     .screenColumn(gutter: 0)
                 }
@@ -168,7 +158,9 @@ struct ActiveSessionScreen: View {
                 // Wider than tall, the route sits beside the figures rather
                 // than behind the « Carte » button (#662).
                 if layout.isSideBySide, tracksRoute(session) {
-                    SessionRouteMap(strokes: SessionRouteMap.strokes(route: store.route, tint: session.activity.tint))
+                    LiveRouteReader(store: store) { route in
+                        SessionRouteMap(strokes: SessionRouteMap.strokes(route: route, tint: session.activity.tint))
+                    }
                         .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
                         .padding(.trailing, 20)
                 }
@@ -186,20 +178,23 @@ struct ActiveSessionScreen: View {
         .onGeometryChange(for: Bool.self) { $0.size.height < LiveSessionLayout.shortHeight } action: { isShort = $0 }
     }
 
-    /// The duration, the screen's largest figure (#1418): DM Sans's tabular
-    /// figures, so « 9:59 », « 10:00 » and every second after keep their
-    /// width, and the colon its own.
-    private func timer(session: SessionRecord) -> some View {
-        Text(session.elapsed.walkClockText)
-            .kerning(-3)
-            .scaledNumericFont(size: 96 * layout.scale, weight: .bold)
-            .foregroundStyle(FouleeColor.ink)
-            .minimumScaleFactor(0.5)
-            .lineLimit(1)
-            .padding(.horizontal, 20)
-            // « 12:34 » alone is read as a time of day.
-            .accessibilityLabel("Durée")
-            .accessibilityValue(spokenDurationText(seconds: session.elapsed))
+    /// The two figures, the goal, the others, then the route or the watch's hint.
+    private func figureStack(session: SessionRecord) -> some View {
+        let figures = LiveFigures(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
+        return VStack(spacing: 20) {
+            LiveMainFigures(figures: figures.main, scale: layout.scale)
+            LiveGoalStatus(goal: dayGoal(session))
+            if !figures.secondary.isEmpty {
+                LiveSecondaryFigures(figures: figures.secondary)
+            }
+            if !tracksRoute(session) {
+                LiveWatchHint()
+            } else if !layout.isSideBySide {
+                LiveRouteReader(store: store) { route in
+                    LiveRoutePreview(route: route, tint: session.activity.tint) { showRoute = true }
+                }
+            }
+        }
     }
 
     /// The day's goal with this outing in it (#1311); the outing alone when
