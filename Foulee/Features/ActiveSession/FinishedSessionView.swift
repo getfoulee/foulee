@@ -190,18 +190,27 @@ private struct FinishedGoalCard: View {
     let goal: FinishedOutingGoal
     let isOuting: Bool
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// A goal reached is Soleil where Soleil reads, on a dark card; on Ivoire
+    /// it stays in the minutes' Piste, which keeps the 3:1 a ring needs.
+    private var reachedTint: Color {
+        colorScheme == .dark ? FouleeColor.goalReached : FouleeColor.minutes
+    }
+
     var body: some View {
         HStack(spacing: 16) {
             ProgressRing(
                 progress: goal.progress,
                 lineWidth: 8,
-                gradient: goal.isReached ? LinearGradient(colors: [FouleeColor.success], startPoint: .top, endPoint: .bottom)
-                    : FouleeColor.accentGradient
+                // The minutes in Piste, as the live screen draws them (ADR 0038, D1).
+                gradient: goal.isReached ? LinearGradient(colors: [reachedTint], startPoint: .top, endPoint: .bottom)
+                    : FouleeColor.activityGradient
             ) {
                 if goal.isReached {
                     Image(systemName: FouleeIcon.check)
                         .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(FouleeColor.success)
+                        .foregroundStyle(reachedTint)
                 }
             }
             .frame(width: 64, height: 64)
