@@ -5,6 +5,10 @@
 #
 #   tools/ci_test_without_building.sh <scheme> <destination> <name>
 #
+# DERIVED_DATA names another build folder: `tools/check_build.sh --tests`
+# runs the suites on what it built on this Mac (#1490). Without xcbeautify,
+# as on a Mac that never installed it, only the test results are printed.
+#
 # The simulator often fails to launch the test host, whatever the tests
 # (#1192), or, on the Xcode 27.3 image, times out preparing the runner or
 # drops out of the destination list mid-run. Those failures, and only those,
@@ -25,9 +29,18 @@ cd "$(dirname "$0")/.." || exit 1
 scheme=$1
 destination=$2
 name=$3
+derived_data=${DERIVED_DATA:-build/dd}
 bundle="build/results/$name.xcresult"
 log="build/$name-test.log"
 mkdir -p build/results
+
+beautify() {
+    if command -v xcbeautify >/dev/null; then
+        xcbeautify
+    else
+        grep -E "✘|✔ Test run|error:|Executed [0-9]+ test|\*\* TEST" || true
+    fi
+}
 
 for attempt in 1 2; do
     rm -rf "$bundle"
@@ -36,13 +49,13 @@ for attempt in 1 2; do
         -scheme "$scheme" \
         -destination "$destination" \
         -configuration Debug \
-        -derivedDataPath build/dd \
+        -derivedDataPath "$derived_data" \
         -resultBundlePath "$bundle" \
         -collect-test-diagnostics never \
         -test-timeouts-enabled YES \
         -default-test-execution-time-allowance 120 \
         -maximum-test-execution-time-allowance 300 \
-        test-without-building 2>&1 | tee "$log" | xcbeautify; then
+        test-without-building 2>&1 | tee "$log" | beautify; then
         exit 0
     fi
     if [ "$attempt" = 2 ] \
@@ -50,8 +63,9 @@ for attempt in 1 2; do
         exit 1
     fi
     echo "::warning::The simulator did not launch the $scheme test host; trying once more after a reboot (#1192)."
-    xcrun simctl shutdown all || true
-    # The destination's simulator, booted again before the retry.
+    # The destination's simulator alone, booted again before the retry: on
+    # a Mac, the other simulators may be someone else's.
     udid=${destination##*id=}
+    xcrun simctl shutdown "$udid" || true
     xcrun simctl bootstatus "$udid" -b || exit 1
 done
