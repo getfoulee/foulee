@@ -107,7 +107,7 @@ Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGa
 - **Un ticket, une PR, fusionnée sur main dès qu'elle est verte.** Les épics avancent au fil de l'eau, sans branche de refonte longue.
 - **Pas de TestFlight tant que #1405 et #1406 ne sont pas finies** : un testeur ne voit jamais un iPhone à moitié refait.
 - **Quand les runners macOS de GitHub sont en panne, les tests complets locaux font foi** (décision du propriétaire, 22/12/2026) : `tools/check_build.sh` avec Periphery (SwiftLint, tests FouleeDomain, builds iPhone et montre), puis les tests iPhone, les captures et les tests de la montre. La PR donne les résultats (nombre de tests) ; le job `Lint` sous Linux reste exigé.
-- **La préparation est séparée de la publication.** La préparation tient dans le dépôt : les tickets fusionnés, la recette (#1422), les notes de version 1.73.0 écrites (#1441). La publication (tag, TestFlight, App Store, captures et aperçu vidéo de la fiche) reste au propriétaire, selon l'ADR 0016 et `docs/RELEASE.md`.
+- **Le tag suit la validation du propriétaire.** La préparation tient dans le dépôt : les tickets fusionnés, la recette (#1422), les notes de version 1.73.0 écrites (#1441). Le propriétaire a essayé la version Release sur son iPhone le 23/12/2026 et l'a validée ; le tag `v1.73.0`, qui envoie la version sur TestFlight (ADR 0016, `docs/RELEASE.md`), est posé une fois l'épic #1408 terminée. La soumission à l'App Store, les captures et l'aperçu vidéo de la fiche restent au propriétaire.
 - Chaque PR a vérifié son index Git : chemins ajoutés un par un, jamais `refonte/`, `CLAUDE.md`, ni clés ou certificats.
 
 ## Bilan de la recette (#1422, #1443)
