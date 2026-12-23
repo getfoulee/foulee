@@ -9,8 +9,9 @@ import Testing
 struct GarminWatchDayTests {
     private let calendar = Calendar.current
 
-    /// Local noon today — far from both midnight boundaries.
-    private var now: Date { calendar.startOfDay(for: .now).addingTimeInterval(12 * 60 * 60) }
+    /// Local noon on a plain day — far from both midnight boundaries, and read
+    /// once: a computed `now` could change day between two reads.
+    private let now = referenceNoon
 
     /// A v2 snapshot taken `minutesAgo` before `at`, on a watch whose own day
     /// began `watchDayBegan` seconds before `at`.

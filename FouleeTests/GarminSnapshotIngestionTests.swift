@@ -8,7 +8,8 @@ import Testing
 @Suite("Garmin Connect IQ ingestion")
 struct GarminSnapshotIngestionTests {
     private let calendar = Calendar.current
-    private var now: Date { calendar.startOfDay(for: .now).addingTimeInterval(12 * 60 * 60) }
+    /// Read once (#1493): a computed `now` could change day between two reads.
+    private let now = referenceNoon
 
     private func snapshot(
         steps: Int,

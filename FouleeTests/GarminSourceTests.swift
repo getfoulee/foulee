@@ -148,10 +148,8 @@ struct GarminFreshnessTests {
 
 @Suite("TodayStore Garmin hint wiring")
 struct TodayStoreGarminHintTests {
-    /// 14:00 local today — inside the hint's daytime window in any timezone.
-    private var earlyAfternoon: Date {
-        Calendar.current.startOfDay(for: .now).addingTimeInterval(14 * 3_600)
-    }
+    /// 14:00 local — inside the hint's daytime window in any timezone.
+    private let earlyAfternoon = referenceNoon.addingTimeInterval(2 * 3_600)
 
     private func healthMetricsStub(status: GarminStatus) -> HealthMetricsClient {
         HealthMetricsClient(
