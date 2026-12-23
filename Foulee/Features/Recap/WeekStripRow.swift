@@ -13,17 +13,27 @@ struct WeekStripRow: View {
         HStack(spacing: 6) {
             ForEach(strip.days) { day in
                 VStack(spacing: 8) {
-                    Text(day.date.weekdayShortText)
+                    WeekdayLabel(date: day.date)
                         .font(FouleeFont.footnote.weight(.semibold))
                         .foregroundStyle(day.isToday ? FouleeColor.ink : FouleeColor.secondaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                     WeekDayCircle(day: day)
                         .frame(maxWidth: 44)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+}
+
+/// « Lun » over a day's column, its initial « L » at the accessibility sizes,
+/// where the column no longer holds three letters (#1444): whole at every
+/// size, never shrunk until cut. The home's week and the Bilan's share it.
+struct WeekdayLabel: View {
+    let date: Date
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Text(dynamicTypeSize.isAccessibilitySize ? date.weekdayInitial : date.weekdayShortText)
     }
 }
 

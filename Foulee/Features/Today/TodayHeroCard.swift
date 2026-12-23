@@ -227,7 +227,7 @@ extension TodayHeroCard {
                     .foregroundStyle(FouleeColor.pausing)
             }
             Text(title)
-                .scaledNumericFont(size: 40, weight: .bold)
+                .scaledDisplayFont(size: 40)
                 .foregroundStyle(FouleeColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(subtitle)

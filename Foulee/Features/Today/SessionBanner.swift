@@ -18,20 +18,24 @@ struct SessionBanner<Badge: View>: View {
     var body: some View {
         SportPanorama(summary.panoramaSport) {
             VStack(alignment: .leading, spacing: 2) {
+                // The words wrap at the larger text sizes rather than being
+                // cut (#1444); the banner grows with them.
                 Label(title, systemImage: summary.panoramaSport?.descriptor.glyph ?? ActivityGlyph.mixedCardio)
                     .font(FouleeFont.headline)
                     .foregroundStyle(FouleeColor.highlight)
+                    .fixedSize(horizontal: false, vertical: true)
                     // Clear of the badge, which stands in the same corner.
                     .padding(.trailing, Badge.self == EmptyView.self ? 0 : 48)
                 // The session clock's own format: hours once past the hour,
                 // « 1:06:31 », never « 66:31 ».
                 Text(summary.durationSeconds.walkClockText)
                     .scaledNumericFont(size: 52)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text("\(Self.dayText(of: summary.startedAt)) · \(summary.timeRangeText)")
                     .font(FouleeFont.subheadline.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity, alignment: .leading)
             // One element: the clock alone, « 24:10 », is read as a time of day.
             .accessibilityElement(children: .ignore)

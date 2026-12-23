@@ -45,9 +45,14 @@ struct RecapStreakBanner: View {
 
     private var figures: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // The words wrap at the larger text sizes rather than being cut
+            // (#1444); the banner grows with them.
             Label("Jours d'affilée", systemImage: FouleeIcon.flame)
                 .font(FouleeFont.headline)
                 .foregroundStyle(FouleeColor.highlight)
+                .fixedSize(horizontal: false, vertical: true)
+                // Clear of the round button, which stands in the same corner.
+                .padding(.trailing, isYearShown == nil ? 0 : 52)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -58,15 +63,16 @@ struct RecapStreakBanner: View {
                     }
                     Text("\(streak.current)")
                         .scaledNumericFont(size: 58)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .accessibilityLabel(Text("\(streak.current) jours"))
                 }
                 Text(recordTitle)
                     .font(FouleeFont.subheadline.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

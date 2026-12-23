@@ -145,10 +145,9 @@ struct RecapDaysView: View {
             VStack(spacing: 6) { content() }
                 .frame(height: chartHeight + 28, alignment: .bottom)
             Text(date.weekdayShortText)
+                .fixedSize()
                 .font(isSelected ? FouleeFont.subheadline.weight(.bold) : FouleeFont.subheadline)
                 .foregroundStyle(isSelected ? FouleeColor.ink : FouleeColor.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
@@ -191,7 +190,7 @@ struct RecapDaysView: View {
                     RecapDayRing(day: day, goalMinutes: recap.goalMinutes, lineWidth: 3, isRevealed: isRevealed)
                         .overlay {
                             Text("\(index + 1)")
-                                .scaledSystemFont(size: 10, weight: .semibold, design: .rounded)
+                                .monthDayNumber()
                                 .foregroundStyle(isSelected ? ReadablePalette.purpleText : FouleeColor.secondaryText)
                         }
                         .background {
@@ -204,9 +203,11 @@ struct RecapDaysView: View {
             ForEach(Array(recap.period.daysToCome().enumerated()), id: \.element) { offset, date in
                 UpcomingDayRing(lineWidth: 3)
                     .overlay {
+                        // The pale ring says the day is to come; its number
+                        // stays readable (#1444).
                         Text("\(recap.days.count + offset + 1)")
-                            .scaledSystemFont(size: 10, weight: .semibold, design: .rounded)
-                            .foregroundStyle(.tertiary)
+                            .monthDayNumber()
+                            .foregroundStyle(FouleeColor.secondaryText)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(date.dayText) : à venir")
@@ -238,4 +239,14 @@ struct RecapDaysView: View {
         (Calendar.iso8601Monday.component(.weekday, from: date) + 5) % 7
     }
 
+}
+
+private extension Text {
+    /// A day's number inside its ring in the month (#1444): the smallest text
+    /// style, so it follows the text size, held at XXXL where the ring stops
+    /// holding it.
+    func monthDayNumber() -> some View {
+        font(FouleeFont.caption2.weight(.semibold))
+            .fixedSize()
+    }
 }

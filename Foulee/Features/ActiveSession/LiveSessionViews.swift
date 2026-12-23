@@ -66,25 +66,16 @@ struct LiveMainFigures: View {
 }
 
 /// The other figures the sport measures, quieter, on one line (#1418); two
-/// per line once the text is too large for one, rather than « descen… » (#1422).
+/// per line at the accessibility sizes, rather than « descen… » (#1422). A
+/// grid that follows the text size, not `ViewThatFits`, which the
+/// accessibility audit reads as text that neither grows nor fits (#1444).
 struct LiveSecondaryFigures: View {
     let figures: [LiveFigure]
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 24) {
-                ForEach(Array(figures.enumerated()), id: \.offset) { _, figure in
-                    cell(figure)
-                }
-            }
-            Grid(horizontalSpacing: 24, verticalSpacing: 12) {
-                ForEach(Array(stride(from: 0, to: figures.count, by: 2)), id: \.self) { start in
-                    GridRow {
-                        ForEach(figures[start..<min(start + 2, figures.count)].indices, id: \.self) { index in
-                            cell(figures[index])
-                        }
-                    }
-                }
+        AdaptiveGrid(columns: max(figures.count, 1), accessibilityColumns: 2, spacing: 12) {
+            ForEach(Array(figures.enumerated()), id: \.offset) { _, figure in
+                cell(figure)
             }
         }
         .frame(maxWidth: .infinity)
@@ -98,7 +89,9 @@ struct LiveSecondaryFigures: View {
                 .font(FouleeFont.footnote)
                 .foregroundStyle(FouleeColor.secondaryText)
         }
-        .lineLimit(1)
+        // Wraps in its column rather than being cut.
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(figure.spoken)
     }

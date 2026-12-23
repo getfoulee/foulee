@@ -402,21 +402,22 @@ the diff before committing, since a line added there is a regression accepted.
 What the baseline still accepts is known and kept on purpose (#1337,
 [ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D6):
 
-- **Contrast of the system grey**, recorded before the redesign (#1409): the
-  iPhone's quieter text (eyebrows, units such as « / 10 000 », captions, the
-  day letters) now takes `FouleeColor.secondaryText`, a tone of the palette at
-  6:1 on the glass; the watch keeps the system grey. A brand colour on small
-  text always takes its `ReadablePalette.*Text` shade.
-- **Contrast misread by the audit**: black text on a light card while a sheet
-  or the onboarding is still fading in, the timer's thin digits, a text cut by
-  the edge of a scroll view.
-- **Dynamic Type on display figures.** `scaledNumericFont` grows them through
-  `@ScaledMetric`, which the audit does not recognise; the controls'
-  labels (« Pause », « Maintiens pour arrêter ») are capped on purpose and
-  show the large content viewer.
-- **Clipped text that is not cut**: a label wider than it is drawn
-  (« JOURS D'AFFILÉE » with its tracking, « Bouge un peu, chaque jour. » with
-  its line break), and a live outing's figures that scroll past the controls.
+- **Contrast misread by the audit**: text on a sheet still sliding in,
+  measured against the screen behind it (the hydration's « 250 ml » and
+  « Verre », the weather's advice, an outing's source and portions, the
+  onboarding's lines while it fades in); Encre on Piste's gradient
+  (« Commencer », 4.8:1 and more); « Agrandir » on the material over the map.
+  The iPhone's quieter text takes `FouleeColor.secondaryText`, 6:1 on the
+  glass, and a brand colour on small text its `ReadablePalette.*Text` shade;
+  text over an illustration sits on `SportPanorama`'s dark gradient (#1444).
+- **Dynamic Type the audit does not see.** `scaledNumericFont` grows display
+  figures through `@ScaledMetric`, which the audit does not recognise; the
+  days still to come in the Bilan's month grow in a text style inside their
+  ring, which it reads as fixed; the controls' labels (« Pause », « Maintiens
+  pour arrêter ») are capped on purpose and show the large content viewer.
+
+No clipped text is accepted any more: a label wraps, or a row of days takes
+its initials at the accessibility sizes (#1444).
 
 **Launch time** (nightly) launches the iPhone app seven times, cold and in capture mode,
 and measures each launch until its home is on screen. It fails when the

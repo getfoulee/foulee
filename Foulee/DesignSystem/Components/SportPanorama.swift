@@ -26,14 +26,24 @@ struct SportPanorama<Overlay: View>: View {
             Color.clear
                 .aspectRatio(Self.aspectRatio, contentMode: .fit)
             if Overlay.self != EmptyView.self {
+                // Dark over the left half, where the title stands, and clear
+                // by the subject on the right: Soleil and white keep 4.5:1
+                // over a bright sky (#1444).
                 LinearGradient(
-                    colors: [FouleeColor.panoramaShade.opacity(0.75), FouleeColor.panoramaShade.opacity(0)],
+                    stops: [
+                        .init(color: FouleeColor.panoramaShade.opacity(0.85), location: 0),
+                        .init(color: FouleeColor.panoramaShade.opacity(0.75), location: 0.5),
+                        .init(color: FouleeColor.panoramaShade.opacity(0), location: 1)
+                    ],
                     startPoint: .leading,
-                    endPoint: UnitPoint(x: 0.6, y: 0.5)
+                    endPoint: UnitPoint(x: 0.8, y: 0.5)
                 )
                 .accessibilityHidden(true)
                 overlay
                     .foregroundStyle(.white)
+                    // A soft shade under each letter, for the end of a long
+                    // title where the gradient thins out.
+                    .shadow(color: FouleeColor.panoramaShade.opacity(0.8), radius: 4, y: 1)
                     .padding(16)
             }
         }
