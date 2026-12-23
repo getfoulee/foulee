@@ -38,16 +38,15 @@ struct SessionShareImage: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.activityLabel)
-                        .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
+                        .font(FouleeFont.fixed(size: format.isStory ? 34 : 28, weight: .bold))
                     Text(summary.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(FouleeFont.fixed(size: 14, weight: .semibold))
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
                 Spacer(minLength: 8)
                 if let lead {
                     Text(lead.value)
-                        .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
-                        .monospacedDigit()
+                        .font(FouleeFont.numeric(size: format.isStory ? 34 : 28, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -60,12 +59,11 @@ struct SessionShareImage: View {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, figure in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(figure.value)
-                            .font(.system(size: format.isStory ? 24 : 20, weight: .bold, design: .rounded))
-                            .monospacedDigit()
+                            .font(FouleeFont.numeric(size: format.isStory ? 24 : 20, weight: .bold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                         Text(figure.title)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(FouleeFont.fixed(size: 12, weight: .medium))
                             .foregroundStyle(FouleeColor.secondaryText)
                             .lineLimit(1)
                     }
