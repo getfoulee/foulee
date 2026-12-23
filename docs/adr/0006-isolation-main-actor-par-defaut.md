@@ -30,6 +30,7 @@ Swift 6.2 permet d'inverser ce défaut module par module : `SWIFT_DEFAULT_ACTOR_
   - les délégués système appelés sur une file d'arrière-plan.
   - les `Shape` SwiftUI : `path(in:)` est une exigence non isolée, que SwiftUI appelle hors du main actor.
 - **`@concurrent`** sur une fonction `async` dont le travail doit vraiment quitter l'acteur de l'appelant. Sans cette marque, elle reste sur l'acteur de l'appelant.
+  - Exemple (audit du 23/12/2026, #1481) : le journal du tracé de la montre écrit ses lots de points dans une fonction `@concurrent`, au lieu d'ouvrir le fichier sur le main actor à chaque point. Un flux système qui livre ses relevés (l'altimètre) prend sa propre file série plutôt que la file principale.
 - **Les types de `Foulee/Shared/`** compilés aussi dans la montre ou les extensions sont `nonisolated`, sauf ceux qui ne servent qu'à l'interface. Les deux compilations s'accordent ainsi sur leur isolation.
 
 ### D3 — Plus de `@MainActor` redondant

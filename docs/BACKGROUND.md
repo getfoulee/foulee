@@ -36,7 +36,8 @@ stream is open.
 |------|-------|---------|
 | `observateurs Santé enregistrés` | iPhone | The three observers (steps, water, workouts) are registered. Once per process. |
 | `observateur <type> : réveil` | iPhone | Health woke the app for that type. |
-| `observateur <type> : terminé en N s` | iPhone | The widget snapshot was refreshed and the widgets reloaded. Comes after every `réveil`. |
+| `observateur <type> : terminé en N s` | iPhone | The wake is done. Comes after every `réveil`. In the background, the widget snapshot was rewritten, and that wake's widgets reloaded (water: the water widget; steps or workouts: the counters and the streak), only if the snapshot changed. In the foreground the home does that work, so the observer leaves the snapshot alone. |
+| `verre non inscrit : …` | iPhone | Santé refused a glass; the reason follows (a locked device, a HealthKit error). |
 | `observateur <type> : livraison refusée : …` | iPhone | `enableBackgroundDelivery` failed. Usually means Health access is denied. That type will never wake the app. |
 | `observateur <type> : erreur : …` | iPhone | The observer fired with an error. Nothing was refreshed. |
 | `rafraîchissement : réveil` | iPhone | The app-refresh task started. |

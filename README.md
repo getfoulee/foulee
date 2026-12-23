@@ -157,7 +157,11 @@ reminder comes 10 minutes before it; an install from before keeps its slot.
 Nothing is read, resent or measured for nothing ([ADR 0031](docs/adr/0031-sobriete.md),
 French): the weather is fetched at most once per half hour and place, the home
 refreshes once per burst of Santé changes and publishes only what changed,
-the widgets reload every 20 minutes in the day, the watch reloads its
+the widgets reload every 20 minutes in the day (the streak widget and the
+« Série » complication at midnight only), a background Santé wake reloads only
+the widgets it moved and only when they changed, the weather reuses a position
+less than 15 minutes old, the Connect IQ SDK starts at launch only once a Garmin
+watch was chosen, the watch reloads its
 complications only when the iPhone's data changed, a
 session's sets are decoded once, and the watch opens CoreMotion and the
 barometer only for the sports that read them — none at the gym.
@@ -237,6 +241,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A Garmin summary whose route holds more than 128 points keeps its outing but drops its route ([docs/garmin-messages.md](docs/garmin-messages.md)). The privacy policy now matches the code: what the watch writes into Santé, the copies kept on the devices, iCloud settings and the hidden detection traces.
 - The home keeps its landmarks: the reminders' bell sits beside the main button in every case, an Apple Watch's start and « Séance en cours sur … » included; « Départ dans 45 min » counts down every minute; the last outing's card says when it was (« Ce matin · 25,4 km · 1 h 08 », « Hier soir », the weekday, then the date) ([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D2).
 - The words follow the glossary: « Ouvrir Santé » everywhere, « Bilan » with its capital, « Commence tes jours d'affilée 🔥 », « Position » for the permission; VoiceOver agrees its plurals (« 1 minute avant ton objectif », « 1,5 litre sur 2,0 litres ») ([ADR 0036](docs/adr/0036-un-mot-par-idee.md)).
+- Less work for the same screens: a background Santé wake reloads only the widgets it moved, and only when the snapshot changed; the weather reuses a position under 15 minutes old; the streak widget and complication wake at midnight only; the home rests during an iPhone outing and in the background; the session screen redraws the clock each second and the rest every five seconds; the mirror's snapshot is built only when someone may hear it; the watch's route journal is written five fixes at a time off the main actor; the Connect IQ SDK starts at launch only with a known Garmin watch ([ADR 0031](docs/adr/0031-sobriete.md) D8).
 - The last screens outside the identity joined it: the end screen's goal ring is Piste (Soleil once reached, in dark mode), the session followed from a watch and the day chips are in DM Sans, every empty state is an `EmptyState`, a session's detail has the round « × » and « Partager » in its corner instead of a system bar, « Partager », « Autoriser » and the photo picker are the shared pills, « Quel sport ? » and « Sur ta Forerunner » follow the chosen theme, and dates and lists are in the app's language (« Jeudi 14 mai · 12:05 → 12:47 »). The accent on small text is `FouleeColor.accentText`, and SwiftLint now refuses `.monospacedDigit()` and system text styles on the iPhone ([ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md)).
 - At large text sizes nothing hides under the start capsule, « Sur ta Forerunner » and both share sheets scroll (the preview keeps 55 % of the height, « Partager » stays pinned), a row of figures takes one size or goes two to a row, « Démarrer · Marche » keeps its dot on the first line, and at the accessibility sizes the end of a session puts « OK » on the whole width. « J'ai bu » and the hydration toast are written in Encre on the teal and orange (`FouleeColor.onSignal`) ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md) D3, [ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md) D1).
 
