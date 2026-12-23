@@ -66,6 +66,11 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .watchLastSportReceived)) { _ in
             preferences.reloadLastSport()
         }
+        // For the Health observers, which leave the widgets to the home while
+        // the app is in front (#1477).
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            ForegroundPresence.update(isActive: phase == .active)
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:

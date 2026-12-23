@@ -12,6 +12,21 @@ import WidgetKit
 /// handler N times.
 nonisolated private let backgroundObserversStarted = OSAllocatedUnfairLock(initialState: false)
 
+/// Whether the app is in the foreground (#1477). An `HKObserverQuery` fires
+/// in the foreground too, and there the home already reads the day and
+/// publishes it: the observers then leave the snapshot alone, instead of
+/// reading Santé and reloading the widgets a second time for the same batch.
+/// Set by `RootView` from the scene phase.
+nonisolated enum ForegroundPresence {
+    private static let active = OSAllocatedUnfairLock(initialState: false)
+
+    static var isActive: Bool { active.withLock { $0 } }
+
+    static func update(isActive: Bool) {
+        active.withLock { $0 = isActive }
+    }
+}
+
 /// Builds the live `enableBackgroundDelivery` closure: register for Health
 /// background updates and, on each wake, refresh the widget snapshot's
 /// metrics + reload the widgets — so the rings move during the day even if
@@ -51,8 +66,11 @@ nonisolated func healthBackgroundDeliveryClosure(store: HKHealthStore) -> @Senda
 }
 
 /// The observer behind one delivered type: on each wake, refresh the snapshot
-/// and reload the widgets, then whatever that type adds (#529, the water
-/// reshift). Every wake is logged under `FouleeLog.background` (#612).
+/// and, when it changed, reload the widgets that type can move — the water
+/// widget for water, the counters and the streak for steps and workouts
+/// (#1477, ADR 0031 D6 and D7) — then whatever that type adds (#529, the
+/// water reshift). In the foreground the home publishes instead. Every wake is
+/// logged under `FouleeLog.background` (#612).
 nonisolated private func backgroundObserver(for type: HKSampleType, store: HKHealthStore) -> HKObserverQuery {
     // The type identifier only: never a value, never a sample.
     let name = type.identifier
@@ -60,6 +78,7 @@ nonisolated private func backgroundObserver(for type: HKSampleType, store: HKHea
     // A workout delivery is the one wake that can have repaired a past
     // day for a Garmin user — see `BackgroundStreakRefresh`.
     let wake: BackgroundStreakRefresh.Wake = type == HKWorkoutType.workoutType() ? .workout : .other
+    let widgets = isWater ? [WidgetKind.hydration] : WidgetKind.activity
     return HKObserverQuery(sampleType: type, predicate: nil) { _, completionHandler, error in
         let done = UncheckedSendableBox(completionHandler)
         if let error {
@@ -82,8 +101,9 @@ nonisolated private func backgroundObserver(for type: HKSampleType, store: HKHea
                 )
                 done.value()
             }
-            await refreshSnapshotMetrics(store: store, wake: wake)
-            WidgetCenter.shared.reloadAllTimelines()
+            if !ForegroundPresence.isActive, await refreshSnapshotMetrics(store: store, wake: wake) {
+                for kind in widgets { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+            }
             // An outing that just landed in Santé: announce it (#529).
             if wake == .workout {
                 await SessionNotifier().outingsChanged()
@@ -97,17 +117,22 @@ nonisolated private func backgroundObserver(for type: HKSampleType, store: HKHea
 
 /// Same snapshot refresh, callable with a standalone store — used by the
 /// BGAppRefresh task as an extra wake source between Health deliveries.
-nonisolated func refreshWidgetSnapshotFromHealth() async {
-    guard HKHealthStore.isHealthDataAvailable() else { return }
-    await refreshSnapshotMetrics(store: HKHealthStore(), wake: .other)
+/// Whether the snapshot changed.
+@discardableResult
+nonisolated func refreshWidgetSnapshotFromHealth() async -> Bool {
+    guard HKHealthStore.isHealthDataAvailable() else { return false }
+    return await refreshSnapshotMetrics(store: HKHealthStore(), wake: .other)
 }
 
 /// Overlay today's live sums onto the stored widget snapshot. Skips silently
 /// when there's no snapshot yet (first launch publishes one) or a read fails
 /// (locked phone — keep the last known values). The streak rides along only
-/// when this wake can have changed it (`BackgroundStreakRefresh`).
-nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: BackgroundStreakRefresh.Wake) async {
-    guard let stored = SharedStore.read() else { return }
+/// when this wake can have changed it (`BackgroundStreakRefresh`). Returns
+/// whether the snapshot changed: an identical one is not written again, and
+/// nothing needs reloading (#1477, ADR 0031 D6).
+@discardableResult
+nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: BackgroundStreakRefresh.Wake) async -> Bool {
+    guard let stored = SharedStore.read() else { return false }
     let now = Date.now
     let defaults = UserDefaults.standard
     let storedDay = stored.day
@@ -140,7 +165,8 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     // recompute above can take seconds. A full read-modify-write from the
     // stale copy would put back the streak (and the counters) this pass read
     // at its own start, silently undoing whatever landed meanwhile.
-    var snapshot = (SharedStore.read() ?? stored).zeroedIfStale()
+    let current = SharedStore.read() ?? stored
+    var snapshot = current.zeroedIfStale()
     // Connect IQ overlay (#189): the day's high-water floor, folded in with a
     // max — never a sum, and only onto the legs HealthKit answered. A leg it
     // refused keeps the stored value, so a Garmin total can't ride a read
@@ -176,13 +202,21 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     if let calories = measured.calories { snapshot.calories = calories }
     if let waterML = measured.waterML { snapshot.waterML = waterML }
     if let streak { (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast) }
-    SharedStore.write(snapshot)
+    let changed = !snapshot.isUnchanged(from: current)
+    if changed { SharedStore.write(snapshot) }
     await EveningReminderSkip.run(minutes: snapshot.minutes, now: now, defaults: defaults)
     // The watch complication reads what the phone pushed (`WatchSyncStore`),
     // not the shared snapshot — without this it would keep a pre-repair streak
     // all day for a user who never opens the app (issue #194). Only on a real
     // recompute: quiet wakes would just add WatchConnectivity traffic.
-    guard streak != nil else { return }
+    guard streak != nil else { return changed }
+    broadcastStreak(of: snapshot, defaults: defaults)
+    return changed
+}
+
+/// The recomputed streak, with the goals and preferences the watch shows
+/// beside it, pushed to the watches.
+nonisolated private func broadcastStreak(of snapshot: WidgetSnapshot, defaults: UserDefaults) {
     WatchSyncBroadcast.send(WatchSyncPayload(
         streak: snapshot.streak,
         minutesGoal: snapshot.minutesGoal,
