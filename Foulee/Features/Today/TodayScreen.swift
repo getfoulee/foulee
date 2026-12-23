@@ -143,6 +143,7 @@ struct TodayScreen: View {
                     canStartOnWatch: mirroredSession.canStartOnWatch,
                     onFinish: finishSportPicker
                 )
+                .preferredColorScheme(preferredScheme)
             }
             .sheet(isPresented: $isShowingWeather) {
                 if let weather = store.snapshot?.weather {

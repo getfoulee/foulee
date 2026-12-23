@@ -55,6 +55,8 @@ struct TodayHeroCard: View {
     /// replays the burst and the haptic, both keyed on it.
     /// The app's clock: the countdown reads it, so a capture can pin it.
     @Dependency(\.date) private var date
+    /// The app's theme, the root's: a sheet does not inherit it (#1467).
+    @Environment(\.colorScheme) private var colorScheme
     @State private var celebrations = 0
     /// Reminders put off, for their haptic (#919).
     @State private var snoozes = 0
@@ -84,6 +86,7 @@ struct TodayHeroCard: View {
         }
         .sheet(isPresented: $isShowingGarminStart) {
             GarminStartSheet(watchName: garminName ?? "") { isShowingGarminStart = false }
+                .preferredColorScheme(colorScheme)
         }
         .sensoryFeedback(.success, trigger: celebrations)
         .sensoryFeedback(FouleeHaptic.success, trigger: snoozes)
