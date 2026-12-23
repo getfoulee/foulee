@@ -20,6 +20,9 @@ struct WorkoutDetailSheet: View {
     var merging: OutingMergeOptions?
     /// Called once the session is deleted (#1048): the Bilan reads again.
     var onDeleted: () -> Void = {}
+    /// Closes the sheet when the detail is its root (#1465): from the home or
+    /// the end of a session. `nil` when pushed in the Bilan, which goes back.
+    var onClose: (() -> Void)?
 
     @Dependency(\.healthWorkouts) private var healthWorkouts
     @Environment(\.dismiss) private var dismiss
@@ -43,15 +46,13 @@ struct WorkoutDetailSheet: View {
         // or its own, already provides the opaque `SheetBackground` via
         // `.presentationBackground`. Drawing a second
         // full-screen gradient here just doubled the work each frame.
+        //
+        // No system bar (#1465): the session's banner is the title, and the
+        // round buttons sit in the corners as on every other sheet.
         content
-            .navigationTitle("Détail")
-            .navigationBarTitleDisplayMode(.inline)
-            // One session as a picture (#1052).
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Partager", systemImage: FouleeIcon.share) { isSharing = true }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .topLeading) { backButton }
+            .overlay(alignment: .topTrailing) { cornerButtons }
             .sheet(isPresented: $isSharing) {
                 SessionShareSheet(
                     summary: shown.summary,
@@ -69,6 +70,26 @@ struct WorkoutDetailSheet: View {
                 await load()
                 wait.end()
             }
+    }
+
+    /// Pushed in the Bilan: back to it.
+    @ViewBuilder private var backButton: some View {
+        if onClose == nil {
+            SheetRoundButton(systemImage: FouleeIcon.back, accessibilityLabel: "Retour") { dismiss() }
+                .padding(20)
+        }
+    }
+
+    /// One session as a picture (#1052), and the « × » when the detail is
+    /// its sheet's root.
+    private var cornerButtons: some View {
+        HStack(spacing: 12) {
+            SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager") { isSharing = true }
+            if let onClose {
+                SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: "Fermer", action: onClose)
+            }
+        }
+        .padding(20)
     }
 
     /// The read detail, or the summary alone until it lands (#913): the hero
@@ -119,7 +140,9 @@ struct WorkoutDetailSheet: View {
                     }
                 }
                 .screenColumn()
-                .padding(.vertical, 16)
+                // Clear of the corner buttons.
+                .padding(.top, 76)
+                .padding(.bottom, 16)
             }
         }
     }

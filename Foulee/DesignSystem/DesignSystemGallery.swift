@@ -207,6 +207,13 @@ struct DesignSystemGallery: View {
                 GlassSection("Cette semaine", footer: .verbatim("Une note sous le contenu.")) {
                     Text(verbatim: "Le contenu de la section.").font(FouleeFont.body)
                 }
+                EmptyState(
+                    systemImage: ActivityGlyph.walk,
+                    title: Text(verbatim: "Rien cette semaine"),
+                    message: Text(verbatim: "Une séance, même courte, et l'écran prend vie.")
+                ) {
+                    SecondaryButton(title: "Ouvrir Santé") {}
+                }
             }
         }
     }

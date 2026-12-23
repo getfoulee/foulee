@@ -1192,6 +1192,16 @@
         }
       }
     },
+    "Retour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
     "Photo illisible. Choisis-en une autre." : {
       "localizations" : {
         "en" : {
@@ -3744,16 +3754,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off"
-          }
-        }
-      }
-    },
-    "Détail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details"
           }
         }
       }

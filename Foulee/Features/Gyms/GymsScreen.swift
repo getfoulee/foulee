@@ -59,11 +59,11 @@ struct GymsScreen: View {
     }
 
     private var empty: some View {
-        ContentUnavailableView {
-            Label("Aucune salle", systemImage: FouleeIcon.gym)
-        } description: {
-            Text("Note le poids à vide des barres et des machines de ta salle : ta montre ajoutera les disques.")
-        } actions: {
+        EmptyState(
+            systemImage: FouleeIcon.gym,
+            title: Text("Aucune salle"),
+            message: Text("Note le poids à vide des barres et des machines de ta salle : ta montre ajoutera les disques.")
+        ) {
             newGymButton
                 .buttonStyle(.borderedProminent)
         }
