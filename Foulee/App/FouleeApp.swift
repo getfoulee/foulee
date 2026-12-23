@@ -92,8 +92,10 @@ struct FouleeApp: App {
             scheduleAppRefresh() // chain the next wake
             let start = Date.now
             let work = Task {
-                await refreshWidgetSnapshotFromHealth()
-                WidgetCenter.shared.reloadAllTimelines()
+                // An identical snapshot reloads nothing (#1477).
+                if await refreshWidgetSnapshotFromHealth() {
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
             }
             // Set the handler before awaiting the result, and complete the
             // task on every path — including expiration — so iOS doesn't
