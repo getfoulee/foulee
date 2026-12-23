@@ -40,6 +40,28 @@ struct ColumnsLayoutTests {
         #expect(size.height == 0)
     }
 
+    /// A row of figures (#1459): side by side while the widest fits its
+    /// equal column, two to a row past that, never each one shrunk alone.
+    @Test("A row of figures stays one row while the widest fits its column")
+    func figureRowFits() {
+        let size = measure(width: 300) {
+            FigureRowLayout(spacing: 12) {
+                ForEach(0..<3, id: \.self) { _ in Color.clear.frame(idealWidth: 80).frame(height: 20) }
+            }
+        }
+        #expect(size == CGSize(width: 300, height: 20))
+    }
+
+    @Test("A row of figures goes two to a row when the widest does not fit")
+    func figureRowWraps() {
+        let size = measure(width: 300) {
+            FigureRowLayout(spacing: 12) {
+                ForEach(0..<4, id: \.self) { _ in Color.clear.frame(idealWidth: 80).frame(height: 20) }
+            }
+        }
+        #expect(size == CGSize(width: 300, height: 20 + 12 + 20))
+    }
+
     private func measure(width: CGFloat, @ViewBuilder _ content: () -> some View) -> CGSize {
         UIHostingController(rootView: content())
             .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
