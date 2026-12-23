@@ -183,6 +183,14 @@ struct LocaleFormattingTests {
         #expect(secondChoice.language.languageCode == .english)
     }
 
+    @Test("The day as a sentence starts, in the locale given")
+    func sentenceDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        #expect(evening.sentenceDayText(locale: french, calendar: calendar) == "Mardi 27 octobre")
+        #expect(evening.sentenceDayText(locale: american, calendar: calendar) == "Tuesday, October 27")
+    }
+
     @Test("A bundle without a Localizable table has no screen language")
     func screenLanguages() {
         #expect(Bundle(for: LocaleToken.self).screenLanguages.isEmpty)

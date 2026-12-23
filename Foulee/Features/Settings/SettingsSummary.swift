@@ -56,10 +56,10 @@ enum SettingsSummary {
     static func access(refused: [DegradedState]?, unasked: [UnaskedPermission] = []) -> String {
         guard let refused else { return "" }
         if !refused.isEmpty {
-            return String(localized: "Refusé : \(refused.map(\.permissionName).formatted(.list(type: .and)))")
+            return String(localized: "Refusé : \(refused.map(\.permissionName).formatted(.list(type: .and).locale(.app)))")
         }
         if !unasked.isEmpty {
-            return String(localized: "À autoriser : \(unasked.map(\.name).formatted(.list(type: .and)))")
+            return String(localized: "À autoriser : \(unasked.map(\.name).formatted(.list(type: .and).locale(.app)))")
         }
         return String(localized: "Tout est autorisé")
     }
