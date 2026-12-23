@@ -137,7 +137,7 @@ struct LiveRoutePreview: View {
                     Text("Agrandir")
                         .font(FouleeFont.footnote.weight(.semibold))
                         // The accent on text, readable on the material (#1337).
-                        .foregroundStyle(ReadablePalette.purpleText)
+                        .foregroundStyle(FouleeColor.accentText)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(.regularMaterial, in: Capsule())

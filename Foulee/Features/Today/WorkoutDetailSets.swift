@@ -127,7 +127,7 @@ struct WorkoutDetailSets: View {
                 if let edit {
                     Button("Modifier", action: edit)
                         .font(FouleeFont.footnote.weight(.semibold))
-                        .foregroundStyle(ReadablePalette.purpleText)
+                        .foregroundStyle(FouleeColor.accentText)
                 }
             }
             VStack(spacing: 10) {

@@ -107,6 +107,19 @@ extension FouleeColor {
 
     /// Lilas as a ring and as text: deepened in light mode, 4.6:1 on the glass.
     static let lilas = Color.identity(light: 0x7254D6, dark: 0xC5AFFF, lightContrast: 0x5E3FC4, darkContrast: 0xD9CCFF)
+    /// The accent on small text (#1469), the role a screen names: Lilas on the
+    /// iPhone, deepened to `lilasDeep` in light mode for 4.5:1 on the glass
+    /// (#1409); the violet it always was on the watch.
+    #if os(watchOS)
+    public static let accentText = Color(.sRGB, red: 191 / 255, green: 90 / 255, blue: 242 / 255)
+    #else
+    public static let accentText = Color.identity(
+        light: 0x6A4BD0,
+        dark: 0xC5AFFF,
+        lightContrast: 0x5E3FC4,
+        darkContrast: 0xD9CCFF
+    )
+    #endif
     /// Where `accentGradient` ends.
     static let lilasDeep = Color.identity(light: 0x6A4BD0, dark: 0xB39BFF, lightContrast: 0x5E3FC4, darkContrast: 0xC5AFFF)
     /// The minutes: Piste, deepened in light mode to reach 3:1 on Ivoire.

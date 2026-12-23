@@ -54,7 +54,7 @@ struct RecapPeriodOutings: View {
                     withAnimation(reduceMotion ? nil : .snappy) { showsAll = true }
                 }
                 .font(FouleeFont.callout.weight(.semibold))
-                .foregroundStyle(ReadablePalette.purpleText)
+                .foregroundStyle(FouleeColor.accentText)
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
         }

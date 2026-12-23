@@ -41,7 +41,7 @@ struct GarminStartSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("\(number)")
                 .font(FouleeFont.headline)
-                .foregroundStyle(ReadablePalette.purpleText)
+                .foregroundStyle(FouleeColor.accentText)
                 .accessibilityHidden(true)
             Text(text)
                 .font(FouleeFont.body)

@@ -18,7 +18,7 @@ struct IdentityPaletteTests {
         ("secondaryText", FouleeColor.secondaryText),
         ("accent", FouleeColor.accentMid),
         ("minutesText", FouleeColor.minutesText),
-        ("stepsText", ReadablePalette.purpleText),
+        ("accentText", FouleeColor.accentText),
         ("danger", FouleeColor.danger)
     ]
 
@@ -62,6 +62,17 @@ struct IdentityPaletteTests {
             let ratio = try WCAGContrast.ratio(FouleeColor.onSignal, on: hex, traits: traits)
             #expect(ratio >= 4.5, "on \(String(hex, radix: 16)): \(ratio)")
         }
+    }
+
+    /// The asset catalog's accent, which tints what the system draws, is
+    /// Lilas copied by hand (#1469): it must stay `FouleeColor.accentMid`.
+    @Test("The asset catalog's AccentColor is Lilas", arguments: 0..<4)
+    func accentColorAsset(look: Int) throws {
+        let (style, contrast) = Self.looks[look]
+        let traits = WCAGContrast.traits(style, contrast)
+        let asset = try #require(UIColor(named: "AccentColor"))
+        let expected = try WCAGContrast.hex(FouleeColor.accentMid, traits: traits)
+        #expect(try WCAGContrast.hex(Color(uiColor: asset), traits: traits) == expected)
     }
 
     @Test("Text on a quiet control's fill reaches 4.5:1", arguments: 0..<4)
