@@ -28,6 +28,7 @@ struct FinishedSessionView: View {
     @State private var hasAppeared = false
     @State private var segmentID = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -130,23 +131,55 @@ struct FinishedSessionView: View {
         isOuting ? "Abandonner cette sortie ?" : "Abandonner cette séance ?"
     }
 
+    /// Side by side; at the accessibility sizes the main action on the whole
+    /// width, the other two under it (#1459), as every other redesigned
+    /// screen stacks its actions.
     private var actions: some View {
-        HStack(spacing: 10) {
-            if lastError != nil {
-                SecondaryButton(title: "OK") { isConfirmingDrop = true }
-                    .disabled(isSaving)
-                PrimaryButton(title: "Réessayer", isLoading: isSaving, action: onRetry)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 10) {
+                    mainAction
+                    HStack(spacing: 10) {
+                        otherAction
+                        shareButton
+                    }
+                }
             } else {
-                SecondaryButton(title: "Voir le détail", action: onSeeDetail)
-                    .disabled(isSaving)
-                PrimaryButton(title: "OK", action: onFinish)
-                    .disabled(isSaving)
+                HStack(spacing: 10) {
+                    otherAction
+                    mainAction
+                    shareButton
+                }
             }
-            RoundActionButton(label: "Partager", systemImage: FouleeIcon.share, size: .regular) { isSharing = true }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .screenColumn(gutter: 0)
+    }
+
+    /// « OK », or « Réessayer » once saving failed.
+    @ViewBuilder private var mainAction: some View {
+        if lastError != nil {
+            PrimaryButton(title: "Réessayer", isLoading: isSaving, action: onRetry)
+        } else {
+            PrimaryButton(title: "OK", action: onFinish)
+                .disabled(isSaving)
+        }
+    }
+
+    /// « Voir le détail », or « OK » to give up once saving failed.
+    @ViewBuilder private var otherAction: some View {
+        if lastError != nil {
+            SecondaryButton(title: "OK") { isConfirmingDrop = true }
+                .disabled(isSaving)
+        } else {
+            SecondaryButton(title: "Voir le détail", action: onSeeDetail)
+                .disabled(isSaving)
+        }
+    }
+
+    private var shareButton: some View {
+        RoundActionButton(label: "Partager", systemImage: FouleeIcon.share, size: .regular) { isSharing = true }
     }
 }
 

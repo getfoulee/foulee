@@ -32,6 +32,14 @@ struct NotificationTextTests {
         #expect(text("Objectif tenu \(4) jours sur \(5)", in: american) == "Goal met on 4 of 5 days")
     }
 
+    /// A no-break space before the dot (#1459): at large text sizes the
+    /// home's main button breaks after « Démarrer · », never before the dot.
+    @Test("« Démarrer · Marche » never breaks before its dot")
+    func startTitle() {
+        #expect(text("Démarrer\u{00A0}· \("Marche")", in: french) == "Démarrer\u{00A0}· Marche")
+        #expect(text("Démarrer\u{00A0}· \("Walk")", in: american) == "Start\u{00A0}· Walk")
+    }
+
     /// Siri reads its phrases from a table of their own; without an English
     /// one, an English iPhone offers the French phrases.
     @Test("The Siri phrases ship an English table")

@@ -106,7 +106,7 @@ struct TodayHeroCard: View {
             } else {
                 // « Démarrer » whatever the day (#1305): « Repartir » claimed an
                 // outing the goal alone does not prove.
-                PrimaryButton(title: "Démarrer · \(sport.label)", systemIcon: FouleeIcon.play, action: onStart)
+                PrimaryButton(title: sport.startTitle, systemIcon: FouleeIcon.play, action: onStart)
                 reminderMenu
             }
         }

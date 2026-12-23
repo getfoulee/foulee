@@ -137,7 +137,7 @@ struct DesignSystemGallery: View {
     private var buttons: some View {
         section("Boutons") {
             VStack(spacing: 12) {
-                PrimaryButton(title: "Démarrer · \(SessionActivity.running.label)", systemIcon: FouleeIcon.play) {}
+                PrimaryButton(title: SessionActivity.running.startTitle, systemIcon: FouleeIcon.play) {}
                 SecondaryButton(title: "Voir le détail", systemIcon: FouleeIcon.sparkle) {}
                 PrimaryButton(title: "Continuer") {}
                     .disabled(true)
