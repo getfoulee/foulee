@@ -1,0 +1,54 @@
+import Dependencies
+import FouleeDesignSystem
+import FouleeDomain
+import SwiftUI
+
+/// The duration, the screen's largest figure (#1418): DM Sans's tabular
+/// figures, so « 9:59 », « 10:00 » and every second after keep their width,
+/// and the colon its own.
+///
+/// Its own view, redrawn alone every second from the store's `clockBasis`
+/// (#1479), as the mirrored screen draws its clock: the store no longer
+/// rewrites the session each second, and the figures and the map stay put.
+struct LiveClock: View {
+    let store: ActiveSessionStore
+    /// The duration while paused, stopping or not yet started.
+    let frozen: TimeInterval
+    let scale: CGFloat
+
+    @Dependency(\.date) private var date
+
+    var body: some View {
+        if let basis = store.clockBasis {
+            TimelineView(.periodic(from: basis, by: 1)) { _ in
+                clock(max(0, date.now.timeIntervalSince(basis)))
+            }
+        } else {
+            clock(frozen)
+        }
+    }
+
+    private func clock(_ elapsed: TimeInterval) -> some View {
+        Text(elapsed.walkClockText)
+            .kerning(-3)
+            .scaledNumericFont(size: 96 * scale, weight: .bold)
+            .foregroundStyle(FouleeColor.ink)
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+            .padding(.horizontal, 20)
+            // « 12:34 » alone is read as a time of day.
+            .accessibilityLabel("Durée")
+            .accessibilityValue(spokenDurationText(seconds: elapsed))
+    }
+}
+
+/// Reads the phone's route in its own body (#1479): a GPS fix redraws the
+/// map it feeds, not the whole screen.
+struct LiveRouteReader<Content: View>: View {
+    let store: ActiveSessionStore
+    @ViewBuilder var content: ([Coordinate]) -> Content
+
+    var body: some View {
+        content(store.route)
+    }
+}

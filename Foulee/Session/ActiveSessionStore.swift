@@ -36,6 +36,10 @@ final class ActiveSessionStore {
     /// Fixes recorded since the walk started, drawn by the route map. Keeps
     /// recording across pauses — a pause just leaves a straight gap.
     private(set) var route: [Coordinate] = []
+    /// When the clock would have read 0:00, while it runs (#1479): the screen
+    /// draws the duration from it every second, so the store need not.
+    /// `nil` while paused or over.
+    private(set) var clockBasis: Date?
     /// Read before the clock starts, for the calorie estimate (#1030).
     var bodyMassKg: Double?
     /// What this outing goes without — a route, live steps — because iOS
@@ -167,6 +171,7 @@ final class ActiveSessionStore {
         session.elevationGainMeters = bankedElevation.ascent
         session.elevationLossMeters = bankedElevation.descent
         state = .paused(session)
+        clockBasis = nil
         tellWatch()
         // Told before the first `await`, so in the order the phases change (#784).
         tellLiveActivity(session: session, isPaused: true)
@@ -214,6 +219,7 @@ final class ActiveSessionStore {
         // Before the first `await`: a second « Arrêter » finds the session
         // already stopping and leaves (#1003).
         state = .stopping(session)
+        clockBasis = nil
         cancelObservers()
         routeTask?.cancel()
         let recorded = await settled(session)
@@ -268,6 +274,7 @@ final class ActiveSessionStore {
         segmentDistance = 0
         segmentElevation = .zero
         route = []
+        clockBasis = nil
         state = .idle
         lastError = nil
         isSaving = false
@@ -281,6 +288,7 @@ final class ActiveSessionStore {
     /// from that instant so its cumulative counts are segment-relative.
     private func beginSegment() {
         segmentStart = date.now
+        clockBasis = segmentStart.addingTimeInterval(-bankedElapsed)
         segmentSteps = 0
         segmentDistance = 0
         segmentElevation = .zero
@@ -338,7 +346,10 @@ final class ActiveSessionStore {
             self.degradedStates = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             for await coordinate in updates {
                 self.route.append(coordinate)
-                if case .active(let session) = self.state { self.lastFixElapsed = session.elapsed }
+                // Set only when it moves: each write redraws the screen.
+                if case .active(let session) = self.state, self.lastFixElapsed != session.elapsed {
+                    self.lastFixElapsed = session.elapsed
+                }
                 self.countAlongRoute(to: coordinate)
             }
         }
@@ -412,7 +423,8 @@ extension ActiveSessionStore {
     fileprivate func makeAltimeterTask() -> Task<Void, Never> {
         Task { [altitude] in
             for await elevation in altitude.updates() {
-                guard case .active(var session) = self.state else { continue }
+                // The altimeter repeats itself on the flat (#1479).
+                guard case .active(var session) = self.state, elevation != self.segmentElevation else { continue }
                 self.segmentElevation = elevation
                 let total = self.bankedElevation + elevation
                 session.elevationGainMeters = total.ascent
@@ -422,16 +434,18 @@ extension ActiveSessionStore {
         }
     }
 
-    // Drives the in-app clock. The Live Activity runs its own system timer;
-    // this tick only sends it the figures that moved, every ten seconds at
-    // most (#784).
+    // The screen draws its clock from `clockBasis` (#1479) and the Live
+    // Activity runs its own system timer; this tick sends the latter the
+    // figures that moved, every ten seconds at most (#784), and redraws the
+    // screen only as often as what the elapsed time decides moves.
     fileprivate func makeTickerTask() -> Task<Void, Never> {
         Task { [clock] in
             while !Task.isCancelled {
                 try? await clock.sleep(for: .seconds(1))
                 guard case .active(var session) = self.state else { continue }
+                let shown = session.elapsed
                 session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
-                self.state = .active(session)
+                if Self.redraws(from: shown, to: session.elapsed) { self.state = .active(session) }
                 self.tellLiveActivityIfDue(session: session)
                 await self.tellWatchIfDue()
             }
@@ -448,5 +462,17 @@ extension ActiveSessionStore {
         state = .active(session)
         noteKilometres(of: session)
         liveActivity?.noteChange()
+    }
+}
+
+extension ActiveSessionStore {
+    /// How often the tick redraws the screen (#1479): the goal's minutes,
+    /// « GPS faible » and the end of « Annuler » need no finer.
+    static let redrawStep: TimeInterval = 5
+
+    /// Whether the elapsed time moved enough, from `shown` to `elapsed`, to
+    /// redraw: a new step, or the end of the window to cancel.
+    static func redraws(from shown: TimeInterval, to elapsed: TimeInterval) -> Bool {
+        Int(shown / redrawStep) != Int(elapsed / redrawStep) || (shown < cancelWindow) != (elapsed < cancelWindow)
     }
 }
