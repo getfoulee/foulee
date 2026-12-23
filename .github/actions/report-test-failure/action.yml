@@ -23,7 +23,16 @@ runs:
           [ -d "$bundle" ] || continue
           name=$(basename "$bundle" .xcresult)
           echo "::group::Failures in $bundle"
-          xcrun xcresulttool get test-results summary --path "$bundle" --compact \
+          # A bundle a timeout cut short has no summary, and xcresulttool can
+          # hang exporting from it (#1488): such a bundle is marked, and the
+          # next step skips its diagnostics.
+          if ! summary=$(xcrun xcresulttool get test-results summary --path "$bundle" --compact); then
+            echo "::warning::$bundle is incomplete: its attachments and diagnostics are not exported."
+            touch "$bundle.incomplete"
+            echo "::endgroup::"
+            continue
+          fi
+          echo "$summary" \
             | jq -r 'def esc: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
                 .testFailures[]?
                 | "::error title=\(.testName | esc | gsub(":"; "%3A") | gsub(","; "%2C"))::\(.testIdentifierString): \(.failureText | esc)"' \
@@ -41,6 +50,7 @@ runs:
         echo "::endgroup::"
         for bundle in build/results/*.xcresult; do
           [ -d "$bundle" ] || continue
+          [ -e "$bundle.incomplete" ] && continue
           out="build/results/diagnostics-$(basename "$bundle" .xcresult)"
           xcrun xcresulttool export diagnostics --path "$bundle" --output-path "$out" >/dev/null 2>&1 || continue
           echo "::group::Diagnostics from $bundle"
