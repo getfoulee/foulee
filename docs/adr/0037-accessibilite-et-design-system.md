@@ -40,6 +40,10 @@ Le principe de l'épic : pas de nouvelle identité, on factorise et on corrige. 
 - Les grands chiffres des widgets gardent leur taille fixe : la place manque, et ils se lisent déjà.
 - Aucun texte n'est dessiné sous 11 pt, widgets et complications compris.
 - Les snapshots ont une variante XXL (`-xxl`) pour les widgets et le tableau de séance de la montre ; elle prouve que le texte grandit.
+- **Mise à jour (audit du 23/12/2026, épic [#1457](https://github.com/getfoulee/foulee/issues/1457))** : en grand texte, rien n'est caché ni coupé sur l'iPhone.
+  - La capsule « Démarrer » réserve sa vraie hauteur en bas de l'accueil : la dernière carte et la mention d'Apple Météo ne passent plus dessous. « Sur ta Forerunner » défile et peut prendre toute la hauteur. Les deux feuilles de partage défilent ; l'aperçu y prend 55 % de la hauteur visible et « Partager » reste épinglé en bas (#1458).
+  - Une rangée de chiffres (`FigureColumns` : détail, fin de séance, totaux du Bilan) prend une seule taille pour tous ses chiffres, la plus grande où tous tiennent (title2, title3 puis headline), puis passe à deux chiffres par ligne. Aucun chiffre n'est retiré. « Démarrer · Marche » garde son point sur la première ligne (espace insécable). Aux tailles d'accessibilité, la fin de séance met « OK » sur toute la largeur, « Voir le détail » et « Partager » dessous (#1459).
+  - À vérifier sur un appareil, en très grande taille de texte.
 
 ### D4 — Un petit texte de couleur prend sa teinte lisible (#1337)
 
