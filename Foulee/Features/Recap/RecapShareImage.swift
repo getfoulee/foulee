@@ -36,7 +36,8 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
 /// Drawn for `ImageRenderer`, not for the screen: fixed sizes rather than
 /// Dynamic Type, solid fills rather than materials (a blur has nothing behind
 /// it to blur off screen), and no animation — the same Bilan renders the same
-/// pixels whoever shares it.
+/// pixels whoever shares it. Set in DM Sans like the rest of the iPhone
+/// (#1440): `FouleeFont.fixed` for text, `FouleeFont.numeric` for figures.
 struct RecapShareImage: View {
     let recap: Recap
     let format: RecapShareFormat
@@ -53,19 +54,13 @@ struct RecapShareImage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Spacer(minLength: 14)
+            Spacer(minLength: gap)
             hero
-            Spacer(minLength: 14)
+            Spacer(minLength: gap)
             RecapShareDays(recap: recap, format: format)
-            Spacer(minLength: 14)
+            Spacer(minLength: gap)
             stats
-            if let bestDay = card.bestDay {
-                Label(bestDay, systemImage: FouleeIcon.record)
-                    .font(.system(size: format.isStory ? 15 : 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(FouleeColor.warning)
-                    .padding(.top, 10)
-            }
-            Spacer(minLength: 12)
+            Spacer(minLength: 10)
             footer
         }
         .padding(format.isStory ? 28 : 24)
@@ -73,12 +68,17 @@ struct RecapShareImage: View {
         .background(SheetBackground())
     }
 
+    /// Between the blocks. DM Sans's lines stand taller than the system
+    /// face's (#1440): the square, with a month of five or six weeks, needs
+    /// the room.
+    private var gap: CGFloat { format.isStory ? 14 : 10 }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(card.heading)
-                .font(.system(size: format.isStory ? 34 : 28, weight: .bold, design: .rounded))
+                .font(FouleeFont.fixed(size: format.isStory ? 34 : 28, weight: .bold))
             Text(card.periodTitle)
-                .font(.system(size: 14, weight: .semibold))
+                .font(FouleeFont.fixed(size: 14, weight: .semibold))
                 .foregroundStyle(FouleeColor.secondaryText)
         }
     }
@@ -92,24 +92,22 @@ struct RecapShareImage: View {
                 trackColor: FouleeColor.track
             ) {
                 Text(recap.goalDaysPlanned > 0 ? "\(recap.goalDaysMet)/\(recap.goalDaysPlanned)" : "–")
-                    .font(.system(size: format.isStory ? 22 : 19, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .font(FouleeFont.numeric(size: format.isStory ? 22 : 19, weight: .bold))
             }
             .frame(width: format.isStory ? 100 : 84, height: format.isStory ? 100 : 84)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: format.isStory ? 4 : 2) {
                 // No change beside the minutes (#454): on an image, nothing
                 // says what it would be compared with.
                 Text(card.minutes)
-                    .font(.system(size: format.isStory ? 44 : 38, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .font(FouleeFont.numeric(size: format.isStory ? 44 : 38, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("d'activité")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(FouleeFont.fixed(size: 14, weight: .medium))
                     .foregroundStyle(FouleeColor.secondaryText)
                 if let goalLine = card.goalLine {
                     Text(goalLine)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(FouleeFont.fixed(size: 13, weight: .semibold))
                         .foregroundStyle(FouleeColor.success)
                 }
             }
@@ -124,12 +122,11 @@ struct RecapShareImage: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(FouleeColor.accentMid)
                     Text(stat.value)
-                        .font(.system(size: format.isStory ? 18 : 16, weight: .bold, design: .rounded))
-                        .monospacedDigit()
+                        .font(FouleeFont.numeric(size: format.isStory ? 18 : 16, weight: .bold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.5)
                     Text(stat.label)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(FouleeFont.fixed(size: 11, weight: .medium))
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -139,8 +136,20 @@ struct RecapShareImage: View {
         }
     }
 
+    /// The best day on the signature's line, which it left empty: a line of
+    /// its own pushed a month's square past its frame in DM Sans (#1440).
     private var footer: some View {
-        ShareSignature()
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let bestDay = card.bestDay {
+                Label(bestDay, systemImage: FouleeIcon.record)
+                    .font(FouleeFont.fixed(size: format.isStory ? 15 : 13, weight: .semibold))
+                    .foregroundStyle(FouleeColor.warning)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
+            }
+            ShareSignature()
+        }
     }
 }
 
@@ -151,7 +160,7 @@ struct ShareSignature: View {
             Image(systemName: FouleeIcon.mixedCardio)
                 .foregroundStyle(FouleeColor.accentGradient)
             Text("Foulée")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(FouleeFont.fixed(size: 15, weight: .bold))
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -195,19 +204,19 @@ private struct RecapShareDays: View {
         VStack(spacing: 5) {
             ring()
             Text(Weekday.allCases[index % 7].shortLabel)
-                .font(.system(size: 11, weight: .semibold))
+                .font(FouleeFont.fixed(size: 11, weight: .semibold))
                 .foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity)
     }
 
     private var month: some View {
-        let ring: CGFloat = format.isStory ? 30 : 18
-        return Grid(horizontalSpacing: 6, verticalSpacing: format.isStory ? 6 : 3) {
+        let ring: CGFloat = format.isStory ? 30 : 16
+        return Grid(horizontalSpacing: 6, verticalSpacing: format.isStory ? 6 : 2) {
             GridRow {
                 ForEach(Weekday.allCases, id: \.self) { weekday in
                     Text(weekday.shortLabel)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(FouleeFont.fixed(size: 10, weight: .semibold))
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
             }

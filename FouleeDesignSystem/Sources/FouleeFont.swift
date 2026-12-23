@@ -39,12 +39,24 @@ public enum FouleeFont {
 
     /// Tabular digits — for big counters and timers: rounded on the watch.
     /// Frozen at `size`: shipping views must go through `scaledNumericFont`
-    /// so the counter tracks Dynamic Type.
+    /// so the counter tracks Dynamic Type, unless drawn off screen at fixed
+    /// dimensions, like a widget's or a shared image's.
     public static func numeric(size: CGFloat, weight: Font.Weight = .bold) -> Font {
         #if os(watchOS)
         .system(size: size, weight: weight, design: .rounded).monospacedDigit()
         #else
         tabular(size: size, weight: weight)
+        #endif
+    }
+
+    /// Text at a fixed design size, deaf to Dynamic Type: only for a picture
+    /// drawn off screen at fixed dimensions, like the shared images (#1440).
+    /// DM Sans on the iPhone, the system's face on the watch.
+    public static func fixed(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        #if os(watchOS)
+        .system(size: size, weight: weight)
+        #else
+        .custom(face(weight), fixedSize: size)
         #endif
     }
 
