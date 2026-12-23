@@ -6164,26 +6164,6 @@
         }
       }
     },
-    "Verre non enregistré — réessaie" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass not saved — try again"
-          }
-        }
-      }
-    },
-    "Verre non enregistré — vérifie Santé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass not saved — check Health"
-          }
-        }
-      }
-    },
     "Verre par verre" : {
       "localizations" : {
         "en" : {

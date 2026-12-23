@@ -765,6 +765,16 @@
         }
       }
     },
+    "Verre non enregistré dans Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass not saved in Health."
+          }
+        }
+      }
+    },
     "Verre noté : +%lld ml" : {
       "localizations" : {
         "en" : {

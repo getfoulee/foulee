@@ -17,7 +17,7 @@ final class HydrationStore {
 
     /// Set when the last "J'ai bu" write failed — cleared on the next success.
     /// Drives the card's failure banner so a dropped glass is never silent.
-    private(set) var lastError: String?
+    private(set) var lastError: FailureNotice?
 
     /// The user explicitly denied writing `dietaryWater` in Santé. Refreshed
     /// alongside the intake; drives the "Autorise l'eau dans Santé" banner.
@@ -86,7 +86,7 @@ final class HydrationStore {
             sample = try await healthWater.logWater(ml)
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            lastError = FailureNotice(.logWater, error: error)
             return
         }
         // Same reason as the home button's outing (issue #608): the glass

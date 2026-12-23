@@ -20,7 +20,8 @@ struct HydrationStoreTests {
             let store = HydrationStore()
             await store.logGlass(ml: 250)
 
-            #expect(store.lastError == "Santé a refusé l'écriture")
+            #expect(store.lastError?.step == .logWater)
+            #expect(store.lastError?.detail == "Santé a refusé l'écriture")
             #expect(store.writeDenied == false)
         }
     }
