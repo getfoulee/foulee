@@ -99,7 +99,7 @@ struct RecapStreakBanner: View {
     }
 
     private var recordTitle: LocalizedStringResource {
-        if streak.best == 0 { return "Démarre ta suite de jours 🔥" }
+        if streak.best == 0 { return "Commence tes jours d'affilée 🔥" }
         // Santé hides the older days: the record is only the best it shares.
         if streak.isHistoryLimited { return "Record d'au moins \(streak.best) jours" }
         guard streak.daysToRecord != nil else { return "🔥 Nouveau record !" }

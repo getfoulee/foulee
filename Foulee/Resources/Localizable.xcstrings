@@ -34,16 +34,6 @@
         }
       }
     },
-    "%@ litre sur %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of %2$@ liters, %3$@"
-          }
-        }
-      }
-    },
     "%@ pas, %@, %lld kilocalories" : {
       "localizations" : {
         "en" : {
@@ -507,22 +497,12 @@
         }
       }
     },
-    "%@ litre" : {
+    "%@ par jour en moyenne, objectif tenu %lld jours sur %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ liters"
-          }
-        }
-      }
-    },
-    "%@ litre par jour en moyenne, objectif tenu %lld jours sur %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ liters a day on average, goal met on %2$lld of %#@days@"
+            "value" : "%1$@ a day on average, goal met on %2$lld of %#@days@"
           },
           "substitutions" : {
             "days" : {
@@ -550,7 +530,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ litre par jour en moyenne, objectif tenu %#@days@ sur %3$lld"
+            "value" : "%1$@ par jour en moyenne, objectif tenu %#@days@ sur %3$lld"
           },
           "substitutions" : {
             "days" : {
@@ -837,7 +817,57 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld minutes to your goal"
+            "value" : "%#@minutes@ to your goal"
+          },
+          "substitutions" : {
+            "minutes" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg minute"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg minutes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@minutes@ avant ton objectif"
+          },
+          "substitutions" : {
+            "minutes" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg minute"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg minutes"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2076,16 +2106,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set them in Hydration"
-          }
-        }
-      }
-    },
-    "Localisation" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Location"
           }
         }
       }
@@ -4306,7 +4326,7 @@
         }
       }
     },
-    "Démarre ta suite de jours 🔥" : {
+    "Commence tes jours d'affilée 🔥" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4860,7 +4880,7 @@
         }
       }
     },
-    "Ouvre le bilan de la semaine et ses séances" : {
+    "Ouvre le Bilan de la semaine et ses séances" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4870,7 +4890,7 @@
         }
       }
     },
-    "Ouvre le bilan du mois" : {
+    "Ouvre le Bilan du mois" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4886,16 +4906,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Health"
-          }
-        }
-      }
-    },
-    "Ouvrir dans Santé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open in Health"
           }
         }
       }
@@ -5010,7 +5020,7 @@
         }
       }
     },
-    "Partager le bilan" : {
+    "Partager le Bilan" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6188,17 +6198,7 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "Voir dans Santé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See in Health"
-          }
-        }
-      }
-    },
-    "Voir le bilan" : {
+    "Voir le Bilan" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7589,7 +7589,97 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld days, record of at least %2$lld days"
+            "value" : "%#@streak@, record of at least %#@best@"
+          },
+          "substitutions" : {
+            "streak" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            },
+            "best" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@streak@, record d'au moins %#@best@"
+          },
+          "substitutions" : {
+            "streak" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours"
+                    }
+                  }
+                }
+              }
+            },
+            "best" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -7599,7 +7689,97 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At least %1$lld days, record of at least %2$lld days"
+            "value" : "At least %#@streak@, record of at least %#@best@"
+          },
+          "substitutions" : {
+            "streak" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            },
+            "best" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moins %#@streak@, record d'au moins %#@best@"
+          },
+          "substitutions" : {
+            "streak" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours"
+                    }
+                  }
+                }
+              }
+            },
+            "best" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

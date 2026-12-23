@@ -133,16 +133,6 @@
         }
       }
     },
-    "%@ litre sur %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of %2$@ liters"
-          }
-        }
-      }
-    },
     "%@ par kilomètre" : {
       "localizations" : {
         "en" : {
@@ -1901,7 +1891,7 @@
         }
       }
     },
-    "Localisation refusée" : {
+    "Position refusée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1961,7 +1951,7 @@
         }
       }
     },
-    "Pas de météo locale ni de parcours pour tes sorties. Autorise la localisation dans Réglages." : {
+    "Pas de météo locale ni de parcours pour tes sorties. Autorise la position dans Réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3381,7 +3371,7 @@
         }
       }
     },
-    "Santé ne partage qu'une partie de ton historique : ta suite de jours et ton record peuvent être plus longs." : {
+    "Santé ne partage qu'une partie de ton historique : tes jours d'affilée et ton record peuvent être plus longs." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

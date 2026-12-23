@@ -55,7 +55,7 @@ enum UnaskedPermission: CaseIterable {
     var name: String {
         switch self {
         case .motion: String(localized: "Mouvements")
-        case .location: String(localized: "Localisation")
+        case .location: String(localized: "Position")
         }
     }
 

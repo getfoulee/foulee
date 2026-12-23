@@ -238,7 +238,7 @@ struct RecapScreen: View {
         Button {
             UIApplication.shared.open(AppLinks.health)
         } label: {
-            Label("Voir dans Santé", systemImage: FouleeIcon.heart)
+            Label("Ouvrir Santé", systemImage: FouleeIcon.heart)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(FouleeColor.accentMid)
         }
@@ -250,7 +250,7 @@ struct RecapScreen: View {
     private var cornerButtons: some View {
         HStack(spacing: 12) {
             if shareable != nil {
-                SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager le bilan") {
+                SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager le Bilan") {
                     isSharing = true
                 }
                 .transition(.opacity)

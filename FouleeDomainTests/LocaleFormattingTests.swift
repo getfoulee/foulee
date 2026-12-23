@@ -92,7 +92,11 @@ struct LocaleFormattingTests {
         #expect(plain(MetricID.distance.spokenText(4.2, locale: american)) == "4.2 kilometers")
         #expect(plain(MetricID.calories.spokenText(320.4, locale: french)) == "320 kilocalories")
         #expect(plain(MetricID.steps.spokenText(8_240, goal: 10_000, locale: french)) == "8 240 pas sur 10 000 pas")
-        #expect(spokenHydrationText(intakeML: 900, goalML: 2_000, locale: french) == "0,9 litre sur 2,0")
+        #expect(plain(spokenHydrationText(intakeML: 900, goalML: 2_000, locale: french)) == "0,9 litre sur 2,0 litres")
+        #expect(spokenHydrationText(intakeML: 2_000, goalML: 2_500, locale: american) == "2.0 liters of 2.5 liters")
+        // French agrees by the number, under 2 singular; rounded first, as drawn.
+        #expect(plain(spokenLitresText(1_500, locale: french)) == "1,5 litre")
+        #expect(plain(spokenLitresText(1_960, locale: french)) == "2,0 litres")
         #expect(spokenStreakText(days: 1, locale: french) == "1 jour d'affilée")
         #expect(spokenStreakText(days: 12, locale: french) == "12 jours d'affilée")
         #expect(spokenStreakText(days: 1, locale: american) == "1-day streak")

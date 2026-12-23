@@ -48,7 +48,7 @@ struct TodayStreakBadge: View {
         // App Store capture querying `buttons` — no longer finds a button.
         .accessibilityLabel("Jours d'affilée")
         .accessibilityValue(spokenValue)
-        .accessibilityHint("Ouvre le bilan du mois")
+        .accessibilityHint("Ouvre le Bilan du mois")
         // Same handle the old streak card carried: the App Store capture
         // (issue #235) waits on it as the home's sentinel, then taps it.
         .accessibilityIdentifier(TodayAccessibility.streakCard)

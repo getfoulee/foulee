@@ -232,7 +232,7 @@ struct WorkoutDetailSheet: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: FouleeIcon.heart)
-                Text("Ouvrir dans Santé")
+                Text("Ouvrir Santé")
             }
             .font(FouleeFont.footnote.weight(.semibold))
             .foregroundStyle(FouleeColor.accentMid)

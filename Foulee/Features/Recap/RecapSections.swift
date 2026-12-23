@@ -259,7 +259,7 @@ struct RecapHydration: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Hydratation")
         .accessibilityValue(Text(
-            "\(litres(water.averageML)) litre par jour en moyenne, objectif tenu \(water.goalDaysMet) jours sur \(water.dayCount)"
+            "\(spokenLitresText(water.averageML)) par jour en moyenne, objectif tenu \(water.goalDaysMet) jours sur \(water.dayCount)"
         ))
     }
 }

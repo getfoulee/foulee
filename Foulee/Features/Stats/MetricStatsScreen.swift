@@ -46,7 +46,7 @@ struct MetricStatsScreen: View {
                         }
                         // The minutes are what the Bilan tells (#1316).
                         if metric == .minutes, let onSummary {
-                            SecondaryButton(title: "Voir le bilan", systemIcon: FouleeIcon.sparkle) {
+                            SecondaryButton(title: "Voir le Bilan", systemIcon: FouleeIcon.sparkle) {
                                 onSummary(store.range.recapKind)
                             }
                         }

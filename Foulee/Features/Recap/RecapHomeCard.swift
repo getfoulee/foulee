@@ -65,7 +65,7 @@ struct RecapHomeCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ta semaine")
         .accessibilityValue(weekAccessibilityValue(strip))
-        .accessibilityHint("Ouvre le bilan de la semaine et ses séances")
+        .accessibilityHint("Ouvre le Bilan de la semaine et ses séances")
     }
 
     /// « 4 jours tenus sur 7, 1 heure et 5 minutes » — written « 4/7 jours

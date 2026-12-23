@@ -4,9 +4,10 @@ import Foundation
 // complications and the iPhone's widgets (issue #601). The written forms are read symbol by symbol: « 0,9 / 2 L »
 // as « 0,9 barre oblique 2 L », « 12 j » as « 12 j », « bpm » letter by letter.
 
-/// « 0,9 litre sur 2 » — the water drunk against the day's goal.
+/// « 0,9 litre sur 2,0 litres » — the water drunk against the day's goal,
+/// each unit agreeing with its number (#1474).
 nonisolated public func spokenHydrationText(intakeML: Int, goalML: Int, locale: Locale = .app) -> String {
-    kitText("\(litres(intakeML, locale: locale)) litre sur \(litres(goalML, locale: locale))", locale: locale)
+    kitText("\(spokenLitresText(intakeML, locale: locale)) sur \(spokenLitresText(goalML, locale: locale))", locale: locale)
 }
 
 /// « 12 jours d'affilée ».
@@ -26,6 +27,16 @@ nonisolated func spokenHeartRateText(_ beatsPerMinute: Int?, locale: Locale = .a
 nonisolated public func spokenMillilitresText(_ millilitres: Int, locale: Locale = .app) -> String {
     Measurement(value: Double(millilitres), unit: UnitVolume.milliliters)
         .formatted(.measurement(width: .wide, usage: .asProvided).locale(locale))
+}
+
+/// « 1,5 litre », « 2,0 litres » (#1474): Foundation's own units agree
+/// with the number, which a catalog key with a decimal argument cannot do.
+/// The same rounding as `litres(_:)`, so the words match the figure drawn.
+nonisolated public func spokenLitresText(_ millilitres: Int, locale: Locale = .app) -> String {
+    Measurement(value: Double(millilitres) / 1_000, unit: UnitVolume.liters).formatted(
+        .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1)))
+            .locale(locale)
+    )
 }
 
 /// « 8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes » — the day's two

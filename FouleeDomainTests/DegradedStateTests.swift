@@ -49,7 +49,7 @@ struct DegradedStateTests {
     @Test("The messages read in English on an English screen")
     func english() {
         let american = Locale(identifier: "en_US")
-        #expect(kitText("Localisation refusée", locale: american) == "Location denied")
+        #expect(kitText("Position refusée", locale: american) == "Location denied")
         #expect(kitText("Ouvrir les réglages", locale: american) == "Open Settings")
     }
 }
