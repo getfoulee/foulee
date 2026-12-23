@@ -55,7 +55,7 @@ enum ScreenshotCapture {
     /// truncate. For the layout review only, never for the store boards.
     ///
     /// It doubles the format, not the result: « Session under way on @ Session
-    /// under way on your Watch your Watch ». No exact label survives that, so
+    /// under way on your watch your watch ». No exact label survives that, so
     /// the run looks elements up with `labeled(_:)`.
     static let isPseudo = ProcessInfo.processInfo.environment["FOULEE_CAPTURE_PSEUDO"] == "1"
 
@@ -99,7 +99,7 @@ enum ScreenshotCapture {
         )
 
         static let english = Labels(
-            start: "Get started", heroWatch: "Session under way on your Watch",
+            start: "Get started", heroWatch: "Session under way on your watch",
             heroGarmin: "Session under way on your Garmin", currentStreak: "Days in a row",
             seeInHealth: "See in Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
@@ -246,9 +246,25 @@ extension XCTestCase {
     /// down under the sheet; `scrollHomeToTop` brings it back.
     func openWeekRecap(_ app: XCUIApplication) {
         waitForScreen(app.buttons[ScreenshotCapture.Card.streak], "Home")
-        for _ in 0..<4 { app.swipeUp(velocity: .fast) }
+        // Only as far as the card: since #1415 it sits right under the start,
+        // and scrolled to the end of a short home (the iPhone Duo's outer
+        // screen) it slid under the status bar, where the tap opened nothing.
+        let week = app.buttons[ScreenshotCapture.Card.week]
+        var swipes = 0
+        while !isWhollyOnScreen(week, in: app), swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
         settleAfterScrolling()
-        tapWhenReady(app.buttons[ScreenshotCapture.Card.week], "Ta semaine")
+        tapWhenReady(week, "Ta semaine")
+    }
+
+    /// Whether `element` is drawn whole inside the window, clear of the
+    /// status bar.
+    private func isWhollyOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists else { return false }
+        let window = app.windows.firstMatch.frame
+        return element.frame.minY >= window.minY + 60 && element.frame.maxY <= window.maxY - 20
     }
 
     /// Back to the top of the home, where the header and the hero are.
