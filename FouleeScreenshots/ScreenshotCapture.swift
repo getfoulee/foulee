@@ -88,20 +88,20 @@ enum ScreenshotCapture {
         static let french = Labels(
             start: "Commencer", heroWatch: "Séance en cours sur ta montre",
             heroGarmin: "Séance en cours sur ta Garmin", currentStreak: "Jours d'affilée",
-            seeInHealth: "Voir dans Santé", stopSession: "Arrêter",
+            seeInHealth: "Ouvrir Santé", stopSession: "Arrêter",
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "Sortie en cours", goAgain: "Démarrer\u{00A0}· Marche",
             close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
             next: "Continuer", healthPermission: "Autoriser Santé", finishSetup: "Terminer l'installation",
-            shareSummary: "Partager le bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
+            shareSummary: "Partager le Bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
         )
 
         static let english = Labels(
             start: "Get started", heroWatch: "Session under way on your watch",
             heroGarmin: "Session under way on your Garmin", currentStreak: "Days in a row",
-            seeInHealth: "See in Health", stopSession: "Stop",
+            seeInHealth: "Open Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
             portions: "SEGMENTS", settings: "Settings", inProgress: "Outing in progress", goAgain: "Start\u{00A0}· Walk",

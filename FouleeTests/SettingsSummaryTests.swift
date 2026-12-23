@@ -65,8 +65,8 @@ struct SettingsSummaryTests {
     func access() {
         #expect(SettingsSummary.access(refused: nil).isEmpty)
         #expect(SettingsSummary.access(refused: []) == "Tout est autorisé")
-        #expect(SettingsSummary.access(refused: [.locationDenied]) == "Refusé : Localisation")
-        let both = ["Localisation", "Mouvements"].formatted(.list(type: .and))
+        #expect(SettingsSummary.access(refused: [.locationDenied]) == "Refusé : Position")
+        let both = ["Position", "Mouvements"].formatted(.list(type: .and))
         #expect(SettingsSummary.access(refused: [.locationDenied, .motionDenied]) == "Refusé : \(both)")
     }
 

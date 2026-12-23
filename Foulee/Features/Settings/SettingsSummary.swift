@@ -86,7 +86,7 @@ extension DegradedState {
     /// The permission a refusal is about, for the Réglages home (#1315).
     var permissionName: String {
         switch self {
-        case .locationDenied: String(localized: "Localisation")
+        case .locationDenied: String(localized: "Position")
         case .motionDenied: String(localized: "Mouvements")
         case .waterWriteDenied: String(localized: "Eau")
         case .healthUnreadable, .weatherUnavailable, .noData, .historyLimited: title

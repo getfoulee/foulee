@@ -63,7 +63,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         switch self {
         case .healthUnreadable: kitText("Données partiellement indisponibles")
         case .waterWriteDenied: kitText("Eau non autorisée")
-        case .locationDenied: kitText("Localisation refusée")
+        case .locationDenied: kitText("Position refusée")
         case .motionDenied: kitText("Mouvements refusés")
         case .weatherUnavailable: kitText("Météo indisponible")
         case .noData: kitText("Pas encore de données")
@@ -79,7 +79,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .waterWriteDenied:
             kitText("Foulée ne peut pas compter tes verres. Autorise l'eau dans Santé.")
         case .locationDenied:
-            kitText("Pas de météo locale ni de parcours pour tes sorties. Autorise la localisation dans Réglages.")
+            kitText("Pas de météo locale ni de parcours pour tes sorties. Autorise la position dans Réglages.")
         case .motionDenied:
             kitText("Pas de pas en direct pendant une séance, ni de tri marche ou course. Autorise « Mouvements et forme » dans Réglages.")
         case .weatherUnavailable:
@@ -87,7 +87,7 @@ nonisolated public enum DegradedState: Hashable, Sendable, CaseIterable {
         case .noData:
             kitText("Rien n'est enregistré dans Santé sur cette période. Vérifie que Foulée peut lire tes données dans Santé.")
         case .historyLimited:
-            kitText("Santé ne partage qu'une partie de ton historique : ta suite de jours et ton record peuvent être plus longs.")
+            kitText("Santé ne partage qu'une partie de ton historique : tes jours d'affilée et ton record peuvent être plus longs.")
         }
     }
 }

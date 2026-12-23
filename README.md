@@ -656,6 +656,8 @@ secrets the workflows need.
   | The path walked | **parcours**; its map view is the **carte** | « plan », « tracé » |
   | Climb and descent | **montée**, **descente** | « D+ », « D− » |
   | The Apple Watch | **ta montre** | « ta Watch » |
+  | The location permission | **position**, as in iOS Settings | « localisation » |
+  | The link to the Health app | **Ouvrir Santé** (it opens Santé's home, not the session) | « Voir dans Santé », « Ouvrir dans Santé » |
   | Go on after a pause | **Reprendre** | « Repartir », « Poursuivre » |
   | Start | **Démarrer** | « Repartir » |
   | Stop recording | **Arrêter**; the summary closes with **OK** | « Terminer » after stopping |

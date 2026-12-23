@@ -81,7 +81,7 @@ struct HydrationCard: View {
         .frame(height: 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Hydratation")
-        .accessibilityValue("\(litres(intakeML)) litre sur \(litres(goalML)), \(pace.text)")
+        .accessibilityValue(Text(verbatim: [spokenHydrationText(intakeML: intakeML, goalML: goalML), pace.text].joined(separator: ", ")))
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Voir le détail de l'hydratation")
         .accessibilityAction(.default, onOpen)

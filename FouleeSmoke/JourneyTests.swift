@@ -37,7 +37,7 @@ final class JourneyTests: XCTestCase {
         let app = launchInCaptureMode()
         openWeekRecap(app)
         // The share button only shows once the period has something in it.
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.shareSummary), "Partager le bilan")
+        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.shareSummary), "Partager le Bilan")
         let preview = app.images
             .matching(NSPredicate(format: "label BEGINSWITH %@", ScreenshotCapture.label.sharedPicture))
             .firstMatch

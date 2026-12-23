@@ -50,7 +50,7 @@ struct HydrationTodayHero: View {
         // « 0,9 barre oblique 2 L ».
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Hydratation")
-        .accessibilityValue("\(litres(intakeML)) litre sur \(litres(goalML)), \(pace.text)")
+        .accessibilityValue(Text(verbatim: [spokenHydrationText(intakeML: intakeML, goalML: goalML), pace.text].joined(separator: ", ")))
     }
 }
 
@@ -207,7 +207,7 @@ struct HydrationWeekView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(day.date.dayText)
-                    .accessibilityValue("\(litres(day.milliliters)) litre")
+                    .accessibilityValue(Text(verbatim: spokenLitresText(day.milliliters)))
                 }
                 ForEach(history.daysToCome, id: \.self) { date in
                     VStack(spacing: 6) {
@@ -238,8 +238,8 @@ struct HydrationWeekView: View {
     /// « 1,2 litre par jour en moyenne, objectif tenu 3 jours sur 7 » —
     /// written « Objectif tenu 3/7 », which VoiceOver reads as a fraction.
     private var weekAccessibilityText: Text {
-        let (average, met, days) = (litres(history.averageML), history.goalDaysMet, history.days.count)
-        return Text("\(average) litre par jour en moyenne, objectif tenu \(met) jours sur \(days)")
+        let (average, met, days) = (spokenLitresText(history.averageML), history.goalDaysMet, history.days.count)
+        return Text("\(average) par jour en moyenne, objectif tenu \(met) jours sur \(days)")
     }
 
     private func ring(_ day: HydrationHistory.Day) -> some View {
