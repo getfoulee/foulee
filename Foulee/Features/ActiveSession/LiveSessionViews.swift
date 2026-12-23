@@ -47,12 +47,17 @@ struct LiveMainFigures: View {
                 .scaledNumericFont(size: (figure.isPlaceholder ? 26 : 40) * scale, weight: .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(figure.caption)
+            // Two lines rather than a caption run into the rule at the
+            // larger text sizes (#1422), broken after the dot: « Allure · »
+            // over « min/km », never « · km » alone.
+            Text(figure.caption.replacingOccurrences(of: " · ", with: "\u{00A0}· "))
                 .font(FouleeFont.callout)
                 .foregroundStyle(FouleeColor.secondaryText)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
         }
+        .padding(.horizontal, 8)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(figure.caption)
@@ -60,26 +65,42 @@ struct LiveMainFigures: View {
     }
 }
 
-/// The other figures the sport measures, quieter, on one line (#1418).
+/// The other figures the sport measures, quieter, on one line (#1418); two
+/// per line once the text is too large for one, rather than « descen… » (#1422).
 struct LiveSecondaryFigures: View {
     let figures: [LiveFigure]
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 24) {
-            ForEach(Array(figures.enumerated()), id: \.offset) { _, figure in
-                VStack(spacing: 0) {
-                    Text(figure.value)
-                        .tabularFont(.headline, weight: .bold)
-                    Text(figure.caption)
-                        .font(FouleeFont.footnote)
-                        .foregroundStyle(FouleeColor.secondaryText)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 24) {
+                ForEach(Array(figures.enumerated()), id: \.offset) { _, figure in
+                    cell(figure)
                 }
-                .lineLimit(1)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(figure.spoken)
+            }
+            Grid(horizontalSpacing: 24, verticalSpacing: 12) {
+                ForEach(Array(stride(from: 0, to: figures.count, by: 2)), id: \.self) { start in
+                    GridRow {
+                        ForEach(figures[start..<min(start + 2, figures.count)].indices, id: \.self) { index in
+                            cell(figures[index])
+                        }
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func cell(_ figure: LiveFigure) -> some View {
+        VStack(spacing: 0) {
+            Text(figure.value)
+                .tabularFont(.headline, weight: .bold)
+            Text(figure.caption)
+                .font(FouleeFont.footnote)
+                .foregroundStyle(FouleeColor.secondaryText)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(figure.spoken)
     }
 }
 
@@ -119,14 +140,21 @@ struct LiveRoutePreview: View {
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
             .overlay(alignment: .topTrailing) {
-                Button("Agrandir", action: onExpand)
-                    .font(FouleeFont.footnote.weight(.semibold))
-                    // The accent on text, readable on the material (#1337).
-                    .tint(ReadablePalette.purpleText)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(.regularMaterial, in: Capsule())
-                    .padding(10)
+                Button(action: onExpand) {
+                    Text("Agrandir")
+                        .font(FouleeFont.footnote.weight(.semibold))
+                        // The accent on text, readable on the material (#1337).
+                        .foregroundStyle(ReadablePalette.purpleText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.regularMaterial, in: Capsule())
+                        // The capsule stays small; the finger gets 44 pt
+                        // around it (#1422: the audit's hit region).
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(2)
             }
     }
 }
