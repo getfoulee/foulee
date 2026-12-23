@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
@@ -52,6 +53,8 @@ struct TodayHeroCard: View {
 
     /// Bumped each time a goal is met while the card is on screen (#368): it
     /// replays the burst and the haptic, both keyed on it.
+    /// The app's clock: the countdown reads it, so a capture can pin it.
+    @Dependency(\.date) private var date
     @State private var celebrations = 0
     /// Reminders put off, for their haptic (#919).
     @State private var snoozes = 0
@@ -221,9 +224,18 @@ extension TodayHeroCard {
 extension TodayHeroCard {
     /// The day in large over the tracks, what it means under it, and the
     /// slot's countdown above them when there is one.
+    ///
+    /// Drawn again every minute (#1473): the countdown moves with the clock,
+    /// not only when the day's figures change.
     fileprivate var message: some View {
+        TimelineView(.everyMinute) { _ in
+            messageBody(now: date.now)
+        }
+    }
+
+    private func messageBody(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if case .minutesLeft = goalMessage, let countdown = countdownLabel {
+            if case .minutesLeft = goalMessage, let countdown = countdownLabel(now: now) {
                 Text(countdown)
                     .font(FouleeFont.headline)
                     .foregroundStyle(FouleeColor.pausing)
@@ -238,7 +250,7 @@ extension TodayHeroCard {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spokenMessage))
+        .accessibilityLabel(Text(verbatim: spokenMessage(now: now)))
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -262,9 +274,9 @@ extension TodayHeroCard {
     }
 
     /// The figures said in words: « 12 minutes », not « 12 min ».
-    private var spokenMessage: String {
+    private func spokenMessage(now: Date) -> String {
         var parts: [String] = []
-        if case .minutesLeft = goalMessage, let countdown = countdownLabel {
+        if case .minutesLeft = goalMessage, let countdown = countdownLabel(now: now) {
             parts.append(String(localized: countdown))
         }
         switch goalMessage {
@@ -291,7 +303,7 @@ extension TodayHeroCard {
 
     /// Minutes between `now` and `snapshot.walkWindowStart` (today).
     /// Negative when the window already opened today, `nil` without one.
-    private func minutesUntilWindow(now: Date = .now) -> Int? {
+    private func minutesUntilWindow(now: Date) -> Int? {
         guard let start = snapshot.walkWindowStart else { return nil }
         let calendar = Calendar.current
         var components = calendar.dateComponents([.year, .month, .day], from: now)
@@ -304,8 +316,8 @@ extension TodayHeroCard {
     /// "Départ dans …" counts down to the window, the same one whatever the
     /// user does inside it (#222). Nothing without a time slot (#931): the
     /// message already names the day's goal.
-    private var countdownLabel: LocalizedStringResource? {
-        guard let minutes = minutesUntilWindow() else { return nil }
+    private func countdownLabel(now: Date) -> LocalizedStringResource? {
+        guard let minutes = minutesUntilWindow(now: now) else { return nil }
         if minutes <= 0 { return "C'est l'heure de bouger" }
         return "Départ dans \(durationText(minutes: minutes))"
     }
