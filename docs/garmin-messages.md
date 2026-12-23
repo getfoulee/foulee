@@ -54,7 +54,7 @@ Toutes les 10 s, et à chaque pause, reprise et fin (ADR 0009, D7). Lu par `Garm
 | `duration` | temps enregistré, pauses exclues, en secondes |
 | `distanceM`, `ascentM`, `descentM` | distance, montée et descente, en mètres |
 | `steps` | pas |
-| `route` | tracé, `[lat, lon, lat, lon, …]` en degrés × 100 000, 64 points au plus |
+| `route` | tracé, `[lat, lon, lat, lon, …]` en degrés × 100 000, 64 points au plus ; au-delà de 128 points, l'iPhone écarte le tracé entier et garde la sortie (#1454) |
 
 ### `water` — un verre bu (v1)
 

@@ -51,9 +51,14 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 - Le parcours est dessiné sans carte (`RouteSketch`) : une ligne nord en haut, ses proportions gardées. Sans tuiles, sans nom de lieu ni coordonnées. Une séance sans parcours montre l'icône de son sport.
 - **Mise à jour (#1236, décision du propriétaire du 15/12/2026)** : l'image montre maintenant le parcours sur la carte, comme le détail d'une séance. C'est un instantané d'Apple Plans (`MKMapSnapshotter`), cadré comme le détail (`RouteLine.rect(fitting:)`), avec chaque portion dans la couleur de son sport. Départ et arrivée y figurent par défaut. Sans réseau, l'image retombe sur le tracé seul.
 - **Ce que l'image montre se choisit (#1237, #1238, épic #1235)** :
-  - Réglages › Apparence › « Parcours partagé » : « Carte complète » (par défaut), « Départ et arrivée masqués » (les 200 premiers et derniers mètres retirés du tracé comme du cadre de la carte, `SharedRoute`), ou « Tracé seul ».
+  - Réglages › Apparence › « Parcours partagé » : « Carte complète » (par défaut), « Départ et arrivée masqués » (les 200 premiers et derniers mètres retirés du tracé comme du cadre de la carte, `SharedRoute` ; un rayon depuis l'audit du 23/12/2026, voir plus bas), ou « Tracé seul ».
   - Dans la feuille de partage, le fond se change pour ce partage : « Carte », « Sans carte » ou « Photo ». La photo passe par le sélecteur du système (`PhotosPicker`) : aucune autorisation Photos, l'app ne voit que la photo choisie et ne la garde pas.
   - L'image met la distance en face du titre, puis une rangée : la durée, l'allure ou la vitesse, le dénivelé, les calories (`SessionFigures.share`).
+- **Mise à jour (audit du 23/12/2026, épic [#1451](https://github.com/getfoulee/foulee/issues/1451))** :
+  - « Départ et arrivée masqués » retire aussi tout point à moins de 200 m à vol d'oiseau du départ ou de l'arrivée, en plus des 200 premiers et derniers mètres du tracé. Une boucle qui repasse devant la porte, des tours de pâté de maisons ou la dérive du GPS sur le seuil ne dessinent plus le domicile. La ligne est coupée là où des points manquent, pour qu'aucun trait ne traverse la zone cachée ; les pastilles des kilomètres suivent la même règle (#1452).
+  - Avec « Tracé seul », le fond « Carte » n'est plus proposé dans la feuille de partage : il montrait la carte entière, départ et arrivée compris (#1452).
+  - « Photo » sans photo montre « Choisir une photo » à la place de l'aperçu, et « Partager » n'apparaît qu'une fois la photo choisie ; une photo illisible dit « Photo illisible. Choisis-en une autre. » (#1455).
+  - À vérifier sur un appareil : une vraie boucle qui repasse devant chez soi.
 - L'image est dessinée sur l'iPhone et ne part que par la feuille de partage d'iOS. Le Bilan partagé (ADR 0004) et la séance partagée utilisent le même rendu.
 
 ### D6 — Annoncer chaque kilomètre à voix haute, sur la montre (#1051)
