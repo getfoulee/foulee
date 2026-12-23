@@ -202,7 +202,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Confidentialité › « Parcours partagé » shows the full map, hides the first and last 200 m, or draws the route alone; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
-**The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): violet says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
+**The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): one colour says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
 - The home's top card has one main button and the other starts as links; when it scrolls away, a capsule keeps « Démarrer » at the bottom. The « Ta journée » widget starts the last sport and logs a glass.
 - During an outing, the ring counts down to the goal (« 9 min avant ton objectif »), on the Lock Screen too, and the block under the duration leads with the sport's own figure: the live pace on foot, the climb on a hike, the speed on a bike, the estimated calories in a gym. « Arrêter » is held about a second.
 - The end of an outing shows its route, four figures, the day's goal and streak, then « Voir le détail », « OK » and « Partager ». The detail puts its figures first and gives each kilometre on foot its time; the Bilan lists every session of the week or the month.
@@ -224,6 +224,11 @@ home back after a minute without news (fifteen when paused), or at once with
 - During an iPhone outing the ring counts the day's minutes, and a missing pace says « Calcul… » or « GPS faible ». The detail shows each figure once, and says « Séance pas encore dans Santé » rather than waiting forever.
 - On the very first launch, the home and the Bilan draw their own outline while Santé is read, instead of a spinner.
 - A sheet that edits nothing closes with the round « × »; the Garmin guide folds what is not a step; « Statistique Foulée » offers « Pas et minutes d'activité », and « Aujourd'hui Foulée » is no longer put forward in the gallery (widgets already placed keep working).
+
+**The iPhone's new look** ([ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md), French): Encre, Piste, Lilas, Soleil and Ivoire, the DM Sans font and an illustration for each sport, on the iPhone, its widgets and the Live Activity. The watch keeps its look.
+- The home's goal card is Encre, with the minutes in Piste and the steps in Lilas as two tracks, « Démarrer » right under it, then the week's days and the last outing over its sport's illustration.
+- A session shows its duration first, « Pause » in Soleil on the left and the held « Arrêter » apart on the right. Its end and its detail open on the sport's illustration with the duration large, like the Bilan's banner.
+- The widgets and the Live Activity sit on Encre; the Lock Screen's « Pause » / « Reprendre » is a Soleil disc. The shared pictures are set in DM Sans, with the same content and privacy settings.
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
@@ -335,7 +340,7 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 │   ├── App/               # Entry point + root view
 │   ├── DesignSystem/      # iPhone-only components, gallery
 │   ├── Features/          # Today, Active, Stats, Onboarding, Settings
-│   └── Resources/         # Assets, Info.plist
+│   └── Resources/         # Assets, the 18 sport illustrations, DM Sans and its licence, Info.plist
 ├── FouleeTests/           # Unit tests that need the app
 ├── FouleeAccessibilityAudit/ # Accessibility audit (UI tests) + its baseline
 ├── FouleeLaunchTime/      # Launch time (UI test) + its budget
@@ -439,6 +444,67 @@ or by hand from the Actions tab, it resolves them afresh on the CI image and
 opens a pull request when `.package.resolved` changes. That pull request starts
 no CI by itself (GitHub's rule for pull requests opened with the workflow
 token): push to it, or close and reopen it, to run the checks.
+
+## Design system
+
+The iPhone, its widgets and its Live Activity share one identity
+([ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md), French). The watch's
+screens, complications and widgets keep the system font and their colours.
+
+**Colours.** Five colours, one role each, named by role in `FouleeColor`
+(`FouleeDesignSystem/Sources/FouleeColor+Identity.swift`), never spelled in a
+screen:
+
+| Colour | Value | Role | Tokens |
+|---|---|---|---|
+| Encre | `#241731` | Text, and the surfaces that stay dark | `ink`, `inkSurface`, `onAction` |
+| Piste | `#FF6036` | Starting, the main action, the minutes | `action`, `minutes`, `minutesText` |
+| Lilas | `#C5AFFF` | The steps, a selected choice | `accentGradient`, `onAccent` |
+| Soleil | `#FFE67B` | A pause, a goal reached on a dark surface, a title over an illustration | `highlight`, `goalReached` |
+| Ivoire | `#FBF7F0` | The screens' light background, text on Encre | `background` |
+
+Each role has four shades — light, dark, and both with « Augmenter le
+contraste » — and `IdentityPaletteTests` checks 4.5:1 for text and 3:1 for a
+ring or a bar. Text on Piste or Soleil is Encre: white on Piste is only 3:1.
+Quieter text is `FouleeColor.secondaryText`. The sport's colour, the
+heart-rate zones, water's teal and the streak's flame keep their own colours.
+
+**Picking a text style.** Take a `FouleeFont` style (`largeTitle` …
+`caption2`): it is DM Sans at the system style's size and follows Dynamic
+Type; semibold and heavier map to Bold, the rest to Regular. Figures that must
+line up — a timer, a counter, a column — use `tabularFont(_:weight:)`,
+`scaledNumericFont(size:weight:)` or, at a fixed size in a widget,
+`FouleeFont.numeric(size:)`: tabular digits with DM Sans's proportional
+punctuation. **Never put `.monospacedDigit()` on DM Sans**: it widens the
+space, the comma and the colon too (« 6 , 1  km »). A picture drawn off screen
+at a fixed size, like a shared image, uses `FouleeFont.fixed(size:)`.
+
+**The embedded font.** DM Sans Regular 400 and Bold 700 sit in
+`Foulee/Resources/Fonts` with their licence, the SIL Open Font License 1.1
+(`OFL.txt`, see [License](#license)). Each iPhone target lists them in
+`UIAppFonts` (`embeddedFonts` in `Tuist/ProjectDescriptionHelpers/InfoPlists.swift`)
+and copies them (`embeddedFontsGlob`): the app, the widgets, the Live
+Activity and the snapshot tests, since an extension runs in its own process
+and registers its own copy. No watch target embeds them.
+
+**Adding an illustration.** Each `SportID` has one in
+`Foulee/Resources/FouleeSports.xcassets`, drawn by `SportPanorama`. For a new
+sport, add an image set named `FouleeSport_<rawValue>` with three JPEGs of
+432 × 176, 864 × 352 and 1296 × 528 pixels (1×, 2×, 3×), no text or logo, the
+subject on the right, since a title sits on the left over a dark gradient. No
+code changes: `SportPanoramaTests` fails until every sport has its image at
+the right size, and a missing image falls back to the sport's tint and glyph.
+The PNG originals and the mockups stay out of Git; a clean clone builds with
+the 18 illustrations and DM Sans.
+
+**Shared components** live in `Foulee/DesignSystem/Components` and show in the
+gallery (`DesignSystemGallery.swift`): the pills `PrimaryButton`,
+`SecondaryButton` and `Chip`; the round actions `RoundActionButton` (start,
+pause, stop, other sport, quiet) and its bare `RoundActionCircle`; `InkCard`,
+the goal's Encre card, with `GoalTracks`; `FigureColumns` for a row of figures
+over their captions; `SportPanorama`; and `SessionBanner` (in
+`Foulee/Features/Today`) for the head of a session. A new screen extends them
+rather than drawing its own.
 
 ## App icon
 
@@ -560,7 +626,7 @@ secrets the workflows need.
 - **Watch screens** — one main action per screen, pinned at the bottom and run by a double tap; a choice closes with the system's close button; session pages follow the Exercice app's order, a new page goes at the end of the row; every action answers at once and its result is felt when known ([ADR 0008](docs/adr/0008-interface-montre.md), [ADR 0034](docs/adr/0034-audit-ux-montre.md)). On Garmin, the same content with the native activity app's buttons and system components ([ADR 0009](docs/adr/0009-app-garmin-seance.md))
 - **Tests** — never read the real clock: inject it with `@Dependency(\.date)` / `\.continuousClock`, on the phone and the watch alike; a precondition is `try #require(…)`, not a `guard` that records an issue and returns; nothing sleeps: a test waits for the condition it checks
 - **Icons and colours** — named in `FouleeIcon` and `FouleeColor`, never spelled in a screen: a SwiftLint rule refuses it, App Intents and App Shortcuts aside ([ADR 0007](docs/adr/0007-fouleekit-logique-pure.md), D5)
-- **Design system** — one token per role, in `FouleeDesignSystem`, never rebuilt in a screen: the small section title is `sectionEyebrow` (`sectionEyebrow(wristSize:)` on the watch, also used by `SheetHeader`); greys are `FouleeColor.faint`, `.subtleFill`, `.track`, `.hairline` and `.muted`, no `Color.gray.opacity` elsewhere, and text grey stays `.secondary`; corner radii are `FouleeRadius.hero` 28, `.card` 22, `.inner` 16, `.chip` 12, `.icon` 9; figures are `MetricTile` (`.legend` beside a ring); water's symbols are `WaterGlyph` in `FouleeDomain`. A new need extends a token instead of adding one beside it ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D7). The iPhone's redesign (epics #1405–#1408) will change its palette and font from these tokens; the watch keeps its look
+- **Design system** — one token per role, in `FouleeDesignSystem`, never rebuilt in a screen: the small section title is `sectionEyebrow` (`sectionEyebrow(wristSize:)` on the watch, also used by `SheetHeader`); greys are `FouleeColor.faint`, `.subtleFill`, `.track`, `.hairline` and `.muted`, no `Color.gray.opacity` elsewhere; quieter text is `FouleeColor.secondaryText` on the iPhone (`quietText` in a view the watch shares) and `.secondary` on the watch; corner radii are `FouleeRadius.hero` 28, `.card` 22, `.inner` 16, `.chip` 12, `.icon` 9; figures are `MetricTile` (`.legend` beside a ring); water's symbols are `WaterGlyph` in `FouleeDomain`. A new need extends a token instead of adding one beside it ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md), D7). The iPhone's palette, font, illustrations and shared components are in [Design system](#design-system) ([ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md)); the watch keeps its look
 - **Accessibility** — every control answers on 44 × 44 pt (`touchTarget(drawn:)` when drawn smaller); animations go through `motionAnimation` / `motionTransition`, so nothing travels under Reduce Motion; text uses a `FouleeFont` text style or `scaledSystemFont` / `scaledNumericFont`, widgets included, and nothing is drawn under 11 pt; brand-coloured small text takes its `ReadablePalette.*Text` or `labelTint` shade; colour never speaks alone (a glyph or a word beside it); a VoiceOver label on every figure; a line added to the accessibility audit's baseline is justified in its PR ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md))
 - **Words** — one French word per idea, on the iPhone, the watch, widgets, the Live Activity, notifications and Garmin alike. New text follows this glossary (the audit of 17/12/2026, epic #1294, [ADR 0036](docs/adr/0036-un-mot-par-idee.md), French):
 

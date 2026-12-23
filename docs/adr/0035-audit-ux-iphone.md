@@ -24,7 +24,7 @@ Le principe de l'épic : **retoucher dans le design actuel** (ADR 0033), **une a
 
 - La puce du haut dit « Objectif atteint » quand l'objectif est atteint sans séance enregistrée aujourd'hui dans Santé (toutes sources), « Sortie terminée » après une sortie dehors, « Séance terminée » après une salle, une piscine ou du yoga. Le calcul est pur (`DayCompletion`, FouleeDomain) et lit les séances du mois déjà chargées : aucune lecture de Santé en plus.
 - Le bouton principal et la capsule disent toujours « Démarrer · <sport> » ; « Repartir » disparaît (glossaire du README).
-- L'anneau a une légende sous lui, la même que le widget « Ta journée » : « ● 8 240 pas » en violet, « ● 42 min » en vert. VoiceOver lit l'anneau et sa légende comme un seul élément.
+- L'anneau a une légende sous lui, la même que le widget « Ta journée » : « ● 8 240 pas » en violet, « ● 42 min » en vert. VoiceOver lit l'anneau et sa légende comme un seul élément. *Sur l'accueil, l'anneau et sa légende sont remplacés par deux pistes, minutes en Piste et pas en Lilas (ADR 0038, D5).*
 - Le badge de série dit « 34 j » (« 30+ j » avec un historique partiel), avec `StreakText.days` des widgets ; VoiceOver le nomme « Jours d'affilée ».
 - Le symbole météo suit le temps affiché : la condition WeatherKit est rangée dans un `WeatherSky` (FouleeDomain, valeurs brutes figées), groupé comme le libellé, qui donne le symbole. Orange quand le soleil se montre, bleu pour pluie, neige et orage, gris sinon. Le widget le lit dans l'App Group ; un ancien instantané se lit sans symbole.
 

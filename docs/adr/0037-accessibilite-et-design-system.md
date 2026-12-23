@@ -3,6 +3,7 @@
 - **Statut** : acceptée (2026-12)
 - **Issues** : épic [#1334](https://github.com/getfoulee/foulee/issues/1334) — [#1335](https://github.com/getfoulee/foulee/issues/1335) à [#1342](https://github.com/getfoulee/foulee/issues/1342)
 - **Complète** : ADR 0007 (D5, couleurs et icônes nommées), ADR 0008 (« Réduire les animations » sur la montre), ADR 0026 (D4, animations), ADR 0035 (l'iPhone après l'audit UX)
+- **Remplacée en partie** : sur l'iPhone, le gris du texte n'est plus `.secondary` mais `FouleeColor.secondaryText` (ADR 0038, D2) ; la montre garde `.secondary`
 - **Suite annoncée** : les épics de refonte visuelle [#1405](https://github.com/getfoulee/foulee/issues/1405) à [#1408](https://github.com/getfoulee/foulee/issues/1408), ouvertes par le propriétaire le 21/12/2026, changent la palette et la police de l'iPhone (voir Conséquences)
 
 ## Contexte
@@ -42,7 +43,7 @@ Le principe de l'épic : pas de nouvelle identité, on factorise et on corrige. 
 
 ### D4 — Un petit texte de couleur prend sa teinte lisible (#1337)
 
-- Le gris système `.secondary` reste, même sous 4,5:1 sur le verre.
+- Le gris système `.secondary` reste, même sous 4,5:1 sur le verre. *Remplacé sur l'iPhone par `FouleeColor.secondaryText` (ADR 0038, D2).*
 - Un petit texte dans une couleur de marque prend sa teinte de texte : `ReadablePalette.*Text` (dont `cyanText`), `MetricID.labelTint`, `SessionActivity.labelTint`, `RecordedActivity.labelTint`. La couleur pleine reste aux anneaux, barres et grands chiffres.
 - Un texte qui ne tient pas passe à la ligne ; il ne rétrécit pas jusqu'à être coupé.
 
@@ -58,7 +59,7 @@ Le principe de l'épic : pas de nouvelle identité, on factorise et on corrige. 
 ### D7 — Un jeton par rôle (#1339)
 
 - **Petit titre de section** : `sectionEyebrow` (FouleeDesignSystem), capitales semi-grasses, espacement 1,2 sur l'iPhone (taille `footnote`) et 0,6 sur la montre (`sectionEyebrow(wristSize:)`), en gris ou dans la couleur de ce qui suit ; `SheetHeader` s'en sert. Aucun écran ne recompose ce style.
-- **Gris** : cinq jetons de `FouleeColor`, un par rôle — `faint` (surface à peine là), `subtleFill` (fond d'un petit contrôle), `track` (partie vide d'un anneau ou d'une barre), `hairline` (filet, contour de puce), `muted` (repère laissé de côté : objectif manqué, jour de repos). Aucun `Color.gray.opacity` hors du design system ; le gris du texte reste `.secondary`.
+- **Gris** : cinq jetons de `FouleeColor`, un par rôle — `faint` (surface à peine là), `subtleFill` (fond d'un petit contrôle), `track` (partie vide d'un anneau ou d'une barre), `hairline` (filet, contour de puce), `muted` (repère laissé de côté : objectif manqué, jour de repos). Aucun `Color.gray.opacity` hors du design system ; le gris du texte reste `.secondary`. *Remplacé sur l'iPhone par `FouleeColor.secondaryText` (ADR 0038, D2) ; la montre garde `.secondary`.*
 - **Rayons** : cinq crans de `FouleeRadius` — `hero` 28, `card` 22, `inner` 16, `chip` 12, `icon` 9. Une surface prend le cran de son rôle, jamais un rayon à elle ; `fouleeGlass` prend `card` par défaut.
 - **Tuiles de chiffre** : `MetricTile` dessine les chiffres de l'écran de fin et ceux à côté de l'anneau en direct, avec une forme `.legend` (chiffre sur sa légende, à gauche, sans largeur imposée). Trois formes, trois tailles, rien d'autre ne varie.
 - **Icônes** : l'eau a un seul nom partout, `WaterGlyph` dans FouleeDomain, que `FouleeIcon.water` réexporte ; la cloche des rappels est `FouleeIcon.bellOutline`.
