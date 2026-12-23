@@ -8,6 +8,11 @@ name: Nightly
 # the day's commits to look at. Run them by hand before a release
 # (Actions › Nightly › Run workflow). The iPhone Duo walk joined them when
 # pull requests went down to one macOS job (#1388).
+#
+# One after the other, never side by side (#1489): three macOS jobs at once
+# took three of the organisation's five runners, often while pull requests
+# waited. Each job starts when the one before it has finished, whatever its
+# outcome, so one red check does not hide the others.
 
 on:
   workflow_dispatch:
@@ -36,8 +41,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/prepare-project
+        timeout-minutes: 15
 
       - name: Audit (iOS)
+        timeout-minutes: 25
         run: tools/accessibility_audit.sh
 
       # What the baseline would be after this run, to refresh it from the CI
@@ -60,14 +67,18 @@ jobs:
   # fastest launch is more than FouleeLaunchTime/LaunchTimeBudget.json allows.
   launch:
     name: Launch time
+    needs: accessibility
+    if: ${{ !cancelled() }}
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/prepare-project
+        timeout-minutes: 15
 
       - name: Launch time (iOS)
+        timeout-minutes: 25
         run: tools/launch_time.sh
 
       # What the budget would be after this run, to record it from the CI
@@ -89,14 +100,18 @@ jobs:
   # off pull requests since #1388, so a macOS runner is not held for it there.
   duo:
     name: iPhone Duo
+    needs: launch
+    if: ${{ !cancelled() }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/prepare-project
+        timeout-minutes: 15
 
       - name: Smoke test (iPhone Duo)
+        timeout-minutes: 20
         run: tools/smoke_test.sh
 
       - uses: ./.github/actions/report-test-failure
