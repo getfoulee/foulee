@@ -25,6 +25,7 @@ struct RecapPeriodHeadline: View {
     private var minutes: some View {
         Text("\(durationText(minutes: isRevealed ? recap.totals.minutes : 0)) d'activité")
             .font(FouleeFont.title2)
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(FouleeColor.ink)
             .contentTransition(.numericText())
             .accessibilityLabel(Text("\(spokenDurationText(minutes: recap.totals.minutes)) d'activité"))
@@ -34,6 +35,8 @@ struct RecapPeriodHeadline: View {
         if recap.goalDaysPlanned > 0 {
             Text("\(recap.goalDaysMet)/\(recap.goalDaysPlanned) jours tenus")
                 .font(FouleeFont.subheadline)
+                // Wraps rather than being cut at the larger text sizes (#1444).
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(FouleeColor.secondaryText)
                 .accessibilityLabel(Text("\(recap.goalDaysMet) jours tenus sur \(recap.goalDaysPlanned)"))
         }

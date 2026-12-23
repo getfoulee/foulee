@@ -30,15 +30,19 @@ private struct ScaledSystemFont: ViewModifier {
     /// A counter is set in DM Sans on the iPhone (#1409), in the system's
     /// rounded face on the watch; a display title in DM Sans on the iPhone;
     /// any other text in the system's face.
-    private func font(size: CGFloat) -> Font {
+    private func font(size points: CGFloat) -> Font {
         #if os(iOS)
-        if display { return .custom(FouleeFont.face(weight), fixedSize: size) }
+        // A display title takes a text style's font at its design size, which
+        // the system scales on the large title's curve like `scale` would: the
+        // accessibility audit sees it follow Dynamic Type, which it does not
+        // see through `@ScaledMetric` (#1444).
+        if display { return .custom(FouleeFont.face(weight), size: size, relativeTo: .largeTitle) }
         #endif
-        guard numeric else { return .system(size: size, weight: weight, design: design) }
+        guard numeric else { return .system(size: points, weight: weight, design: design) }
         #if os(watchOS)
-        return .system(size: size, weight: weight, design: design).monospacedDigit()
+        return .system(size: points, weight: weight, design: design).monospacedDigit()
         #else
-        return FouleeFont.tabular(size: size, weight: weight)
+        return FouleeFont.tabular(size: points, weight: weight)
         #endif
     }
 }
