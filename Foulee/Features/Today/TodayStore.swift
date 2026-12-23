@@ -36,6 +36,10 @@ final class TodayStore {
     /// screen then shows "Ouvre Garmin Connect" instead of Apple-Watch-flavoured
     /// copy, which would be useless advice for this user.
     private(set) var showsGarminSyncHint = false
+    /// The Garmin watch the hero offers to start on (#1483): read with each
+    /// refresh, which follows a new pick in Garmin Connect, rather than
+    /// decoded from storage at every render of the home.
+    private(set) var garminName: String?
 
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthKit
@@ -251,6 +255,7 @@ final class TodayStore {
         let history = fetchedHistory ?? cachedHistory
         cachedHistory = history
         showsGarminSyncHint = garmin.needsSyncHint(garminStatus)
+        garminName = GarminDeviceStore.read().first?.friendlyName
         // The optimistic post-walk overlay rides on top (see `PendingWalkTracker`).
         snapshot = snapshotBuilder.snapshot(
             metrics: walk.overlaid(metrics),
