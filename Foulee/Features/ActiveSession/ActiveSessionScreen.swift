@@ -69,7 +69,7 @@ struct ActiveSessionScreen: View {
         .task(id: locationAnnounced) { await startSession() }
         .sheet(isPresented: $showRoute) {
             LiveRouteReader(store: store) { route in
-                SessionRouteMapView(route: route) { showRoute = false }
+                SessionRouteMapView(route: route, tint: liveTint) { showRoute = false }
             }
         }
         // The session's start, pause, resume and end, felt as on the watch (#919).
@@ -230,6 +230,17 @@ private extension ActiveSessionScreen {
 /// type body stays inside the length budget — and it reads as one piece:
 /// nothing here decides anything, it draws a session that is already over.
 private extension ActiveSessionScreen {
+    /// The colour of the sport under way, for the whole map as for its
+    /// preview: the session's own, which an outing taken back at launch
+    /// brings with it.
+    var liveTint: Color {
+        switch store.state {
+        case .idle: activity.tint
+        case .active(let session), .paused(let session), .stopping(let session), .finished(let session):
+            session.activity.tint
+        }
+    }
+
     func finishedBody(session: SessionRecord) -> some View {
         FinishedSessionView(
             session: session,
