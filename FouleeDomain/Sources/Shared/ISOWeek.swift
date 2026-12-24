@@ -12,16 +12,12 @@ nonisolated public extension Calendar {
 
 nonisolated public enum ISOWeek {
     /// The seven day-start `Date`s, Monday → Sunday, of the ISO week
-    /// containing `reference`. Returns an empty array only if calendar math
-    /// fails (it doesn't in practice).
+    /// containing `reference`.
     public static func days(containing reference: Date, calendar: Calendar = .iso8601Monday) -> [Date] {
         let today = calendar.startOfDay(for: reference)
         let weekday = calendar.component(.weekday, from: today)
         // ISO weekday: 1 = Sunday → 6 days back, 2 = Monday → 0, etc.
         let mondayOffset = -((weekday + 5) % 7)
-        guard let monday = calendar.date(byAdding: .day, value: mondayOffset, to: today) else {
-            return []
-        }
-        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
+        return (0..<7).map { calendar.startOfDay(mondayOffset + $0, daysFrom: today) }
     }
 }

@@ -4,8 +4,14 @@ import Testing
 
 @Suite("StreakSummary")
 struct StreakSummaryTests {
-    private let calendar = Calendar.iso8601Monday
-    private let today = Date(timeIntervalSince1970: 1_716_940_800) // 2024-05-29, Wednesday
+    /// A fixed time zone: the anchor is a Wednesday in Paris wherever the
+    /// tests run, and still a Tuesday west of UTC.
+    private let calendar: Calendar = {
+        var calendar = Calendar.iso8601Monday
+        calendar.timeZone = TimeZone(identifier: "Europe/Paris")!
+        return calendar
+    }()
+    private let today = Date(timeIntervalSince1970: 1_716_940_800) // Wednesday 29 May 2024, 02:00 in Paris
 
     private func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: day))!

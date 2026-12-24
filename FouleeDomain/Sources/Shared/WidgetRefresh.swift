@@ -23,8 +23,7 @@ nonisolated public enum WidgetRefresh {
     /// zeroed timeline entry here so daily counters reset at 00:00 via the
     /// pre-rendered timeline — no reload (and no budget) needed overnight.
     public static func nextMidnight(after now: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
-            ?? now.addingTimeInterval(24 * 60 * 60)
+        calendar.startOfDay(1, daysFrom: now)
     }
 
     public static func nextRefresh(after now: Date, calendar: Calendar = .current) -> Date {

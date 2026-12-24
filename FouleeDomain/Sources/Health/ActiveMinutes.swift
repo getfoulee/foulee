@@ -91,6 +91,30 @@ nonisolated public enum ActiveMinutes {
         return appleTotal >= workoutTotal ? apple : workout
     }
 
+    /// The merged minutes of each day of `days`, oldest first, keyed by the
+    /// day's start. A day neither source knows reads zero: on a phone that
+    /// never produced an Apple exercise minute the series must still cover
+    /// every day, so the streak and the charts see real zeros.
+    ///
+    /// `days` is what `Calendar.recentDays` returns and `appleMinutesByDay` is
+    /// keyed by day starts, as `workoutMinutesByDay` is: the days are walked
+    /// with `Calendar.days(from:to:)`, the only walk that lands on those keys
+    /// where the clocks go forward at midnight (#1561).
+    public static func mergedDailyMinutes(
+        over days: Range<Date>,
+        appleMinutesByDay: [Date: Int],
+        workouts: [WorkoutInterval],
+        calendar: Calendar = .current
+    ) -> [DailyMinutes] {
+        let workoutMinutes = workoutMinutesByDay(workouts, calendar: calendar)
+        return calendar.days(from: days.lowerBound, to: days.upperBound).map { day in
+            DailyMinutes(
+                date: day,
+                minutes: merged(appleMinutes: appleMinutesByDay[day] ?? 0, workoutMinutes: workoutMinutes[day] ?? 0)
+            )
+        }
+    }
+
     /// Whole workout minutes per day (keyed by the day's start), every
     /// activity type included, each session **clipped** to the days it spans:
     /// a run from 23:40 to 00:30 credits 20 minutes to the first day and 30
