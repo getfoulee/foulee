@@ -57,7 +57,7 @@ struct UpcomingDayRing: View {
 
 /// « ↑ 12 % » — the change from the period before, or nothing when there was
 /// nothing before. An arrow as well as a colour, so the sign never rests on
-/// colour alone.
+/// colour alone. Green is for a rise only: « = » and a drop are grey.
 struct RecapChangeChip: View {
     let old: Double
     let new: Double
@@ -65,17 +65,18 @@ struct RecapChangeChip: View {
     var body: some View {
         if let change = Recap.change(from: old, to: new) {
             let percent = Int((change * 100).rounded())
-            let isUp = percent >= 0
+            let isUp = percent > 0
+            let tint = isUp ? FouleeColor.success : FouleeColor.secondaryText
             Label {
                 Text(verbatim: percent == 0 ? "=" : abs(percent).percentText())
             } icon: {
                 Image(systemName: percent == 0 ? "equal" : (isUp ? FouleeIcon.up : FouleeIcon.down))
             }
             .font(FouleeFont.caption.weight(.bold))
-            .foregroundStyle(isUp ? FouleeColor.success : FouleeColor.secondaryText)
+            .foregroundStyle(tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background((isUp ? FouleeColor.success : FouleeColor.secondaryText).opacity(0.14), in: Capsule())
+            .background(tint.opacity(0.14), in: Capsule())
             .accessibilityLabel(
                 percent == 0
                     ? Text("Stable")

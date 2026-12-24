@@ -43,23 +43,10 @@ struct RecapPeriodHeadline: View {
     }
 }
 
-/// The period's totals in a row under its chart (#1416): the steps, the
-/// distance on foot, the sessions.
-struct RecapPeriodTotals: View {
-    let totals: Recap.Totals
-
-    var body: some View {
-        FigureColumns {
-            FigureColumn(value: totals.steps.groupedText(), caption: Text("Pas"))
-            FigureColumn(value: totals.distanceKm.kmText(fractionDigits: 1), caption: Text("À pied"))
-            FigureColumn(value: "\(totals.outings)", caption: Text("Séances"))
-        }
-    }
-}
-
 /// This period against the one before (issue #346), one measure per row: two
 /// bars on a shared scale — this period in the measure's colour, the one
-/// before in grey — and the change.
+/// before in grey — and the change. The period's totals are told here and
+/// nowhere else on the page: each row carries its figure.
 ///
 /// It names the days it compares with (#454). A period still in progress is
 /// never shown as a drop it may yet make up: behind, a row says what is left
@@ -95,7 +82,9 @@ struct RecapComparison: View {
                 now: Double(now.minutes), before: Double(before.minutes)) { durationText(minutes: Int($0)) },
             Row(label: "Pas", icon: FouleeIcon.footsteps, tint: AnyShapeStyle(FouleeColor.accentGradient),
                 now: Double(now.steps), before: Double(before.steps)) { Int($0).groupedText() },
-            Row(label: "Distance", icon: FouleeIcon.distance, tint: AnyShapeStyle(MetricID.distance.tint),
+            // Santé's walking and running distance: a ride's or a swim's
+            // kilometres are not in it, they stand under « Par sport ».
+            Row(label: "À pied", icon: FouleeIcon.distance, tint: AnyShapeStyle(MetricID.distance.tint),
                 now: now.distanceKm, before: before.distanceKm) { $0.kmText(fractionDigits: 1) }
         ] + climb + [
             Row(label: "Séances", icon: FouleeIcon.sessions, tint: AnyShapeStyle(FouleeColor.accentMid),
@@ -192,14 +181,13 @@ struct RecapHighlights: View {
                 tint: FouleeColor.danger,
                 title: "Énergie",
                 value: recap.totals.calories.groupedText(),
-                unit: String(localized: "kcal actives"),
-                detail: String(localized: "\(recap.totals.outings) séances")
+                unit: String(localized: "kcal actives")
             )
         }
     }
 
     private func tile(
-        icon: String, tint: Color, title: LocalizedStringResource, value: String, unit: String? = nil, detail: String
+        icon: String, tint: Color, title: LocalizedStringResource, value: String, unit: String? = nil, detail: String? = nil
     ) -> some View {
         MetricTile(
             title: String(localized: title),

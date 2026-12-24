@@ -108,8 +108,10 @@ struct RecapStoreTests {
             #expect(store.outings[.month]?.count == 10)
             #expect(store.outings[.month]?.flatMap(\.workouts) == [walk])
 
-            // A past period comes from the same read, worked out on demand.
+            // A past period comes from the same read, worked out when its
+            // page is turned to.
             let september = RecapPeriod.monthSoFar(at: saturday, calendar: calendar).earlier(calendar: calendar)
+            store.prepare(september)
             #expect(store.content(for: september)?.recap.days.count == 30)
             #expect(store.content(for: september)?.outings.allSatisfy(\.workouts.isEmpty) == true)
             // The card on the home reads no streak.

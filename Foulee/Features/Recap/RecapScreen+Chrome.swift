@@ -31,7 +31,7 @@ struct RecapPeriodNavigator: View {
     }
 }
 
-/// The headline, days and totals of a period still being read, redacted: the
+/// The headline and days of a period still being read, redacted: the
 /// page keeps its shape until the figures arrive (#1318).
 struct RecapSkeleton: View {
     let recap: Recap
@@ -40,8 +40,6 @@ struct RecapSkeleton: View {
         VStack(alignment: .leading, spacing: 16) {
             RecapPeriodHeadline(recap: recap, isRevealed: false)
             RecapDaysView(recap: recap, selection: .constant(nil), isRevealed: false)
-            Divider()
-            RecapPeriodTotals(totals: recap.totals)
         }
         .redacted(reason: .placeholder)
         .allowsHitTesting(false)

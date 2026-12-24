@@ -65,15 +65,20 @@ struct RecapPeriodOutings: View {
 /// One outing of the Bilan (#1416): its sport's glyph on its colour, its name
 /// and when it began, its first figure (#905) and its duration, and its
 /// portions as a bar when it changed sport (#1215).
+///
+/// The name and the moment wrap rather than being cut; at the accessibility
+/// text sizes the figures go under them, so each keeps the row's width.
 struct RecapOutingRow: View {
     let workout: WorkoutSummary
     /// Its figures with the sets the watch sent, read by the store (#1340).
     let headline: [SessionFigure]
 
     @Dependency(\.date) private var date
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let tint = workout.activity.tint
+        let isStacked = dynamicTypeSize.isAccessibilitySize
         HStack(spacing: 14) {
             RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous)
                 .fill(tint.opacity(0.18))
@@ -91,26 +96,15 @@ struct RecapOutingRow: View {
                 Text(moment)
                     .font(FouleeFont.subheadline)
                     .foregroundStyle(FouleeColor.secondaryText)
+                if isStacked { figures(alignment: .leading) }
                 if workout.legs.count > 1 {
                     OutingLegsBar(workout: workout)
                         .padding(.top, 2)
                 }
             }
-            .lineLimit(1)
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                if let figure = headline.first {
-                    Text(figure.text)
-                        .tabularFont(.headline, weight: .bold)
-                        .foregroundStyle(FouleeColor.ink)
-                        .accessibilityLabel(figure.spokenValue)
-                }
-                Text(durationText(minutes: Int(workout.durationSeconds / 60)))
-                    .tabularFont(.subheadline)
-                    .foregroundStyle(FouleeColor.secondaryText)
-                    .accessibilityLabel(spokenDurationText(seconds: workout.durationSeconds))
-            }
-            .lineLimit(1)
+            if !isStacked { figures(alignment: .trailing) }
             Image(systemName: FouleeIcon.chevron)
                 .font(FouleeFont.footnote.weight(.semibold))
                 .foregroundStyle(FouleeColor.secondaryText)
@@ -120,6 +114,25 @@ struct RecapOutingRow: View {
         .padding(.horizontal, 4)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The first figure over the duration. Beside the name they hold on one
+    /// line each and are never squeezed; under it they wrap like the name.
+    private func figures(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            if let figure = headline.first {
+                Text(figure.text)
+                    .tabularFont(.headline, weight: .bold)
+                    .foregroundStyle(FouleeColor.ink)
+                    .accessibilityLabel(figure.spokenValue)
+            }
+            Text(durationText(minutes: Int(workout.durationSeconds / 60)))
+                .tabularFont(.subheadline)
+                .foregroundStyle(FouleeColor.secondaryText)
+                .accessibilityLabel(spokenDurationText(seconds: workout.durationSeconds))
+        }
+        .lineLimit(alignment == .trailing ? 1 : nil)
+        .fixedSize(horizontal: alignment == .trailing, vertical: false)
     }
 
     /// « Ce matin · 09:41 », « Lundi · 18:30 »: when it began (#1208).

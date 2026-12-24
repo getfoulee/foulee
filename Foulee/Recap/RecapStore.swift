@@ -10,15 +10,17 @@ import Observation
 ///
 /// One read of Santé covers it all: the series reach back to the start of the
 /// earliest period compared. Paging reads nothing more; each period is worked
-/// out from that one read when it is first shown (`content(for:)`).
+/// out from that one read when its page is turned to (`prepare(_:)`), and the
+/// screen only looks it up (`content(for:)`).
 @Observable
 final class RecapStore {
     /// The home card's (#914): kept for the process, so the Bilan can open on
     /// what it already read.
     static let home = RecapStore()
     /// The Bilan's (#914): kept between openings, so a second one shows the
-    /// last read at once and refreshes it underneath, with no indicator.
-    static let bilan = RecapStore()
+    /// last read at once and refreshes it underneath, with no indicator. A
+    /// session changed through one of the two is read again by the other.
+    static let bilan = RecapStore(sharingSessionsWith: home)
 
     private(set) var recaps: [RecapPeriod.Kind: Recap] = [:]
     /// Each period's days with their outings, in the order of its recap's days.
@@ -47,8 +49,17 @@ final class RecapStore {
     private var source: Source?
     /// What the last read was asked for, so a merge reads the same again.
     @ObservationIgnored private var lastRequest: Request?
-    /// Periods already worked out: paging back and forth recomputes nothing.
-    @ObservationIgnored private var cache: [RecapPeriod: RecapPeriodContent] = [:]
+    /// The periods worked out from the last read: those in progress, and the
+    /// pages turned to. Paging back and forth recomputes nothing.
+    private var contents: [RecapPeriod: RecapPeriodContent] = [:]
+    /// The page last turned to for each kind: a read works it out again, so
+    /// the page on screen keeps its figures.
+    @ObservationIgnored private var pages: [RecapPeriod.Kind: RecapPeriod] = [:]
+    /// Counts the reads started: only the latest one is kept, so a read that
+    /// began before a merge never lands over the one that follows it.
+    @ObservationIgnored private var generation = 0
+    /// The store that shows the same sessions (`sessionsChanged()`).
+    @ObservationIgnored private weak var sibling: RecapStore?
 
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthMetrics
@@ -65,6 +76,15 @@ final class RecapStore {
     @ObservationIgnored
     @Dependency(\.outingMerges) private var outingMerges
 
+    init() {}
+
+    /// A store whose sessions are also `other`'s: each reads again when the
+    /// other deletes, merges or separates one.
+    init(sharingSessionsWith other: RecapStore) {
+        sibling = other
+        other.sibling = self
+    }
+
     /// `waterGoalML` is the hydration goal, `nil` while hydration is off.
     ///
     /// `withHistory` reaches back `RecapPeriod.historyMonths` for the screen
@@ -73,8 +93,10 @@ final class RecapStore {
     /// periods in progress, and reads no further.
     func load(goalMinutes: Int, activeDays: Set<Weekday>, waterGoalML: Int? = nil, withHistory: Bool = false) async {
         lastRequest = Request(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: withHistory)
+        generation += 1
+        let read = generation
         isLoading = true
-        defer { isLoading = false }
+        defer { if read == generation { isLoading = false } }
         let now = date.now
         let periods = RecapPeriod.Kind.allCases.map { RecapPeriod.current($0, at: now) }
         let reach = withHistory ? periods + RecapPeriod.Kind.allCases.map { RecapPeriod.earliest($0, at: now) } : periods
@@ -93,32 +115,50 @@ final class RecapStore {
                 inputs = try await Self.readInputs(metrics: healthMetrics, workouts: healthWorkouts, daysBack: daysBack)
             }
             let series = await waterSeries
-            source = Source(
-                inputs: inputs,
-                water: waterGoalML.flatMap { goal in series.map { ($0, goal) } },
-                goalMinutes: goalMinutes,
-                activeDays: activeDays
-            )
-            cache = [:]
-            let contents = periods.compactMap { content(for: $0) }
-            recaps = Dictionary(uniqueKeysWithValues: contents.map { ($0.recap.period.kind, $0.recap) })
-            outings = Dictionary(uniqueKeysWithValues: contents.map { ($0.recap.period.kind, $0.outings) })
-            water = Dictionary(uniqueKeysWithValues: contents.compactMap { content in
-                content.water.map { (content.recap.period.kind, $0) }
-            })
-            let monthBefore = RecapPeriod.current(.month, at: now).earlier()
-            lastOuting = Self.latestOuting(of: monthWorkouts)
-                ?? Self.latestOuting(of: OutingDay.days(in: monthBefore, from: inputs.workouts).flatMap(\.workouts))
             let historyStart = await readsFrom
-            streak = withHistory
+            let streak = withHistory
                 ? await Self.streak(
                     history: inputs.minutes, goalMinutes: goalMinutes, activeDays: activeDays, today: now, readsFrom: historyStart
                 )
                 : nil
+            guard read == generation else { return }
+            keep(
+                Source(
+                    inputs: inputs,
+                    water: waterGoalML.flatMap { goal in series.map { ($0, goal) } },
+                    goalMinutes: goalMinutes,
+                    activeDays: activeDays
+                ),
+                periods: periods
+            )
+            self.streak = streak
             lastError = nil
         } catch {
+            // A read overtaken by a later one says nothing: the later one does.
+            guard read == generation else { return }
             lastError = FailureNotice(.refresh, error: error)
         }
+    }
+
+    /// Keeps what a read returned: the periods in progress and the pages
+    /// turned to, worked out from it.
+    private func keep(_ read: Source, periods: [RecapPeriod]) {
+        source = read
+        let wanted = Set(periods).union(pages.values)
+        contents = Dictionary(uniqueKeysWithValues: wanted.compactMap { period in
+            makeContent(of: period).map { (period, $0) }
+        })
+        let current = periods.compactMap { contents[$0] }
+        recaps = Dictionary(uniqueKeysWithValues: current.map { ($0.recap.period.kind, $0.recap) })
+        outings = Dictionary(uniqueKeysWithValues: current.map { ($0.recap.period.kind, $0.outings) })
+        water = Dictionary(uniqueKeysWithValues: current.compactMap { content in
+            content.water.map { (content.recap.period.kind, $0) }
+        })
+        let monthBefore = periods.first { $0.kind == .month }?.earlier()
+        lastOuting = Self.latestOuting(of: monthWorkouts)
+            ?? monthBefore.flatMap { month in
+                Self.latestOuting(of: OutingDay.days(in: month, from: read.inputs.workouts).flatMap(\.workouts))
+            }
     }
 
     /// The streak over the history read, off the main actor (#786): it
@@ -136,6 +176,7 @@ final class RecapStore {
     func seed(from other: RecapStore) {
         guard source == nil, let read = other.source else { return }
         source = read
+        contents = other.contents
         recaps = other.recaps
         outings = other.outings
         water = other.water
@@ -146,13 +187,26 @@ final class RecapStore {
         outings.max { $0.startedAt < $1.startedAt }
     }
 
-    /// The recap, outings and water of any period the last read covers, or
-    /// `nil` before it has returned.
+    /// The recap, outings and water of a period in progress or of a page
+    /// turned to (`prepare(_:)`), or `nil` before a read has returned. A
+    /// lookup, safe while a view is drawn.
     func content(for period: RecapPeriod) -> RecapPeriodContent? {
-        if let cached = cache[period] { return cached }
+        contents[period]
+    }
+
+    /// Works `period` out from the last read, and again at each read to come
+    /// while it is the page of its kind. Called when a page is turned, never
+    /// while a view is drawn.
+    func prepare(_ period: RecapPeriod) {
+        pages[period.kind] = period
+        guard contents[period] == nil, let content = makeContent(of: period) else { return }
+        contents[period] = content
+    }
+
+    private func makeContent(of period: RecapPeriod) -> RecapPeriodContent? {
         guard let source else { return nil }
         let outings = OutingDay.days(in: period, from: source.inputs.workouts)
-        let content = RecapPeriodContent(
+        return RecapPeriodContent(
             recap: Recap.make(
                 period: period,
                 from: source.inputs,
@@ -161,10 +215,12 @@ final class RecapStore {
             ),
             outings: outings,
             headlines: Self.headlines(of: outings.flatMap(\.workouts)),
+            muscles: StrengthProgress.setsByMuscle(
+                in: SessionDetailStore.all(),
+                during: DateInterval(start: period.start, end: period.end)
+            ),
             water: source.water.map { RecapWater.make(period: period, series: $0.series, goalML: $0.goalML) }
         )
-        cache[period] = content
-        return content
     }
 
     /// Each outing's figures under its name (#1340), with the sets the watch
@@ -186,20 +242,20 @@ final class RecapStore {
         OutingMerges.isMerged(outing, in: outingMerges.read())
     }
 
-    /// Make `outing` and `other` one outing (issue #549), then read the
-    /// Bilan again: Santé is not rewritten, the merge applies when it is read.
+    /// Make `outing` and `other` one outing (issue #549), then read again:
+    /// Santé is not rewritten, the merge applies when it is read.
     func merge(_ outing: WorkoutSummary, with other: WorkoutSummary) async {
         guard OutingMerges.canMerge(outing, other) else { return }
         outingMerges.write(OutingMerges.merging(outing, other, in: outingMerges.read()))
-        await reload()
+        await sessionsChanged()
     }
 
-    /// Undo the merge `outing` stands for, then read the Bilan again.
+    /// Undo the merge `outing` stands for, then read again.
     func separate(_ outing: WorkoutSummary) async {
         let merges = outingMerges.read()
         guard OutingMerges.isMerged(outing, in: merges) else { return }
         outingMerges.write(OutingMerges.separating(outing, in: merges))
-        await reload()
+        await sessionsChanged()
     }
 
     /// What `outing` can be merged with (issue #552), for its detail.
@@ -220,6 +276,14 @@ final class RecapStore {
                 Task { await self.separate(outing) }
             }
         )
+    }
+
+    /// Reads again once a session was deleted, merged or separated, here and
+    /// in the store that shows the same sessions: the home never keeps a
+    /// session the Bilan removed, nor the Bilan one the home removed.
+    func sessionsChanged() async {
+        await reload()
+        await sibling?.reload()
     }
 
     /// Read again what the last read was asked for.
@@ -288,6 +352,9 @@ struct RecapPeriodContent {
     let outings: [OutingDay]
     /// Each outing's figures under its name in the list, by outing.
     let headlines: [WorkoutSummary.ID: [SessionFigure]]
+    /// The sets each muscle group got over the period (#885), most first;
+    /// empty without a strength set.
+    let muscles: [(group: StrengthMuscleGroup, sets: Int)]
     /// `nil` while hydration is off, or when the water could not be read.
     let water: RecapWater?
 }
