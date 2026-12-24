@@ -22,6 +22,29 @@ struct OnboardingFlowTests {
         #expect(OnboardingStep.permissions.next == .permissions)
     }
 
+    @Test("A second tap right after the first does not skip a screen")
+    func doubleTapAdvancesOnce() {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        var progress = OnboardingProgress()
+
+        progress.advance(at: start)
+        progress.advance(at: start.addingTimeInterval(0.15))
+        #expect(progress.step == .activity)
+
+        progress.advance(at: start.addingTimeInterval(OnboardingProgress.minimumInterval + 0.1))
+        #expect(progress.step == .goal)
+    }
+
+    @Test("A clock set back does not hold the flow")
+    func clockSetBackStillAdvances() {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        var progress = OnboardingProgress()
+
+        progress.advance(at: start)
+        progress.advance(at: start.addingTimeInterval(-3_600))
+        #expect(progress.step == .goal)
+    }
+
     @Test("Ranks are contiguous from zero, so the dots line up with the screens")
     func ranksAreContiguous() {
         #expect(OnboardingStep.allCases.count == 4)

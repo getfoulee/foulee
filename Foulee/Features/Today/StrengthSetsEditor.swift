@@ -11,26 +11,38 @@ struct StrengthSetsEditor: View {
     var onSave: (SessionDetail) -> Void
     var onCancel: () -> Void
 
-    @State private var sets: [StrengthSet]
+    @State private var rows: [Row]
+
+    /// One set under an identity of its own, which a set does not have: a
+    /// section is told from the others by it, never by its place in the list.
+    private struct Row: Identifiable {
+        let id = UUID()
+        var set: StrengthSet
+    }
 
     init(detail: SessionDetail, onSave: @escaping (SessionDetail) -> Void, onCancel: @escaping () -> Void) {
         self.detail = detail
         self.onSave = onSave
         self.onCancel = onCancel
-        _sets = State(initialValue: detail.strength?.sets ?? [])
+        _rows = State(initialValue: (detail.strength?.sets ?? []).map { Row(set: $0) })
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                ForEach(sets.indices, id: \.self) { index in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     Section("Série \(index + 1)") {
-                        StrengthSetFields(entry: $sets[index], detail: detail)
+                        StrengthSetFields(entry: binding(to: row), detail: detail)
+                        // A button: a section has no swipe to delete.
+                        Button("Supprimer la série", systemImage: FouleeIcon.delete, role: .destructive) {
+                            rows.remove(id: row.id)
+                        }
                     }
                 }
-                .onDelete { sets.remove(atOffsets: $0) }
                 Section {
-                    Button("Ajouter une série", systemImage: FouleeIcon.add) { addSet() }
+                    Button("Ajouter une série", systemImage: FouleeIcon.add) {
+                        rows.append(Row(set: .added(after: sets, sessionStart: detail.start)))
+                    }
                 }
             }
             .navigationTitle("Séries")
@@ -44,7 +56,12 @@ struct StrengthSetsEditor: View {
                 }
             }
         }
+        // A swipe down would drop the corrections without a word: with any
+        // unsaved, the sheet closes by « Annuler » or « Enregistrer » only.
+        .interactiveDismissDisabled(sets != (detail.strength?.sets ?? []))
     }
+
+    private var sets: [StrengthSet] { rows.map(\.set) }
 
     private var edited: SessionDetail {
         var edited = detail
@@ -52,15 +69,14 @@ struct StrengthSetsEditor: View {
         return edited
     }
 
-    /// A set like the last one, added at its end: its real time is unknown.
-    private func addSet() {
-        guard let last = sets.last else {
-            sets.append(StrengthSet(start: detail.start, end: detail.start))
-            return
+    /// Writes to the set by its identity: a write that arrives after the set
+    /// was deleted changes nothing.
+    private func binding(to row: Row) -> Binding<StrengthSet> {
+        Binding { row.set } set: { set in
+            var edited = row
+            edited.set = set
+            rows.update(edited)
         }
-        var next = last
-        next.start = last.end
-        sets.append(next)
     }
 }
 

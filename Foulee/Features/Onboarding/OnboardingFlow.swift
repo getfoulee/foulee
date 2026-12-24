@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDesignSystem
 import SwiftUI
 
@@ -11,14 +12,18 @@ struct OnboardingFlow: View {
     @Bindable var preferences: UserPreferences
     var onFinish: () -> Void
 
-    @State private var step: OnboardingStep = .welcome
+    @Dependency(\.date) private var date
+
+    @State private var progress = OnboardingProgress()
+
+    private var step: OnboardingStep { progress.step }
 
     var body: some View {
         ZStack {
             Wallpaper()
             // The step → screen mapping lives in `OnboardingStepScreen`: from
-            // in here it would sit behind `@State private var step`, out of
-            // reach of any test.
+            // in here it would sit behind `@State private var progress`, out
+            // of reach of any test.
             OnboardingStepScreen(
                 step: step,
                 preferences: preferences,
@@ -37,7 +42,7 @@ struct OnboardingFlow: View {
     }
 
     private func advance() {
-        step = step.next
+        progress.advance(at: date.now)
     }
 }
 

@@ -56,52 +56,73 @@ struct RoutineEditor: View {
 
 /// The exercises of a strength routine, each with its sets, reps, load and
 /// rest; reordered and deleted in place.
+///
+/// One section per exercise, so the list's swipe to delete and drag to
+/// reorder do not exist here: each section ends with its own buttons.
 private struct StrengthRoutineFields: View {
     @Binding var exercises: [RoutineExercise]
 
     var body: some View {
-        ForEach($exercises) { $item in
+        ForEach(exercises) { item in
             Section {
-                StrengthExercisePicker(selection: $item.exercise)
-                Stepper(value: $item.sets, in: RoutineExercise.setsRange) {
-                    LabeledContent("Séries", value: "\(item.sets)")
-                }
-                Stepper(value: $item.reps, in: StrengthEntry.repsRange) {
-                    LabeledContent("Répétitions", value: "\(item.reps)")
-                }
-                Toggle("Poids du corps", isOn: Binding(
-                    get: { item.loadKilograms == nil },
-                    set: { item.loadKilograms = $0 ? nil : (equipment(item)?.defaultLoad ?? 20) }
-                ))
-                if let load = item.loadKilograms {
-                    Stepper(
-                        value: Binding(get: { load }, set: { item.loadKilograms = $0 }),
-                        in: StrengthEntry.loadRange,
-                        step: equipment(item)?.loadStep ?? 2.5
-                    ) {
-                        LabeledContent("Charge", value: loadText(kilograms: load))
-                    }
-                    .accessibilityValue(Text(spokenLoadText(kilograms: load)))
-                }
-                Picker("Repos", selection: $item.restSeconds) {
-                    ForEach(RestDuration.presets, id: \.seconds) { Text($0.label()).tag($0.seconds) }
-                }
+                fields(binding(to: item))
+                actions(item)
             }
         }
-        .onDelete { exercises.remove(atOffsets: $0) }
-        .onMove { exercises.move(fromOffsets: $0, toOffset: $1) }
         Section {
             Button("Ajouter un exercice", systemImage: FouleeIcon.add) {
-                let last = exercises.last
-                exercises.append(RoutineExercise(
-                    exercise: last?.exercise ?? StrengthCatalog.all[0].id,
-                    sets: last?.sets ?? 3,
-                    reps: last?.reps ?? StrengthEntry.defaultReps,
-                    loadKilograms: last?.loadKilograms,
-                    restSeconds: last?.restSeconds ?? RestDuration.standard.seconds
-                ))
+                exercises.append(.added(after: exercises))
             }
         }
+    }
+
+    @ViewBuilder private func fields(_ item: Binding<RoutineExercise>) -> some View {
+        let exercise = item.wrappedValue
+        StrengthExercisePicker(selection: item.exercise)
+        Stepper(value: item.sets, in: RoutineExercise.setsRange) {
+            LabeledContent("Séries", value: "\(exercise.sets)")
+        }
+        Stepper(value: item.reps, in: StrengthEntry.repsRange) {
+            LabeledContent("Répétitions", value: "\(exercise.reps)")
+        }
+        Toggle("Poids du corps", isOn: Binding(
+            get: { exercise.loadKilograms == nil },
+            set: { item.wrappedValue.loadKilograms = $0 ? nil : (equipment(exercise)?.defaultLoad ?? 20) }
+        ))
+        if let load = exercise.loadKilograms {
+            Stepper(
+                value: Binding(get: { load }, set: { item.wrappedValue.loadKilograms = $0 }),
+                in: StrengthEntry.loadRange,
+                step: equipment(exercise)?.loadStep ?? 2.5
+            ) {
+                LabeledContent("Charge", value: loadText(kilograms: load))
+            }
+            .accessibilityValue(Text(spokenLoadText(kilograms: load)))
+        }
+        Picker("Repos", selection: item.restSeconds) {
+            ForEach(RestDuration.presets, id: \.seconds) { Text($0.label()).tag($0.seconds) }
+        }
+    }
+
+    /// « Monter », « Descendre » and « Supprimer » on one row. Borderless, so
+    /// each button takes its own tap rather than the row taking all three.
+    private func actions(_ item: RoutineExercise) -> some View {
+        HStack(spacing: 24) {
+            Button("Monter", systemImage: FouleeIcon.up) { exercises.move(id: item.id, by: -1) }
+                .disabled(!exercises.canMove(id: item.id, by: -1))
+            Button("Descendre", systemImage: FouleeIcon.down) { exercises.move(id: item.id, by: 1) }
+                .disabled(!exercises.canMove(id: item.id, by: 1))
+            Spacer()
+            Button("Supprimer", systemImage: FouleeIcon.delete, role: .destructive) { exercises.remove(id: item.id) }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+    }
+
+    /// Writes to the exercise by its identity: a write that arrives after it
+    /// was deleted changes nothing.
+    private func binding(to item: RoutineExercise) -> Binding<RoutineExercise> {
+        Binding { item } set: { exercises.update($0) }
     }
 
     private func equipment(_ item: RoutineExercise) -> StrengthEquipment? {

@@ -97,7 +97,12 @@ struct HoldToStopButton: View {
             }
             .frame(width: size.side, height: size.side)
             .contentShape(Circle())
-            .onLongPressGesture(minimumDuration: StopHold.duration, perform: finish, onPressingChanged: pressingChanged)
+            .onLongPressGesture(
+                minimumDuration: StopHold.duration,
+                maximumDistance: StopHold.slideTolerance,
+                perform: finish,
+                onPressingChanged: pressingChanged
+            )
             .sensoryFeedback(.impact(weight: .light), trigger: hold.isHolding)
             .sensoryFeedback(.impact(weight: .light), trigger: quickTaps)
             .accessibilityElement(children: .ignore)

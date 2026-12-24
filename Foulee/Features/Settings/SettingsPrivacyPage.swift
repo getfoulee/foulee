@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import SwiftUI
 
 /// Confidentialité (#1315): what others can see — the route on a shared
@@ -19,8 +20,10 @@ struct SettingsPrivacyPage: View {
                     Text(display.label).tag(display)
                 }
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
+            // A menu, as a challenge's sport: three labels this long do not
+            // fit three segments.
+            .pickerStyle(.menu)
+            .tint(FouleeColor.accentText)
         }
         // #717: the switch the widgets and the Live Activity read.
         GlassSection("Écran verrouillé") {
