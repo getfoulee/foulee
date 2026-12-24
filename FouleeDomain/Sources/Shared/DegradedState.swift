@@ -11,6 +11,16 @@ nonisolated public enum Access: Equatable, Sendable {
     case notDetermined
     case denied
     case granted
+
+    /// The user's answer to a permission request, `nil` while there is none:
+    /// a system that reports « not determined » has not been answered yet.
+    public var answer: Bool? {
+        switch self {
+        case .notDetermined: nil
+        case .granted: true
+        case .denied, .unknown: false
+        }
+    }
 }
 
 /// Something Foulée cannot do right now, told in one message with the one
