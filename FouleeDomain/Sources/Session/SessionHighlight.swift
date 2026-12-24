@@ -97,7 +97,7 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         let minutes = durationText(minutes: Int((outing.durationSeconds / 60).rounded()))
         return SessionHighlight(
             angle: .arrival,
-            title: outing.activity.recordedLabel,
+            title: outing.activity.recordedTitle(),
             body: kitText("\(line) en \(minutes). Le détail t'attend.")
         )
     }
@@ -232,7 +232,7 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         }
         return SessionHighlight(
             angle: .arrival,
-            title: benchmark.activity?.recordedLabel ?? kitText("Séance enregistrée"),
+            title: benchmark.activity?.recordedTitle() ?? kitText("Séance enregistrée"),
             body: kitText("\(figures). Le détail t'attend.")
         )
     }
@@ -282,8 +282,13 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
     private static let monthFormatter = DateFormatter(template: "LLLL")
 }
 
-nonisolated private extension RecordedActivity {
-    var recordedLabel: String {
-        kitText("\(label) enregistrée")
+nonisolated extension RecordedActivity {
+    /// « Sortie à vélo enregistrée », « Séance de yoga enregistrée »: built on
+    /// the noun, which is feminine for every sport (`SportDescriptor.noun`),
+    /// and never on the label (« Vélo », « Yoga »), which the participle would
+    /// not agree with.
+    func recordedTitle(locale: Locale = .app) -> String {
+        let noun = kitText(sport?.descriptor.nounResource ?? "séance", locale: locale)
+        return kitText("\(noun.capitalisingFirst(locale: locale)) enregistrée", locale: locale)
     }
 }

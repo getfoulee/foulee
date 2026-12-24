@@ -20,3 +20,11 @@ nonisolated extension Bundle {
 }
 
 private final class KitBundleToken {}
+
+nonisolated extension String {
+    /// « sortie à vélo » as a sentence starts: « Sortie à vélo ». Only the
+    /// first letter changes, where `capitalized` would raise every word.
+    func capitalisingFirst(locale: Locale) -> String {
+        prefix(1).uppercased(with: locale) + dropFirst()
+    }
+}
