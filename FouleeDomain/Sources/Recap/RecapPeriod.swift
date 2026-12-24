@@ -52,10 +52,8 @@ nonisolated public struct RecapPeriod: Hashable, Sendable {
     /// be the last finished month, which the Bilan could not leave: today was
     /// never in it.
     public static func monthSoFar(at now: Date, calendar: Calendar = .iso8601Monday) -> RecapPeriod {
-        let today = calendar.startOfDay(for: now)
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-        let first = calendar.dateInterval(of: .month, for: now)?.start ?? today
-        return RecapPeriod(kind: .month, start: first, end: tomorrow)
+        let first = calendar.dateInterval(of: .month, for: now)?.start ?? calendar.startOfDay(for: now)
+        return RecapPeriod(kind: .month, start: first, end: calendar.startOfDay(1, daysFrom: now))
     }
 
     // MARK: - Paging (issue #444)
@@ -117,24 +115,15 @@ nonisolated public struct RecapPeriod: Hashable, Sendable {
     /// The week in progress, Monday through today — the Bilan's week (issue
     /// #363). Its totals are the days lived; `daysToCome` are the rest.
     public static func weekSoFar(at now: Date, calendar: Calendar = .iso8601Monday) -> RecapPeriod {
-        let today = calendar.startOfDay(for: now)
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-        let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? today
-        return RecapPeriod(kind: .week, start: monday, end: tomorrow)
+        let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
+        return RecapPeriod(kind: .week, start: monday, end: calendar.startOfDay(1, daysFrom: now))
     }
 
     /// The days of a period in progress still to come, through Sunday or the
     /// month's last day: drawn, never counted. Empty for a period already over.
     public func daysToCome(calendar: Calendar = .iso8601Monday) -> [Date] {
         guard let whole = calendar.dateInterval(of: kind.component, for: start) else { return [] }
-        var days: [Date] = []
-        var cursor = calendar.startOfDay(for: end)
-        while cursor < whole.end {
-            days.append(cursor)
-            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-            cursor = next
-        }
-        return days
+        return calendar.days(from: end, to: whole.end)
     }
 
     /// The period just before this one — what the recap compares against.
@@ -150,13 +139,13 @@ nonisolated public struct RecapPeriod: Hashable, Sendable {
     public func previous(calendar: Calendar = .iso8601Monday) -> RecapPeriod {
         switch kind {
         case .week:
-            let earlier: (Date) -> Date = { calendar.date(byAdding: .day, value: -7, to: $0) ?? $0 }
+            let earlier: (Date) -> Date = { calendar.startOfDay(-7, daysFrom: $0) }
             return RecapPeriod(kind: kind, start: earlier(start), end: earlier(end))
         case .month:
             let before = earlier(calendar: calendar)
             guard daysToCome(calendar: calendar).isEmpty == false else { return before }
             let length = calendar.dateComponents([.day], from: start, to: end).day ?? 0
-            let cut = calendar.date(byAdding: .day, value: length, to: before.start) ?? before.end
+            let cut = calendar.startOfDay(length, daysFrom: before.start)
             return RecapPeriod(kind: kind, start: before.start, end: min(cut, before.end))
         }
     }
@@ -167,14 +156,7 @@ nonisolated public struct RecapPeriod: Hashable, Sendable {
 
     /// Each day of the period, as day starts, in order.
     public func days(calendar: Calendar = .iso8601Monday) -> [Date] {
-        var days: [Date] = []
-        var cursor = calendar.startOfDay(for: start)
-        while cursor < end {
-            days.append(cursor)
-            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-            cursor = next
-        }
-        return days
+        calendar.days(from: start, to: end)
     }
 
     /// « Du 29 sept. au 5 oct. » for a week, « Septembre 2026 » for a month.

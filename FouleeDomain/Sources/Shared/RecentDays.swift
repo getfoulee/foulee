@@ -8,10 +8,9 @@ nonisolated public extension Calendar {
     /// so `startOfToday + 24 h` added an empty « tomorrow » to the charts in
     /// spring and lost the last hour of the day in autumn.
     func recentDays(_ daysBack: Int, endingOn now: Date) -> Range<Date>? {
-        let startOfToday = startOfDay(for: now)
-        guard let start = date(byAdding: .day, value: -(daysBack - 1), to: startOfToday),
-              let end = date(byAdding: .day, value: 1, to: startOfToday)
-        else { return nil }
+        let start = startOfDay(-(daysBack - 1), daysFrom: now)
+        let end = startOfDay(1, daysFrom: now)
+        guard start <= end else { return nil }
         return start..<end
     }
 }

@@ -69,21 +69,23 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
         calendar: Calendar = .iso8601Monday
     ) -> StreakSummary {
         let start = RecapPeriod.earliest(.month, at: today, calendar: calendar).start
-        let end = calendar.startOfDay(for: today)
         let byDay = Dictionary(
             history.map { (calendar.startOfDay(for: $0.date), $0.minutes) },
             uniquingKeysWith: max
         )
         let activeWeekdays = activeDays.calendarWeekdays
-        let days = sequence(first: start) { calendar.date(byAdding: .day, value: 1, to: $0) }
-            .prefix { $0 <= end }
+        let days = calendar.days(from: start, to: calendar.startOfDay(1, daysFrom: today))
             .map { (weekday: calendar.component(.weekday, from: $0), minutes: byDay[$0] ?? 0) }
         let active = days.filter { activeWeekdays.contains($0.weekday) }
         let walks = active.filter { $0.minutes >= goalMinutes }.count
 
         return StreakSummary(
-            current: StreakCalculator.current(history: history, goalMinutes: goalMinutes, activeDays: activeDays, today: today),
-            best: StreakCalculator.best(history: history, goalMinutes: goalMinutes, activeWeekdays: activeWeekdays),
+            current: StreakCalculator.current(
+                history: history, goalMinutes: goalMinutes, activeDays: activeDays, today: today, calendar: calendar
+            ),
+            best: StreakCalculator.best(
+                history: history, goalMinutes: goalMinutes, activeWeekdays: activeWeekdays, calendar: calendar
+            ),
             walks: walks,
             minutes: days.reduce(0) { $0 + $1.minutes },
             rate: percent(met: walks, of: active.count),

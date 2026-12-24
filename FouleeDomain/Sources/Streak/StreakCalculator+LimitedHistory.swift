@@ -16,13 +16,11 @@ nonisolated public extension StreakCalculator {
         calendar: Calendar = .current
     ) -> Bool {
         guard let readsFrom else { return false }
-        let first = calendar.startOfDay(for: readsFrom)
         let startOfToday = calendar.startOfDay(for: today)
         let todayMinutes = history.first { calendar.isDate($0.date, inSameDayAs: today) }?.minutes ?? 0
         // The longest streak the readable days could hold: every day met,
         // today as it stands.
-        let everyDayMet = sequence(first: first) { calendar.date(byAdding: .day, value: 1, to: $0) }
-            .prefix { $0 <= startOfToday }
+        let everyDayMet = calendar.days(from: readsFrom, to: calendar.startOfDay(1, daysFrom: today))
             .map { DailyMinutes(date: $0, minutes: $0 == startOfToday ? todayMinutes : goalMinutes) }
         let weekdays = activeDays.calendarWeekdays
         let longest = current(history: everyDayMet, goalMinutes: goalMinutes, activeWeekdays: weekdays, today: today, calendar: calendar)

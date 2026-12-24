@@ -26,21 +26,9 @@ nonisolated func mergedDailyMinutes(
         store: store, type: minutesType, start: start, end: endOfToday, bucket: .day
     )
     async let workoutsTask = workoutIntervals(store: store, start: start, end: endOfToday)
-    let appleByDay = try await appleTask
-    let workoutsByDay = ActiveMinutes.workoutMinutesByDay(try await workoutsTask, calendar: calendar)
-    var output: [DailyMinutes] = []
-    var day = start
-    while day < endOfToday {
-        output.append(DailyMinutes(
-            date: day,
-            minutes: ActiveMinutes.merged(
-                appleMinutes: appleByDay[day] ?? 0,
-                workoutMinutes: workoutsByDay[day] ?? 0
-            )
-        ))
-        day = calendar.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(24 * 60 * 60)
-    }
-    return output
+    return ActiveMinutes.mergedDailyMinutes(
+        over: days, appleMinutesByDay: try await appleTask, workouts: try await workoutsTask, calendar: calendar
+    )
 }
 
 /// Today's workout minutes (all activity types, a session begun before

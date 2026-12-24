@@ -43,7 +43,7 @@ nonisolated public enum ScreenshotSeed {
 
     /// `offset` days before the seeded today (0 = today).
     public static func day(offset: Int) -> Date {
-        calendar.date(byAdding: .day, value: -offset, to: today) ?? today
+        calendar.startOfDay(-offset, daysFrom: today)
     }
 
     // MARK: - Goals

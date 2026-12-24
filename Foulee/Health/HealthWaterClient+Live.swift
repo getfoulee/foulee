@@ -76,17 +76,12 @@ nonisolated func waterSamplesToday(store: HKHealthStore) async throws -> [WaterS
 
 /// Daily `dietaryWater` totals over the last `daysBack` days, today included.
 nonisolated func dailyWater(store: HKHealthStore, daysBack: Int) async throws -> [MetricPoint] {
-    let calendar = Calendar.current
-    let today = calendar.startOfDay(for: .now)
-    guard daysBack > 0,
-          let start = calendar.date(byAdding: .day, value: -(daysBack - 1), to: today),
-          let end = calendar.date(byAdding: .day, value: 1, to: today)
-    else { return [] }
+    guard daysBack > 0, let days = Calendar.current.recentDays(daysBack, endingOn: .now) else { return [] }
     return try await statisticsCollection(
         store: store,
         mapping: HKMetricMapping(type: waterType, unit: milliliter),
-        start: start,
-        end: end,
+        start: days.lowerBound,
+        end: days.upperBound,
         interval: DateComponents(day: 1)
     )
 }

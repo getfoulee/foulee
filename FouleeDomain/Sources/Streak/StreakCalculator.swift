@@ -44,7 +44,7 @@ nonisolated public enum StreakCalculator {
         // An active "today" that isn't done yet must not break the streak —
         // read it from yesterday backwards instead.
         if isActive(startOfToday), !met(startOfToday) {
-            cursor = calendar.date(byAdding: .day, value: -1, to: startOfToday) ?? startOfToday
+            cursor = calendar.startOfDay(-1, daysFrom: startOfToday)
         }
 
         // Never count past the history we actually have.
@@ -57,7 +57,8 @@ nonisolated public enum StreakCalculator {
                 streak += 1
             }
             // rest day → skip without touching the streak
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            let previous = calendar.startOfDay(-1, daysFrom: cursor)
+            guard previous < cursor else { break }
             cursor = previous
         }
         return streak
@@ -71,13 +72,15 @@ nonisolated public enum StreakCalculator {
         history: [DailyMinutes],
         goalMinutes: Int,
         activeDays: Set<Weekday>,
-        today: Date
+        today: Date,
+        calendar: Calendar = .current
     ) -> Int {
         current(
             history: history,
             goalMinutes: goalMinutes,
             activeWeekdays: activeDays.calendarWeekdays,
-            today: today
+            today: today,
+            calendar: calendar
         )
     }
 
@@ -101,18 +104,14 @@ nonisolated public enum StreakCalculator {
 
         var best = 0
         var current = 0
-        var cursor = earliest
-        while cursor <= latest {
-            if active.contains(calendar.component(.weekday, from: cursor)) {
-                if (dayMap[cursor] ?? 0) >= goalMinutes {
-                    current += 1
-                    best = max(best, current)
-                } else {
-                    current = 0
-                }
+        for day in calendar.days(from: earliest, to: calendar.startOfDay(1, daysFrom: latest))
+        where active.contains(calendar.component(.weekday, from: day)) {
+            if (dayMap[day] ?? 0) >= goalMinutes {
+                current += 1
+                best = max(best, current)
+            } else {
+                current = 0
             }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-            cursor = next
         }
         return best
     }
