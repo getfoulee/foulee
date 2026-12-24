@@ -5,16 +5,18 @@ import SwiftUI
 /// One routine (#883): its name, then its exercises with their targets, or
 /// its sport and interval plan. Pushed on the stack it is opened from (#917),
 /// never a sheet on a sheet; « Annuler » stands where the back button was, so
-/// leaving without saving is said.
+/// leaving without saving is said, and confirmed once something was changed.
 struct RoutineEditor: View {
     var onSave: (Routine) -> Void
     var onCancel: () -> Void
 
     @State private var routine: Routine
+    private let opened: Routine
 
     init(routine: Routine, onSave: @escaping (Routine) -> Void, onCancel: @escaping () -> Void) {
         self.onSave = onSave
         self.onCancel = onCancel
+        opened = routine
         _routine = State(initialValue: routine)
     }
 
@@ -42,10 +44,8 @@ struct RoutineEditor: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .navigationBarBackButtonHidden()
+        .editorCancel(hasUnsavedChanges: routine.hasUnsavedChanges(since: opened), action: onCancel)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Annuler", role: .cancel, action: onCancel)
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Enregistrer") { onSave(routine) }
                     .disabled(routine.name.trimmingCharacters(in: .whitespaces).isEmpty)

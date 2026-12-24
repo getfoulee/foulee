@@ -48,6 +48,7 @@ L'audit UX/UI du 17/12/2026 sur la 1.71, validé en entier par le propriétaire 
 
 - « Démarrer » part, « Reprendre » repart après une pause, « Arrêter » arrête l'enregistrement, et le résumé se ferme par « OK » ; « Terminer », « Repartir » et « Poursuivre » disparaissent.
 - « Annuler la séance » jette une séance pas encore enregistrée ; « Supprimer » est réservé à ce qui part de Santé.
+- **Mise à jour (audit du 24/12/2026, #1597)** : quitter l'éditeur d'une routine ou d'une salle avec des modifications se confirme par « Abandonner les modifications ? » (« Abandonner » ou « Continuer ») ; sans modification, « Annuler » ferme tout de suite. La séance envoyée à l'app Exercice de la montre est un **défi**, qu'on **programme** : « planifier » et « planification » disparaissent.
 - Un jour réussi est « Objectif atteint » ; « tenu » ne sert qu'à compter des jours (« 4/7 jours tenus »). Une phrase sur l'utilisateur n'a pas de genre (« Ton jour le plus régulier : le mardi »).
 
 ### D6 — Un message d'erreur dit quoi faire (#1301)

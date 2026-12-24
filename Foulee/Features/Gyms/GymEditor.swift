@@ -4,14 +4,15 @@ import SwiftUI
 
 /// One gym (#983): its name, then the empty weight of each bar or machine —
 /// the leg press sled, the Smith bar, the deadlift bar. Pushed, with
-/// « Annuler » where the back button was, like the routine editor.
+/// « Annuler » where the back button was, like the routine editor, and
+/// confirmed the same way once something was changed.
 struct GymEditor: View {
     var onSave: (Gym) -> Void
     var onCancel: () -> Void
 
     @State private var name: String
     @State private var weights: [EmptyWeight]
-    private let id: UUID
+    private let opened: Gym
 
     /// One row: an exercise and what its bar or machine weighs empty.
     private struct EmptyWeight: Identifiable {
@@ -28,7 +29,7 @@ struct GymEditor: View {
     init(gym: Gym, onSave: @escaping (Gym) -> Void, onCancel: @escaping () -> Void) {
         self.onSave = onSave
         self.onCancel = onCancel
-        id = gym.id
+        opened = gym
         _name = State(initialValue: gym.name)
         _weights = State(initialValue: gym.exercisesWithEmptyWeight.map {
             EmptyWeight(exercise: $0, kilograms: gym.emptyWeight(of: $0) ?? 0)
@@ -64,10 +65,8 @@ struct GymEditor: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .navigationBarBackButtonHidden()
+        .editorCancel(hasUnsavedChanges: gym.hasUnsavedChanges(since: opened), action: onCancel)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Annuler", role: .cancel, action: onCancel)
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Enregistrer") { onSave(gym) }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -85,7 +84,7 @@ struct GymEditor: View {
 
     /// The gym as edited; a machine listed twice keeps its last row.
     private var gym: Gym {
-        var gym = Gym(id: id, name: name.trimmingCharacters(in: .whitespaces))
+        var gym = Gym(id: opened.id, name: name.trimmingCharacters(in: .whitespaces))
         for row in weights { gym.setEmptyWeight(row.kilograms, for: row.exercise) }
         return gym
     }
