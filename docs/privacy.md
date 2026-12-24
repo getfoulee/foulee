@@ -1,6 +1,6 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 23 décembre 2026_
+_Dernière mise à jour : 24 décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à enchaîner les jours
 d'affilée, quel que soit le sport, à partir de tes données d'activité. **Aucune
@@ -65,8 +65,8 @@ transmises à aucun tiers. Elles vivent dans l'app Santé d'Apple, que tu
 contrôles entièrement ; Foulée en garde seulement les copies dont ses écrans
 ont besoin, sur tes appareils : les chiffres du jour (pas, minutes, eau) pour
 les widgets, les sorties Garmin en attente avec leur parcours, le détail des
-séances (séries, intervalles) et, pendant une sortie, le parcours en cours sur
-la montre. Chacune est décrite plus bas.
+séances (séries, intervalles) et, pendant une sortie, la sortie en cours et son
+parcours. Chacune est décrite plus bas.
 
 ### Défis planifiés
 
@@ -199,8 +199,13 @@ tu contrôles entièrement, et n'est envoyé à personne. Pendant la sortie, la
 montre en garde aussi une copie dans un fichier de l'app, sur la montre
 seulement, pour retrouver le parcours si l'app s'arrête en cours de route :
 ce fichier est effacé quand tu quittes le résumé de la sortie ou que tu en
-démarres une autre. Le parcours tracé par l'iPhone, lui, n'est pas conservé
-après la sortie.
+démarres une autre. Pendant une sortie lancée sur l'iPhone, l'app garde de la
+même façon, dans un fichier de l'app sur l'iPhone, ce que la sortie a mesuré
+jusque-là (heure de début, sport, durée, distance, dénivelé, pas, pauses et
+parcours), pour le retrouver si l'app s'arrête en cours de route. Ce fichier est
+effacé quand la sortie est enregistrée dans Santé, annulée ou abandonnée ; si
+Santé refuse la sortie, elle y attend jusqu'à ce que Santé l'ait. Le parcours
+tracé par l'iPhone n'est pas conservé après la sortie.
 
 ## Mouvement et forme
 

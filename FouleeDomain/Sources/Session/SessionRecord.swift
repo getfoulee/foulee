@@ -2,7 +2,10 @@ import Foundation
 
 /// Immutable-ish snapshot of an in-flight or finished walk. The store mutates
 /// a `var` of this; the view reads it directly.
-nonisolated public struct SessionRecord: Equatable, Sendable {
+///
+/// `Codable` for the iPhone's outing journal (#1572), which writes it under
+/// these property names: renaming one is a change of that file's version.
+nonisolated public struct SessionRecord: Codable, Equatable, Sendable {
     public var startedAt: Date
     public var endedAt: Date?
     public var elapsed: TimeInterval = 0

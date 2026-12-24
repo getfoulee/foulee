@@ -108,6 +108,8 @@ final class ActiveSessionStore {
     @ObservationIgnored private var routeTask: Task<Void, Never>?
 
     @ObservationIgnored var liveActivity: SessionLiveActivity?
+    /// The outing on disk while it runs, and until Santé has it (#1572).
+    @ObservationIgnored let journal = OutingJournalWriter()
 
     // A pause splits the walk into segments. `banked*` carries the totals
     // from finished segments; the live segment (started at `segmentStart`,
@@ -149,6 +151,7 @@ final class ActiveSessionStore {
         beginSegment()
         routeTask = makeRouteTask(for: activity)
         state = .active(session)
+        journal.began(session)
         tickerTask = makeTickerTask()
         startLiveActivity(for: session, minutesGoal: minutesGoal, minutesBefore: minutesBefore)
         tellWatch()
@@ -170,6 +173,7 @@ final class ActiveSessionStore {
         session.elevationGainMeters = bankedElevation.ascent
         session.elevationLossMeters = bankedElevation.descent
         state = .paused(session)
+        journal.keep(session, isPaused: true)
         clockBasis = nil
         tellWatch()
         // Told before the first `await`, so in the order the phases change (#784).
@@ -185,6 +189,7 @@ final class ActiveSessionStore {
         guard case .paused(let session) = state else { return }
         beginSegment()
         state = .active(session)
+        journal.keep(session, isPaused: false)
         tickerTask = makeTickerTask()
         tellWatch()
         tellLiveActivity(session: session, isPaused: false)
@@ -225,6 +230,7 @@ final class ActiveSessionStore {
         routeTask?.cancel()
         let recorded = await settledInTime(session)
         state = .finished(recorded)
+        journal.ended(recorded)
         tellWatch()
         // Before the save: the workout it writes wakes the Health observer,
         // which must find the outing already told by the end screen (#529).
@@ -246,23 +252,9 @@ final class ActiveSessionStore {
         if await save(recorded) { await landed(recorded) }
     }
 
-    /// The outing is in Santé: the widgets and its best follow.
-    private func landed(_ recorded: SessionRecord) async {
-        // Today's walk just landed in HealthKit — push the streak +
-        // exercise-minute widgets to refresh right away rather than
-        // waiting for the next tick; the water widget has nothing new (#787).
-        for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
-        let workouts = await inTime(Self.sideDeadline, "relecture") { [healthWorkouts] in
-            try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack)
-        }
-        if let workouts {
-            let end = recorded.endedAt ?? date.now
-            highlight = SessionHighlight.ofOuting(from: recorded.startedAt, to: end, among: workouts)
-        }
-    }
-
     /// Return to idle so a second walk can be started in the same screen.
     func reset() {
+        journal.putAway()
         cancelObservers()
         routeTask?.cancel()
         degradedStates = []
@@ -355,6 +347,7 @@ final class ActiveSessionStore {
                 // meanwhile is neither drawn nor counted.
                 guard case .active = self.state else { continue }
                 self.route.append(coordinate)
+                self.journal.fix(coordinate)
                 // Set only when it moves: each write redraws the screen.
                 if case .active(let session) = self.state, self.lastFixElapsed != session.elapsed {
                     self.lastFixElapsed = session.elapsed
@@ -396,20 +389,38 @@ extension ActiveSessionStore {
         }
     }
 
+    /// The outing is in Santé: the widgets and its best follow.
+    private func landed(_ recorded: SessionRecord) async {
+        journal.saved(recorded)
+        // Today's walk just landed in HealthKit — push the streak +
+        // exercise-minute widgets to refresh right away rather than
+        // waiting for the next tick; the water widget has nothing new (#787).
+        for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+        let workouts = await inTime(Self.sideDeadline, "relecture") { [healthWorkouts] in
+            try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack)
+        }
+        if let workouts {
+            let end = recorded.endedAt ?? date.now
+            highlight = SessionHighlight.ofOuting(from: recorded.startedAt, to: end, among: workouts)
+        }
+    }
+
     /// Take back an outing whose session iOS kept running while the app was
     /// gone (#729), instead of the second outing the user would start.
     ///
     /// The steps since the start are read back from the pedometer; the route,
-    /// the distance and the climb measured before the app was killed are lost
-    /// with it, and start again from here.
+    /// the distance and the climb come from the journal written before the
+    /// app was killed (#1572), and go on from there.
     func adopt(_ recovered: RecoveredPhoneWorkout, minutesGoal: Int) async {
         guard case .idle = state else { return }
-        var session = SessionRecord(startedAt: recovered.startedAt, activity: recovered.activity)
+        var session: SessionRecord
+        (session, route) = journal.takenBack(SessionRecord(startedAt: recovered.startedAt, activity: recovered.activity))
         bankedElapsed = recovered.elapsed
-        bankedSteps = await pedometer.steps(recovered.startedAt, date.now) ?? 0
+        bankedSteps = await pedometer.steps(recovered.startedAt, date.now) ?? session.steps
+        bankedDistance = session.distanceMeters
+        bankedElevation = Elevation(ascent: session.elevationGainMeters, descent: session.elevationLossMeters)
         session.elapsed = bankedElapsed
         session.steps = bankedSteps
-        route = []
         splitRecorder = nil
         countsDistanceAlongRoute = recovered.activity.sport.descriptor.measuresDistanceAlongRoute
         routeTask = makeRouteTask(for: recovered.activity)
@@ -423,6 +434,7 @@ extension ActiveSessionStore {
         }
         // Once the state is set: the Lock Screen is told the sport and the
         // time already elapsed.
+        journal.keep(session, isPaused: recovered.isPaused)
         resumeLiveActivity(for: session, isPaused: recovered.isPaused, minutesGoal: minutesGoal)
         tellWatch()
     }
@@ -455,6 +467,7 @@ extension ActiveSessionStore {
                 let shown = session.elapsed
                 session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
                 if Self.redraws(from: shown, to: session.elapsed) { self.state = .active(session) }
+                self.journal.keepIfDue(session)
                 self.tellLiveActivityIfDue(session: session)
                 await self.tellWatchIfDue()
             }
