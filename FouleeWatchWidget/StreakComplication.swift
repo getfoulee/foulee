@@ -9,10 +9,9 @@ import WidgetKit
 /// - rectangular: flame icon + number + caption
 /// - inline: text-only line "🔥 12 j"
 struct StreakComplication: Widget {
-    static let kind = "com.eno33.foulee.streakComplication"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: StreakProvider()) { entry in
+        StaticConfiguration(kind: WatchComplicationKind.streak, provider: StreakProvider()) { entry in
             StreakComplicationView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }

@@ -58,6 +58,15 @@ nonisolated extension HKWorkoutBuilder {
         statistics(for: HKQuantityType(identifier))?.mostRecentQuantity()?.doubleValue(for: unit)
     }
 
+    /// The latest heart rate and when it was measured, so that it can expire;
+    /// dated `now` when HealthKit gives the value without its date.
+    func heartRateReading(at now: Date) -> HeartRateReading? {
+        guard let statistics = statistics(for: HKQuantityType(.heartRate)),
+              let bpm = statistics.mostRecentQuantity()?.doubleValue(for: HKUnit(from: "count/min"))
+        else { return nil }
+        return HeartRateReading(date: statistics.mostRecentQuantityDateInterval()?.end ?? now, bpm: Int(bpm))
+    }
+
     /// The average of a discrete type so far, `nil` before the first sample.
     func average(of identifier: HKQuantityTypeIdentifier, in unit: HKUnit) -> Double? {
         statistics(for: HKQuantityType(identifier))?.averageQuantity()?.doubleValue(for: unit)

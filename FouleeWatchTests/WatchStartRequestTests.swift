@@ -96,4 +96,62 @@ struct WatchStartRequestTests {
         #expect(store.lastError == nil)
         #expect(Self.activeMetrics(of: store) != nil)
     }
+
+    /// A strength session done and put away, then a store whose next start fails.
+    private func afterAStrengthSession() async -> (WorkoutHealthKitStub, WatchWorkoutStore) {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        store.outingSaved = {}
+        store.strength.preferences = WatchStrengthTests.Preferences()
+        await store.start(.strength(.strength, opening: nil))
+        store.startSet()
+        stub.clock.advance(by: 40)
+        await store.finishSet()
+        await store.stop()
+        store.reset()
+        stub.startError = StubError()
+        return (stub, store)
+    }
+
+    @Test("A first set chosen for a start that failed leaves the last session's sets alone")
+    func aFailedStartOpensNoSet() async throws {
+        let (_, store) = await afterAStrengthSession()
+        let before = try #require(store.strength.tracker)
+
+        await store.start(.strength(.strength, opening: StrengthSetDetails(
+            exercise: StrengthExerciseID(rawValue: "leg-press"), reps: 10, loadKilograms: 90
+        )))
+
+        #expect(store.state == .idle)
+        #expect(store.strength.tracker == before)
+    }
+
+    @Test("A routine chosen for a start that failed leaves the last session's sets alone")
+    func aFailedStartFollowsNoRoutine() async throws {
+        let (_, store) = await afterAStrengthSession()
+        let before = try #require(store.strength.tracker)
+
+        await store.start(.routine(Routine(name: "Haut", content: .strength([
+            RoutineExercise(
+                exercise: StrengthExerciseID(rawValue: "bench-press"), sets: 2, reps: 10, loadKilograms: 40, restSeconds: 60
+            )
+        ]))))
+
+        #expect(store.state == .idle)
+        #expect(store.strength.tracker == before)
+        #expect(store.strength.savedRoutinePlan() == nil)
+    }
+
+    @Test("A plan still comes with a start that worked")
+    func aGoodStartKeepsWhatComesWithIt() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        store.strength.preferences = WatchStrengthTests.Preferences()
+
+        await store.start(.intervals(.hiit, IntervalPlan(work: .time(40), recovery: .time(20), repeats: 3)))
+
+        #expect(try #require(Self.activeMetrics(of: store)).intervals?.step?.kind == .work)
+    }
 }

@@ -25,6 +25,16 @@ struct HeartRateTraceTests {
         #expect(trace.readings.first?.date == start.addingTimeInterval(420))
     }
 
+    @Test("A reading is the wearer's for thirty seconds, then nothing")
+    func expiry() {
+        let reading = HeartRateReading(date: start, bpm: 148)
+        #expect(reading.bpm(at: start) == 148)
+        #expect(reading.bpm(at: start.addingTimeInterval(HeartRateReading.maximumAge)) == 148)
+        #expect(reading.bpm(at: start.addingTimeInterval(HeartRateReading.maximumAge + 1)) == nil)
+        // A sample dated a moment ahead of the clock is fresh.
+        #expect(reading.bpm(at: start.addingTimeInterval(-2)) == 148)
+    }
+
     @Test("A reading falls in the zone whose bounds hold it")
     func zoneOfReading() {
         let zones = [

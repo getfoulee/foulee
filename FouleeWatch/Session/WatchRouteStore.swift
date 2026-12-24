@@ -14,10 +14,13 @@ nonisolated struct WatchRouteSource: Sendable {
     var requestAuthorization: @MainActor () async -> Bool
     /// Usable fixes until the consumer stops iterating.
     var updates: @Sendable () -> AsyncStream<CLLocation>
+    /// Lowers the GPS for a pause by hand, and restores it at the resume.
+    var setPaused: @MainActor (Bool) -> Void = { _ in }
 
     static let live = WatchRouteSource(
         requestAuthorization: { await RouteRecorder.shared.requestAuthorization() },
-        updates: { RouteRecorder.updates() }
+        updates: { RouteRecorder.updates() },
+        setPaused: { RouteRecorder.shared.setPaused($0) }
     )
 }
 
@@ -48,6 +51,8 @@ final class WatchRouteStore {
     /// is not about it.
     @ObservationIgnored private let journal: RouteJournal?
     @ObservationIgnored private var recording: Task<Void, Never>?
+    /// The outing is paused by hand: no fix is kept or heard.
+    @ObservationIgnored private var isPaused = false
 
     init(source: WatchRouteSource = .live, journal: RouteJournal? = nil) {
         self.source = source
@@ -78,6 +83,8 @@ final class WatchRouteStore {
             // Kept a few at a time (#1481); a stopped outing needs no journal.
             var pending: [CLLocation] = []
             for await fix in source.updates() {
+                // A fix on its way when the pause was asked is a pause's too.
+                if self?.isPaused == true { continue }
                 self?.locations.append(fix)
                 self?.onFix?(fix)
                 pending.append(fix)
@@ -89,11 +96,22 @@ final class WatchRouteStore {
         }
     }
 
+    /// A pause by hand: the GPS is lowered and the fixes of the pause stay
+    /// out of the route, until the resume. Only by hand: a ride that paused
+    /// itself resumes from the speed of the fixes that follow (#843), so it
+    /// keeps them coming.
+    func setPaused(_ paused: Bool) {
+        guard paused != isPaused else { return }
+        isPaused = paused
+        source.setPaused(paused)
+    }
+
     /// Stop recording and keep what was drawn — the outing is over, not
-    /// forgotten. Idempotent.
+    /// forgotten. Idempotent. The next outing starts with nothing paused.
     func stop() {
         recording?.cancel()
         recording = nil
+        setPaused(false)
     }
 
     /// Forget the route, back to the home screen: the outing is put away,

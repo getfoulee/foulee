@@ -20,7 +20,8 @@ nonisolated enum WatchWaterLog {
         let outcome = await WaterLog.logGlass(glassML, store: store, asksAccess: true)
         switch outcome {
         case .logged:
-            WidgetCenter.shared.reloadAllTimelines()
+            // The one complication that draws the water.
+            WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.hydration)
             await post(HydrationNotification.actionHandled)
         case .denied:
             await post(.watchHydrationActionDenied)

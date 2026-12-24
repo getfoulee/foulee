@@ -5,6 +5,7 @@ import FouleeHealth
 import Observation
 import SwiftUI
 import WatchKit
+import WidgetKit
 
 /// Drives the live walking workout on watchOS via `HKWorkoutSession` +
 /// `HKLiveWorkoutBuilder` — the same APIs the Workouts app uses, which
@@ -67,6 +68,11 @@ final class WatchWorkoutStore: NSObject {
     /// A start under way, still asking Santé (#1073). Observed: « Démarrer »
     /// says « Démarrage… » and the sport picker stays until it ends (#1322).
     var isStarting = false
+    /// Told once an outing is in Santé: « Statistique » on the watch face
+    /// reads the day again, which the outing just moved.
+    @ObservationIgnored var outingSaved: () -> Void = {
+        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.stat)
+    }
     /// Where a start is remembered; a test keeps it off the App Group.
     @ObservationIgnored var recordsStart: (SessionActivity, Date) -> Void = { LastSportRecord.record(of: $0, at: $1) }
     @ObservationIgnored let detection: WatchActivityDetection
@@ -97,8 +103,10 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var currentLegHeartRate: Double?
     /// The live heart-rate zone and the builder that stated it (#1057).
     @ObservationIgnored var liveZone: LiveHeartRateZone?
-    /// The curve's last three minutes (#1178), kept across legs.
+    /// The curve's last three minutes (#1178), kept across legs, and the
+    /// sensor's last reading, shown until it is too old to be the wearer's.
     @ObservationIgnored var heartRateTrace = HeartRateTrace()
+    @ObservationIgnored var lastHeartRate: HeartRateReading?
     /// A confirmed change waiting to become a leg (#265), dated from the
     /// boundary, timed from the decision (#331).
     @ObservationIgnored var pendingSplit: ActivitySwitchDetector.Switch?
@@ -144,6 +152,8 @@ final class WatchWorkoutStore: NSObject {
     var endedOnLowBattery = false
     /// What the session tells on its own, without a tap (#1332).
     var notice: WatchSessionNotice?
+    /// What the session's pages do to the outing, built once.
+    @ObservationIgnored private(set) lazy var actions = WatchSessionActions(self)
 
     init(
         engine: WorkoutEngine = .live(collecting: .measured),
@@ -171,13 +181,15 @@ final class WatchWorkoutStore: NSObject {
     }
 
     /// Begin a fresh session of `activity`; no-op when already active.
+    /// Answers whether this call opened the session.
     ///
     /// The activity is a parameter, not a literal, because it decides what
     /// Santé records the session as — and that stamp is permanent (issue
     /// #223). It comes from « Démarrer », « Autre sport », the phone or Siri
     /// (#743); this path is the same either way.
-    func start(activity: SessionActivity, pool: PoolLength? = nil) async {
-        guard case .idle = state else { return }
+    @discardableResult
+    func start(activity: SessionActivity, pool: PoolLength? = nil) async -> Bool {
+        guard case .idle = state else { return false }
         // The last outing's failure must not stay on screen through one that
         // works (#1322).
         lastError = nil
@@ -190,12 +202,12 @@ final class WatchWorkoutStore: NSObject {
         // path can reach writes to Santé.
         if WatchScreenshotMode.isActive {
             startScreenshotSession()
-            return
+            return true
         }
         #endif
         guard engine.isAvailable() else {
             lastError = FailureNotice(.start, cause: .unavailable, isOuting: activity.sport.descriptor.isOuting)
-            return
+            return false
         }
         let types = Self.authorizationTypes(for: activity.sport, hydration: WatchSyncStore.read()?.hydrationEnabled == true)
         let granted = await runOrTrap("autorisation HealthKit", as: .start, isOuting: activity.sport.descriptor.isOuting) {
@@ -204,8 +216,8 @@ final class WatchWorkoutStore: NSObject {
         }
         // Santé gave the main actor back: a session picked up meanwhile stays
         // the only one (#1554).
-        guard granted == true, case .idle = state else { return }
-        await beginSession(activity: activity)
+        guard granted == true, case .idle = state else { return false }
+        return await beginSession(activity: activity)
     }
 
     /// End the session, save it, and surface a summary — **the only thing that
@@ -242,6 +254,7 @@ final class WatchWorkoutStore: NSObject {
             return true as Bool
         }
         state = .ended(metrics, saveFailed: saved != true)
+        if saved == true { outingSaved() }
     }
 
     /// Second attempt at saving, after a failed `stop()` or a session that
@@ -268,6 +281,7 @@ final class WatchWorkoutStore: NSObject {
         guard saved == true else { return }
         lastError = nil
         state = .ended(metrics, saveFailed: false)
+        outingSaved()
     }
 
     /// Return to idle so a new session can start.
@@ -318,6 +332,7 @@ final class WatchWorkoutStore: NSObject {
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
         heartRateTrace = HeartRateTrace()
+        lastHeartRate = nil
         // Beside the start (#912): a locked or distant iPhone must not hold it.
         mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
@@ -369,13 +384,9 @@ extension WatchWorkoutStore {
             activeCalories: Int(builder.sum(of: .activeEnergyBurned, in: .kilocalorie()))
         )
         applyOutingTotals(to: &metrics, at: now)
-        metrics.heartRate = builder.mostRecent(of: .heartRate, in: HKUnit(from: "count/min")).map(Int.init)
+        lastHeartRate = builder.heartRateReading(at: now)
         currentLegHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
-        let zone = liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0 : nil }
-        metrics.heartRateZone = zone?.number
-        metrics.heartRateZoneBands = zone?.bands ?? []
-        if let bpm = metrics.heartRate { heartRateTrace.record(bpm, at: now) }
-        metrics.heartRateTrace = heartRateTrace.readings
+        applyHeartRate(to: &metrics, zone: liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0 : nil }, at: now)
         // A bike sensor's, `nil` without one (#749).
         metrics.power = builder.mostRecent(of: .cyclingPower, in: .watt()).map(Int.init)
         metrics.cadence = builder.mostRecent(of: .cyclingCadence, in: HKUnit(from: "count/min")).map(Int.init)
@@ -466,6 +477,7 @@ extension WatchWorkoutStore {
     func refreshActivityTotals(at now: Date) {
         guard case .active(var metrics) = state else { return }
         applyOutingTotals(to: &metrics, at: now)
+        expireHeartRate(in: &metrics, at: now)
         state = .active(metrics)
     }
 }
