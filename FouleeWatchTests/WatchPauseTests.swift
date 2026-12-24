@@ -105,6 +105,53 @@ struct WatchPauseTests {
         await waitUntil { motion.isStreaming }
     }
 
+    /// Walk, the detection reads a run, red light before the run is recorded.
+    private func pausedBeforeTheRunIsRecorded(stub: WorkoutHealthKitStub) async -> WatchWorkoutStore {
+        let store = stub.makeStore(detection: WatchActivityDetection(source: .inert, pedometer: .inert))
+        await store.start(activity: .walking)
+        store.detection.ingest(motionEstimate(startDate: base.addingTimeInterval(60), running: true))
+        stub.clock.advance(by: 70)
+        store.pause()
+        return store
+    }
+
+    private func activity(of store: WatchWorkoutStore) -> SessionActivity? {
+        guard case .active(let metrics) = store.state else { return nil }
+        return metrics.activity
+    }
+
+    @Test("A pause before a detected change is recorded shows the sport Santé still receives")
+    func aPauseShowsTheRecordedSport() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = await pausedBeforeTheRunIsRecorded(stub: stub)
+
+        let paused = try #require(activity(of: store))
+        #expect(paused == .walking)
+
+        stub.clock.advance(by: 20)
+        store.resume()
+        let resumed = try #require(activity(of: store))
+        #expect(resumed == .walking)
+        #expect(stub.startedLegs.count == 1)
+        #expect(stub.startedLegs.last?.configuration.activityType == .walking)
+    }
+
+    @Test("After that pause, the detection can still change the sport")
+    func theDetectionCorrectsAfterThePause() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = await pausedBeforeTheRunIsRecorded(stub: stub)
+        stub.clock.advance(by: 20)
+        store.resume()
+
+        store.detection.ingest(motionEstimate(startDate: base.addingTimeInterval(120), running: true))
+
+        let detected = try #require(activity(of: store))
+        #expect(detected == .running)
+        await store.splitIfDue(at: base.addingTimeInterval(120 + WatchWorkoutStore.minimumRunDuration))
+        #expect(stub.startedLegs.count == 2)
+        #expect(stub.startedLegs.last?.configuration.activityType == .running)
+    }
+
     @Test("The phone is told the outing is paused")
     func theSnapshotSaysPaused() {
         var metrics = WatchWorkoutMetrics.zero

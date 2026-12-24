@@ -1,115 +1,158 @@
 #!/usr/bin/env swift
-// Generates the Foulée app icon (1024x1024 PNG, no alpha) for both the
-// iOS and watchOS targets. Run from the repo root:
+// Generates everything drawn from the Foulée symbol (#1550): the app icon
+// (1024x1024 PNG, no alpha) of the iOS and watchOS targets, and the vector
+// images the iPhone app shows. Run from the repo root:
 //
 //   swift tools/generate_app_icon.swift
 //
 // Outputs:
 //   Foulee/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 //   FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+//   Foulee/Resources/Assets.xcassets/FouleeMark.imageset
+//   Foulee/Resources/Assets.xcassets/FouleeMarkOnInk.imageset
 //
-// The icon is the brand accent gradient with a bold white walking
-// figure (SF Symbol) sitting in the centre.
+// The symbol is a running shoe over a wave, under a sun. Its outline lives
+// here and nowhere else: the icon and the in-app images are the same three
+// shapes with different fills.
 
 import AppKit
-import CoreGraphics
 import Foundation
 
-let canvasSize = 1024
-let symbolPointSize: CGFloat = 720
+// MARK: - The symbol
 
-func makeIcon() -> Data {
-    let cs = CGColorSpaceCreateDeviceRGB()
-    guard let context = CGContext(
-        data: nil,
-        width: canvasSize,
-        height: canvasSize,
-        bitsPerComponent: 8,
-        bytesPerRow: canvasSize * 4,
-        space: cs,
-        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-    ) else {
+/// The three shapes, in the symbol's own coordinates: they span x 131...1114
+/// and y 259...997.
+enum Symbol {
+    static let sun = #"<circle cx="592" cy="321" r="54" fill="{sun}"/>"#
+    static let shoe = [
+        #"<path d="M190 523 C173 471 262 402 392 288 C431 254 454 269 460 317 C475 428 566 485 662 421"#,
+        "C695 399 716 409 739 444 L771 494 L680 541 A20.5 20.5 0 0 0 699 577 L792 529 L815 567 L733 609",
+        "A20.5 20.5 0 0 0 752 645 L836 602 C898 702 968 766 1064 798 C1125 818 1120 849 1059 868",
+        #"C966 898 821 891 714 802 C650 749 616 699 568 630 C480 503 331 441 190 523 Z" fill="{shoe}"/>"#
+    ].joined(separator: " ")
+    static let wave = [
+        #"<path d="M553 678 C406 538 227 656 330 786 C444 930 688 961 895 934 C988 922 1085 890 1114 861"#,
+        #"C1094 934 906 997 704 997 C408 997 131 888 131 696 C131 520 398 406 553 678 Z" fill="{wave}"/>"#
+    ].joined(separator: " ")
+
+    static func shapes(_ fills: Fills) -> String {
+        (sun + shoe + wave)
+            .replacingOccurrences(of: "{sun}", with: fills.sun)
+            .replacingOccurrences(of: "{shoe}", with: fills.shoe)
+            .replacingOccurrences(of: "{wave}", with: fills.wave)
+    }
+}
+
+struct Fills {
+    var sun: String
+    var shoe: String
+    var wave: String
+
+    /// Soleil, Piste and Lilas as they read on Encre: the icon, the dark
+    /// appearance and the onboarding's Encre card.
+    static let onInk = Fills(sun: "#FFE67B", shoe: "#FF6036", wave: "#C5AFFF")
+    /// The sun and the wave deepened to stand out on Ivoire.
+    static let onIvory = Fills(sun: "#FFAD1F", shoe: "#FF6036", wave: "#805CCE")
+}
+
+/// Encre, the icon's background.
+let ink = "#241731"
+
+/// The symbol centred on a full-bleed square: the system rounds the corners,
+/// and the watch cuts a circle the symbol stays inside.
+func iconSVG() -> String {
+    [
+        #"<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">"#,
+        #"<rect width="1254" height="1254" fill="\#(ink)"/>"#,
+        #"<g transform="translate(5.016 -5.016)">\#(Symbol.shapes(.onInk))</g></svg>"#
+    ].joined()
+}
+
+/// The symbol alone, cropped to its bounds, on a transparent background.
+func markSVG(_ fills: Fills) -> String {
+    [
+        #"<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="746" viewBox="0 0 1000 746">"#,
+        #"<g transform="translate(-122 -259)">\#(Symbol.shapes(fills))</g></svg>"#,
+        "\n"
+    ].joined()
+}
+
+// MARK: - Rendering
+
+let canvasSize = 1024
+
+/// The icon as an opaque PNG: App Store Connect refuses an alpha channel.
+func iconPNG() -> Data {
+    guard let image = NSImage(data: Data(iconSVG().utf8)) else {
+        fatalError("The icon's SVG did not load")
+    }
+    guard
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+        let context = CGContext(
+            data: nil,
+            width: canvasSize,
+            height: canvasSize,
+            bitsPerComponent: 8,
+            bytesPerRow: canvasSize * 4,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )
+    else {
         fatalError("CGContext creation failed")
     }
-
-    // Brand accent gradient (D97AFF → BF5AF2 → 7C3AED), 135° (top-left to
-    // bottom-right). Fully opaque so the icon has no alpha channel.
-    let stops: [CGFloat] = [0, 0.5, 1]
-    let colors = [
-        CGColor(srgbRed: 0xD9 / 255, green: 0x7A / 255, blue: 0xFF / 255, alpha: 1),
-        CGColor(srgbRed: 0xBF / 255, green: 0x5A / 255, blue: 0xF2 / 255, alpha: 1),
-        CGColor(srgbRed: 0x7C / 255, green: 0x3A / 255, blue: 0xED / 255, alpha: 1)
-    ] as CFArray
-    guard let gradient = CGGradient(colorsSpace: cs, colors: colors, locations: stops) else {
-        fatalError("Gradient creation failed")
-    }
-    context.drawLinearGradient(
-        gradient,
-        start: CGPoint(x: 0, y: CGFloat(canvasSize)),
-        end: CGPoint(x: CGFloat(canvasSize), y: 0),
-        options: []
-    )
-
-    // Walking figure via SF Symbol, rendered white, centred.
-    let symbolConfig = NSImage.SymbolConfiguration(pointSize: symbolPointSize, weight: .bold)
-    guard let baseSymbol = NSImage(
-        systemSymbolName: "figure.walk.motion",
-        accessibilityDescription: nil
-    )?.withSymbolConfiguration(symbolConfig) else {
-        fatalError("SF Symbol load failed — make sure you're on macOS 11+")
-    }
-
-    // Tint the symbol white.
-    let tinted = NSImage(size: baseSymbol.size)
-    tinted.lockFocus()
-    NSColor.white.set()
-    let rect = NSRect(origin: .zero, size: baseSymbol.size)
-    baseSymbol.draw(in: rect, from: rect, operation: .sourceOver, fraction: 1)
-    rect.fill(using: .sourceIn)
-    tinted.unlockFocus()
-
-    // Centre the symbol in the canvas with a subtle drop shadow.
-    NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.18)
-    shadow.shadowOffset = NSSize(width: 0, height: -16)
-    shadow.shadowBlurRadius = 32
-    shadow.set()
-
-    let symbolSize = tinted.size
-    let drawRect = NSRect(
-        x: (CGFloat(canvasSize) - symbolSize.width) / 2,
-        y: (CGFloat(canvasSize) - symbolSize.height) / 2,
-        width: symbolSize.width,
-        height: symbolSize.height
-    )
-    tinted.draw(in: drawRect)
-
-    NSGraphicsContext.restoreGraphicsState()
-
-    guard let image = context.makeImage() else {
-        fatalError("CGImage creation failed")
-    }
-    let bitmap = NSBitmapImageRep(cgImage: image)
-    guard let data = bitmap.representation(using: .png, properties: [:]) else {
+    image.draw(in: NSRect(x: 0, y: 0, width: canvasSize, height: canvasSize))
+    NSGraphicsContext.current = nil
+    guard
+        let rendered = context.makeImage(),
+        let data = NSBitmapImageRep(cgImage: rendered).representation(using: .png, properties: [:])
+    else {
         fatalError("PNG encoding failed")
     }
     return data
 }
 
-let pngData = makeIcon()
-
-let outputs = [
-    "Foulee/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-    "FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-]
-
-for relative in outputs {
-    let url = URL(fileURLWithPath: relative)
-    let parent = url.deletingLastPathComponent()
-    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-    try pngData.write(to: url)
-    print("wrote \(relative) (\(pngData.count) bytes)")
+/// An image set of vector files: one for every appearance, or one for light
+/// and one for dark.
+func imageSetContents(light: String, dark: String?) throws -> Data {
+    var images: [[String: Any]] = [["filename": light, "idiom": "universal"]]
+    if let dark {
+        images.append([
+            "appearances": [["appearance": "luminosity", "value": "dark"]],
+            "filename": dark,
+            "idiom": "universal"
+        ])
+    }
+    let contents: [String: Any] = [
+        "images": images,
+        "info": ["author": "xcode", "version": 1],
+        "properties": ["preserves-vector-representation": true]
+    ]
+    return try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]) + Data("\n".utf8)
 }
+
+func write(_ data: Data, to relative: String) throws {
+    let url = URL(fileURLWithPath: relative)
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: url)
+    print("Wrote \(relative) (\(data.count) bytes)")
+}
+
+// MARK: - Outputs
+
+let icon = iconPNG()
+try write(icon, to: "Foulee/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+try write(icon, to: "FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+
+let assets = "Foulee/Resources/Assets.xcassets"
+try write(Data(markSVG(.onIvory).utf8), to: "\(assets)/FouleeMark.imageset/FouleeMark.svg")
+try write(Data(markSVG(.onInk).utf8), to: "\(assets)/FouleeMark.imageset/FouleeMark-dark.svg")
+try write(
+    imageSetContents(light: "FouleeMark.svg", dark: "FouleeMark-dark.svg"),
+    to: "\(assets)/FouleeMark.imageset/Contents.json"
+)
+try write(Data(markSVG(.onInk).utf8), to: "\(assets)/FouleeMarkOnInk.imageset/FouleeMarkOnInk.svg")
+try write(
+    imageSetContents(light: "FouleeMarkOnInk.svg", dark: nil),
+    to: "\(assets)/FouleeMarkOnInk.imageset/Contents.json"
+)

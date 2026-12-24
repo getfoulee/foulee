@@ -40,12 +40,74 @@ struct ActiveMinutesTests {
         #expect(ActiveMinutes.workoutMinutesByDay(workouts, calendar: calendar)[startOfToday] == 25)
     }
 
-    @Test("Midnight-crossing workout belongs to its start day")
-    func midnightCrossing() {
-        let start = startOfToday.addingTimeInterval(23 * 3_600 + 30 * 60) // 23:30
-        let workouts = [ActiveMinutes.WorkoutInterval(start: start, duration: 3_600)]
+    @Test("A workout crossing midnight credits each day its own part")
+    func midnightCrossing() throws {
+        // 23:40 to 00:30. Credited whole to the first day, it sat next to the
+        // second day's own 30 Apple minutes: 80 minutes for a 50-minute run.
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: startOfToday))
+        let start = startOfToday.addingTimeInterval(23 * 3_600 + 40 * 60)
+        let workouts = [ActiveMinutes.WorkoutInterval(start: start, duration: 50 * 60)]
         let byDay = ActiveMinutes.workoutMinutesByDay(workouts, calendar: calendar)
-        #expect(byDay == [startOfToday: 60])
+        #expect(byDay == [startOfToday: 20, tomorrow: 30])
+        let total = [(startOfToday, 20), (tomorrow, 30)].reduce(0) { sum, day in
+            sum + ActiveMinutes.merged(appleMinutes: day.1, workoutMinutes: byDay[day.0] ?? 0)
+        }
+        #expect(total == 50)
+    }
+
+    @Test("A workout over several days fills the whole day in between")
+    func severalDays() throws {
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: startOfToday))
+        let dayAfter = try #require(calendar.date(byAdding: .day, value: 2, to: startOfToday))
+        let start = startOfToday.addingTimeInterval(23 * 3_600)
+        let workouts = [ActiveMinutes.WorkoutInterval(start: start, duration: 26 * 3_600)]
+        let byDay = ActiveMinutes.workoutMinutesByDay(workouts, calendar: calendar)
+        #expect(byDay == [startOfToday: 60, tomorrow: 1_440, dayAfter: 60])
+    }
+
+    @Test("A workout ending at midnight credits nothing to the next day")
+    func endingAtMidnight() {
+        let start = startOfToday.addingTimeInterval(23 * 3_600 + 30 * 60)
+        let workouts = [ActiveMinutes.WorkoutInterval(start: start, duration: 30 * 60)]
+        #expect(ActiveMinutes.workoutMinutesByDay(workouts, calendar: calendar) == [startOfToday: 30])
+    }
+
+    @Test("Midnight is the calendar's own, on a 23-hour day too")
+    func midnightFollowsTheCalendar() throws {
+        // Paris, night of 30 to 31 March 2024: the clock jumps from 02:00 to
+        // 03:00, so the 31st lasts 23 hours.
+        var paris = Calendar(identifier: .gregorian)
+        paris.timeZone = try #require(TimeZone(identifier: "Europe/Paris"))
+        let saturday = try #require(paris.date(from: DateComponents(year: 2024, month: 3, day: 30)))
+        let sunday = try #require(paris.date(from: DateComponents(year: 2024, month: 3, day: 31)))
+        let monday = try #require(paris.date(from: DateComponents(year: 2024, month: 4, day: 1)))
+        #expect(monday.timeIntervalSince(sunday) == 23 * 3_600)
+        let workouts = [
+            ActiveMinutes.WorkoutInterval(start: sunday.addingTimeInterval(-20 * 60), duration: 50 * 60),
+            ActiveMinutes.WorkoutInterval(start: monday.addingTimeInterval(-10 * 60), duration: 25 * 60)
+        ]
+        let byDay = ActiveMinutes.workoutMinutesByDay(workouts, calendar: paris)
+        #expect(byDay == [saturday: 20, sunday: 40, monday: 15])
+    }
+
+    @Test("Clipping keeps the part of a session inside the window")
+    func clippedToWindow() {
+        let window = startOfToday..<startOfToday.addingTimeInterval(12 * 3_600)
+        let begunYesterday = ActiveMinutes.WorkoutInterval(
+            start: startOfToday.addingTimeInterval(-20 * 60), duration: 50 * 60
+        )
+        let endedYesterday = ActiveMinutes.WorkoutInterval(
+            start: startOfToday.addingTimeInterval(-3_600), duration: 3_600
+        )
+        let clipped = ActiveMinutes.clipped([begunYesterday, endedYesterday, interval(hour: 9, minutes: 25)], to: window)
+        #expect(clipped == [
+            ActiveMinutes.WorkoutInterval(start: startOfToday, duration: 30 * 60),
+            interval(hour: 9, minutes: 25)
+        ])
+        // The hourly curve of the window sums back to the window's day.
+        let byHour = ActiveMinutes.workoutMinutesByHour(clipped, calendar: calendar)
+        #expect(byHour.values.reduce(0, +) == 55)
+        #expect(ActiveMinutes.workoutMinutesByDay([begunYesterday], calendar: calendar)[startOfToday] == 30)
     }
 
     @Test("Daily total is capped at 1440")

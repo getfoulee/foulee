@@ -48,20 +48,17 @@ struct OnboardingWelcomeView: View {
         .padding(.bottom, 32)
     }
 
-    /// The redesign's Encre card in small (#1417), its spark in Piste: the
-    /// colours of the home's goal card and its « Démarrer ».
+    /// The app icon in small (#1550): the symbol on the redesign's Encre card.
     private var appIcon: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous)
-                .fill(FouleeColor.inkSurface)
-                .frame(width: 110, height: 110)
-                .shadow(color: FouleeColor.inkSurface.opacity(0.25), radius: 24, x: 0, y: 14)
-                .rotationEffect(.degrees(-2))
-            Image(systemName: FouleeIcon.sparkle)
-                .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(FouleeColor.action)
-        }
-        .accessibilityHidden(true)
+        RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous)
+            .fill(FouleeColor.inkSurface)
+            .frame(width: 110, height: 110)
+            .shadow(color: FouleeColor.inkSurface.opacity(0.25), radius: 24, x: 0, y: 14)
+            .overlay {
+                BrandMark(ground: .ink)
+                    .frame(width: 86)
+            }
+            .accessibilityHidden(true)
     }
 
     private var heading: some View {

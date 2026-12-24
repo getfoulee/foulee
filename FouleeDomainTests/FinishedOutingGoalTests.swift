@@ -17,6 +17,14 @@ struct FinishedOutingGoalTests {
         #expect(goal.streak == 13)
     }
 
+    /// Monday to Friday active, an outing on Saturday: the home keeps the
+    /// streak at 5, and so does the end of the outing.
+    @Test func reachedOnARestDayKeepsTheStreak() {
+        let goal = FinishedOutingGoal(day: .init(minutes: 0, goal: 30, streak: 5, isPlanned: false), outingElapsed: 40 * 60)
+        #expect(goal.isReached)
+        #expect(goal.streak == 5)
+    }
+
     @Test func shortOfTheGoalSaysWhatIsLeft() {
         let goal = FinishedOutingGoal(day: .init(minutes: 0, goal: 30, streak: 4), outingElapsed: 21 * 60)
         #expect(!goal.isReached)

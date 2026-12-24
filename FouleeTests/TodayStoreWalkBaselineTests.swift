@@ -40,8 +40,9 @@ struct TodayStoreWalkBaselineTests {
             #expect(store.snapshot?.steps == 3_000)
 
             // Santé goes away (locked device, permission revoked): the screen
-            // falls back to zeros plus the banner, but that 0 is nobody's
-            // measurement — it must not become the next walk's starting point.
+            // keeps the day's figures plus the banner, and the refused read,
+            // nobody's measurement, must not become the next walk's starting
+            // point.
             failing.set(true)
             await store.refresh()
             #expect(store.lastError == "Santé verrouillée")

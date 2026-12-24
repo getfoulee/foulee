@@ -12,6 +12,7 @@ import WidgetKit
 final class HydrationStore {
     @ObservationIgnored @Dependency(\.healthWater) private var healthWater
     @ObservationIgnored @Dependency(\.healthMetrics) private var healthMetrics
+    @ObservationIgnored @Dependency(\.date) private var date
 
     private(set) var intakeML = 0
 
@@ -34,6 +35,9 @@ final class HydrationStore {
     /// most recent refresh is allowed to commit.
     @ObservationIgnored private var refreshGeneration = 0
     @ObservationIgnored private var observerTask: Task<Void, Never>?
+    /// The day `intakeML` was read on, `nil` before the first read that
+    /// answered: a failed read keeps the intake only within that day.
+    @ObservationIgnored private var intakeDay: Date?
 
     /// Refresh whenever `dietaryWater` changes in Health — including water that
     /// synced in from the watch — so the card reflects the other device without
@@ -54,11 +58,20 @@ final class HydrationStore {
         refreshGeneration += 1
         let generation = refreshGeneration
         async let deniedCheck = healthWater.waterWriteDenied()
-        let value = (try? await healthWater.todayWaterML()) ?? 0
+        let value = try? await healthWater.todayWaterML()
         let denied = await deniedCheck
         guard generation == refreshGeneration else { return }
-        intakeML = value
         writeDenied = denied
+        let today = Calendar.current.startOfDay(for: date.now)
+        // A failed read is no new intake, not an empty day (#1557): the card
+        // keeps what it read today and the widget keeps its own value. Only
+        // an intake read on another day goes: it is not today's.
+        guard let value else {
+            if intakeDay != today { intakeML = 0 }
+            return
+        }
+        intakeML = value
+        intakeDay = today
         // Keep the hydration widget's ring in sync with what the app shows.
         SharedStore.updateWater(intakeML: value)
     }

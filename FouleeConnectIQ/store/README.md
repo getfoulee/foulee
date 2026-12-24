@@ -73,9 +73,9 @@ changement d'une option, et cette note existe pour qu'on sache quoi essayer.
 ## 2. Les images
 
 Les **icônes** et l'**image d'en-tête** sont dans le dépôt, sous
-[`assets/`](assets/), rendues depuis l'icône de l'app iPhone : le marcheur blanc
-sur dégradé violet, une seule identité Foulée sur l'iPhone, l'Apple Watch et
-Garmin (#468). Les **captures d'écran** sont sous
+[`assets/`](assets/), rendues depuis l'icône de l'app iPhone : le symbole (une chaussure,
+une vague, un soleil) sur fond Encre, une seule identité Foulée sur l'iPhone,
+l'Apple Watch et Garmin (#468, ADR 0040). Les **captures d'écran** sont sous
 [`screenshots/`](screenshots/) : elles viennent du simulateur graphique (voir
 § 3).
 
@@ -96,10 +96,10 @@ est communautaire, pas documenté par Garmin : le vérifier sur le formulaire.
 
 | Fichier | Pour | Poids |
 |---|---|---|
-| `assets/icon-500.png` | icône de la fiche | 105 ko |
-| `assets/icon-128.png` | icône du store embarqué, écrans AMOLED | 10 ko |
-| `assets/icon-128-mip.png` | la même, écrans *memory-in-pixel* : le marcheur blanc sur le violet le plus proche de la palette 64 couleurs, sans dégradé ni tramage (un dégradé ramené à 64 couleurs fait des bandes, un tramage du bruit) | 0,5 ko |
-| `assets/hero.png` | image d'en-tête, 1440 × 720 : la carte de partage de getfoulee.app en thème sombre, sans phrase à traduire puisque le store est mondial | 186 ko |
+| `assets/icon-500.png` | icône de la fiche | 30 ko |
+| `assets/icon-128.png` | icône du store embarqué, écrans AMOLED | 7 ko |
+| `assets/icon-128-mip.png` | la même, écrans *memory-in-pixel* : chaque aplat du symbole prend la couleur la plus proche de la palette 64 couleurs, sans tramage (il ferait du bruit), sur fond noir (Encre n'a pas de voisin dans cette palette) | 1 ko |
+| `assets/hero.png` | image d'en-tête, 1440 × 720 : la carte de partage de getfoulee.app en thème sombre, sans phrase à traduire puisque le store est mondial | 156 ko |
 
 Tous tiennent sous les plafonds annoncés par le forum. Ils sont produits, avec
 les icônes de lancement de chaque appareil, par :

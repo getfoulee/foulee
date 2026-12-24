@@ -25,10 +25,10 @@ final class RecapStore {
     private(set) var outings: [RecapPeriod.Kind: [OutingDay]] = [:]
 
     /// The latest outing of the month so far (#913), the one most often
-    /// looked at again: the home's « Dernière sortie » (#1208).
-    var lastOuting: WorkoutSummary? {
-        monthWorkouts.max { $0.startedAt < $1.startedAt }
-    }
+    /// looked at again: the home's « Dernière sortie » (#1208). While the
+    /// month has none yet, the latest of the month before, which every read
+    /// covers (`daysBack(covering:from:)`).
+    private(set) var lastOuting: WorkoutSummary?
     /// The month's sessions so far: whether one was recorded today tells the
     /// home's « Sortie terminée » from « Objectif atteint » (#1305).
     var monthWorkouts: [WorkoutSummary] {
@@ -106,6 +106,9 @@ final class RecapStore {
             water = Dictionary(uniqueKeysWithValues: contents.compactMap { content in
                 content.water.map { (content.recap.period.kind, $0) }
             })
+            let monthBefore = RecapPeriod.current(.month, at: now).earlier()
+            lastOuting = Self.latestOuting(of: monthWorkouts)
+                ?? Self.latestOuting(of: OutingDay.days(in: monthBefore, from: inputs.workouts).flatMap(\.workouts))
             let historyStart = await readsFrom
             streak = withHistory
                 ? await Self.streak(
@@ -136,6 +139,11 @@ final class RecapStore {
         recaps = other.recaps
         outings = other.outings
         water = other.water
+        lastOuting = other.lastOuting
+    }
+
+    private static func latestOuting(of outings: [WorkoutSummary]) -> WorkoutSummary? {
+        outings.max { $0.startedAt < $1.startedAt }
     }
 
     /// The recap, outings and water of any period the last read covers, or

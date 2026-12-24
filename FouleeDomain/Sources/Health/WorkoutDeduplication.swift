@@ -34,10 +34,10 @@ nonisolated enum WorkoutDeduplication {
     /// differ by a minute produce a *staggered* pair: a 08:00→08:45 run and a
     /// 08:44→09:20 cool-down merge, and showing only the 45-minute row hid 35
     /// minutes the streak had already been credited with. The row and the ring
-    /// now agree by construction, on both the total and the day (the union
-    /// starts when the earliest writer did, so `startOfDay` lands where
-    /// `workoutMinutesByDay` filed it — even when the longest copy begins after
-    /// midnight).
+    /// agree on the total by construction. They differ on one point: a row is
+    /// listed whole under the day the union starts, while
+    /// `workoutMinutesByDay` cuts the same span at midnight and credits each
+    /// day its part.
     ///
     /// **Nothing is summed.** The union is clock covered, never an addition:
     /// the staggered pair above renders 80 minutes, not 45 + 36. Distance,

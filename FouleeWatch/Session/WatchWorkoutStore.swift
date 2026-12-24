@@ -37,8 +37,8 @@ final class WatchWorkoutStore: NSObject {
     /// a time, and the button says so.
     private(set) var isRetrying = false
     /// From launch until a session left running is picked up, or found absent
-    /// (issue #554): a second launch signal must not recover it twice.
-    @ObservationIgnored var isRecovering = false
+    /// (issue #554): a second launch signal joins it, and a start waits for it.
+    @ObservationIgnored var recovery: Task<Void, Never>?
 
     /// Internal for `WatchWorkoutStore+Recovery` (issue #554).
     @ObservationIgnored let engine: WorkoutEngine
@@ -56,6 +56,8 @@ final class WatchWorkoutStore: NSObject {
     /// this callback about the leg in flight? » from it (issue #290) — and that
     /// question belongs next to the delegates that ask it, not here.
     @ObservationIgnored var sessionHandle: WorkoutSessionHandle?
+    /// What the outing's end left to write on its last leg (#1575).
+    @ObservationIgnored var closing: OutingClosing?
     /// The mirror offered beside the session, never before it (#912).
     @ObservationIgnored var mirrorOffer: Task<Void, Never>?
     /// The change of sport under way, which `stop()` lets end first (#1007).
@@ -198,7 +200,9 @@ final class WatchWorkoutStore: NSObject {
             try await engine.requestAuthorization(types.write, types.read)
             return true
         }
-        guard granted == true else { return }
+        // Santé gave the main actor back: a session picked up meanwhile stays
+        // the only one (#1554).
+        guard granted == true, case .idle = state else { return }
         await beginSession(activity: activity)
     }
 
@@ -215,24 +219,9 @@ final class WatchWorkoutStore: NSObject {
         // middle, it opened the next leg after the outing had ended, and left
         // that session running with no screen to stop it.
         await legChange?.value
-        guard case .active(var metrics) = state else { return }
-        detection.stop()
-        route.stop()
-        climb.stop()
+        guard case .active(let live) = state else { return }
         let end = date.now
-        traces.finish()
-        // The set under way when « Arrêter » is touched is a set (#1004).
-        let closedSet = strength.close(at: end)
-        if closedSet != nil { metrics.strength = strength.status(at: end) }
-        let detail = sendSessionDetail(endingAt: end)
-        // Close the leg in flight so every leg of the outing has an end, and
-        // the summary can give each sport its own figures (issue #265).
-        finishedLegs.append(legInFlight(endingAt: end))
-        metrics.legs = finishedLegs
-        metrics.elapsed = WatchActivityTotals.of(finishedLegs, at: end).elapsed
-        // No basis: the summary shows the final duration, not a clock that
-        // keeps running (issue #266).
-        metrics.timerBasis = nil
+        let metrics = closeOuting(live, at: end)
         state = .ended(metrics, saveFailed: false)
         // No session left is a real state since a failed split stopped ending
         // the outing: every leg before it is already saved.
@@ -240,9 +229,7 @@ final class WatchWorkoutStore: NSObject {
         // The phone's word that the outing is over (#278), beside the leg's
         // last writes (#1325), and before the teardown: sending needs a live session.
         let told = Task { [metrics] in await mirrorNow(metrics, at: end, isEnded: true) }
-        if let closedSet { await markSegment(DateInterval(start: closedSet.start, end: closedSet.end)) }
-        await stampClimb(on: handle, from: legStartedAt, to: end)
-        await stamp(detail, on: handle)
+        await writeClosing(on: handle)
         await told.value
         let locations = route.locations
         let saved = await runOrTrap("enregistrement de la séance", as: .save) {
@@ -255,16 +242,18 @@ final class WatchWorkoutStore: NSObject {
         if saved == true { sessionHandle = nil }
     }
 
-    /// Second attempt at saving after a failed `stop()`; collection may
-    /// already be over, only finish is always retried.
+    /// Second attempt at saving, after a failed `stop()` or a session that
+    /// died by itself. Collection may already be over, only finish is always
+    /// retried; the leg ends when the outing did, not at the retry (#1575).
     func retrySave() async {
         guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle, !isRetrying else { return }
         isRetrying = true
         defer { isRetrying = false }
         let locations = route.locations
+        let end = closing?.end ?? date.now
+        await writeClosing(on: handle)
         let saved = await runOrTrap("nouvel essai d'enregistrement", as: .save) {
             if handle.collectionEndDate() == nil {
-                let end = date.now
                 try await bounded(Self.saveDeadline) { try await handle.endCollection(end) }
             }
             try await bounded(Self.saveDeadline) { try await handle.finishWorkout(locations) }
@@ -283,6 +272,7 @@ final class WatchWorkoutStore: NSObject {
         traces.finish()
         route.reset()
         sessionHandle = nil
+        closing = nil
         finishedLegs = []
         pendingSplit = nil
         resetPause()
@@ -418,18 +408,15 @@ extension WatchWorkoutStore {
         // The path of issue #256, and the one the console has to survive: the
         // session died on its own, so nothing here chose to stop.
         FouleeLog.session.error("séance interrompue : \(message, privacy: .public)")
-        // Whatever the session's fate, there is nothing left to switch: keep
-        // the builder alive for "Réessayer", but let the motion and GPS
-        // streams go.
-        detection.stop()
-        route.stop()
-        climb.stop()
-        traces.finish()
-        guard case .active(let metrics) = state else { return }
+        // Nothing here chose to stop, and the outing is closed all the same:
+        // its sets go to the iPhone now, and the builder stays alive for
+        // « Réessayer », which ends the leg at this instant.
+        guard case .active(let live) = state else { return }
+        let end = date.now
+        let metrics = closeOuting(live, at: end)
         state = .ended(metrics, saveFailed: true)
-        // Same debt again — a session that died on its own (issue #278).
-        let now = date.now
-        Task { await mirrorNow(metrics, at: now, isEnded: true) }
+        // Same debt again: a session that died on its own (issue #278).
+        Task { await mirrorNow(metrics, at: end, isEnded: true) }
     }
 
     /// The log line is the whole of issue #273. `lastError` reaches a screen,

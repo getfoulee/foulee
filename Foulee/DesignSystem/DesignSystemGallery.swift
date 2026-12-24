@@ -13,6 +13,7 @@ struct DesignSystemGallery: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                brand
                 colors
                 typography
                 chips
@@ -29,6 +30,18 @@ struct DesignSystemGallery: View {
             .padding(20)
         }
         .background(Wallpaper())
+    }
+
+    private var brand: some View {
+        section("Symbole") {
+            HStack(spacing: 20) {
+                BrandSignature()
+                BrandMark(ground: .ink)
+                    .frame(height: 32)
+                    .padding(12)
+                    .background(FouleeColor.inkSurface, in: .rect(cornerRadius: FouleeRadius.chip))
+            }
+        }
     }
 
     private var colors: some View {

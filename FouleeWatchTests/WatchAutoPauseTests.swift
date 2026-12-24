@@ -44,6 +44,35 @@ struct WatchAutoPauseTests {
         #expect(stub.resumeCalls == 1)
     }
 
+    @Test("A slow climb is not paused, and resumes after a breather")
+    func slowClimb() async {
+        let (stub, store) = await ride()
+        let clock = stub.clock
+
+        // 4 km/h: a fix every 7,2 s (one every eight metres), a tick a second.
+        for _ in 0..<10 {
+            for _ in 0..<7 {
+                clock.advance(by: 1)
+                store.checkAutoPause(at: clock.now)
+            }
+            clock.advance(by: 0.2)
+            store.hear(fix(speed: 4 / 3.6, at: clock.now))
+        }
+        #expect(!store.isPaused)
+        #expect(stub.pauseCalls == 0)
+
+        clock.advance(by: AutoPauseRule.stopDelay)
+        store.checkAutoPause(at: clock.now)
+        #expect(store.isPaused)
+
+        for _ in 0..<2 {
+            clock.advance(by: 7.2)
+            store.hear(fix(speed: 4 / 3.6, at: clock.now))
+        }
+        #expect(!store.isPaused)
+        #expect(stub.resumeCalls == 1)
+    }
+
     @Test("A pause by hand is not undone by riding off")
     func manualPauseHolds() async {
         let (stub, store) = await ride()

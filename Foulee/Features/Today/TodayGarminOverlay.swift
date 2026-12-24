@@ -14,23 +14,22 @@ struct TodayGarminOverlay {
         garminConnectIQ.todayOverlay(date.now)
     }
 
-    /// This pass's HealthKit metrics with the Garmin overlay folded in.
+    /// The metrics this pass read with the Garmin overlay folded in.
     ///
-    /// `fetched` is nil when the metrics read was refused, and that decides
-    /// everything: the overlay **rides the metrics leg**, exactly like the
-    /// post-walk `PendingWalkTracker` one. A refused read stays `.zero` here,
-    /// so `isMetricsKnown` is false and `TodayWidgetPublication` carries the
-    /// stored counters forward untouched — a value only the watch measured can
-    /// never reach the app group, the Watch or the widgets on its own (#201).
-    /// The per-leg discipline of #200/#201 keeps exactly the shape it had.
+    /// The overlay **rides the metrics leg**, exactly like the post-walk
+    /// `PendingWalkTracker` one: `TodayStore` calls this only for a read that
+    /// answered. A refused read keeps the day's figures already on screen
+    /// (`TodaySnapshotBuilder.keptCounters`), `isMetricsKnown` is false and
+    /// `TodayWidgetPublication` carries the stored counters forward untouched,
+    /// so a value only the watch measured can never reach the app group, the
+    /// Watch or the widgets on its own (#201).
     ///
-    /// The merge itself — max per metric per day, never a sum, never written
-    /// back into HealthKit — is `GarminSnapshotOverlay`. What the watch already
+    /// The merge itself (max per metric per day, never a sum, never written
+    /// back into HealthKit) is `GarminSnapshotOverlay`. What the watch already
     /// measured today stays as a floor under the counters until local midnight,
     /// even once no fresh snapshot can replace it (`GarminSnapshotOverlay.Floor`).
-    func metrics(_ fetched: HealthMetrics?) -> HealthMetrics {
-        guard let fetched else { return .zero }
-        return GarminSnapshotOverlay.merged(healthKit: fetched, overlay: today)
+    func metrics(_ fetched: HealthMetrics) -> HealthMetrics {
+        GarminSnapshotOverlay.merged(healthKit: fetched, overlay: today)
     }
 
     /// Garmin-only setup whose day looks behind — see `GarminFreshness`.

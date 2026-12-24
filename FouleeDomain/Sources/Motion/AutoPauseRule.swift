@@ -9,10 +9,25 @@ import Foundation
 ///
 /// Fixes alone cannot say « stopped »: the route keeps one every eight metres,
 /// so a rider at rest gets none at all. The rule therefore pauses on the
-/// **absence** of movement — no fix at a riding speed for `stopDelay` — and is
+/// absence of movement, no fix at a riding speed for `stopDelay`, and is
 /// asked about it on every tick, while a fix fast enough re-arms it. Resuming
-/// takes two fast fixes in a row, so one jittery fix at a standstill does not
-/// restart the clock.
+/// takes two riding fixes in a row, so one jittery fix at a standstill does
+/// not restart the clock.
+///
+/// Décision : (#1563) one fix every eight metres means one every `8 / speed`
+/// seconds, so the delay sets the slowest ride the rule can follow.
+/// - `stopDelay` is 15 s. At `stoppedSpeed` fixes are 8 s apart, and 7,2 s
+///   at 4 km/h: 15 s lets a climb at 4 km/h lose one fix, or have one read
+///   too slow, without pausing. It also covers a hundred metres under cover
+///   at 25 km/h. A red light still pauses, 15 s after the wheels stop.
+/// - Resuming asks for the same speed as riding does. Any gap between the two
+///   thresholds is a range of speeds where a paused climb never resumes; the
+///   two fixes in a row, each eight metres from the last, are what guards
+///   against jitter.
+/// - `resumeWindow` equals `stopDelay`: two fixes close enough to keep a
+///   ride going are close enough to resume it.
+/// A tunnel longer than `stopDelay` still pauses, since no fix at all looks
+/// like a stop, and resumes on the second fix at its exit.
 ///
 /// A manual pause suspends the rule: a pause the rider chose is never undone
 /// by the bike rolling forward, and a manual resume starts the wait afresh.
@@ -23,18 +38,17 @@ nonisolated public struct AutoPauseRule: Equatable, Sendable {
     }
 
     /// Below this a fix is no proof of riding: 3,6 km/h, walking the bike.
+    /// At or above it a fix keeps the ride going, and counts towards resuming.
     public static let stoppedSpeed: Double = 1.0
     /// How long without a riding fix before the ride pauses.
-    public static let stopDelay: TimeInterval = 5
-    /// At or above this a fix counts towards resuming: 7,2 km/h.
-    public static let movingSpeed: Double = 2.0
-    /// How close the two fast fixes that resume the ride must be.
-    public static let resumeWindow: TimeInterval = 10
+    public static let stopDelay: TimeInterval = 15
+    /// How close the two riding fixes that resume the ride must be.
+    public static let resumeWindow: TimeInterval = stopDelay
 
     private enum Phase: Equatable, Sendable {
         /// Riding; the last fix that proved it.
         case riding(lastMoving: Date)
-        /// Paused by the rule; the fast fix just seen, if any.
+        /// Paused by the rule; the riding fix just seen, if any.
         case stopped(lastFast: Date?)
         /// Paused by the rider: the rule says nothing until `restart`.
         case suspended
@@ -60,7 +74,7 @@ nonisolated public struct AutoPauseRule: Equatable, Sendable {
             }
             return check(at: date)
         case .stopped(let lastFast):
-            guard speed >= Self.movingSpeed else {
+            guard speed >= Self.stoppedSpeed else {
                 phase = .stopped(lastFast: nil)
                 return nil
             }

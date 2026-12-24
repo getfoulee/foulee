@@ -19,7 +19,7 @@ Le vélo et la natation ne se mesurent pas comme la marche : pas de pas, une vit
 
 ### D2 — Une sortie à vélo se met en pause aux arrêts, sur la montre
 
-- La montre met la sortie en pause après **5 s sans point GPS à plus de 3,6 km/h**, et la reprend après **deux points à 7,2 km/h ou plus en moins de 10 s**. La pause passe par le même chemin que le bouton : HealthKit, le chronomètre et la détection s'arrêtent ensemble (#843).
+- La montre met la sortie en pause après **15 s sans point GPS à 3,6 km/h ou plus**, et la reprend après **deux points de suite à 3,6 km/h ou plus en moins de 15 s**. Le tracé garde un point tous les 8 m : à 4 km/h ils arrivent toutes les 7,2 s, et 15 s laissent une montée raide perdre un point sans se mettre en pause ; un seuil de reprise plus haut que le seuil d'arrêt empêchait une montée de reprendre (#1563). Un tunnel de plus de 15 s met encore la sortie en pause, et elle reprend au deuxième point à la sortie. La pause passe par le même chemin que le bouton : HealthKit, le chronomètre et la détection s'arrêtent ensemble (#843).
 - La vitesse vient des points GPS du tracé, pas de la classification `cycling` de CoreMotion, qui met une trentaine de secondes à changer d'avis : la durée d'un feu rouge. Le tracé ne garde un point que tous les 8 m, donc un cycliste arrêté n'en reçoit plus : la règle décide sur l'**absence** de mouvement, à chaque relevé de HealthKit.
 - **Une pause faite à la main l'emporte** : repartir ne la lève pas, et une reprise à la main relance l'attente.
 - La règle, `AutoPauseRule`, est pure dans FouleeDomain et testée sur macOS. Un sport l'active par la capacité `autoPause` de son descripteur (ADR 0018) : seul le vélo dehors l'a.
@@ -39,5 +39,5 @@ Le vélo et la natation ne se mesurent pas comme la marche : pas de pas, une vit
 ## Conséquences
 
 - **Ajouter un sport qui roule ou qui nage** reprend ces règles par son descripteur : `speedDisplay` pour les km/h ou le rythme au 100 m, `autoPause` pour les arrêts, `countsPoolLengths` pour le bassin.
-- **Ce qui ne se vérifie que dehors ou dans l'eau** : les seuils de la pause automatique sur route (`stopDelay`, `stoppedSpeed`, `movingSpeed`, premiers réglages à revoir), une sortie avec capteur de cadence, les longueurs comptées à ±1 sur 20 en piscine réelle.
+- **Ce qui ne se vérifie que dehors ou dans l'eau** : les seuils de la pause automatique sur route (`stopDelay`, `stoppedSpeed`, `resumeWindow`, premiers réglages à revoir), une sortie avec capteur de cadence, les longueurs comptées à ±1 sur 20 en piscine réelle.
 - **Reste ouvert** : la longueur de bassin sur Garmin (#846).

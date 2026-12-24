@@ -53,6 +53,7 @@ struct HydrationUndoTests {
             client.deleteWater = { deleted.set(deleted.value + [$0]) }
             client.todayWaterML = { 500 }
             $0.healthWater = client
+            $0.date = .constant(referenceNoon)
         } operation: {
             let store = HydrationStore()
             let undone = await store.undo(.init(sample: sample, milliliters: 250, previousDrinkAt: nil))
@@ -88,6 +89,7 @@ struct HydrationUndoTests {
             client.deleteWater = { deleted.set(deleted.value + [$0]) }
             client.todayWaterML = { 250 }
             $0.healthWater = client
+            $0.date = .constant(referenceNoon)
         } operation: {
             let store = HydrationStore()
             let done = await store.delete(glass)
