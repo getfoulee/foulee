@@ -143,6 +143,9 @@ extension WatchWorkoutStore {
         legChange = change
         await change.value
         legChange = nil
+        // A change detected meanwhile was kept whatever it led to: one back
+        // to the sport the leg now records is moot.
+        if pendingSplit?.activity == legActivity { pendingSplit = nil }
     }
 
     /// Every leg of the outing: those already saved, plus the one in flight —
@@ -169,56 +172,63 @@ extension WatchWorkoutStore {
     }
 
     /// Change the outing's sport at `boundary`: the engine saves the leg in
-    /// flight and opens the next one there (#730, ADR 0002 D7).
+    /// flight and opens the next one there (#730, ADR 0002 D7), each step
+    /// given up on after `saveDeadline` (ADR 0029, D3).
     ///
-    /// **A failure here never costs what came before.** Every finished leg is
-    /// already its own saved workout. A leg that will not close keeps its
-    /// builder, so « Terminer » can still finish it — and stays the leg in
-    /// flight, counted once (#1360); a next leg that will not
-    /// open leaves the outing going without measure, with the reason on
-    /// screen. Nothing but « Terminer » ends an outing: a failed split that
-    /// ended one cost a real sortie.
+    /// **A failure here never costs what came before, nor what comes after.**
+    /// The session of the leg before is over once the engine has tried to
+    /// close it, saved or not. A leg that was not saved keeps its builder
+    /// among `unsavedLegs`, which the end of the outing saves; it is counted
+    /// once, as a finished leg (#1360). A next leg that will not open leaves
+    /// the outing going without measure, with the reason on screen. Nothing
+    /// but « Terminer » ends an outing: a failed split that ended one cost a
+    /// real sortie.
     func splitLeg(to activity: SessionActivity, at boundary: Date) async {
         guard let handle = sessionHandle else { return }
+        // What the leg had paused before the change: a pause that lands
+        // while it is written belongs to the next leg.
+        let pausedBefore = legPausedDuration
         await stampClimb(on: handle, from: legStartedAt, to: boundary)
+        let wait = deadline
         let change = await engine.changeSport(
-            of: handle,
+            of: (handle, route.locations),
             at: boundary,
-            route: route.locations,
             to: (activity, OutingLeg(outingID: outingID, index: finishedLegs.count + 1)),
-            delegate: self
+            delegate: self,
+            expiringAfter: { await wait(Self.saveDeadline) }
         )
-        switch change {
-        case .notClosed(let error):
-            trap("fermeture de la jambe", as: .changeSport, error)
-            FouleeLog.session.error("jambe non fermée, la sortie continue")
-            // Not saved, so not finished (#1360): its builder still counts from
-            // the same start, and a copy among the saved legs counted it twice.
-            // The screen goes back to the sport it is still recording.
-            currentActivity = legActivity
-            refreshActivityTotals(at: date.now)
-        case .notOpened(let error):
-            finishedLegs.append(legInFlight(endingAt: boundary))
+        var closed = legInFlight(endingAt: boundary)
+        closed.pausedDuration = pausedBefore
+        closed.pausedSince = nil
+        finishedLegs.append(closed)
+        if let error = change.unsaved {
+            unsavedLegs.append(UnsavedLeg(handle: handle, end: boundary))
+            FouleeLog.session.error(
+                "jambe non enregistrée, gardée pour la fin : \(error.localizedDescription, privacy: .public)"
+            )
+        }
+        // The leg in flight is the new one before anything else is awaited
+        // (#1357): the new builder's readings are accepted from here, and
+        // with the closed leg still in flight as well as finished, the outing
+        // counted its time twice, a running stretch longer than its
+        // kilometre, said aloud.
+        legStartedAt = boundary
+        legActivity = activity
+        legIdentity = UUID()
+        currentLeg = .zero
+        // The new builder counts from the boundary (#1284).
+        paceEstimator = PaceEstimator(startingAt: boundary)
+        currentLegHeartRate = nil
+        switch change.next {
+        case .failure(let error):
             sessionHandle = nil
+            carryPause(to: nil, pausedBefore: pausedBefore)
             trap("ouverture de la jambe suivante", as: .record, error)
             FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
-        case .changed(let next):
-            finishedLegs.append(legInFlight(endingAt: boundary))
+        case .success(let next):
             sessionHandle = next
-            // The leg in flight is the new one before anything is awaited
-            // (#1357): the new builder's readings are accepted from here, and
-            // with the closed leg still in flight as well as saved, the outing
-            // counted its time twice — a running stretch longer than its
-            // kilometre, said aloud.
-            legStartedAt = boundary
-            legActivity = activity
-            legIdentity = UUID()
-            currentLeg = .zero
-            // The new builder counts from the boundary (#1284).
-            paceEstimator = PaceEstimator(startingAt: boundary)
-            currentLegHeartRate = nil
-            resetPause()
-            // Each leg is its own session, so each one has to be offered again —
+            carryPause(to: next, pausedBefore: pausedBefore)
+            // Each leg is its own session, so each one has to be offered again:
             // the mirror does not survive the session it was opened on (#277).
             await offerMirror(next.startMirroring)
             await mirrorSwitch()

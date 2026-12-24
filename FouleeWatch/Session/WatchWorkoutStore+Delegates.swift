@@ -170,7 +170,8 @@ extension WatchWorkoutStore {
         refreshActivityTotals(at: date.now)
         // Back to what the leg is already recording: whatever was queued is
         // moot, and no workout was created — which is the whole point of
-        // waiting.
-        pendingSplit = confirmed.activity == legActivity ? nil : confirmed
+        // waiting. Not while a change of sport is being written: the leg is
+        // about to record another sport, and `splitIfDue` settles it then.
+        pendingSplit = confirmed.activity == legActivity && legChange == nil ? nil : confirmed
     }
 }

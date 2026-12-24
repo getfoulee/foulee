@@ -1,3 +1,4 @@
+import FouleeHealth
 import Foundation
 
 /// Pause and resume an outing started on the wrist (issue #384).
@@ -56,6 +57,27 @@ extension WatchWorkoutStore {
         beginActivityDetection(from: legActivity)
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
+    }
+
+    /// Hands a pause that landed during a change of sport to the leg the
+    /// change opened: `next` is paused in HealthKit, and the leg's clock
+    /// stands still from the pause, or from its start if that came later.
+    /// A pause that also ended meanwhile is time the new leg leaves out, and
+    /// its resume started the detection from the closed leg's sport: it
+    /// starts over from the sport recorded now. Without a pause, the leg
+    /// starts with nothing paused.
+    func carryPause(to next: WorkoutSessionHandle?, pausedBefore: TimeInterval) {
+        legPausedDuration = max(0, legPausedDuration - pausedBefore)
+        if let since = pausedSince {
+            pausedSince = max(since, legStartedAt)
+            next?.pause()
+            // The screen names the sport the paused leg records (#1553).
+            currentActivity = legActivity
+            refreshActivityTotals(at: date.now)
+        } else if legPausedDuration > 0 {
+            beginActivityDetection(from: legActivity)
+            refreshActivityTotals(at: date.now)
+        }
     }
 
     /// A new leg, or a new outing, starts with nothing paused.

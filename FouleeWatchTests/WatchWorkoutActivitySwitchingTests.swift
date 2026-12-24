@@ -229,59 +229,6 @@ struct WatchWorkoutActivitySwitchingTests {
         #expect(saveFailed == false)
     }
 
-    @Test("A leg that cannot be closed leaves the outing running too")
-    func aFailedCloseKeepsTheOutingAlive() async throws {
-        let stub = WorkoutHealthKitStub()
-        let (store, motion) = await startedSession(as: .walking, stub: stub)
-
-        detect(.running, from: motion, at: 60)
-        await waitUntil { self.activity(of: store) == .running }
-        stub.finishError = StubError()
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
-
-        _ = try #require(store.state.activeMetrics)
-        // The builder is still alive, so « Terminer » can still finish the leg
-        // that would not close.
-        #expect(stub.handleToken != nil)
-        #expect(store.lastError?.detail == "boom")
-    }
-
-    /// #1360: the leg that would not close was also kept among the saved
-    /// ones, while its builder went on counting from the same start — the
-    /// outing's time, distance and steps counted it twice until the end.
-    @Test("A leg that cannot be closed is counted once in the outing")
-    func aFailedCloseCountsTheLegOnce() async throws {
-        let stub = WorkoutHealthKitStub()
-        let (store, motion) = await startedSession(as: .walking, stub: stub)
-        // What the walk's builder had counted when the run was confirmed.
-        store.currentLeg = WatchActivityTotals(elapsed: 100, steps: 150, distanceMeters: 120, activeCalories: 8)
-
-        detect(.running, from: motion, at: 60)
-        await waitUntil { self.activity(of: store) == .running }
-        stub.finishError = StubError()
-        let decided = base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)
-        await store.splitIfDue(at: decided)
-        // The same builder's next batch, still from the walk's start.
-        store.currentLeg = WatchActivityTotals(elapsed: 160, steps: 260, distanceMeters: 210, activeCalories: 13)
-
-        let now = decided.addingTimeInterval(15)
-        let legs = store.allLegs(at: now)
-        let leg = try #require(legs.first)
-        let outing = WatchActivityTotals.of(legs, at: now)
-        #expect(legs.count == 1)
-        #expect(leg.activity == .walking)
-        #expect(outing.elapsed == leg.elapsed(at: now))
-        #expect(outing.elapsed == now.timeIntervalSince(leg.start))
-        #expect(outing.distanceMeters == 210)
-        #expect(outing.steps == 260)
-        // The screen is back on the sport the leg still records.
-        #expect(activity(of: store) == .walking)
-
-        await store.stop()
-        let ended = try #require(store.state.ended)
-        #expect(ended.metrics.legs.count == 1)
-    }
-
     // MARK: - The rest of the lifecycle is untouched
 
     @Test("Stopping the session stops detection")

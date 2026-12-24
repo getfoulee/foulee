@@ -62,6 +62,8 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var mirrorOffer: Task<Void, Never>?
     /// The change of sport under way, which `stop()` lets end first (#1007).
     @ObservationIgnored var legChange: Task<Void, Never>?
+    /// The legs a change of sport ended without saving them (#1576).
+    @ObservationIgnored var unsavedLegs: [UnsavedLeg] = []
     /// A start under way, still asking Santé (#1073). Observed: « Démarrer »
     /// says « Démarrage… » and the sport picker stays until it ends (#1322).
     var isStarting = false
@@ -223,44 +225,47 @@ final class WatchWorkoutStore: NSObject {
         let end = date.now
         let metrics = closeOuting(live, at: end)
         state = .ended(metrics, saveFailed: false)
-        // No session left is a real state since a failed split stopped ending
-        // the outing: every leg before it is already saved.
-        guard let handle = sessionHandle else { return }
-        // The phone's word that the outing is over (#278), beside the leg's
-        // last writes (#1325), and before the teardown: sending needs a live session.
-        let told = Task { [metrics] in await mirrorNow(metrics, at: end, isEnded: true) }
-        await writeClosing(on: handle)
-        await told.value
         let locations = route.locations
         let saved = await runOrTrap("enregistrement de la séance", as: .save) {
-            try await bounded(Self.saveDeadline) {
-                try await handle.finish(at: end, route: locations)
+            // No session left is a real state since a failed split stopped
+            // ending the outing.
+            if let handle = sessionHandle {
+                // The phone's word that the outing is over (#278), beside the leg's
+                // last writes (#1325), and before the teardown: sending needs a live session.
+                let told = Task { [metrics] in await mirrorNow(metrics, at: end, isEnded: true) }
+                await writeClosing(on: handle)
+                await told.value
+                try await bounded(Self.saveDeadline) { try await handle.finish(at: end, route: locations) }
+                sessionHandle = nil
             }
+            try await saveUnsavedLegs(route: locations)
             return true as Bool
         }
         state = .ended(metrics, saveFailed: saved != true)
-        if saved == true { sessionHandle = nil }
     }
 
     /// Second attempt at saving, after a failed `stop()` or a session that
     /// died by itself. Collection may already be over, only finish is always
     /// retried; the leg ends when the outing did, not at the retry (#1575).
+    /// The legs a change of sport left unsaved are tried again with it.
     func retrySave() async {
-        guard case .ended(let metrics, saveFailed: true) = state, let handle = sessionHandle, !isRetrying else { return }
+        guard case .ended(let metrics, saveFailed: true) = state, !isRetrying,
+              sessionHandle != nil || !unsavedLegs.isEmpty
+        else { return }
         isRetrying = true
         defer { isRetrying = false }
         let locations = route.locations
         let end = closing?.end ?? date.now
-        await writeClosing(on: handle)
         let saved = await runOrTrap("nouvel essai d'enregistrement", as: .save) {
-            if handle.collectionEndDate() == nil {
-                try await bounded(Self.saveDeadline) { try await handle.endCollection(end) }
+            if let handle = sessionHandle {
+                await writeClosing(on: handle)
+                try await bounded(Self.saveDeadline) { try await handle.finishEnded(at: end, route: locations) }
+                sessionHandle = nil
             }
-            try await bounded(Self.saveDeadline) { try await handle.finishWorkout(locations) }
+            try await saveUnsavedLegs(route: locations)
             return true as Bool
         }
         guard saved == true else { return }
-        sessionHandle = nil
         lastError = nil
         state = .ended(metrics, saveFailed: false)
     }
@@ -272,6 +277,7 @@ final class WatchWorkoutStore: NSObject {
         traces.finish()
         route.reset()
         sessionHandle = nil
+        unsavedLegs = []
         closing = nil
         finishedLegs = []
         pendingSplit = nil
