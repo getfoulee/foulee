@@ -48,6 +48,33 @@ struct TodayStoreMetricsFailureTests {
         }
     }
 
+    @Test("The counters keep the date of their last read when a pass cannot read them")
+    func countersAreDatedByTheirRead() async throws {
+        let failing = LockedRef(false)
+        let earlier = referenceNoon.addingTimeInterval(-3 * 3_600)
+        var stored = Self.storedToday()
+        stored.writtenAt = earlier
+        try await withDependencies {
+            $0.date = .constant(referenceNoon)
+            $0.healthMetrics.todayMetrics = {
+                if failing.value { throw MetricsDown() }
+                return HealthMetrics(steps: 5_400, distanceKm: 4.2, activeMinutes: 40, activeCalories: 210)
+            }
+        } operation: {
+            let store = try StreakTestSupport.everyDayStore()
+            await store.refresh()
+            // Read at noon: « Il y a » counts from noon.
+            #expect(try #require(store.widgetPublication(stored: stored)).snapshot.writtenAt == referenceNoon)
+
+            failing.set(true)
+            await store.refresh()
+            // Santé locked: the stored counters, and the date they were read.
+            let carried = try #require(store.widgetPublication(stored: stored)).snapshot
+            #expect(carried.steps == 4_200)
+            #expect(carried.writtenAt == earlier)
+        }
+    }
+
     @Test("A failing metrics read keeps today's figures and does not close the ring twice")
     func failedMetricsKeepsTodaysFigures() async throws {
         let failing = LockedRef(false)

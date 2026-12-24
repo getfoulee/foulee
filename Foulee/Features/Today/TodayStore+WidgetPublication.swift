@@ -30,7 +30,8 @@ extension TodayStore {
             watchFloor: garmin.today,
             walkFloor: walk.floor,
             // The store's own clock, as everywhere else in this pass (#1075).
-            day: Calendar.current.startOfDay(for: date.now)
+            day: Calendar.current.startOfDay(for: date.now),
+            now: date.now
         )
         let payload = WatchSyncPayload(
             streak: snapshot.streak,

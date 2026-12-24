@@ -39,6 +39,20 @@ struct SessionNoticeTests {
         #expect(register.entries.first?.angle == .record)
     }
 
+    @Test("With the figures hidden, the notice names the session and nothing else")
+    func hiddenFigures() throws {
+        let history = [walk(on: day(1, hour: 9), km: 4), walk(on: day(5, hour: 9), km: 5), walk(on: day(8, hour: 9), km: 6)]
+        let today = walk(on: day(22, hour: 9), km: 8.4)
+        var register = SessionAnnouncements(since: day(1, hour: 0))
+        let notice = try #require(
+            register.notices(for: history + [today], hidesFigures: true, now: today.endedAt, calendar: calendar).first
+        )
+        #expect(notice.title == "Marche enregistrée")
+        #expect(notice.body == "Le détail t'attend dans Foulée.")
+        // The register still keeps the angle it would have told.
+        #expect(register.entries.first?.angle == .record)
+    }
+
     @Test("The next outing avoids what the last one said")
     func avoidsLastAngle() throws {
         // Usually 10'40"/km, once 9'40": 10'00" is better than usual, not a record.

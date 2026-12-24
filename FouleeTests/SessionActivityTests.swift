@@ -88,13 +88,13 @@ struct SessionActivityTests {
 
     @Test("One title per activity, the one the Lock Screen reads")
     func sessionTitleIsTheOneSpelling() {
-        // Read, through `WalkActivityAttributes.title(isPaused:)`, by the Live
+        // Read, through `SessionActivityAttributes.title(isPaused:)`, by the Live
         // Activity's row (#222's one-voice rule). The live screen has said
         // « Sortie en cours » since #1418, as the mirrored one does.
         #expect(SessionActivity.walking.sessionTitle == "Ta marche")
         #expect(SessionActivity.running.sessionTitle == "Ta course")
         #expect(
-            WalkActivityAttributes(goalMinutes: 20, activity: .running).title(isPaused: false)
+            SessionActivityAttributes(goalMinutes: 20, activity: .running).title(isPaused: false)
                 == SessionActivity.running.sessionTitle
         )
     }

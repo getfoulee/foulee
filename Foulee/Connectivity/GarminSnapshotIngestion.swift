@@ -147,7 +147,7 @@ nonisolated enum GarminSnapshotIngestion {
         let after = SharedStore.read()
         let now = Date.now
         guard shouldReloadWidgets(
-            countersMoved: before?.counters != after?.counters,
+            countersMoved: WidgetSnapshot.countersMoved(from: before, to: after),
             lastReloadAt: lastReloadAt(now: now),
             now: now
         ) else {

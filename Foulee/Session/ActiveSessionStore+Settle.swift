@@ -110,8 +110,9 @@ extension ActiveSessionStore {
         )
     }
 
-    // Counters only move on event pushes; past this the system greys the
-    // content out as stale (the clock keeps ticking regardless).
+    // Counters only move on event pushes; past this the activity is stale
+    // and draws itself as such (`SessionLiveActivity`), while the system
+    // keeps the clock ticking.
     func nextStaleDate() -> Date {
         date.now.addingTimeInterval(10 * 60)
     }

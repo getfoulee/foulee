@@ -5,19 +5,26 @@ import SwiftUI
 import Testing
 import WidgetKit
 
-/// The widgets as drawn (#728): the Home Screen sizes light, dark and at
-/// Dynamic Type XXL, the Lock Screen ones once. Outside WidgetKit a view
-/// cannot read its family, so it is handed through `drawnWidgetFamily`.
+/// Outside the suites of this folder, which a system without references
+/// skips whole.
+@Test("This iOS has snapshot references")
+func snapshotReferencesExist() {
+    Snapshot.requireReferences()
+}
+
+/// The widgets as drawn (#728): the Home Screen sizes at the default text size
+/// and at Dynamic Type XXL, the Lock Screen ones once. Outside WidgetKit a
+/// view cannot read its family, so it is handed through `drawnWidgetFamily`.
 @MainActor
 @Suite("Widget snapshots", .enabled(if: Snapshot.isComparable(), "No widget references for this iOS: run with SNAPSHOT_RECORD=1"))
 struct WidgetSnapshotTests {
     /// A fixed day for every figure that is not a « Il y a » stamp, on the hour.
     private let day = Date(timeIntervalSinceReferenceDate: 819_000_000)
     /// The « Il y a » stamp is a `.relative` text the system resolves against
-    /// its own clock when it draws, whatever a test injects: read the moment
-    /// before, it says « Il y a 0 s » (or « 1 s », one glyph, well inside the
-    /// tolerance) on every run.
-    private let fetchedAt = Date.now // swiftlint:disable:this real_clock_in_tests
+    /// its own clock when it draws, whatever a test injects. Taken 2 h 14 min
+    /// and 30 s before, it reads the same for the half minute a test has to
+    /// draw, where one taken now read « 0 s » or « 1 s » from run to run.
+    private let measuredAt = Date.now.addingTimeInterval(-(2 * 3_600 + 14 * 60 + 30)) // swiftlint:disable:this real_clock_in_tests
 
     /// The size of each family drawn, in points, as on a 6.1" iPhone.
     private static func size(of family: WidgetFamily) -> CGSize {
@@ -69,6 +76,16 @@ struct WidgetSnapshotTests {
         try check(StreakWidgetView(entry: entry), "streak", .systemMedium, look: look)
     }
 
+    /// A snapshot written before yesterday: no figure, « Ouvre Foulée ».
+    @Test(
+        "Série, a streak nothing vouches for",
+        arguments: [WidgetFamily.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+    )
+    func streakUnknown(_ family: WidgetFamily) throws {
+        let entry = StreakEntry(date: day, streak: 0, isKnown: false)
+        try check(StreakWidgetView(entry: entry), "streak-unknown", family, look: .light)
+    }
+
     @Test("Hydratation", arguments: Snapshot.Look.all)
     func hydration(_ look: Snapshot.Look) throws {
         let entry = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)
@@ -85,27 +102,50 @@ struct WidgetSnapshotTests {
             walkWindowMinutes: Calendar.current.component(.hour, from: day) * 60 + 60,
             weatherText: "8° · Pluie",
             weatherSky: .rain,
-            startActivity: .walking
+            startActivity: .walking,
+            writtenAt: measuredAt,
+            weatherAt: day.addingTimeInterval(-600)
         )
-        try check(DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot, fetchedAt: fetchedAt)), "day", .systemMedium, look: look)
+        try check(DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot)), "day", .systemMedium, look: look)
     }
 
+    /// Three hours after the forecast was written: the slot alone, and no
+    /// « Il y a » under figures whose date nobody recorded.
+    @Test("Ta journée, a forecast grown old")
+    func dayWidgetOldWeather() throws {
+        let snapshot = WidgetSnapshot(
+            steps: 4_218, stepsGoal: 6_000, minutes: 14, minutesGoal: 20,
+            distanceKm: 3.1, calories: 180, streak: 12,
+            walkWindowMinutes: Calendar.current.component(.hour, from: day) * 60 + 60,
+            weatherText: "8° · Pluie",
+            weatherSky: .rain,
+            startActivity: .walking,
+            weatherAt: day.addingTimeInterval(-3 * 3_600)
+        )
+        try check(DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot)), "day-old-weather", .systemMedium, look: .light)
+    }
+
+    /// « Bravo » over the buttons, which stay: a second outing and a glass
+    /// of water remain possible.
     @Test("Ta journée, the goal met")
     func dayWidgetDone() throws {
         let snapshot = WidgetSnapshot(
             steps: 7_480, stepsGoal: 6_000, minutes: 32, minutesGoal: 20,
-            distanceKm: 5.4, calories: 310, streak: 12
+            distanceKm: 5.4, calories: 310, streak: 12,
+            hydrationEnabled: true,
+            startActivity: .walking,
+            writtenAt: measuredAt
         )
-        let view = DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot, fetchedAt: fetchedAt))
+        let view = DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot))
         try check(view, "day-done", .systemMedium, look: .light)
     }
 
     private var statEntry: StatEntry {
-        StatEntry(date: day, metric: .steps, value: 8_240, goal: 10_000, fetchedAt: fetchedAt)
+        StatEntry(date: day, metric: .steps, value: 8_240, goal: 10_000, measuredAt: measuredAt)
     }
 
     private var todayEntry: TodayEntry {
-        TodayEntry(date: day, steps: 4_218, stepsGoal: 6_000, minutes: 14, minutesGoal: 20, fetchedAt: fetchedAt)
+        TodayEntry(date: day, steps: 4_218, stepsGoal: 6_000, minutes: 14, minutesGoal: 20, measuredAt: measuredAt)
     }
 }
 

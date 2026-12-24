@@ -24,14 +24,14 @@ import WidgetKit
 /// widgets, the clock and figures in DM Sans, a pause in Soleil, the minutes
 /// left in Piste.
 ///
-/// Generic over the attributes type: `SessionActivityAttributes` for every new
-/// activity, `WalkActivityAttributes` for one left running by a build before
-/// #732, drawn the same way.
-struct SessionLiveActivity<Attributes: ActivityAttributes & SessionActivityContent>: Widget
-where Attributes.ContentState == SessionActivityState {
+/// Past its `staleDate` (ten minutes without a word from the app: killed, or
+/// the watch out of reach) the activity says so: the clock and the figures
+/// dim, « Pause » goes, since nothing may be there to take it, and « Ouvre
+/// Foulée » takes its place. The system does none of this by itself.
+struct SessionLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: Attributes.self) { context in
-            SessionActivityContentView(state: context.state, attributes: context.attributes)
+        ActivityConfiguration(for: SessionActivityAttributes.self) { context in
+            SessionActivityContentView(state: context.state, attributes: context.attributes, isStale: context.isStale)
                 .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
                 .activityBackgroundTint(FouleeColor.inkSurface)
         } dynamicIsland: { context in
@@ -45,25 +45,27 @@ where Attributes.ContentState == SessionActivityState {
                             .foregroundStyle(context.attributes.glyphTint(isPaused: context.state.isPaused))
                     }
                     .onInk()
+                    .dimmed(whenStale: context.isStale)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     ExpandedSessionFigures(state: context.state, attributes: context.attributes)
                         .lockScreenFigure()
                         .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
+                        .dimmed(whenStale: context.isStale)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
                         ExpandedSessionCells(state: context.state, attributes: context.attributes)
                             .environment(\.hidesFiguresWhenLocked, context.attributes.hidesFiguresWhenLocked)
-                        if context.attributes.offersPause {
-                            OutingPauseButton(isPaused: context.state.isPaused)
-                        }
+                            .dimmed(whenStale: context.isStale)
+                        SessionTrailingControl(state: context.state, attributes: context.attributes, isStale: context.isStale)
                     }
                 }
             } compactLeading: {
                 sessionGlyph(context)
             } compactTrailing: {
                 CompactSessionClock(state: context.state)
+                    .dimmed(whenStale: context.isStale)
             } minimal: {
                 sessionGlyph(context)
             }
@@ -74,7 +76,7 @@ where Attributes.ContentState == SessionActivityState {
 
     /// The activity's glyph, or pause, named for VoiceOver by the session's
     /// title: « Ta marche », « Ta course · En pause » (issue #601).
-    private func sessionGlyph(_ context: ActivityViewContext<Attributes>) -> some View {
+    private func sessionGlyph(_ context: ActivityViewContext<SessionActivityAttributes>) -> some View {
         Image(systemName: context.state.isPaused ? FouleeIcon.pause : context.attributes.glyph)
             .foregroundStyle(context.attributes.glyphTint(isPaused: context.state.isPaused))
             .onInk()
@@ -86,7 +88,7 @@ where Attributes.ContentState == SessionActivityState {
 /// run's pace, a ride's speed or the climb under it.
 struct ExpandedSessionFigures: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 1) {
@@ -131,7 +133,7 @@ struct ExpandedSessionFigures: View {
 /// goal's countdown.
 struct ExpandedSessionCells: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
 
     var body: some View {
         HStack {
@@ -175,18 +177,17 @@ struct ExpandedSessionCells: View {
 
 struct LockScreenView: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
+    var isStale = false
     @Environment(\.redactionReasons) private var redactionReasons
 
     private var progress: Double { attributes.goalProgress(state) }
 
     var body: some View {
         HStack(spacing: 12) {
-            row
+            row.dimmed(whenStale: isStale)
             // Its own element, outside the row read as one (#1317).
-            if attributes.offersPause {
-                OutingPauseButton(isPaused: state.isPaused)
-            }
+            SessionTrailingControl(state: state, attributes: attributes, isStale: isStale)
         }
         .onInk()
     }
@@ -198,7 +199,7 @@ struct LockScreenView: View {
                 Label(
                     // « Ta marche » / « Ta course », « Ta sortie » for an
                     // outing the app cannot name — spelled in
-                    // `SessionActivityContent` so the Dynamic Island above
+                    // `SessionActivityAttributes` so the Dynamic Island above
                     // draws the same figure this row does.
                     attributes.title(isPaused: state.isPaused),
                     systemImage: state.isPaused ? FouleeIcon.pause : attributes.glyph
@@ -279,16 +280,40 @@ struct LockScreenView: View {
     }
 }
 
+/// Beside the figures: « Pause » or « Reprendre » for an outing that takes
+/// them (#1317), « Ouvre Foulée » for a stale one, whose figures stopped
+/// coming and whose button may reach nothing.
+struct SessionTrailingControl: View {
+    let state: SessionActivityState
+    let attributes: SessionActivityAttributes
+    let isStale: Bool
+
+    var body: some View {
+        if isStale {
+            Text("Ouvre Foulée")
+                .font(FouleeFont.footnote.weight(.semibold))
+                .foregroundStyle(FouleeColor.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .frame(width: 64)
+                .onInk()
+        } else if attributes.offersPause {
+            OutingPauseButton(isPaused: state.isPaused)
+        }
+    }
+}
+
 extension RedactionReasons {
     /// Whether the outing's figures give way to its clock alone (#717): the
     /// user turned on « Masquer les chiffres » and the system is drawing the
     /// locked, privacy-redacted Live Activity.
-    func hidesFigures(of attributes: any SessionActivityContent) -> Bool {
+    func hidesFigures(of attributes: SessionActivityAttributes) -> Bool {
         attributes.hidesFiguresWhenLocked && contains(.privacy)
     }
 }
 
-extension SessionActivityContent {
+extension SessionActivityAttributes {
     /// The glyph's and the title's colour: Soleil on a pause, as on the
     /// outing's own Pause button (#1421), the sport's colour otherwise (#1214),
     /// Piste for an outing the app cannot name.
@@ -303,6 +328,12 @@ extension View {
     /// shades, Ivoire for `ink`, whatever the iPhone's appearance.
     func onInk() -> some View {
         environment(\.colorScheme, .dark)
+    }
+
+    /// The clock and the figures of a stale activity, drawn back: they are
+    /// the last ones told, not the outing as it stands.
+    func dimmed(whenStale isStale: Bool) -> some View {
+        opacity(isStale ? 0.45 : 1)
     }
 
     /// The session clock for VoiceOver (issue #601): « 18:24 » is read as a

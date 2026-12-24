@@ -10,7 +10,8 @@ import WidgetKit
 /// rings and when they were read, what is left of the day's minutes with the
 /// window and the weather the home's top card gives, then « Démarrer » — the
 /// Control Center's intent (#606) — and a glass of water when hydration is
-/// on. Once the goal is met: « Bravo », the minutes and the streak, no button.
+/// on. Once the goal is met: « Bravo », the minutes and the streak, over the
+/// same buttons, since a second outing and a glass stay possible.
 struct DayWidget: Widget {
     static let kind = WidgetKind.day
 
@@ -29,19 +30,19 @@ struct DayWidget: Widget {
 nonisolated struct DayEntry: TimelineEntry, Sendable {
     let date: Date
     let snapshot: WidgetSnapshot
-    let fetchedAt: Date
 }
 
 /// The snapshot the app writes with Santé's live counters over it, as the
 /// neighbouring widgets read it, so two of them side by side agree. One entry
-/// a quarter of an hour so the window's countdown moves.
+/// a quarter of an hour so the window's countdown moves and a forecast grown
+/// old leaves.
 nonisolated struct DayProvider: TimelineProvider {
     func placeholder(in context: Context) -> DayEntry {
-        DayEntry(date: .now, snapshot: .placeholder, fetchedAt: .now)
+        DayEntry(date: .now, snapshot: .placeholder)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) {
-        completion(DayEntry(date: .now, snapshot: (SharedStore.read() ?? .placeholder).zeroedIfStale(), fetchedAt: .now))
+        completion(DayEntry(date: .now, snapshot: (SharedStore.read() ?? .placeholder).zeroedIfStale()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
@@ -50,7 +51,7 @@ nonisolated struct DayProvider: TimelineProvider {
             let snapshot = await WidgetLiveMetrics.freshSnapshot()
             let timeline = CountersTimeline.make(now: .now, snapshot: snapshot, every: 15 * 60)
             box.value(Timeline(
-                entries: timeline.slots.map { DayEntry(date: $0.date, snapshot: $0.value, fetchedAt: $0.fetchedAt) },
+                entries: timeline.slots.map { DayEntry(date: $0.date, snapshot: $0.value) },
                 policy: .after(timeline.reloadAt)
             ))
         }
@@ -63,19 +64,21 @@ struct DayWidgetView: View {
     private var snapshot: WidgetSnapshot { entry.snapshot }
     private var minutesLeft: Int { max(snapshot.minutesGoal - snapshot.minutes, 0) }
     private var isGoalMet: Bool { snapshot.minutesGoal > 0 && minutesLeft == 0 }
+    /// The forecast while it is young enough to describe the sky.
+    private var weather: (text: String, sky: WeatherSky?)? { snapshot.currentWeather(at: entry.date) }
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(spacing: 6) {
                 rings
                     .frame(width: 76, height: 76)
-                FreshnessStamp(fetchedAt: entry.fetchedAt)
+                FreshnessStamp(measuredAt: snapshot.writtenAt)
                     .foregroundStyle(FouleeColor.secondaryText)
             }
             VStack(alignment: .leading, spacing: 6) {
                 summary
                 Spacer(minLength: 0)
-                if !isGoalMet { buttons }
+                buttons
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -114,7 +117,7 @@ struct DayWidgetView: View {
                         .foregroundStyle(FouleeColor.secondaryText)
                         .lockScreenFigure()
                 }
-            } else if departure != nil || snapshot.weatherText != nil {
+            } else if departure != nil || weather != nil {
                 detail
                     .font(FouleeFont.caption)
                     .foregroundStyle(FouleeColor.secondaryText)
@@ -129,15 +132,15 @@ struct DayWidgetView: View {
     private var detail: some View {
         HStack(spacing: 4) {
             if let departure {
-                Text(verbatim: snapshot.weatherText == nil ? departure : "\(departure) ·")
+                Text(verbatim: weather == nil ? departure : "\(departure) ·")
                     .layoutPriority(1)
             }
-            if let weather = snapshot.weatherText {
-                if let sky = snapshot.weatherSky {
+            if let weather {
+                if let sky = weather.sky {
                     Image(systemName: sky.glyph)
                         .accessibilityHidden(true)
                 }
-                Text(weather)
+                Text(weather.text)
             }
         }
     }

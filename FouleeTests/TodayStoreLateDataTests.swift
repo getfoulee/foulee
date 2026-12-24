@@ -20,15 +20,12 @@ import Testing
 /// complication can show a pre-repair streak until the app next comes to the
 /// foreground — filed as issue #194, deliberately out of scope here.
 ///
-/// **Freshness UX (#182 work item 3) — audited, not addressed.** `FreshnessStamp`
-/// renders `Text(fetchedAt, style: .relative)` where `fetchedAt` is the instant
-/// the *widget timeline* was built, not the instant Santé last received data.
-/// For a Garmin user whose last burst landed yesterday, the stamp still reads
-/// "MAJ 3 min" over stale-zeroed counters — honest about the render, silent
-/// about the data. Fixing it needs a "data as of" instant on `WidgetSnapshot`
-/// (which today only carries a day-granularity `day` stamp) plus the "Ouvre
-/// Garmin Connect pour synchroniser" hint — both UI work owned by #185, so this
-/// tests-only branch records the finding rather than acting on it.
+/// **Freshness UX (#182 work item 3).** `FreshnessStamp` counts from
+/// `WidgetSnapshot.writtenAt`, the instant the counters were last read from
+/// Santé, not the instant the widget's timeline was built. What it still does
+/// not say is when Santé itself last received data: for a Garmin user whose
+/// last burst landed yesterday, a read made three minutes ago reads « Il y a
+/// 3 min » over counters Santé holds as zero.
 @Suite("TodayStore late-arriving data")
 struct TodayStoreLateDataTests {
     @Test("Yesterday's late minutes repair a streak already extended by today")

@@ -11,7 +11,10 @@ import WidgetKit
 /// Wires its own `StreakSnapshotProvider` (the Watch target has a separate
 /// `StreakProvider` reading `WatchSyncStore`). Both read a value the app
 /// pushes, with a reload, whenever it changes: their own timeline only wakes
-/// them at midnight, when the day turns (#1482).
+/// them at midnight, when the day turns (#1482). The streak is checked against
+/// that day: a snapshot written before yesterday says nothing of it, and the
+/// widget then draws « – » and « Ouvre Foulée » rather than a figure a missed
+/// day may have ended.
 /// Reads the current streak from the snapshot the app writes to the app group
 /// (no HealthKit in the widget, so it still works while the phone is locked).
 nonisolated struct StreakSnapshotProvider: TimelineProvider {
@@ -26,12 +29,15 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
     }
 
     private func entry() -> StreakEntry {
-        let snapshot = SharedStore.read()
+        // No snapshot yet is a new install: a streak of 0, known.
+        guard let snapshot = SharedStore.read() else { return StreakEntry(date: .now, streak: 0) }
+        let streak = snapshot.knownStreak()
         return StreakEntry(
             date: .now,
-            streak: snapshot?.streak ?? 0,
-            activityMode: snapshot?.activityMode ?? .walking,
-            isAtLeast: snapshot?.streakIsAtLeast ?? false
+            streak: streak ?? 0,
+            activityMode: snapshot.activityMode,
+            isAtLeast: snapshot.streakIsAtLeast,
+            isKnown: streak != nil
         )
     }
 }
@@ -99,7 +105,12 @@ struct StreakWidgetView: View {
 
     /// « 12 jours d'affilée » (issue #601): the flame, the bare « 12 » and « j »
     /// were three elements, and « j » is read as a letter.
-    private var spokenStreak: Text { Text(entry.spokenText) }
+    private var spokenStreak: Text {
+        entry.isKnown ? Text(entry.spokenText) : Text("Série à vérifier, ouvre Foulée")
+    }
+
+    /// « 12 », or « – » for a streak nothing vouches for.
+    private var figure: String { entry.isKnown ? entry.figure : "–" }
 
     // MARK: - Lock Screen (accessory families)
 
@@ -109,7 +120,7 @@ struct StreakWidgetView: View {
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
-            Text(verbatim: entry.figure)
+            Text(verbatim: figure)
                 .font(FouleeFont.numeric(size: 22))
                 .lockScreenFigure()
             Text("j")
@@ -125,10 +136,10 @@ struct StreakWidgetView: View {
                 .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
             VStack(alignment: .leading, spacing: 0) {
-                Text(entry.daysText)
+                Text(entry.isKnown ? entry.daysText : figure)
                     .font(FouleeFont.numeric(size: 18))
                     .lockScreenFigure()
-                Text("d'affilée · Foulée")
+                (entry.isKnown ? Text("d'affilée · Foulée") : Text("Ouvre Foulée"))
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -136,7 +147,7 @@ struct StreakWidgetView: View {
     }
 
     private var accessoryInlineView: some View {
-        Label(entry.inARowText, systemImage: FouleeIcon.flame)
+        Label(entry.isKnown ? entry.inARowText : String(localized: "Ouvre Foulée"), systemImage: FouleeIcon.flame)
             .lockScreenFigure()
     }
 
@@ -156,7 +167,7 @@ struct StreakWidgetView: View {
             }
             Spacer(minLength: 4)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: entry.figure)
+                Text(verbatim: figure)
                     .font(FouleeFont.numeric(size: 56))
                     .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
@@ -177,7 +188,7 @@ struct StreakWidgetView: View {
                     .foregroundStyle(FouleeColor.flame)
                     .widgetAccentable()
                 Spacer(minLength: 0)
-                Text(verbatim: entry.figure)
+                Text(verbatim: figure)
                     .font(FouleeFont.numeric(size: 56))
                     .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
@@ -211,11 +222,13 @@ struct StreakWidgetView: View {
     /// Under the big figure, which it does not repeat: a catalog plural must
     /// show its number, hence two strings.
     private var daysInARow: LocalizedStringResource {
-        entry.streak == 1 ? "jour d'affilée" : "jours d'affilée"
+        guard entry.isKnown else { return "Ouvre Foulée" }
+        return entry.streak == 1 ? "jour d'affilée" : "jours d'affilée"
     }
 
     private var streakCopy: LocalizedStringResource {
-        switch entry.streak {
+        guard entry.isKnown else { return "Ta série se recompte à l'ouverture." }
+        return switch entry.streak {
         case 0: "C'est l'occasion de démarrer une suite de jours."
         case 1...4: "Continue, le rythme se prend."
         case 5...13: "Belle constance — garde le cap."

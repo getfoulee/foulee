@@ -47,9 +47,10 @@ nonisolated struct HydrationProvider: TimelineProvider {
         // Live HealthKit when unlocked, snapshot fallback when locked. Water
         // also pushes instantly via background delivery; this daytime cadence
         // keeps the ring fresh between drinks without burning the budget.
+        // The water alone: this widget draws no other counter.
         let box = UncheckedSendableBox(completion)
         Task {
-            let snapshot = await WidgetLiveMetrics.freshSnapshot()
+            let snapshot = await WidgetLiveMetrics.freshWater()
             let timeline = CountersTimeline.make(now: .now, snapshot: snapshot)
             box.value(Timeline(
                 entries: timeline.slots.map { slot in

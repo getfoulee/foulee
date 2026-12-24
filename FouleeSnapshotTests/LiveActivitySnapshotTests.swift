@@ -20,6 +20,7 @@ struct LiveActivitySnapshotTests {
     private static let expandedTrailing = CGSize(width: 120, height: 64)
     private static let expandedBottom = CGSize(width: 340, height: 64)
     private static let compact = CGSize(width: 126, height: 36)
+    private static let small = CGSize(width: 180, height: 70)
 
     private static let start = Date(timeIntervalSinceReferenceDate: 819_000_000)
 
@@ -58,6 +59,37 @@ struct LiveActivitySnapshotTests {
         pausable.offersPause = true
         let view = LockScreenView(state: walk, attributes: pausable).padding(14)
         try Snapshot.check(banner(view), named: "lockscreen-pause-button", size: Self.lockScreen, look: look)
+    }
+
+    /// Ten minutes without a word from the app: the row drawn back, no
+    /// button, « Ouvre Foulée » in its place. Drawn on the paused state like
+    /// every picture here, for its frozen clock, though a paused outing
+    /// never goes stale.
+    @Test("Lock Screen, a stale walk", arguments: [Snapshot.Look.light, .largeText])
+    func lockScreenStale(_ look: Snapshot.Look) throws {
+        var pausable = attributes
+        pausable.offersPause = true
+        let view = LockScreenView(state: walk, attributes: pausable, isStale: true).padding(14)
+        try Snapshot.check(banner(view), named: "lockscreen-stale", size: Self.lockScreen, look: look)
+    }
+
+    @Test("Expanded Dynamic Island, stale")
+    func expandedStale() throws {
+        var pausable = attributes
+        pausable.offersPause = true
+        let view = HStack {
+            ExpandedSessionCells(state: walk, attributes: pausable).dimmed(whenStale: true)
+            SessionTrailingControl(state: walk, attributes: pausable, isStale: true)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
+        try Snapshot.check(view, named: "island-expanded-bottom-stale", size: Self.expandedBottom, look: .dark)
+    }
+
+    @Test("Smart Stack and CarPlay, stale")
+    func smallStale() throws {
+        let view = SmallSessionView(state: walk, attributes: attributes, isStale: true)
+        try Snapshot.check(banner(view), named: "small-stale", size: Self.small, look: .light)
     }
 
     @Test("Lock Screen, a sport without a distance")

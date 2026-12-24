@@ -20,6 +20,12 @@ import Testing
         #expect(WidgetRefresh.nextRefresh(after: date(14, 0), calendar: calendar) == date(14, 20))
     }
 
+    @Test func relevanceIsHigherInsideTheDaytimeWindow() {
+        let daytime = WidgetRefresh.relevanceScore(at: date(12, 0), calendar: calendar)
+        let night = WidgetRefresh.relevanceScore(at: date(23, 0), calendar: calendar)
+        #expect(daytime > night)
+    }
+
     /// Under the ~40 reloads a day WidgetKit grants (#787).
     @Test func daytimeFitsTheBudget() {
         let hours = WidgetRefresh.windowEndHour - WidgetRefresh.windowStartHour

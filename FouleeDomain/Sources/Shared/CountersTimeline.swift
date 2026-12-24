@@ -9,9 +9,6 @@ nonisolated public struct CountersTimeline<Value: Sendable>: Sendable {
     nonisolated public struct Slot: Sendable {
         public let date: Date
         public let value: Value
-        /// When the value was read: `now` before midnight, midnight from then
-        /// on, since a zeroed day needs no read.
-        public let fetchedAt: Date
     }
 
     /// In date order. The first is dated `now`; one is always dated the next
@@ -36,27 +33,12 @@ nonisolated public struct CountersTimeline<Value: Sendable>: Sendable {
         if let spacing, spacing > 0 {
             dates += stride(from: now.addingTimeInterval(spacing), to: min(reloadAt, midnight), by: spacing)
         }
-        return assembled(
-            today: dates.map { ($0, today) }, fetchedAt: now,
-            reset: reset, midnight: midnight, every: spacing, reloadAt: reloadAt
-        )
-    }
-
-    private static func assembled(
-        today: [(date: Date, value: Value)],
-        fetchedAt: Date,
-        reset: Value,
-        midnight: Date,
-        every spacing: TimeInterval? = nil,
-        reloadAt: Date
-    ) -> CountersTimeline {
         var resetDates = [midnight]
         if let spacing, spacing > 0 {
             resetDates += stride(from: midnight.addingTimeInterval(spacing), to: reloadAt, by: spacing)
         }
         return CountersTimeline(
-            slots: today.map { Slot(date: $0.date, value: $0.value, fetchedAt: fetchedAt) }
-                + resetDates.map { Slot(date: $0, value: reset, fetchedAt: midnight) },
+            slots: dates.map { Slot(date: $0, value: today) } + resetDates.map { Slot(date: $0, value: reset) },
             reloadAt: reloadAt
         )
     }
@@ -65,6 +47,8 @@ nonisolated public struct CountersTimeline<Value: Sendable>: Sendable {
 nonisolated public extension CountersTimeline where Value == WidgetSnapshot {
     /// The snapshot until midnight, then the same snapshot with its day's
     /// counters zeroed (`zeroedIfStale`): goals, streak and settings stay.
+    /// Each value carries the date of its own counters (`writtenAt`):
+    /// midnight for the zeroed day, which needs no read.
     /// A snapshot stamped before `now`'s day is zeroed from the first slot.
     static func make(
         now: Date,
@@ -78,23 +62,6 @@ nonisolated public extension CountersTimeline where Value == WidgetSnapshot {
             today: snapshot.zeroedIfStale(today: calendar.startOfDay(for: now)),
             reset: snapshot.zeroedIfStale(today: midnight),
             every: spacing, calendar: calendar
-        )
-    }
-}
-
-nonisolated public extension CountersTimeline where Value == WidgetProjectedValue {
-    /// The counters as read, their projection until the reload
-    /// (`WidgetTimelineBuilder`), then zeros at midnight.
-    static func make(now: Date, projecting counters: WidgetCounters, calendar: Calendar = .current) -> CountersTimeline {
-        let reloadAt = WidgetRefresh.nextRefresh(after: now, calendar: calendar)
-        let midnight = WidgetRefresh.nextMidnight(after: now, calendar: calendar)
-        let values = WidgetTimelineBuilder.projectedValues(
-            counters: counters, now: now, nextRefresh: reloadAt, nextMidnight: midnight, calendar: calendar
-        )
-        return assembled(
-            today: values.map { ($0.date, $0) }, fetchedAt: now,
-            reset: WidgetProjectedValue(date: midnight, steps: 0, minutes: 0, distanceKm: 0, calories: 0),
-            midnight: midnight, reloadAt: reloadAt
         )
     }
 }

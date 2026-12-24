@@ -24,6 +24,8 @@ nonisolated struct TodayWidgetPublication {
         var walkFloor: PendingWalkTracker.Floor?
         /// Today's start, on the store's clock (#1075).
         var day: Date
+        /// When the pass ran, on the same clock: the date of what it read.
+        var now: Date
     }
 
     /// Project `shown` onto `stored` — the app group as it stands right now.
@@ -78,7 +80,11 @@ nonisolated struct TodayWidgetPublication {
             walkWindowMinutes: shown.walkWindowMinutes,
             weatherText: shown.weatherText,
             weatherSky: shown.weather.isAvailable ? shown.weather.sky : nil,
-            startActivity: startActivity
+            startActivity: startActivity,
+            // The counters' date is this pass's when it read them, the stored
+            // one when it carries them forward below.
+            writtenAt: pass.isMetricsKnown ? pass.now : carried?.writtenAt,
+            weatherAt: shown.weather.isAvailable ? pass.now : nil
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.
@@ -148,12 +154,13 @@ extension TodayWidgetPublication {
     /// zero. Then push the phone-computed streak (+ goals) to the watches.
     @MainActor
     func publish(over stored: WidgetSnapshot?) {
-        // Nothing new measured, nothing written or reloaded (#783): the
-        // reload budget is spent on figures that changed.
-        if !snapshot.isUnchanged(from: stored) {
-            SharedStore.write(snapshot)
-            WidgetCenter.shared.reloadAllTimelines()
-        }
+        // Nothing new measured, nothing reloaded (#783): the reload budget is
+        // spent on figures that changed. The same figures read again are
+        // still written, for their dates: a widget's next reload then says
+        // « Il y a 2 min », not the age of the first read.
+        let isUnchanged = snapshot.isUnchanged(from: stored)
+        SharedStore.write(snapshot)
+        if !isUnchanged { WidgetCenter.shared.reloadAllTimelines() }
         sendToWatch()
     }
 

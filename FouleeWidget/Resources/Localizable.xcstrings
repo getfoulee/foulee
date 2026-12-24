@@ -1070,6 +1070,36 @@
           }
         }
       }
+    },
+    "Ouvre Foulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Foulée"
+          }
+        }
+      }
+    },
+    "Série à vérifier, ouvre Foulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak to check, open Foulée"
+          }
+        }
+      }
+    },
+    "Ta série se recompte à l'ouverture." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak is counted again when you open the app."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

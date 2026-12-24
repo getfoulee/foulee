@@ -82,5 +82,5 @@ FouleeKit est découpé (#725) ; plus aucun fichier source n'est compilé dans d
 - **Ajouter une métrique du jour** : un cas de `MetricID` avec sa source, sa couleur dans `MetricID+Style` ; tous les lecteurs l'obtiennent.
 - **Où va un fichier** : une règle ou un modèle pur dans FouleeDomain (ADR 0007) ; un appel à HealthKit, CoreMotion ou CoreLocation dans FouleeHealth ; une couleur, une police ou une vue partagée dans FouleeDesignSystem. Avant d'ajouter un fichier à une liste de `Project.swift`, trouver le module qui l'accueille.
 - **Compatibilité** : les valeurs brutes de `SportID`, `StatMetric` et `WatchStatMetric`, les clés de `SessionSnapshot` et le mode écrit à côté des favoris ne changent jamais : des données d'utilisateurs et des versions plus anciennes en dépendent.
-- **Dette datée** : `WalkActivityAttributes` disparaît une version après `SessionActivityAttributes`.
+- **Dette datée** : `WalkActivityAttributes` disparaît une version après `SessionActivityAttributes` (retiré par #1598 : une Live Activity vit 12 h au plus, aucune de ce type ne peut encore exister).
 - **Reste ouvert** : rejouer de vraies traces de sortie contre la détection (#727), qui attend des enregistrements faits dehors.

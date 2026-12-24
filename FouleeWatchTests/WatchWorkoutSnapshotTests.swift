@@ -11,6 +11,12 @@ import Testing
 /// The clock is stopped — no `timerBasis` — so it shows its elapsed time
 /// rather than a timer the system ticks against its own clock. A picture
 /// runs no animation: the heart is drawn at rest.
+/// Outside the suite below, which a system without references skips whole.
+@Test("This watchOS has snapshot references")
+func watchSnapshotReferencesExist() {
+    Snapshot.requireReferences()
+}
+
 @Suite(
     "Watch workout snapshots",
     .enabled(if: Snapshot.isComparable(), "No watch references for this watchOS: run with SNAPSHOT_RECORD=1")

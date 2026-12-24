@@ -96,7 +96,7 @@ nonisolated public enum SessionActivity: String, Codable, Sendable, CaseIterable
     /// lists need; no new word either way. The
     /// neutral « Ta sortie » is not here on purpose: it belongs to the one
     /// caller that can fail to have a `SessionActivity` at all
-    /// (`WalkActivityAttributes`, for a payload written before #225).
+    /// (`SessionActivityAttributes`, for a mirrored outing).
     public var sessionTitle: String {
         sport.descriptor.sessionTitle ?? ""
     }

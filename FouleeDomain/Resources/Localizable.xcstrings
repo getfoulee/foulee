@@ -1481,6 +1481,16 @@
         }
       }
     },
+    "Le détail t'attend dans Foulée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details are waiting in Foulée."
+          }
+        }
+      }
+    },
     "Marche" : {
       "localizations" : {
         "en" : {

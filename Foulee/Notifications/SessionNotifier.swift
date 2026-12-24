@@ -23,7 +23,12 @@ nonisolated struct SessionNotifier {
 
     /// Announce what landed since the last call. Turned off, the register
     /// still follows, so turning it back on announces nothing from before.
-    func outingsChanged(now: Date = .now, defaults: UserDefaults = .standard) async {
+    /// `appGroup` holds « Masquer les chiffres », which a notice follows.
+    func outingsChanged(
+        now: Date = .now,
+        defaults: UserDefaults = .standard,
+        appGroup: UserDefaults? = LockScreenPrivacy.appGroup
+    ) async {
         // A refused read (locked phone) keeps the register as it was: the
         // next wake reads the same outings.
         guard let workouts = await FouleeLog.session.fallback("lecture des sorties pour les annonces", {
@@ -33,7 +38,10 @@ nonisolated struct SessionNotifier {
         // may ask for notifications (#757).
         if !workouts.isEmpty { NotificationPromptGate.open(defaults) }
         let details = SessionDetailStore.all()
-        let notices = Self.update(defaults, now: now) { $0.notices(for: workouts, details: details, now: now) }
+        let hidesFigures = LockScreenPrivacy.hidesFigures(in: appGroup)
+        let notices = Self.update(defaults, now: now) {
+            $0.notices(for: workouts, details: details, hidesFigures: hidesFigures, now: now)
+        }
         guard Self.isEnabled(defaults) else { return }
         for notice in notices {
             // Denied or failed: nothing to tell anyone, the outing is in the

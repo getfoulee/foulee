@@ -15,8 +15,10 @@ import UniformTypeIdentifiers
 ///
 /// The references live in `__Snapshots__/<OS><major>/` next to the test
 /// file: a system's fonts change their pixels between major versions, so each
-/// keeps its own set. A run on a system with no set skips the test
-/// (`Snapshot.isComparable`) rather than failing on fonts.
+/// keeps its own set. A run on a system with no set skips the pictures
+/// (`Snapshot.isComparable`) rather than failing each on fonts, and fails
+/// once, by name (`Snapshot.requireReferences`): a new system must not turn
+/// the suite green by comparing nothing.
 ///
 /// Recording: a missing reference is written and the test fails, so a new
 /// one is looked at before it is committed; `SNAPSHOT_RECORD=1` rewrites them
@@ -39,8 +41,11 @@ nonisolated enum Snapshot {
 
         /// « Dynamic Type XXL » (#728).
         static let largeText = Look(dynamicType: .xxLarge)
-        /// The three a Home Screen picture is taken in.
-        static let all = [light, dark, largeText]
+        /// The two a Home Screen or Lock Screen picture is taken in. The
+        /// widgets and the Live Activity sit on Encre in every mode
+        /// (`onWidgetNight`, `onInk`): their dark picture is the light one
+        /// bit for bit, and is not taken.
+        static let all = [light, largeText]
 
         var suffix: String {
             let scheme = colorScheme == .dark ? "dark" : "light"
@@ -54,9 +59,13 @@ nonisolated enum Snapshot {
     /// A channel further apart than this marks the pixel as different:
     /// anti-aliasing moves edges by less.
     static let channelTolerance = 24
-    /// The share of different pixels a picture may have and still match: a
-    /// glyph or two of a relative date, a sub-pixel shift of a line.
-    static let pixelTolerance = 0.01
+    /// The share of different pixels a picture may have and still match: an
+    /// edge drawn a shade apart, not a word. A short word in the smallest
+    /// face is about 500 pixels; this lets 230 through on a small widget and
+    /// 495 on a medium one, where 1 % let 2 475. No picture holds a text the
+    /// system resolves against its own clock to the second: a relative date
+    /// is taken minutes from a change (`WidgetSnapshotTests.measuredAt`).
+    static let pixelTolerance = 0.002
     /// How many times a picture that does not match is drawn again.
     static let redraws = 2
 
@@ -81,6 +90,19 @@ nonisolated enum Snapshot {
     /// Whether this system has references to compare with, or is recording.
     static func isComparable(testFile: String = #filePath) -> Bool {
         isRecording || FileManager.default.fileExists(atPath: directory(for: testFile).path())
+    }
+
+    /// Fails, once and by name, on a system that has no references: the
+    /// pictures are then skipped, and nothing else would say so.
+    static func requireReferences(testFile: String = #filePath, sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(
+            isComparable(testFile: testFile),
+            """
+            No snapshot references for \(system): no picture is compared. Record them with \
+            SNAPSHOT_RECORD=1, look at each, and commit \(directory(for: testFile).path()).
+            """,
+            sourceLocation: sourceLocation
+        )
     }
 
     /// Draws `view` at `size` in `look` and checks it against its reference.

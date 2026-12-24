@@ -188,6 +188,8 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     // floor left above it would be the inconsistency of the line above.
     let overlay = GarminSnapshotStore.readFloor(now: now, from: defaults)
     if let steps = measured.steps {
+        // Santé answered: the counters are dated this wake.
+        snapshot.writtenAt = now
         snapshot.steps = max(steps, overlay?.steps ?? 0)
         snapshot.floorSteps = min(overlay?.steps ?? 0, snapshot.steps)
     }
@@ -202,8 +204,10 @@ nonisolated private func refreshSnapshotMetrics(store: HKHealthStore, wake: Back
     if let calories = measured.calories { snapshot.calories = calories }
     if let waterML = measured.waterML { snapshot.waterML = waterML }
     if let streak { (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast) }
+    // The same figures read again reload nothing, and are still written for
+    // their date.
     let changed = !snapshot.isUnchanged(from: current)
-    if changed { SharedStore.write(snapshot) }
+    if changed || snapshot.writtenAt != current.writtenAt { SharedStore.write(snapshot) }
     await EveningReminderSkip.run(minutes: snapshot.minutes, now: now, defaults: defaults)
     // The watch complication reads what the phone pushed (`WatchSyncStore`),
     // not the shared snapshot — without this it would keep a pre-repair streak

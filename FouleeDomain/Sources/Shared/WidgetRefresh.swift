@@ -19,6 +19,13 @@ nonisolated public enum WidgetRefresh {
     public static let windowStartHour = 8
     public static let windowEndHour = 20
 
+    /// Relevance score for a timeline entry: high inside the daytime window,
+    /// so the Smart Stack surfaces the widget while its figures are re-read.
+    public static func relevanceScore(at date: Date, calendar: Calendar = .current) -> Float {
+        let hour = calendar.component(.hour, from: date)
+        return hour >= windowStartHour && hour < windowEndHour ? 1 : 0.2
+    }
+
     /// The next local midnight strictly after `now`. Providers date a second,
     /// zeroed timeline entry here so daily counters reset at 00:00 via the
     /// pre-rendered timeline — no reload (and no budget) needed overnight.

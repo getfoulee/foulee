@@ -35,13 +35,9 @@ extension ActiveSessionStore {
         // A crash/force-quit mid-walk can leave a stray activity behind; end
         // it before requesting so the Lock Screen never shows two walks. Also
         // the second of the two places that clear an activity left in flight
-        // by a previous *build* — see `WalkActivityAttributes.init(from:)` for
-        // why that enumeration is only reachable while the attributes still
-        // decode last version's payload.
+        // by a previous *build*, reachable only while the attributes still
+        // decode last version's payload (`SessionActivityAttributes.init(from:)`).
         for stray in Activity<SessionActivityAttributes>.activities {
-            Task { await stray.end(nil, dismissalPolicy: .immediate) }
-        }
-        for stray in Activity<WalkActivityAttributes>.activities {
             Task { await stray.end(nil, dismissalPolicy: .immediate) }
         }
         let attributes = liveActivityAttributes(minutesGoal: minutesGoal, minutesBefore: minutesBefore)
@@ -87,8 +83,11 @@ extension ActiveSessionStore {
         }
     }
 
+    /// A running outing goes stale when nothing is told for ten minutes, and
+    /// the Lock Screen then says so. A paused one never does: its figures
+    /// are frozen by nature, and « Reprendre » has to stay.
     private func liveActivityContent(for session: SessionRecord, isPaused: Bool) -> ActivityContent<SessionActivityState> {
-        ActivityContent(state: activityState(for: session, isPaused: isPaused), staleDate: nextStaleDate())
+        ActivityContent(state: activityState(for: session, isPaused: isPaused), staleDate: isPaused ? nil : nextStaleDate())
     }
 }
 

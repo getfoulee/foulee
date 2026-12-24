@@ -54,6 +54,14 @@ struct MirroredLiveActivityTests {
         #expect(state.elapsed == 900)
     }
 
+    @Test("A running outing goes stale after ten minutes of silence, a paused one never")
+    func staleDate() {
+        let running = MirroredLiveActivity.state(figures: figures(at: 600), outingStartedAt: start)
+        #expect(MirroredLiveActivity.staleDate(for: running, now: start) == start.addingTimeInterval(600))
+        let paused = MirroredLiveActivity.state(figures: figures(at: 900, isPaused: true), outingStartedAt: start)
+        #expect(MirroredLiveActivity.staleDate(for: paused, now: start) == nil)
+    }
+
     @Test("A Garmin outing draws no calories rather than a measured-looking zero")
     func garminHasNoCalories() {
         let state = MirroredLiveActivity.state(figures: figures(at: 600), outingStartedAt: start, device: .garmin)
