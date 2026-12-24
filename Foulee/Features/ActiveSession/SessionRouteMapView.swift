@@ -14,8 +14,9 @@ struct SessionRouteMapView: View {
     var changes: [RouteLine.Change] = []
     var onClose: () -> Void
 
-    init(route: [Coordinate], onClose: @escaping () -> Void) {
-        self.strokes = SessionRouteMap.strokes(route: route)
+    /// The phone's own route, in its sport's colour.
+    init(route: [CLLocationCoordinate2D], tint: Color, onClose: @escaping () -> Void) {
+        self.strokes = SessionRouteMap.strokes(route: route, tint: tint)
         self.onClose = onClose
     }
 
@@ -47,14 +48,11 @@ struct SessionRouteMap: View {
     /// The live route is a single stroke; its identity never changes.
     private static let strokeID = UUID()
 
-    /// The phone's own walk: one stroke, in the accent colour — the phone
-    /// cannot tell a walk from a run while it records (issue #246). Thinned
-    /// as a mirrored route is (#1479): an hour's thousands of fixes draw no
-    /// better than one every ten metres, and cost a polyline each time.
-    static func strokes(route: [Coordinate], tint: Color = FouleeColor.accentMid) -> [RouteLine.Stroke] {
-        let points = MirroredRoutePortion.thinning([(activity: .walking, points: route.map(\.locationCoordinate))])
-            .first?.coordinates ?? []
-        return [RouteLine.Stroke(id: strokeID, coordinates: points.map(\.locationCoordinate), tint: tint)]
+    /// The phone's own outing: one stroke, in its sport's colour. `route`
+    /// comes thinned (`LiveRouteReader`): an hour's thousands of fixes draw
+    /// no better than one every ten metres, and cost a polyline each time.
+    static func strokes(route: [CLLocationCoordinate2D], tint: Color) -> [RouteLine.Stroke] {
+        [RouteLine.Stroke(id: strokeID, coordinates: route, tint: tint)]
     }
 
     private var isDrawable: Bool {
@@ -129,15 +127,16 @@ struct SessionRouteMap: View {
 #Preview("Route") {
     SessionRouteMapView(
         route: [
-            Coordinate(latitude: 48.8634, longitude: 2.3270),
-            Coordinate(latitude: 48.8638, longitude: 2.3285),
-            Coordinate(latitude: 48.8641, longitude: 2.3301),
-            Coordinate(latitude: 48.8647, longitude: 2.3318)
+            CLLocationCoordinate2D(latitude: 48.8634, longitude: 2.3270),
+            CLLocationCoordinate2D(latitude: 48.8638, longitude: 2.3285),
+            CLLocationCoordinate2D(latitude: 48.8641, longitude: 2.3301),
+            CLLocationCoordinate2D(latitude: 48.8647, longitude: 2.3318)
         ],
+        tint: SessionActivity.running.tint,
         onClose: {}
     )
 }
 
 #Preview("Empty") {
-    SessionRouteMapView(route: [], onClose: {})
+    SessionRouteMapView(route: [], tint: SessionActivity.walking.tint, onClose: {})
 }

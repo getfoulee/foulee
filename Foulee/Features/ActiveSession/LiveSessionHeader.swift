@@ -4,8 +4,10 @@ import SwiftUI
 
 /// The live screen's title (#1418, maquettes « Course » and « Vélo »):
 /// « Sortie en cours » outdoors, « Séance en cours » in a gym or a pool,
-/// « En pause » while paused, « Enregistrement… » once stopped (#1448); and « × » beside it to drop a start tapped by
-/// mistake (#916), offered for the first seconds, then gone.
+/// « En pause » while paused, « Enregistrement… » once stopped (#1448); and « Annuler » beside it to drop a start tapped by
+/// mistake (#916), offered for the first seconds, then gone. A pill that
+/// says what it does: « × » closes a screen everywhere else, and keeps what
+/// is under it.
 struct LiveSessionHeader: View {
     var session: SessionRecord
     var paused: Bool
@@ -31,9 +33,13 @@ struct LiveSessionHeader: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
             if isOffered {
-                RoundActionButton(label: "Annuler la séance", systemImage: FouleeIcon.close) {
+                Button {
                     Task { await cancel() }
+                } label: {
+                    ActionPillLabel(title: "Annuler", style: .secondary, size: .compact)
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Annuler la séance")
                 .accessibilityHint("Arrête la séance sans l'enregistrer")
                 .transition(.opacity)
             }

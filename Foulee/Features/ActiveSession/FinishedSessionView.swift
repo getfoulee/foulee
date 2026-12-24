@@ -175,10 +175,11 @@ struct FinishedSessionView: View {
         }
     }
 
-    /// « Voir le détail », or « OK » to give up once saving failed.
+    /// « Voir le détail », or « Abandonner » once saving failed: the word of
+    /// the confirmation it opens.
     @ViewBuilder private var otherAction: some View {
         if lastError != nil {
-            SecondaryButton(title: "OK") { isConfirmingDrop = true }
+            SecondaryButton(title: "Abandonner") { isConfirmingDrop = true }
                 .disabled(isSaving)
         } else {
             SecondaryButton(title: "Voir le détail", action: onSeeDetail)

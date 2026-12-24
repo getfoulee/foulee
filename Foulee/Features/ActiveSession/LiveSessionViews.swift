@@ -1,3 +1,4 @@
+import CoreLocation
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
@@ -124,7 +125,7 @@ struct LiveGoalStatus: View {
 /// The route in a 210 pt card under the figures (#1211, #1418), in the
 /// sport's colour, with « Agrandir » for the whole map.
 struct LiveRoutePreview: View {
-    let route: [Coordinate]
+    let route: [CLLocationCoordinate2D]
     let tint: Color
     var onExpand: () -> Void
 

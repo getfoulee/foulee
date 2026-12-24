@@ -1,3 +1,4 @@
+import CoreLocation
 import Dependencies
 import FouleeDesignSystem
 import FouleeDomain
@@ -43,12 +44,27 @@ struct LiveClock: View {
 }
 
 /// Reads the phone's route in its own body (#1479): a GPS fix redraws the
-/// map it feeds, not the whole screen.
+/// map it feeds, not the whole screen. It hands over the route thinned for
+/// a map, which `LiveRouteDrawing` keeps from one fix to the next.
 struct LiveRouteReader<Content: View>: View {
     let store: ActiveSessionStore
-    @ViewBuilder var content: ([Coordinate]) -> Content
+    @ViewBuilder var content: ([CLLocationCoordinate2D]) -> Content
+
+    @State private var drawing = LiveRouteDrawing()
 
     var body: some View {
-        content(store.route)
+        content(drawing.following(store.route))
+    }
+}
+
+/// The route a live map draws, kept between two draws: a new fix is thinned
+/// into it alone, where the whole outing was thinned again at each fix.
+final class LiveRouteDrawing {
+    private var route = FollowedRoute()
+
+    /// The points to draw for `fixes`, the outing's route so far.
+    func following(_ fixes: [Coordinate]) -> [CLLocationCoordinate2D] {
+        route.follow(fixes)
+        return route.coordinates
     }
 }
