@@ -23,13 +23,13 @@ public protocol PausableOuting: AnyObject {
 ///
 /// The intents are declared here, in the module the Live Activity extension
 /// links, so its buttons can name them; but a `LiveActivityIntent` runs in the
-/// app, which registers its outings at launch and at each start. The
-/// extension registers none: it never runs them.
+/// app, which registers its outings at launch. The extension registers none:
+/// it never runs them.
 @MainActor
 public final class OutingPauseControl {
     public static let shared = OutingPauseControl()
 
-    /// Held weakly: a finished screen's store goes with its screen.
+    /// Held weakly: the control keeps no outing alive.
     private var outings: [WeakOuting] = []
 
     public init() {}
@@ -39,9 +39,9 @@ public final class OutingPauseControl {
         outings.append(WeakOuting(outing: outing))
     }
 
-    /// Asked of the outings newest first: the iPhone's own, registered at its
-    /// start, before the mirror registered at launch. `nil` when none has an
-    /// outing under way.
+    /// Asked of the outings newest first: the iPhone's own, registered after
+    /// the mirror, is asked before it. `nil` when none has an outing under
+    /// way.
     public func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
         for entry in outings.reversed() {
             guard let outing = entry.outing else { continue }

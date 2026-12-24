@@ -26,7 +26,6 @@ struct FouleeApp: App {
         // BGTaskScheduler throws on double registration, and FouleeApp can be
         // constructed more than once (tests, previews) — register exactly once.
         _ = Self.registerAppRefreshOnce
-        _ = Self.endOrphanedWalkActivitiesOnce
         _ = Self.startHealthObserversOnce
         _ = Self.startGarminConnectIQOnce
         // With the hidden recorder on (#727), a trace arrives as a file that
@@ -34,6 +33,7 @@ struct FouleeApp: App {
         // launch to take it. Off, nothing changes at launch.
         if UserDefaults.standard.bool(forKey: DetectionTrace.recordingSettingKey) { _ = PhoneWatchSync.shared }
         _ = Self.startMirrorObserverOnce
+        _ = Self.startSessionOwnerOnce
         _ = Self.recordLaunchOnce
         _ = Self.collectDiagnosticsOnce
     }
@@ -117,11 +117,23 @@ struct FouleeApp: App {
         }
     }()
 
-    // Active-walk state lives in memory only, so any walk Live Activity
-    // found at process start is an orphan left by a crash/force-quit —
-    // without this it sits on the Lock Screen as "en cours" for hours.
+    // The iPhone's outing belongs to the process, not to a screen: iOS can
+    // wake a killed app in the background for the Lock Screen's « Pause »,
+    // Siri or a command from the watch, and no UI is mounted on that path.
+    // The owner takes back the outing iOS kept running (#729) and is where
+    // those commands land. Registered after the mirror, so it is asked first.
+    //
     // Once-gated: SwiftUI can re-construct FouleeApp mid-walk, and a second
     // sweep would kill the legitimate live activity.
+    private static let startSessionOwnerOnce: Void = {
+        OutingPauseControl.shared.register(SessionOwner.shared)
+        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferenceKeys.storedMinutesGoal }, sweep: endOrphanedWalkActivities)
+    }()
+
+    // Without an outing to take back, any walk Live Activity found at process
+    // start is an orphan left by a crash/force-quit: without this it sits on
+    // the Lock Screen as "en cours" for hours. Run by the session's owner
+    // once it knows there is no outing: a recovered outing keeps its own.
     //
     // An app *update* lands on the same path — this is what bounds how long an
     // activity started by a previous build can survive the change of attributes
@@ -131,20 +143,18 @@ struct FouleeApp: App {
     // decode is what has to hold in the window — see
     // WalkActivityAttributes.init(from:), which is also explicit about which
     // half of that story is verified and which is reasoned.
-    private static let endOrphanedWalkActivitiesOnce: Void = {
-        Task {
-            // A mirror wake is a launch too (#275): the activity it starts is
-            // not an orphan.
-            let startedHere = MirroredLiveActivity.startedHere.withLock { $0 }
-            for activity in Activity<SessionActivityAttributes>.activities where !startedHere.contains(activity.id) {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
-            // Left by a build before #732; the mirror no longer starts these.
-            for activity in Activity<WalkActivityAttributes>.activities {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
+    private static func endOrphanedWalkActivities() async {
+        // A mirror wake is a launch too (#275): the activity it starts is
+        // not an orphan.
+        let startedHere = MirroredLiveActivity.startedHere.withLock { $0 }
+        for activity in Activity<SessionActivityAttributes>.activities where !startedHere.contains(activity.id) {
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
-    }()
+        // Left by a build before #732; the mirror no longer starts these.
+        for activity in Activity<WalkActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
 
     // A HealthKit background delivery can relaunch a *terminated* app with no
     // UI mounted, so TodayStore.bootstrap() (Today-tab .task) never runs on

@@ -6,8 +6,8 @@ import Foundation
 import Testing
 @testable import Foulee
 
-/// An outing that ends without « Arrêter » is saved all the same (#1552):
-/// when the watch starts a session of its own, and when the screen closes.
+/// An outing that ends without « Arrêter » is saved all the same (#1552),
+/// when the watch starts a session of its own.
 @Suite("ActiveSessionStore hand-over")
 struct ActiveSessionStoreHandOverTests {
     private let frozen = Date(timeIntervalSince1970: 1_700_000_000)
@@ -118,50 +118,6 @@ struct ActiveSessionStoreHandOverTests {
             #expect(outcome == .nothingToSave)
             #expect(finished.value.isEmpty)
             #expect(saved.value == 0)
-            #expect(store.state == .idle)
-        }
-    }
-
-    @Test("A screen closing on an outing under way saves it before the store goes idle")
-    func closeSavesTheOutingUnderWay() async {
-        let now = LockedRef(frozen)
-        let finished = LockedRef<[SessionRecord]>([])
-        await withDependencies {
-            $0.date = DateGenerator { now.value }
-            $0.pedometer = .testValue
-            $0.continuousClock = TestClock()
-            $0.healthWorkouts.recentWorkouts = { _ in [] }
-            $0.phoneWorkoutSession = session(finishing: finished)
-        } operation: {
-            let store = ActiveSessionStore()
-            store.start()
-            now.set(frozen.addingTimeInterval(2400))
-
-            await store.close()
-
-            #expect(finished.value.map(\.elapsed) == [2400])
-            #expect(finished.value.map(\.endedAt) == [frozen.addingTimeInterval(2400)])
-            #expect(store.state == .idle)
-        }
-    }
-
-    @Test("A screen closing on a finished outing writes nothing more")
-    func closeAfterTheEndWritesNothing() async {
-        let finished = LockedRef<[SessionRecord]>([])
-        await withDependencies {
-            $0.date = .constant(frozen)
-            $0.pedometer = .testValue
-            $0.continuousClock = TestClock()
-            $0.healthWorkouts.recentWorkouts = { _ in [] }
-            $0.phoneWorkoutSession = session(finishing: finished)
-        } operation: {
-            let store = ActiveSessionStore()
-            store.start()
-            await store.stop()
-
-            await store.close()
-
-            #expect(finished.value.count == 1)
             #expect(store.state == .idle)
         }
     }

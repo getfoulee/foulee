@@ -6,8 +6,8 @@ import Foundation
 import Testing
 @testable import Foulee
 
-/// The outing on the iPhone's `HKWorkoutSession` (#729): who saves it, and
-/// how one that outlived the app comes back.
+/// The outing on the iPhone's `HKWorkoutSession` (#729): who saves it. How
+/// one that outlived the app comes back is in `SessionOwnerTests`.
 @Suite("ActiveSessionStore session")
 struct ActiveSessionStoreSessionTests {
     private let frozen = Date(timeIntervalSince1970: 1_700_000_000)
@@ -16,8 +16,7 @@ struct ActiveSessionStoreSessionTests {
     private func session(
         saves: Bool,
         started: LockedRef<[String]>,
-        finished: LockedRef<SessionRecord?>,
-        recovered: RecoveredPhoneWorkout? = nil
+        finished: LockedRef<SessionRecord?>
     ) -> PhoneWorkoutSessionClient {
         PhoneWorkoutSessionClient(
             start: { activity, _ in started.set(started.value + [activity.rawValue]) },
@@ -27,7 +26,7 @@ struct ActiveSessionStoreSessionTests {
                 finished.set(outing)
                 return saves
             },
-            recover: { recovered }
+            recover: { nil }
         )
     }
 
@@ -199,66 +198,6 @@ struct ActiveSessionStoreSessionTests {
             store.start(activity: .running)
             await store.stop()
             #expect(saved.value?.activity == .running)
-        }
-    }
-
-    @Test("A session that outlived the app comes back with its clock and steps")
-    func adoptRecoveredSession() async throws {
-        let recovered = RecoveredPhoneWorkout(
-            startedAt: frozen.addingTimeInterval(-600),
-            activity: .running,
-            elapsed: 540,
-            isPaused: false
-        )
-        try await withDependencies {
-            $0.date = .constant(frozen)
-            var pedometer = PedometerClient.testValue
-            pedometer.steps = { _, _ in 1_200 }
-            $0.pedometer = pedometer
-            $0.healthWorkouts = .testValue
-            $0.continuousClock = TestClock()
-            $0.phoneWorkoutSession = session(
-                saves: true, started: LockedRef([]), finished: LockedRef(nil), recovered: recovered
-            )
-        } operation: {
-            let store = await ActiveSessionStore.recovered(minutesGoal: 20)
-            let session = try #require(store?.state.activeSession)
-            #expect(session.startedAt == recovered.startedAt)
-            #expect(session.activity == .running)
-            #expect(session.elapsed == 540)
-            #expect(session.steps == 1_200)
-        }
-    }
-
-    @Test("A session recovered while paused comes back paused")
-    func adoptPausedSession() async throws {
-        let recovered = RecoveredPhoneWorkout(
-            startedAt: frozen.addingTimeInterval(-600),
-            activity: .walking,
-            elapsed: 300,
-            isPaused: true
-        )
-        try await withDependencies {
-            $0.date = .constant(frozen)
-            $0.pedometer = .testValue
-            $0.healthWorkouts = .testValue
-            $0.continuousClock = TestClock()
-            $0.phoneWorkoutSession = session(
-                saves: true, started: LockedRef([]), finished: LockedRef(nil), recovered: recovered
-            )
-        } operation: {
-            let store = await ActiveSessionStore.recovered(minutesGoal: 20)
-            let session = try #require(store?.state.pausedSession)
-            #expect(session.elapsed == 300)
-        }
-    }
-
-    @Test("No session to recover, no outing")
-    func nothingToRecover() async {
-        await withDependencies {
-            $0.phoneWorkoutSession = .testValue
-        } operation: {
-            #expect(await ActiveSessionStore.recovered(minutesGoal: 20) == nil)
         }
     }
 }

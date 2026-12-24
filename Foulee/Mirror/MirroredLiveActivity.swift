@@ -34,7 +34,7 @@ final class MirroredLiveActivity {
     private var activity: Activity<SessionActivityAttributes>?
 
     /// Activities this process started. The orphan sweep at launch
-    /// (`FouleeApp.endOrphanedWalkActivitiesOnce`) must leave them alone: a
+    /// (`FouleeApp.endOrphanedWalkActivities`) must leave them alone: a
     /// mirror wake *is* a launch, and the sweep would otherwise end the very
     /// activity this wake just started.
     nonisolated static let startedHere = OSAllocatedUnfairLock<Set<String>>(initialState: [])
@@ -106,7 +106,7 @@ final class MirroredLiveActivity {
         // « Ta sortie » stays true; a named sport would go stale at the first
         // switch.
         var attributes = SessionActivityAttributes(
-            goalMinutes: Self.goalMinutes,
+            goalMinutes: PreferenceKeys.storedMinutesGoal,
             activity: nil,
             hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
         )
@@ -148,12 +148,6 @@ final class MirroredLiveActivity {
     /// the phone's own walk always names one (`ActiveSessionStore`).
     private static func mirroredActivities() -> [Activity<SessionActivityAttributes>] {
         Activity<SessionActivityAttributes>.activities.filter { $0.attributes.activity == nil }
-    }
-
-    /// Read straight from the defaults: a mirror wake mounts no UI, so the
-    /// `UserPreferences` the screens share does not exist on this path.
-    private static var goalMinutes: Int {
-        UserDefaults.standard.object(forKey: PreferenceKeys.minutesGoal) as? Int ?? DailyGoals.Defaults.minutes
     }
 
     /// Past this the system greys the figures as stale; the clock keeps

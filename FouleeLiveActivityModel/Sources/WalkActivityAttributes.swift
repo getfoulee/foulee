@@ -5,7 +5,7 @@ import Foundation
 /// The Live Activity attributes of every build before #732, kept one release
 /// so an activity a previous build left running is still drawn (as a walk or
 /// a run, with their figures) and still reached by the two sweeps that end it:
-/// `FouleeApp.endOrphanedWalkActivitiesOnce` and
+/// `FouleeApp.endOrphanedWalkActivities` and
 /// `ActiveSessionStore.startLiveActivity`. No new activity uses it:
 /// `SessionActivityAttributes` replaced it. Remove it in the release after.
 ///
@@ -79,7 +79,7 @@ nonisolated extension WalkActivityAttributes {
     /// its few lines, not an established failure mode.
     ///
     /// The failure it is insurance against: both sweeps that clean up a
-    /// stranded activity — `FouleeApp.endOrphanedWalkActivitiesOnce` at
+    /// stranded activity — `FouleeApp.endOrphanedWalkActivities` at
     /// process start and `ActiveSessionStore.startLiveActivity` before requesting
     /// a new one — reach an activity only by enumerating
     /// `Activity<WalkActivityAttributes>.activities`, and ActivityKit offers no

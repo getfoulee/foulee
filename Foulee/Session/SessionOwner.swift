@@ -1,0 +1,94 @@
+import Dependencies
+import FouleeDomain
+import FouleeLiveActivityModel
+import Foundation
+import Observation
+
+/// Holds the iPhone's outing for the life of the process.
+///
+/// Created at launch, like the mirror's observer: iOS can wake a killed app in
+/// the background for the Lock Screen's « Pause », Siri or a command from the
+/// watch, and on that path no screen is ever mounted. The outing iOS kept
+/// running is taken back here, and every command comes through here. The
+/// screens observe `store` and `isOnScreen`; they hold nothing, and closing
+/// one drops nothing.
+@Observable
+final class SessionOwner {
+    static let shared = SessionOwner()
+
+    /// The outing's store: one for the process, back to idle between outings.
+    let store = ActiveSessionStore()
+
+    /// Whether the outing's screen is due: from the start, or from the launch
+    /// that took an outing back, until its end screen is left.
+    private(set) var isOnScreen = false
+
+    @ObservationIgnored
+    @Dependency(\.phoneWorkoutSession) private var workoutSession
+
+    /// The launch's recovery, awaited by a command that arrives meanwhile.
+    @ObservationIgnored private var recovery: Task<Void, Never>?
+
+    /// Takes back the outing iOS kept running while the app was gone (#729),
+    /// once per process. Never prompts.
+    ///
+    /// `sweep` ends the session Live Activities a crash left on the Lock
+    /// Screen, and runs only when there was no outing to take back: the one a
+    /// recovered outing left there is still its own.
+    func recoverAtLaunch(minutesGoal: @escaping () -> Int, sweep: @escaping () async -> Void) {
+        guard recovery == nil else { return }
+        recovery = Task {
+            guard let recovered = await self.workoutSession.recover() else { return await sweep() }
+            await self.store.adopt(recovered, minutesGoal: minutesGoal())
+            self.isOnScreen = true
+        }
+    }
+
+    /// The home's start: the screen rises on the idle store and starts it.
+    func open() {
+        putAway()
+        isOnScreen = true
+    }
+
+    /// The screen is left: after the end, a cancelled start or a start never
+    /// made. An outing under way keeps its screen: leaving drops nothing.
+    func leave() {
+        switch store.state {
+        case .active, .paused, .stopping: return
+        case .idle, .finished: isOnScreen = false
+        }
+    }
+
+    /// The screen has closed: the outing it left returns to idle. Not at
+    /// `leave()`, as the closing screen still draws its end.
+    func screenClosed() {
+        putAway()
+    }
+
+    /// Back to idle once the outing is over and its screen left; an outing
+    /// under way or still shown is never touched.
+    private func putAway() {
+        guard !isOnScreen else { return }
+        switch store.state {
+        case .active, .paused, .stopping: return
+        case .idle, .finished: store.reset()
+        }
+    }
+
+    /// Carry out what the wrist asked (issue #342), once the launch has taken
+    /// back the outing it may be about. `false` when no outing can obey.
+    func perform(_ command: PhoneSessionCommand) async -> Bool {
+        await recovery?.value
+        return await store.perform(command)
+    }
+}
+
+/// « Pause » / « Reprendre » from the Lock Screen, Siri or Raccourcis
+/// (#1317), also when that button is what woke the app: the answer waits for
+/// the launch's recovery.
+extension SessionOwner: PausableOuting {
+    func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
+        await recovery?.value
+        return await store.setPaused(paused)
+    }
+}

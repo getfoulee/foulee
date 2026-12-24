@@ -193,7 +193,7 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
             return
         }
         Task { @MainActor in
-            let done = await ActiveSessionStore.current?.perform(command) ?? false
+            let done = await SessionOwner.shared.perform(command)
             FouleeLog.session.notice(
                 "commande Watch \(raw, privacy: .public) : \(done ? "exécutée" : "sans séance", privacy: .public)"
             )
