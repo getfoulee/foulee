@@ -194,7 +194,14 @@ struct WatchRootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .watchSyncReceived)) { _ in
             store.strength.forgetReferences()
         }
-        .onChange(of: pendingStart.activity) { _, _ in startIfAsked() }
+        // After a recovery under way (#1554): the request is read against the
+        // state the recovery leaves.
+        .onChange(of: pendingStart.activity) { _, _ in
+            Task {
+                await store.recoveryEnded()
+                startIfAsked()
+            }
+        }
         // A hydration reminder rings at rest, and only shows mid-outing (#1327).
         .onChange(of: isRecording, initial: true) { _, recording in
             WatchHydrationNotificationCenter.shared.setOutingInProgress(recording)
