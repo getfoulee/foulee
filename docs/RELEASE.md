@@ -708,6 +708,26 @@ campaign links used to announce it.
 The secrets stay those of the repository (step 7): the environment only gates
 the job.
 
+### 10.0 bis The `release` environment, tags and secrets
+
+The jobs that sign (TestFlight in `release.yml`, the Connect IQ package in
+`garmin-release.yml`) run in the `release` environment:
+
+- **Deployment branches and tags**: *Selected branches and tags*, with the tag
+  rules `v*` and `garmin-v*` and no branch rule. A run of those workflows
+  started from a branch is refused before the job starts.
+- A **ruleset on the tags** `v*` and `garmin-v*` (Settings → Rules → Rulesets)
+  restricts their creation, update and deletion to the repository's
+  administrators.
+
+Still to do by hand, once (#1606): move the signing secrets (`ASC_KEY_P8_BASE64`,
+`ASC_KEY_ID`, `ASC_ISSUER_ID`, `DIST_CERT_*`, `DEV_CERT_*`, `DEVELOPMENT_TEAM`,
+`CIQ_DEVELOPER_KEY_BASE64`) from the repository to this environment, and the
+App Store Connect key the listing, screenshots and submission use to
+`app-store`, then delete the repository-level copies. Until then the
+environment gates the signing jobs, but a workflow added on a branch could
+still read the repository's secrets.
+
 ### 10.1 The listing lives in the repository
 
 The listing is versioned in [`fastlane/metadata/`](../fastlane/metadata/)

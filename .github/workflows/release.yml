@@ -94,6 +94,10 @@ jobs:
   testflight:
     name: Build & upload to TestFlight
     needs: [notes, verified]
+    # The only job that reads the signing secrets (#1568). The environment
+    # accepts `v*` and `garmin-v*` tags only, so the same job started from a
+    # branch is refused before it starts (docs/RELEASE.md, § 10.0).
+    environment: release
     # Same image and Xcode as CI (issue #404): what ships is what was tested.
     runs-on: xcode-27
     timeout-minutes: 90
