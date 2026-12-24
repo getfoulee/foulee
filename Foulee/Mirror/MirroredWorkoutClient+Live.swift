@@ -105,7 +105,7 @@ nonisolated private final class MirrorBridge: NSObject, HKWorkoutSessionDelegate
         session.delegate = self
         let activity = SessionActivity(session.workoutConfiguration.activityType)
         FouleeLog.session.notice(
-            "miroir reçu de la Watch : \(activity?.label ?? "sport inconnu", privacy: .public)"
+            "miroir reçu de la Watch : \(activity?.label ?? "sport inconnu", privacy: .private)"
         )
         yield(
             .started(

@@ -15,30 +15,30 @@ struct WorkoutDeletionStoreTests {
 
     @Test("A deleted workout's sets are forgotten, the others' kept, the anchor carried")
     func forgetsDeleted() async throws {
-        let suiteName = "WorkoutDeletionStoreTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let gone = OutingLeg(outingID: UUID(), index: 0)
-        let kept = OutingLeg(outingID: UUID(), index: 0)
-        SessionDetailStore.add(detail(gone), to: defaults)
-        SessionDetailStore.add(detail(kept), to: defaults)
-        let goneWorkout = UUID()
-        let firstAnchor = Data([1])
+        try await withSessionData { storage, defaults in
+            let gone = OutingLeg(outingID: UUID(), index: 0)
+            let kept = OutingLeg(outingID: UUID(), index: 0)
+            SessionDetailStore.add(detail(gone), to: storage)
+            SessionDetailStore.add(detail(kept), to: storage)
+            let goneWorkout = UUID()
+            let firstAnchor = Data([1])
 
-        try await WorkoutDeletionStore.forgetDeleted(reading: { anchor in
-            #expect(anchor == nil)
-            return WorkoutChanges(
-                added: [WorkoutLegLink(workoutID: goneWorkout, leg: gone), WorkoutLegLink(workoutID: UUID(), leg: kept)],
-                deleted: [],
-                anchor: firstAnchor
-            )
-        }, in: defaults)
-        #expect(SessionDetailStore.details(of: [gone, kept], in: defaults).count == 2)
+            try await WorkoutDeletionStore.forgetDeleted(reading: { anchor in
+                #expect(anchor == nil)
+                return WorkoutChanges(
+                    added: [WorkoutLegLink(workoutID: goneWorkout, leg: gone), WorkoutLegLink(workoutID: UUID(), leg: kept)],
+                    deleted: [],
+                    anchor: firstAnchor
+                )
+            }, in: storage)
+            #expect(SessionDetailStore.details(of: [gone, kept], in: storage).count == 2)
 
-        try await WorkoutDeletionStore.forgetDeleted(reading: { anchor in
-            #expect(anchor == firstAnchor)
-            return WorkoutChanges(added: [], deleted: [goneWorkout], anchor: Data([2]))
-        }, in: defaults)
-        #expect(SessionDetailStore.details(of: [gone, kept], in: defaults).map(\.leg) == [kept])
+            try await WorkoutDeletionStore.forgetDeleted(reading: { anchor in
+                #expect(anchor == firstAnchor)
+                return WorkoutChanges(added: [], deleted: [goneWorkout], anchor: Data([2]))
+            }, in: storage)
+            #expect(SessionDetailStore.details(of: [gone, kept], in: storage).map(\.leg) == [kept])
+            #expect(defaults.object(forKey: "health.workoutLegLedger") == nil)
+        }
     }
 }

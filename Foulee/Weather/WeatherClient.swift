@@ -39,11 +39,13 @@ nonisolated extension DependencyValues {
 nonisolated extension WeatherClient {
     /// `base`, asked at most once per half hour for one place and one hour
     /// (#1040): the home refreshes far more often than the weather changes.
+    /// `base` is given the place to the hundredth of a degree, never the
+    /// exact position.
     static func caching(_ base: WeatherClient, now: @escaping @Sendable () -> Date = { Date() }) -> WeatherClient {
         let cache = OSAllocatedUnfairLock(initialState: ForecastCache<WeatherSnapshot>())
         return WeatherClient { coordinate, time in
             if let kept = cache.withLock({ $0.value(at: coordinate, for: time, now: now()) }) { return kept }
-            let fetched = try await base.forecast(coordinate, time)
+            let fetched = try await base.forecast(ForecastCache<WeatherSnapshot>.place(coordinate), time)
             cache.withLock { $0.keep(fetched, at: coordinate, for: time, now: now()) }
             return fetched
         }

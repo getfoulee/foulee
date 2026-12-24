@@ -63,10 +63,23 @@ aucun accès à tes photos, ne voit que celle-là et ne la garde pas.
 Ces données de santé **ne quittent jamais tes appareils** : elles ne sont
 transmises à aucun tiers. Elles vivent dans l'app Santé d'Apple, que tu
 contrôles entièrement ; Foulée en garde seulement les copies dont ses écrans
-ont besoin, sur tes appareils : les chiffres du jour (pas, minutes, eau) pour
-les widgets, les sorties Garmin en attente avec leur parcours, le détail des
-séances (séries, intervalles) et, pendant une sortie, la sortie en cours et son
-parcours. Chacune est décrite plus bas.
+ont besoin, sur tes appareils : la copie des widgets, les sorties Garmin en
+attente avec leur parcours, le détail des séances (séries, intervalles) et,
+pendant une sortie, la sortie en cours et son parcours. Les trois dernières
+sont décrites plus bas.
+
+La **copie des widgets** est ce que l'app range dans son groupe d'apps, sur
+ton iPhone, pour que ses widgets l'affichent même écran verrouillé : les
+chiffres du jour (pas, minutes, distance, calories actives, eau), tes jours
+d'affilée, tes objectifs et tes réglages d'hydratation, ton choix marche /
+course, ton créneau de sortie, le sport que « Démarrer » lance et la dernière
+météo affichée (température et ciel, sans ta position). Elle ne quitte pas
+ton iPhone ; supprimer Foulée l'efface.
+
+Les sorties Garmin en attente et le détail des séances sont des fichiers de
+l'app, chiffrés par iOS jusqu'au premier déverrouillage après un redémarrage,
+comme le reste de ses données. Ils font partie de la sauvegarde de ton iPhone,
+pour qu'un nouvel iPhone les retrouve.
 
 ### Défis programmés
 
@@ -187,7 +200,8 @@ l'installation, mais au premier départ d'une sortie qui trace un parcours :
   chiffres (durée, pas, distance, calories) sont envoyés à **ton Apple Watch**,
   directement entre tes deux appareils, pour l'afficher au poignet.
 
-Pour la météo, tes coordonnées sont transmises à **Apple WeatherKit**, qui
+Pour la météo, ta position **arrondie au centième de degré** (un kilomètre
+environ) est transmise à **Apple WeatherKit**, qui
 renvoie les conditions locales (voir la
 [politique de confidentialité d'Apple](https://www.apple.com/legal/privacy/)).
 
@@ -332,9 +346,9 @@ sur la version, dans Réglages › À propos, l'activent ou la coupent. Tant
 qu'elle est active, l'Apple Watch note pendant chaque sortie les relevés de
 ses capteurs (podomètre, détection de mouvement, altitude, précision du GPS
 sans la position elle-même, pauses et reprises) et envoie la trace à ton
-iPhone, directement, à la fin de la sortie. L'iPhone la garde, **sans limite
-de durée**, jusqu'à ce que tu la partages toi-même ou que tu touches
-« Supprimer les traces » au même endroit ; supprimer l'app l'efface aussi.
+iPhone, directement, à la fin de la sortie. L'iPhone garde **les vingt
+dernières, trois mois au plus**, ou jusqu'à ce que tu touches
+« Supprimer les traces » au même endroit ; supprimer l'app les efface aussi.
 Rien ne part tout seul.
 
 ## Manifeste de confidentialité Apple
