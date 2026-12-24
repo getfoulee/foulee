@@ -51,7 +51,15 @@ struct EveningReminderTests {
         #expect(reminders.allSatisfy { $0.time == TimeOfDay(hour: 19, minute: 30) })
     }
 
-    @Test("Goal reached before the evening: today's reminder moves to next week")
+    /// The four Tuesdays after 2024-05-28.
+    private let comingTuesdays = [
+        DateComponents(year: 2024, month: 6, day: 4),
+        DateComponents(year: 2024, month: 6, day: 11),
+        DateComponents(year: 2024, month: 6, day: 18),
+        DateComponents(year: 2024, month: 6, day: 25)
+    ]
+
+    @Test("Goal reached before the evening: today's reminder skips today and keeps the four coming weeks")
     func goalReachedSkipsToday() throws {
         let reminders = OutingReminderScheduler.reminders(
             for: preferences(),
@@ -60,9 +68,16 @@ struct EveningReminderTests {
             calendar: calendar
         )
 
-        let today = try #require(reminders.first { $0.weekday == .tuesday })
-        #expect(today.onlyOn == DateComponents(year: 2024, month: 6, day: 4))
-        #expect(reminders.first { $0.weekday == .monday }?.onlyOn == nil)
+        // Without the app being opened, next week's Tuesday is not the last
+        // one to have its reminder.
+        #expect(reminders.filter { $0.weekday == .tuesday }.map(\.onlyOn) == comingTuesdays)
+        #expect(reminders.filter { $0.weekday == .monday }.map(\.onlyOn) == [nil])
+        #expect(Set(reminders.map(\.identifier)).count == reminders.count)
+        // The weekly repeat goes with the weekday's requests when they are
+        // replaced: every one of them starts with the weekday's prefix.
+        let prefix = OutingReminder.identifierPrefix(for: .tuesday)
+        #expect(reminders.filter { $0.weekday == .tuesday }.allSatisfy { $0.identifier.hasPrefix(prefix) })
+        #expect(OutingReminder(weekday: .tuesday, time: TimeOfDay(hour: 18, minute: 0)).identifier == prefix)
     }
 
     @Test("Goal reached after the evening reminder: the weekly repeat stays")
@@ -97,16 +112,16 @@ struct EveningReminderTests {
     func backgroundSkip() throws {
         let now = try tuesday(at: 9)
         let evening = TimeOfDay(hour: 18, minute: 0)
-        func skip(minutes: Int, days: Set<Weekday> = [.tuesday], time: TimeOfDay? = evening) -> OutingReminder? {
-            EveningReminderSkip.reminder(minutes: minutes, goal: 20, days: days, time: time, now: now, calendar: calendar)
+        func skip(minutes: Int, days: Set<Weekday> = [.tuesday], time: TimeOfDay? = evening) -> [OutingReminder] {
+            EveningReminderSkip.reminders(minutes: minutes, goal: 20, days: days, time: time, now: now, calendar: calendar)
         }
 
-        let moved = try #require(skip(minutes: 25))
-        #expect(moved.weekday == .tuesday)
-        #expect(moved.onlyOn == DateComponents(year: 2024, month: 6, day: 4))
-        #expect(skip(minutes: 10) == nil)
-        #expect(skip(minutes: 25, days: [.monday]) == nil)
-        #expect(skip(minutes: 25, time: nil) == nil)
+        let moved = skip(minutes: 25)
+        #expect(moved.allSatisfy { $0.weekday == .tuesday })
+        #expect(moved.map(\.onlyOn) == comingTuesdays)
+        #expect(skip(minutes: 10).isEmpty)
+        #expect(skip(minutes: 25, days: [.monday]).isEmpty)
+        #expect(skip(minutes: 25, time: nil).isEmpty)
     }
 
     @Test("Only a background wake with reminders on and no time slot sees an evening reminder")

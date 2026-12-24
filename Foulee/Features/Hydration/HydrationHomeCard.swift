@@ -5,9 +5,9 @@ import SwiftUI
 
 /// Gates the hydration card on the home behind the user's preference and wires
 /// the "J'ai bu" tap to the store. Split out of `TodayScreen` to keep that
-/// view's body small. Also surfaces the store's write problems: a denied
-/// `dietaryWater` authorization (banner + link to Santé) or a failed save —
-/// without them the card silently stays at 0 and "J'ai bu" looks broken.
+/// view's body small. Also surfaces the store's write problems
+/// (`HydrationWriteNotice`): without them the card silently stays at 0 and
+/// "J'ai bu" looks broken.
 struct HydrationHomeCard: View {
     let preferences: UserPreferences
     @Bindable var store: HydrationStore
@@ -18,15 +18,7 @@ struct HydrationHomeCard: View {
     var body: some View {
         if preferences.hydrationEnabled {
             VStack(spacing: 8) {
-                if store.writeDenied {
-                    DegradedBanner(state: .waterWriteDenied)
-                } else if let failure = store.lastError {
-                    // What failed and « Ouvrir Santé » (#1449), as every
-                    // other failure says it.
-                    FailureNoticeView(notice: failure)
-                        .padding(12)
-                        .fouleeGlass(cornerRadius: FouleeRadius.inner)
-                }
+                HydrationWriteNotice(store: store)
                 // Re-read every minute: the rhythm moves with the clock even
                 // when nothing is drunk (#353).
                 TimelineView(.everyMinute) { _ in

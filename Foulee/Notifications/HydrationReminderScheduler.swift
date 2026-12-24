@@ -2,55 +2,18 @@ import Dependencies
 import FouleeDomain
 import Foundation
 
-/// Turns the hydration prefs into a set of daily reminder times and pushes them
-/// to `NotificationsClient`. `reminderTimes` is pure + static so it's unit
-/// tested without the client.
+/// Turns the hydration prefs and today's last glass into a
+/// `HydrationReminderPlan` and pushes it to `NotificationsClient`.
 ///
 /// `nonisolated`: also driven from the background (water observer, notification
 /// action); only the `UserPreferences` entry points stay on the main actor.
 nonisolated struct HydrationReminderScheduler {
     @Dependency(\.notifications) private var notifications
+    @Dependency(\.date) private var date
 
     /// UserDefaults key holding the unix time of the last logged glass — used
     /// to shift the grid so a reminder never lands minutes after a drink.
     static let lastDrinkKey = "hydration.lastDrinkAt"
-
-    /// Times from `start` to `end` (inclusive) every `intervalMinutes`.
-    /// Empty when the window is degenerate or the interval is non-positive.
-    static func reminderTimes(start: TimeOfDay, end: TimeOfDay, intervalMinutes: Int) -> [TimeOfDay] {
-        guard intervalMinutes > 0, end.rawMinutes >= start.rawMinutes else { return [] }
-        var times: [TimeOfDay] = []
-        var minutes = start.rawMinutes
-        while minutes <= end.rawMinutes {
-            times.append(TimeOfDay(rawMinutes: minutes))
-            minutes += intervalMinutes
-        }
-        return times
-    }
-
-    /// Grid that accounts for the last glass of the day: the next reminder is
-    /// a full interval after the drink, then every interval until `end`.
-    /// Falls back to the standard grid when the drink doesn't constrain it
-    /// (no drink, drink early enough, or drink so late the shifted grid would
-    /// be empty — the repeating triggers must survive for tomorrow).
-    static func reminderTimes(
-        start: TimeOfDay,
-        end: TimeOfDay,
-        intervalMinutes: Int,
-        lastDrink: TimeOfDay?
-    ) -> [TimeOfDay] {
-        let standard = reminderTimes(start: start, end: end, intervalMinutes: intervalMinutes)
-        guard let lastDrink, intervalMinutes > 0 else { return standard }
-        let anchor = lastDrink.rawMinutes + intervalMinutes
-        guard anchor > start.rawMinutes, anchor <= end.rawMinutes else { return standard }
-        var times: [TimeOfDay] = []
-        var minutes = anchor
-        while minutes <= end.rawMinutes {
-            times.append(TimeOfDay(rawMinutes: minutes))
-            minutes += intervalMinutes
-        }
-        return times
-    }
 
     /// Decision for the dietaryWater background observer: reshift only when
     /// today's total actually increased. `previousML` nil means no total was
@@ -84,16 +47,17 @@ nonisolated struct HydrationReminderScheduler {
         return TimeOfDay(date: date)
     }
 
-    /// Reminder times implied by the prefs — empty when hydration or its
-    /// reminders are off (which wipes the pending queue on the next sync).
+    /// The plan implied by the prefs: empty when hydration or its reminders
+    /// are off (which wipes the pending queue on the next sync).
     @MainActor
-    static func times(for preferences: UserPreferences) -> [TimeOfDay] {
-        guard preferences.hydrationEnabled, preferences.hydrationRemindersEnabled else { return [] }
-        return reminderTimes(
+    static func plan(for preferences: UserPreferences, now: Date) -> HydrationReminderPlan {
+        guard preferences.hydrationEnabled, preferences.hydrationRemindersEnabled else { return HydrationReminderPlan() }
+        return HydrationReminderPlan.make(
             start: preferences.hydrationWindowStart,
             end: preferences.hydrationWindowEnd,
             intervalMinutes: preferences.hydrationIntervalMinutes,
-            lastDrink: lastDrinkToday()
+            lastDrink: lastDrinkToday(defaults: preferences.defaults, now: now),
+            now: TimeOfDay(date: now)
         )
     }
 
@@ -106,8 +70,9 @@ nonisolated struct HydrationReminderScheduler {
         if preferences.hydrationEnabled, preferences.hydrationRemindersEnabled, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
+        let now = date.now
         do {
-            try await notifications.replaceHydrationReminders(Self.times(for: preferences))
+            try await notifications.replaceHydrationReminders(Self.plan(for: preferences, now: now), now)
         } catch {
             // Silent on purpose: Settings exposes the toggle to recover.
         }
@@ -145,12 +110,13 @@ nonisolated struct HydrationReminderScheduler {
         let startRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int ?? 9 * 60
         let endRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int ?? 21 * 60
         let interval = defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int ?? 120
-        let times = Self.reminderTimes(
+        let plan = HydrationReminderPlan.make(
             start: TimeOfDay(rawMinutes: startRaw),
             end: TimeOfDay(rawMinutes: endRaw),
             intervalMinutes: interval,
-            lastDrink: Self.lastDrinkToday(defaults: defaults, now: now)
+            lastDrink: Self.lastDrinkToday(defaults: defaults, now: now),
+            now: TimeOfDay(date: now)
         )
-        try? await notifications.replaceHydrationReminders(times)
+        try? await notifications.replaceHydrationReminders(plan, now)
     }
 }

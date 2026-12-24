@@ -79,14 +79,14 @@ struct RootView: View {
                 FouleeApp.scheduleAppRefresh()
             case .active:
                 // Re-sync every reminder on each foreground. Hydration needs
-                // it so the standard daily grid is restored once "today's"
-                // drink is stale — otherwise a glass logged yesterday leaves
-                // the shifted (repeating) grid in place and the morning
-                // reminders never come back; `scheduleKey` alone misses this
-                // because it doesn't change on a day boundary. The others need
-                // it since #394: permission granted from Réglages, or in iOS
-                // Settings, changes no preference either, yet the schedule
-                // must follow. Every sync replaces its requests: idempotent.
+                // it so the plan made after yesterday's glass, whose hours
+                // of the following days are weekly or dated requests,
+                // becomes the plain daily grid again; `scheduleKey` alone
+                // misses this because it doesn't change on a day boundary.
+                // The others need it since #394: permission granted from
+                // Réglages, or in iOS Settings, changes no preference either,
+                // yet the schedule must follow. Every sync replaces its
+                // requests: idempotent.
                 Task { await syncReminders() }
                 Task { await forgetDeletedWorkouts() }
             default:

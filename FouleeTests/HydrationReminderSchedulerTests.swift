@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import Foundation
 import Testing
@@ -37,116 +38,58 @@ import Testing
         #expect(HydrationReminderScheduler.lastDrinkToday(defaults: defaults, now: now) == nil)
     }
 
-    @Test func everyTwoHoursFromNineToNine() {
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 9 * 60),
-            end: TimeOfDay(rawMinutes: 21 * 60),
-            intervalMinutes: 120
-        )
-        // 9, 11, 13, 15, 17, 19, 21
-        #expect(times.map(\.rawMinutes) == [540, 660, 780, 900, 1_020, 1_140, 1_260])
+    // MARK: - The plan sent to the client
+
+    /// Today at `hour`:`minute` on the device's clock, the one the scheduler
+    /// reads the time of day from.
+    private func today(_ hour: Int, _ minute: Int) throws -> Date {
+        try #require(Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date(timeIntervalSince1970: 1_800_000_000)))
     }
 
-    @Test func includesEndWhenItLandsOnInterval() {
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 600),
-            end: TimeOfDay(rawMinutes: 660),
-            intervalMinutes: 30
-        )
-        #expect(times.map(\.rawMinutes) == [600, 630, 660])
+    @Test func aGlassSendsTodaysShiftedRemindersAndTheGridOfTheNextDays() async throws {
+        let defaults = scratchDefaults()
+        defaults.set(true, forKey: PreferenceKeys.hydrationEnabled)
+        defaults.set(true, forKey: PreferenceKeys.hydrationRemindersEnabled)
+        let now = try today(14, 10)
+        let sent = LockedRef<[(plan: HydrationReminderPlan, today: Date)]>([])
+
+        await withDependencies {
+            $0.notifications.replaceHydrationReminders = { plan, today in sent.set(sent.value + [(plan, today)]) }
+        } operation: {
+            await HydrationReminderScheduler().recordDrinkAndReschedule(defaults: defaults, now: now)
+        }
+
+        let call = try #require(sent.value.first)
+        #expect(call.today == now)
+        // Every 2 h from 9:00 to 21:00 by default: 16:10 today only, 9:00
+        // every day, 15:00 from tomorrow.
+        let requests = call.plan.requests
+        #expect(requests.contains(.init(time: TimeOfDay(hour: 16, minute: 10), recurrence: .once(daysFromToday: 0))))
+        #expect(requests.contains(.init(time: TimeOfDay(hour: 9, minute: 0), recurrence: .daily)))
+        #expect(requests.contains(.init(time: TimeOfDay(hour: 15, minute: 0), recurrence: .weekly(daysFromToday: 1))))
+        #expect(!requests.contains { $0.time == TimeOfDay(hour: 15, minute: 0) && $0.recurrence == .daily })
     }
 
-    @Test func stopsBeforeOvershootingEnd() {
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 600),
-            end: TimeOfDay(rawMinutes: 700),
-            intervalMinutes: 60
-        )
-        // 600, 660 — 720 would overshoot 700
-        #expect(times.map(\.rawMinutes) == [600, 660])
+    @Test func theNextDaysSyncSendsThePlainGridAgain() async throws {
+        let defaults = scratchDefaults()
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.hydrationEnabled = true
+        preferences.hydrationRemindersEnabled = true
+        let now = try today(8, 0)
+        // Yesterday's glass.
+        defaults.set(now.addingTimeInterval(-18 * 3_600).timeIntervalSince1970, forKey: HydrationReminderScheduler.lastDrinkKey)
+
+        let plan = HydrationReminderScheduler.plan(for: preferences, now: now)
+
+        #expect(plan.requests.count == 7)
+        #expect(plan.requests.allSatisfy { $0.recurrence == .daily })
     }
 
-    @Test func emptyForNonPositiveInterval() {
-        #expect(HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 1_260),
-            intervalMinutes: 0
-        ).isEmpty)
-    }
-
-    @Test func emptyForInvertedWindow() {
-        #expect(HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 1_260),
-            end: TimeOfDay(rawMinutes: 540),
-            intervalMinutes: 60
-        ).isEmpty)
-    }
-
-    @Test func singleSlotWhenStartEqualsEnd() {
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 540),
-            intervalMinutes: 60
-        )
-        #expect(times.map(\.rawMinutes) == [540])
-    }
-
-    // MARK: - Grid shifted by the last glass
-
-    @Test func drinkShiftsNextReminderAFullIntervalLater() {
-        // Drink at 10:57, every 2 h between 9:00 and 21:00 →
-        // 12:57, 14:57, 16:57, 18:57, 20:57 (not 11:00).
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 9 * 60),
-            end: TimeOfDay(rawMinutes: 21 * 60),
-            intervalMinutes: 120,
-            lastDrink: TimeOfDay(rawMinutes: 10 * 60 + 57)
-        )
-        #expect(times.map(\.rawMinutes) == [777, 897, 1_017, 1_137, 1_257])
-    }
-
-    @Test func noDrinkKeepsStandardGrid() {
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 1_260),
-            intervalMinutes: 120,
-            lastDrink: nil
-        )
-        #expect(times.map(\.rawMinutes) == [540, 660, 780, 900, 1_020, 1_140, 1_260])
-    }
-
-    @Test func earlyDrinkBeforeWindowKeepsStandardGrid() {
-        // Drink at 6:00 (+2 h = 8:00, before the 9:00 window start).
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 1_260),
-            intervalMinutes: 120,
-            lastDrink: TimeOfDay(rawMinutes: 360)
-        )
-        #expect(times.map(\.rawMinutes) == [540, 660, 780, 900, 1_020, 1_140, 1_260])
-    }
-
-    @Test func lateDrinkFallsBackToStandardGridForTomorrow() {
-        // Drink at 20:30 (+2 h = 22:30, past the 21:00 end) — keep the daily
-        // repeating grid so tomorrow still has reminders.
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 1_260),
-            intervalMinutes: 120,
-            lastDrink: TimeOfDay(rawMinutes: 20 * 60 + 30)
-        )
-        #expect(times.map(\.rawMinutes) == [540, 660, 780, 900, 1_020, 1_140, 1_260])
-    }
-
-    @Test func anchorLandingExactlyOnEndKeepsThatSlot() {
-        // Drink at 19:00 (+2 h = 21:00 = end) → single shifted slot at 21:00.
-        let times = HydrationReminderScheduler.reminderTimes(
-            start: TimeOfDay(rawMinutes: 540),
-            end: TimeOfDay(rawMinutes: 1_260),
-            intervalMinutes: 120,
-            lastDrink: TimeOfDay(rawMinutes: 19 * 60)
-        )
-        #expect(times.map(\.rawMinutes) == [1_260])
+    @Test func remindersOffSendAnEmptyPlan() {
+        let preferences = UserPreferences(defaults: scratchDefaults())
+        preferences.hydrationEnabled = true
+        preferences.hydrationRemindersEnabled = false
+        #expect(HydrationReminderScheduler.plan(for: preferences, now: Date(timeIntervalSince1970: 1_000_000)).requests.isEmpty)
     }
 
     // MARK: - Background water delivery (widget / Watch / third-party glasses)

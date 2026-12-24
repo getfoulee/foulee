@@ -95,6 +95,7 @@ struct HydrationCard: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(FouleeColor.water, in: Capsule())
+                .touchTarget(drawn: 34)
         }
         .buttonStyle(.pressable)
         .contextMenu {

@@ -74,7 +74,7 @@ nonisolated enum ScreenshotDoubles {
         replaceOutingReminders: { _ in },
         scheduleSnooze: { _ in },
         configureHydrationCategory: { _ in },
-        replaceHydrationReminders: { _ in },
+        replaceHydrationReminders: { _, _ in },
         scheduleHydrationSnooze: { _ in }
     )
 

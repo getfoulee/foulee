@@ -35,6 +35,15 @@ struct WhatsNewStoreTests {
         }
     }
 
+    @Test("A release's rows are told apart by their icon: no two share one")
+    func iconsUniqueInARelease() throws {
+        let url = try #require(Bundle.main.url(forResource: "WhatsNew", withExtension: "json"))
+        for release in try WhatsNewRelease.decode(Data(contentsOf: url)) {
+            let icons = release.items.map(\.icon)
+            #expect(Set(icons).count == icons.count, "\(release.version): \(icons)")
+        }
+    }
+
     @Test("A notable version shows once")
     func showsOnce() throws {
         let defaults = try freshDefaults()

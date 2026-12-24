@@ -180,6 +180,7 @@ struct HydrationTimeline: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(FouleeColor.danger, in: Capsule())
+                .touchTarget(drawn: 30)
         }
         .buttonStyle(.pressable)
         .motionTransition(.move(edge: .trailing).combined(with: .opacity))

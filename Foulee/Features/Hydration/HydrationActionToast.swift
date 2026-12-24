@@ -11,8 +11,9 @@ import SwiftUI
 /// the stamp the action handler wrote whenever the scene comes alive (or
 /// immediately, via `actionHandled`, if already visible).
 ///
-/// A logged glass comes with « Annuler » (issue #354), kept on screen a little
-/// longer so there is time to reach it. On the home and in the Hydratation
+/// A logged glass comes with « Annuler » (issue #354), kept on screen longer
+/// so there is time to reach it, and longer still under VoiceOver, which is
+/// told every toast. On the home and in the Hydratation
 /// sheet alike (#1308): only the one on top listens, so the confirmation is
 /// never shown under the sheet.
 struct HydrationActionToast: View {
@@ -36,19 +37,26 @@ struct HydrationActionToast: View {
     /// Stamps older than this are stale (app reopened long after the tap).
     private static let maxStampAge: TimeInterval = 25
 
+    /// How long a toast stays: one with a button long enough to read it and
+    /// reach the button, with VoiceOver long enough to hear it and find it.
+    private static func visibleSeconds(hasAction: Bool) -> Double {
+        guard hasAction else { return 2.8 }
+        return UIAccessibility.isVoiceOverRunning ? 20 : 8
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             if let message {
                 HStack(spacing: 12) {
                     Label(message, systemImage: isError ? FouleeIcon.warning : FouleeIcon.done)
                     if let undo {
-                        Button("Annuler") { take(back: undo) }
-                            .toastAction()
+                        Button { take(back: undo) } label: { Text("Annuler").toastAction() }
+                            .buttonStyle(.pressable)
                             .accessibilityLabel("Annuler ce verre")
                     }
                     if let remedy {
-                        Button { openURL(remedy.url) } label: { Text(verbatim: remedy.title) }
-                            .toastAction()
+                        Button { openURL(remedy.url) } label: { Text(verbatim: remedy.title).toastAction() }
+                            .buttonStyle(.pressable)
                     }
                 }
                 .font(FouleeFont.footnote.weight(.semibold))
@@ -123,10 +131,12 @@ struct HydrationActionToast: View {
             self.undo = undo
             self.remedy = remedy
         }
+        // The toast is not where VoiceOver's focus is: said aloud.
+        AccessibilityNotification.Announcement(text).post()
         // Cancellable so a rapid second toast isn't hidden by the first's timer.
         hideTask?.cancel()
         hideTask = Task {
-            try? await Task.sleep(for: .seconds(undo == nil && remedy == nil ? 2.8 : 5))
+            try? await Task.sleep(for: .seconds(Self.visibleSeconds(hasAction: undo != nil || remedy != nil)))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.3)) {
                 message = nil
@@ -138,14 +148,15 @@ struct HydrationActionToast: View {
 }
 
 private extension View {
-    /// A button inside the toast. A ring rather than a lighter fill: its word
-    /// stays on the toast's own colour, at the contrast `onSignal` is
-    /// checked for (#1460).
+    /// The label of a button inside the toast. A ring rather than a lighter
+    /// fill: its word stays on the toast's own colour, at the contrast
+    /// `onSignal` is checked for (#1460). The ring is about 24 pt high; the
+    /// touch area is 44 pt, the toast's own height around it.
     func toastAction() -> some View {
         font(FouleeFont.footnote.weight(.bold))
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .overlay(Capsule().strokeBorder(FouleeColor.onSignal.opacity(0.6), lineWidth: 1))
-            .buttonStyle(.pressable)
+            .touchTarget(drawn: 24)
     }
 }
