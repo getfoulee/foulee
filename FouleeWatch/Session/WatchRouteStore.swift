@@ -54,7 +54,7 @@ final class WatchRouteStore {
     @ObservationIgnored private let source: WatchRouteSource
     /// Where the fixes are kept for a relaunch (#1015); none in a test that
     /// is not about it.
-    @ObservationIgnored private let journal: RouteJournal?
+    @ObservationIgnored private let journal: LocationJournal?
     @ObservationIgnored private var recording: Task<Void, Never>?
     /// The outing is paused by hand: no fix is kept or heard.
     @ObservationIgnored private var isPaused = false
@@ -67,7 +67,7 @@ final class WatchRouteStore {
     /// The whole route thinned, for the recap's map.
     var thinned: [CLLocation] { trace.fixes }
 
-    init(source: WatchRouteSource = .live, journal: RouteJournal? = nil) {
+    init(source: WatchRouteSource = .live, journal: LocationJournal? = nil) {
         self.source = source
         self.journal = journal
     }
@@ -79,7 +79,7 @@ final class WatchRouteStore {
         stop()
         isDenied = false
         if resuming {
-            locations = journal?.fixes(of: outing) ?? []
+            locations = journal?.fixes(of: outing).map(\.location) ?? []
         } else {
             locations = []
             journal?.clear()
@@ -102,8 +102,8 @@ final class WatchRouteStore {
                 if self?.isPaused == true { continue }
                 self?.keep(fix)
                 pending.append(fix)
-                guard pending.count >= RouteJournal.batchSize else { continue }
-                let batch = pending
+                guard pending.count >= LocationJournal.batchSize else { continue }
+                let batch = pending.map(LocationFix.init)
                 pending = []
                 await journal?.write(batch, to: outing)
             }

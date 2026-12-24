@@ -1,7 +1,7 @@
 # ADR 0029 — Des séances fiables : un seul arrêt, rien de perdu, tout borné
 
 - **Statut** : acceptée (2026-12)
-- **Issues** : épic [#1002](https://github.com/getfoulee/foulee/issues/1002) — [#1003](https://github.com/getfoulee/foulee/issues/1003) à [#1016](https://github.com/getfoulee/foulee/issues/1016), [#1096](https://github.com/getfoulee/foulee/issues/1096) ; D9 : épic [#1447](https://github.com/getfoulee/foulee/issues/1447) — [#1448](https://github.com/getfoulee/foulee/issues/1448), [#1449](https://github.com/getfoulee/foulee/issues/1449)
+- **Issues** : épic [#1002](https://github.com/getfoulee/foulee/issues/1002) — [#1003](https://github.com/getfoulee/foulee/issues/1003) à [#1016](https://github.com/getfoulee/foulee/issues/1016), [#1096](https://github.com/getfoulee/foulee/issues/1096) ; D9 : épic [#1447](https://github.com/getfoulee/foulee/issues/1447) — [#1448](https://github.com/getfoulee/foulee/issues/1448), [#1449](https://github.com/getfoulee/foulee/issues/1449) ; D10 : épic [#1570](https://github.com/getfoulee/foulee/issues/1570), [#1572](https://github.com/getfoulee/foulee/issues/1572)
 - **Complète** : ADR 0003 (séance partagée iPhone et montre), ADR 0011 (sorties coupées en deux, reprise de la séance), ADR 0014 (fiabilité et diagnostics), ADR 0028 (renfo en salle)
 
 ## Contexte
@@ -57,6 +57,16 @@ L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins
 - « OK » après un échec demande d'abord « Abandonner cette sortie ? » (« séance » hors extérieur), « Elle ne sera pas dans Santé. », avec « Abandonner » et « Réessayer ». Pendant l'enregistrement, « OK » et « Voir le détail » attendent, comme « OK » sur la montre ; le titre dit « Enregistrement… » au lieu de « En pause », et la pause et « × » sont masqués.
 - Un verre que Santé refuse a sa propre étape, `FailureNotice.Step.logWater` (« Verre non enregistré dans Santé. »), avec « Ouvrir Santé » ; la cause HealthKit est journalisée dans la catégorie `background` (#1449). Les mots de la montre et de Siri ne changent pas.
 - À vérifier sur un appareil : un vrai refus de Santé (accès retiré), puis « Réessayer » une fois l'accès rendu.
+
+### D10 : La sortie de l'iPhone est écrite sur disque pendant qu'elle se déroule (audit du 24/12/2026, épic [#1570](https://github.com/getfoulee/foulee/issues/1570), [#1572](https://github.com/getfoulee/foulee/issues/1572))
+
+- `RouteJournal` vit dans FouleeDomain et sert aux deux appareils : la montre y écrit des positions complètes (`LocationFix`), l'iPhone les coordonnées que sa carte dessine. Le fichier de la montre n'a changé ni de place ni de format.
+- `OutingJournal` (FouleeDomain) écrit la sortie de l'iPhone dans `Application Support/OutingJournal/` : `underway.json` (début, sport, totaux, pauses), `Route/` (le parcours) et `Unsaved/` (une sortie terminée par fichier). Chaque fichier porte une version ; un fichier illisible ou d'une autre version est supprimé, avec une ligne de log sans chiffre de santé. Aucune clé `UserDefaults` n'a changé.
+- `OutingJournalWriter` écrit toutes les 10 secondes, et tout de suite au départ, à chaque pause, à chaque reprise et à l'arrêt. Un kill perd donc au plus dix secondes de distance, de dénivelé et de parcours. L'écriture se fait là où elle est appelée : une écriture en retard ne peut pas faire réapparaître une sortie rangée.
+- À la reprise (`adopt`), la distance, le dénivelé, le poids et le parcours viennent du journal quand sa date de début est celle de la session, à la seconde près. La durée et l'état de pause restent ceux de la session HealthKit ; les pas restent ceux du podomètre, et ceux du journal seulement s'il ne répond pas.
+- Une sortie en cours qu'aucune session ne reprend (iPhone redémarré, session refusée) devient une sortie terminée à sa dernière écriture.
+- Une sortie terminée reste dans `Unsaved/` jusqu'à ce que Santé l'ait. Au lancement, `saveKeptOutings()` l'enregistre sans écran, après avoir vérifié que Santé n'a pas déjà une sortie avec le même début et la même fin ; si Santé ne peut pas être lu, rien n'est tenté. « Abandonner » sur l'écran de fin efface le fichier : la sortie n'est pas enregistrée au lancement suivant.
+- À vérifier sur un appareil : un vrai kill en pleine sortie, puis la reprise ; l'écriture écran verrouillé ; un iPhone redémarré en pleine sortie.
 
 ## Conséquences
 

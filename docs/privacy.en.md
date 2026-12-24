@@ -1,6 +1,6 @@
 # Privacy Policy — Foulée
 
-_Last updated: December 23, 2026_
+_Last updated: December 24, 2026_
 
 Foulée is a **local** app. It helps you keep up a streak of days in a row, whatever the
 sport, from your activity data. **No data is sent to any server of ours, and
@@ -58,7 +58,7 @@ party. It lives in Apple's Health app, which you fully control; Foulée keeps
 only the copies its screens need, on your devices: the day's figures (steps,
 minutes, water) for the widgets, the Garmin outings waiting for Health with
 their route, the sessions' detail (sets, intervals) and, during an outing, the
-route so far on the watch. Each is described below.
+outing so far and its route. Each is described below.
 
 ### Scheduled challenges
 
@@ -180,8 +180,13 @@ it again on a map in Foulée, in Fitness or in any app you give access to Health
 It stays on your devices, in Health, which you fully control, and is sent to no
 one. During the outing, the watch also keeps a copy in a file of the app, on the
 watch only, to recover the route if the app stops along the way: this file is
-erased when you leave the outing's summary or start another one. The route
-traced by the iPhone, for its part, is not kept after the outing.
+erased when you leave the outing's summary or start another one. During an
+outing started on the iPhone, the app keeps in the same way, in a file of the app on
+the iPhone, what the outing has measured so far (start time, sport, duration,
+distance, elevation, steps, pauses and route), to recover it if the app stops
+along the way. This file is erased when the outing is saved in Health,
+cancelled or abandoned; if Health refuses the outing, it waits there until
+Health has it. The route traced by the iPhone is not kept after the outing.
 
 ## Motion and fitness
 

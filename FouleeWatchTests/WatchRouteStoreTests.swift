@@ -338,8 +338,8 @@ struct WatchWorkoutRouteSaveTests {
 /// The route through a crash (#1015).
 @Suite("Watch route journal")
 struct RouteJournalTests {
-    private func journal() -> RouteJournal {
-        RouteJournal(directory: FileManager.default.temporaryDirectory.appending(path: "RouteJournal-\(UUID().uuidString)"))
+    private func journal() -> LocationJournal {
+        LocationJournal(directory: FileManager.default.temporaryDirectory.appending(path: "RouteJournal-\(UUID().uuidString)"))
     }
 
     @Test("A session picked up after a crash keeps the fixes walked before it")
@@ -352,13 +352,13 @@ struct RouteJournalTests {
         before.start(outing: outing)
         await waitUntil { fake.openedStreams == 1 }
         // A whole batch, then one more that the crash loses (#1481).
-        let latitudes = (0...RouteJournal.batchSize).map { 48.8634 + Double($0) * 0.0004 }
+        let latitudes = (0...LocationJournal.batchSize).map { 48.8634 + Double($0) * 0.0004 }
         for latitude in latitudes { fake.deliver(latitude: latitude, longitude: 2.3270) }
-        await waitUntil { journal.fixes(of: outing).count == RouteJournal.batchSize }
+        await waitUntil { journal.fixes(of: outing).count == LocationJournal.batchSize }
 
         let after = WatchRouteStore(source: FakeRouteSource().source, journal: journal)
         after.start(outing: outing, resuming: true)
-        #expect(after.locations.map(\.coordinate.latitude) == Array(latitudes.prefix(RouteJournal.batchSize)))
+        #expect(after.locations.map(\.coordinate.latitude) == Array(latitudes.prefix(LocationJournal.batchSize)))
     }
 
     @Test("A fresh outing, or one put away, keeps nothing")
@@ -366,13 +366,13 @@ struct RouteJournalTests {
         let journal = journal()
         defer { journal.clear() }
         let outing = UUID()
-        journal.append([CLLocation(latitude: 48.86, longitude: 2.33)], to: outing)
+        journal.append([LocationFix(CLLocation(latitude: 48.86, longitude: 2.33))], to: outing)
 
         let store = WatchRouteStore(source: FakeRouteSource().source, journal: journal)
         store.start(outing: UUID())
         #expect(journal.fixes(of: outing).isEmpty)
 
-        journal.append([CLLocation(latitude: 48.86, longitude: 2.33)], to: outing)
+        journal.append([LocationFix(CLLocation(latitude: 48.86, longitude: 2.33))], to: outing)
         store.reset()
         #expect(journal.fixes(of: outing).isEmpty)
     }
@@ -382,7 +382,7 @@ struct RouteJournalTests {
         let journal = journal()
         defer { journal.clear() }
         let outing = UUID()
-        journal.append([CLLocation(latitude: 48.86, longitude: 2.33)], to: outing)
+        journal.append([LocationFix(CLLocation(latitude: 48.86, longitude: 2.33))], to: outing)
         let file = journal.directory.appending(path: "\(outing.uuidString).jsonl")
         let handle = try FileHandle(forWritingTo: file)
         try handle.seekToEnd()

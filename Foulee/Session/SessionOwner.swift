@@ -45,12 +45,21 @@ final class SessionOwner {
     /// `sweep` ends the session Live Activities a crash left on the Lock
     /// Screen, and runs only when there was no outing to take back: the one a
     /// recovered outing left there is still its own.
+    ///
+    /// The finished outings the journal still holds (#1572) are saved after
+    /// it, apart: a command that waits for the recovery does not wait for
+    /// Santé to take them.
     func recoverAtLaunch(minutesGoal: @escaping () -> Int, sweep: @escaping () async -> Void) {
         guard recovery == nil else { return }
-        recovery = Task {
+        let recovery = Task {
             guard let recovered = await self.workoutSession.recover() else { return await sweep() }
             await self.store.adopt(recovered, minutesGoal: minutesGoal())
             self.isOnScreen = true
+        }
+        self.recovery = recovery
+        Task {
+            await recovery.value
+            await self.store.saveKeptOutings()
         }
     }
 
