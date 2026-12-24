@@ -5,17 +5,15 @@ import Foundation
 // MARK: - Changing sport
 
 nonisolated public extension WorkoutEngine {
-    /// How a change of sport went.
-    enum SportChange: Sendable {
-        /// The leg before is saved, and `next` records the new sport from the
-        /// boundary on.
-        case changed(next: WorkoutSessionHandle)
-        /// The leg before could not be saved. Its builder is still alive, so
-        /// finishing the outing can try again; nothing was opened.
-        case notClosed(any Error)
-        /// The leg before is saved, but the next one could not open: nothing
-        /// more is recorded until the outing ends.
-        case notOpened(any Error)
+    /// How a change of sport went. The session of the leg before is over
+    /// either way: `finish` ends it before anything is saved.
+    struct SportChange: Sendable {
+        /// Why the leg before is not saved yet, `nil` once it is. Its builder
+        /// is still alive, so the end of the outing can save it.
+        public var unsaved: (any Error)?
+        /// The session recording the new sport from the boundary on, or why
+        /// none opened: nothing more is recorded until the outing ends.
+        public var next: Result<WorkoutSessionHandle, any Error>
     }
 
     /// Change the sport of an outing at `boundary` (#730).
@@ -27,27 +25,83 @@ nonisolated public extension WorkoutEngine {
     /// from it, the way Forme does (ADR 0002, D7): Santé gets a walk and a
     /// run, each typed right, with no gap between them.
     ///
-    /// **A failure never costs what came before**: the leg in flight is saved
-    /// before the next one is tried.
+    /// **A failure never costs what came before, nor what comes after**: the
+    /// leg in flight is saved before the next one is tried, and the next one
+    /// is tried even when that save failed, since the session it would have
+    /// gone on measuring with is already over.
+    ///
+    /// Both steps are given up on once `deadline` passes (ADR 0029, D3): a
+    /// change that never ended held « Arrêter » behind it.
+    /// - Parameter leg: the session of the leg in flight, and the outing's
+    ///   route, of which the leg keeps its slice.
     /// - Parameter next: the sport from `boundary` on, and the leg it is
     ///   stamped as (#316).
     @MainActor func changeSport(
-        of handle: WorkoutSessionHandle,
+        of leg: (handle: WorkoutSessionHandle, route: [CLLocation]),
         at boundary: Date,
-        route: [CLLocation],
         to next: (activity: SessionActivity, leg: OutingLeg),
-        delegate: (any WorkoutSessionDelegate)?
+        delegate: (any WorkoutSessionDelegate)?,
+        expiringAfter deadline: @escaping @Sendable () async -> Void
     ) async -> SportChange {
+        var unsaved: (any Error)?
         do {
-            try await handle.finish(at: boundary, route: route)
+            let (handle, route) = leg
+            try await Deadline.run({ try await handle.finish(at: boundary, route: route) }, expiringAfter: deadline)
         } catch {
-            return .notClosed(error)
+            unsaved = error
         }
         do {
-            let next = try await startSession(of: next.activity, at: boundary, leg: next.leg, delegate: delegate)
-            return .changed(next: next)
+            let opened = try await startSession(
+                of: next.activity, at: boundary, leg: next.leg, delegate: delegate, expiringAfter: deadline
+            )
+            return SportChange(unsaved: unsaved, next: .success(opened))
         } catch {
-            return .notOpened(error)
+            return SportChange(unsaved: unsaved, next: .failure(error))
         }
+    }
+
+    /// Open a session of `activity`, given up on once `deadline` passes.
+    ///
+    /// A session that opens after that is dropped: nobody holds it, and the
+    /// system would keep it running with no screen to stop it.
+    @MainActor func startSession(
+        of activity: SessionActivity,
+        at date: Date,
+        leg: OutingLeg?,
+        delegate: (any WorkoutSessionDelegate)?,
+        expiringAfter deadline: @escaping @Sendable () async -> Void
+    ) async throws -> WorkoutSessionHandle {
+        let start = BoundedStart()
+        do {
+            return try await Deadline.run({ @MainActor in
+                let handle = try await startSession(of: activity, at: date, leg: leg, delegate: delegate)
+                start.opened(handle)
+                return handle
+            }, expiringAfter: deadline)
+        } catch let expired as Deadline.Expired {
+            // Opened in the same instant the deadline passed: it is the leg.
+            guard let handle = start.giveUp() else { throw expired }
+            return handle
+        }
+    }
+}
+
+/// A start racing its deadline, settled on the main actor: the session is
+/// either handed to the caller or dropped, never left running unheld.
+@MainActor private final class BoundedStart {
+    private var handle: WorkoutSessionHandle?
+    private var isGivenUp = false
+
+    func opened(_ handle: WorkoutSessionHandle) {
+        guard isGivenUp else { return self.handle = handle }
+        FouleeLog.session.error("séance ouverte après son délai, abandonnée")
+        handle.discard()
+        handle.end()
+    }
+
+    /// The session if it opened in time, `nil` once the caller stops waiting.
+    func giveUp() -> WorkoutSessionHandle? {
+        isGivenUp = handle == nil
+        return handle
     }
 }

@@ -196,6 +196,13 @@ nonisolated public struct WorkoutSessionHandle: Sendable {
         try await endCollection(end)
         try await finishWorkout(route)
     }
+
+    /// What is left of `finish` on a session already ended: collection ends
+    /// at `end` unless it already has, and the workout is saved.
+    @MainActor public func finishEnded(at end: Date, route: [CLLocation]) async throws {
+        if collectionEndDate() == nil { try await endCollection(end) }
+        try await finishWorkout(route)
+    }
 }
 
 // MARK: - Live
@@ -220,7 +227,15 @@ nonisolated public extension WorkoutEngine {
                 session.delegate = delegate
                 builder.delegate = delegate
                 session.startActivity(with: startDate)
-                try await builder.beginCollection(at: startDate)
+                do {
+                    try await builder.beginCollection(at: startDate)
+                } catch {
+                    // A session whose collection will not begin is not left
+                    // running: the next launch would pick it up as an outing.
+                    builder.discardWorkout()
+                    session.end()
+                    throw error
+                }
                 let started = handle(for: session, builder: builder, in: store)
                 if let leg {
                     // Never a reason to lose the leg: without it the phone

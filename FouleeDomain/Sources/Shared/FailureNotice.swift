@@ -17,9 +17,6 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
         case refresh
         /// Opening a session.
         case start
-        /// Changing sport mid-outing: the leg in flight could not close, so
-        /// the outing goes on with the sport it had.
-        case changeSport
         /// Measuring an outing that carries on: a leg that could not open.
         case record
         /// Writing the session to Santé.
@@ -88,7 +85,6 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
         case .refresh: kitText("Santé ne répond pas.")
         case .start:
             if isOuting { kitText("La sortie n'a pas démarré.") } else { kitText("La séance n'a pas démarré.") }
-        case .changeSport: kitText("Le sport n'a pas changé.")
         case .record: kitText("La mesure s'est arrêtée.")
         case .save:
             if isOuting { kitText("Sortie non enregistrée dans Santé.") } else { kitText("Séance non enregistrée dans Santé.") }
@@ -115,7 +111,7 @@ nonisolated public struct FailureNotice: Hashable, Sendable {
             kitText("Ferme et rouvre cette page pour réessayer.")
         case (.refresh, _):
             kitText("Tire vers le bas pour réessayer.")
-        case (.start, _), (.changeSport, _):
+        case (.start, _):
             kitText("Réessaie dans un moment.")
         case (.record, _):
             if isOuting {

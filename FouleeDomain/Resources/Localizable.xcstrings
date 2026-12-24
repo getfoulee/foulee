@@ -635,16 +635,6 @@
         }
       }
     },
-    "Le sport n'a pas changé." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The sport didn't change."
-          }
-        }
-      }
-    },
     "Redémarre ta montre, puis réessaie." : {
       "localizations" : {
         "en" : {

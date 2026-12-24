@@ -28,7 +28,7 @@ final class WorkoutHealthKitStub {
     /// Awaited by the last snapshot's send and by the save before they answer:
     /// a continuation HealthKit never resumes (issue #972).
     var sendHold: (() async -> Void)?
-    var finishHold, metadataHold: (() async -> Void)?
+    var finishHold, metadataHold, startHold: (() async -> Void)?
     /// When the store gives up on a call (issue #972): never, unless a test says so.
     var deadline: @Sendable (Duration) async -> Void = { _ in await never() }
 
@@ -134,6 +134,7 @@ final class WorkoutHealthKitStub {
                 self.startedLegs.append((configuration, startDate))
                 if let leg { self.outingLegs.append(leg) }
                 if let error = self.startError { throw error }
+                await self.startHold?()
                 return self.makeHandle()
             },
             recoverSession: { _ in
