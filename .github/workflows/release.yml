@@ -103,10 +103,10 @@ jobs:
           fetch-depth: 0 # full history so the build number (commit count) is stable
 
       # Same pin as .github/actions/prepare-project, the reasons with it (issues #660, #766).
-      - name: Select Xcode 27.2 or a later 27.x
+      - name: Select Xcode 27.2
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: '^27.2'
+          xcode-version: '27.2'
 
       - name: Ensure the watchOS platform is installed (the iOS app embeds the Watch app)
         run: |
@@ -125,8 +125,13 @@ jobs:
           echo "watchOS platform download failed after 4 attempts"
           exit 1
 
+      # No cache (#1569): what generates the signed project is downloaded
+      # for this run and checked against mise.lock, never restored from a
+      # cache a pull request's run could have written.
       - name: Install toolchain (Tuist) from mise.toml
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          cache: false
 
       - name: Derive version + build number
         id: ver
@@ -156,6 +161,20 @@ jobs:
         run: |
           tuist install
           tuist generate --no-open
+
+      # fastlane is the image's, and it is what holds the App Store Connect
+      # key (#1569). Until a Gemfile.lock pins it and its dependencies, the
+      # release at least refuses a version nobody chose: bump this line by a
+      # pull request when the image moves.
+      - name: Check fastlane's version
+        env:
+          FASTLANE_VERSION: 2.243.0
+        run: |
+          found="$(gem list --exact fastlane | sed -n 's/^fastlane (\(.*\))$/\1/p')"
+          if [ "$found" != "$FASTLANE_VERSION" ]; then
+            echo "::error title=Release::fastlane $found sur l'image, $FASTLANE_VERSION attendu : mettre FASTLANE_VERSION à jour par une pull request après avoir lu ses notes de version."
+            exit 1
+          fi
 
       - name: Build & upload to TestFlight
         env:

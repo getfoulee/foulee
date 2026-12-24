@@ -252,8 +252,13 @@ Add it to an internal testing group to install via the TestFlight app. The
 last job publishes the GitHub release « Foulée 0.1.0 » with the notes; it
 runs only once TestFlight has the build, and re-running it rewrites the notes.
 
-The release runs on GitHub's `xcode-27` image with the **newest stable Xcode
-27.x from 27.2 on** it ships (`setup-xcode` with `'^27.2'`: no beta). The
+The release runs on GitHub's `xcode-27` image with **Xcode 27.2 exactly**
+(`setup-xcode` with `'27.2'`): a range once took the image's Xcode 27.3
+Release Candidate for the store's binary. The version moves by a pull request,
+in `prepare-project`, `release.yml` and `swift-packages.yml` together. The
+release also downloads Tuist afresh, checked against `mise.lock` (no tool
+cache), and stops when the image's fastlane is not the version `release.yml`
+names. The
 iOS 27.1 SDK was the first floor because it lays the app out on the iPhone Duo
 inner screen instead of compatibility mode, and App Store Connect refuses
 builds made with an older SDK from April 2027 (issue #660); the floor then
