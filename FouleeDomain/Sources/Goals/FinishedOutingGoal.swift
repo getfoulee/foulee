@@ -11,11 +11,15 @@ nonisolated public struct FinishedOutingGoal: Equatable, Sendable {
         public var minutes: Int
         public var goal: Int
         public var streak: Int
+        /// Whether the day is one of the wearer's active days: a rest day
+        /// never adds to the streak (`StreakCalculator`).
+        public var isPlanned: Bool
 
-        public init(minutes: Int, goal: Int, streak: Int) {
+        public init(minutes: Int, goal: Int, streak: Int, isPlanned: Bool = true) {
             self.minutes = minutes
             self.goal = goal
             self.streak = streak
+            self.isPlanned = isPlanned
         }
     }
 
@@ -38,9 +42,9 @@ nonisolated public struct FinishedOutingGoal: Equatable, Sendable {
         day.goal > 0 ? (Double(day.minutes * 60) + outingElapsed) / Double(day.goal * 60) : 0
     }
 
-    /// The streak counts today once its goal is reached: one more when this
-    /// outing reached it.
+    /// The streak counts an active day once its goal is reached: one more
+    /// when this outing reached it. A rest day leaves it as it was.
     public var streak: Int {
-        isReached && day.minutes < day.goal ? day.streak + 1 : day.streak
+        day.isPlanned && isReached && day.minutes < day.goal ? day.streak + 1 : day.streak
     }
 }

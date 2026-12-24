@@ -96,6 +96,15 @@ struct StreakCalculatorTests {
         )
     }
 
+    @Test("A day is active when it is one of the chosen days, or when none is chosen")
+    func activeDay() throws {
+        let saturday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 12)))
+        let monday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 12)))
+        #expect(!StreakCalculator.isActive(saturday, activeDays: Weekday.workWeek, calendar: calendar))
+        #expect(StreakCalculator.isActive(monday, activeDays: Weekday.workWeek, calendar: calendar))
+        #expect(StreakCalculator.isActive(saturday, activeDays: [], calendar: calendar))
+    }
+
     private func days(values: [Int], endingAt today: Date) -> [DailyMinutes] {
         let startOfToday = calendar.startOfDay(for: today)
         return values.enumerated().map { offset, minutes in

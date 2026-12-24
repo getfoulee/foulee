@@ -311,11 +311,18 @@ private extension TodayStore {
 }
 
 extension TodayStore {
-    /// Today's minutes, goal and streak; no minutes from another day.
+    /// Today's minutes, goal and streak; no minutes from another day. Today
+    /// is planned when it is one of the active days, as the streak reads them.
     fileprivate func goalDayNow() -> FinishedOutingGoal.Day? {
         snapshot.map { day in
-            let isToday = Calendar.current.isDate(day.date, inSameDayAs: date.now)
-            return FinishedOutingGoal.Day(minutes: isToday ? day.minutes : 0, goal: minutesGoal, streak: day.streak)
+            let now = date.now
+            let isToday = Calendar.current.isDate(day.date, inSameDayAs: now)
+            return FinishedOutingGoal.Day(
+                minutes: isToday ? day.minutes : 0,
+                goal: minutesGoal,
+                streak: day.streak,
+                isPlanned: StreakCalculator.isActive(now, activeDays: activeDays)
+            )
         }
     }
 }

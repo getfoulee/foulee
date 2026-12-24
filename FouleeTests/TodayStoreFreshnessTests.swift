@@ -213,3 +213,26 @@ struct TodayStoreWalkOverlayStalenessTests {
         }
     }
 }
+
+/// What the end of an outing is told about the day it started on (#1556).
+@Suite("TodayStore goal day")
+struct TodayStoreGoalDayTests {
+    /// Monday to Friday active (the default): Saturday 26 December 2026 is a
+    /// rest day, Monday 28 is not.
+    @Test("An outing started on a rest day is told so", arguments: [(26, false), (28, true)])
+    func restDayIsNotPlanned(day: Int, isPlanned: Bool) async throws {
+        let noon = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 12)))
+        await withDependencies {
+            $0.date = .constant(noon)
+            $0.healthMetrics = healthMetricsStub {
+                HealthMetrics(steps: 1_000, distanceKm: 0.5, activeMinutes: 10, activeCalories: 40)
+            }
+        } operation: {
+            let store = TodayStore()
+            await store.refresh()
+            store.walkWillStart()
+            #expect(store.walkGoalDay?.minutes == 10)
+            #expect(store.walkGoalDay?.isPlanned == isPlanned)
+        }
+    }
+}
