@@ -7,13 +7,11 @@ import WatchKit
 /// colour, what is left of it in large, the repetition, and « Suivant » for an
 /// open step.
 ///
-/// Counts down the last three seconds of a timed step with a tap each, and
-/// hands back to the store at zero so the next step starts even between two
-/// batches from HealthKit.
+/// The last three seconds of a timed step are counted by the pager
+/// (`intervalCountdown`), whatever page is up.
 struct WatchIntervalPanel: View {
     let status: IntervalStatus
     var onNext: () -> Void
-    var onRefresh: () -> Void
 
     var body: some View {
         if let step = status.step {
@@ -33,7 +31,6 @@ struct WatchIntervalPanel: View {
                         .handGestureShortcut(.primaryAction)
                 }
             }
-            .task(id: status.endsAt) { await countDown() }
         } else {
             Label("Intervalles terminés", systemImage: FouleeIcon.check)
                 .font(.footnote.weight(.semibold))
@@ -69,21 +66,32 @@ struct WatchIntervalPanel: View {
                 .accessibilityLabel(Text("Étape ouverte, termine-la avec Suivant"))
         }
     }
+}
 
-    private func countDown() async {
-        guard let endsAt = status.endsAt else { return }
-        for second in [3.0, 2.0, 1.0] {
-            let wait = endsAt.addingTimeInterval(-second).timeIntervalSinceNow
-            if wait > 0 {
-                guard (try? await Task.sleep(for: .seconds(wait))) != nil else { return }
-                WKInterfaceDevice.current().play(.click)
+extension View {
+    /// Counts down the last three seconds of a timed step with a tap each,
+    /// and hands back to the store at zero so the next step starts even
+    /// between two batches from HealthKit.
+    ///
+    /// On the pager, not on « Séance », like the rest's alert (#1009): a
+    /// page's task is cancelled when the person swipes to « Musique » or
+    /// « Contrôles », and the step then ended without its taps.
+    func intervalCountdown(until endsAt: Date?, onEnd: @escaping () -> Void) -> some View {
+        task(id: endsAt) {
+            guard let endsAt else { return }
+            for second in [3.0, 2.0, 1.0] {
+                let wait = endsAt.addingTimeInterval(-second).timeIntervalSinceNow
+                if wait > 0 {
+                    guard (try? await Task.sleep(for: .seconds(wait))) != nil else { return }
+                    WKInterfaceDevice.current().play(.click)
+                }
             }
+            let end = endsAt.timeIntervalSinceNow
+            if end > 0 {
+                guard (try? await Task.sleep(for: .seconds(end))) != nil else { return }
+            }
+            onEnd()
         }
-        let end = endsAt.timeIntervalSinceNow
-        if end > 0 {
-            guard (try? await Task.sleep(for: .seconds(end))) != nil else { return }
-        }
-        onRefresh()
     }
 }
 

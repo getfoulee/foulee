@@ -31,6 +31,10 @@ final class WatchPhoneSession {
     /// Why the last command was not carried out.
     private(set) var errorMessage: String?
 
+    /// How many sessions shown on the wrist the phone said were over since
+    /// launch: the home says each end once. A phone gone silent is not one.
+    private(set) var endings = 0
+
     /// When the session hidden with « Masquer » was last told; it comes back
     /// with the phone's next word.
     private var hiddenAt: Date?
@@ -43,13 +47,18 @@ final class WatchPhoneSession {
 
     /// What the phone said. Newest wins: a context and a live message can
     /// carry the same session in either order. `nil` — no session — always
-    /// wins, so a session the phone let go of never lingers here.
-    func receive(_ snapshot: SessionSnapshot?) {
+    /// wins, so a session the phone let go of never lingers here. `now` is
+    /// when the word arrived: it tells whether the session was still shown.
+    func receive(_ snapshot: SessionSnapshot?, at now: Date) {
+        // Still on screen when the phone says it is over: the end is told.
+        let wasShown = shown(at: now) != nil
         guard let snapshot else {
+            if wasShown { endings += 1 }
             self.snapshot = nil
             return
         }
         if let current = self.snapshot, current.sentAt > snapshot.sentAt { return }
+        if snapshot.isEnded, wasShown { endings += 1 }
         self.snapshot = snapshot
     }
 

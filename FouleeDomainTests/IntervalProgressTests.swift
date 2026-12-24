@@ -147,5 +147,16 @@ struct IntervalProgressTests {
         #expect(IntervalPlanPreference.read(for: .running, from: store) == track)
         IntervalPlanPreference.write(track, for: .strength, to: store)
         #expect(IntervalPlanPreference.read(for: .strength, from: store) == .standard)
+
+        // Offered again: only the sports that have a plan of their own, in
+        // the order asked, never a sport that cannot run its plan.
+        #expect(IntervalPlanPreference.saved(among: [.walking, .strength, .running], from: store)
+            == [SavedIntervals(activity: .running, plan: track)])
+        for sport in [SportID.walking, .cycling, .hiking] {
+            IntervalPlanPreference.write(.standard, for: sport, to: store)
+        }
+        let offered = IntervalPlanPreference.saved(among: [.cycling, .walking, .hiking, .running], from: store)
+        #expect(offered.map(\.activity) == [.cycling, .walking, .hiking])
+        #expect(offered.first?.plan.summary(locale: Locale(identifier: "fr_FR")) == "8\u{00A0}×\u{00A0}1\u{00A0}min")
     }
 }

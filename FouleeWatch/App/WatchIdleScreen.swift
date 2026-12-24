@@ -40,6 +40,8 @@ struct WatchIdleScreen: View {
     /// test passes its own.
     var routines: (() -> [Routine])?
     var onChooseRoutine: (Routine) -> Void = { _ in }
+    /// An interval plan started before, started again as it was.
+    var onRepeatIntervals: (SavedIntervals) -> Void = { _ in }
     /// « Autre sport ».
     var onChooseSport: () -> Void
     /// Backed out of the picker without starting anything.
@@ -58,6 +60,8 @@ struct WatchIdleScreen: View {
                 onChooseIntervals: onChooseIntervals,
                 routines: routines?() ?? today.routines,
                 onChooseRoutine: onChooseRoutine,
+                lastIntervals: today.lastIntervals,
+                onRepeatIntervals: onRepeatIntervals,
                 onCancel: onCancel
             )
         } else {

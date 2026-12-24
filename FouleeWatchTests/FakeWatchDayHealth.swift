@@ -15,6 +15,10 @@ final class FakeWatchDayHealth {
     /// Whether Santé lets the last glass be taken back.
     var removes = true
 
+    /// Runs in the middle of a load, as Santé reads the first sum: what
+    /// lands while the day is being read.
+    var duringLoad: (() -> Void)?
+
     private(set) var accessRequests = 0
     private(set) var sumReads: [MetricID] = []
     private(set) var waterReads = 0
@@ -29,6 +33,12 @@ final class FakeWatchDayHealth {
             waterWriteDenied: { [self] in writeDenied },
             sumToday: { [self] metric in
                 sumReads.append(metric)
+                if let landing = duringLoad {
+                    duringLoad = nil
+                    landing()
+                    // What it started runs before the load goes on.
+                    for _ in 0..<20 { await Task.yield() }
+                }
                 return sums[metric]
             },
             waterToday: { [self] in

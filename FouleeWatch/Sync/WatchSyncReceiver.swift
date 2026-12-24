@@ -50,7 +50,7 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         guard let data = message[PhoneSessionKey.snapshot] as? Data,
               let snapshot = try? JSONDecoder().decode(SessionSnapshot.self, from: data) else { return }
-        Task { @MainActor in WatchPhoneSession.shared.receive(snapshot) }
+        Task { @MainActor in WatchPhoneSession.shared.receive(snapshot, at: .now) }
     }
 
     private func store(_ context: [String: Any]) {
@@ -88,6 +88,6 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
     private func receivePhoneSession(_ context: [String: Any]) {
         let snapshot = (context[PhoneSessionKey.snapshot] as? Data)
             .flatMap { try? JSONDecoder().decode(SessionSnapshot.self, from: $0) }
-        Task { @MainActor in WatchPhoneSession.shared.receive(snapshot) }
+        Task { @MainActor in WatchPhoneSession.shared.receive(snapshot, at: .now) }
     }
 }

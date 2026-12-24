@@ -41,4 +41,13 @@ struct WatchSessionDayPageTests {
         #expect(!WatchSessionPager.refreshesDay(on: .day, isDimmed: false, scenePhase: .inactive))
         #expect(!WatchSessionPager.refreshesDay(on: .day, isDimmed: false, scenePhase: .background))
     }
+
+    @Test("The route is drawn again at each fix only on « Plan », lit, in front")
+    func drawsRouteOnlyWhenRead() {
+        #expect(WatchSessionPager.drawsRoute(on: .route, isDimmed: false, scenePhase: .active))
+        #expect(!WatchSessionPager.drawsRoute(on: .session, isDimmed: false, scenePhase: .active))
+        #expect(!WatchSessionPager.drawsRoute(on: .route, isDimmed: true, scenePhase: .active))
+        #expect(!WatchSessionPager.drawsRoute(on: .route, isDimmed: false, scenePhase: .inactive))
+        #expect(!WatchSessionPager.drawsRoute(on: .route, isDimmed: false, scenePhase: .background))
+    }
 }

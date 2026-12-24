@@ -115,14 +115,17 @@ struct WatchHydrationView: View {
         .tint(FouleeColor.water)
     }
 
+    /// The rectangle has room: its sizes follow the text size, on one line.
     private var rectangular: some View {
         HStack(spacing: 8) {
             Image(systemName: FouleeIcon.water)
-                .font(.system(size: 20, weight: .bold))
+                .scaledSystemFont(size: 20, weight: .bold)
                 .foregroundStyle(FouleeColor.water)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(litres(entry.waterML)) / \(litres(entry.goalML)) L")
-                    .font(.system(size: 16, weight: .bold, design: .rounded)).monospacedDigit()
+                    .scaledNumericFont(size: 16)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 Text("hydratation")
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)

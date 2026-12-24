@@ -4,10 +4,11 @@ import Foundation
 /// `docs/design/seance-montre`, « Chaque sport »): a header in the sport's
 /// colour and the two figures that count for that sport; then the session.
 ///
-/// **The top never repeats the session** (#299): a single-sport outing has no
-/// total of its own apart from the session's, so the top shows the sport's own
-/// figures — a walk's pace and cadence — and only after a change of sport the
-/// sport's kilometres and time.
+/// **The top never repeats the session** (#299). A walk or a run alone shows
+/// its pace and the kilometres at the top, the two figures read most, at the
+/// top's size, and the cadence takes the kilometres' place in the session's
+/// line. After a change of sport the top shows the sport's own kilometres and
+/// time, and the session's line its kilometres.
 nonisolated public enum WatchBoardValue: Equatable, Sendable {
     case text(String)
     /// The session's clock, drawn by the system (#458).
@@ -27,6 +28,9 @@ nonisolated public struct WatchBoard: Equatable, Sendable {
         /// Duration · distance, then calories · heart rate; `distanceUnit` is
         /// « km », or « m » in a pool.
         case full(distanceUnit: String?)
+        /// Duration · cadence, then calories · heart rate: a walk or a run
+        /// alone, whose kilometres are at the top.
+        case stepCadence(Figure)
         /// The heart rate alone: the top already says the duration and the
         /// calories (HIIT, yoga, rower, elliptical).
         case heartRateOnly
@@ -52,7 +56,7 @@ nonisolated public extension WatchWorkoutMetrics {
             showsSportClock: isFoot && showsActivityBreakdown,
             leading: figures.0,
             trailing: figures.1,
-            session: boardSession
+            session: boardSession(locale: locale)
         )
     }
 
@@ -68,8 +72,15 @@ nonisolated public extension WatchWorkoutMetrics {
         return activity.label
     }
 
-    private var boardSession: WatchBoard.Session {
+    /// A walk or a run that is the outing's only sport: its kilometres are
+    /// the session's.
+    private var isFootAlone: Bool {
+        activity == .indoorRunning || (isFoot && !showsActivityBreakdown)
+    }
+
+    private func boardSession(locale: Locale) -> WatchBoard.Session {
         switch activity {
+        case _ where isFootAlone: .stepCadence(stepCadence(locale))
         case .hiit, .yoga, .rowing, .elliptical: .heartRateOnly
         case .poolSwimming: .full(distanceUnit: "m")
         default: .full(distanceUnit: activity.sport.descriptor.measuresDistance ? "km" : nil)
@@ -78,9 +89,8 @@ nonisolated public extension WatchWorkoutMetrics {
 
     private func boardFigures(locale: Locale) -> (WatchBoard.Figure, WatchBoard.Figure) {
         switch activity {
-        case .walking, .running:
-            showsActivityBreakdown ? (pace(locale), sportKilometres(locale)) : (pace(locale), stepCadence(locale))
-        case .indoorRunning: (pace(locale), stepCadence(locale))
+        case .walking, .running, .indoorRunning:
+            isFootAlone ? (pace(locale), sessionKilometres(locale)) : (pace(locale), sportKilometres(locale))
         case .hiking, .trailRunning: (climb(locale), pace(locale))
         case .cycling:
             if triathlon != nil {

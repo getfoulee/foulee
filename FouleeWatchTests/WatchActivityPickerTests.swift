@@ -227,6 +227,47 @@ struct WatchActivityPickerTests {
         #expect(box.started.isEmpty)
     }
 
+    @Test("An interval plan started before is offered again and starts in one tap")
+    func lastIntervalsStartAtOnce() throws {
+        let plan = IntervalPlan(work: .distance(meters: 400), recovery: .time(90), repeats: 6)
+        let saved = SavedIntervals(activity: .running, plan: plan)
+        var repeated: [SavedIntervals] = []
+        let picker = WatchActivityChoiceView(
+            sections: SportChoice.sections(favorites: [.running]),
+            current: .running,
+            onChoose: { _ in },
+            lastIntervals: [saved],
+            onRepeatIntervals: { repeated.append($0) },
+            onCancel: {}
+        )
+        let row = try #require(ViewTreeProbe.forEachRow(
+            saved,
+            of: ForEach<[SavedIntervals], SessionActivity, WatchLastIntervalsButton>.self,
+            in: picker.body
+        ))
+        #expect(row.saved.plan.summary(locale: Locale(identifier: "fr_FR")) == "6\u{00A0}×\u{00A0}400\u{00A0}m")
+        row.start()
+        #expect(repeated == [saved])
+
+        // None kept: the picker has no such rows.
+        let plain = WatchActivityChoiceView(
+            sections: SportChoice.sections(favorites: [.running]), current: .running, onChoose: { _ in }, onCancel: {}
+        )
+        #expect(ViewTreeProbe.contains(WatchLastIntervalsButton.self, in: plain.body) == false)
+    }
+
+    @Test("The home store reads the plans kept beside the phone's state")
+    func storeReadsKeptPlans() throws {
+        let suiteName = "watch-last-intervals-\(UUID().uuidString)"
+        let suite = try #require(UserDefaults(suiteName: suiteName))
+        defer { suite.removePersistentDomain(forName: suiteName) }
+        let plan = IntervalPlan(work: .time(60), recovery: .time(60), repeats: 5)
+        IntervalPlanPreference.write(plan, for: .running, to: suite)
+        let store = WatchTodayStore(health: FakeWatchDayHealth().health, defaults: suite, notifications: NotificationCenter())
+
+        #expect(store.lastIntervals == [SavedIntervals(activity: .running, plan: plan)])
+    }
+
     @Test("With « Intervalles » on, the sports that have none are greyed out")
     func sportsWithoutIntervalsAreGreyedOut() {
         #expect(WatchActivityChoiceView.isAvailable(.running, withIntervals: true))

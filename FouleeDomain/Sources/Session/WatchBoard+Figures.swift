@@ -11,9 +11,24 @@ nonisolated extension WatchWorkoutMetrics {
     func pace(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
             value: .text(recentPaceFigure ?? Self.unknown),
-            unit: kitText("allure /km", locale: locale),
-            spoken: recentPaceSecondsPerKm.map { kitText("allure \(spokenPaceText(secondsPerKm: $0, locale: locale))", locale: locale) }
-                ?? kitText("allure inconnue", locale: locale)
+            unit: paceIsAverage ? kitText("allure moy. /km", locale: locale) : kitText("allure /km", locale: locale),
+            spoken: recentPaceSecondsPerKm.map { pace in
+                let spoken = spokenPaceText(secondsPerKm: pace, locale: locale)
+                return paceIsAverage
+                    ? kitText("allure moyenne \(spoken)", locale: locale)
+                    : kitText("allure \(spoken)", locale: locale)
+            } ?? kitText("allure inconnue", locale: locale)
+        )
+    }
+
+    /// The session's kilometres at the top, for a walk or a run alone: the
+    /// figure read most, at the top's size. The cadence then takes its place
+    /// in the session's line (`WatchBoard.Session.stepCadence`).
+    func sessionKilometres(_ locale: Locale) -> WatchBoard.Figure {
+        Figure(
+            value: .text(distanceKm.kmValue(locale: locale)),
+            unit: "km",
+            spoken: MetricID.distance.spokenText(distanceKm, locale: locale)
         )
     }
 
@@ -74,7 +89,7 @@ nonisolated extension WatchWorkoutMetrics {
     func speed(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
             value: .text(recentPaceSecondsPerKm.map { "\(Int((3_600 / $0).rounded()))" } ?? Self.unknown),
-            unit: "km/h",
+            unit: paceIsAverage ? kitText("km/h moy.", locale: locale) : "km/h",
             spoken: recentPaceSecondsPerKm.map { spokenSpeedText(secondsPerKm: $0) } ?? kitText("vitesse inconnue", locale: locale)
         )
     }

@@ -73,6 +73,61 @@ struct WatchRouteStoreTests {
         #expect(store.isDenied == false)
     }
 
+    /// A fix arrives every second, and the page was drawn again for each
+    /// of them whatever page was up.
+    @Test("The route drawn follows the fixes only while « Plan » is on screen")
+    func drawnOnlyWhileShown() async {
+        let fake = FakeRouteSource()
+        let store = WatchRouteStore(source: fake.source)
+        store.start(outing: UUID())
+        await waitUntil { fake.openedStreams == 1 }
+
+        // Off screen: the first line, so the page is not empty when it is
+        // swiped to, then nothing more.
+        for step in 0..<5 {
+            fake.deliver(latitude: 48.8634 + Double(step) * 0.001, longitude: 2.3270)
+        }
+        await waitUntil { store.locations.count == 5 }
+        #expect(store.drawn.count == 2)
+
+        // On screen: it catches up, then follows.
+        store.setDrawing(true)
+        #expect(store.drawn.count == 5)
+        fake.deliver(latitude: 48.8690, longitude: 2.3270)
+        await waitUntil { store.locations.count == 6 }
+        #expect(store.drawn.count == 6)
+
+        store.setDrawing(false)
+        fake.deliver(latitude: 48.8700, longitude: 2.3270)
+        await waitUntil { store.locations.count == 7 }
+        #expect(store.drawn.count == 6)
+        // The recap draws the whole route, thinned.
+        #expect(store.thinned.count == 7)
+    }
+
+    @Test("Fixes a few metres apart are saved whole and drawn thinned")
+    func drawnIsThinned() async {
+        let fake = FakeRouteSource()
+        let store = WatchRouteStore(source: fake.source)
+        store.start(outing: UUID())
+        store.setDrawing(true)
+        await waitUntil { fake.openedStreams == 1 }
+
+        // Thirty fixes about 2 m apart.
+        for step in 0..<30 {
+            fake.deliver(latitude: 48.8634 + Double(step) * 0.00002, longitude: 2.3270)
+        }
+        await waitUntil { store.locations.count == 30 }
+
+        #expect(store.drawn.count < 10)
+        #expect(store.drawn.first?.coordinate.latitude == store.locations.first?.coordinate.latitude)
+        #expect(store.drawn.last?.coordinate.latitude == store.locations.last?.coordinate.latitude)
+
+        store.reset()
+        #expect(store.drawn.isEmpty)
+        #expect(store.thinned.isEmpty)
+    }
+
     /// The page has to say *why* nothing is drawn — waiting for GPS resolves
     /// on its own, a refusal never does.
     @Test("A refusal is reported and opens no stream")

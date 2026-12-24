@@ -200,6 +200,36 @@
         }
       }
     },
+    "Abandonner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "Abandonner cette sortie ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this outing?"
+          }
+        }
+      }
+    },
+    "Abandonner cette séance ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this session?"
+          }
+        }
+      }
+    },
     "Annuler" : {
       "localizations" : {
         "en" : {
@@ -360,6 +390,26 @@
         }
       }
     },
+    "Derniers intervalles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last intervals"
+          }
+        }
+      }
+    },
+    "Démarre la séance avec ces intervalles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the session with these intervals"
+          }
+        }
+      }
+    },
     "Fréquence cardiaque des trois dernières minutes" : {
       "localizations" : {
         "en" : {
@@ -396,6 +446,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Returns to your watch's home screen"
+          }
+        }
+      }
+    },
+    "Séance de l'iPhone terminée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone session ended"
           }
         }
       }

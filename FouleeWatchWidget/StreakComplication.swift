@@ -47,6 +47,7 @@ struct StreakComplicationView: View {
         .accessibilityLabel(entry.spokenText)
     }
 
+    /// Fixed sizes: three lines fill the disc, which has no room to grow.
     private var circularView: some View {
         VStack(spacing: 0) {
             Image(systemName: FouleeIcon.flame)
@@ -61,15 +62,17 @@ struct StreakComplicationView: View {
         }
     }
 
+    /// The rectangle has room: its sizes follow the text size, on one line.
     private var rectangularView: some View {
         HStack(spacing: 8) {
             Image(systemName: FouleeIcon.flame)
-                .font(.system(size: 22, weight: .bold))
+                .scaledSystemFont(size: 22, weight: .bold)
                 .foregroundStyle(FouleeColor.flame)
             VStack(alignment: .leading, spacing: 0) {
                 Text(entry.daysText)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                    .scaledNumericFont(size: 18)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 Text("d'affilée · Foulée")
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)

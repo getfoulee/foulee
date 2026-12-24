@@ -29,7 +29,7 @@ extension WatchWorkoutStore {
     // Asked sport by sport, at its first start (#757): a swimmer is not asked
     // for a bike's power. An outing that follows the gait asks for the walk's
     // and the run's at once, since it changes between them on the way (#265).
-    static func writeTypes(for sport: SportID) -> Set<HKSampleType> {
+    nonisolated static func writeTypes(for sport: SportID) -> Set<HKSampleType> {
         let sports: [SportID] = sport.descriptor.followsGaitChanges ? [sport, .walking, .running] : [sport]
         return Set(sports.flatMap { WorkoutEngine.collectedTypes(for: $0) }.map { $0 as HKSampleType })
             .union([HKWorkoutType.workoutType(), HKSeriesType.workoutRoute()])
@@ -39,7 +39,10 @@ extension WatchWorkoutStore {
     /// authorization prompt on the watch — the water type rides along when
     /// hydration is on, so « J'ai bu » is covered by the same sheet instead of
     /// never getting authorized.
-    static func authorizationTypes(for sport: SportID, hydration: Bool) -> (write: Set<HKSampleType>, read: Set<HKObjectType>) {
+    nonisolated static func authorizationTypes(
+        for sport: SportID,
+        hydration: Bool
+    ) -> (write: Set<HKSampleType>, read: Set<HKObjectType>) {
         var write = writeTypes(for: sport)
         var read = Set(write.map { $0 as HKObjectType })
         if hydration {

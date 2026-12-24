@@ -108,7 +108,7 @@ struct WatchSetEntry: View {
 
     /// « À vide 50 kg », the plates added with the crown, and the total.
     /// What each turn of the crown adds (#997): four buttons a thumb finds,
-    /// rather than a picker too small to see.
+    /// rather than a picker too small to see, as high as « − » and « + ».
     private var stepChoice: some View {
         VStack(spacing: 2) {
             Text("Par crans de")
@@ -124,7 +124,7 @@ struct WatchSetEntry: View {
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
-                            .frame(maxWidth: .infinity, minHeight: 32)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
                     .tint(value == step ? SessionActivity.strength.tint : nil)

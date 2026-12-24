@@ -17,7 +17,7 @@ import SwiftUI
 /// The main button is pinned below the scroll (ADR 0008), like the home's
 /// « Démarrer »: the map and the kilometres made the summary long enough that
 /// « OK » came last. After a failed save, « Réessayer » is the pinned one and
-/// « Annuler la séance » closes the scroll: keeping the outing comes first.
+/// « Abandonner » closes the scroll: keeping the outing comes first.
 ///
 /// Dropping an unsaved outing asks first (#1324): it used to be one distracted
 /// touch on « Terminer » away from gone. The result is felt too, `.success`
@@ -123,7 +123,7 @@ struct WatchFinishedView: View {
                     Button(role: .destructive) {
                         isConfirmingDrop = true
                     } label: {
-                        Text("Annuler la séance")
+                        Text("Abandonner")
                             .frame(maxWidth: .infinity)
                     }
                     .disabled(isRetrying)
@@ -133,9 +133,12 @@ struct WatchFinishedView: View {
             .padding(.horizontal, 8)
         }
         .pinnedAction { primaryButton }
-        .confirmationDialog("Annuler la séance ?", isPresented: $isConfirmingDrop, titleVisibility: .visible) {
-            Button("Annuler la séance", role: .destructive, action: onDone)
-            Button("Réessayer", action: onRetry)
+        // The iPhone's words for the same choice. « Réessayer » is the way
+        // out that keeps the outing: with the cancel role, watchOS adds no
+        // « Annuler » of its own beside it.
+        .confirmationDialog(dropTitle, isPresented: $isConfirmingDrop, titleVisibility: .visible) {
+            Button("Abandonner", role: .destructive, action: onDone)
+            Button("Réessayer", role: .cancel, action: onRetry)
         } message: {
             Text("Elle ne sera pas dans Santé.")
         }
@@ -165,6 +168,11 @@ struct WatchFinishedView: View {
 
     /// « sortie » outdoors, « séance » in a gym or a pool (#1023).
     private var isOuting: Bool { metrics.activity.sport.descriptor.isOuting }
+
+    /// The iPhone's question after a failed save (ADR 0029 D9).
+    private var dropTitle: LocalizedStringKey {
+        isOuting ? "Abandonner cette sortie ?" : "Abandonner cette séance ?"
+    }
 
     private var notSavedText: LocalizedStringKey {
         isOuting ? "Sortie non enregistrée dans Santé" : "Séance non enregistrée dans Santé"

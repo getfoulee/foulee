@@ -71,7 +71,7 @@ nonisolated public struct Routine: Codable, Equatable, Identifiable, Sendable {
         case .strength(let exercises):
             return kitText("\(exercises.count) exercices", locale: locale)
         case .intervals(_, let plan):
-            return "\(plan.repeats)\u{00A0}×\u{00A0}\(plan.work.label(locale: locale))"
+            return plan.summary(locale: locale)
         }
     }
 }

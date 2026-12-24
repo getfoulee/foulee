@@ -14,6 +14,12 @@ nonisolated public extension IntervalPlan {
         }
     }
 
+    /// « 8 × 400 m »: the efforts, as a routine and the watch's picker name
+    /// a plan.
+    func summary(locale: Locale = .app) -> String {
+        "\(repeats)\u{00A0}×\u{00A0}\(work.label(locale: locale))"
+    }
+
     /// The number of efforts done once `progress` reached `stepIndex`.
     func effortsDone(before stepIndex: Int) -> Int {
         steps.prefix(stepIndex).filter { $0.kind == .work }.count
@@ -64,14 +70,46 @@ nonisolated public enum IntervalPlanPreference {
     }
 
     public static func read(for sport: SportID, from store: SettingsKeyValueStore) -> IntervalPlan {
+        saved(for: sport, from: store) ?? .standard
+    }
+
+    /// The plan kept for `sport`, `nil` when none was started yet or the
+    /// sport cannot run it.
+    static func saved(for sport: SportID, from store: SettingsKeyValueStore) -> IntervalPlan? {
         guard let plan = store.decoded(IntervalPlan.self, forKey: key(for: sport)),
               plan.isAllowed(for: sport.descriptor) else {
-            return .standard
+            return nil
         }
         return plan
     }
 
+    /// The plans kept for `activities`, in their order, `SavedIntervals.limit`
+    /// at most: what « Autre sport » offers again, started in one tap.
+    public static func saved(among activities: [SessionActivity], from store: SettingsKeyValueStore) -> [SavedIntervals] {
+        let kept = activities.lazy.compactMap { activity -> SavedIntervals? in
+            guard IntervalPlan.isOffered(to: activity.sport.descriptor) else { return nil }
+            return saved(for: activity.sport, from: store).map { SavedIntervals(activity: activity, plan: $0) }
+        }
+        return Array(kept.prefix(SavedIntervals.limit))
+    }
+
     public static func write(_ plan: IntervalPlan, for sport: SportID, to store: SettingsKeyValueStore) {
         store.setEncoded(plan, forKey: key(for: sport))
+    }
+}
+
+/// A sport and the interval plan last started for it.
+nonisolated public struct SavedIntervals: Equatable, Identifiable, Sendable {
+    /// How many the picker offers: more would push the sports down.
+    public static let limit = 3
+
+    public var activity: SessionActivity
+    public var plan: IntervalPlan
+
+    public var id: SessionActivity { activity }
+
+    public init(activity: SessionActivity, plan: IntervalPlan) {
+        self.activity = activity
+        self.plan = plan
     }
 }

@@ -78,6 +78,10 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     /// so the screen stays a function of one value — and so the withholding
     /// rules can be asserted without a session.
     public var recentPaceSecondsPerKm: TimeInterval?
+    /// `recentPaceSecondsPerKm` is the outing's average, not a live figure:
+    /// the iPhone's session seen on the wrist, whose state carries no live
+    /// pace. The board says « moy. » rather than pass it off as live.
+    public var paceIsAverage = false
     /// Each kilometre of the outing and what it cost (issue #301). Empty until
     /// the first is crossed.
     public var splits: [KilometreSplit] = []
