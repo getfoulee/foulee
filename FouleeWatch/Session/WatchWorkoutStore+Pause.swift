@@ -35,7 +35,10 @@ extension WatchWorkoutStore {
         traces.record(.paused(at: now))
         sessionHandle?.pause()
         detection.stop()
+        // The dropped change was on screen already: the screen goes back to
+        // the sport the leg records, the one Santé receives (#1553).
         pendingSplit = nil
+        currentActivity = legActivity
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
     }
@@ -48,7 +51,9 @@ extension WatchWorkoutStore {
         pausedSince = nil
         traces.record(.resumed(at: now))
         sessionHandle?.resume()
-        beginActivityDetection(from: currentActivity)
+        // From the sport the leg records: the detector ignores a reading equal
+        // to its starting sport, so any other start could never be corrected.
+        beginActivityDetection(from: legActivity)
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
     }
