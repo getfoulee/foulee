@@ -21,6 +21,8 @@ jobs:
   package:
     name: Build the Connect IQ package
     runs-on: ubuntu-24.04
+    # Reads the Connect IQ developer key: tags only (#1568).
+    environment: release
     timeout-minutes: 20
     permissions:
       contents: write # create the GitHub release
