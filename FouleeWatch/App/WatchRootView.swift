@@ -61,35 +61,15 @@ struct WatchRootView: View {
                     notice: store.notice,
                     isSaving: store.isSaving,
                     isDiscarding: store.isDiscarding,
-                    onTogglePause: { store.isPaused ? store.resume() : store.pause() },
-                    onNextStage: { store.advanceTriathlon() },
-                    strength: WatchStrengthActions(
-                        startSet: { store.startSet() },
-                        finishSet: { Task { await store.finishSet() } },
-                        takeRest: { store.takeRest() },
-                        switchExercise: { store.switchExercise(to: $0) },
-                        switchToNewExercise: { store.switchToNewExercise(named: $0) },
-                        endRest: { store.endRest() },
-                        adjustRest: { store.adjustRest(by: $0) },
-                        chooseRest: { store.chooseRest($0) },
-                        library: { store.strength.exerciseLibrary },
-                        chooseExercise: { store.chooseExercise($0) },
-                        createExercise: { store.createExercise(named: $0) },
-                        enterSet: { store.enterSet(reps: $0, loadKilograms: $1) },
-                        skipExercise: { store.skipExercise() },
-                        addSet: { store.addPlannedSet() },
-                        setTarget: { store.setTarget(reps: $0, loadKilograms: $1) },
-                        resume: { store.resume() }
-                    ),
-                    interval: WatchIntervalActions(
-                        next: { Task { await store.nextIntervalStep() } },
-                        refresh: { store.refreshNow() }
-                    ),
-                    onLock: { store.lockScreen() },
-                    onKeepSport: { store.keepSport() },
-                    onDetectSport: { store.detectSportAgain() },
-                    onStop: { Task { await store.stop() } },
-                    onDiscard: store.canDiscard ? { Task { await store.discard() } } : nil
+                    onTogglePause: store.actions.togglePause,
+                    onNextStage: store.actions.nextStage,
+                    strength: store.actions.strength,
+                    interval: store.actions.interval,
+                    onLock: store.actions.lock,
+                    onKeepSport: store.actions.keepSport,
+                    onDetectSport: store.actions.detectSport,
+                    onStop: store.actions.stop,
+                    onDiscard: store.canDiscard ? store.actions.discard : nil
                 )
             case .ended(let metrics, let saveFailed):
                 WatchFinishedView(

@@ -64,4 +64,26 @@ struct WatchSaveRetryTests {
         #expect(stub.finishCalls == 3)
         #expect(store.state.ended?.saveFailed == false)
     }
+
+    /// « Statistique » on the watch face reads the day again (#1579).
+    @Test("An outing tells it is saved once Santé has it, at the stop or at the retry")
+    func tellsWhenSaved() async {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        var saved = 0
+        store.outingSaved = { saved += 1 }
+        await store.start(activity: .walking)
+        stub.finishError = StubError()
+        await store.stop()
+        #expect(saved == 0)
+        stub.finishError = nil
+
+        await store.retrySave()
+        #expect(saved == 1)
+
+        store.reset()
+        await store.start(activity: .walking)
+        await store.stop()
+        #expect(saved == 2)
+    }
 }

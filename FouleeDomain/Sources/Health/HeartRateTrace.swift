@@ -9,6 +9,18 @@ nonisolated public struct HeartRateReading: Equatable, Sendable {
         self.date = date
         self.bpm = bpm
     }
+
+    /// How old the sensor's last reading may be and still be shown: 30 s.
+    /// During a session the watch measures every five seconds or so, so six
+    /// readings in a row are missing by then: a sensor off the skin, not a
+    /// loose strap, whose gaps last ten to twenty seconds.
+    public static let maximumAge: TimeInterval = 30
+
+    /// The rate while the reading is recent enough to be the wearer's;
+    /// `nil` once it is older than `maximumAge`.
+    public func bpm(at now: Date) -> Int? {
+        now.timeIntervalSince(date) <= Self.maximumAge ? bpm : nil
+    }
 }
 
 /// The heart rate of the last three minutes, for the watch's curve (#1178):

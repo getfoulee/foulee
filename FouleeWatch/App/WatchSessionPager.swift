@@ -107,6 +107,8 @@ struct WatchSessionPager: View {
     var onDiscard: (() -> Void)?
 
     @State private var page: WatchSessionPage = .session
+    @Environment(\.isLuminanceReduced) private var isDimmed
+    @Environment(\.scenePhase) private var scenePhase
     /// The kilometre just run, while it is shown (#382, #1180).
     @State private var kilometre: KilometreSplit?
 
@@ -220,8 +222,10 @@ struct WatchSessionPager: View {
         // arriving starts the loop and leaving cancels it: nothing guarantees a
         // paged `TabView` does not build its neighbours ahead of time, and a
         // page built off screen must not be querying HealthKit every minute.
-        .task(id: page) {
-            guard page == .day else { return }
+        // Nor a page nobody can read: the loop stops with the wrist down,
+        // and starts again, with a first reading, when it comes back up.
+        .task(id: Self.refreshesDay(on: page, isDimmed: isDimmed, scenePhase: scenePhase)) {
+            guard Self.refreshesDay(on: page, isDimmed: isDimmed, scenePhase: scenePhase) else { return }
             while !Task.isCancelled {
                 await today.refreshForSession()
                 try? await Task.sleep(for: .seconds(60))
@@ -231,6 +235,14 @@ struct WatchSessionPager: View {
 
     /// Saved or dropped: the session takes no more touches.
     private var isEnding: Bool { isSaving || isDiscarding }
+
+    /// Whether the day's figures are read from Santé every minute: only
+    /// while « Journée » is the page up, on a lit screen, in an app in front.
+    /// A session keeps the app running with the wrist down, dimmed under
+    /// Always On or behind the watch face without it.
+    nonisolated static func refreshesDay(on page: WatchSessionPage, isDimmed: Bool, scenePhase: ScenePhase) -> Bool {
+        page == .day && !isDimmed && scenePhase == .active
+    }
 }
 
 /// The elapsed clock.

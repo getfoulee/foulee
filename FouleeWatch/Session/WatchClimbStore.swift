@@ -18,6 +18,8 @@ final class WatchClimbStore {
 
     private let source: AltitudeClient
     private var recording: Task<Void, Never>?
+    /// What dates each reading, and whether this outing reads the barometer.
+    private var clock: (@MainActor () -> Date)?
 
     init(source: AltitudeClient = .live) {
         self.source = source
@@ -30,9 +32,32 @@ final class WatchClimbStore {
         trail = ClimbTrail()
         runs = SkiRunCounter()
         guard measuring else { return }
+        self.clock = clock
+        open()
+    }
+
+    /// A pause closes the barometer, and the resume opens it again: what the
+    /// altitude does meanwhile is neither climbed nor descended, and the
+    /// sensor is not read for nobody. Nothing to do for an outing that does
+    /// not measure its climb.
+    func setPaused(_ paused: Bool) {
+        guard clock != nil, paused != (recording == nil) else { return }
+        if paused {
+            recording?.cancel()
+            recording = nil
+        } else {
+            open()
+        }
+    }
+
+    /// Opens the barometer. Each opening counts from zero, so its readings
+    /// add to what the outing had climbed before it.
+    private func open() {
+        guard let clock else { return }
+        let before = trail.total
         recording = Task { [weak self, source] in
             for await elevation in source.updates() {
-                self?.record(elevation, at: clock())
+                self?.record(before + elevation, at: clock())
             }
         }
     }
@@ -48,5 +73,6 @@ final class WatchClimbStore {
     func stop() {
         recording?.cancel()
         recording = nil
+        clock = nil
     }
 }

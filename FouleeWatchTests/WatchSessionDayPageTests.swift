@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 @testable import FouleeWatch
 
@@ -29,5 +30,15 @@ struct WatchSessionDayPageTests {
     @Test("Nothing done yet is an empty bar, not an absent one")
     func zeroValue() {
         #expect(WatchSessionDayPage.fraction(0, of: 10_000) == 0)
+    }
+
+    /// A session keeps the app running with the wrist down (#1579).
+    @Test("The day is read from Santé only on « Journée », lit, in front")
+    func refreshesOnlyWhenRead() {
+        #expect(WatchSessionPager.refreshesDay(on: .day, isDimmed: false, scenePhase: .active))
+        #expect(!WatchSessionPager.refreshesDay(on: .session, isDimmed: false, scenePhase: .active))
+        #expect(!WatchSessionPager.refreshesDay(on: .day, isDimmed: true, scenePhase: .active))
+        #expect(!WatchSessionPager.refreshesDay(on: .day, isDimmed: false, scenePhase: .inactive))
+        #expect(!WatchSessionPager.refreshesDay(on: .day, isDimmed: false, scenePhase: .background))
     }
 }

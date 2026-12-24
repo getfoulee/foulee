@@ -68,9 +68,12 @@ extension WatchWorkoutStore {
         // The builder's clock is the truth: whatever it has not counted since
         // the leg began was paused.
         legPausedDuration = max(0, now.timeIntervalSince(recovered.startedAt) - recovered.elapsed)
+        // Whether by hand or by a ride's stop is lost with the app: the GPS
+        // stays as a ride's resume needs it, the barometer is closed.
         if recovered.isPaused {
             pausedSince = now
             detection.stop()
+            climb.setPaused(true)
         }
         if recovered.activity == .triathlon {
             // The stage it was at, from the activities begun; dated now, the

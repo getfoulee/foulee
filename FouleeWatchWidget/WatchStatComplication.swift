@@ -155,10 +155,8 @@ nonisolated struct WatchStatProvider: AppIntentTimelineProvider {
 }
 
 struct WatchStatComplication: Widget {
-    static let kind = "com.eno33.foulee.watchStatComplication"
-
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: Self.kind, intent: WatchStatIntent.self, provider: WatchStatProvider()) { entry in
+        AppIntentConfiguration(kind: WatchComplicationKind.stat, intent: WatchStatIntent.self, provider: WatchStatProvider()) { entry in
             WatchStatComplicationView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }

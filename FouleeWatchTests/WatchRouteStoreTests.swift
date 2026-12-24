@@ -11,6 +11,8 @@ final class FakeRouteSource {
     private(set) var authorizationRequests = 0
     private(set) var openedStreams = 0
     private(set) var terminatedStreams = 0
+    /// Every pause and resume asked of the GPS, in order.
+    private(set) var pauses: [Bool] = []
     private var continuation: AsyncStream<CLLocation>.Continuation?
 
     var source: WatchRouteSource {
@@ -29,12 +31,17 @@ final class FakeRouteSource {
                         self.openedStreams += 1
                     }
                 }
-            }
+            },
+            setPaused: { self.pauses.append($0) }
         )
     }
 
     func deliver(latitude: Double, longitude: Double) {
         continuation?.yield(CLLocation(latitude: latitude, longitude: longitude))
+    }
+
+    func deliver(_ fix: CLLocation) {
+        continuation?.yield(fix)
     }
 }
 

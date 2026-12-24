@@ -66,12 +66,16 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
         Task { @MainActor in
             // The iPhone resends its whole context at each change, its
             // session's included (#1039): only what changed is told.
+            let previous = WatchSyncStore.read()
             let changed = payload.map { WatchSyncStore.keep($0) } ?? false
             guard changed || routines || gyms else { return }
             NotificationCenter.default.post(name: .watchSyncReceived, object: nil)
-            // The complications read the payload only: goal, streak, water.
-            if changed {
-                WidgetCenter.shared.reloadAllTimelines()
+            if changed, let payload {
+                // Only the complications that draw what changed: a setting
+                // none of them reads costs no reload.
+                for kind in WatchComplicationKind.kinds(changedFrom: previous, to: payload) {
+                    WidgetCenter.shared.reloadTimelines(ofKind: kind)
+                }
                 // The reminder's « Rappelle-moi dans N min » follows the iPhone (#1068).
                 WatchHydrationNotificationCenter.shared.configureCategory()
             }

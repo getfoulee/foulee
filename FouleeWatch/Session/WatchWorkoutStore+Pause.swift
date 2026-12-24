@@ -3,14 +3,18 @@ import Foundation
 
 /// Pause and resume an outing started on the wrist (issue #384).
 ///
-/// Three things have to stop together, or a pause would lie somewhere:
+/// Four things have to stop together, or a pause would lie somewhere:
 /// - **HealthKit**: `HKWorkoutSession.pause()` leaves the stretch out of the
 ///   saved workout's duration;
 /// - **the clock**: the leg in flight leaves paused time out of its elapsed, so
 ///   the outing's totals, its kilometres and its pace all exclude it;
 /// - **detection**: standing still at a crossing is not a change of sport, so
 ///   the classifier is stopped and any queued switch dropped — a pause never
-///   cuts a leg.
+///   cuts a leg;
+/// - **the sensors**: the barometer is closed, so the pause climbs nothing,
+///   and a pause by hand lowers the GPS and keeps its fixes out of the route.
+///   A ride that paused itself keeps the GPS: its resume reads the speed of
+///   the fixes that follow (#843).
 extension WatchWorkoutStore {
     var isPaused: Bool { pausedSince != nil }
 
@@ -18,14 +22,18 @@ extension WatchWorkoutStore {
     /// of it until the wearer resumes (#843). No-op when it is not running.
     func pause() {
         applyPause()
-        if isPaused { autoPause?.suspend() }
+        guard isPaused else { return }
+        autoPause?.suspend()
+        route.setPaused(true)
     }
 
     /// Resume by hand: a ride's auto-pause waits afresh from now (#843).
     func resume() {
         guard isPaused else { return }
         applyResume()
-        if !isPaused { autoPause?.restart(at: date.now) }
+        guard !isPaused else { return }
+        autoPause?.restart(at: date.now)
+        route.setPaused(false)
     }
 
     func applyPause() {
@@ -36,6 +44,7 @@ extension WatchWorkoutStore {
         traces.record(.paused(at: now))
         sessionHandle?.pause()
         detection.stop()
+        climb.setPaused(true)
         // The dropped change was on screen already: the screen goes back to
         // the sport the leg records, the one Santé receives (#1553).
         pendingSplit = nil
@@ -52,6 +61,7 @@ extension WatchWorkoutStore {
         pausedSince = nil
         traces.record(.resumed(at: now))
         sessionHandle?.resume()
+        climb.setPaused(false)
         // From the sport the leg records: the detector ignores a reading equal
         // to its starting sport, so any other start could never be corrected.
         beginActivityDetection(from: legActivity)
