@@ -986,6 +986,16 @@
         }
       }
     },
+    "Autoriser les rappels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow reminders"
+          }
+        }
+      }
+    },
     "Elles ne seront pas enregistrées." : {
       "localizations" : {
         "en" : {
@@ -1146,6 +1156,16 @@
         }
       }
     },
+    "Météo indisponible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather unavailable"
+          }
+        }
+      }
+    },
     "Mets ta séance en pause depuis ta Garmin." : {
       "localizations" : {
         "en" : {
@@ -1192,6 +1212,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "pas encore autorisés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not allowed yet"
+          }
+        }
+      }
+    },
+    "Rappel à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder at %@"
           }
         }
       }
@@ -6396,6 +6436,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "low visibility"
+          }
+        }
+      }
+    },
+    "Voir pourquoi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See why"
           }
         }
       }

@@ -207,6 +207,16 @@ struct HomeRouterTests {
         #expect(router.sheet == week)
     }
 
+    /// A shortcut run during the onboarding reaches the home only when the
+    /// installation ends, with the instant it was asked at (#1586).
+    @Test("A shortcut asked before the home existed starts nothing once the home is there")
+    func shortcutAskedDuringOnboarding() {
+        let router = router(after: 120)
+        router.start(shortcut)
+        #expect(router.takeStart() == nil)
+        #expect(router.dueStart == nil)
+    }
+
     @Test("A shortcut's start is ignored while a session is on screen or about to be")
     func sessionOnScreenWins() {
         let router = router()

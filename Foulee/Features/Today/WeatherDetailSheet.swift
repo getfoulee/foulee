@@ -6,9 +6,6 @@ import SwiftUI
 /// data (the single forecast the Today screen already has) — no chart.
 struct WeatherDetailSheet: View {
     let weather: WeatherSnapshot
-    /// The hour the forecast is for: the start of the time slot, `nil` for
-    /// now when there is none (#931).
-    var windowStart: DateComponents?
     /// Why there is no forecast, read only when `weather` is unavailable.
     var location: Access = .unknown
     var onClose: () -> Void
@@ -86,9 +83,10 @@ struct WeatherDetailSheet: View {
     }
 
     /// "à 18:30", not "de 18:30": the latter reads as a span as easily as an
-    /// hour. Without a time slot, the forecast is the current one.
+    /// hour. Without a time slot (#931), and once it has begun, the forecast
+    /// is the current one.
     private var forecastTimeText: Text {
-        guard let windowStart else { return Text("Prévision actuelle à ton emplacement") }
+        guard let windowStart = weather.slotStart else { return Text("Prévision actuelle à ton emplacement") }
         return Text("Prévision à \(windowStart.clockText) à ton emplacement")
     }
 
@@ -120,8 +118,10 @@ struct WeatherDetailSheet: View {
 
 #Preview("Ensoleillé") {
     WeatherDetailSheet(
-        weather: WeatherSnapshot(temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal", sky: .clear),
-        windowStart: DateComponents(hour: 12, minute: 30),
+        weather: WeatherSnapshot(
+            temperatureCelsius: 21, condition: "Ensoleillé", advice: "idéal", sky: .clear,
+            slotStart: DateComponents(hour: 12, minute: 30)
+        ),
         onClose: {}
     )
 }
@@ -129,7 +129,6 @@ struct WeatherDetailSheet: View {
 #Preview("Pluie") {
     WeatherDetailSheet(
         weather: WeatherSnapshot(temperatureCelsius: 8, condition: "Pluie", advice: "prends ton parapluie", sky: .rain),
-        windowStart: DateComponents(hour: 12, minute: 30),
         onClose: {}
     )
 }
@@ -137,7 +136,6 @@ struct WeatherDetailSheet: View {
 #Preview("Indisponible") {
     WeatherDetailSheet(
         weather: WeatherSnapshot(temperatureCelsius: 0, condition: "—", advice: ""),
-        windowStart: DateComponents(hour: 12, minute: 30),
         location: .denied,
         onClose: {}
     )

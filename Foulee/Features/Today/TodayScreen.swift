@@ -3,7 +3,6 @@ import Dependencies
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
-import UIKit
 
 /// Pre/post-walk dashboard and the app's home. Content-only: the wallpaper is
 /// provided by `HomeView`. Data comes from `TodayStore`, which reads HealthKit
@@ -38,9 +37,8 @@ struct TodayScreen: View {
     @Environment(UserPreferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
-    @Environment(\.openURL) private var openURL
     @Dependency(\.date) private var date
-    private let scheduler = OutingReminderScheduler()
+    @State private var bell = ReminderBell()
 
     /// The app theme, applied to every modal: sheets and covers don't inherit
     /// the root's. `.system` resolves to the live scheme, never `nil`, which
@@ -85,7 +83,7 @@ struct TodayScreen: View {
             // Today's goal just reached: without a time slot, today's evening
             // reminder moves to next week (#932).
             .onChange(of: store.snapshot?.hasWalkedToday == true) { _, done in
-                if done { Task { await scheduler.sync(with: preferences, goalReachedToday: true) } }
+                if done { Task { await bell.goalReached(preferences: preferences) } }
             }
             .onChange(of: preferences.hydrationEnabled) { _, enabled in
                 // Turning hydration on prompts for Health (water) access.
@@ -100,6 +98,7 @@ struct TodayScreen: View {
                     onUndo: { await hydration.undo($0) }
                 )
             }
+            .reminderBell(bell, isFrontmost: router.isHomeFrontmost)
             .onChange(of: sessionStartRouter.pending) { _, _ in queueShortcut() }
             .onChange(of: router.dueStart) { _, _ in startDue() }
             .onChange(of: outing.isOnScreen, initial: true) { _, onScreen in
@@ -160,6 +159,7 @@ struct TodayScreen: View {
                 VStack(spacing: Self.sectionSpacing) {
                     TodayHeader(
                         snapshot: snapshot,
+                        locationRefused: store.weather.locationAccess == .denied,
                         onWeatherTap: { router.open(.weather) },
                         onOpenRecap: { router.open(.recap(RecapRequest(kind: .month))) },
                         onOpenSettings: { router.open(.settings) }
@@ -212,7 +212,13 @@ struct TodayScreen: View {
         // card and Apple Weather's attribution are never left under it (#1458).
         .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: isHeroVisible)
-        .refreshable { await store.refresh(everything: true) }
+        // Everything the home shows: Santé's pass and the water, which has
+        // its own store.
+        .refreshable {
+            async let water: Void = hydration.refresh()
+            await store.refresh(everything: true)
+            await water
+        }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))
         }
     }
@@ -277,9 +283,7 @@ private extension TodayScreen {
             )
         case .weather:
             if let weather = store.snapshot?.weather {
-                WeatherDetailSheet(weather: weather, windowStart: store.walkWindowStart, location: store.weather.locationAccess) {
-                    router.close()
-                }
+                WeatherDetailSheet(weather: weather, location: store.weather.locationAccess) { router.close() }
             }
         case .recap(let request):
             RecapScreen(
@@ -463,8 +467,7 @@ extension TodayScreen {
                 garminName: store.garminName,
                 watchStart: mirroredSession.watchStart,
                 sport: store.startActivity,
-                notificationsEnabled: preferences.notificationsEnabled,
-                notificationsDenied: store.notificationsAuthorizationStatus == .denied
+                bell: bell.state(for: preferences)
             ),
             zoom: cards,
             onAction: perform
@@ -477,12 +480,7 @@ extension TodayScreen {
         case .startOnWatch: startOnWatch()
         case .chooseSport: router.open(.sportPicker)
         case .showGarminStart: router.open(.garminStart)
-        case .snooze(let interval): Task { await scheduler.snooze(after: interval) }
-        case .toggleNotifications: preferences.notificationsEnabled.toggle()
-        case .openNotificationSettings:
-            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                openURL(url)
-            }
+        case .bell(let action): Task { await bell.perform(action, preferences: preferences) }
         case .startVisibilityChanged(let visible): isHeroVisible = visible
         case .selectMetric(let metric): router.open(.stats(metric))
         }

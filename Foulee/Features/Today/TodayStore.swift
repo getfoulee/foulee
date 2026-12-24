@@ -2,7 +2,6 @@ import Dependencies
 import FouleeDomain
 import Foundation
 import Observation
-import UserNotifications
 
 /// Owns the Today snapshot and refreshes it from HealthKit.
 ///
@@ -24,10 +23,6 @@ final class TodayStore {
     /// snapshot or error verdict — overlaps happen (observer-triggered +
     /// foreground). Same pattern as `WatchTodayStore.loadGeneration`.
     @ObservationIgnored private var refreshGeneration = 0
-
-    /// System-level notification permission, so the hero bell can surface
-    /// "refusées dans Réglages" instead of a lying "activés".
-    private(set) var notificationsAuthorizationStatus: UNAuthorizationStatus = .notDetermined
 
     /// The forecast and the location access the weather sheet explains.
     let weather = TodayWeatherLoader()
@@ -55,9 +50,6 @@ final class TodayStore {
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthKit
 
-    @ObservationIgnored
-    @Dependency(\.notifications) private var notifications
-
     /// The store's only clock. Everything dated — the header's day, which days
     /// the streak counts back over, which ISO week the bars show — reads it, so
     /// the whole screen answers for one instant. Production still gets
@@ -74,6 +66,7 @@ final class TodayStore {
     private(set) var stepsGoal = DailyGoals.Defaults.steps
     private(set) var minutesGoal = DailyGoals.Defaults.minutes
     private(set) var walkWindowStart: DateComponents? = DateComponents(hour: 12, minute: 0)
+    private(set) var walkWindowEnd: TimeOfDay?
     private(set) var activeDays: Set<Weekday> = Weekday.workWeek
     /// Mirrored hydration prefs — only used to keep the Watch in sync (the
     /// home hydration card reads `UserPreferences` directly).
@@ -151,6 +144,7 @@ final class TodayStore {
         stepsGoal = preferences.stepsGoal
         minutesGoal = preferences.minutesGoal
         walkWindowStart = newWindow
+        walkWindowEnd = preferences.timeSlot?.upperBound
         activeDays = preferences.activeDays
         hydrationEnabled = preferences.hydrationEnabled
         hydrationGoalML = preferences.hydrationGoalML
@@ -161,10 +155,15 @@ final class TodayStore {
         if changed { recap.measureHome(goalMinutes: minutesGoal, activeDays: activeDays) }
         // Re-derive from the cached history (see `TodaySnapshotBuilder.rederived`).
         // Not over the last known day (#910): no history is read behind it
-        // yet, and its streak would be recomputed from nothing.
-        if changed, let snapshot, !snapshot.isLastKnown {
-            self.snapshot = snapshotBuilder.rederived(snapshot, history: cachedHistory)
-            publishToWidgets()
+        // yet, and its streak would be recomputed from nothing. That day is
+        // only measured again, so a rest day says so before Santé answers.
+        if changed, let snapshot {
+            if snapshot.isLastKnown {
+                self.snapshot = snapshotBuilder.remeasured(lastKnown: snapshot)
+            } else {
+                self.snapshot = snapshotBuilder.rederived(snapshot, history: cachedHistory)
+                publishToWidgets()
+            }
         }
         // The forecast is for the window's start, or for now without one: a
         // moved, added or removed window needs a new one, not the next
@@ -253,10 +252,6 @@ final class TodayStore {
         passError = seedError
         isLoading = true
         defer { isLoading = false }
-
-        // Runs on bootstrap and on every return to foreground, so a trip
-        // to iOS Settings is reflected as soon as the user comes back.
-        notificationsAuthorizationStatus = await notifications.authorizationStatus()
 
         async let metricsTask: HealthMetrics? = runOrTrap(generation: generation) {
             try await healthKit.todayMetrics()
@@ -355,6 +350,7 @@ final class TodayStore {
             minutesGoal: minutesGoal,
             activeDays: activeDays,
             walkWindowStart: walkWindowStart,
+            walkWindowEnd: walkWindowEnd,
             historyStart: historyStart,
             now: date.now
         )

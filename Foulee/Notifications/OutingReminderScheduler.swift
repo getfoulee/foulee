@@ -129,15 +129,16 @@ struct OutingReminderScheduler {
     }
 
     /// Add a one-shot reminder in `interval` seconds (bell-menu "Plus tard"
-    /// actions). Independent of the recurring weekly schedule. Errors are
-    /// absorbed — the bell visually flips to confirm the tap, that's the
-    /// only feedback the user needs.
-    func snooze(after interval: TimeInterval) async {
-        do {
-            try await notifications.scheduleSnooze(interval)
-        } catch {
-            // Silent on purpose, see comment on `sync(with:)`.
-        }
+    /// actions). Independent of the recurring weekly schedule.
+    ///
+    /// Returns when it will fire, which the home confirms, or `nil` when
+    /// nothing was scheduled: iOS does not let Foulée notify, or it refused
+    /// the request.
+    @discardableResult
+    func snooze(after interval: TimeInterval) async -> Date? {
+        guard NotificationPermission(await notifications.authorizationStatus()) == .allowed,
+              (try? await notifications.scheduleSnooze(interval)) != nil else { return nil }
+        return date.now.addingTimeInterval(interval)
     }
 }
 

@@ -2,6 +2,7 @@ import Dependencies
 import FouleeDomain
 import Foundation
 import Testing
+import UserNotifications
 @testable import Foulee
 
 @Suite("OutingReminderScheduler")
@@ -126,35 +127,61 @@ struct OutingReminderSchedulerTests {
         }
     }
 
-    @Test("snooze(after:) forwards the interval to the client and absorbs throws")
+    @Test("A reminder put off reaches the client, and says when it will fire")
     func snoozeForwardsInterval() async {
         let captured = LockedRef<TimeInterval?>(nil)
+        let now = Date(timeIntervalSince1970: 1_716_897_600)
         await withDependencies {
-            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
+            $0.date = .constant(now)
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
+                authorizationStatus: { .authorized },
                 replaceOutingReminders: { _ in },
                 scheduleSnooze: { interval in captured.set(interval) }
             )
         } operation: {
-            await OutingReminderScheduler().snooze(after: 1_800)
+            let firesAt = await OutingReminderScheduler().snooze(after: 1_800)
             #expect(captured.value == 1_800)
+            #expect(firesAt == now.addingTimeInterval(1_800))
         }
     }
 
-    @Test("snooze swallows scheduling errors")
+    /// #1586: « Plus tard » confirmed a reminder iOS would never deliver.
+    @Test(
+        "Nothing is put off, and nothing confirmed, while iOS does not let Foulée notify",
+        arguments: [UNAuthorizationStatus.notDetermined, .denied]
+    )
+    func snoozeNeedsPermission(status: UNAuthorizationStatus) async {
+        let captured = LockedRef<TimeInterval?>(nil)
+        await withDependencies {
+            $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
+            $0.notifications = NotificationsClient(
+                requestAuthorization: { false },
+                authorizationStatus: { status },
+                replaceOutingReminders: { _ in },
+                scheduleSnooze: { interval in captured.set(interval) }
+            )
+        } operation: {
+            let firesAt = await OutingReminderScheduler().snooze(after: 1_800)
+            #expect(firesAt == nil)
+            #expect(captured.value == nil)
+        }
+    }
+
+    @Test("A reminder iOS refused to schedule is not confirmed")
     func snoozeSwallowsErrors() async {
         nonisolated struct Boom: Error {}
         await withDependencies {
             $0.date = .constant(Date(timeIntervalSince1970: 1_716_897_600))
             $0.notifications = NotificationsClient(
                 requestAuthorization: { true },
+                authorizationStatus: { .authorized },
                 replaceOutingReminders: { _ in },
                 scheduleSnooze: { _ in throw Boom() }
             )
         } operation: {
-            await OutingReminderScheduler().snooze(after: 30)
-            // Passes by not propagating.
+            let firesAt = await OutingReminderScheduler().snooze(after: 30)
+            #expect(firesAt == nil)
         }
     }
 

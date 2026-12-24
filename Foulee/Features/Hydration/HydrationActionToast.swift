@@ -59,14 +59,7 @@ struct HydrationActionToast: View {
                             .buttonStyle(.pressable)
                     }
                 }
-                .font(FouleeFont.footnote.weight(.semibold))
-                .foregroundStyle(FouleeColor.onSignal)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(tint, in: Capsule())
-                .shadow(color: tint.opacity(0.35), radius: 12, x: 0, y: 6)
-                .padding(.top, 6)
-                .motionTransition(.move(edge: .top).combined(with: .opacity))
+                .toastCapsule(tint: tint)
             }
         }
         .sensoryFeedback(isError ? .error : .success, trigger: message)
@@ -144,6 +137,21 @@ struct HydrationActionToast: View {
                 self.remedy = nil
             }
         }
+    }
+}
+
+extension View {
+    /// A toast's capsule at the top of a screen: the hydration's and the
+    /// home's reminder put off.
+    func toastCapsule(tint: Color) -> some View {
+        font(FouleeFont.footnote.weight(.semibold))
+            .foregroundStyle(FouleeColor.onSignal)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(tint, in: Capsule())
+            .shadow(color: tint.opacity(0.35), radius: 12, x: 0, y: 6)
+            .padding(.top, 6)
+            .motionTransition(.move(edge: .top).combined(with: .opacity))
     }
 }
 

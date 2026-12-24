@@ -16,8 +16,10 @@ struct SportPickerSheet: View {
     var canStartOnWatch: Bool
     var onFinish: (SportPickerAction) -> Void
 
-    /// The routines, under the sports (#1307). Read when the sheet opens.
-    @State private var routines = RoutineStore()
+    /// The routines, under the sports (#1307). Read once, when the sheet
+    /// opens, and only with a watch to run them: a default value here would
+    /// be built and decoded again at each render of the home.
+    @State private var routines: RoutineStore?
     @State private var editing: Routine?
     @State private var latch = SportPickerLatch()
 
@@ -32,8 +34,9 @@ struct SportPickerSheet: View {
                         .padding(.trailing, 56)
                     group("Tes favoris", sports: sections.favorites)
                     group("Autres sports", sports: sections.others)
-                    if canStartOnWatch && !routines.routines.isEmpty {
-                        routineGroup
+                    if let routines, !routines.routines.isEmpty {
+                        routineGroup(routines)
+                            .routineEditor(editing: $editing, store: routines)
                     }
                 }
                 .screenColumn()
@@ -43,7 +46,9 @@ struct SportPickerSheet: View {
             .scrollBounceBehavior(.basedOnSize)
             .overlay(alignment: .topTrailing) { SheetCloseButton { finish(.close) } }
             .toolbar(.hidden, for: .navigationBar)
-            .routineEditor(editing: $editing, store: routines)
+        }
+        .task {
+            if canStartOnWatch, routines == nil { routines = RoutineStore() }
         }
         .presentationBackground { SheetBackground() }
         .presentationDetents([.medium, .large])
@@ -57,7 +62,7 @@ struct SportPickerSheet: View {
     /// « Routines » (#917, #1307): only the watch runs them, so they come
     /// after the sports and only with a watch. Created in Réglages; a touch and
     /// hold edits one.
-    private var routineGroup: some View {
+    private func routineGroup(_ routines: RoutineStore) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Routines")
                 .font(FouleeFont.headline)
