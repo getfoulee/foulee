@@ -3,9 +3,9 @@ import FouleeDomain
 import SwiftUI
 
 /// The pages the Réglages home drills into (issue #393), one per theme. Each
-/// carries the glyph and tint its home row draws. Eight rows since #1315:
-/// the schedule joined the goals, the wrist got its own page, and what a
-/// share or the Lock Screen shows moved out of Apparence.
+/// carries the glyph and tint its home row draws. Seven rows: the wrist has
+/// its own page, and the theme, what a share shows and what the Lock Screen
+/// shows are one page, Affichage.
 enum SettingsPage: Hashable {
     case goals
     case hydration
@@ -17,9 +17,8 @@ enum SettingsPage: Hashable {
     case gyms
     case notifications
     case access
-    /// Confidentialité (#1315): the shared route and the Lock Screen.
-    case privacy
-    case appearance
+    /// Affichage: the theme, the shared route and the Lock Screen.
+    case display
     case about
 
     var title: LocalizedStringResource {
@@ -31,8 +30,7 @@ enum SettingsPage: Hashable {
         case .gyms: "Salles"
         case .notifications: "Notifications"
         case .access: "Autorisations"
-        case .privacy: "Confidentialité"
-        case .appearance: "Apparence"
+        case .display: "Affichage"
         case .about: "À propos"
         }
     }
@@ -46,8 +44,7 @@ enum SettingsPage: Hashable {
         case .gyms: FouleeIcon.gym
         case .notifications: FouleeIcon.bell
         case .access: FouleeIcon.privacy
-        case .privacy: FouleeIcon.lock
-        case .appearance: FouleeIcon.appearance
+        case .display: FouleeIcon.appearance
         case .about: FouleeIcon.info
         }
     }
@@ -60,8 +57,7 @@ enum SettingsPage: Hashable {
         case .routines, .gyms: ActivityPalette.training
         case .notifications: FouleeColor.danger
         case .access: FouleeColor.warning
-        case .privacy: FouleeColor.accentSecondary
-        case .appearance: FouleeColor.accentMid
+        case .display: FouleeColor.accentSecondary
         case .about: .gray
         }
     }
@@ -71,22 +67,29 @@ enum SettingsPage: Hashable {
 struct SettingsPageView: View {
     let page: SettingsPage
     @Bindable var preferences: UserPreferences
-    let permission: NotificationPermissionStore
     let access: AccessStore
     let routines: RoutineStore
     let gyms: GymStore
-    let hasWatch: Bool
-    /// Closes Réglages once Foulée is reset, for the onboarding to show.
-    let onReset: () -> Void
+    let watch: WatchAvailability
+    /// Closes Réglages: from the « × » of a pushed page, so leaving never
+    /// takes « Retour » first, and once Foulée is reset, for the onboarding
+    /// to show.
+    let onClose: () -> Void
 
     var body: some View {
         if page == .routines {
             // A list, to reorder and delete in place.
-            RoutinesScreen(store: routines)
+            RoutinesScreen(store: routines).toolbar { closeButton }
         } else if page == .gyms {
-            GymsScreen(store: gyms)
+            GymsScreen(store: gyms).toolbar { closeButton }
         } else {
-            pageBody
+            pageBody.toolbar { closeButton }
+        }
+    }
+
+    private var closeButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("Fermer", systemImage: FouleeIcon.close, action: onClose)
         }
     }
 
@@ -114,12 +117,11 @@ struct SettingsPageView: View {
         case .goals: SettingsGoalsPage(preferences: preferences)
         case .hydration: GlassSection { HydrationSettingsContent(preferences: preferences) }
         case .routines, .gyms: EmptyView()
-        case .notifications: SettingsNotificationsPage(preferences: preferences, store: permission)
-        case .watch: SettingsWatchPage(preferences: preferences, hasWatch: hasWatch, routines: routines, gyms: gyms)
+        case .notifications: SettingsNotificationsPage(preferences: preferences, store: access)
+        case .watch: SettingsWatchPage(preferences: preferences, watch: watch, routines: routines, gyms: gyms)
         case .access: SettingsAccessPage(store: access)
-        case .privacy: SettingsPrivacyPage(preferences: preferences)
-        case .appearance: SettingsAppearancePage(preferences: preferences)
-        case .about: SettingsAboutPage(preferences: preferences, onReset: onReset)
+        case .display: SettingsDisplayPage(preferences: preferences)
+        case .about: SettingsAboutPage(preferences: preferences, onReset: onClose)
         }
     }
 }

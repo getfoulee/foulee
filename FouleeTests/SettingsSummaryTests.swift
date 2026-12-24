@@ -57,7 +57,16 @@ struct SettingsSummaryTests {
 
     @Test("Notifications blocked in iOS say so, whatever the toggles")
     func notificationsBlocked() {
-        #expect(SettingsSummary.notifications(activeCount: 3, blockedByIOS: true) == "Coupées dans iOS")
+        #expect(SettingsSummary.notifications(activeCount: 3, permission: .denied) == "Coupées dans iOS")
+        #expect(SettingsSummary.notifications(activeCount: 0, permission: .denied) == "Coupées dans iOS")
+    }
+
+    /// #1596: « 3 rappels actifs » promised reminders iOS was never asked to allow.
+    @Test("Reminders switched on before the sheet was answered are to allow, not active")
+    func notificationsNeverAsked() {
+        #expect(SettingsSummary.notifications(activeCount: 3, permission: .notDetermined) == "À autoriser")
+        #expect(SettingsSummary.notifications(activeCount: 0, permission: .notDetermined) == "Aucun rappel")
+        #expect(SettingsSummary.notifications(activeCount: 3, permission: .unknown) == "3 rappels actifs")
     }
 
     /// #1315: « 2 refusées » sent the user looking for which.
@@ -76,19 +85,42 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.access(refused: [.waterWriteDenied], unasked: [.location]) == "Refusé : Eau")
     }
 
-    @Test("Ta montre counts routines and gyms, or points to Garmin without an Apple Watch")
-    func watch() {
-        #expect(SettingsSummary.watch(hasWatch: false, routineCount: 2, gymCount: 1)
-            == "Guide Garmin · le reste avec une Apple Watch")
-        #expect(SettingsSummary.watch(hasWatch: true, routineCount: 0, gymCount: 0) == "Aucune routine · Aucune salle")
-        #expect(SettingsSummary.watch(hasWatch: true, routineCount: 1, gymCount: 3) == "1 routine · 3 salles")
+    /// #1596: the row said « Tout est autorisé » under « Coupées dans iOS ».
+    @Test("Notifications refused or never asked are named like any other permission")
+    func notificationsAccess() {
+        #expect(SettingsSummary.access(refused: [], notifications: .denied) == "Refusé : Notifications")
+        let both = ["Position", "Notifications"].formatted(.list(type: .and))
+        #expect(SettingsSummary.access(refused: [.locationDenied], notifications: .denied) == "Refusé : \(both)")
+        #expect(SettingsSummary.access(refused: [], unasked: [.notifications], notifications: .notDetermined)
+            == "À autoriser : Notifications")
+        #expect(SettingsSummary.access(refused: [], notifications: .unknown) == "Tout est autorisé")
     }
 
-    @Test("Confidentialité says the shared route, then whether the Lock Screen hides the figures")
-    func privacy() {
-        #expect(SettingsSummary.privacy(route: .fullMap, hidesFiguresWhenLocked: false) == "Carte complète")
-        #expect(SettingsSummary.privacy(route: .hiddenEnds, hidesFiguresWhenLocked: true)
-            == "Départ et arrivée masqués · chiffres masqués")
+    @Test("Ta montre counts routines and gyms, or says what is missing: the watch, or Foulée on it")
+    func watch() {
+        #expect(SettingsSummary.watch(.noWatch, routineCount: 2, gymCount: 1)
+            == "Guide Garmin · le reste avec une Apple Watch")
+        #expect(SettingsSummary.watch(.appMissing, routineCount: 2, gymCount: 1) == "Foulée n'est pas sur ta montre")
+        #expect(SettingsSummary.watch(.ready, routineCount: 0, gymCount: 0) == "Aucune routine · Aucune salle")
+        #expect(SettingsSummary.watch(.ready, routineCount: 1, gymCount: 3) == "1 routine · 3 salles")
+    }
+
+    /// #1596: a paired watch without the app was told « Avec une Apple Watch. ».
+    @Test("A paired watch without Foulée is not a missing watch")
+    func watchAvailability() {
+        #expect(WatchAvailability(isPaired: false, isAppInstalled: false) == .noWatch)
+        #expect(WatchAvailability(isPaired: true, isAppInstalled: false) == .appMissing)
+        #expect(WatchAvailability(isPaired: true, isAppInstalled: true) == .ready)
+        #expect(WatchAvailability.ready.missing == nil)
+        #expect(WatchAvailability.noWatch.missing != WatchAvailability.appMissing.missing)
+    }
+
+    @Test("Affichage says the theme, the shared route, then whether the Lock Screen hides the figures")
+    func display() {
+        #expect(SettingsSummary.display(theme: .system, route: .fullMap, hidesFiguresWhenLocked: false)
+            == "Système · Carte complète")
+        #expect(SettingsSummary.display(theme: .dark, route: .hiddenEnds, hidesFiguresWhenLocked: true)
+            == "Sombre · Départ et arrivée masqués · chiffres masqués")
     }
 
     /// Water reminders only fire while hydration tracking is on, so they only

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Whether the widgets and the Live Activity hide their figures while the
-/// iPhone is locked (#717): Réglages › Apparence › « Masquer les chiffres ».
+/// iPhone is locked (#717): Réglages › Affichage › « Masquer les chiffres ».
 ///
 /// Kept in the app group, the one store the widget process reads, and never
 /// in iCloud: a Lock Screen is this iPhone's. The Live Activity extension has

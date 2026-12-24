@@ -59,7 +59,13 @@ struct SettingsAboutPage: View {
                 .font(FouleeFont.body)
             }
             Divider()
-            link("Ouvrir un signalement", icon: FouleeIcon.feedback, url: issueURL)
+            // A public GitHub issue: said on the row, before the browser opens.
+            link(
+                "Ouvrir un signalement",
+                detail: "Issue publique sur GitHub : compte requis, résumé visible de tous",
+                icon: FouleeIcon.feedback,
+                url: issueURL
+            )
             if let report {
                 Divider()
                 ShareLink(item: report.fullReport, preview: SharePreview("Rapport de diagnostic Foulée")) {
@@ -76,8 +82,6 @@ struct SettingsAboutPage: View {
         if preferences.recordsDetectionTraces || !traces.isEmpty {
             detectionTraces
         }
-        // To the watch at once, not at the next refresh.
-        EmptyView().onChange(of: preferences.recordsDetectionTraces) { PhoneWatchSync.shared.resendLocalSettings() }
         SettingsResetSection(preferences: preferences, onReset: onReset)
     }
 
@@ -151,23 +155,41 @@ struct SettingsAboutPage: View {
 
     /// Opens in the browser — `Link` hands the URL to the system, which
     /// shows it outside the app.
-    private func link(_ title: LocalizedStringResource, icon: String, url: URL) -> some View {
+    private func link(
+        _ title: LocalizedStringResource,
+        detail: LocalizedStringResource? = nil,
+        icon: String,
+        url: URL
+    ) -> some View {
         Link(destination: url) {
-            label(title, icon: icon, trailing: FouleeIcon.external)
+            label(title, detail: detail, icon: icon, trailing: FouleeIcon.external)
         }
         .buttonStyle(.pressable)
         .accessibilityHint("S'ouvre dans le navigateur")
     }
 
-    private func label(_ title: LocalizedStringResource, icon: String, trailing: String) -> some View {
+    private func label(
+        _ title: LocalizedStringResource,
+        detail: LocalizedStringResource? = nil,
+        icon: String,
+        trailing: String
+    ) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .foregroundStyle(FouleeColor.accentMid)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Text(title)
-                .font(FouleeFont.body)
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(FouleeFont.body)
+                    .foregroundStyle(.primary)
+                if let detail {
+                    Text(detail)
+                        .font(FouleeFont.footnote)
+                        .foregroundStyle(FouleeColor.secondaryText)
+                        .multilineTextAlignment(.leading)
+                }
+            }
             Spacer(minLength: 0)
             Image(systemName: trailing)
                 // swiftlint:disable:next system_text_style

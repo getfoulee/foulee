@@ -2,12 +2,11 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// Objectifs: the days the streak follows, how much a day, the optional time
-/// slot, and the sports « Autre sport » lists first. The Planning page joined
-/// it in #1315, as the onboarding asks for them together.
+/// Objectifs: the days the streak follows, how much a day, and the sports
+/// « Autre sport » lists first. The time slot is in Notifications, as the
+/// choice of when the session's reminder comes.
 struct SettingsGoalsPage: View {
     @Bindable var preferences: UserPreferences
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GlassSection("Jours actifs", footer: "Au moins un jour. Un jour non coché ne casse jamais tes jours d'affilée.") {
@@ -43,22 +42,6 @@ struct SettingsGoalsPage: View {
                 step: 500,
                 tint: FouleeColor.accentMid
             ) { String(localized: "\($0.groupedText()) pas") }
-        }
-        // Optional since #930: many people move whenever they like. The hours
-        // stay stored while the slot is off, so turning it back on finds them.
-        // The evening reminder's hour sits by its switch, in Notifications.
-        GlassSection(
-            "Créneau",
-            footer: preferences.timeSlotEnabled ? "Le rappel de séance arrive 10 minutes avant ton créneau." : nil
-        ) {
-            SettingsToggle(
-                "Créneau",
-                detail: "Tes jours d'affilée comptent toutes tes séances, à toute heure.",
-                isOn: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)
-            )
-            if preferences.timeSlotEnabled {
-                TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
-            }
         }
         favoriteSports
     }

@@ -7,26 +7,27 @@ import SwiftUI
 /// would otherwise promise a reminder that never comes.
 struct SettingsNotificationsPage: View {
     @Bindable var preferences: UserPreferences
-    /// Owned by `SettingsScreen`, so its home row reflects a grant made here.
-    let store: NotificationPermissionStore
+    /// Owned by `SettingsScreen`, so its home rows reflect a grant made here.
+    let store: AccessStore
 
-    @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 16) {
             permissionBanner
+            outingReminder
             GlassSection {
-                outingReminderToggle
-                Divider()
                 SettingsToggle(
                     "Bilan de la semaine et du mois",
                     detail: "Le dimanche à 19 h, et le 1er du mois à 9 h.",
                     isOn: $preferences.recapNotificationsEnabled
                 )
                 Divider()
+                // Any session this iPhone did not record: a watch's, Garmin's,
+                // another app's (`SessionNotifier`), so shown without a watch.
                 SettingsToggle(
                     "Après une séance",
-                    detail: "Quand une séance arrive de ta montre : rythme, records, régularité.",
+                    detail: "Quand une séance arrive d'une montre ou d'une autre app : rythme, records, régularité.",
                     isOn: $preferences.sessionNotificationsEnabled
                 )
                 if preferences.hydrationEnabled {
@@ -37,23 +38,32 @@ struct SettingsNotificationsPage: View {
         }
     }
 
-    /// Before the time slot, or in the evening without one (#932) — then
-    /// with its hour right under the switch (#1315).
-    @ViewBuilder
-    private var outingReminderToggle: some View {
-        if preferences.timeSlotEnabled {
+    /// The session's reminder and the one choice of when it comes: in the
+    /// evening, at its hour (#932), or before the time slot, with its hours.
+    /// The choice shows with the switch off too: the time slot also sets the
+    /// home's countdown and weather (ADR 0025 D3). The hours stay stored
+    /// while the slot is off, so choosing it again finds them.
+    private var outingReminder: some View {
+        GlassSection(
+            footer: preferences.timeSlotEnabled
+                ? "Ton créneau règle aussi le compte à rebours et la météo de l'accueil."
+                : nil
+        ) {
             SettingsToggle(
-                "Rappel avant ta séance",
-                detail: "10 minutes avant ton créneau, sur les jours actifs.",
+                "Rappel de séance",
+                detail: preferences.timeSlotEnabled
+                    ? "10 minutes avant ton créneau, sur les jours actifs."
+                    : "Le soir d'un jour actif, si ton objectif du jour n'est pas atteint.",
                 isOn: $preferences.notificationsEnabled
             )
-        } else {
-            SettingsToggle(
-                "Rappel du soir",
-                detail: "Si ton objectif du jour n'est pas atteint.",
-                isOn: $preferences.notificationsEnabled
-            )
-            if preferences.notificationsEnabled {
+            Picker("Moment du rappel", selection: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)) {
+                Text("Le soir").tag(false)
+                Text("Avant ton créneau").tag(true)
+            }
+            .pickerStyle(.segmented)
+            if preferences.timeSlotEnabled {
+                TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
+            } else if preferences.notificationsEnabled {
                 DatePicker(
                     "Heure du rappel",
                     selection: Binding(
@@ -70,25 +80,10 @@ struct SettingsNotificationsPage: View {
 
     @ViewBuilder
     private var permissionBanner: some View {
-        switch store.permission {
-        case .denied:
-            SettingsBanner(
-                message: "Les notifications de Foulée sont coupées dans iOS : aucun rappel ne peut arriver.",
-                icon: FouleeIcon.notificationsOff,
-                action: "Ouvrir les réglages"
-            ) {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
-        case .notDetermined:
-            SettingsBanner(
-                message: "Foulée n'a pas encore la permission de t'envoyer des rappels.",
-                icon: FouleeIcon.notificationsOff,
-                action: "Autoriser"
-            ) {
-                Task { await store.request() }
-            }
-        case .unknown, .allowed:
-            EmptyView()
+        switch store.notifications {
+        case .denied: NotificationsDeniedBanner()
+        case .notDetermined: UnaskedPermissionBanner(permission: .notifications, store: store)
+        case .unknown, .allowed: EmptyView()
         }
     }
 

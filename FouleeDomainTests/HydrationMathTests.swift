@@ -45,4 +45,22 @@ import Testing
         #expect(HydrationMath.glassFills(intakeML: 500, goalML: 0, glassML: 250).isEmpty)
         #expect(HydrationMath.glassFills(intakeML: 500, goalML: 2_000, glassML: 0).isEmpty)
     }
+
+    // MARK: - Glass size (#1596)
+
+    @Test("A press moves the glass by 50 ml and stops at the ends of the range")
+    func glassSizeSteps() {
+        #expect(HydrationMath.glassSize(after: 250, increasing: true) == 300)
+        #expect(HydrationMath.glassSize(after: 250, increasing: false) == 200)
+        #expect(HydrationMath.glassSize(after: 500, increasing: true) == nil)
+        #expect(HydrationMath.glassSize(after: 50, increasing: false) == nil)
+    }
+
+    @Test("A size set off the step lands on the nearest step in the direction pressed")
+    func glassSizeSnaps() {
+        #expect(HydrationMath.glassSize(after: 330, increasing: true) == 350)
+        #expect(HydrationMath.glassSize(after: 330, increasing: false) == 300)
+        #expect(HydrationMath.glassSize(after: 20, increasing: false) == 50)
+        #expect(HydrationMath.glassSize(after: 510, increasing: true) == 500)
+    }
 }

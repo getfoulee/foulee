@@ -50,6 +50,9 @@ nonisolated extension MirroredWorkoutClient {
             // reads the same flag for the same reason.
             isWatchAppInstalled: {
                 WCSession.isSupported() && WCSession.default.isWatchAppInstalled
+            },
+            isWatchPaired: {
+                WCSession.isSupported() && WCSession.default.isPaired
             }
         )
     }()

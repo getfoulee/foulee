@@ -44,7 +44,7 @@ route on the Apple Maps map, as in the session's detail: it shows where it
 took place, start and finish included. To draw that map, your iPhone asks
 Apple Maps for the tiles of the area covered, as for any map in the app.
 
-You choose what the picture shows, in Settings › Privacy › "Shared route":
+You choose what the picture shows, in Settings › Display › "Shared route":
 the full map; the map without the first and last 200 metres, nor any stretch
 within 200 m, as the crow flies, of the start or the finish (so as not to
 show where you start from, your home for instance, even if you pass it
@@ -267,7 +267,7 @@ them.
 
 - your **settings**: active days, time slot, step and minute goals, walk / run
   choice, favourite sports, theme, notifications (reminders, summary, session),
-  hydration (on or off, goal, glass size, reminders and their time slot),
+  hydration (on or off, goal, glass size, reminders and their hours),
   "Shared route", the ride's automatic pause at stops and the kilometre
   announcements;
 - your **session merges**: the identifiers of the Health workouts that make up

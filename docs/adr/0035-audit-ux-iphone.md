@@ -84,6 +84,14 @@ Le principe de l'épic : **retoucher dans le design actuel** (ADR 0033), **une a
 - **Confidentialité** reprend « Parcours partagé » (ADR 0032 D5) et « Écran verrouillé », sortis d'Apparence.
 - Autorisations nomme ce qui manque : « Refusé : Localisation et Mouvements », « À autoriser : Mouvements ».
 - Aucune clé de réglage ne change : les valeurs de chacun restent les mêmes.
+- **Mise à jour (audit du 24/12/2026, #1596)** : le nombre de lignes n'est plus une règle. Réglages a sept lignes : Objectifs, Hydratation, Notifications, Ta montre, Affichage, Autorisations, À propos.
+  - **Affichage** réunit Apparence et Confidentialité : le thème, « Parcours partagé », « Écran verrouillé ». Sa ligne dit « Système · Carte complète · chiffres masqués ».
+  - **Le créneau quitte Objectifs pour Notifications** : sous l'interrupteur « Rappel de séance », un seul choix, « Le soir » ou « Avant ton créneau », puis l'heure du soir ou les heures du créneau. Le choix reste visible rappel coupé, parce que le créneau règle aussi le compte à rebours et la météo de l'accueil (ADR 0025 D3), et la page le dit. La plage des rappels d'eau s'appelle « Horaires ».
+  - **Une seule lecture des autorisations** (`AccessStore`), notifications comprises : la ligne Notifications dit « Coupées dans iOS » ou « À autoriser », et Autorisations nomme alors « Notifications ». La demande d'avant la première séance reste interdite (ADR 0024 D2) ; le bouton « Autoriser » de la page demande.
+  - **« Ta montre » dit ce qui manque** : « Avec une Apple Watch jumelée à cet iPhone. » sans montre, « Installe Foulée sur ta montre, depuis l'app Watch de ton iPhone. » quand la montre est là sans l'app.
+  - Chaque page poussée a son « × » : fermer Réglages ne demande plus « Retour » d'abord.
+  - Restent proposés au propriétaire, non faits (#1596) : les favoris en étoile dans « Quel sport ? », « Parcours partagé » dans la feuille de partage, Routines, Salles et « Programmer sur ta montre » près de « Quel sport ? », Autorisations seulement quand il manque quelque chose.
+  - Aucune clé de réglage ne change.
 
 ### D10 — Le Bilan s'en tient à la période (#1316)
 

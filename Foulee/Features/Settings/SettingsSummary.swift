@@ -41,22 +41,35 @@ enum SettingsSummary {
         String(localized: "Toutes les \(durationText(minutes: intervalMinutes)), de \(start.clockText) à \(end.clockText).")
     }
 
-    /// « Aucun rappel », « 1 rappel actif », « 3 rappels actifs » — or
-    /// « Coupées dans iOS » when no reminder can arrive whatever the toggles
-    /// say (#394).
-    static func notifications(activeCount: Int, blockedByIOS: Bool = false) -> String {
-        if blockedByIOS { return String(localized: "Coupées dans iOS") }
-        return activeCount > 0 ? String(localized: "\(activeCount) rappels actifs") : String(localized: "Aucun rappel")
+    /// « Aucun rappel », « 1 rappel actif », « 3 rappels actifs », or what
+    /// keeps them from arriving whatever the toggles say: « Coupées dans
+    /// iOS » (#394), « À autoriser » while the sheet was never answered.
+    static func notifications(activeCount: Int, permission: NotificationPermission = .allowed) -> String {
+        guard activeCount > 0 else {
+            return permission == .denied ? String(localized: "Coupées dans iOS") : String(localized: "Aucun rappel")
+        }
+        return switch permission {
+        case .denied: String(localized: "Coupées dans iOS")
+        case .notDetermined: String(localized: "À autoriser")
+        case .unknown, .allowed: String(localized: "\(activeCount) rappels actifs")
+        }
     }
 
     /// `nil` before the permissions are read: an empty line rather than a
     /// guess (issue #611). A sheet never answered is not a grant (#1082).
     /// Named rather than counted (#1315): « 2 refusées » sent the user
-    /// looking for which.
-    static func access(refused: [DegradedState]?, unasked: [UnaskedPermission] = []) -> String {
+    /// looking for which. Notifications count like the others, so this row
+    /// never says « Tout est autorisé » under « Coupées dans iOS ».
+    static func access(
+        refused: [DegradedState]?,
+        unasked: [UnaskedPermission] = [],
+        notifications: NotificationPermission = .allowed
+    ) -> String {
         guard let refused else { return "" }
-        if !refused.isEmpty {
-            return String(localized: "Refusé : \(refused.map(\.permissionName).formatted(.list(type: .and).locale(.app)))")
+        let refusedNames = refused.map(\.permissionName)
+            + (notifications == .denied ? [UnaskedPermission.notifications.name] : [])
+        if !refusedNames.isEmpty {
+            return String(localized: "Refusé : \(refusedNames.formatted(.list(type: .and).locale(.app)))")
         }
         if !unasked.isEmpty {
             return String(localized: "À autoriser : \(unasked.map(\.name).formatted(.list(type: .and).locale(.app)))")
@@ -64,21 +77,27 @@ enum SettingsSummary {
         return String(localized: "Tout est autorisé")
     }
 
-    /// The watch's settings at a glance (#1315), or what the page holds
-    /// without an Apple Watch: the Garmin guide.
-    static func watch(hasWatch: Bool, routineCount: Int, gymCount: Int) -> String {
-        guard hasWatch else { return String(localized: "Guide Garmin · le reste avec une Apple Watch") }
+    /// The watch's settings at a glance (#1315), or what is missing to have
+    /// them: Foulée on the paired watch, or the watch itself, when the page
+    /// holds only the Garmin guide.
+    static func watch(_ watch: WatchAvailability, routineCount: Int, gymCount: Int) -> String {
+        switch watch {
+        case .noWatch: return String(localized: "Guide Garmin · le reste avec une Apple Watch")
+        case .appMissing: return String(localized: "Foulée n'est pas sur ta montre")
+        case .ready: break
+        }
         let routines = routineCount > 0 ? String(localized: "\(routineCount) routines") : String(localized: "Aucune routine")
         let gyms = gymCount > 0 ? String(localized: "\(gymCount) salles") : String(localized: "Aucune salle")
         return "\(routines) · \(gyms)"
     }
 
-    /// « Carte complète », or « Carte complète · chiffres masqués » when the
+    /// « Système · Carte complète », with « · chiffres masqués » when the
     /// Lock Screen hides them (#1315).
-    static func privacy(route: SharedRouteDisplay, hidesFiguresWhenLocked: Bool) -> String {
-        hidesFiguresWhenLocked
+    static func display(theme: ThemeMode, route: SharedRouteDisplay, hidesFiguresWhenLocked: Bool) -> String {
+        let shown = hidesFiguresWhenLocked
             ? String(localized: "\(route.label) · chiffres masqués")
             : route.label
+        return "\(theme.label) · \(shown)"
     }
 }
 

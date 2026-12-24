@@ -1,6 +1,6 @@
 # ADR 0025 — La plage horaire devient facultative
 
-- **Statut** : acceptée (2026-12). La page Réglages › Planning a disparu : le « Créneau » est dans Objectifs, l'heure du rappel du soir dans Notifications : voir [ADR 0035](0035-audit-ux-iphone.md) D9.
+- **Statut** : acceptée (2026-12). La page Réglages › Planning a disparu : le créneau et l'heure du rappel du soir sont dans Notifications, sous « Rappel de séance » : voir [ADR 0035](0035-audit-ux-iphone.md) D9.
 - **Issues** : épic [#928](https://github.com/getfoulee/foulee/issues/928) — [#929](https://github.com/getfoulee/foulee/issues/929) à [#933](https://github.com/getfoulee/foulee/issues/933)
 - **Rejoint** : [#757](https://github.com/getfoulee/foulee/issues/757) (notifications au bon moment), [#924](https://github.com/getfoulee/foulee/issues/924) (onboarding)
 

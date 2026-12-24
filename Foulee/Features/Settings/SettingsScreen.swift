@@ -7,7 +7,7 @@ import SwiftUI
 ///
 /// A stack rather than one long scroll: every value reads at a glance on the
 /// home, and changing one is a tap away instead of a hunt through eight cards.
-/// Eight rows since #1315; resetting Foulée sits at the foot of À propos.
+/// Seven rows (ADR 0035 D9); resetting Foulée sits at the foot of À propos.
 struct SettingsScreen: View {
     @Bindable var preferences: UserPreferences
     /// Opens Réglages straight on this page, its back button leading home —
@@ -16,14 +16,15 @@ struct SettingsScreen: View {
     var onClose: () -> Void
 
     @State private var path: [SettingsPage] = []
-    @State private var permission = NotificationPermissionStore()
+    /// Every permission's state, the notifications included: the one source
+    /// of the rows and pages that tell it.
     @State private var access = AccessStore()
     /// Read once when Réglages opens (#917), not on each pass of its body.
     @State private var routines = RoutineStore()
     @State private var gyms = GymStore()
-    /// Whether Foulée is on a paired Apple Watch: without one, Ta montre
-    /// greys out what only it uses (#1315).
-    @State private var hasWatch = false
+    /// Whether Foulée is on a paired Apple Watch: until then, Ta montre
+    /// greys out what only it uses (#1315) and says what is missing.
+    @State private var watch = WatchAvailability.noWatch
     @Dependency(\.mirroredWorkout) private var mirroredWorkout
     @Environment(\.scenePhase) private var scenePhase
 
@@ -47,29 +48,29 @@ struct SettingsScreen: View {
                                 intervalMinutes: preferences.hydrationIntervalMinutes
                             ))
                             Divider()
+                            SettingsPageLink(page: .notifications, summary: SettingsSummary.notifications(
+                                activeCount: preferences.activeReminderCount,
+                                permission: access.notifications
+                            ))
+                            Divider()
                             SettingsPageLink(page: .watch, summary: SettingsSummary.watch(
-                                hasWatch: hasWatch,
+                                watch,
                                 routineCount: routines.routines.count,
                                 gymCount: gyms.items.count
                             ))
                         }
                         GlassSection {
-                            SettingsPageLink(page: .notifications, summary: SettingsSummary.notifications(
-                                activeCount: preferences.activeReminderCount,
-                                blockedByIOS: permission.permission == .denied
-                            ))
-                            Divider()
-                            SettingsPageLink(page: .access, summary: SettingsSummary.access(
-                                refused: access.refused,
-                                unasked: access.unasked
-                            ))
-                            Divider()
-                            SettingsPageLink(page: .privacy, summary: SettingsSummary.privacy(
+                            SettingsPageLink(page: .display, summary: SettingsSummary.display(
+                                theme: preferences.themeMode,
                                 route: preferences.sharedRouteDisplay,
                                 hidesFiguresWhenLocked: preferences.hidesFiguresWhenLocked
                             ))
                             Divider()
-                            SettingsPageLink(page: .appearance, summary: preferences.themeMode.label)
+                            SettingsPageLink(page: .access, summary: SettingsSummary.access(
+                                refused: access.refused,
+                                unasked: access.unasked,
+                                notifications: access.notifications
+                            ))
                         }
                         GlassSection {
                             SettingsPageLink(page: .about, summary: "Version \(AppVersion.current)")
@@ -86,12 +87,11 @@ struct SettingsScreen: View {
                 SettingsPageView(
                     page: page,
                     preferences: preferences,
-                    permission: permission,
                     access: access,
                     routines: routines,
                     gyms: gyms,
-                    hasWatch: hasWatch,
-                    onReset: onClose
+                    watch: watch,
+                    onClose: onClose
                 )
             }
         }
@@ -101,6 +101,9 @@ struct SettingsScreen: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await refresh() } }
         }
+        // A setting the watch reads goes to it at once, not at the next
+        // refresh, from whichever page changed it.
+        .onChange(of: preferences.watchLocalSettings) { PhoneWatchSync.shared.resendLocalSettings() }
     }
 
     /// Pushed before the first frame and without the slide: Réglages opens
@@ -113,10 +116,11 @@ struct SettingsScreen: View {
     }
 
     private func refresh() async {
-        hasWatch = mirroredWorkout.isWatchAppInstalled()
-        async let notifications: Void = permission.refresh()
-        async let others: Void = access.refresh()
-        _ = await (notifications, others)
+        watch = WatchAvailability(
+            isPaired: mirroredWorkout.isWatchPaired(),
+            isAppInstalled: mirroredWorkout.isWatchAppInstalled()
+        )
+        await access.refresh()
     }
 }
 

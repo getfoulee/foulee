@@ -1,13 +1,21 @@
 import FouleeDesignSystem
 import SwiftUI
 
-/// Confidentialité (#1315): what others can see — the route on a shared
-/// picture, and the figures on the Lock Screen. Out of Apparence, which kept
-/// only the theme.
-struct SettingsPrivacyPage: View {
+/// Affichage: how Foulée looks, and what it shows to others. The theme,
+/// applied to every screen and sheet, then the route on a shared picture and
+/// the figures on the Lock Screen.
+struct SettingsDisplayPage: View {
     @Bindable var preferences: UserPreferences
 
     var body: some View {
+        GlassSection("Thème", footer: "« Système » suit le réglage clair ou sombre de ton iPhone.") {
+            Picker("Thème", selection: $preferences.themeMode) {
+                ForEach(ThemeMode.allCases) { mode in
+                    Text(mode.label).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
         GlassSection(
             "Parcours partagé",
             footer: """

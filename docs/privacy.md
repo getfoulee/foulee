@@ -51,7 +51,7 @@ détail de la séance : on y voit où elle a eu lieu, départ et arrivée
 compris. Pour dessiner cette carte, ton iPhone demande à Apple Plans les
 tuiles du quartier parcouru, comme pour toute carte de l'app.
 
-Tu choisis ce que l'image montre, dans Réglages › Confidentialité › « Parcours
+Tu choisis ce que l'image montre, dans Réglages › Affichage › « Parcours
 partagé » : la carte complète ; la carte sans les 200 premiers et derniers
 mètres, ni aucun passage à moins de 200 m, à vol d'oiseau, du départ ou de
 l'arrivée (pour ne pas montrer d'où tu pars, ton domicile par exemple, même
@@ -289,7 +289,7 @@ compte iCloud les reçoivent.
 - tes **réglages** : jours actifs, créneau, objectifs de pas et de
   minutes, choix marche / course, sports favoris, thème, notifications
   (rappels, bilan, séance), hydratation (activée ou non, objectif, taille d'un
-  verre, rappels et leur créneau), « Parcours partagé », la pause automatique
+  verre, rappels et leurs horaires), « Parcours partagé », la pause automatique
   du vélo aux arrêts et l'annonce des kilomètres ;
 - tes **fusions de séances** : les identifiants des séances de Santé qui n'en
   font qu'une, et l'heure de début de la séance, qui sert à oublier la fusion
