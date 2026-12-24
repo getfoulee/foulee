@@ -1,3 +1,4 @@
+import Clocks
 import Dependencies
 import FouleeDomain
 import Foundation
@@ -110,12 +111,9 @@ struct UserPreferencesTests {
     @Test("The time slot switch follows the other iPhones through iCloud")
     func timeSlotSyncs() {
         let cloud = cleanDefaults()
-        let prefs = withDependencies {
-            $0.date.now = Date(timeIntervalSince1970: 1_000)
-        } operation: {
-            UserPreferences(defaults: cleanDefaults(), cloud: cloud)
-        }
+        let prefs = onboarded(cloud: cloud)
         prefs.timeSlotEnabled = true
+        prefs.syncWithCloud()
         #expect(cloud.object(forKey: "preferences.timeSlotEnabled") as? Bool == true)
 
         cloud.set(false, forKey: "preferences.timeSlotEnabled")
@@ -204,9 +202,9 @@ struct UserPreferencesTests {
     }
 
     /// Issue #395: a window saved before the pickers were bounded can end
-    /// before it starts. It is corrected on load, and the fix written back
-    /// for the schedulers that read the defaults directly.
-    @Test("An inverted window is corrected on load and written back")
+    /// before it starts. It is corrected when read, by the screens and by
+    /// the schedulers of a background wake alike, and nothing is written.
+    @Test("An inverted window is corrected when read, for the wakes too, without a write")
     func invertedWindowCorrected() {
         let defaults = cleanDefaults()
         defaults.set(TimeOfDay(hour: 14, minute: 0).rawMinutes, forKey: "preferences.walkWindowStart")
@@ -218,7 +216,10 @@ struct UserPreferencesTests {
 
         #expect(prefs.walkWindowEnd == TimeOfDay(hour: 15, minute: 0))
         #expect(prefs.hydrationWindowEnd == TimeOfDay(hour: 21, minute: 0))
-        #expect(defaults.integer(forKey: "preferences.walkWindowEnd") == TimeOfDay(hour: 15, minute: 0).rawMinutes)
+        let wake = PreferencesSnapshot(defaults: defaults)
+        #expect(wake.walkWindowEnd == TimeOfDay(hour: 15, minute: 0))
+        #expect(wake.hydrationWindowEnd == TimeOfDay(hour: 21, minute: 0))
+        #expect(defaults.integer(forKey: "preferences.walkWindowEnd") == TimeOfDay(hour: 12, minute: 0).rawMinutes)
     }
 
     @Test("A valid window is left alone, a late one capped before midnight")
@@ -234,15 +235,12 @@ struct UserPreferencesTests {
     @Test("A change is sent to iCloud with its time, the onboarding flag is not")
     func changeReachesCloud() {
         let cloud = cleanDefaults()
-        let prefs = withDependencies {
-            $0.date.now = Date(timeIntervalSince1970: 1_000)
-        } operation: {
-            UserPreferences(defaults: cleanDefaults(), cloud: cloud)
-        }
-        prefs.hasCompletedOnboarding = true
-        #expect(cloud.object(forKey: CloudSettingsSync.modifiedAtKey) == nil)
+        let prefs = onboarded(cloud: cloud)
+        // The first sync of an install set up fills iCloud, under the oldest stamp.
+        #expect(cloud.object(forKey: CloudSettingsSync.modifiedAtKey) as? Double == 0)
 
         prefs.minutesGoal = 35
+        prefs.syncWithCloud()
 
         #expect(cloud.object(forKey: "preferences.minutesGoal") as? Int == 35)
         #expect(cloud.object(forKey: CloudSettingsSync.modifiedAtKey) as? Double == 1_000)
@@ -252,12 +250,9 @@ struct UserPreferencesTests {
     @Test("Settings changed on another iPhone show here, and are not sent back")
     func cloudChangeApplied() {
         let cloud = cleanDefaults()
-        let prefs = withDependencies {
-            $0.date.now = Date(timeIntervalSince1970: 1_000)
-        } operation: {
-            UserPreferences(defaults: cleanDefaults(), cloud: cloud)
-        }
+        let prefs = onboarded(cloud: cloud)
         prefs.minutesGoal = 35
+        prefs.syncWithCloud()
         cloud.set(45, forKey: "preferences.minutesGoal")
         cloud.set(ThemeMode.dark.rawValue, forKey: "preferences.themeMode")
         cloud.set(2_000.0, forKey: CloudSettingsSync.modifiedAtKey)
@@ -276,6 +271,7 @@ struct UserPreferencesTests {
         let written = LockedRef<[OutingMerge]?>(nil)
         let prefs = withDependencies {
             $0.date.now = Date(timeIntervalSince1970: 1_000)
+            $0.continuousClock = TestClock()
             $0.outingMerges = OutingMergeClient(read: { [] }, write: { written.set($0) })
         } operation: {
             UserPreferences(defaults: cleanDefaults(), cloud: cloud)
@@ -292,8 +288,11 @@ struct UserPreferencesTests {
         #expect(prefs.themeMode == .system)
         #expect(prefs.hydrationEnabled)
         #expect(written.value == [])
-        #expect(cloud.object(forKey: "preferences.minutesGoal") == nil)
-        #expect(cloud.object(forKey: "preferences.themeMode") == nil)
+        // A new install's values, written out: every iPhone reads the same.
+        #expect(cloud.object(forKey: "preferences.minutesGoal") as? Int == 20)
+        #expect(cloud.object(forKey: "preferences.themeMode") as? String == "system")
+        #expect(cloud.object(forKey: "preferences.hydrationEnabled") as? Bool == true)
+        #expect(cloud.object(forKey: "preferences.timeSlotEnabled") as? Bool == false)
         #expect(cloud.object(forKey: CloudSettingsSync.modifiedAtKey) as? Double == 1_000)
     }
 
@@ -347,5 +346,19 @@ extension UserPreferencesTests {
 
         #expect(prefs.hidesFiguresWhenLocked == false)
         #expect(LockScreenPrivacy.hidesFigures(in: appGroup) == false)
+    }
+
+    /// An install set up, at 1 000 s, whose first sync with `cloud` is done.
+    private func onboarded(cloud: UserDefaults) -> UserPreferences {
+        let defaults = cleanDefaults()
+        defaults.set(true, forKey: "preferences.hasCompletedOnboarding")
+        let prefs = withDependencies {
+            $0.date.now = Date(timeIntervalSince1970: 1_000)
+            $0.continuousClock = TestClock()
+        } operation: {
+            UserPreferences(defaults: defaults, cloud: cloud)
+        }
+        prefs.syncWithCloud()
+        return prefs
     }
 }

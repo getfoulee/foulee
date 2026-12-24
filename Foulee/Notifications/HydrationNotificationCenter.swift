@@ -77,17 +77,16 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
         }
     }
 
-    // iOS wakes the app in the *background* to run this. Read prefs straight
-    // from UserDefaults — don't spin up a `@MainActor @Observable`
-    // UserPreferences here (heavy + a likely crash source in a background
-    // launch). Keys mirror `UserPreferences.Keys`.
+    // iOS wakes the app in the *background* to run this. Read the settings
+    // as stored: don't spin up a `@MainActor @Observable` UserPreferences
+    // here (heavy + a likely crash source in a background launch).
     func handle(action: String) async {
         switch action {
         case HydrationNotification.drankAction:
             await handleDrank()
         case HydrationNotification.snoozeAction:
             // "Rappelle-moi" → fire a one-off reminder after the snooze delay.
-            let minutes = defaults.object(forKey: PreferenceKeys.hydrationSnoozeMinutes) as? Int ?? 15
+            let minutes = PreferencesSnapshot(defaults: defaults).hydrationSnoozeMinutes
             try? await NotificationsClient.liveValue.scheduleHydrationSnooze(TimeInterval(minutes * 60))
             HydrationNotification.confirm(kind: "snooze", amount: minutes)
         default:
@@ -101,7 +100,7 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
     /// instead of pretending the glass counted; the reminder grid only shifts
     /// on success.
     private func handleDrank() async {
-        let glassML = defaults.object(forKey: PreferenceKeys.hydrationGlassML) as? Int ?? DailyGoals.Defaults.glassML
+        let glassML = PreferencesSnapshot(defaults: defaults).hydrationGlassML
         guard !(await healthWater.waterWriteDenied()) else {
             HydrationNotification.confirm(kind: "failed", amount: glassML)
             return

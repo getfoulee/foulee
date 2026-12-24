@@ -118,10 +118,10 @@ extension UserPreferences {
     /// hydration tracking itself is on, as `HydrationReminderScheduler` does.
     var activeReminderCount: Int {
         [
-            notificationsEnabled,
-            recapNotificationsEnabled,
-            sessionNotificationsEnabled,
-            hydrationEnabled && hydrationRemindersEnabled
+            self.notificationsEnabled,
+            self.recapNotificationsEnabled,
+            self.sessionNotificationsEnabled,
+            self.hydrationEnabled && self.hydrationRemindersEnabled
         ]
             .filter { $0 }
             .count

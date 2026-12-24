@@ -125,7 +125,7 @@ struct SessionNotifierTests {
         let preferences = UserPreferences(defaults: defaults)
         #expect(preferences.sessionNotificationsEnabled)
         preferences.sessionNotificationsEnabled = false
-        #expect(SessionNotifier.isEnabled(defaults) == false)
+        #expect(PreferencesSnapshot(defaults: defaults).sessionNotificationsEnabled == false)
         let walk = walk
         #expect(await run(defaults, workouts: [walk]).isEmpty)
         preferences.sessionNotificationsEnabled = true

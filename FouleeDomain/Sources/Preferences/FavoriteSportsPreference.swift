@@ -43,12 +43,18 @@ nonisolated public enum FavoriteSportsPreference {
         return sports.isEmpty ? [.walking] : sports
     }
 
-    /// The favourite sports once `migrate` has run on `store`, `nil` before:
-    /// a background wake can come before the first launch of a build that
-    /// migrates, and its stored mode is then the only answer.
-    public static func migratedFavoriteSports(in store: SettingsKeyValueStore) -> Set<SportID>? {
+    /// The favourite sports `migrate` then `favoriteSports(in:)` would give,
+    /// without writing anything: a background wake can come before the first
+    /// launch of a build that migrates, and reads the same sports as the app
+    /// will.
+    public static func resolvedFavoriteSports(in store: SettingsKeyValueStore) -> Set<SportID> {
         let version = store.object(forKey: schemaVersionKey) as? Int ?? 0
-        return version >= schemaVersion ? favoriteSports(in: store) : nil
+        let mode = (store.object(forKey: modeKey) as? String).flatMap(ActivityMode.init(rawValue:))
+        guard version >= schemaVersion, let stored = storedSports(in: store) else {
+            return (mode ?? .walking).favoriteSports
+        }
+        if let mode, ActivityMode(favorites: stored) != mode { return mode.favoriteSports }
+        return stored.isEmpty ? [.walking] : stored
     }
 
     /// Writes `sports` under `key`, keeping any stored sport this build does

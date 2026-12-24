@@ -17,9 +17,4 @@ nonisolated enum SharedRouteDisplay: String, CaseIterable, Codable, Sendable, Id
         case .routeOnly: String(localized: "Parcours seul")
         }
     }
-
-    /// The setting as stored, for the share sheet that reads it on its own.
-    static func stored(in defaults: UserDefaults = .standard) -> SharedRouteDisplay {
-        defaults.string(forKey: PreferenceKeys.sharedRouteDisplay).flatMap(Self.init(rawValue:)) ?? .fullMap
-    }
 }

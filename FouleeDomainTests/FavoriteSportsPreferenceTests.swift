@@ -119,13 +119,34 @@ struct FavoriteSportsPreferenceTests {
         #expect(store.values[Preference.key] as? [String] == ["curling", "running"])
     }
 
-    @Test("The favourites are offered to a background reader only once migrated")
-    func migratedFavouritesOnly() {
-        let store = store(mode: "running")
-        // Before the first launch of a build that migrates, the mode is the
-        // only answer: reading the favourites would say walking.
-        #expect(Preference.migratedFavoriteSports(in: store) == nil)
-        Preference.migrate(store)
-        #expect(Preference.migratedFavoriteSports(in: store) == [.running])
+    /// Every store a build may have left: with or without a mode, a version
+    /// and favourites, agreeing or not.
+    private static func stores() -> [[String: Any]] {
+        let modes: [String?] = [nil, "walking", "running", "both", "swimming"]
+        let versions: [Int?] = [nil, 1]
+        let favourites: [[String]?] = [nil, [], ["running"], ["hiking", "running"], ["curling"], ["running", "walking"]]
+        return modes.flatMap { mode in
+            versions.flatMap { version in
+                favourites.map { sports in
+                    var values: [String: Any] = [:]
+                    values[Preference.modeKey] = mode
+                    values[Preference.schemaVersionKey] = version
+                    values[Preference.key] = sports
+                    return values
+                }
+            }
+        }
+    }
+
+    @Test("A background reader reads the sports the migration will write, and writes nothing")
+    func resolvedWithoutWriting() {
+        for values in Self.stores() {
+            let store = Store()
+            store.values = values
+            let resolved = Preference.resolvedFavoriteSports(in: store)
+            #expect(store.writes == 0)
+            Preference.migrate(store)
+            #expect(resolved == Preference.favoriteSports(in: store), "\(values)")
+        }
     }
 }

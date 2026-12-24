@@ -130,14 +130,15 @@ struct EveningReminderTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        // An install from before #929: it has a slot.
-        #expect(UserPreferences.eveningReminderTime(ifOnIn: defaults) == nil)
+        // An install set up before #929: it has a slot.
+        defaults.set(true, forKey: "preferences.hasCompletedOnboarding")
+        #expect(PreferencesSnapshot(defaults: defaults).eveningReminder == nil)
 
         defaults.set(false, forKey: "preferences.timeSlotEnabled")
-        #expect(UserPreferences.eveningReminderTime(ifOnIn: defaults) == TimeOfDay(hour: 18, minute: 0))
+        #expect(PreferencesSnapshot(defaults: defaults).eveningReminder == TimeOfDay(hour: 18, minute: 0))
 
         defaults.set(false, forKey: "preferences.notificationsEnabled")
-        #expect(UserPreferences.eveningReminderTime(ifOnIn: defaults) == nil)
+        #expect(PreferencesSnapshot(defaults: defaults).eveningReminder == nil)
     }
 
     @Test("Yesterday's minutes never count as today's goal")

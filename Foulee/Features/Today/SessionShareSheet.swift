@@ -44,8 +44,8 @@ struct SessionShareSheet: View {
 
     @State private var format = RecapShareFormat.portrait
     /// What the picture may show of the route, from Réglages (#1237).
-    private let display = SharedRouteDisplay.stored()
-    @State private var background: Background = SharedRouteDisplay.stored() == .routeOnly ? .plain : .map
+    private let display = PreferencesSnapshot.stored.sharedRouteDisplay
+    @State private var background: Background = PreferencesSnapshot.stored.sharedRouteDisplay == .routeOnly ? .plain : .map
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: UIImage?
     /// The last photo chosen could not be read (iCloud, format).

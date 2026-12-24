@@ -11,16 +11,18 @@ nonisolated public protocol SettingsKeyValueStore: AnyObject {
 nonisolated extension UserDefaults: SettingsKeyValueStore {}
 nonisolated extension NSUbiquitousKeyValueStore: SettingsKeyValueStore {}
 
-/// Keeps the user's settings the same on every iPhone of one iCloud account
-/// (issue #616), with no server of ours: Apple's key-value store carries them.
+/// Keeps one set the same on every iPhone of one iCloud account, with no
+/// server of ours: Apple's key-value store carries it. The outing merges
+/// (issue #617) move this way; the settings move one at a time, through
+/// `CloudFieldSync`, and share only the stamp's key and the outcome.
 ///
-/// The settings move as one set, stamped with the time of their last change.
-/// The newer set wins whole: two devices edited apart end with the settings of
-/// the one edited last, never a mix of both. Each set has its own stamp key, so
-/// the outing merges (issue #617) never cover the settings, nor the reverse.
+/// A set moves whole, stamped with the time of its last change. The newer set
+/// wins whole: two devices edited apart end with the set of the one edited
+/// last, never a mix of both. Each set has its own stamp key.
 nonisolated public enum CloudSettingsSync {
-    /// When the set was last changed by hand, in seconds since 1970, on both
-    /// sides. Absent locally until the first change, or the first sync.
+    /// When the settings were last changed by hand, in seconds since 1970,
+    /// on both sides. Absent locally until the first change, or the first
+    /// sync.
     public static let modifiedAtKey = "preferences.modifiedAt"
 
     public enum Outcome: Equatable, Sendable {
@@ -31,7 +33,7 @@ nonisolated public enum CloudSettingsSync {
         case unchanged
     }
 
-    /// A setting was changed on this device: stamp the set and send it.
+    /// The set was changed on this device: stamp it and send it.
     public static func localDidChange(
         _ keys: [String],
         local: SettingsKeyValueStore,
@@ -41,21 +43,6 @@ nonisolated public enum CloudSettingsSync {
     ) {
         local.set(now.timeIntervalSince1970, forKey: stamp)
         copy(keys, stamp: stamp, from: local, to: cloud)
-    }
-
-    /// Brings the set back to its defaults, here and on the other devices
-    /// (issue #618): the keys are removed and the empty set goes up with a
-    /// fresh stamp, so the next sync of every device pulls the removal rather
-    /// than sending its own set back.
-    public static func reset(
-        _ keys: [String],
-        local: SettingsKeyValueStore,
-        cloud: SettingsKeyValueStore,
-        now: Date,
-        stamp: String = modifiedAtKey
-    ) {
-        for key in keys { local.removeObject(forKey: key) }
-        localDidChange(keys, local: local, cloud: cloud, now: now, stamp: stamp)
     }
 
     /// Brings both sides to the newer set, at launch and whenever iCloud says

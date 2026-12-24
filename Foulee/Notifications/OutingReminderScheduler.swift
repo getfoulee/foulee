@@ -176,12 +176,12 @@ nonisolated enum EveningReminderSkip {
         @Dependency(\.reminderQueue) var reminderQueue
         let stamp = defaults.double(forKey: skippedDayKey)
         if stamp > 0, Calendar.current.isDate(Date(timeIntervalSince1970: stamp), inSameDayAs: now) { return }
-        let preferences = BackgroundStreakRefresh.preferences(defaults: defaults)
+        let preferences = PreferencesSnapshot(defaults: defaults)
         let moved = reminders(
             minutes: minutes,
-            goal: preferences.goalMinutes,
+            goal: preferences.minutesGoal,
             days: preferences.activeDays,
-            time: UserPreferences.eveningReminderTime(ifOnIn: defaults),
+            time: preferences.eveningReminder,
             now: now
         )
         guard let weekday = moved.first?.weekday else { return }

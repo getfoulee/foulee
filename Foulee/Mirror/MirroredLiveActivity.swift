@@ -114,7 +114,7 @@ final class MirroredLiveActivity {
         // « Ta sortie » stays true; a named sport would go stale at the first
         // switch.
         var attributes = SessionActivityAttributes(
-            goalMinutes: PreferenceKeys.storedMinutesGoal,
+            goalMinutes: PreferencesSnapshot.stored.minutesGoal,
             activity: nil,
             hidesFiguresWhenLocked: LockScreenPrivacy.hidesFigures(in: LockScreenPrivacy.appGroup)
         )
