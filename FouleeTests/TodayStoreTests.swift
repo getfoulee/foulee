@@ -328,6 +328,29 @@ struct TodayStoreWalkOverlayTests {
             #expect(store.snapshot?.distanceKm == 2.0)
         }
     }
+
+    @Test("A finished session is handed to the home's store, for its detail")
+    func finishedSessionIsKeptForItsDetail() async {
+        await withDependencies {
+            $0.date = .constant(referenceNoon)
+            $0.healthMetrics = HealthMetricsClient(
+                requestAuthorization: { true },
+                todayMetrics: { HealthMetrics(steps: 0, distanceKm: 0, activeMinutes: 0, activeCalories: 0) },
+                dailyMinutes: { _ in [] }
+            )
+        } operation: {
+            var session = SessionRecord(startedAt: referenceNoon.addingTimeInterval(-1_800))
+            session.elapsed = 1_500
+            session.distanceMeters = 2_400
+            let recap = RecapStore()
+            await TodayStore(recap: recap).registerFinishedWalk(session)
+
+            let kept = recap.recordedSession
+            #expect(kept?.startedAt == session.startedAt)
+            #expect(kept?.durationSeconds == 1_500)
+            #expect(kept?.distanceKm == 2.4)
+        }
+    }
 }
 
 @Suite("TodayStore weather isolation")

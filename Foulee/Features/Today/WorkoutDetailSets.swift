@@ -125,9 +125,13 @@ struct WorkoutDetailSets: View {
                     .sectionEyebrow()
                 Spacer()
                 if let edit {
-                    Button("Modifier", action: edit)
-                        .font(FouleeFont.footnote.weight(.semibold))
-                        .foregroundStyle(FouleeColor.accentText)
+                    Button(action: edit) {
+                        Text("Modifier")
+                            .font(FouleeFont.footnote.weight(.semibold))
+                            .foregroundStyle(FouleeColor.accentText)
+                            .touchTarget(drawn: 18)
+                    }
+                    .buttonStyle(.pressable)
                 }
             }
             VStack(spacing: 10) {

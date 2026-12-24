@@ -31,7 +31,12 @@ struct WorkoutDetailSheet: View {
 
     @State private var detail: WorkoutDetail?
     @State private var isLoading = true
-    @State private var failure: FailureNotice?
+    /// Santé could not be read: said under the banner, with « Réessayer ».
+    @State private var readFailure: FailureNotice?
+    /// The session could not be deleted: said over its button.
+    @State private var deleteFailure: FailureNotice?
+    /// Reads asked with « Réessayer ».
+    @State private var retries = 0
     @State private var isSharing = false
     /// What the watch counted beyond Santé (#881): the sets and the interval
     /// steps, which the figures and the sets section both read.
@@ -60,7 +65,7 @@ struct WorkoutDetailSheet: View {
                     route: shown.route
                 ) { isSharing = false }
             }
-            .task {
+            .task(id: retries) {
                 let wait = FluidityInterval("Session detail")
                 // Kept on this iPhone: no reason to wait for Santé to show them.
                 sessionDetails = SessionDetailStore.details(of: summary.outingLegs)
@@ -104,6 +109,11 @@ struct WorkoutDetailSheet: View {
             FouleeGlassGroup {
                 VStack(spacing: 16) {
                     hero(detail: detail)
+                    // Right under the banner, where it is seen, and never
+                    // while the read it offers is under way.
+                    if let readFailure, !isLoading {
+                        readFailureNotice(readFailure)
+                    }
                     // The sets or the efforts first (#903): for a gym
                     // session they are the session.
                     WorkoutDetailSets(details: $sessionDetails, expectsSets: expectsSets(detail.summary))
@@ -111,7 +121,7 @@ struct WorkoutDetailSheet: View {
                     if let routeDrawing, detail.summary.activity.sport?.descriptor.tracksRoute ?? true {
                         WorkoutDetailRouteMap(drawing: routeDrawing)
                     } else if isLoading, summary.activity.sport?.descriptor.tracksRoute == true {
-                        reserved(height: 240)
+                        WorkoutDetailPlaceholder(height: 240)
                     }
                     if detail.summary.legs.count > 1 {
                         WorkoutDetailOuting(summary: detail.summary)
@@ -123,20 +133,24 @@ struct WorkoutDetailSheet: View {
                     if !detail.heartRateSamples.isEmpty {
                         heartRateSection(detail: detail)
                     } else if isLoading {
-                        reserved(height: 180)
+                        WorkoutDetailPlaceholder(height: 180)
                     }
                     metricsGrid(detail: detail)
                     if let merging, !merging.isEmpty {
                         WorkoutDetailMerge(summary: summary, options: merging)
                     }
                     source(of: detail.summary)
-                        .padding(.top, 4)
                     if summary.isDeletable {
-                        deleteButton
-                    }
-                    if let failure {
-                        FailureNoticeView(notice: failure, alignment: .center)
-                            .padding(.horizontal, 32)
+                        // Apart from « Ouvrir Santé »: a finger aiming at one
+                        // never lands on the other.
+                        VStack(spacing: 8) {
+                            if let deleteFailure {
+                                FailureNoticeView(notice: deleteFailure, alignment: .center)
+                                    .padding(.horizontal, 32)
+                            }
+                            deleteButton
+                        }
+                        .padding(.top, 20)
                     }
                 }
                 .screenColumn()
@@ -151,13 +165,15 @@ struct WorkoutDetailSheet: View {
         summary.activity.sport?.descriptor.capabilities.contains(.sets) ?? false
     }
 
-    /// Where the map or the heart rate will land (#913): the card's place,
-    /// kept while Santé is read, silent for VoiceOver.
-    private func reserved(height: CGFloat) -> some View {
-        Color.clear
-            .frame(maxWidth: .infinity, minHeight: height)
-            .fouleeGlass()
-            .accessibilityHidden(true)
+    /// What Santé did not give, and « Réessayer » to read it again.
+    private func readFailureNotice(_ notice: FailureNotice) -> some View {
+        VStack(spacing: 12) {
+            FailureNoticeView(notice: notice, alignment: .center)
+            SecondaryButton(title: "Réessayer") { retries += 1 }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(18)
+        .fouleeGlass()
     }
 
     private func hero(detail: WorkoutDetail) -> some View {
@@ -224,6 +240,8 @@ struct WorkoutDetailSheet: View {
         } label: {
             Label("Supprimer la séance", systemImage: FouleeIcon.delete)
                 .font(FouleeFont.footnote.weight(.semibold))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
         .foregroundStyle(FouleeColor.danger)
@@ -240,7 +258,7 @@ struct WorkoutDetailSheet: View {
         do {
             try await healthWorkouts.deleteWorkouts(summary.workoutIDs)
         } catch {
-            failure = FailureNotice(.delete, error: error)
+            deleteFailure = FailureNotice(.delete, error: error)
             return
         }
         SessionDetailStore.remove(summary.outingLegs)
@@ -259,12 +277,15 @@ struct WorkoutDetailSheet: View {
             }
             .font(FouleeFont.footnote.weight(.semibold))
             .foregroundStyle(FouleeColor.accentMid)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
     }
 
     private func load() async {
         isLoading = true
+        readFailure = nil
         defer { isLoading = false }
         do {
             let read = try await healthWorkouts.workoutDetail(summary)
@@ -274,7 +295,7 @@ struct WorkoutDetailSheet: View {
                 : WorkoutDetailRouteMap.Drawing(route: read.route, legs: RouteSegment.sources(of: read.summary))
             detail = read
         } catch {
-            failure = FailureNotice(.read, error: error)
+            readFailure = FailureNotice(.read, error: error)
             detail = nil
         }
     }

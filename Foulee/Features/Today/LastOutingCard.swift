@@ -20,7 +20,7 @@ struct LastOutingCard: View {
             SportPanorama(outing.panoramaSport) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(outing.isOuting ? "Dernière sortie" : "Dernière séance")
-                        .sectionEyebrow(tint: .white)
+                        .sectionEyebrow(tint: .white, isHeader: false)
                     Text(outing.activityLabel)
                         .font(FouleeFont.largeTitle)
                     Text(figures)

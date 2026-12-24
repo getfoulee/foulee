@@ -5610,6 +5610,16 @@
         }
       }
     },
+    "Santé met parfois un moment à l'enregistrer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health sometimes takes a moment to save it."
+          }
+        }
+      }
+    },
     "Santé te demande l'autorisation : active les catégories — Pas, Distance, Entraînements, Fréquence cardiaque, Calories, et Eau si tu suis ton hydratation." : {
       "localizations" : {
         "en" : {
@@ -6850,16 +6860,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My intervals"
-          }
-        }
-      }
-    },
-    "Rouvre-la depuis l'accueil dans un instant." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open it again from the home screen in a moment."
           }
         }
       }
