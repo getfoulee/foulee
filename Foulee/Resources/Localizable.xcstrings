@@ -593,6 +593,16 @@
         }
       }
     },
+    "%@ par mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per month"
+          }
+        }
+      }
+    },
     "%@ pas" : {
       "localizations" : {
         "en" : {

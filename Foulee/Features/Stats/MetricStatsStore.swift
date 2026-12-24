@@ -43,26 +43,35 @@ enum MetricRange: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Loads one `MetricID`'s series for the active range (hourly for today,
-/// daily for week/month) and derives the headline summary. Mirrors the
-/// `runOrTrap` single-boundary error handling of the other stores.
+/// daily otherwise) and derives the bars and the headline summary. `load()`
+/// is the one boundary where a failed read becomes a `FailureNotice`.
 @Observable
 final class MetricStatsStore {
+    /// One range's read: its points and the day it was read on.
+    private struct Read {
+        var points: [MetricPoint]
+        var day: Date
+    }
+
     let metric: MetricID
+    /// The hours of today, or the days of the period: what the summary counts.
     private(set) var points: [MetricPoint] = []
+    /// What the chart draws: `points`, or one bar per month for the year,
+    /// where 365 bars are under a point wide.
+    private(set) var bars: [MetricPoint] = []
     private(set) var isLoading = false
-    private(set) var lastError: String?
+    /// The last read's failure, until a read succeeds.
+    private(set) var lastError: FailureNotice?
     var range: MetricRange = .week
     /// The range `points` belong to: `range` once its read is in, the one
     /// before until then (#918). The chart and its summary read this one.
     private(set) var shownRange: MetricRange = .week
 
-    /// Error captured by `runOrTrap` during the current pass. Published into
-    /// `lastError` only at the end of `load()` so a transient failure doesn't
-    /// outlive its pass (same pattern as `TodayStore.passError`).
-    @ObservationIgnored private var passError: String?
+    /// The day `points` were read on.
+    @ObservationIgnored private var shownDay = Date.distantPast
     /// Each range's last read (#918): going back to a range shows it at once,
     /// and the read that follows only refreshes it.
-    @ObservationIgnored private var cache: [MetricRange: [MetricPoint]] = [:]
+    @ObservationIgnored private var cache: [MetricRange: Read] = [:]
 
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthMetrics
@@ -73,63 +82,72 @@ final class MetricStatsStore {
         self.metric = metric
     }
 
-    /// The range's series. Until it arrives, the chart keeps what it showed —
-    /// this range's last read, or the previous range's (#918) — so changing
-    /// range never puts a loading indicator in its place.
+    /// The range's series. Until it arrives, the chart keeps what it showed,
+    /// this range's last read or the previous range's (#918), so changing
+    /// range never puts a loading indicator in its place. A read that fails
+    /// keeps this range's last read on screen and never shows another
+    /// range's as its own.
     func load() async {
         let requested = range
         if let cached = cache[requested] {
-            points = cached
-            shownRange = requested
+            show(cached, for: requested)
         }
         isLoading = true
         defer { isLoading = false }
-        let loaded: [MetricPoint]?
-        switch requested {
-        case .today:
-            loaded = await runOrTrap { try await healthMetrics.hourlyToday(metric) }
-        case .week, .month, .year:
-            let today = date.now
-            let period = requested.period ?? .week
-            let start = period.start(containing: today)
-            loaded = await runOrTrap { try await healthMetrics.metricSeries(metric, period.daysSoFar(at: today)) }?
-                .filter { $0.date >= start }
+        let today = date.now
+        do {
+            let read = Read(points: try await series(for: requested, today: today), day: today)
+            // A range left meanwhile keeps its read for later, without showing it.
+            cache[requested] = read
+            guard requested == range else { return }
+            show(read, for: requested)
+            lastError = nil
+        } catch {
+            guard requested == range else { return }
+            if cache[requested] == nil {
+                show(Read(points: [], day: today), for: requested)
+            }
+            lastError = FailureNotice(.refresh, error: error)
         }
-        // A range left meanwhile keeps its read for later, without showing it.
-        if let loaded { cache[requested] = loaded }
-        guard requested == range else { return }
-        points = loaded ?? []
-        shownRange = requested
-        lastError = passError
-        passError = nil
+    }
+
+    private func series(for range: MetricRange, today: Date) async throws -> [MetricPoint] {
+        guard let period = range.period else { return try await healthMetrics.hourlyToday(metric) }
+        let start = period.start(containing: today)
+        return try await healthMetrics.metricSeries(metric, period.daysSoFar(at: today))
+            .filter { $0.date >= start }
+    }
+
+    private func show(_ read: Read, for range: MetricRange) {
+        points = read.points
+        bars = range == .year ? read.points.monthlyTotals() : read.points
+        shownRange = range
+        shownDay = read.day
     }
 
     /// Whether there is a chart to keep on screen while a range is read.
     var hasChart: Bool { !points.isEmpty }
 
+    /// The year's twelve months on the X axis, the ones to come included;
+    /// `nil` for the other ranges, which stop at today.
+    var chartSpan: ClosedRange<Date>? {
+        shownRange == .year ? CalendarPeriod.year.span(containing: shownDay) : nil
+    }
+
     // MARK: - Summary (pure, derived from `points`)
 
-    /// Sum across all buckets — today's total, or the week/month total.
+    /// Sum across all buckets: today's total, or the period's.
     var total: Double { points.reduce(0) { $0 + $1.value } }
 
-    /// Mean per non-empty bucket (per active hour today, per logged day else).
+    /// Mean per day of the period elapsed so far, today and the empty days
+    /// included. Zero for today, which has no days.
     var average: Double {
-        let active = points.filter { $0.value > 0 }
-        guard !active.isEmpty else { return 0 }
-        return total / Double(active.count)
+        guard let period = shownRange.period else { return 0 }
+        return points.average(overDays: period.daysSoFar(at: shownDay))
     }
 
     /// Best single bucket (best hour today, best day otherwise).
     var best: Double { points.map(\.value).max() ?? 0 }
 
     var isEmpty: Bool { points.allSatisfy { $0.value == 0 } }
-
-    private func runOrTrap<T: Sendable>(_ body: () async throws -> T) async -> T? {
-        do {
-            return try await body()
-        } catch {
-            passError = error.localizedDescription
-            return nil
-        }
-    }
 }

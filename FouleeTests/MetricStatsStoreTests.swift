@@ -54,7 +54,7 @@ struct MetricStatsStoreTests {
 
             #expect(store.total == 60)
             #expect(store.best == 30)
-            #expect(store.average == 20) // 60 over 3 non-empty buckets
+            #expect(store.average == 12) // 60 over the 5 days since Monday, the empty ones included
             #expect(store.isEmpty == false)
         }
     }
@@ -110,6 +110,7 @@ struct MetricStatsStoreTests {
         await withDependencies {
             $0.healthMetrics.hourlyToday = { _ in self.points([2, 3]) }
             $0.healthMetrics.metricSeries = { _, _ in self.points([999]) }
+            $0.date.now = friday
         } operation: {
             let store = MetricStatsStore(metric: .steps)
             store.range = .today
@@ -119,11 +120,39 @@ struct MetricStatsStoreTests {
         }
     }
 
-    @Test("A transient failure clears once the next load succeeds")
-    func transientErrorClearsOnNextSuccess() async {
-        nonisolated struct Boom: Error, LocalizedError {
-            var errorDescription: String? { "Santé indisponible" }
+    @Test("The year draws one bar per month and keeps the days for its summary")
+    func yearByMonth() async throws {
+        let calendar = Calendar.iso8601Monday
+        let november = try #require(calendar.date(from: DateComponents(year: 2023, month: 11, day: 17, hour: 12)))
+        let days = try [(1, 1, 10.0), (1, 31, 20.0), (3, 5, 7.0), (11, 17, 3.0)].map { month, day, value in
+            MetricPoint(date: try #require(calendar.date(from: DateComponents(year: 2023, month: month, day: day))), value: value)
         }
+        await withDependencies {
+            $0.healthMetrics.metricSeries = { _, _ in days }
+            $0.date.now = november
+        } operation: {
+            let store = MetricStatsStore(metric: .steps)
+            store.range = .year
+            await store.load()
+
+            #expect(store.bars.map(\.value) == [30, 7, 3])
+            #expect(store.total == 40)
+            #expect(store.best == 20)
+            // 17 November is the year's 321st day.
+            #expect(store.average == 40.0 / 321)
+            #expect(store.chartSpan == CalendarPeriod.year.span(containing: november))
+
+            store.range = .week
+            await store.load()
+            #expect(store.bars == store.points)
+            #expect(store.chartSpan == nil)
+        }
+    }
+
+    nonisolated private struct Boom: Error {}
+
+    @Test("A failed read says so, and clears once the next read succeeds")
+    func failureClearsOnNextSuccess() async {
         let failing = LockedRef(true)
         await withDependencies {
             $0.healthMetrics.metricSeries = { _, _ in
@@ -135,14 +164,43 @@ struct MetricStatsStoreTests {
             let store = MetricStatsStore(metric: .minutes)
             store.range = .week
             await store.load()
-            #expect(store.lastError == "Santé indisponible")
+            #expect(store.lastError?.step == .refresh)
+            #expect(store.isEmpty)
 
-            // HealthKit recovers (e.g. pull-to-refresh after an unlock): the
-            // error must reflect the current pass, not the process lifetime.
+            // Santé recovers (a pull to refresh after an unlock): the error
+            // tells the last read, not the process lifetime.
             failing.set(false)
             await store.load()
             #expect(store.lastError == nil)
             #expect(store.total == 12)
+        }
+    }
+
+    @Test("A failed read keeps the range's last chart, and never shows another range's")
+    func failureKeepsOwnChartOnly() async {
+        let failing = LockedRef(false)
+        await withDependencies {
+            $0.healthMetrics.metricSeries = { _, _ in
+                if failing.value { throw Boom() }
+                return self.points([10, 20])
+            }
+            $0.date.now = friday
+        } operation: {
+            let store = MetricStatsStore(metric: .steps)
+            store.range = .week
+            await store.load()
+
+            failing.set(true)
+            await store.load()
+            #expect(store.lastError != nil)
+            #expect(store.total == 30)
+
+            // The month was never read: the week's bars are not its own.
+            store.range = .month
+            await store.load()
+            #expect(store.lastError != nil)
+            #expect(store.shownRange == .month)
+            #expect(store.bars.isEmpty)
         }
     }
 }
