@@ -35,7 +35,7 @@ Une seule lecture de Santé (`RecapStore`) couvre la semaine, le mois et les deu
 
 Chaque lundi (dimanche à 19 h depuis D6) et chaque 1er du mois à 9 h, une notification répétée (`UNCalendarNotificationTrigger`) annonce le récap. **Son texte ne cite aucun chiffre** : une notification est programmée à l'avance et ne peut pas lire Santé au moment où elle s'affiche. Elle annonce donc le récap au lieu de le citer, et les chiffres, toujours à jour, sont à un toucher.
 
-Toucher la notification ouvre le bon récap. Le délégué de notifications, qui s'exécute avant qu'un écran existe, passe la demande à `RecapRouter`. L'accueil la présente ensuite (`RecapPresentation`), que le toucher ait lancé l'app ou l'ait trouvée ouverte. La carte « Tes récaps » de l'accueil passe par le même routeur : une seule façon d'ouvrir un récap.
+Toucher la notification ouvre le bon récap. Le délégué de notifications, qui s'exécute avant qu'un écran existe, passe la demande au routeur de l'accueil (`HomeRouter`, `RecapRouter` jusqu'à #1582). L'accueil la présente ensuite, que le toucher ait lancé l'app ou l'ait trouvée ouverte. La carte « Tes récaps » de l'accueil passe par le même routeur : une seule façon d'ouvrir un récap.
 
 La notification est **activée par défaut** et se coupe dans Réglages → Notifications.
 
@@ -84,7 +84,7 @@ Après D5, la semaine se lisait à trois endroits : l'onglet Semaine de l'accuei
 - **Les sorties par jour viennent de la même lecture** que les récaps (`RecapStore.outings`, construites par `OutingDay.days(in:)`). L'ordre de #218 et #317 ne change pas.
 - **L'accueil** :
   - l'onglet Semaine ne garde que ses quatre tuiles, et la rangée d'anneaux est retirée ;
-  - « Voir le bilan » ouvre le Bilan sur la semaine, en passant par `RecapRouter` ;
+  - « Voir le bilan » ouvre le Bilan sur la semaine, en passant par le routeur de l'accueil ;
   - la carte Récap montre les 7 derniers jours et se relit quand les minutes du jour bougent.
 - **La notification de la semaine passe au dimanche à 19 h.** Une fenêtre glissante ne couvre du lundi au dimanche que le dimanche. Le lundi à 9 h, elle aurait couvert du mardi au lundi matin, presque vide. La notification du mois ne bouge pas.
 

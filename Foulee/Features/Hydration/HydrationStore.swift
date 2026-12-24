@@ -24,10 +24,6 @@ final class HydrationStore {
     /// alongside the intake; drives the "Autorise l'eau dans Santé" banner.
     private(set) var writeDenied = false
 
-    /// The Hydratation sheet is up (#1308): its own toast confirms the glass,
-    /// so the home's, hidden under it, leaves the confirmation alone.
-    var isDetailShown = false
-
     /// Bumped on every refresh. A read that started earlier but finishes later
     /// (a slow HealthKit query) must NOT overwrite a newer value — otherwise a
     /// glass logged on the watch, or a fresh "J'ai bu" tap, gets clobbered by

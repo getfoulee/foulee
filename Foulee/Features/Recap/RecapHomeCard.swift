@@ -18,6 +18,9 @@ struct RecapHomeCard: View {
     var zoom: Namespace.ID?
     var onOpen: () -> Void
 
+    /// The name the Bilan zooms from and back to (#918).
+    static let zoomID = "recap"
+
     private let store = RecapStore.home
     @Dependency(\.date) private var date
 
@@ -26,7 +29,7 @@ struct RecapHomeCard: View {
             .buttonStyle(.pressable)
             .accessibilityIdentifier(TodayAccessibility.weekCard)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .zoomSource(id: RecapPresentation.zoomID, in: zoom)
+            .zoomSource(id: Self.zoomID, in: zoom)
             .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
                 await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
             }
@@ -75,51 +78,5 @@ struct RecapHomeCard: View {
         let minutes = spokenDurationText(minutes: recap.totals.minutes)
         guard strip.plannedDays > 0 else { return minutes }
         return "\(String(localized: "\(strip.keptDays) jours tenus sur \(strip.plannedDays)")), \(minutes)"
-    }
-}
-
-/// Presents the recap the router asks for (issue #344): from the home card,
-/// or from a notification — whether its tap launched the app or found the home
-/// already on screen. One way in for both, and a modifier so the home's own
-/// body stays short.
-struct RecapPresentation: ViewModifier {
-    let goalMinutes: Int
-    let activeDays: Set<Weekday>
-    /// The hydration goal, `nil` while hydration is off (issue #356).
-    let waterGoalML: Int?
-    let colorScheme: ColorScheme?
-    /// The home card the Bilan grows out of (#918).
-    var zoom: Namespace.ID?
-    var router: RecapRouter = .shared
-
-    static let zoomID = "recap"
-
-    @State private var selection: RecapRequest?
-
-    @Dependency(\.date) private var date
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(item: $selection) { request in
-                RecapScreen(
-                    kind: request.kind,
-                    period: request.period(at: date.now),
-                    outing: request.outing,
-                    goalMinutes: goalMinutes,
-                    activeDays: activeDays,
-                    waterGoalML: waterGoalML
-                ) {
-                    selection = nil
-                }
-                .zoomTransition(from: Self.zoomID, in: zoom)
-                .preferredColorScheme(colorScheme)
-            }
-            .onAppear(perform: openPending)
-            .onChange(of: router.pending) { _, _ in openPending() }
-    }
-
-    private func openPending() {
-        guard let request = router.take() else { return }
-        selection = request
     }
 }

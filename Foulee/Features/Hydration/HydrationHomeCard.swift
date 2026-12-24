@@ -10,9 +10,10 @@ import SwiftUI
 /// "J'ai bu" looks broken.
 struct HydrationHomeCard: View {
     let preferences: UserPreferences
-    @Bindable var store: HydrationStore
+    let store: HydrationStore
+    /// The Hydratation sheet, which the home presents (#1308).
+    var onOpen: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Dependency(\.date) private var date
 
     var body: some View {
@@ -28,13 +29,9 @@ struct HydrationHomeCard: View {
                         glassML: preferences.hydrationGlassML,
                         pace: pace,
                         onDrink: { milliliters in Task { await store.logGlass(ml: milliliters) } },
-                        onOpen: { store.isDetailShown = true }
+                        onOpen: onOpen
                     )
                 }
-            }
-            .sheet(isPresented: $store.isDetailShown) {
-                HydrationScreen(preferences: preferences, store: store) { store.isDetailShown = false }
-                    .preferredColorScheme(colorScheme)
             }
         }
     }

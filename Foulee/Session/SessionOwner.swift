@@ -23,6 +23,10 @@ final class SessionOwner {
     /// that took an outing back, until its end screen is left.
     private(set) var isOnScreen = false
 
+    /// The outing the watch's session ended (#1552), until the next start:
+    /// the home adds it to the day when it is there to see it.
+    private(set) var handedOver: SessionRecord?
+
     @ObservationIgnored
     @Dependency(\.phoneWorkoutSession) private var workoutSession
 
@@ -52,6 +56,7 @@ final class SessionOwner {
 
     /// The home's start: the screen rises on the idle store and starts it.
     func open() {
+        handedOver = nil
         putAway()
         isOnScreen = true
     }
@@ -62,6 +67,20 @@ final class SessionOwner {
         switch store.state {
         case .active, .paused, .stopping: return
         case .idle, .finished: isOnScreen = false
+        }
+    }
+
+    /// The watch started a session during the iPhone's outing (#1552): the
+    /// outing is stopped and saved before its screen closes. A save Santé
+    /// refused keeps the end screen, where « Réessayer » still holds it.
+    /// Carried here, so that it happens with no screen mounted too.
+    func handOverToWatch() async {
+        switch await store.handOverToWatch() {
+        case .saved(let session):
+            handedOver = session
+            leave()
+        case .nothingToSave: leave()
+        case .kept: break
         }
     }
 

@@ -1,5 +1,6 @@
 import AppIntents
 import FouleeDomain
+import Foundation
 import Observation
 
 /// « Commencer une séance » for Siri, Raccourcis and Spotlight (issue #604),
@@ -41,7 +42,7 @@ struct StartOutingIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        SessionStartRouter.shared.start(activity?.activity)
+        SessionStartRouter.shared.start(activity?.activity, at: .now)
         return .result()
     }
 }
@@ -104,6 +105,9 @@ nonisolated enum OutingActivity: String, AppEnum {
 nonisolated struct SessionStartRequest: Equatable {
     /// `nil` when the shortcut named no sport: the last sport starts.
     let activity: SessionActivity?
+    /// When the shortcut ran: a start that waited too long for the home is
+    /// dropped rather than made by surprise.
+    let askedAt: Date
 }
 
 @Observable
@@ -112,8 +116,8 @@ final class SessionStartRouter {
 
     private(set) var pending: SessionStartRequest?
 
-    func start(_ activity: SessionActivity?) {
-        pending = SessionStartRequest(activity: activity)
+    func start(_ activity: SessionActivity?, at now: Date) {
+        pending = SessionStartRequest(activity: activity, askedAt: now)
     }
 
     /// Read and clear, so a rebuild of the home does not start twice.

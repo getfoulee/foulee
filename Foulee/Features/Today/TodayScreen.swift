@@ -15,31 +15,20 @@ struct TodayScreen: View {
     /// iOS kept running while the app was gone (#729). Its screen is up while
     /// the owner says so.
     private let outing = SessionOwner.shared
-    /// « Voir le détail » at the end of an outing (#1212): opened once the
-    /// session screen is gone, as a sheet cannot rise from a closing cover.
-    @State private var outingDetail: OutingDetailRequest?
-    /// A session's detail in its own sheet (#1312).
-    @State private var openedOuting: OutingDetailRequest?
+    /// Every sheet and full screen of the home, one at a time, and what
+    /// waits for the one on screen to close.
+    @Bindable private var router = HomeRouter.shared
     /// The sport of the session on screen: the last one, a shortcut's (#604)
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
-    @State private var isChoosingSport = false
-    /// The sport a row of « Quel sport ? » started (#1307), until its sheet closes.
-    @State private var pickedStart: SportPickerAction?
     /// The cards the statistics and the Bilan zoom out of (#918).
     @Namespace private var cards
     private let sessionStartRouter = SessionStartRouter.shared
     /// The wrist's outing, shown instead of ours (issue #279). The store is not
     /// owned here — `FouleeApp` observes it from process launch, because a
     /// mirror can arrive while no UI is mounted at all.
-    @State private var isShowingMirroredWalk = false
     private let mirroredSession = MirroredSessionStore.shared
     private let review = ReviewPromptStore.shared
-    @State private var isShowingSettings = false
-    @State private var selectedMetric: MetricID?
-    /// « Voir le bilan » of the minutes (#1316), opened once their sheet is gone.
-    @State private var recapAfterStats: RecapPeriod.Kind?
-    @State private var isShowingWeather = false
     @State private var scrollToHydration = false
     /// Whether the main button is on screen: once it is not, it stays
     /// within reach at the bottom (#1210).
@@ -50,6 +39,7 @@ struct TodayScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.openURL) private var openURL
+    @Dependency(\.date) private var date
     private let scheduler = OutingReminderScheduler()
 
     /// The app theme, applied to every modal: sheets and covers don't inherit
@@ -74,7 +64,7 @@ struct TodayScreen: View {
                 store.apply(preferences: preferences)
                 // Here rather than on appear: a shortcut that cold-launched
                 // the app must find the user's mode already applied.
-                startPendingShortcut()
+                queueShortcut()
             }
             // `.task` runs once; re-query whenever the app returns to the
             // foreground so the dashboard isn't stuck on stale (or zero)
@@ -102,17 +92,25 @@ struct TodayScreen: View {
                 // A glass or a snooze confirmed; the Hydratation sheet shows
                 // its own while it is up.
                 HydrationActionToast(
-                    isActive: !hydration.isDetailShown,
+                    isActive: router.sheet != .hydration,
                     onLogged: { Task { await hydration.refresh() } },
                     onUndo: { await hydration.undo($0) }
                 )
             }
-            .onChange(of: sessionStartRouter.pending) { _, _ in startPendingShortcut() }
+            .onChange(of: sessionStartRouter.pending) { _, _ in queueShortcut() }
+            .onChange(of: router.dueStart) { _, _ in startDue() }
+            .onChange(of: outing.isOnScreen, initial: true) { _, onScreen in
+                router.sessionChanged(onScreen: onScreen)
+            }
+            // The watch took over while the home was there to see it (#1552).
+            .onChange(of: outing.handedOver) { _, session in
+                if let session { finishWalk(session) }
+            }
             .onOpenURL { url in
                 // A getfoulee.app link or the hydration widget's tap. The home
                 // is already the screen the app opens on.
                 switch AppLinks.destination(of: url) {
-                case .weekRecap: RecapRouter.shared.open(.week)
+                case .weekRecap: router.open(.recap(RecapRequest(kind: .week)))
                 case .hydration: scrollToHydration = true
                 case .home, nil: break
                 }
@@ -120,50 +118,17 @@ struct TodayScreen: View {
             .reviewRequest(
                 store: review,
                 at: store.snapshot.map { ReviewProgress($0, outings: review.outings) },
-                isAllowed: store.lastError == nil
+                isAllowed: store.lastError == nil,
+                router: router
             )
-            .whatsNewPresentation(
-                isAllowed: store.snapshot != nil && !isWalking && !isShowingMirroredWalk,
-                colorScheme: preferredScheme
-            )
-            .mirroredWalkCover(
-                store: mirroredSession,
-                isPresented: $isShowingMirroredWalk,
-                isWalking: isWalking,
-                scheme: preferredScheme,
-                handOver: { Task { await handWalkOverToWatch() } }
-            )
-            .fullScreenCover(isPresented: .constant(isWalking), onDismiss: walkScreenClosed, content: { walkScreen })
-            .sheet(item: $selectedMetric, onDismiss: statsDismissed, content: statsSheet)
-            .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
-                SportPickerSheet(
-                    sections: store.sportChoice.sections,
-                    current: store.startActivity,
-                    canStartOnWatch: mirroredSession.canStartOnWatch,
-                    onFinish: finishSportPicker
-                )
-                .preferredColorScheme(preferredScheme)
+            .whatsNewPresentation(isAllowed: store.snapshot != nil && !isWalking && router.cover == nil, router: router)
+            .fullScreenCover(item: $router.shownCover, onDismiss: presentationDismissed) { cover in
+                coverContent(cover).onAppear { router.appeared() }
             }
-            .sheet(isPresented: $isShowingWeather) {
-                if let weather = store.snapshot?.weather {
-                    WeatherDetailSheet(weather: weather, windowStart: store.walkWindowStart, location: store.weather.locationAccess) {
-                        isShowingWeather = false
-                    }
-                        .preferredColorScheme(preferredScheme)
-                }
-            }
-            .modifier(RecapPresentation(
-                goalMinutes: store.minutesGoal,
-                activeDays: preferences.activeDays,
-                waterGoalML: preferences.hydrationEnabled ? preferences.hydrationGoalML : nil,
-                colorScheme: preferredScheme,
-                zoom: cards
-            ))
-            .outingDetailSheet(item: $openedOuting, colorScheme: preferredScheme)
-            .sheet(isPresented: $isShowingSettings) {
-                SettingsScreen(preferences: preferences) { isShowingSettings = false }
-                    .presentationBackground { SheetBackground() }
+            .sheet(item: $router.shownSheet, onDismiss: presentationDismissed) { sheet in
+                sheetContent(sheet)
                     .preferredColorScheme(preferredScheme)
+                    .onAppear { router.appeared() }
             }
     }
 
@@ -192,9 +157,9 @@ struct TodayScreen: View {
                 VStack(spacing: Self.sectionSpacing) {
                     TodayHeader(
                         snapshot: snapshot,
-                        onWeatherTap: { isShowingWeather = true },
-                        onOpenRecap: { RecapRouter.shared.open(.month) },
-                        onOpenSettings: { isShowingSettings = true }
+                        onWeatherTap: { router.open(.weather) },
+                        onOpenRecap: { router.open(.recap(RecapRequest(kind: .month))) },
+                        onOpenSettings: { router.open(.settings) }
                     )
                     .padding(.top, 8)
                     // One card at most. A failed fetch outranks the Garmin hint —
@@ -225,12 +190,12 @@ struct TodayScreen: View {
                         activeDays: preferences.activeDays,
                         todayMinutes: snapshot.minutes,
                         zoom: cards
-                    ) { RecapRouter.shared.open(.week) }
+                    ) { router.open(.recap(RecapRequest(kind: .week))) }
                     if let last = RecapStore.home.lastOuting {
-                        LastOutingCard(outing: last) { openedOuting = .outing(last) }
+                        LastOutingCard(outing: last) { router.open(.outing(.outing(last))) }
                     }
-                    TodayDayFigures(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
-                    HydrationHomeCard(preferences: preferences, store: hydration)
+                    TodayDayFigures(snapshot: snapshot, zoom: cards) { router.open(.stats($0)) }
+                    HydrationHomeCard(preferences: preferences, store: hydration) { router.open(.hydration) }
                         .id("hydrationCard")
                     if snapshot.weather.isAvailable {
                         // Guideline 5.2.5: WeatherKit data on screen needs Apple
@@ -291,23 +256,77 @@ struct TodayScreen: View {
 }
 
 private extension TodayScreen {
-    func statsSheet(_ metric: MetricID) -> some View {
-        MetricStatsScreen(metric: metric, dailyGoal: dailyGoal(for: metric)) { kind in
-            recapAfterStats = kind
-            selectedMetric = nil
-        } onClose: {
-            selectedMetric = nil
+    @ViewBuilder
+    func sheetContent(_ sheet: HomeSheet) -> some View {
+        switch sheet {
+        case .stats(let metric):
+            // « Voir le bilan » of the minutes (#1316) opens once this
+            // sheet is gone.
+            MetricStatsScreen(metric: metric, dailyGoal: dailyGoal(for: metric)) { kind in
+                router.close(thenOpen: .sheet(.recap(RecapRequest(kind: kind))))
+            } onClose: {
+                router.close()
+            }
+            .zoomTransition(from: metric, in: cards)
+        case .sportPicker:
+            SportPickerSheet(
+                sections: store.sportChoice.sections,
+                current: store.startActivity,
+                canStartOnWatch: mirroredSession.canStartOnWatch,
+                onFinish: finishSportPicker
+            )
+        case .weather:
+            if let weather = store.snapshot?.weather {
+                WeatherDetailSheet(weather: weather, windowStart: store.walkWindowStart, location: store.weather.locationAccess) {
+                    router.close()
+                }
+            }
+        case .recap(let request):
+            RecapScreen(
+                kind: request.kind,
+                period: request.period(at: date.now),
+                outing: request.outing,
+                goalMinutes: store.minutesGoal,
+                activeDays: preferences.activeDays,
+                waterGoalML: preferences.hydrationEnabled ? preferences.hydrationGoalML : nil
+            ) { router.close() }
+            .zoomTransition(from: RecapHomeCard.zoomID, in: cards)
+        case .outing(let request):
+            OutingDetailScreen(request: request) { router.close() }
+        case .settings:
+            SettingsScreen(preferences: preferences) { router.close() }
+                .presentationBackground { SheetBackground() }
+        case .hydration:
+            HydrationScreen(preferences: preferences, store: hydration) { router.close() }
+        case .garminStart:
+            GarminStartSheet(watchName: store.garminName ?? "") { router.close() }
+        case .whatsNew(let release):
+            WhatsNewSheet(release: release) { router.close() }
+                .presentationBackground { SheetBackground() }
+                .onAppear { WhatsNewStore.shared.markSeen() }
         }
-        .zoomTransition(from: metric, in: cards)
-        .preferredColorScheme(preferredScheme)
     }
 
-    /// The home again, and the Bilan the minutes asked for, now that a sheet
-    /// can rise.
-    func statsDismissed() {
-        Task { await store.refresh() }
-        if let kind = recapAfterStats { RecapRouter.shared.open(kind) }
-        recapAfterStats = nil
+    @ViewBuilder
+    func coverContent(_ cover: HomeCover) -> some View {
+        switch cover {
+        case .session:
+            walkScreen
+        case .mirror:
+            MirroredSessionScreen(store: mirroredSession, onDismiss: { router.close() })
+                .preferredColorScheme(preferredScheme)
+        }
+    }
+
+    /// A sheet or a full screen is gone, and the router has opened the next
+    /// in line: the outing left returns to idle, the statistics leave a home
+    /// read again.
+    func presentationDismissed() {
+        switch router.dismissed() {
+        case .cover(.session): outing.screenClosed()
+        case .sheet(.stats): Task { await store.refresh() }
+        default: break
+        }
     }
 
     /// Push the active walk sheet. Available from the hero even once today's
@@ -330,7 +349,7 @@ private extension TodayScreen {
     ///     donated by the system already.
     func startWalk(_ activity: SessionActivity? = nil, donates: Bool = true) {
         guard !mirroredSession.isMirroring else {
-            isShowingMirroredWalk = true
+            router.open(.mirror)
             return
         }
         startingActivity = store.beginStart(requested: activity, preferences: preferences)
@@ -341,13 +360,31 @@ private extension TodayScreen {
         // right baseline (see TodayStore.registerFinishedWalk).
         store.walkWillStart()
         outing.open()
+        router.sessionChanged(onScreen: outing.isOnScreen)
     }
 
-    /// Starts what « Commencer une sortie » asked for (issue #604). A session
-    /// already on screen wins.
-    func startPendingShortcut() {
+    /// Hands the router what « Commencer une sortie » asked for (issue
+    /// #604). A session already on screen wins; under a sheet, the start
+    /// waits for it to close, and is dropped if that takes too long.
+    func queueShortcut() {
         guard let request = sessionStartRouter.take(), !isWalking else { return }
-        startWalk(request.activity, donates: false)
+        router.start(HomeStart(activity: request.activity, isShortcut: true, askedAt: request.askedAt))
+        startDue()
+    }
+
+    /// Starts the session the router held until the home was free: a
+    /// shortcut's, or the one a row of « Quel sport ? » started (#1307), on
+    /// the device its button named; on the iPhone if the watch went away
+    /// meanwhile. A shortcut run is donated by the system already.
+    func startDue() {
+        guard let start = router.takeStart() else { return }
+        if start.onWatch, mirroredSession.canStartOnWatch {
+            startOnWatch(start.activity)
+        } else {
+            startWalk(start.activity, donates: !start.isShortcut)
+        }
+        // A start on the watch puts nothing up: the next in line opens.
+        router.advance()
     }
 
     /// What « Quel sport ? » ended with (#1414). Choosing only selects
@@ -356,20 +393,14 @@ private extension TodayScreen {
     /// cannot rise from a closing sheet.
     func finishSportPicker(_ action: SportPickerAction) {
         switch action {
-        case .choose(let sport): store.select(sport, preferences: preferences)
-        case .start: pickedStart = action
-        case .close: break
+        case .choose(let sport):
+            store.select(sport, preferences: preferences)
+            router.close()
+        case .start(let sport, let onWatch):
+            router.close(thenStart: HomeStart(activity: sport, onWatch: onWatch, askedAt: date.now))
+        case .close:
+            router.close()
         }
-        isChoosingSport = false
-    }
-
-    /// A sport « Quel sport ? » started (#1307), on the device its button
-    /// named; on the iPhone if the watch went away meanwhile.
-    func startPickedSport() {
-        guard case .start(let sport, let onWatch)? = pickedStart else { return }
-        pickedStart = nil
-        guard onWatch, mirroredSession.canStartOnWatch else { return startWalk(sport) }
-        startOnWatch(sport)
     }
 
     /// The wrist records a better outing (#283), so the phone hands it the
@@ -394,9 +425,12 @@ private extension TodayScreen {
             goalDay: store.walkGoalDay,
             onDismiss: finishWalk,
             // This outing's detail, once Santé has it (#1212, #1312).
+            // Opened once this screen is gone, as a sheet cannot rise from a
+            // closing cover.
             onSeeDetail: { session in
                 let end = session.endedAt ?? session.startedAt.addingTimeInterval(session.elapsed)
-                outingDetail = .finished(DateInterval(start: session.startedAt, end: max(session.startedAt, end)))
+                let detail = OutingDetailRequest.finished(DateInterval(start: session.startedAt, end: max(session.startedAt, end)))
+                router.open(.outing(detail))
                 finishWalk(session)
             },
             // Cancelled in its first seconds (#916): close, register nothing.
@@ -413,64 +447,45 @@ private extension TodayScreen {
             review.recordOuting()
         }
     }
-
-    /// The watch started a session during the phone's outing (#1552): the
-    /// outing is stopped and saved before its screen closes. A save Santé
-    /// refused keeps the end screen, where « Réessayer » still holds it.
-    func handWalkOverToWatch() async {
-        switch await outing.store.handOverToWatch() {
-        case .saved(let session): finishWalk(session)
-        case .nothingToSave: outing.leave()
-        case .kept: break
-        }
-    }
-
-    /// The session screen is gone: the watch's session takes its place when
-    /// the wrist records one (#1552), the outing's detail otherwise (#1212).
-    func walkScreenClosed() {
-        outing.screenClosed()
-        guard mirroredSession.isMirroring else {
-            (openedOuting, outingDetail) = (outingDetail, nil)
-            return
-        }
-        outingDetail = nil
-        isShowingMirroredWalk = true
-    }
 }
 
 extension TodayScreen {
     fileprivate func heroCard(snapshot: TodaySnapshot) -> some View {
         TodayHeroCard(
-            snapshot: snapshot,
-            completion: DayCompletion(
-                goalReached: snapshot.hasWalkedToday,
-                workouts: RecapStore.home.monthWorkouts,
-                now: snapshot.date
+            state: HeroState(
+                snapshot: snapshot,
+                completion: DayCompletion(
+                    goalReached: snapshot.hasWalkedToday,
+                    workouts: RecapStore.home.monthWorkouts,
+                    now: snapshot.date
+                ),
+                mirroring: mirroredSession.session?.device,
+                canStartOnWatch: mirroredSession.canStartOnWatch,
+                garminName: store.garminName,
+                watchStart: mirroredSession.watchStart,
+                sport: store.startActivity,
+                notificationsEnabled: preferences.notificationsEnabled,
+                notificationsDenied: store.notificationsAuthorizationStatus == .denied
             ),
-            mirroring: mirroredSession.session?.device,
-            canStartOnWatch: mirroredSession.canStartOnWatch,
-            garminName: store.garminName,
-            onStartOnWatch: { startOnWatch() },
-            watchStart: mirroredSession.watchStart,
-            sport: store.startActivity,
-            onChooseSport: { isChoosingSport = true },
-            notificationsEnabled: preferences.notificationsEnabled,
-            notificationsDenied: store.notificationsAuthorizationStatus == .denied,
-            onStart: { startWalk() },
-            onSnooze: { interval in
-                Task { await scheduler.snooze(after: interval) }
-            },
-            onToggleNotifications: {
-                preferences.notificationsEnabled.toggle()
-            },
-            onOpenNotificationSettings: {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                    openURL(url)
-                }
-            },
-            onStartVisibilityChange: { isHeroVisible = $0 },
             zoom: cards,
-            onSelectMetric: { selectedMetric = $0 }
+            onAction: perform
         )
+    }
+
+    private func perform(_ action: HeroAction) {
+        switch action {
+        case .start: startWalk()
+        case .startOnWatch: startOnWatch()
+        case .chooseSport: router.open(.sportPicker)
+        case .showGarminStart: router.open(.garminStart)
+        case .snooze(let interval): Task { await scheduler.snooze(after: interval) }
+        case .toggleNotifications: preferences.notificationsEnabled.toggle()
+        case .openNotificationSettings:
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                openURL(url)
+            }
+        case .startVisibilityChanged(let visible): isHeroVisible = visible
+        case .selectMetric(let metric): router.open(.stats(metric))
+        }
     }
 }

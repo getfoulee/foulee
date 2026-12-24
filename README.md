@@ -606,6 +606,10 @@ Each one only calls the existing stores ([ADR 0013](docs/adr/0013-raccourcis-et-
 - A start asked for by a shortcut is parked in `SessionStartRouter`
   (iPhone) or `WatchPendingStart` (watch); the home takes it and starts the
   session as its own button does.
+- Every sheet and full screen of the iPhone home goes through `HomeRouter`
+  (`Foulee/Navigation/HomeRouter.swift`): one at a time, and what is asked
+  meanwhile (a link, a notification, a shortcut's start) waits for the one
+  on screen to close. A start that waited more than 10 s is dropped.
 
 ## Reliability and diagnostics
 
