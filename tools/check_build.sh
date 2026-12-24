@@ -84,7 +84,11 @@ pass() {
     fi
 }
 
-if command -v swiftlint >/dev/null; then
+# The version mise.toml pins, the one CI's Lint job runs, when mise has it:
+# an older swiftlint on PATH lacks rules and passed what CI then refused.
+if command -v mise >/dev/null && mise which swiftlint >/dev/null 2>&1; then
+    pass lint mise exec -- swiftlint lint --strict --quiet
+elif command -v swiftlint >/dev/null; then
     pass lint swiftlint lint --strict --quiet
 else
     echo "▶ lint — skipped, swiftlint not installed"
