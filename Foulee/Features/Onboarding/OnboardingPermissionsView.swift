@@ -116,6 +116,7 @@ struct OnboardingPermissionsView: View {
                 Task { await finish() }
             }
             .disabled(isFinishing)
+            .accessibilityIdentifier(OnboardingPermissions.finishIdentifier)
         }
     }
 

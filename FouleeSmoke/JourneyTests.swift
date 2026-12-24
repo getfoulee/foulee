@@ -22,8 +22,9 @@ final class JourneyTests: XCTestCase {
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, sports")
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, goal")
 
-        // One button asks Santé and the motion, then leaves.
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.finishSetup), "Autoriser et terminer")
+        // One button asks Santé and the motion, then leaves. Found by its
+        // identifier: it reads « Terminer » when nothing is left to ask.
+        tapWhenReady(app.buttons[ScreenshotCapture.onboardingFinish], "Onboarding finish button")
         waitForScreen(app.buttons[ScreenshotCapture.Card.streak], "Home")
     }
 

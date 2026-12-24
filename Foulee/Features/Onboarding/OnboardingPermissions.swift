@@ -7,6 +7,10 @@ import FouleeHealth
 /// Asked says the sheet was shown, never that it was granted: HealthKit
 /// hides a refused read.
 nonisolated struct OnboardingPermissions: Equatable, Sendable {
+    /// The finishing button's handle for the UI tests, whatever its title.
+    /// `ScreenshotCapture.onboardingFinish` must equal it.
+    static let finishIdentifier = "onboarding.finish"
+
     var healthAsked = false
     var motionAsked = false
 

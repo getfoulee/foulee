@@ -45,6 +45,17 @@ struct OnboardingFlowTests {
         #expect(progress.step == .goal)
     }
 
+    @Test("A clock standing still, as in the capture mode, does not hold the flow")
+    func frozenClockStillAdvances() {
+        let instant = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        var progress = OnboardingProgress()
+
+        progress.advance(at: instant)
+        progress.advance(at: instant)
+        progress.advance(at: instant)
+        #expect(progress.step == .permissions)
+    }
+
     @Test("Ranks are contiguous from zero, so the dots line up with the screens")
     func ranksAreContiguous() {
         #expect(OnboardingStep.allCases.count == 4)
