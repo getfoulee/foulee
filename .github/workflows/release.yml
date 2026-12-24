@@ -6,10 +6,23 @@ name: Release
 # The same notes fill the build's « What to Test » in TestFlight (issue #622).
 # The marketing version comes from the tag; the build number is the commit
 # count (monotonic). See docs/RELEASE.md for the required secrets.
+#
+# The tag has to be a commit of main that CI verified (#1566): the `verified`
+# job reads the « Apple » job of that commit and waits for it when it is
+# still running. When the macOS runners are down and the full local tests
+# passed (ADR 0039), run this workflow by hand on the tag with the reason:
+#
+#   gh workflow run release.yml --ref vX.Y.Z -f derogation="…"
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      derogation:
+        description: Pourquoi cette version part sans CI verte sur main (tests complets passés en local, runners en panne…)
+        required: true
+        type: string
 
 concurrency:
   group: release-${{ github.ref }}
@@ -51,9 +64,36 @@ jobs:
           done
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+  # Before the signing secrets are read: a tag from a branch, or of a commit
+  # whose tests did not pass on main, builds nothing.
+  verified:
+    name: Verified on main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools
+
+      - name: Check the tagged commit against main's CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          DEROGATION: ${{ inputs.derogation }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error title=Release gate::À lancer sur un tag vX.Y.Z, pas sur « $GITHUB_REF_NAME »."
+            exit 1
+          fi
+          tools/release_gate.sh
+
   testflight:
     name: Build & upload to TestFlight
-    needs: notes
+    needs: [notes, verified]
     # Same image and Xcode as CI (issue #404): what ships is what was tested.
     runs-on: xcode-27
     timeout-minutes: 90

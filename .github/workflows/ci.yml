@@ -278,10 +278,18 @@ jobs:
   # The job still fails when any step failed. Which simulator suites run is
   # the `changes` filter's call; the kit's tests, both builds and the scan run
   # on every Apple change, since the scan needs the three schemes' index.
+  #
+  # On a push to main only (#1567). On a pull request the job waited for a
+  # macOS runner that often never came (30 of the last 70 runs cancelled
+  # unstarted), so pull requests were merged without it and the gate was a
+  # gate in name only. A pull request's proof is `tools/check_build.sh
+  # --periphery --tests` on a Mac, its result in the description (ADR 0039);
+  # main is verified here, and the release refuses a tag whose commit this
+  # job did not pass (release.yml).
   apple:
     name: Apple
     needs: changes
-    if: needs.changes.outputs.apple == 'true'
+    if: ${{ needs.changes.outputs.apple == 'true' && github.event_name == 'push' }}
     # GitHub's Xcode 27 image (issue #404): macOS 27, Xcode 27.x, iOS 27 and
     # watchOS 27 simulators preinstalled. The general-purpose macos-26 image
     # tops out at Xcode 26.6, and Xcode 27 does not run on macos-15 at all
@@ -529,7 +537,7 @@ jobs:
         timeout-minutes: 30
         run: tools/ci_test_without_building.sh FouleeWatch "$WATCH_DESTINATION" watchos
 
-      # Dead-code scan (issue #433), on pull requests only: the baseline
+      # Dead-code scan (issue #433): the baseline
       # (.periphery.baseline.json) freezes today's findings, so only NEW
       # unused code fails the check. Refresh it after clearing a finding:
       # `periphery scan --write-baseline .periphery.baseline.json`.
@@ -540,7 +548,7 @@ jobs:
       # reach would otherwise be reported as dead).
       - name: Dead code — install Periphery 3.8.0
         id: periphery
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.kit.outcome != 'skipped' && steps.build_ios.outcome == 'success' && steps.build_watch.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.kit.outcome != 'skipped' && steps.build_ios.outcome == 'success' && steps.build_watch.outcome == 'success' }}
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
@@ -569,6 +577,25 @@ jobs:
             --strict \
             --relative-results \
             --format github-actions
+
+      # The configuration that ships (#1566): it was compiled on the day of
+      # the tag only, so an error behind `#if !DEBUG` or an optimiser-only
+      # diagnostic showed with the release already cut. Unsigned, for the
+      # simulator: the signing is the release's business.
+      - name: iOS — build the Release configuration
+        if: ${{ !cancelled() && steps.build_ios.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace Foulee.xcworkspace \
+            -scheme Foulee \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -derivedDataPath build/dd \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build | xcbeautify
 
       # Once, for every suite that went red: each one's failures in the log,
       # the crash reports, and all the result bundles (with the snapshot
