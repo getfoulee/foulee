@@ -83,6 +83,12 @@ nonisolated public enum StreakCalculator {
         )
     }
 
+    /// Whether `date` is one of `activeDays`, read as `current` reads them:
+    /// no day chosen means every day.
+    public static func isActive(_ date: Date, activeDays: Set<Weekday>, calendar: Calendar = .current) -> Bool {
+        activeDays.isEmpty || activeDays.calendarWeekdays.contains(calendar.component(.weekday, from: date))
+    }
+
     /// Longest run of consecutive active days meeting `goalMinutes` across the
     /// history, with rest days skipped. Empty history → 0.
     public static func best(
