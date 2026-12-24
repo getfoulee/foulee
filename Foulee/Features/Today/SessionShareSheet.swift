@@ -14,6 +14,11 @@ import SwiftUI
 /// « Photo » with no photo yet shows the picker in place of the preview, and
 /// nothing to share (#1455): a picture without its background is not the one
 /// meant.
+///
+/// The photo is reduced off the main actor before anything draws it, and the
+/// map's snapshot is kept for the life of the sheet (#1592). When Plans cannot
+/// draw the map, « Carte » stays chosen, the route is drawn alone and the
+/// sheet says so.
 struct SessionShareSheet: View {
     let summary: WorkoutSummary
     let figures: [SessionFigure]
@@ -37,7 +42,7 @@ struct SessionShareSheet: View {
         }
     }
 
-    @State private var format = RecapShareFormat.square
+    @State private var format = RecapShareFormat.portrait
     /// What the picture may show of the route, from Réglages (#1237).
     private let display = SharedRouteDisplay.stored()
     @State private var background: Background = SharedRouteDisplay.stored() == .routeOnly ? .plain : .map
@@ -45,6 +50,13 @@ struct SessionShareSheet: View {
     @State private var photo: UIImage?
     /// The last photo chosen could not be read (iCloud, format).
     @State private var photoUnreadable = false
+    /// The photo chosen is being read and reduced.
+    @State private var photoLoading = false
+    /// The map's snapshot per format, whose frames differ: going from
+    /// « Carte » to « Photo » and back asks Plans once.
+    @State private var maps: [RecapShareFormat: ShareRouteMap] = [:]
+    /// Plans could not draw the map asked for last.
+    @State private var mapUnavailable = false
     @State private var image: UIImage?
 
     var body: some View {
@@ -67,8 +79,16 @@ struct SessionShareSheet: View {
                     .foregroundStyle(FouleeColor.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            if background == .map, mapUnavailable {
+                Text("Carte indisponible pour le moment. Le parcours est tracé seul.")
+                    .font(FouleeFont.footnote)
+                    .foregroundStyle(FouleeColor.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         } preview: {
-            if needsPhoto {
+            if background == .photo, photoLoading {
+                ProgressView()
+            } else if needsPhoto {
                 photoPicker("Choisir une photo")
                     .frame(maxHeight: .infinity)
             } else if let image {
@@ -82,7 +102,7 @@ struct SessionShareSheet: View {
                 ProgressView()
             }
         } share: {
-            if let image, !needsPhoto {
+            if let image, !needsPhoto, !(background == .photo && photoLoading) {
                 SharePictureLink(
                     image: image,
                     subject: summary.activityLabel,
@@ -93,20 +113,21 @@ struct SessionShareSheet: View {
         }
         .task(id: photoItem) {
             guard let photoItem else { return }
+            photoLoading = true
             let data = try? await photoItem.loadTransferable(type: Data.self)
-            guard let loaded = data.flatMap(UIImage.init(data:)) else {
-                photoUnreadable = true
-                return
-            }
-            photoUnreadable = false
-            photo = loaded
+            let loaded: UIImage? = if let data { await SharePhoto.thumbnail(of: data) } else { nil }
+            // Another photo was picked meanwhile: its own task answers.
+            guard !Task.isCancelled else { return }
+            photoLoading = false
+            photoUnreadable = loaded == nil
+            if let loaded { photo = loaded }
         }
         // Drawn again when the format, the background or the photo changes.
         .task(id: [AnyHashable(format), AnyHashable(background), AnyHashable(photo)]) {
             image = nil
             let hidingEnds = display == .hiddenEnds
-            let size = SessionShareImage.sketchSize(in: format)
-            let map = background == .map ? await ShareRouteMap.make(of: route, size: size, hidingEnds: hidingEnds) : nil
+            let map = background == .map ? await routeMap(in: format) : nil
+            guard !Task.isCancelled else { return }
             let sketch = hidingEnds ? SharedRoute.hidingEnds(of: route.map(\.coordinates)).flatMap(\.self) : route.map(\.coordinates)
             image = ShareRenderer.image(
                 of: SessionShareImage(
@@ -118,6 +139,30 @@ struct SessionShareSheet: View {
                     photo: background == .photo ? photo : nil
                 )
             )
+        }
+    }
+
+    /// The map under the route in `format`: the one already made for this
+    /// sheet, or a new snapshot. A failure is not kept, so choosing « Carte »
+    /// again asks Plans again.
+    private func routeMap(in format: RecapShareFormat) async -> ShareRouteMap? {
+        if let kept = maps[format] {
+            mapUnavailable = false
+            return kept
+        }
+        let size = SessionShareImage.sketchSize(in: format)
+        switch await ShareRouteMap.make(of: route, size: size, hidingEnds: display == .hiddenEnds) {
+        case .drawn(let map):
+            maps[format] = map
+            mapUnavailable = false
+            return map
+        case .noRoute:
+            mapUnavailable = false
+            return nil
+        case .unavailable:
+            // A snapshot cancelled by another choice says nothing of Plans.
+            mapUnavailable = !Task.isCancelled
+            return nil
         }
     }
 

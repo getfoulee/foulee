@@ -12,15 +12,18 @@ struct RecapShareSheet: View {
     let recap: Recap
     var onClose: () -> Void
 
-    @State private var format = RecapShareFormat.square
+    @State private var format = RecapShareFormat.portrait
     @State private var image: UIImage?
 
-    private var card: RecapShareCard {
+    /// The Bilan's wording, with the period's strength sets read from the
+    /// store: worked out once per render and handed to what shows it.
+    private func makeCard() -> RecapShareCard {
         let period = DateInterval(start: recap.period.start, end: recap.period.end)
         return RecapShareCard(recap: recap, sets: StrengthProgress.setCount(in: SessionDetailStore.all(), during: period))
     }
 
     var body: some View {
+        let card = makeCard()
         SharePictureSheetLayout(onClose: onClose) {
             SheetHeader(eyebrow: "Partager", title: .verbatim(card.heading))
             Picker("Format", selection: $format) {
@@ -28,15 +31,15 @@ struct RecapShareSheet: View {
             }
             .pickerStyle(.segmented)
         } preview: {
-            preview
+            preview(of: card)
         } share: {
-            shareButton
+            shareButton(for: card)
         }
         .task(id: format) { image = ShareRenderer.image(of: RecapShareImage(recap: recap, card: card, format: format)) }
     }
 
     @ViewBuilder
-    private var preview: some View {
+    private func preview(of card: RecapShareCard) -> some View {
         if let image {
             Image(uiImage: image)
                 .resizable()
@@ -50,7 +53,7 @@ struct RecapShareSheet: View {
     }
 
     @ViewBuilder
-    private var shareButton: some View {
+    private func shareButton(for card: RecapShareCard) -> some View {
         if let image {
             SharePictureLink(
                 image: image,

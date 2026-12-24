@@ -3404,22 +3404,22 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "Carré" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Square"
-          }
-        }
-      }
-    },
     "Carte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Map"
+          }
+        }
+      }
+    },
+    "Carte indisponible pour le moment. Le parcours est tracé seul." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map isn’t available right now. The route is drawn on its own."
           }
         }
       }
@@ -4916,6 +4916,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where I stand today"
+          }
+        }
+      }
+    },
+    "Portrait" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portrait"
           }
         }
       }
