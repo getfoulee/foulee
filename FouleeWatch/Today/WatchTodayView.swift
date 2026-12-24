@@ -27,6 +27,7 @@ struct WatchTodayView: View {
     var onChooseSport: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         // A stack only for its top bar: the home pushes nothing.
@@ -60,6 +61,16 @@ struct WatchTodayView: View {
         .task {
             store.startObserving()
             await store.load()
+        }
+        // An app left open shows the morning's figures at 6 pm, and the day
+        // before's after midnight: read again each time it comes back to
+        // the front, and when the day changes with the screen on.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await store.reloadIfIdle() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            Task { await store.reloadIfIdle() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .watchSyncReceived)) { _ in
             Task { await store.load() }

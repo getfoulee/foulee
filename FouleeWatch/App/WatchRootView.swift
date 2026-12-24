@@ -75,7 +75,7 @@ struct WatchRootView: View {
                 WatchFinishedView(
                     metrics: metrics,
                     route: WatchRoutePortion.portions(
-                        of: store.route.locations,
+                        of: store.route.thinned,
                         legs: metrics.legs,
                         current: nil
                     ),
@@ -106,6 +106,9 @@ struct WatchRootView: View {
                 }
             }
         }
+        // The iPhone's session ended (it stopped there, or from the wrist):
+        // the home comes back with a word and a tap, not in silence.
+        .homeNotice(phoneSession.endings > 0 ? .phoneSessionEnded(phoneSession.endings) : nil)
         .motionAnimation(.easeOut(duration: 0.25), value: store.state)
         .motionAnimation(.easeOut(duration: 0.25), value: isChoosingActivity)
         .motionAnimation(.easeOut(duration: 0.25), value: showsWelcome)
@@ -220,6 +223,7 @@ struct WatchRootView: View {
                 intervalsWaitingForPlan = activity
             },
             onChooseRoutine: beginRoutine,
+            onRepeatIntervals: { beginIntervals($0.activity, plan: $0.plan) },
             onChooseSport: { isChoosingActivity = true },
             onCancel: { isChoosingActivity = false }
         )

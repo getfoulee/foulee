@@ -40,13 +40,17 @@ extension WatchDayHealth {
         let access = AccessOnce()
         let lastGlass = LastGlass()
         let waterType = HKQuantityType(.dietaryWater)
-        let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union([waterType])
+        // A walk's and a run's types ride along, so the first « Démarrer »
+        // raises no second sheet: they are what a new install starts. Any
+        // other sport still asks at its first start (#757).
+        let outing = WatchWorkoutStore.authorizationTypes(for: .walking, hydration: true)
+        let readTypes = Set<HKObjectType>(MetricID.allCases.map(\.quantityType)).union(outing.read)
         return WatchDayHealth(
             isAvailable: { HKHealthStore.isHealthDataAvailable() },
             requestAccess: {
                 guard !access.requested else { return }
                 access.requested = true
-                _ = try? await store.requestAuthorization(toShare: [waterType], read: readTypes)
+                _ = try? await store.requestAuthorization(toShare: outing.write, read: readTypes)
                 // Then Position and Mouvements, here at home rather than at
                 // the first outing's start (#1332). Not awaited: a question
                 // left unanswered must not hold today's figures.

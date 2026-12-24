@@ -541,6 +541,26 @@
         }
       }
     },
+    "allure moy. /km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg pace /km"
+          }
+        }
+      }
+    },
+    "allure moyenne %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "average pace %@"
+          }
+        }
+      }
+    },
     "Arrête la sortie pour garder ce qui est mesuré." : {
       "localizations" : {
         "en" : {
@@ -601,6 +621,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close and reopen this page to try again."
+          }
+        }
+      }
+    },
+    "km/h moy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg km/h"
           }
         }
       }

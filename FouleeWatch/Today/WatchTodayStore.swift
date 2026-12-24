@@ -36,6 +36,9 @@ final class WatchTodayStore {
     /// reads the phone's state, not on every pass of the home's body (#915).
     private(set) var sportChoice = SportChoice.resolve(last: nil, favorites: [.walking])
     private(set) var routines: [Routine] = []
+    /// The interval plans last started on the wrist, offered again by
+    /// « Autre sport ».
+    private(set) var lastIntervals: [SavedIntervals] = []
     /// The user explicitly denied writing `dietaryWater` on the watch — the
     /// hydration card explains it instead of showing a dead "J'ai bu" button.
     /// Write denial is detectable via `authorizationStatus`; read denial is
@@ -68,6 +71,14 @@ final class WatchTodayStore {
     /// same race the phone's HydrationStore has — see its `refreshGeneration`).
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var isObservingWater = false
+    /// Santé's water observer has called once: HealthKit calls it as it
+    /// registers, before any change.
+    @ObservationIgnored private var waterObserverHasCalled = false
+    /// How many `load()` are reading the day now. Not `isLoading`, which is
+    /// true until the first load ends, started or not.
+    @ObservationIgnored private var loadsInFlight = 0
+    /// The water changed while a `load()` was reading the day.
+    @ObservationIgnored private var waterChangedDuringLoad = false
     /// How the undo window is waited out: a sleep in the app, a gate in a test.
     @ObservationIgnored private let undoWindow: @Sendable (Duration) async -> Void
     @ObservationIgnored private var undoExpiry: Task<Void, Never>?
@@ -117,9 +128,9 @@ final class WatchTodayStore {
         }
     }
 
-    /// Reload whenever `dietaryWater` changes in Health — including water that
-    /// synced in from the iPhone — so the watch card reflects it without the
-    /// user reopening the app. Idempotent; safe to call on appear.
+    /// Re-read the water whenever `dietaryWater` changes in Health, including
+    /// water that synced in from the iPhone, so the watch card reflects it
+    /// without the user reopening the app. Idempotent; safe to call on appear.
     func startObserving() {
         #if DEBUG
         // Capture mode (issue #239): the numbers are seeded and never change,
@@ -129,9 +140,33 @@ final class WatchTodayStore {
         #endif
         guard !isObservingWater, health.isAvailable() else { return }
         health.observeWater { [weak self] in
-            Task { @MainActor in await self?.load() }
+            Task { @MainActor in await self?.waterChanged() }
         }
         isObservingWater = true
+    }
+
+    /// The water changed in Santé: one read, not `load()`'s five and its
+    /// authorization, at home as in a session.
+    ///
+    /// The call HealthKit makes as the observer registers is dropped while
+    /// the load that registered it runs: that load reads the water itself.
+    /// A later change landing during a load is read once the load is over,
+    /// so the load's own figures are not thrown away as stale.
+    private func waterChanged() async {
+        let isRegistration = !waterObserverHasCalled
+        waterObserverHasCalled = true
+        guard loadsInFlight == 0 else {
+            waterChangedDuringLoad = waterChangedDuringLoad || !isRegistration
+            return
+        }
+        await refreshWater()
+    }
+
+    /// The app came back to the front, or the day changed: the figures on
+    /// screen may be hours old. A load already reading them is enough.
+    func reloadIfIdle() async {
+        guard loadsInFlight == 0 else { return }
+        await load()
     }
 
     func load() async {
@@ -149,7 +184,11 @@ final class WatchTodayStore {
         loadGeneration += 1
         let generation = loadGeneration
         isLoading = true
-        defer { isLoading = false }
+        loadsInFlight += 1
+        defer {
+            isLoading = false
+            loadsInFlight -= 1
+        }
 
         // Streak + goals come from the phone (source of truth).
         applySync()
@@ -182,6 +221,9 @@ final class WatchTodayStore {
         if let newCalories { calories = Int(newCalories) }
         if let newWater { waterML = Int(newWater) }
         hasHealthFigures = true
+        guard waterChangedDuringLoad else { return }
+        waterChangedDuringLoad = false
+        await refreshWater()
     }
 
     /// Streak, goals, hydration settings, sports and routines, as the phone
@@ -198,6 +240,10 @@ final class WatchTodayStore {
         hydrationGlassML = sync?.hydrationGlassML ?? DailyGoals.Defaults.glassML
         sportChoice = WatchRootView.sportChoice(syncedTo: defaults)
         routines = RoutineBookPreference.read(from: defaults)?.routines ?? []
+        lastIntervals = IntervalPlanPreference.saved(
+            among: sportChoice.sections.favorites + sportChoice.sections.others,
+            from: defaults
+        )
     }
 
     /// Refresh only what the session's « Journée » page draws (issue #280).

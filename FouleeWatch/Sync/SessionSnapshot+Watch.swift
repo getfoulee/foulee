@@ -7,12 +7,21 @@ import Foundation
 nonisolated extension SessionSnapshot {
     /// The figures, as the session metrics page reads them. No heart rate: the
     /// phone has no sensor for it, and the page shows a dash for « none ».
+    ///
+    /// The state carries no live pace: the board's biggest figure is the
+    /// outing's average, read at `sentAt` like `averagePaceText` and marked
+    /// as an average. A pause is said in the header, as on a watch session.
     var metrics: WatchWorkoutMetrics {
         var metrics = WatchWorkoutMetrics.empty(for: activity)
         metrics.elapsed = elapsed
         metrics.steps = steps
         metrics.distanceMeters = distanceMeters
         metrics.activeCalories = activeCalories
+        metrics.climbMeters = climbMeters
+        metrics.descentMeters = descentMeters
+        metrics.recentPaceSecondsPerKm = elapsed.secondsPerKm(overKm: distanceKm)
+        metrics.paceIsAverage = true
+        metrics.isPaused = isPaused
         metrics.timerBasis = timerBasis
         metrics.activityTotals = WatchActivityTotals(
             elapsed: elapsed,

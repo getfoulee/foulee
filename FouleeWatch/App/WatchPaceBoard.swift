@@ -8,8 +8,9 @@ import SwiftUI
 ///
 /// At the top, the sport under way with its own time, pace and kilometres,
 /// counted over the whole outing so they never restart at a change of sport
-/// (#250). Below a rule, the session: its duration, kilometres, calories and a
-/// heart that beats at the measured rate. The pace is said once, up there; the
+/// (#250). Below a rule, the session: its duration, kilometres (the cadence
+/// when the kilometres are at the top), calories and a heart that beats at
+/// the measured rate. The pace is said once, up there; the
 /// line « Course · 5:32 » and the tiles it doubled are gone.
 ///
 /// The session's duration stays a `Text(timerInterval:)` (#458), and so does
@@ -142,11 +143,11 @@ struct WatchPaceBoard: View {
             switch board.session {
             case .heartRateOnly:
                 heartRate
-            case .full(let distanceUnit):
+            case .full, .stepCadence:
                 HStack(alignment: .firstTextBaseline) {
                     WatchSessionClock(metrics: metrics, size: sessionFigureSize)
                     Spacer(minLength: 4)
-                    if let distanceUnit { distance(unit: distanceUnit) }
+                    besideClock
                 }
                 HStack(alignment: .firstTextBaseline) {
                     sessionFigure(
@@ -159,6 +160,21 @@ struct WatchPaceBoard: View {
                     heartRate
                 }
             }
+        }
+    }
+
+    /// Beside the session's clock: its distance, or the cadence of a walk or
+    /// a run alone, whose kilometres are at the top.
+    @ViewBuilder private var besideClock: some View {
+        switch board.session {
+        case .full(let distanceUnit?):
+            distance(unit: distanceUnit)
+        case .stepCadence(let cadence):
+            if case .text(let value) = cadence.value {
+                sessionFigure(value, unit: cadence.unit, tint: MetricPalette.steps, spoken: cadence.spoken)
+            }
+        case .full(nil), .heartRateOnly:
+            EmptyView()
         }
     }
 

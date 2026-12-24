@@ -26,9 +26,10 @@ struct WatchSessionRoutePage: View {
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
 
     var body: some View {
-        // Cut once per render, in one pass over the fixes.
+        // The route as the store thinned it, which moves on only while this
+        // page is on screen: cut by sport in one pass over what is drawn.
         let portions = WatchRoutePortion.portions(
-            of: route.locations,
+            of: route.drawn,
             legs: cuts,
             current: current
         )

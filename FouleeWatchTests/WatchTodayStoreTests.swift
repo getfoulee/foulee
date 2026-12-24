@@ -153,6 +153,76 @@ struct WatchTodayStoreTests {
         #expect(store.distanceKm == 0)
     }
 
+    @Test("The observer's call as it registers, during the first load, reads nothing twice")
+    func registrationCallIsDropped() async throws {
+        let fake = FakeWatchDayHealth()
+        fake.water = 500
+        let store = try WatchTodayStore.isolated(health: fake.health)
+        store.startObserving()
+        // HealthKit calls a new observer once, before any change.
+        fake.duringLoad = { fake.waterChanged() }
+
+        await store.load()
+        for _ in 0..<20 { await Task.yield() }
+
+        #expect(fake.accessRequests == 1)
+        #expect(fake.sumReads.count == 4)
+        #expect(fake.waterReads == 1)
+        #expect(store.hasHealthFigures)
+    }
+
+    @Test("Water that changes during a load is read again once, and the load's figures are kept")
+    func changeDuringLoadIsReadAfterIt() async throws {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 4_000]
+        fake.water = 500
+        let store = try WatchTodayStore.isolated(health: fake.health)
+        store.startObserving()
+        fake.waterChanged()
+        await waitUntil { store.waterML == 500 }
+        let readsBefore = fake.waterReads
+
+        fake.duringLoad = { fake.waterChanged() }
+        await store.load()
+
+        #expect(fake.waterReads == readsBefore + 2)
+        #expect(fake.accessRequests == 1)
+        #expect(store.steps == 4_000)
+        #expect(store.hasHealthFigures)
+    }
+
+    @Test("Water that changes outside a load costs one read, not the whole day")
+    func changeOutsideLoadReadsOnlyWater() async throws {
+        let fake = FakeWatchDayHealth()
+        let store = try WatchTodayStore.isolated(health: fake.health)
+        store.startObserving()
+
+        fake.water = 750
+        fake.waterChanged()
+        await waitUntil { store.waterML == 750 }
+
+        #expect(fake.sumReads.isEmpty)
+        #expect(fake.accessRequests == 0)
+    }
+
+    @Test("Back in front, the day is read again, unless a load is already reading it")
+    func reloadsOnActivation() async throws {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 1_000]
+        let store = try WatchTodayStore.isolated(health: fake.health)
+        await store.load()
+
+        fake.sums = [.steps: 9_000]
+        await store.reloadIfIdle()
+        #expect(store.steps == 9_000)
+        #expect(fake.accessRequests == 2)
+
+        // The scene turns active while the first load of a launch runs.
+        fake.duringLoad = { Task { @MainActor in await store.reloadIfIdle() } }
+        await store.load()
+        #expect(fake.accessRequests == 3)
+    }
+
     @Test("The water observer is registered once and reloads the day when Santé changes")
     func waterObserverReloads() async throws {
         let fake = FakeWatchDayHealth()

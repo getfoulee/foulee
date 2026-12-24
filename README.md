@@ -213,7 +213,7 @@ home back after a minute without news (fifteen when paused), or at once with
 
 **The watch answers every gesture** ([ADR 0034](docs/adr/0034-audit-ux-montre.md), French):
 - « Démarrer » turns into « Démarrage… » with a spinner and a tap on the wrist; a failed start says why just above the button.
-- « Arrêter » shows the summary at once while the save runs behind it (« Enregistrement… », then « Dans Santé »); « OK » waits for Santé. After a failed save, « Annuler la séance » asks first and « Réessayer » runs one try at a time.
+- « Arrêter » shows the summary at once while the save runs behind it (« Enregistrement… », then « Dans Santé »); « OK » waits for Santé. After a failed save, « Abandonner » asks first (« Abandonner cette sortie ? », « séance » indoors, the iPhone's words) and « Réessayer » runs one try at a time.
 - A session has five pages at most: « Contrôles », « Séance », « Musique », « Journée » (with « J'ai bu », two swipes from « Séance ») and « Carte » for the sports with a route. The « Jambes » page is gone; the recap keeps the breakdown by sport.
 - A double tap of the fingers runs the screen's pinned action. « Contrôles » adds « Verrouiller » under « Arrêter » and « Pause », and on a walk or a run « Garder : Course » (or « Marche ») to stop the switches until the end, « Détection auto » to hand them back.
 - A confirmed switch is said by the sport's name, in the earphones when announcements are on, to VoiceOver otherwise. The « Séance » page's captions are larger, the cadence is live, and the sport's kilometres read « km de course » or « km de marche ».
@@ -704,7 +704,7 @@ secrets the workflows need.
   | Go on after a pause | **Reprendre** | « Repartir », « Poursuivre » |
   | Start | **Démarrer** | « Repartir » |
   | Stop recording | **Arrêter**; the summary closes with **OK** | « Terminer » after stopping |
-  | Drop a session not yet saved | **Annuler la séance**; an iPhone outing Santé refused is dropped with **Abandonner** | « Supprimer » (reserved for deleting from Santé) |
+  | Drop a session not yet saved | **Annuler la séance** while it runs; an outing Santé refused is dropped with **Abandonner**, on the iPhone and on the watch | « Supprimer » (reserved for deleting from Santé) |
   | A glass logged | **Verre noté : +250 ml** | « C'est noté », « Verre enregistré », « mL » |
   | How fresh a figure is | **il y a 3 min** | « MAJ », « Relevé il y a » |
   | Statistics | **Statistiques** | « STATS », « Auj. » |

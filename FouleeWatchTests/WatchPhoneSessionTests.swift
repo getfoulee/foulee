@@ -38,23 +38,23 @@ struct WatchPhoneSessionTests {
     @Test("The newest state wins")
     func newestWins() {
         let sut = session()
-        sut.receive(snapshot(sentAgo: 0))
-        sut.receive(snapshot(.paused, sentAgo: 5))
+        sut.receive(snapshot(sentAgo: 0), at: now)
+        sut.receive(snapshot(.paused, sentAgo: 5), at: now)
         #expect(sut.snapshot?.phase == .active)
     }
 
     @Test("No session from the phone clears what was shown")
     func noSessionClears() {
         let sut = session()
-        sut.receive(snapshot())
-        sut.receive(nil)
+        sut.receive(snapshot(), at: now)
+        sut.receive(nil, at: now)
         #expect(sut.shown(at: now) == nil)
     }
 
     @Test("An ended session is not shown")
     func endedIsHidden() {
         let sut = session()
-        sut.receive(snapshot(.ended))
+        sut.receive(snapshot(.ended), at: now)
         #expect(sut.shown(at: now) == nil)
     }
 
@@ -62,7 +62,7 @@ struct WatchPhoneSessionTests {
     @Test("A session the phone stopped telling of goes stale")
     func staleIsHidden() {
         let sut = session()
-        sut.receive(snapshot())
+        sut.receive(snapshot(), at: now)
         #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.staleAfter)) != nil)
         #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.staleAfter + 1)) == nil)
     }
@@ -70,7 +70,7 @@ struct WatchPhoneSessionTests {
     @Test("A pause is told once, so its silence lasts longer (#1008)")
     func pausedStaysLonger() {
         let sut = session()
-        sut.receive(snapshot(.paused))
+        sut.receive(snapshot(.paused), at: now)
         #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.staleAfter + 1)) != nil)
         #expect(sut.shown(at: now.addingTimeInterval(WatchPhoneSession.pausedStaleAfter + 1)) == nil)
     }
@@ -78,7 +78,7 @@ struct WatchPhoneSessionTests {
     @Test("« Masquer » is offered once the phone is quiet, and hides until it speaks again (#1008)")
     func hideUntilTheNextWord() {
         let sut = session()
-        sut.receive(snapshot(sentAgo: 30))
+        sut.receive(snapshot(sentAgo: 30), at: now)
         #expect(sut.isQuiet(at: now.addingTimeInterval(-25)) == false)
         #expect(sut.isQuiet(at: now))
 
@@ -86,7 +86,7 @@ struct WatchPhoneSessionTests {
         #expect(sut.shown(at: now) == nil)
         #expect(sut.isQuiet(at: now) == false)
 
-        sut.receive(snapshot())
+        sut.receive(snapshot(), at: now)
         #expect(sut.shown(at: now) != nil)
     }
 
@@ -102,6 +102,81 @@ struct WatchPhoneSessionTests {
         #expect(metrics.activity == .running)
         #expect(metrics.elapsed(at: now.addingTimeInterval(30)) == 630)
         #expect(snapshot(.paused).metrics.elapsed(at: now.addingTimeInterval(30)) == 600)
+    }
+
+    /// The state carries no live pace: a dash was the page's biggest figure.
+    @Test("The board's pace is the outing's average, said as one, and the pause is said")
+    func averagePaceAndPause() throws {
+        let metrics = snapshot().metrics
+        // 600 s over 1,65 km.
+        #expect(try #require(metrics.recentPaceSecondsPerKm).rounded() == 364)
+        #expect(metrics.paceIsAverage)
+        #expect(!metrics.isPaused)
+        let board = try #require(metrics.board(locale: Locale(identifier: "fr_FR")))
+        #expect(board.leading.unit == "allure moy. /km")
+        // U+2014 is the board's sign for a figure it does not have.
+        #expect(board.leading.value != .text("\u{2014}"))
+        #expect(board.trailing.unit == "km")
+
+        let paused = snapshot(.paused).metrics
+        #expect(paused.isPaused)
+        #expect(paused.timerBasis == nil)
+    }
+
+    @Test("Too short a distance gives no pace rather than a false one")
+    func noPaceOverAFewMetres() {
+        var short = snapshot()
+        short.distanceMeters = 20
+        #expect(short.metrics.recentPaceSecondsPerKm == nil)
+    }
+
+    // MARK: - The end
+
+    @Test("An end the phone tells while its session is shown counts, once")
+    func endIsTold() {
+        let sut = session()
+        sut.receive(snapshot(sentAgo: 5), at: now)
+        #expect(sut.endings == 0)
+
+        sut.receive(snapshot(.ended), at: now)
+        #expect(sut.endings == 1)
+        // The same end told again, by the context after the live message.
+        sut.receive(snapshot(.ended), at: now)
+        sut.receive(nil, at: now)
+        #expect(sut.endings == 1)
+
+        sut.receive(snapshot(), at: now.addingTimeInterval(60))
+        sut.receive(nil, at: now.addingTimeInterval(60))
+        #expect(sut.endings == 2)
+    }
+
+    @Test("A session gone stale or hidden ends without a word")
+    func silentEnds() {
+        let stale = session()
+        stale.receive(snapshot(), at: now)
+        stale.receive(nil, at: now.addingTimeInterval(WatchPhoneSession.staleAfter + 1))
+        #expect(stale.endings == 0)
+
+        let hidden = session()
+        hidden.receive(snapshot(sentAgo: 30), at: now)
+        hidden.hide()
+        hidden.receive(nil, at: now)
+        #expect(hidden.endings == 0)
+
+        // An end with nothing before it: the app was opened after the outing.
+        let late = session()
+        late.receive(snapshot(.ended), at: now)
+        #expect(late.endings == 0)
+    }
+
+    @Test("The end's notice is felt as a stop and said, a pick-up is not said again")
+    func endNotice() {
+        #expect(WatchSessionNotice.phoneSessionEnded(1).text == "Séance de l'iPhone terminée")
+        #expect(WatchSessionNotice.phoneSessionEnded(1).haptic == .stop)
+        #expect(WatchSessionNotice.phoneSessionEnded(1).isAnnounced)
+        #expect(WatchSessionNotice.phoneSessionEnded(1) != .phoneSessionEnded(2))
+        #expect(WatchSessionNotice.lowBattery(isOuting: true).isAnnounced)
+        #expect(!WatchSessionNotice.resumed.isAnnounced)
     }
 
     @Test("A route keeps the portions that make a line, with stable identities")

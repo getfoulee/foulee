@@ -199,6 +199,9 @@ struct WatchSessionPager: View {
         }
         // The end of a rest, felt whatever page is up (#1009).
         .restAlert(until: metrics.strength?.restUntil, onEnd: strength.endRest)
+        // The last three seconds of an interval step, clicked whatever page
+        // is up, and the next step shown at zero.
+        .intervalCountdown(until: metrics.intervals?.endsAt, onEnd: interval.refresh)
         // A new interval step (#880): back to « Séance », the effort and the
         // recovery told apart on the wrist.
         .onChange(of: metrics.intervals?.stepIndex) {
@@ -231,6 +234,16 @@ struct WatchSessionPager: View {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+        // « Plan » draws the route again at each fix only while it is read.
+        .onChange(of: Self.drawsRoute(on: page, isDimmed: isDimmed, scenePhase: scenePhase), initial: true) { _, draws in
+            route.setDrawing(draws)
+        }
+    }
+
+    /// Whether « Plan » follows the fixes: only while it is the page up, on
+    /// a lit screen, in an app in front, like the day's figures.
+    nonisolated static func drawsRoute(on page: WatchSessionPage, isDimmed: Bool, scenePhase: ScenePhase) -> Bool {
+        page == .route && !isDimmed && scenePhase == .active
     }
 
     /// Saved or dropped: the session takes no more touches.

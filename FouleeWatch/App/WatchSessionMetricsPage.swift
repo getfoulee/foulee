@@ -71,7 +71,7 @@ struct WatchSessionMetricsPage: View {
                 }
 
                 if let intervals = metrics.intervals {
-                    WatchIntervalPanel(status: intervals, onNext: interval.next, onRefresh: interval.refresh)
+                    WatchIntervalPanel(status: intervals, onNext: interval.next)
                 }
 
                 if let triathlon = metrics.triathlon, triathlon.stage.isTransition {

@@ -44,10 +44,35 @@ struct WatchBoardTests {
         #expect(metrics(.strength).board(locale: french) == nil)
     }
 
-    @Test("A walk alone shows its pace and cadence, never the session's kilometres")
-    func walkAlone() {
-        #expect(units(.walking) == ["allure /km", "pas/min"])
-        #expect(units(.indoorRunning) == ["allure /km", "pas/min"])
+    @Test("A walk alone shows its pace and the kilometres at the top, the cadence in the session's line")
+    func walkAlone() throws {
+        for activity in [SessionActivity.walking, .running, .indoorRunning] {
+            let board = try #require(board(activity))
+            #expect([board.leading.unit, board.trailing.unit] == ["allure /km", "km"], "\(activity)")
+            #expect(board.trailing.value == .text("3,00"))
+            #expect(board.trailing.spoken.hasSuffix("kilomètres"))
+            // The top never repeats the session: the cadence takes the
+            // kilometres' place below.
+            guard case .stepCadence(let cadence) = board.session else {
+                Issue.record("\(activity): no cadence in the session's line")
+                continue
+            }
+            #expect(cadence.unit == "pas/min")
+            #expect(cadence.value == .text("150"))
+        }
+    }
+
+    @Test("An average pace says so, a live one does not")
+    func averagePace() throws {
+        var walk = metrics(.walking)
+        #expect(try #require(walk.board(locale: french)).leading.spoken.hasPrefix("allure 5"))
+        walk.paceIsAverage = true
+        let pace = try #require(walk.board(locale: french)).leading
+        #expect(pace.unit == "allure moy. /km")
+        #expect(pace.spoken.hasPrefix("allure moyenne 5"))
+        var ride = metrics(.cycling)
+        ride.paceIsAverage = true
+        #expect(try #require(ride.board(locale: french)).leading.unit == "km/h moy.")
     }
 
     @Test("Each sport's two figures follow the table")
@@ -71,7 +96,9 @@ struct WatchBoardTests {
     func heartRateOnly() {
         #expect(metrics(.yoga).board(locale: french)?.session == .heartRateOnly)
         #expect(metrics(.poolSwimming).board(locale: french)?.session == .full(distanceUnit: "m"))
-        #expect(metrics(.running).board(locale: french)?.session == .full(distanceUnit: "km"))
+        #expect(metrics(.cycling).board(locale: french)?.session == .full(distanceUnit: "km"))
+        // After a change of sport, a run's session line has its kilometres back.
+        #expect(board(.running, legs: 2)?.session == .full(distanceUnit: "km"))
     }
 
     @Test("After a change of sport, the sport's kilometres say whose they are")
@@ -85,22 +112,30 @@ struct WatchBoardTests {
 
     @Test("The cadence is the pedometer's live one, the average without it")
     func liveCadence() throws {
+        func cadence(_ metrics: WatchWorkoutMetrics) throws -> WatchBoard.Figure {
+            guard case .stepCadence(let cadence) = try #require(metrics.board(locale: french)).session else {
+                throw CadenceMissing()
+            }
+            return cadence
+        }
         var walk = metrics(.walking)
         // 3 000 steps over 20 min: an average of 150 steps a minute.
-        #expect(try #require(walk.board(locale: french)).trailing.value == .text("150"))
+        #expect(try cadence(walk).value == .text("150"))
         walk.legs = [
             WatchWorkoutSegment(
                 id: UUID(), activity: .walking, start: .distantPast, end: nil,
                 steps: 3_000, distanceMeters: 3_000, activeCalories: 200, liveCadence: 2.9
             )
         ]
-        let live = try #require(walk.board(locale: french)).trailing
+        let live = try cadence(walk)
         #expect(live.value == .text("175"))
         #expect(live.spoken == "175 pas par minute")
         // A closed leg keeps no live cadence worth showing.
         walk.legs[0].end = .distantPast
-        #expect(try #require(walk.board(locale: french)).trailing.value == .text("150"))
+        #expect(try cadence(walk).value == .text("150"))
     }
+
+    private struct CadenceMissing: Error {}
 
     @Test("A sensor on the bike is named in the header")
     func sensorHeader() {

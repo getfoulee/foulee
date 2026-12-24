@@ -30,13 +30,20 @@ nonisolated public extension TimeInterval {
     /// precise and is not. Absent says « too short to say »; « 3'02"/km » on a
     /// stroll says something false.
     func paceText(overKm km: Double) -> String? {
+        guard let secondsPerKm = secondsPerKm(overKm: km) else { return nil }
+        let minutes = Int(secondsPerKm) / 60
+        let seconds = Int(secondsPerKm) % 60
+        return String(format: "%d'%02d\"/km", minutes, seconds)
+    }
+
+    /// This duration over `km` as a pace in seconds a kilometre, `nil` where
+    /// `paceText(overKm:)` has nothing honest to say.
+    func secondsPerKm(overKm km: Double) -> TimeInterval? {
         guard km >= 0.05, self > 0 else { return nil }
         let secondsPerKm = self / km
         // A pace this slow is a pause someone forgot to end, not a pace.
         guard secondsPerKm < 99 * 60 else { return nil }
-        let minutes = Int(secondsPerKm) / 60
-        let seconds = Int(secondsPerKm) % 60
-        return String(format: "%d'%02d\"/km", minutes, seconds)
+        return secondsPerKm
     }
 
     /// The same pace as VoiceOver says it, `nil` where `paceText(overKm:)` is.

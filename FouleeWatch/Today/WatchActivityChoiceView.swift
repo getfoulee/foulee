@@ -28,6 +28,11 @@ struct WatchActivityChoiceView: View {
     /// The routines prepared on the iPhone (#884), offered first.
     var routines: [Routine] = []
     var onChooseRoutine: (Routine) -> Void = { _ in }
+    /// The interval plans last started on the wrist: one tap starts the
+    /// sport with its plan again, where the toggle, the sport and the plan's
+    /// « Démarrer » took three.
+    var lastIntervals: [SavedIntervals] = []
+    var onRepeatIntervals: (SavedIntervals) -> Void = { _ in }
     var onCancel: () -> Void
 
     @State private var withIntervals = false
@@ -58,6 +63,14 @@ struct WatchActivityChoiceView: View {
                             }
                             .tint(routine.activity.tint)
                         }
+                    }
+                    if !lastIntervals.isEmpty {
+                        sectionTitle("Derniers intervalles")
+                        ForEach(lastIntervals) { saved in
+                            WatchLastIntervalsButton(saved: saved) { onRepeatIntervals(saved) }
+                        }
+                    }
+                    if !routines.isEmpty || !lastIntervals.isEmpty {
                         sectionTitle("Séance libre")
                     }
                     // Garmin's « Intervalles » (#880): a plan before the start.
@@ -159,6 +172,31 @@ struct WatchActivityChoiceButton: View {
         .disabled(!isAvailable)
         .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
         .accessibilityHint(isAvailable ? Text(verbatim: "") : Text("Pas d'intervalles pour ce sport"))
+    }
+}
+
+/// A sport and the interval plan last started for it: « Course », « 8 ×
+/// 400 m ». A tap starts it at once, like a routine. Named so a test can
+/// tap it.
+struct WatchLastIntervalsButton: View {
+    var saved: SavedIntervals
+    var start: () -> Void
+
+    var body: some View {
+        Button(action: start) {
+            VStack(alignment: .leading, spacing: 2) {
+                Label(saved.activity.label, systemImage: saved.activity.icon)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(saved.plan.summary())
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .tint(saved.activity.tint)
+        .accessibilityHint(Text("Démarre la séance avec ces intervalles"))
     }
 }
 

@@ -38,8 +38,13 @@ nonisolated struct WatchRouteSource: Sendable {
 @Observable
 final class WatchRouteStore {
     /// Every usable fix of the outing, oldest first. Whole `CLLocation`s, not
-    /// coordinates: Santé wants each fix's time, accuracy and altitude.
+    /// coordinates: Santé wants each fix's time, accuracy and altitude. What
+    /// is saved, never what is drawn.
     private(set) var locations: [CLLocation] = []
+    /// What the « Plan » page draws: the route thinned, and moved on only
+    /// while the page is on screen (`setDrawing`). A fix arrives every
+    /// second; a page nobody reads is not drawn again for each of them.
+    private(set) var drawn: [CLLocation] = []
     /// Hears each fix kept, for a trace (#727).
     var onFix: ((CLLocation) -> Void)?
     /// The wearer refused location access — the page says so instead of
@@ -53,6 +58,14 @@ final class WatchRouteStore {
     @ObservationIgnored private var recording: Task<Void, Never>?
     /// The outing is paused by hand: no fix is kept or heard.
     @ObservationIgnored private var isPaused = false
+    /// The route thinned as the fixes arrive, once, rather than cut again
+    /// from every fix at each draw.
+    @ObservationIgnored private var trace = DrawnRoute()
+    /// The « Plan » page is on screen.
+    @ObservationIgnored private var isDrawing = false
+
+    /// The whole route thinned, for the recap's map.
+    var thinned: [CLLocation] { trace.fixes }
 
     init(source: WatchRouteSource = .live, journal: RouteJournal? = nil) {
         self.source = source
@@ -71,6 +84,8 @@ final class WatchRouteStore {
             locations = []
             journal?.clear()
         }
+        trace = DrawnRoute(locations)
+        drawn = trace.fixes
         recording = Task { [weak self, source, journal] in
             let granted = await source.requestAuthorization()
             // The outing may have ended while the prompt was on screen.
@@ -85,8 +100,7 @@ final class WatchRouteStore {
             for await fix in source.updates() {
                 // A fix on its way when the pause was asked is a pause's too.
                 if self?.isPaused == true { continue }
-                self?.locations.append(fix)
-                self?.onFix?(fix)
+                self?.keep(fix)
                 pending.append(fix)
                 guard pending.count >= RouteJournal.batchSize else { continue }
                 let batch = pending
@@ -94,6 +108,23 @@ final class WatchRouteStore {
                 await journal?.write(batch, to: outing)
             }
         }
+    }
+
+    private func keep(_ fix: CLLocation) {
+        locations.append(fix)
+        trace.append(fix)
+        // Off screen the page still gets its first line, so it is not empty
+        // when it is swiped to.
+        if isDrawing || drawn.count < 2 { drawn = trace.fixes }
+        onFix?(fix)
+    }
+
+    /// Whether the « Plan » page is on screen: the route drawn follows the
+    /// fixes only then, and catches up as the page comes back.
+    func setDrawing(_ drawing: Bool) {
+        guard drawing != isDrawing else { return }
+        isDrawing = drawing
+        if drawing { drawn = trace.fixes }
     }
 
     /// A pause by hand: the GPS is lowered and the fixes of the pause stay
@@ -119,6 +150,8 @@ final class WatchRouteStore {
     func reset() {
         stop()
         locations = []
+        trace = DrawnRoute()
+        drawn = []
         isDenied = false
         journal?.clear()
     }
