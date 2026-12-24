@@ -68,10 +68,10 @@ les widgets, les sorties Garmin en attente avec leur parcours, le détail des
 séances (séries, intervalles) et, pendant une sortie, la sortie en cours et son
 parcours. Chacune est décrite plus bas.
 
-### Défis planifiés
+### Défis programmés
 
-Quand tu planifies un défi depuis Réglages › Ta montre, Foulée demande, la première fois,
-l'autorisation de planifier des entraînements. Elle confie alors à **WorkoutKit**,
+Quand tu programmes un défi depuis Réglages › Ta montre, Foulée demande, la première fois,
+l'autorisation de programmer des entraînements. Elle confie alors à **WorkoutKit**,
 sur ton iPhone, le sport, la durée et l'heure du défi, pour qu'il apparaisse dans
 l'app Exercice de ton Apple Watch. Rien d'autre n'est transmis, et rien ne
 quitte tes appareils. Tu peux supprimer un défi à venir au même endroit.

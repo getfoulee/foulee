@@ -15,7 +15,7 @@ struct SettingsWatchPage: View {
     let gyms: GymStore
 
     @State private var isShowingGarminGuide = false
-    /// « Planifier un défi » is open (#756).
+    /// « Programmer sur ta montre » is open (#756).
     @State private var isPlanningChallenge = false
     @State private var challenges = ChallengeStore()
     @Dependency(\.date) private var date

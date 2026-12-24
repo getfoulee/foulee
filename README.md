@@ -709,6 +709,8 @@ secrets the workflows need.
   | Start | **Démarrer** | « Repartir » |
   | Stop recording | **Arrêter**; the summary closes with **OK** | « Terminer » after stopping |
   | Drop a session not yet saved | **Annuler la séance** while it runs; an outing Santé refused is dropped with **Abandonner**, on the iPhone and on the watch | « Supprimer » (reserved for deleting from Santé) |
+  | Leave an editor with unsaved changes (a routine, a gym) | **Abandonner**: « Abandonner les modifications ? », then « Abandonner » or « Continuer » | « Annuler » that closes without asking |
+  | A session sent to the watch's Exercice app for a chosen time | a **défi**, that one **programme** (« Programmer sur ta montre ») | « planifier », « planification » |
   | A glass logged | **Verre noté : +250 ml** | « C'est noté », « Verre enregistré », « mL » |
   | How fresh a figure is | **il y a 3 min** | « MAJ », « Relevé il y a » |
   | Statistics | **Statistiques** | « STATS », « Auj. » |
