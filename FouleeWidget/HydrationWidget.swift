@@ -50,18 +50,16 @@ nonisolated struct HydrationProvider: TimelineProvider {
         let box = UncheckedSendableBox(completion)
         Task {
             let snapshot = await WidgetLiveMetrics.freshSnapshot()
-            let now = Date.now
-            let entry = HydrationEntry(
-                date: .now, waterML: snapshot.waterML,
-                goalML: snapshot.waterGoalML, enabled: snapshot.hydrationEnabled
-            )
-            // Pre-rendered zero entry at local midnight — the system swaps to
-            // it at 00:00 without a reload, so the ring never shows yesterday.
-            let reset = HydrationEntry(
-                date: WidgetRefresh.nextMidnight(after: now), waterML: 0,
-                goalML: snapshot.waterGoalML, enabled: snapshot.hydrationEnabled
-            )
-            box.value(Timeline(entries: [entry, reset], policy: .after(WidgetRefresh.nextRefresh(after: now))))
+            let timeline = CountersTimeline.make(now: .now, snapshot: snapshot)
+            box.value(Timeline(
+                entries: timeline.slots.map { slot in
+                    HydrationEntry(
+                        date: slot.date, waterML: slot.value.waterML,
+                        goalML: slot.value.waterGoalML, enabled: slot.value.hydrationEnabled
+                    )
+                },
+                policy: .after(timeline.reloadAt)
+            ))
         }
     }
 

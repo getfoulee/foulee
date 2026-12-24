@@ -84,27 +84,17 @@ nonisolated struct StatProvider: AppIntentTimelineProvider {
         // Live HealthKit when unlocked, snapshot fallback when locked.
         // Daytime cadence — see WidgetRefresh.
         let snapshot = await WidgetLiveMetrics.freshSnapshot()
-        // One clock sample for entries, reset and policy, so a rebuild
-        // straddling midnight cannot pair stale totals with a reset dated
-        // the *following* midnight.
-        let now = Date.now
-        let nextRefresh = WidgetRefresh.nextRefresh(after: now)
-        let midnight = WidgetRefresh.nextMidnight(after: now)
-        // Interpolated future entries until the next reload slot — steps and
-        // minutes projected, distance and calories flat. Same single
-        // getTimeline call, so the reload budget is unchanged.
-        var entries = WidgetTimelineBuilder
-            .projectedValues(counters: snapshot.counters, now: now, nextRefresh: nextRefresh, nextMidnight: midnight)
-            .map { Self.entry(for: configuration.metric, projecting: $0, goals: snapshot, fetchedAt: now) }
-        // Pre-rendered zero entry at local midnight — the system swaps to it
-        // at 00:00 without a reload, so the stat never shows yesterday.
-        let reset = StatEntry(
-            date: midnight, metric: configuration.metric,
-            value: 0, goal: entries.first?.goal ?? 0, fetchedAt: midnight,
-            day: configuration.metric.metricID == nil ? .reset(at: midnight, goals: snapshot) : nil
+        // Interpolated future entries until the next reload slot (steps and
+        // minutes projected, distance and calories flat), then the midnight
+        // reset. Same single getTimeline call, so the reload budget is
+        // unchanged.
+        let timeline = CountersTimeline.make(now: .now, projecting: snapshot.counters)
+        return Timeline(
+            entries: timeline.slots.map {
+                Self.entry(for: configuration.metric, projecting: $0.value, goals: snapshot, fetchedAt: $0.fetchedAt)
+            },
+            policy: .after(timeline.reloadAt)
         )
-        entries.append(reset)
-        return Timeline(entries: entries, policy: .after(nextRefresh))
     }
 
     private func entry(for metric: StatMetric) -> StatEntry {

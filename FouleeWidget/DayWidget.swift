@@ -1,6 +1,7 @@
 import AppIntents
 import FouleeDesignSystem
 import FouleeDomain
+import FouleeHealth
 import FouleeIntents
 import SwiftUI
 import WidgetKit
@@ -31,8 +32,9 @@ nonisolated struct DayEntry: TimelineEntry, Sendable {
     let fetchedAt: Date
 }
 
-/// The snapshot the app writes, refreshed on the home widgets' cadence; one
-/// entry a quarter of an hour so the window's countdown moves.
+/// The snapshot the app writes with Santé's live counters over it, as the
+/// neighbouring widgets read it, so two of them side by side agree. One entry
+/// a quarter of an hour so the window's countdown moves.
 nonisolated struct DayProvider: TimelineProvider {
     func placeholder(in context: Context) -> DayEntry {
         DayEntry(date: .now, snapshot: .placeholder, fetchedAt: .now)
@@ -43,14 +45,15 @@ nonisolated struct DayProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
-        let now = Date.now
-        let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
-        let nextRefresh = WidgetRefresh.nextRefresh(after: now)
-        let entries = stride(from: now, to: nextRefresh, by: 15 * 60).map {
-            DayEntry(date: $0, snapshot: snapshot, fetchedAt: now)
+        let box = UncheckedSendableBox(completion)
+        Task {
+            let snapshot = await WidgetLiveMetrics.freshSnapshot()
+            let timeline = CountersTimeline.make(now: .now, snapshot: snapshot, every: 15 * 60)
+            box.value(Timeline(
+                entries: timeline.slots.map { DayEntry(date: $0.date, snapshot: $0.value, fetchedAt: $0.fetchedAt) },
+                policy: .after(timeline.reloadAt)
+            ))
         }
-        completion(Timeline(entries: entries.isEmpty ? [DayEntry(date: now, snapshot: snapshot, fetchedAt: now)] : entries,
-                            policy: .after(nextRefresh)))
     }
 }
 
