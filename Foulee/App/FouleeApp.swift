@@ -234,10 +234,21 @@ struct FouleeApp: App {
         let owner = SessionOwner.shared
         let handsOver = HomeRouter.shared.wristChanged(
             isMirroring: store.isMirroring,
+            isSilent: store.isSilent,
             askedFromHere: store.takeWatchStart,
             isWalking: owner.isOnScreen
         )
         if handsOver { Task { await owner.handOverToWatch() } }
+    }
+
+    /// The app came to the front: a wrist gone silent meanwhile is told to
+    /// the home and taken off the Lock Screen (#1590).
+    static func checkWristSilence() async {
+        let store = MirroredSessionStore.shared
+        store.checkSilence()
+        guard store.isSilent else { return }
+        wristChanged(store)
+        await MirroredLiveActivity.shared.reflect(store)
     }
 
     /// Ask iOS for a background refresh in ~2 h. Called when the app goes to

@@ -24,56 +24,123 @@ nonisolated struct LiveFigures: Equatable {
     ///   - lastFixElapsed: the outing's elapsed time at its latest GPS fix.
     init(session: SessionRecord, recentPace: TimeInterval?, lastFixElapsed: TimeInterval?) {
         let descriptor = session.activity.sport.descriptor
-        let gap = LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
-        let lead = Self.lead(descriptor.liveBlockLead, session: session, recentPace: recentPace, gap: gap)
-        main = descriptor.measuresDistance ? [lead, Self.distance(session)] : [lead]
-        secondary = Self.secondary(session: session, descriptor: descriptor, shown: Set(main.map(\.kind)))
-    }
-
-    private static func distance(_ session: SessionRecord) -> Figure {
-        Figure(
-            kind: .distance,
-            value: session.distanceKm.kmValue(),
-            caption: String(localized: "Distance · km"),
-            spoken: MetricID.distance.spokenText(session.distanceKm)
+        self.init(
+            Reading(
+                steps: session.steps,
+                distanceKm: session.distanceKm,
+                calories: session.estimatedCalories,
+                caloriesAreEstimated: true,
+                climbMeters: session.elevationGainMeters,
+                descentMeters: session.elevationLossMeters,
+                pace: recentPace,
+                gap: LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
+            ),
+            descriptor: descriptor
         )
     }
 
-    private static func lead(_ lead: LiveBlockLead, session: SessionRecord, recentPace: TimeInterval?, gap: LivePaceGap) -> Figure {
+    /// The same choice for an outing mirrored from a watch (#1590), from the
+    /// last figures it stated: a sport shows what it measures, never « 0 pas »
+    /// in a gym or a pool.
+    ///
+    /// The pace and the speed are the outing's averages, the only ones honest
+    /// between two deliveries (#298); the calories are the watch's own, not
+    /// an estimate; the heart rate and its zone come with them. A Garmin
+    /// states neither calories nor climb while it runs: none are drawn.
+    init(snapshot: SessionSnapshot, device: MirroredDevice) {
+        let isGarmin = device == .garmin
+        self.init(
+            Reading(
+                steps: snapshot.steps,
+                distanceKm: snapshot.distanceKm,
+                calories: isGarmin ? nil : snapshot.activeCalories,
+                caloriesAreEstimated: false,
+                climbMeters: isGarmin ? nil : snapshot.climbMeters,
+                descentMeters: isGarmin ? nil : snapshot.descentMeters,
+                pace: snapshot.elapsed.secondsPerKm(overKm: snapshot.distanceKm),
+                paceIsAverage: true,
+                gap: .unknown,
+                heartRate: HeartRate(beatsPerMinute: snapshot.heartRate, zone: snapshot.heartRateZone)
+            ),
+            descriptor: snapshot.activity.sport.descriptor
+        )
+    }
+
+    private init(_ reading: Reading, descriptor: SportDescriptor) {
+        let lead = Self.lead(descriptor.liveBlockLead, reading: reading)
+        main = descriptor.measuresDistance ? [lead, Self.distance(reading)] : [lead]
+        secondary = Self.secondary(reading: reading, descriptor: descriptor, shown: Set(main.map(\.kind)))
+    }
+
+    /// What either source states: the iPhone's own session, or a watch's
+    /// snapshot. `nil` where the source does not measure the figure.
+    private struct Reading {
+        var steps: Int
+        var distanceKm: Double
+        var calories: Int?
+        var caloriesAreEstimated: Bool
+        var climbMeters: Double?
+        var descentMeters: Double?
+        /// In seconds per kilometre; `nil` before there is one.
+        var pace: TimeInterval?
+        /// Over the whole outing rather than its last few hundred metres.
+        var paceIsAverage = false
+        var gap: LivePaceGap
+        var heartRate: HeartRate?
+    }
+
+    private struct HeartRate {
+        var beatsPerMinute: Int?
+        var zone: Int?
+    }
+
+    private static func distance(_ reading: Reading) -> Figure {
+        Figure(
+            kind: .distance,
+            value: reading.distanceKm.kmValue(),
+            caption: String(localized: "Distance · km"),
+            spoken: MetricID.distance.spokenText(reading.distanceKm)
+        )
+    }
+
+    private static func lead(_ lead: LiveBlockLead, reading: Reading) -> Figure {
         switch lead {
         case .climb:
-            let climb = Int(session.elevationGainMeters)
+            let caption = String(localized: "Montée · m")
+            guard let climb = reading.climbMeters.map({ Int($0) }) else {
+                return Figure(kind: .climb, value: unknownFigureText, caption: caption, spoken: String(localized: "Montée inconnue"))
+            }
             return Figure(
                 kind: .climb,
                 value: "\(climb)",
-                caption: String(localized: "Montée · m"),
+                caption: caption,
                 spoken: String(localized: "\(climb) mètres de montée")
             )
         case .calories:
-            return calories(session, caption: String(localized: "kcal estimées"))
+            return calories(reading, caption: reading.caloriesAreEstimated ? String(localized: "kcal estimées") : "kcal")
         case .speed:
-            let caption = String(localized: "Vitesse · km/h")
-            guard let recentPace else {
-                return missing(.speed, caption: caption, gap: gap, computing: String(localized: "Vitesse en cours de calcul"),
+            let caption = reading.paceIsAverage ? String(localized: "Vitesse moyenne · km/h") : String(localized: "Vitesse · km/h")
+            guard let pace = reading.pace else {
+                return missing(.speed, caption: caption, gap: reading.gap, computing: String(localized: "Vitesse en cours de calcul"),
                                unknown: String(localized: "Vitesse inconnue"))
             }
             return Figure(
                 kind: .speed,
-                value: "\(Int((3_600 / recentPace).rounded()))",
+                value: "\(Int((3_600 / pace).rounded()))",
                 caption: caption,
-                spoken: spokenSpeedText(secondsPerKm: recentPace)
+                spoken: spokenSpeedText(secondsPerKm: pace)
             )
         case .pace:
-            let caption = String(localized: "Allure · min/km")
-            guard let recentPace, let pace = recentPace.paceText(overKm: 1) else {
-                return missing(.pace, caption: caption, gap: gap, computing: String(localized: "Allure en cours de calcul"),
+            let caption = reading.paceIsAverage ? String(localized: "Allure moyenne · min/km") : String(localized: "Allure · min/km")
+            guard let pace = reading.pace, let text = pace.paceText(overKm: 1) else {
+                return missing(.pace, caption: caption, gap: reading.gap, computing: String(localized: "Allure en cours de calcul"),
                                unknown: String(localized: "Allure inconnue"))
             }
             return Figure(
                 kind: .pace,
-                value: pace.replacingOccurrences(of: "/km", with: ""),
+                value: text.replacingOccurrences(of: "/km", with: ""),
                 caption: caption,
-                spoken: spokenPaceText(secondsPerKm: recentPace)
+                spoken: spokenPaceText(secondsPerKm: pace)
             )
         }
     }
@@ -91,26 +158,39 @@ nonisolated struct LiveFigures: Equatable {
         }
     }
 
-    private static func calories(_ session: SessionRecord, caption: String) -> Figure {
-        let kcal = session.estimatedCalories
+    /// A dash, not a measured zero, from a source that states no calories.
+    private static func calories(_ reading: Reading, caption: String) -> Figure {
+        guard let kcal = reading.calories else {
+            return Figure(kind: .calories, value: unknownFigureText, caption: caption, spoken: String(localized: "Calories inconnues"))
+        }
         return Figure(kind: .calories, value: "\(kcal)", caption: caption, spoken: MetricID.calories.spokenText(Double(kcal)))
     }
 
-    /// Steps on foot, the calories, and the climb and descent where the sport
-    /// has them.
-    private static func secondary(session: SessionRecord, descriptor: SportDescriptor, shown: Set<Figure.Kind>) -> [Figure] {
+    /// Steps on foot, the calories, the heart rate a watch states, and the
+    /// climb and descent where the sport has them.
+    private static func secondary(reading: Reading, descriptor: SportDescriptor, shown: Set<Figure.Kind>) -> [Figure] {
         var figures: [Figure] = []
         if descriptor.liveLead == .steps || descriptor.liveLead == .climb {
             figures.append(Figure(
                 kind: .steps,
-                value: session.steps.groupedText(),
+                value: reading.steps.groupedText(),
                 caption: String(localized: "pas"),
-                spoken: MetricID.steps.spokenText(Double(session.steps))
+                spoken: MetricID.steps.spokenText(Double(reading.steps))
             ))
         }
-        figures.append(calories(session, caption: "kcal"))
-        if descriptor.showsElevation {
-            let (up, down) = (Int(session.elevationGainMeters), Int(session.elevationLossMeters))
+        if reading.calories != nil {
+            figures.append(calories(reading, caption: "kcal"))
+        }
+        if let heartRate = reading.heartRate {
+            // Spoken in words: VoiceOver spells « bpm » letter by letter.
+            figures.append(Figure(
+                kind: .heartRate,
+                value: heartRate.beatsPerMinute.map { "\($0)" } ?? unknownFigureText,
+                caption: HeartRateZones.liveUnitText(zone: heartRate.zone),
+                spoken: spokenHeartRateText(heartRate.beatsPerMinute, zone: heartRate.zone)
+            ))
+        }
+        if descriptor.showsElevation, let up = reading.climbMeters.map({ Int($0) }), let down = reading.descentMeters.map({ Int($0) }) {
             figures.append(Figure(
                 kind: .climb,
                 value: "↑ \(up) m",
@@ -131,7 +211,7 @@ nonisolated struct LiveFigures: Equatable {
 /// One figure of the live screen: its value, its caption and what VoiceOver says.
 nonisolated struct LiveFigure: Equatable {
     enum Kind: Equatable {
-        case pace, speed, climb, descent, distance, calories, steps
+        case pace, speed, climb, descent, distance, calories, steps, heartRate
     }
 
     let kind: Kind

@@ -12,14 +12,21 @@ import SwiftUI
 /// engine. A Garmin outing (ADR 0009, D7) shows the same screen, stop button
 /// included.
 ///
+/// **One session screen** (#1590, ADR 0038): it is made of the views the
+/// iPhone's own outing draws, on the same night background: the title, the
+/// sport, the duration, the figures the sport measures, the route. What
+/// differs is what the phone cannot do: no « Annuler » in the first seconds,
+/// a « × » that leaves the outing running, and controls that ask the watch.
+///
 /// **It dates its figures.** HealthKit caches what a mirrored session sends and
 /// wakes this app *periodically*, potentially minutes apart, so « en direct »
-/// would be a lie for most of an outing. The clock runs — it is derived from a
-/// date, so it needs no delivery to advance — while the counters carry the age
-/// of the last thing the wrist actually said.
+/// would be a lie for most of an outing. The clock runs (it is derived from a
+/// date, so it needs no delivery to advance), while the figures carry the age
+/// of the last thing the wrist actually said: the one line this screen adds.
 ///
-/// That split is the whole design of this screen: the one number that can be
-/// honest in real time is big, and everything that cannot is labelled.
+/// **It stops believing a silent wrist** (`MirrorSilence`): the clock then
+/// stands still, the screen says the watch no longer answers, and « Fermer »
+/// takes the place of controls nobody would hear.
 struct MirroredSessionScreen: View {
     let store: MirroredSessionStore
     var onDismiss: () -> Void
@@ -39,47 +46,58 @@ struct MirroredSessionScreen: View {
 
     private var device: MirroredDevice { store.session?.device ?? .appleWatch }
 
-    /// Dressed as the phone's own outing (#1306): its background, its title,
-    /// its round controls at the bottom and the sheets' round « × ».
     var body: some View {
         ZStack {
             SheetBackground()
             VStack(spacing: 0) {
                 HStack(spacing: LiveSessionLayout.spacing) {
                     ScrollView {
-                        VStack(spacing: 24) {
-                            header
-                            clock
-                            figures
-                            routeButton
-                            origin
+                        VStack(spacing: 0) {
+                            // Clear of the « × » in the corner.
+                            LiveSessionHeader(title: title)
+                                .padding(.leading, 20)
+                                .padding(.trailing, 72)
+                            if let activity = store.session?.activity {
+                                LiveSportLabel(activity: activity)
+                                    .padding(.top, 28)
+                            }
+                            LiveClock(basis: clockBasis, frozen: store.figures?.elapsed ?? 0, scale: layout.scale)
+                            figureStack
+                                .padding(.horizontal, 20)
+                                .padding(.top, 12)
                         }
-                        .screenColumn()
-                        .padding(.top, 24)
-                        .padding(.bottom, 12)
+                        .screenColumn(gutter: 0)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     // Wider than tall, the route sits beside the figures rather
-                    // than behind « Voir le parcours » (#662).
+                    // than under them (#662).
                     if isRouteDrawable && layout.isSideBySide {
                         SessionRouteMap(strokes: routeStrokes, changes: routeChanges)
                             .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
-                            .padding([.trailing, .top], 20)
+                            .padding(.trailing, 20)
                     }
                 }
                 .onGeometryChange(for: LiveSessionLayout.self) { LiveSessionLayout(size: $0.size) } action: { layout = $0 }
-                if commands.isLinkLost {
-                    linkLostNotice
-                }
-                controls
-                    .padding(.top, 12)
+                bottom
+                    .padding(.top, 16)
                     .padding(.bottom, 24)
             }
+            .padding(.top, 24)
+            .padding(.bottom, 16)
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onDismiss) }
+        // Dark while it shows, in every theme, as the iPhone's own outing.
+        .preferredColorScheme(.dark)
+        .sensoryFeedback(trigger: commands.isLinkLost) { _, lost in lost ? FouleeHaptic.error : nil }
+        // Neither notice takes the focus: VoiceOver is told when one appears.
+        .onChange(of: commands.isLinkLost) { _, lost in
+            if lost { AccessibilityNotification.Announcement(Self.linkLostText).post() }
+        }
+        .onChange(of: store.isSilent, initial: true) { _, silent in
+            if silent { AccessibilityNotification.Announcement(Self.silentText).post() }
+        }
         // A batch from the watch: it is in reach, and its pause is the one
         // the buttons show.
-        .sensoryFeedback(trigger: commands.isLinkLost) { _, lost in lost ? FouleeHaptic.error : nil }
         .onChange(of: store.figures) { _, figures in
             guard let figures else { return }
             commands.heard(isPaused: figures.isPaused)
@@ -91,13 +109,24 @@ struct MirroredSessionScreen: View {
         }
     }
 
-    /// Clear of the « × » in the corner.
-    private var header: some View {
-        Text(store.session?.activity.sport.descriptor.isOuting == true ? "Sortie en cours" : "Séance en cours")
-            .font(FouleeFont.largeTitle)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.trailing, 52)
+    /// The iPhone's own title; « Montre injoignable » once the wrist is
+    /// silent, when « en cours » is no longer something the phone knows.
+    private var title: LocalizedStringResource {
+        if store.isSilent { return "Montre injoignable" }
+        return LiveSessionHeader.title(
+            isOuting: store.session?.activity.sport.descriptor.isOuting == true,
+            paused: store.figures?.isPaused == true
+        )
+    }
+
+    /// The instant the wrist's clock would have read zero: the one figure
+    /// that can be honest between two deliveries, as it advances on this
+    /// device's own clock. `nil`, a clock standing still, while the outing
+    /// is paused (issue #384) or the wrist silent.
+    private var clockBasis: Date? {
+        guard !store.isSilent else { return nil }
+        guard let figures = store.figures else { return store.outingStartedAt }
+        return figures.timerBasis
     }
 
     private var routeStrokes: [RouteLine.Stroke] {
@@ -108,144 +137,102 @@ struct MirroredSessionScreen: View {
         MirroredRoutePortion.changes(store.figures?.route ?? [])
     }
 
-    /// The route the wrist is recording (issue #334) — offered only once there
-    /// is a line to draw: location refused, or no fix yet, and the button
-    /// would open an empty map.
+    /// The route the wrist is recording (issue #334), offered only once there
+    /// is a line to draw: location refused, or no fix yet, and the map would
+    /// be empty.
     private var isRouteDrawable: Bool {
         store.figures?.route.isDrawable == true
     }
 
-    @ViewBuilder
-    private var routeButton: some View {
-        if isRouteDrawable && !layout.isSideBySide {
-            // The redesign's quiet pill (#1464), not the system's bordered one.
-            SecondaryButton(title: "Voir le parcours", systemIcon: FouleeIcon.map) {
-                isShowingRoute = true
-            }
-        }
-    }
-
-    /// The one figure that can be honest between two deliveries: derived from
-    /// the outing's start date, so it advances on this device's own clock.
-    private var clock: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
-            let now = date.now
-            VStack(spacing: 4) {
-                Text(elapsed(at: now).walkClockText)
-                    .scaledNumericFont(size: 56, weight: .semibold)
-                Text(store.figures?.isPaused == true ? String(localized: "En pause") : activityLabel)
-                    .font(FouleeFont.subheadline)
+    /// The figures the sport measures, their age, then the route. Or an
+    /// honest wait: `nil` figures is a real state and not a flash, as
+    /// HealthKit may take minutes to deliver the first batch, and zeros
+    /// would look measured.
+    private var figureStack: some View {
+        VStack(spacing: 20) {
+            if let snapshot = store.figures {
+                let figures = LiveFigures(snapshot: snapshot, device: device)
+                LiveMainFigures(figures: figures.main, scale: layout.scale)
+                if !figures.secondary.isEmpty {
+                    LiveSecondaryFigures(figures: figures.secondary)
+                }
+                freshness(snapshot)
+            } else {
+                Text("En attente des chiffres de \(device.name)")
+                    .font(FouleeFont.footnote)
                     .foregroundStyle(FouleeColor.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text(
-                "\(activityLabel) en cours depuis \(spokenDurationText(seconds: elapsed(at: now)))"
-            ))
+            if isRouteDrawable && !layout.isSideBySide {
+                LiveRoutePreview(strokes: routeStrokes, changes: routeChanges) { isShowingRoute = true }
+            }
         }
     }
 
-    private func elapsed(at date: Date) -> TimeInterval {
-        // Paused on the wrist: the figures' own clock, which stands still
-        // (issue #384).
-        if let figures = store.figures, figures.isPaused { return figures.elapsed(at: date) }
-        guard let start = store.outingStartedAt else { return 0 }
-        return max(0, date.timeIntervalSince(start))
-    }
-
-    /// The counters, or an honest wait.
-    ///
-    /// `nil` figures is a real state and not a flash: HealthKit may take
-    /// minutes to deliver the first batch. Zeros would look measured.
-    @ViewBuilder
-    private var figures: some View {
-        if let figures = store.figures {
-            VStack(spacing: 12) {
-                HStack(spacing: 12) {
-                    tile("\(figures.steps.groupedText())", "pas")
-                    tile(figures.distanceKm.kmValue(), "km")
-                }
-                HStack(spacing: 12) {
-                    // The Garmin watch states no calories: a dash, not a
-                    // measured zero.
-                    tile(device == .garmin ? "—" : "\(figures.activeCalories)", "kcal")
-                    heartRateTile(figures)
-                }
-                // The outing's average, the only pace honest enough to state:
-                // over a whole sortie the relative error of a wrist-estimated
-                // distance averages out and the duration is exact (issue #298).
-                if let pace = figures.averagePaceText {
-                    Label(pace, systemImage: FouleeIcon.speed)
-                        .tabularFont(.subheadline)
-                        .accessibilityLabel("Allure moyenne \(figures.averagePaceSpokenText ?? pace)")
-                }
-                // The wrist's climb and descent, when its barometer measured
-                // any (issue #535).
-                if let elevation = figures.elevationText {
-                    Label(elevation, systemImage: FouleeIcon.climb)
-                        .tabularFont(.subheadline)
-                        .accessibilityLabel(figures.elevationSpokenText ?? elevation)
-                }
-                freshness(figures)
-            }
-        } else {
-            Text("En attente des chiffres de \(device.name)")
-                .font(FouleeFont.footnote)
-                .foregroundStyle(FouleeColor.secondaryText)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// « Il y a 2 min ». The line that keeps this screen from lying.
+    /// « Il y a 2 min », beside the watch that said it. The line that keeps
+    /// this screen from lying, and the only one the iPhone's own outing does
+    /// not have.
     private func freshness(_ figures: SessionSnapshot) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
-            Text(Self.ageText(figures.age(at: date.now)))
+            let age = Self.ageText(figures.age(at: date.now))
+            Label(age, systemImage: device.icon)
                 .font(FouleeFont.caption)
                 .foregroundStyle(FouleeColor.secondaryText)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Chiffres de \(device.name)")
+                .accessibilityValue(age)
         }
     }
 
     /// Rounded to the minute past a minute: a second-precise age on figures
     /// that arrive in batches would imply a precision the link does not have.
     ///
-    /// Static and internal so the wording is asserted rather than eyeballed —
+    /// Static and internal so the wording is asserted rather than eyeballed:
     /// this is the line that keeps the screen from claiming to be live, and a
     /// `View` body is not somewhere a test can reach.
-    private var activityLabel: String {
-        store.session?.activity.label ?? String(localized: "Séance")
-    }
-
     static func ageText(_ age: TimeInterval) -> String {
         guard age >= 60 else { return String(localized: "À l'instant") }
         return String(localized: "Il y a \(Int(age / 60)) min")
     }
 
-    private func tile(_ value: String, _ label: LocalizedStringResource) -> some View {
-        tile(value, title: String(localized: label), spoken: "\(value) \(String(localized: label))")
+    /// The controls that command the watch; once it is silent, what
+    /// happened and a way out.
+    @ViewBuilder
+    private var bottom: some View {
+        if store.isSilent {
+            VStack(spacing: 16) {
+                notice(Self.silentText)
+                PrimaryButton(title: "Fermer", action: onDismiss)
+                    .padding(.horizontal, 20)
+            }
+        } else {
+            if commands.isLinkLost {
+                notice(Self.linkLostText)
+                    .padding(.bottom, 12)
+            }
+            controls
+        }
     }
 
-    /// The heart rate, and the zone the watch states beside it (#1057).
-    /// Spoken in words: VoiceOver spells « bpm » letter by letter.
-    private func heartRateTile(_ figures: SessionSnapshot) -> some View {
-        tile(
-            figures.heartRate.map { "\($0)" } ?? "—",
-            title: HeartRateZones.liveUnitText(zone: figures.heartRateZone),
-            spoken: spokenHeartRateText(figures.heartRate, zone: figures.heartRateZone)
-        )
+    /// The last request never reached the watch: what to do, in its words.
+    static var linkLostText: String {
+        String(localized: "Ta montre ne répond pas : rapproche-la de ton iPhone ou ouvre Foulée dessus.")
     }
 
-    private func tile(_ value: String, title: String, spoken: String) -> some View {
-        MetricTile(
-            title: title,
-            value: value,
-            icon: nil,
-            tint: FouleeColor.secondaryText,
-            shape: .compact,
-            size: .large,
-            speech: .spoken(label: spoken, value: nil)
-        )
-        .padding(.vertical, 14)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
+    /// The wrist has been silent past its bound. The outing, if it still
+    /// runs, is the watch's: nothing is lost by closing.
+    static var silentText: String {
+        String(localized: "Ta montre ne répond plus. Si ta séance continue, elle s'enregistre sur ta montre.")
+    }
+
+    private func notice(_ text: String) -> some View {
+        Label(text, systemImage: FouleeIcon.warning)
+            .font(FouleeFont.footnote)
+            .foregroundStyle(ReadablePalette.orangeText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
     }
 
     /// « Arrêter », held, ends the outing on the wrist (issues #282, #1306):
@@ -279,7 +266,7 @@ struct MirroredSessionScreen: View {
         commands.stopSent(delivered: delivered)
         guard delivered else { return false }
         try? await answerClock.sleep(for: MirroredControlState.answerWait)
-        return !store.isMirroring
+        return store.session == nil
     }
 
     private func requestPause(_ pausing: Bool) {
@@ -291,24 +278,5 @@ struct MirroredSessionScreen: View {
             try? await answerClock.sleep(for: MirroredControlState.answerWait)
             commands.expire(pausing: pausing)
         }
-    }
-
-    /// The last request never reached the watch: what to do, in its words.
-    private var linkLostNotice: some View {
-        Label("Ta montre ne répond pas : rapproche-la de ton iPhone ou ouvre Foulée dessus.", systemImage: FouleeIcon.warning)
-            .font(FouleeFont.footnote)
-            .foregroundStyle(ReadablePalette.orangeText)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-    }
-
-    /// Says where the session lives, so « pourquoi ça s'arrête depuis ma
-    /// montre ? » has an answer on screen rather than in a support thread.
-    private var origin: some View {
-        Label(device == .garmin ? "Mesurée par ta montre Garmin" : "Mesurée par ton Apple Watch", systemImage: device.icon)
-            .font(FouleeFont.footnote)
-            .foregroundStyle(FouleeColor.secondaryText)
     }
 }

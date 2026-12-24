@@ -481,22 +481,6 @@
         }
       }
     },
-    "%@ en cours depuis %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ under way for %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ en cours depuis %2$@"
-          }
-        }
-      }
-    },
     "%@ par jour en moyenne, objectif tenu %lld jours sur %lld" : {
       "localizations" : {
         "en" : {
@@ -2236,16 +2220,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pace"
-          }
-        }
-      }
-    },
-    "Allure moyenne %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average pace %@"
           }
         }
       }
@@ -4440,26 +4414,6 @@
         }
       }
     },
-    "Mesurée par ton Apple Watch" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measured by your Apple Watch"
-          }
-        }
-      }
-    },
-    "Mesurée par ta montre Garmin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measured by your Garmin watch"
-          }
-        }
-      }
-    },
     "Min" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -6134,16 +6088,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See weather details"
-          }
-        }
-      }
-    },
-    "Voir le parcours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the route"
           }
         }
       }
@@ -8054,6 +7998,16 @@
         }
       }
     },
+    "Allure moyenne · min/km" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pace · min/km"
+          }
+        }
+      }
+    },
     "Avant ton créneau" : {
       "localizations" : {
         "en" : {
@@ -8070,6 +8024,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With an Apple Watch paired with this iPhone."
+          }
+        }
+      }
+    },
+    "Calories inconnues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories unknown"
+          }
+        }
+      }
+    },
+    "Chiffres de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figures from %@"
           }
         }
       }
@@ -8154,6 +8128,26 @@
         }
       }
     },
+    "Montée inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Climb unknown"
+          }
+        }
+      }
+    },
+    "Montre injoignable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch out of reach"
+          }
+        }
+      }
+    },
     "Quand une séance arrive d'une montre ou d'une autre app : rythme, records, régularité." : {
       "localizations" : {
         "en" : {
@@ -8174,12 +8168,32 @@
         }
       }
     },
+    "Ta montre ne répond plus. Si ta séance continue, elle s'enregistre sur ta montre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch no longer answers. If your session is still going, it is being recorded on your watch."
+          }
+        }
+      }
+    },
     "Ton créneau règle aussi le compte à rebours et la météo de l'accueil." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your time slot also sets the home screen's countdown and weather."
+          }
+        }
+      }
+    },
+    "Vitesse moyenne · km/h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average speed · km/h"
           }
         }
       }

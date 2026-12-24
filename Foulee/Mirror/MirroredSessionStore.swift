@@ -66,6 +66,17 @@ final class MirroredSessionStore {
     /// this one names the outing that is over.
     @ObservationIgnored private var endedOutingStartedAt: Date?
 
+    /// The wrist has said nothing for longer than `MirrorSilence` allows
+    /// (#1590): off, or out of reach. The outing is no longer announced; its
+    /// screen says so, and the wrist's next word brings it back.
+    private(set) var isSilent = false
+
+    /// When the wrist was last heard, on this device's clock.
+    @ObservationIgnored private var heardAt: Date?
+
+    /// Waits for the silence's bound; started over at each word.
+    @ObservationIgnored private var silenceWatch: Task<Void, Never>?
+
     /// A start asked of the watch from here (#911): what « Démarrer sur ma
     /// Watch » shows until the wrist answers with a mirror, or doesn't.
     private(set) var watchStart = WatchStart.idle
@@ -82,25 +93,31 @@ final class MirroredSessionStore {
     @ObservationIgnored
     @Dependency(\.garminConnectIQ) private var garminConnectIQ
 
+    @ObservationIgnored
+    @Dependency(\.date) private var date
+
     /// Consume the mirror stream until cancelled. One caller, at process start.
     ///
     /// `onChange` runs after every event, once the store is up to date — the
     /// Lock Screen hook of issue #275. A parameter rather than a call inside
-    /// `apply`, so the rules stay testable without ActivityKit.
-    func observe(onChange: @MainActor (MirroredSessionStore) async -> Void = { _ in }) async {
+    /// `apply`, so the rules stay testable without ActivityKit. It also runs
+    /// when the wrist goes silent (#1590).
+    func observe(onChange: @escaping @MainActor (MirroredSessionStore) async -> Void = { _ in }) async {
         for await event in client.events() {
             apply(event)
             await onChange(self)
+            watchSilence(onChange: onChange)
         }
     }
 
     /// Consume the Garmin watch's session states until cancelled (ADR 0009,
     /// D7). One caller, at process start. `onChange` is the Lock Screen hook,
     /// as for the Apple Watch.
-    func observeGarmin(onChange: @MainActor (MirroredSessionStore) async -> Void = { _ in }) async {
+    func observeGarmin(onChange: @escaping @MainActor (MirroredSessionStore) async -> Void = { _ in }) async {
         for await state in garminConnectIQ.sessionStates() {
             apply(.garmin(state))
             await onChange(self)
+            watchSilence(onChange: onChange)
         }
     }
 
@@ -114,6 +131,7 @@ final class MirroredSessionStore {
             // while the wrist was idle starts a new one.
             if outingStartedAt == nil { outingStartedAt = mirrored.startedAt }
             session = mirrored
+            heard()
         case .snapshot(let snapshot):
             apply(snapshot, from: .appleWatch)
         case .garmin(let snapshot):
@@ -145,6 +163,7 @@ final class MirroredSessionStore {
         }
         newestSentAt = snapshot.sentAt
         figures = snapshot
+        heard()
         outingStartedAt = snapshot.outingStartedAt
         // Figures can arrive before — or instead of — the mirror that should
         // have announced the session. Believing them is better than showing
@@ -169,10 +188,16 @@ final class MirroredSessionStore {
         session = nil
         outingStartedAt = nil
         figures = nil
+        heardAt = nil
+        isSilent = false
     }
 
-    /// Whether the wrist is recording something right now.
-    var isMirroring: Bool { session != nil }
+    /// Whether the wrist is recording something right now, as far as the
+    /// phone can tell: a wrist gone silent is not announced (#1590).
+    var isMirroring: Bool { session != nil && !isSilent }
+
+    /// The wrist the home announces an outing on.
+    var announcedDevice: MirroredDevice? { isMirroring ? session?.device : nil }
 
     /// Whether there is a watch app to start a session on (issue #283).
     var canStartOnWatch: Bool { client.isWatchAppInstalled() }
@@ -287,6 +312,50 @@ extension MirroredSessionStore: PausableOuting {
         if figures?.isPaused == paused { return .unchanged }
         await requestPause(paused)
         return .changed
+    }
+}
+
+/// The mirror's bound (#1590): the other direction of ADR 0029 D5.
+extension MirroredSessionStore {
+    /// The wrist spoke: the outing is believed again, from now.
+    private func heard() {
+        heardAt = date.now
+        isSilent = false
+    }
+
+    /// Whether the wrist has been silent past its bound, read now. Returns
+    /// whether that changed what the store says.
+    @discardableResult
+    func checkSilence() -> Bool {
+        guard session != nil, !isSilent, let heardAt else { return false }
+        guard MirrorSilence.isSilent(heardAt: heardAt, isPaused: figures?.isPaused == true, now: date.now) else {
+            return false
+        }
+        isSilent = true
+        FouleeLog.session.notice("miroir : la montre ne répond plus")
+        return true
+    }
+
+    /// Wait for the bound after the word just heard, then say the wrist is
+    /// silent. The wait runs on a continuous clock, which a suspended app
+    /// does not stop: it is over, if due, when the app runs again.
+    private func watchSilence(onChange: @escaping @MainActor (MirroredSessionStore) async -> Void) {
+        silenceWatch?.cancel()
+        silenceWatch = Task { [weak self] in
+            while let wait = self?.silenceWait {
+                guard (try? await self?.clock.sleep(for: .seconds(wait))) != nil, !Task.isCancelled else { return }
+                guard let self, checkSilence() else { continue }
+                await onChange(self)
+            }
+        }
+    }
+
+    /// How long before the silence is checked again; `nil` once there is
+    /// nothing left to wait for. Never under a second, so a clock that
+    /// disagrees with the date by a moment only delays the check.
+    private var silenceWait: TimeInterval? {
+        guard session != nil, !isSilent, let heardAt else { return nil }
+        return max(1, MirrorSilence.remaining(heardAt: heardAt, isPaused: figures?.isPaused == true, now: date.now))
     }
 }
 

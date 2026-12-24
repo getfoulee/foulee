@@ -335,4 +335,36 @@ struct HomeRouterSessionTests {
         router.dismissed()
         #expect(router.presented == nil)
     }
+
+    @Test("A wrist gone silent keeps its screen; the end, when it comes, closes it")
+    func silentWristKeepsItsScreen() {
+        let router = router()
+        _ = router.wristChanged(isMirroring: true, askedFromHere: { true }, isWalking: false)
+        router.appeared()
+        _ = router.wristChanged(isMirroring: false, isSilent: true, askedFromHere: { false }, isWalking: false)
+        #expect(router.cover == .mirror)
+
+        _ = router.wristChanged(isMirroring: false, askedFromHere: { false }, isWalking: false)
+        #expect(router.cover == nil)
+    }
+
+    @Test("A wrist gone silent leaves the line, and no longer takes the place of the iPhone's outing")
+    func silentWristLeavesTheLine() {
+        let router = router()
+        show(.settings, in: router)
+        _ = router.wristChanged(isMirroring: true, askedFromHere: { true }, isWalking: false)
+        #expect(router.queue == [.cover(.mirror)])
+        _ = router.wristChanged(isMirroring: false, isSilent: true, askedFromHere: { false }, isWalking: false)
+        #expect(router.queue.isEmpty)
+    }
+
+    @Test("A wrist heard again hands over the outing the iPhone started meanwhile")
+    func wristHeardAgainHandsOver() {
+        let router = router()
+        _ = router.wristChanged(isMirroring: true, askedFromHere: { false }, isWalking: false)
+        _ = router.wristChanged(isMirroring: false, isSilent: true, askedFromHere: { false }, isWalking: false)
+        router.sessionChanged(onScreen: true)
+        router.appeared()
+        #expect(router.wristChanged(isMirroring: true, askedFromHere: { false }, isWalking: true))
+    }
 }

@@ -1,3 +1,4 @@
+import Clocks
 import Dependencies
 import FouleeDomain
 import Foundation
@@ -203,6 +204,8 @@ struct ScreenshotSeedTests {
     func watchOutingReachesTheStore() async {
         let store = withDependencies {
             $0.mirroredWorkout = ScreenshotDoubles.mirroredWorkout(outing: true)
+            $0.date = .constant(ScreenshotSeed.instant)
+            $0.continuousClock = TestClock()
         } operation: {
             MirroredSessionStore()
         }
@@ -222,6 +225,8 @@ struct ScreenshotSeedTests {
     func garminOutingReachesTheStore() async {
         let store = withDependencies {
             $0.mirroredWorkout = ScreenshotDoubles.mirroredWorkout(outing: false)
+            $0.date = .constant(ScreenshotSeed.instant)
+            $0.continuousClock = TestClock()
             $0.garminConnectIQ = ScreenshotDoubles.garminConnectIQ(outing: true)
         } operation: {
             MirroredSessionStore()
@@ -239,6 +244,8 @@ struct ScreenshotSeedTests {
     func noOutingByDefault() async {
         let store = withDependencies {
             $0.mirroredWorkout = ScreenshotDoubles.mirroredWorkout(outing: false)
+            $0.date = .constant(ScreenshotSeed.instant)
+            $0.continuousClock = TestClock()
             $0.garminConnectIQ = ScreenshotDoubles.garminConnectIQ(outing: false)
         } operation: {
             MirroredSessionStore()

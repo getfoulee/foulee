@@ -8,13 +8,28 @@ import SwiftUI
 /// mistake (#916), offered for the first seconds, then gone. A pill that
 /// says what it does: « × » closes a screen everywhere else, and keeps what
 /// is under it.
+///
+/// The mirrored screen draws the same title (#1590) and never « Annuler »:
+/// its outing is the watch's to drop.
 struct LiveSessionHeader: View {
-    var session: SessionRecord
-    var paused: Bool
-    var stopping = false
-    var cancel: () async -> Void
+    var title: LocalizedStringResource
+    /// « Annuler », while the outing can still be dropped; `nil` once it
+    /// cannot, and on the mirrored screen.
+    var cancel: (() async -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(title: LocalizedStringResource, cancel: (() async -> Void)? = nil) {
+        self.title = title
+        self.cancel = cancel
+    }
+
+    init(session: SessionRecord, paused: Bool, stopping: Bool = false, cancel: @escaping () async -> Void) {
+        self.init(
+            title: Self.title(isOuting: session.activity.sport.descriptor.isOuting, paused: paused, stopping: stopping),
+            cancel: !stopping && ActiveSessionStore.canCancel(session) ? cancel : nil
+        )
+    }
 
     /// The title for a session outdoors or not, running or paused: the words
     /// the mirrored screen already says (#1306).
@@ -25,14 +40,13 @@ struct LiveSessionHeader: View {
     }
 
     var body: some View {
-        let isOffered = !stopping && ActiveSessionStore.canCancel(session)
         HStack(alignment: .center) {
-            Text(Self.title(isOuting: session.activity.sport.descriptor.isOuting, paused: paused, stopping: stopping))
+            Text(title)
                 .font(FouleeFont.title2)
                 .foregroundStyle(FouleeColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
-            if isOffered {
+            if let cancel {
                 Button {
                     Task { await cancel() }
                 } label: {
@@ -46,6 +60,6 @@ struct LiveSessionHeader: View {
         }
         // As tall as the button, so the title stays put when it leaves.
         .frame(minHeight: 44)
-        .animation(reduceMotion ? nil : .default, value: isOffered)
+        .animation(reduceMotion ? nil : .default, value: cancel != nil)
     }
 }

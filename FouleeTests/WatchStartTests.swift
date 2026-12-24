@@ -14,6 +14,7 @@ struct WatchStartTests {
     private func store(refuses: Bool = false) -> MirroredSessionStore {
         withDependencies {
             $0.continuousClock = ImmediateClock()
+            $0.date = .constant(Date(timeIntervalSince1970: 0))
             $0.mirroredWorkout = MirroredWorkoutClient(
                 events: { AsyncStream { $0.finish() } },
                 send: { _ in },

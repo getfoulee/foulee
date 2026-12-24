@@ -94,4 +94,98 @@ struct LiveFiguresTests {
         // Stopping is not a pause (#1448).
         #expect(LiveSessionHeader.title(isOuting: true, paused: true, stopping: true).key == "Enregistrement…")
     }
+
+    // MARK: - An outing mirrored from a watch (#1590)
+
+    private func mirrored(
+        _ activity: SessionActivity,
+        device: MirroredDevice = .appleWatch,
+        distanceMeters: Double = 2_000,
+        heartRate: Int? = 128
+    ) -> LiveFigures {
+        let snapshot = SessionSnapshot(
+            sentAt: Self.start.addingTimeInterval(600),
+            outingStartedAt: Self.start,
+            activity: activity,
+            phase: .active,
+            steps: 1_500,
+            distanceMeters: distanceMeters,
+            activeCalories: 90,
+            heartRate: heartRate,
+            heartRateZone: 2,
+            climbMeters: 40,
+            descentMeters: 35
+        )
+        return LiveFigures(snapshot: snapshot, device: device)
+    }
+
+    @Test("A mirrored outing puts the same two figures first as the iPhone's own", arguments: [
+        (SessionActivity.running, [LiveFigure.Kind.pace, .distance]),
+        (.walking, [.pace, .distance]),
+        (.cycling, [.speed, .distance]),
+        (.hiking, [.climb, .distance]),
+        (.strength, [.calories]),
+        (.yoga, [.calories]),
+        (.poolSwimming, [.calories, .distance])
+    ])
+    func mirroredMainFiguresFollowTheSport(activity: SessionActivity, kinds: [LiveFigure.Kind]) {
+        #expect(mirrored(activity).main.map(\.kind) == kinds)
+    }
+
+    @Test("A sport without steps or kilometres shows neither, mirrored", arguments: [SessionActivity.strength, .yoga])
+    func mirroredGymShowsNoStepsNorDistance(activity: SessionActivity) {
+        let figures = mirrored(activity, distanceMeters: 0)
+        let kinds = (figures.main + figures.secondary).map(\.kind)
+        #expect(!kinds.contains(.steps))
+        #expect(!kinds.contains(.distance))
+        #expect(kinds.contains(.heartRate))
+    }
+
+    @Test("A mirrored run reads the outing's average pace, and says it is one")
+    func mirroredPaceIsTheAverage() throws {
+        let pace = try #require(mirrored(.running).main.first)
+        // 2 km in 10 minutes.
+        #expect(pace.value == "5'00\"")
+        #expect(pace.caption == String(localized: "Allure moyenne · min/km"))
+    }
+
+    @Test("Without a distance yet, a mirrored pace is a dash, never a placeholder that waits for the GPS")
+    func mirroredPaceWithoutDistance() throws {
+        let pace = try #require(mirrored(.running, distanceMeters: 0).main.first)
+        #expect(pace.value == unknownFigureText)
+        #expect(!pace.isPlaceholder)
+    }
+
+    @Test("The watch's calories are measured, not estimated")
+    func mirroredCaloriesAreTheWatchs() throws {
+        let calories = try #require(mirrored(.strength).main.first)
+        #expect(calories.value == "90")
+        #expect(calories.caption == "kcal")
+    }
+
+    @Test("The heart rate and its zone come with a mirrored outing; a dash before the first reading")
+    func mirroredHeartRate() throws {
+        let rate = try #require(mirrored(.running).secondary.first { $0.kind == .heartRate })
+        #expect(rate.value == "128")
+        #expect(rate.caption == "bpm · Z2")
+        let none = try #require(mirrored(.running, heartRate: nil).secondary.first { $0.kind == .heartRate })
+        #expect(none.value == unknownFigureText)
+    }
+
+    @Test("A Garmin states neither calories nor climb: none are drawn as measured")
+    func garminStatesNoCaloriesNorClimb() throws {
+        let run = mirrored(.running, device: .garmin)
+        #expect(!run.secondary.map(\.kind).contains(.calories))
+        #expect(!run.secondary.map(\.kind).contains(.climb))
+        #expect(!run.secondary.map(\.kind).contains(.descent))
+        let gym = try #require(mirrored(.strength, device: .garmin).main.first)
+        #expect(gym.value == unknownFigureText)
+        let hike = try #require(mirrored(.hiking, device: .garmin).main.first)
+        #expect(hike.value == unknownFigureText)
+    }
+
+    @Test("The iPhone's own outing carries no heart rate")
+    func ownOutingHasNoHeartRate() {
+        #expect(!figures(.running).secondary.map(\.kind).contains(.heartRate))
+    }
 }

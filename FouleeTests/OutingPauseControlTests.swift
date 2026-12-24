@@ -101,6 +101,7 @@ struct OutingPauseControlTests {
         let store = withDependencies {
             $0.mirroredWorkout = .testValue
             $0.mirroredWorkout.send = { command in sent.set(sent.value + [command]) }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_754_000_000))
         } operation: {
             MirroredSessionStore()
         }
