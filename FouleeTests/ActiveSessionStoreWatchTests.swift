@@ -59,7 +59,6 @@ struct ActiveSessionStoreWatchTests {
             await store.stop()
             store.reset()
             #expect(told.value.last == .some(nil))
-            #expect(ActiveSessionStore.current !== store)
         }
     }
 
@@ -134,7 +133,6 @@ struct ActiveSessionStoreWatchTests {
     func commandsAreCarriedOut() async throws {
         try await withStore { store, _ in
             store.start()
-            #expect(ActiveSessionStore.current === store)
 
             #expect(await store.perform(.pause))
             _ = try #require(store.state.pausedSession)

@@ -26,7 +26,9 @@ struct ActiveSessionScreen: View {
     /// outing under way is always drawn on the night (#1418).
     let colorScheme: ColorScheme?
 
-    @State private var store: ActiveSessionStore
+    /// The outing, held by `SessionOwner`: the screen draws it and sends it
+    /// the taps, and closing the screen changes nothing in it.
+    let store: ActiveSessionStore
     @State private var showRoute = false
     /// Measured, never guessed from the device (#662): the phone's layout
     /// until the first measure says otherwise.
@@ -37,15 +39,10 @@ struct ActiveSessionScreen: View {
     /// « Continuer » touched under the notice: the start runs again, asking.
     @State private var locationAnnounced = false
 
-    /// The store is a defaulted parameter for the same reason `WatchIdleScreen`
-    /// takes its `onStart` from above: built inside the body it is invisible to
-    /// a test, and the `.onAppear` start it hides is where the phone turns a
-    /// tap into a permanent Santé stamp (issue #224). Handed in, a test drives
-    /// the screen that ships and reads what it actually started.
     init(
         minutesGoal: Int,
         activity: SessionActivity,
-        store: ActiveSessionStore = ActiveSessionStore(),
+        store: ActiveSessionStore,
         goalDay: FinishedOutingGoal.Day? = nil,
         onDismiss: @escaping (SessionRecord) -> Void,
         onSeeDetail: @escaping (SessionRecord) -> Void = { _ in },
@@ -59,7 +56,7 @@ struct ActiveSessionScreen: View {
         self.onSeeDetail = onSeeDetail
         self.onCancel = onCancel
         self.colorScheme = colorScheme
-        _store = State(wrappedValue: store)
+        self.store = store
     }
 
     var body: some View {
@@ -70,8 +67,6 @@ struct ActiveSessionScreen: View {
         // Restarted by « Continuer » under the position's notice; cancelled
         // with the screen, so a closed screen starts nothing.
         .task(id: locationAnnounced) { await startSession() }
-        // An outing still under way is saved before the store is reset.
-        .onDisappear { Task { await store.close() } }
         .sheet(isPresented: $showRoute) {
             LiveRouteReader(store: store) { route in
                 SessionRouteMapView(route: route) { showRoute = false }
@@ -251,15 +246,18 @@ private extension ActiveSessionScreen {
 }
 
 private struct ActiveSessionPreview: View {
+    private let store: ActiveSessionStore
+
     init() {
         prepareDependencies {
             $0.healthWorkouts = .previewValue
             $0.healthMetrics = .previewValue
             $0.pedometer = .previewValue
         }
+        store = ActiveSessionStore()
     }
     var body: some View {
-        ActiveSessionScreen(minutesGoal: DailyGoals.Defaults.minutes, activity: .walking, onDismiss: { _ in })
+        ActiveSessionScreen(minutesGoal: DailyGoals.Defaults.minutes, activity: .walking, store: store, onDismiss: { _ in })
     }
 }
 
@@ -273,7 +271,11 @@ extension ActiveSessionScreen {
     /// The clock starts at the tap (#1314): every sheet is asked at the
     /// onboarding but the position, which waits for « Continuer » under its
     /// notice at the first outing that draws a route.
+    ///
+    /// An outing already there (taken back at launch, or shown again by a
+    /// rebuilt screen) is not started again, and nothing is asked for it.
     func startSession() async {
+        guard case .idle = store.state else { return }
         if !locationAnnounced, await store.needsLocationNotice(for: activity) {
             showsLocationNotice = true
             return

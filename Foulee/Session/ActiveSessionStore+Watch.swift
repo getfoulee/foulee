@@ -13,13 +13,6 @@ extension ActiveSessionStore {
     /// carries the counters and the route.
     static let watchInterval: TimeInterval = 3
 
-    /// The session in flight, for a command that arrives from the wrist.
-    ///
-    /// The store belongs to the screen that shows it; a message from the watch
-    /// lands in `PhoneWatchSync`, which has no screen. Weak, so a closed
-    /// screen leaves nothing behind to steer.
-    private(set) static weak var current: ActiveSessionStore?
-
     /// Tell the wrist where the session stands — now, whatever the interval.
     /// Called at every change of phase.
     ///
@@ -28,13 +21,11 @@ extension ActiveSessionStore {
     /// to take back.
     func tellWatch() {
         guard case .idle = state else {
-            Self.current = self
             lastWatchUpdateAt = date.now
             watchLive.publish(watchSnapshot(at: date.now))
             return
         }
         guard lastWatchUpdateAt != nil else { return }
-        if Self.current === self { Self.current = nil }
         lastWatchUpdateAt = nil
         watchLive.publish(nil)
     }
@@ -107,8 +98,10 @@ extension ActiveSessionStore {
         )
     }
 
-    /// Carry out what the wrist asked. `false` when the session is not in a
-    /// state to obey — it ended, or was already paused a second before.
+    /// Carry out what the wrist asked, handed over by `SessionOwner`: a
+    /// message from the watch lands in `PhoneWatchSync`, which has no screen.
+    /// `false` when the session is not in a state to obey: it ended, or was
+    /// already paused a second before.
     func perform(_ command: PhoneSessionCommand) async -> Bool {
         switch (command, state) {
         case (.pause, .active):

@@ -8,7 +8,29 @@ import Foundation
 /// Everything the Lock Screen is told goes through `SessionLiveActivity`, one
 /// message at a time (#784).
 extension ActiveSessionStore {
-    func startLiveActivity(minutesGoal: Int, minutesBefore: Int = 0) {
+    /// The Live Activity of an outing taken back after a relaunch. The one
+    /// still on the Lock Screen is kept and told where the outing stands: iOS
+    /// refuses a request made in the background, so ending it first would
+    /// leave the Lock Screen without the outing. Without one, it is requested.
+    func resumeLiveActivity(for session: SessionRecord, isPaused: Bool, minutesGoal: Int) {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        // The mirror's activities name no sport; the iPhone's outing names its own.
+        let own = Activity<SessionActivityAttributes>.activities.filter {
+            $0.attributes.activity == session.activity && $0.activityState != .ended && $0.activityState != .dismissed
+        }
+        guard let kept = own.first else {
+            return startLiveActivity(for: session, isPaused: isPaused, minutesGoal: minutesGoal)
+        }
+        for extra in own.dropFirst() {
+            Task { await extra.end(nil, dismissalPolicy: .immediate) }
+        }
+        liveActivity = SessionLiveActivity(kept, startedAt: date.now)
+        tellLiveActivity(session: session, isPaused: isPaused)
+    }
+
+    /// Requests the Live Activity of `session`, the outing in `state`: its
+    /// first content is where the outing stands, 0:00 at a start.
+    func startLiveActivity(for session: SessionRecord, isPaused: Bool = false, minutesGoal: Int, minutesBefore: Int = 0) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         // A crash/force-quit mid-walk can leave a stray activity behind; end
         // it before requesting so the Lock Screen never shows two walks. Also
@@ -23,15 +45,7 @@ extension ActiveSessionStore {
             Task { await stray.end(nil, dismissalPolicy: .immediate) }
         }
         let attributes = liveActivityAttributes(minutesGoal: minutesGoal, minutesBefore: minutesBefore)
-        let state = SessionActivityState(
-            timerBasis: date.now,
-            pausedAt: nil,
-            elapsed: 0,
-            steps: 0,
-            distanceKm: 0,
-            activeCalories: 0
-        )
-        let content = ActivityContent(state: state, staleDate: nextStaleDate())
+        let content = liveActivityContent(for: session, isPaused: isPaused)
         // The failure stays non-fatal — a walk that cannot draw a Live Activity
         // is still a walk, and always was. What changes is that it stops being
         // *invisible* (issue #273): `try?` reported "Live Activities are off in

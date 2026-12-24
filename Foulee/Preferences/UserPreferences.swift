@@ -393,6 +393,13 @@ extension UserPreferences {
 /// Every key the settings are stored under, for the readers outside this
 /// type that cannot wait for it (#790): notifications, background wakes.
 nonisolated enum PreferenceKeys {
+    /// The minutes goal, read straight from the defaults: a wake in the
+    /// background mounts no UI, so the `UserPreferences` the screens share
+    /// does not exist on that path.
+    static var storedMinutesGoal: Int {
+        UserDefaults.standard.object(forKey: minutesGoal) as? Int ?? DailyGoals.Defaults.minutes
+    }
+
     static let activeDays = "preferences.activeDays"
     static let walkWindowStart = "preferences.walkWindowStart"
     static let walkWindowEnd = "preferences.walkWindowEnd"

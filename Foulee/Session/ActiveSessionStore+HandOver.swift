@@ -1,8 +1,8 @@
 import FouleeDomain
 import Foundation
 
-/// The ways an outing ends without « Arrêter »: the watch started a session
-/// of its own, or the screen closed. Neither drops what was recorded.
+/// An outing ended without « Arrêter »: the watch started a session of its
+/// own. What was recorded is not dropped.
 extension ActiveSessionStore {
     /// What became of the phone's outing when the watch started its own.
     enum HandOver: Equatable {
@@ -25,12 +25,5 @@ extension ActiveSessionStore {
         case .finished(let recorded) where lastError == nil: return .saved(recorded)
         case .active, .paused, .stopping, .finished: return .kept
         }
-    }
-
-    /// The screen is gone. An outing still under way is stopped and saved
-    /// before the store returns to idle: closing a screen drops nothing.
-    func close() async {
-        await stop()
-        reset()
     }
 }
