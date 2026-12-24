@@ -5,8 +5,8 @@ import FouleeDomain
 import SwiftUI
 
 /// Per-metric stats, opened by tapping a card on the Today screen. A segmented
-/// control switches the chart between Jour (hourly curve), Semaine, Mois and
-/// Année (daily bars). Presented as a sheet.
+/// control switches the chart between Jour (hourly bars), Semaine and Mois
+/// (daily bars) and Année (monthly bars). Presented as a sheet.
 struct MetricStatsScreen: View {
     let metric: MetricID
     /// Daily goal for steps/minutes (draws a reference line); nil otherwise.
@@ -103,11 +103,20 @@ struct MetricStatsScreen: View {
             if store.isLoading, !store.hasChart {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 200)
+            } else if let failure = store.lastError, store.isEmpty {
+                // A read that failed is not an empty period: say so, in
+                // place of « Pas encore de données ».
+                FailureNoticeView(notice: failure, alignment: .center)
+                    .frame(maxWidth: .infinity, minHeight: 200)
             } else if store.isEmpty {
                 emptyChart
             } else {
                 chart.frame(height: 200)
-                    .motionAnimation(.snappy, value: store.points)
+                    .motionAnimation(.snappy, value: store.bars)
+                // The chart in place is the last read that worked.
+                if let failure = store.lastError {
+                    FailureNoticeView(notice: failure)
+                }
             }
         }
         .padding(18)
@@ -115,30 +124,35 @@ struct MetricStatsScreen: View {
     }
 
     private var chartUnit: Calendar.Component {
-        store.shownRange == .today ? .hour : .day
-    }
-
-    /// The bucket nearest the finger while scrubbing.
-    private var selectedPoint: MetricPoint? {
-        guard let selectedDate else { return nil }
-        return store.points.min {
-            abs($0.date.timeIntervalSince(selectedDate)) < abs($1.date.timeIntervalSince(selectedDate))
+        switch store.shownRange {
+        case .today: .hour
+        case .week, .month: .day
+        case .year: .month
         }
     }
 
+    /// The bar under the finger while scrubbing.
+    private var selectedPoint: MetricPoint? {
+        selectedDate.flatMap { store.bars.bucket(containing: $0) }
+    }
+
     private var chart: some View {
-        Chart {
-            ForEach(store.points) { point in
+        // Looked up once per pass, not once per bar.
+        let selected = selectedPoint
+        return Chart {
+            ForEach(store.bars) { point in
                 BarMark(
                     x: .value("Temps", point.date, unit: chartUnit),
                     y: .value(metric.fullTitle, point.value)
                 )
                 .foregroundStyle(barStyle(for: point.value))
-                .opacity(selectedPoint == nil || selectedPoint?.id == point.id ? 1 : 0.4)
+                .opacity(selected == nil || selected?.id == point.id ? 1 : 0.4)
                 .cornerRadius(3)
+                .accessibilityLabel(Text(point.date, format: spokenDateFormat))
+                .accessibilityValue(metric.formattedWithUnit(point.value))
             }
-            if let selectedPoint {
-                RuleMark(x: .value("Temps", selectedPoint.date, unit: chartUnit))
+            if let selected {
+                RuleMark(x: .value("Temps", selected.date, unit: chartUnit))
                     .foregroundStyle(metric.tint.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                     .annotation(
@@ -146,7 +160,7 @@ struct MetricStatsScreen: View {
                         spacing: 6,
                         overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
                     ) {
-                        callout(selectedPoint)
+                        callout(selected)
                     }
             }
         }
@@ -154,10 +168,12 @@ struct MetricStatsScreen: View {
         // ~25% headroom above the tallest bar so the scrub tooltip floats in
         // free space instead of clipping the chart's top edge.
         .chartYScale(domain: 0...yMax)
+        .modifier(ChartSpan(span: store.chartSpan))
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 6)) { _ in
+            AxisMarks(values: xAxisValues) { _ in
                 AxisGridLine()
-                AxisValueLabel(format: xAxisFormat)
+                // A month's initial sits under its bar, not on its first day.
+                AxisValueLabel(format: xAxisFormat, centered: store.shownRange == .year ? true : nil)
             }
         }
         .chartYAxis {
@@ -188,22 +204,24 @@ struct MetricStatsScreen: View {
             }
         }
         // Light tick each time the scrub lands on a different bar.
-        .sensoryFeedback(.selection, trigger: selectedPoint?.id)
+        .sensoryFeedback(.selection, trigger: selected?.id)
         // Past it, the Y figures and « Objectif » took the plot's width; the
         // summary below states the figures at full size.
         .cappedTextSize()
     }
 
-    /// The daily goal to mark on the Y axis (steps/minutes, daily ranges only).
+    /// The daily goal to mark on the Y axis (steps/minutes, daily bars only:
+    /// an hour or a month's total does not compare with it).
     private var goalLine: Double? {
-        guard let dailyGoal, store.shownRange != .today else { return nil }
-        return dailyGoal
+        switch store.shownRange {
+        case .today, .year: nil
+        case .week, .month: dailyGoal
+        }
     }
 
     private var yMax: Double {
-        let dataMax = store.points.map(\.value).max() ?? 0
-        let goalMax = store.shownRange == .today ? 0 : (dailyGoal ?? 0)
-        let top = max(dataMax, goalMax)
+        let dataMax = store.bars.map(\.value).max() ?? 0
+        let top = max(dataMax, goalLine ?? 0)
         return top > 0 ? top * 1.25 : 1
     }
 
@@ -228,34 +246,21 @@ struct MetricStatsScreen: View {
         .fixedSize()
     }
 
-    private var calloutFormat: Date.FormatStyle {
-        store.shownRange == .today
-            ? .dateTime.hour()
-            : .dateTime.weekday(.abbreviated).day().month(.abbreviated)
-    }
-
     private func barStyle(for value: Double) -> AnyShapeStyle {
         // Below-goal daily bars are muted so goal-met days stand out; the
-        // hourly view and goal-less metrics use the metric's tint throughout.
-        if let dailyGoal, store.shownRange != .today, value < dailyGoal {
+        // hours, the months and goal-less metrics use the metric's tint
+        // throughout.
+        if let goalLine, value < goalLine {
             return AnyShapeStyle(FouleeColor.muted)
         }
         return AnyShapeStyle(metric.tint.gradient)
     }
 
-    private var xAxisFormat: Date.FormatStyle {
-        switch store.shownRange {
-        case .today: .dateTime.hour()
-        case .week: .dateTime.weekday(.narrow)
-        case .month: .dateTime.day().month(.narrow)
-        case .year: .dateTime.month(.narrow)
-        }
-    }
-
     private var chartTitle: LocalizedStringResource {
         switch store.shownRange {
         case .today: "\(metric.fullTitle) par heure"
-        case .week, .month, .year: "\(metric.fullTitle) par jour"
+        case .week, .month: "\(metric.fullTitle) par jour"
+        case .year: "\(metric.fullTitle) par mois"
         }
     }
 
@@ -320,6 +325,51 @@ private extension MetricStatsScreen {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 200)
+    }
+
+    var calloutFormat: Date.FormatStyle {
+        switch store.shownRange {
+        case .today: .dateTime.hour().locale(.app)
+        case .week, .month: .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(.app)
+        case .year: .dateTime.month(.wide).year().locale(.app)
+        }
+    }
+
+    /// A bar's name for VoiceOver: its hour, its day or its month in full.
+    var spokenDateFormat: Date.FormatStyle {
+        switch store.shownRange {
+        case .today: .dateTime.hour().locale(.app)
+        case .week, .month: .dateTime.weekday(.wide).day().month(.wide).locale(.app)
+        case .year: .dateTime.month(.wide).year().locale(.app)
+        }
+    }
+
+    var xAxisFormat: Date.FormatStyle {
+        switch store.shownRange {
+        case .today: .dateTime.hour().locale(.app)
+        case .week: .dateTime.weekday(.narrow).locale(.app)
+        case .month: .dateTime.day().month(.narrow).locale(.app)
+        case .year: .dateTime.month(.narrow).locale(.app)
+        }
+    }
+
+    /// One mark per month for the year's twelve bars, about six otherwise.
+    var xAxisValues: AxisMarkValues {
+        store.shownRange == .year ? .stride(by: .month) : .automatic(desiredCount: 6)
+    }
+}
+
+/// Stretches the X axis to `span` when there is one; the chart fits its
+/// bars otherwise.
+private struct ChartSpan: ViewModifier {
+    let span: ClosedRange<Date>?
+
+    func body(content: Content) -> some View {
+        if let span {
+            content.chartXScale(domain: span)
+        } else {
+            content
+        }
     }
 }
 

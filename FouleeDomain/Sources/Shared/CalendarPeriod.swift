@@ -28,4 +28,18 @@ nonisolated public enum CalendarPeriod: Sendable {
         let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: today)).day ?? 0
         return days + 1
     }
+
+    /// The whole period containing `today`, from its first instant to its
+    /// last second: the extent of a chart that leaves room for the days to
+    /// come.
+    public func span(containing today: Date, calendar: Calendar = .iso8601Monday) -> ClosedRange<Date> {
+        let start = start(containing: today, calendar: calendar)
+        let component: Calendar.Component = switch self {
+        case .week: .weekOfYear
+        case .month: .month
+        case .year: .year
+        }
+        let next = calendar.date(byAdding: component, value: 1, to: start) ?? start
+        return start...max(start, next.addingTimeInterval(-1))
+    }
 }

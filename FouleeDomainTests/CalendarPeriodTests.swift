@@ -33,4 +33,11 @@ struct CalendarPeriodTests {
         #expect(CalendarPeriod.year.daysSoFar(at: try date(2026, 1, 1), calendar: calendar) == 1)
         #expect(CalendarPeriod.year.daysSoFar(at: try date(2026, 12, 31), calendar: calendar) == 365)
     }
+
+    @Test("A year spans 1 January to the last second of 31 December")
+    func yearSpan() throws {
+        let span = CalendarPeriod.year.span(containing: try date(2026, 3, 9), calendar: calendar)
+        #expect(span.lowerBound == (try date(2026, 1, 1, hour: 0)))
+        #expect(span.upperBound == (try date(2027, 1, 1, hour: 0)).addingTimeInterval(-1))
+    }
 }
