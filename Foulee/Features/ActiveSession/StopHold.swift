@@ -9,6 +9,9 @@ import Foundation
 nonisolated struct StopHold: Equatable, Sendable {
     /// How long the finger stays on « Arrêter » before the session ends.
     static let duration: TimeInterval = 1
+    /// How far the finger may slide during the hold, in points: the system's
+    /// 10 cancels the hold of a thumb that drifts while walking.
+    static let slideTolerance: CGFloat = 60
 
     enum Phase: Equatable, Sendable {
         case idle

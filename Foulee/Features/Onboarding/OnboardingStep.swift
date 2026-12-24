@@ -26,3 +26,26 @@ nonisolated enum OnboardingStep: Int, CaseIterable {
         OnboardingStep(rawValue: rawValue + 1) ?? self
     }
 }
+
+/// Where the flow stands, and when it last moved.
+///
+/// A second « Continuer » that follows the first at once lands on the next
+/// screen's button, drawn at the same place, and would skip a screen the flow
+/// has no way back to. An advance that close to the previous one is ignored.
+nonisolated struct OnboardingProgress: Equatable, Sendable {
+    /// Longer than the transition between two screens (0.25 s), shorter than
+    /// the time it takes to read one.
+    static let minimumInterval: TimeInterval = 0.4
+
+    private(set) var step = OnboardingStep.welcome
+    private var lastAdvance: Date?
+
+    /// Moves to the next step, unless the previous move is too recent. A
+    /// clock set back never holds the flow: only a short positive interval
+    /// counts as a double tap.
+    mutating func advance(at date: Date) {
+        if let lastAdvance, (0..<Self.minimumInterval).contains(date.timeIntervalSince(lastAdvance)) { return }
+        step = step.next
+        lastAdvance = date
+    }
+}

@@ -70,8 +70,26 @@ struct SessionRouteMap: View {
         }
     }
 
+    /// Framed on the route by hand: the automatic camera frames nothing on a
+    /// small map inside a scroll view (see `RouteLine.camera(fitting:)`).
+    @State private var position: MapCameraPosition = .automatic
+
+    /// What the camera follows: how many points the route has, and where
+    /// its last one is.
+    private var extent: [Double] {
+        let last = strokes.last?.coordinates.last
+        return [Double(strokes.reduce(0) { $0 + $1.coordinates.count }), last?.latitude ?? 0, last?.longitude ?? 0]
+    }
+
+    /// Follows the route as it grows, until the map is moved by hand: from
+    /// then on the camera is the user's.
+    private func frame() {
+        guard !position.positionedByUser else { return }
+        position = RouteLine.camera(fitting: strokes.flatMap(\.coordinates))
+    }
+
     private var map: some View {
-        Map(initialPosition: .automatic) {
+        Map(position: $position) {
             RouteLine(strokes: strokes, startLabel: String(localized: "Départ"), changes: changes)
             if let last = strokes.last?.coordinates.last {
                 Annotation("Position", coordinate: last) {
@@ -86,6 +104,7 @@ struct SessionRouteMap: View {
                 }
             }
         }
+        .onChange(of: extent, initial: true, frame)
     }
 
     private var emptyState: some View {
