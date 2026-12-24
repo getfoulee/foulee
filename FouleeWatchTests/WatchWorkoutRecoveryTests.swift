@@ -144,6 +144,105 @@ struct WatchWorkoutRecoveryTests {
         #expect(stub.recoverCalls == 1)
         #expect(stub.mirrorOffers == 1)
     }
+
+    @Test("A start asked during a recovery waits for it, and starts nothing beside the session picked up (#1554)")
+    func startDuringRecoveryStartsNothing() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let store = stub.makeStore()
+        var recorded: [SessionActivity] = []
+        store.recordsStart = { activity, _ in recorded.append(activity) }
+        var start: Task<Void, Never>?
+        // The start arrives while Santé is still looking for the session.
+        stub.recoverHold = {
+            start = Task { await store.start(.plain(.walking)) }
+            while !store.isStarting { await Task.yield() }
+        }
+
+        await store.recover()
+        await start?.value
+
+        #expect(stub.startCalls == 0)
+        #expect(recorded.isEmpty)
+        #expect(store.isStarting == false)
+        #expect(metrics(of: store)?.activity == .running)
+    }
+
+    @Test("A start asked during a recovery that finds nothing starts after it (#1554)")
+    func startDuringEmptyRecoveryStarts() async {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        var start: Task<Void, Never>?
+        var startsBeforeTheAnswer: Int?
+        stub.recoverHold = {
+            start = Task { await store.start(.plain(.walking)) }
+            while !store.isStarting { await Task.yield() }
+            startsBeforeTheAnswer = stub.startCalls
+        }
+
+        await store.recover()
+        await start?.value
+
+        #expect(startsBeforeTheAnswer == 0)
+        #expect(stub.startCalls == 1)
+        #expect(metrics(of: store)?.activity == .walking)
+    }
+
+    @Test("A launch signal during a start recovers nothing beside it (#1554)")
+    func recoveryDuringStartIsDropped() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+        // The signal arrives while Santé is asked for its authorization.
+        stub.authHold = { await store.recover() }
+
+        await store.start(.plain(.walking))
+
+        #expect(stub.recoverCalls == 0)
+        #expect(stub.startCalls == 1)
+        #expect(metrics(of: store)?.activity == .walking)
+    }
+
+    @Test("A session that appeared while Santé was asked is not started over (#1554)")
+    func stateIsReadAgainAfterAuthorization() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let store = stub.makeStore()
+        // Not through `start(_:)`, whose flag would hold the recovery back.
+        stub.authHold = { await store.recover() }
+
+        await store.start(activity: .walking)
+
+        #expect(stub.recoverCalls == 1)
+        #expect(stub.startCalls == 0)
+        #expect(metrics(of: store)?.activity == .running)
+    }
+
+    @Test("A launch signal during a recovery waits for it")
+    func secondSignalJoinsTheRecovery() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .walking, startedAt: stub.clock.now, elapsed: 0)
+        let store = stub.makeStore()
+        var second: Task<Void, Never>?
+        var asked = false
+        var activeWhenJoined: Bool?
+        stub.recoverHold = {
+            second = Task {
+                asked = true
+                await store.recover()
+                activeWhenJoined = store.state != .idle
+            }
+            while !asked { await Task.yield() }
+        }
+
+        await store.recover()
+        await second?.value
+
+        #expect(stub.recoverCalls == 1)
+        #expect(activeWhenJoined == true)
+    }
 }
 
 private extension WatchWorkoutStore {

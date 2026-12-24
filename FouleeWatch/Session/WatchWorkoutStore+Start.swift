@@ -24,11 +24,14 @@ nonisolated enum WatchStartRequest: Sendable {
 extension WatchWorkoutStore {
     /// The one way the watch's screens start a session (#1073). A second
     /// request while the first is still asking Santé is dropped: two taps
-    /// would otherwise open two sessions.
+    /// would otherwise open two sessions. A request during a recovery waits
+    /// for it, and is dropped when a session was picked up (#1554).
     func start(_ request: WatchStartRequest) async {
         guard case .idle = state, !isStarting else { return }
         isStarting = true
         defer { isStarting = false }
+        await recoveryEnded()
+        guard case .idle = state else { return }
         // It becomes the one « Démarrer » starts next (#743).
         recordsStart(request.activity, date.now)
         switch request {
