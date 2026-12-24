@@ -20,15 +20,23 @@ nonisolated extension NotificationsClient {
                 let existing = await center.pendingNotificationRequests()
                 let toRemove = existing
                     .map(\.identifier)
-                    .filter { $0.hasPrefix("foulee.walk.reminder.") }
+                    .filter { $0.hasPrefix(OutingReminder.identifierPrefix) }
                 center.removePendingNotificationRequests(withIdentifiers: toRemove)
 
                 for reminder in reminders {
                     try await center.add(outingRequest(for: reminder))
                 }
             },
-            scheduleOutingReminder: { reminder in
-                try await center.add(outingRequest(for: reminder))
+            replaceOutingRemindersOfWeekday: { weekday, reminders in
+                let existing = await center.pendingNotificationRequests()
+                let toRemove = existing
+                    .map(\.identifier)
+                    .filter { $0.hasPrefix(OutingReminder.identifierPrefix(for: weekday)) }
+                center.removePendingNotificationRequests(withIdentifiers: toRemove)
+
+                for reminder in reminders {
+                    try await center.add(outingRequest(for: reminder))
+                }
             },
             scheduleSnooze: { interval in
                 let content = UNMutableNotificationContent()
@@ -50,29 +58,25 @@ nonisolated extension NotificationsClient {
             configureHydrationCategory: { snoozeMinutes in
                 center.setNotificationCategories([HydrationNotificationCategory.make(snoozeMinutes: snoozeMinutes)])
             },
-            replaceHydrationReminders: { times in
+            replaceHydrationReminders: { plan, today in
                 let existing = await center.pendingNotificationRequests()
                 let toRemove = existing
                     .map(\.identifier)
                     .filter { $0.hasPrefix(HydrationNotification.reminderPrefix) }
                 center.removePendingNotificationRequests(withIdentifiers: toRemove)
 
-                for time in times {
+                for reminder in plan.requests {
                     let content = UNMutableNotificationContent()
                     content.title = HydrationNotification.title
                     content.body = HydrationNotification.body
                     content.sound = .default
                     content.categoryIdentifier = HydrationNotification.category
 
-                    var components = DateComponents()
-                    components.hour = time.hour
-                    components.minute = time.minute
-                    let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-                    let request = UNNotificationRequest(
-                        identifier: "\(HydrationNotification.reminderPrefix)\(time.rawMinutes)",
-                        content: content,
-                        trigger: trigger
+                    let trigger = UNCalendarNotificationTrigger(
+                        dateMatching: reminder.dateComponents(today: today),
+                        repeats: reminder.repeats
                     )
+                    let request = UNNotificationRequest(identifier: reminder.identifier, content: content, trigger: trigger)
                     try await center.add(request)
                 }
             },

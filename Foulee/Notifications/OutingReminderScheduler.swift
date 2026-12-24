@@ -51,10 +51,15 @@ struct OutingReminderScheduler {
             }
     }
 
+    /// How many weeks a moved evening reminder is dated for. iOS has no
+    /// weekly repeat that starts next week, so the day keeps its reminder
+    /// that long without a sync; the next sync makes it weekly again.
+    nonisolated static let movedWeeks = 4
+
     /// The evening reminders (#932), one weekly repeat per active day. Once
-    /// today's goal is reached before the reminder's hour, today's becomes a
-    /// one-off on the same weekday next week: it never reaches someone who has
-    /// already moved, and the next sync makes it weekly again.
+    /// today's goal is reached before the reminder's hour, today's becomes
+    /// one-offs on the same weekday of the coming weeks: it never reaches
+    /// someone who has already moved.
     nonisolated static func eveningReminders(
         days: Set<Weekday>,
         at time: TimeOfDay,
@@ -62,22 +67,26 @@ struct OutingReminderScheduler {
         now: Date,
         calendar: Calendar = .current
     ) -> [OutingReminder] {
-        days.sorted(by: { $0.rawValue < $1.rawValue }).map { day in
-            var reminder = OutingReminder(weekday: day, time: time, kind: .evening)
-            if goalReachedToday, day.calendarWeekday == calendar.component(.weekday, from: now) {
-                reminder.onlyOn = nextWeek(skipping: time, now: now, calendar: calendar)
+        days.sorted(by: { $0.rawValue < $1.rawValue }).flatMap { day -> [OutingReminder] in
+            let weekly = OutingReminder(weekday: day, time: time, kind: .evening)
+            guard goalReachedToday, day.calendarWeekday == calendar.component(.weekday, from: now) else { return [weekly] }
+            let moved = comingWeeks(skipping: time, now: now, calendar: calendar).map { date in
+                var reminder = weekly
+                reminder.onlyOn = date
+                return reminder
             }
-            return reminder
+            return moved.isEmpty ? [weekly] : moved
         }
     }
 
-    /// The same weekday next week, or `nil` when today's reminder has already
-    /// gone: then the weekly repeat is the next one anyway.
-    nonisolated static func nextWeek(skipping time: TimeOfDay, now: Date, calendar: Calendar) -> DateComponents? {
-        guard TimeOfDay(date: now, calendar: calendar) < time,
-              let day = calendar.date(byAdding: .day, value: 7, to: now)
-        else { return nil }
-        return calendar.dateComponents([.year, .month, .day], from: day)
+    /// The same weekday of the `movedWeeks` coming weeks, or none when
+    /// today's reminder has already gone: then the weekly repeat is the next
+    /// one anyway.
+    nonisolated static func comingWeeks(skipping time: TimeOfDay, now: Date, calendar: Calendar) -> [DateComponents] {
+        guard TimeOfDay(date: now, calendar: calendar) < time else { return [] }
+        return (1...movedWeeks)
+            .compactMap { calendar.date(byAdding: .day, value: 7 * $0, to: now) }
+            .map { calendar.dateComponents([.year, .month, .day], from: $0) }
     }
 
     /// Whether the shared snapshot says today's goal is reached — what the
@@ -133,31 +142,31 @@ struct OutingReminderScheduler {
 }
 
 /// A Health wake that finds today's goal reached moves today's evening
-/// reminder to next week (#932), so it never reaches someone who has already
-/// moved — even with the app closed all day. Once a day at most: the hourly
-/// wakes would otherwise re-add the same request each time.
+/// reminder to the coming weeks (#932), so it never reaches someone who has
+/// already moved, even with the app closed all day. Once a day at most: the
+/// hourly wakes would otherwise replace the same requests each time.
 ///
 /// `nonisolated`: runs from the HealthKit background wakes, which read the
 /// preferences straight from the defaults (`UserPreferences` is main-actor).
 nonisolated enum EveningReminderSkip {
     private static let skippedDayKey = "reminders.eveningSkippedAt"
 
-    /// The one-off that replaces today's evening reminder, or `nil` when
+    /// The one-offs that replace today's evening reminder, or none when
     /// there is nothing to move: no evening reminder, a rest day, the goal
     /// not reached, or today's reminder already gone.
-    static func reminder(
+    static func reminders(
         minutes: Int,
         goal: Int,
         days: Set<Weekday>,
         time: TimeOfDay?,
         now: Date,
         calendar: Calendar = .current
-    ) -> OutingReminder? {
-        guard let time, minutes >= goal else { return nil }
+    ) -> [OutingReminder] {
+        guard let time, minutes >= goal else { return [] }
         let today = days.filter { $0.calendarWeekday == calendar.component(.weekday, from: now) }
         return OutingReminderScheduler
             .eveningReminders(days: today, at: time, goalReachedToday: true, now: now, calendar: calendar)
-            .first { $0.onlyOn != nil }
+            .filter { $0.onlyOn != nil }
     }
 
     static func run(minutes: Int, now: Date, defaults: UserDefaults) async {
@@ -165,16 +174,17 @@ nonisolated enum EveningReminderSkip {
         let stamp = defaults.double(forKey: skippedDayKey)
         if stamp > 0, Calendar.current.isDate(Date(timeIntervalSince1970: stamp), inSameDayAs: now) { return }
         let preferences = BackgroundStreakRefresh.preferences(defaults: defaults)
-        guard let reminder = reminder(
+        let moved = reminders(
             minutes: minutes,
             goal: preferences.goalMinutes,
             days: preferences.activeDays,
             time: UserPreferences.eveningReminderTime(ifOnIn: defaults),
             now: now
-        ) else { return }
-        // Marked only once the request is in: a refused add is retried on the
-        // next wake.
-        guard (try? await notifications.scheduleOutingReminder(reminder)) != nil else { return }
+        )
+        guard let weekday = moved.first?.weekday else { return }
+        // Marked only once the requests are in: a refused add is retried on
+        // the next wake.
+        guard (try? await notifications.replaceOutingRemindersOfWeekday(weekday, moved)) != nil else { return }
         defaults.set(now.timeIntervalSince1970, forKey: skippedDayKey)
     }
 }

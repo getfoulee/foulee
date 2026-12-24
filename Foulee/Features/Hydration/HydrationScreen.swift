@@ -38,6 +38,9 @@ struct HydrationScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     SheetHeader(eyebrow: "Hydratation", title: "Aujourd'hui")
                     HydrationTodayHero(intakeML: store.intakeML, goalML: goalML, pace: pace)
+                    // Above the amounts it explains: the home's own notice
+                    // is under the sheet.
+                    HydrationWriteNotice(store: store)
                     servings
                     GlassSection("Verre par verre") {
                         HydrationTimeline(samples: detail.samples) { glass in
@@ -86,9 +89,10 @@ struct HydrationScreen: View {
         }
         .presentationBackground { SheetBackground() }
         .sensoryFeedback(.increase, trigger: store.intakeML)
-        // Any change to the day's water — a glass here, one from the watch, an
-        // undone one — redraws the timeline and today's ring.
-        .task(id: store.intakeML) { await detail.load(goalML: goalML) }
+        // Any change to the day's water, a glass here, one from the watch or an
+        // undone one, redraws the timeline and today's ring. So does a goal
+        // changed in « Régler »: the week's rings are drawn against it.
+        .task(id: [store.intakeML, goalML]) { await detail.load(goalML: goalML) }
     }
 
     /// The goal, the glass and the reminders, a tap away from the water: the

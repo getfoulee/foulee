@@ -12,7 +12,8 @@ nonisolated struct OutingReminder: Equatable, Sendable {
     var kind: Kind = .beforeSlot
     /// Set when the reminder is a one-off on that day rather than a weekly
     /// repeat: the evening reminder of a day whose goal is already reached
-    /// skips to the same weekday next week (#932).
+    /// skips today and comes back on the same weekday of the coming weeks
+    /// (#932).
     var onlyOn: DateComponents?
 
     /// What the reminder precedes.
@@ -23,10 +24,22 @@ nonisolated struct OutingReminder: Equatable, Sendable {
         case evening
     }
 
-    /// One per weekday whatever the kind, so a reschedule always replaces the
-    /// request it supersedes.
+    /// Every outing reminder's identifier starts with this.
+    static let identifierPrefix = "foulee.walk.reminder."
+
+    /// What the identifiers of a weekday's reminders start with, the weekly
+    /// repeat and the one-offs alike: a weekday is one digit.
+    static func identifierPrefix(for weekday: Weekday) -> String {
+        "\(identifierPrefix)\(weekday.rawValue)"
+    }
+
+    /// One per weekday for the weekly repeat whatever the kind, so a
+    /// reschedule always replaces the request it supersedes; one per day for
+    /// the one-offs.
     var identifier: String {
-        "foulee.walk.reminder.\(weekday.rawValue)"
+        let weekly = Self.identifierPrefix(for: weekday)
+        guard let onlyOn, let year = onlyOn.year, let month = onlyOn.month, let day = onlyOn.day else { return weekly }
+        return "\(weekly).\(year)-\(month)-\(day)"
     }
 
     /// No activity and no time of day (#222): one body has to serve marche,
@@ -55,11 +68,11 @@ nonisolated struct NotificationsClient: Sendable {
 
     var replaceOutingReminders: @Sendable (_ reminders: [OutingReminder]) async throws -> Void
 
-    /// Add or replace one outing reminder, leaving the others: the evening
-    /// reminder a background wake moves to next week once the goal is
-    /// reached (#932).
-    var scheduleOutingReminder: @Sendable (_ reminder: OutingReminder) async throws -> Void
-        = { _ in }
+    /// Replace one weekday's outing reminders, leaving the other days': the
+    /// evening reminder a background wake moves to the coming weeks once the
+    /// goal is reached (#932).
+    var replaceOutingRemindersOfWeekday: @Sendable (_ weekday: Weekday, _ reminders: [OutingReminder]) async throws -> Void
+        = { _, _ in }
 
     /// One-shot reminder fired after `interval` seconds, independent of
     /// the recurring weekly schedule. Used by the bell "snooze" menu so
@@ -73,10 +86,10 @@ nonisolated struct NotificationsClient: Sendable {
     var configureHydrationCategory: @Sendable (_ snoozeMinutes: Int) async -> Void
         = { _ in }
 
-    /// Replace the recurring hydration reminders with one daily-repeating
-    /// notification per time slot. An empty array wipes them.
-    var replaceHydrationReminders: @Sendable (_ times: [TimeOfDay]) async throws -> Void
-        = { _ in }
+    /// Replace the pending hydration reminders with the plan's requests,
+    /// `today` being the day the plan was made on. An empty plan wipes them.
+    var replaceHydrationReminders: @Sendable (_ plan: HydrationReminderPlan, _ today: Date) async throws -> Void
+        = { _, _ in }
 
     /// One-shot hydration reminder fired after `interval` seconds — the
     /// "Rappelle-moi" notification action.
