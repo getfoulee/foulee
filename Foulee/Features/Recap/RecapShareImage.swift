@@ -5,7 +5,7 @@ import SwiftUI
 /// The two shapes a shared Bilan comes in (issue #410).
 enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
     /// 4:5 — Messages, WhatsApp, a feed post.
-    case square
+    case portrait
     /// 9:16 — a story, full screen.
     case story
 
@@ -13,7 +13,7 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .square: String(localized: "Carré")
+        case .portrait: String(localized: "Portrait")
         case .story: String(localized: "Format story")
         }
     }
@@ -21,7 +21,7 @@ enum RecapShareFormat: String, CaseIterable, Identifiable, Sendable {
     /// In points; rendered at ×3, so 1080 × 1350 and 1080 × 1920 pixels.
     var size: CGSize {
         switch self {
-        case .square: CGSize(width: 360, height: 450)
+        case .portrait: CGSize(width: 360, height: 450)
         case .story: CGSize(width: 360, height: 640)
         }
     }
@@ -69,7 +69,7 @@ struct RecapShareImage: View {
     }
 
     /// Between the blocks. DM Sans's lines stand taller than the system
-    /// face's (#1440): the square, with a month of five or six weeks, needs
+    /// face's (#1440): the portrait, with a month of five or six weeks, needs
     /// the room.
     private var gap: CGFloat { format.isStory ? 14 : 10 }
 
@@ -137,7 +137,7 @@ struct RecapShareImage: View {
     }
 
     /// The best day on the signature's line, which it left empty: a line of
-    /// its own pushed a month's square past its frame in DM Sans (#1440).
+    /// its own pushed a month's portrait past its frame in DM Sans (#1440).
     private var footer: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if let bestDay = card.bestDay {
