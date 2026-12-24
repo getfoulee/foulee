@@ -25,6 +25,14 @@ struct DegradedStateTests {
         #expect(DegradedState.Remedy.openHealth.title == "Ouvrir Santé")
     }
 
+    @Test("A permission request is answered only once the system has decided")
+    func answers() {
+        #expect(Access.notDetermined.answer == nil)
+        #expect(Access.granted.answer == true)
+        #expect(Access.denied.answer == false)
+        #expect(Access.unknown.answer == false)
+    }
+
     @Test("Only refused permissions are listed, most limiting first")
     func permissions() {
         #expect(DegradedState.permissions(location: .granted, motion: .granted, waterWriteDenied: false).isEmpty)

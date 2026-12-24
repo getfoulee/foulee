@@ -13,6 +13,9 @@ nonisolated struct LocationClient: Sendable {
     /// What iOS allows, for the messages that explain a missing route or
     /// forecast (issue #611). Granted by default so a double says nothing.
     var access: @Sendable () async -> Access = { .granted }
+    /// Lets the GPS go while the outing is paused by hand, and takes it back
+    /// at the resume. Nothing by default, so a double has no GPS to manage.
+    var setRoutePaused: @Sendable (_ paused: Bool) async -> Void = { _ in }
 }
 
 nonisolated extension LocationClient: DependencyKey {

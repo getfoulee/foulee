@@ -33,13 +33,26 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
     private var streamID: UUID?
     private var acceptedFixes = 0
     private var rejectedFixes = 0
+    /// The outing is paused by hand: the GPS is let go and no fix is kept.
+    private var isPaused = false
+
+    /// Metres between two fixes of a route: enough fidelity for a walk path.
+    private static let recordingDistanceFilter: CLLocationDistance = 8
+    /// Metres between two fixes during a pause: nobody reads them.
+    private static let pausedDistanceFilter: CLLocationDistance = 1000
 
     override private init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
-        manager.distanceFilter = 8 // metres — enough fidelity for a walk path
+        manager.distanceFilter = Self.recordingDistanceFilter
         manager.activityType = .fitness
+        #if os(iOS)
+        // With `.fitness`, iOS may suspend the updates of a phone that stands
+        // still and resume them only after a large move: a ride's distance is
+        // summed along the route, and the stretch in between would count 0.
+        manager.pausesLocationUpdatesAutomatically = false
+        #endif
     }
 
     /// Whether `location` is precise enough to belong on a route. A negative
@@ -59,6 +72,16 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
             authContinuation = continuation
             manager.requestWhenInUseAuthorization()
         }
+    }
+
+    /// Lowers what the route costs while the outing is paused by hand, and
+    /// restores it at the resume. The manager keeps updating, at an accuracy
+    /// the cell network answers without the GPS chip, so the same stream goes
+    /// on; the fixes of a pause are dropped, neither kept nor counted.
+    public func setPaused(_ paused: Bool) {
+        isPaused = paused
+        manager.desiredAccuracy = paused ? kCLLocationAccuracyThreeKilometers : kCLLocationAccuracyBest
+        manager.distanceFilter = paused ? Self.pausedDistanceFilter : Self.recordingDistanceFilter
     }
 
     /// Stream usable fixes until the consumer stops iterating. Starting a new
@@ -87,6 +110,8 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
         manager.stopUpdatingLocation()
         continuation = nil
         streamID = nil
+        // An outing stopped while paused leaves the next one at full accuracy.
+        setPaused(false)
         // The one line that says, after an outing, whether the stream held —
         // the question no simulator answers for a wrist that went dark.
         FouleeLog.route.notice(
@@ -95,7 +120,10 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        let granted = manager.authorizationStatus.allowsLocation
+        // CoreLocation also calls this when the manager is created, and when
+        // the request is raised, before the user has answered: the request
+        // keeps waiting, so the outing's clock does not start under the alert.
+        guard let granted = manager.authorizationStatus.access.answer else { return }
         Task { @MainActor in
             authContinuation?.resume(returning: granted)
             authContinuation = nil
@@ -111,6 +139,7 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
         let usable = locations.filter(Self.isUsable)
         let rejected = locations.count - usable.count
         Task { @MainActor in
+            guard !isPaused else { return }
             acceptedFixes += usable.count
             rejectedFixes += rejected
             for location in usable { continuation?.yield(location) }

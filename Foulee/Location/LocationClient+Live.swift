@@ -81,6 +81,7 @@ nonisolated extension LocationClient {
                 continuation.onTermination = { _ in forwarding.cancel() }
             }
         },
-        access: { await LocationBridge.shared.access }
+        access: { await LocationBridge.shared.access },
+        setRoutePaused: { await RouteRecorder.shared.setPaused($0) }
     )
 }

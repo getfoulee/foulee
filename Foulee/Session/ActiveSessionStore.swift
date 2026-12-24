@@ -176,6 +176,7 @@ final class ActiveSessionStore {
         // Told before the first `await`, so in the order the phases change (#784).
         tellLiveActivity(session: session, isPaused: true)
         announce(SpokenCue.paused())
+        if routeTask != nil { await location.setRoutePaused(true) }
         await sessionOpening?.value
         await workoutSession.pause()
     }
@@ -190,6 +191,7 @@ final class ActiveSessionStore {
         tellLiveActivity(session: session, isPaused: false)
         announce(SpokenCue.resumed())
         Task {
+            if self.routeTask != nil { await self.location.setRoutePaused(false) }
             await self.sessionOpening?.value
             await self.workoutSession.resume()
         }
@@ -345,6 +347,9 @@ final class ActiveSessionStore {
         return Task {
             self.degradedStates = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
             for await coordinate in updates {
+                // A pause is not part of the route: where the phone went
+                // meanwhile is neither drawn nor counted.
+                guard case .active = self.state else { continue }
                 self.route.append(coordinate)
                 // Set only when it moves: each write redraws the screen.
                 if case .active(let session) = self.state, self.lastFixElapsed != session.elapsed {
@@ -410,6 +415,7 @@ extension ActiveSessionStore {
         OutingPauseControl.shared.register(self)
         if recovered.isPaused {
             state = .paused(session)
+            if routeTask != nil { await location.setRoutePaused(true) }
         } else {
             state = .active(session)
             beginSegment()
