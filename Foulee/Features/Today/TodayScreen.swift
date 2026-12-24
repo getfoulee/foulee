@@ -12,8 +12,9 @@ struct TodayScreen: View {
     @State private var store = TodayStore()
     @State private var hydration = HydrationStore()
     @State private var isWalking = false
-    /// An outing iOS kept running while the app was gone (#729), reopened.
-    @State private var recoveredWalk: ActiveSessionStore?
+    /// The outing on the session screen: one started here, or one iOS kept
+    /// running while the app was gone (#729), reopened.
+    @State private var walk: ActiveSessionStore?
     /// « Voir le détail » at the end of an outing (#1212): opened once the
     /// session screen is gone, as a sheet cannot rise from a closing cover.
     @State private var outingDetail: OutingDetailRequest?
@@ -129,12 +130,11 @@ struct TodayScreen: View {
             .mirroredWalkCover(
                 store: mirroredSession,
                 isPresented: $isShowingMirroredWalk,
-                isWalking: $isWalking,
-                scheme: preferredScheme
+                isWalking: isWalking,
+                scheme: preferredScheme,
+                handOver: { Task { await handWalkOverToWatch() } }
             )
-            .fullScreenCover(isPresented: $isWalking, onDismiss: {
-                (openedOuting, outingDetail) = (outingDetail, nil)
-            }, content: { walkScreen })
+            .fullScreenCover(isPresented: $isWalking, onDismiss: walkScreenClosed, content: { walkScreen })
             .sheet(item: $selectedMetric, onDismiss: statsDismissed, content: statsSheet)
             .sheet(isPresented: $isChoosingSport, onDismiss: startPickedSport) {
                 SportPickerSheet(
@@ -337,6 +337,7 @@ private extension TodayScreen {
         // Capture today's totals now so the post-walk overlay lands on the
         // right baseline (see TodayStore.registerFinishedWalk).
         store.walkWillStart()
+        walk = ActiveSessionStore()
         isWalking = true
     }
 
@@ -378,14 +379,14 @@ private extension TodayScreen {
         Task { await mirroredSession.startOnWatch(activity) }
     }
 
-    /// The session screen, on a fresh store or on one that took back an
-    /// outing the app had lost (#729).
+    /// The session screen, on the store of the outing started here or of the
+    /// one the app had lost and took back (#729).
     var walkScreen: some View {
         ActiveSessionScreen(
             minutesGoal: store.minutesGoal,
             // Resolved by the store at the tap (#223, #743), reachable from a test.
             activity: startingActivity,
-            store: recoveredWalk ?? ActiveSessionStore(),
+            store: walk ?? ActiveSessionStore(),
             goalDay: store.walkGoalDay,
             onDismiss: finishWalk,
             // This outing's detail, once Santé has it (#1212, #1312).
@@ -397,7 +398,7 @@ private extension TodayScreen {
             // Cancelled in its first seconds (#916): close, register nothing.
             onCancel: {
                 isWalking = false
-                recoveredWalk = nil
+                walk = nil
             },
             // Applied by the screen, which draws the outing under way dark.
             colorScheme: preferredScheme
@@ -406,7 +407,7 @@ private extension TodayScreen {
 
     func finishWalk(_ session: SessionRecord) {
         isWalking = false
-        recoveredWalk = nil
+        walk = nil
         Task {
             await store.registerFinishedWalk(session)
             review.recordOuting()
@@ -417,8 +418,34 @@ private extension TodayScreen {
     /// after the app was killed (#729), rather than on a home that ignores it.
     func reopenRecoveredWalk() async {
         guard !isWalking, let walk = await ActiveSessionStore.recovered(minutesGoal: store.minutesGoal) else { return }
-        recoveredWalk = walk
+        self.walk = walk
         isWalking = true
+    }
+
+    /// The watch started a session during the phone's outing (#1552): the
+    /// outing is stopped and saved before its screen closes. A save Santé
+    /// refused keeps the end screen, where « Réessayer » still holds it.
+    func handWalkOverToWatch() async {
+        switch await walk?.handOverToWatch() {
+        case .saved(let session)?:
+            finishWalk(session)
+        case .nothingToSave?, nil:
+            isWalking = false
+            walk = nil
+        case .kept?:
+            break
+        }
+    }
+
+    /// The session screen is gone: the watch's session takes its place when
+    /// the wrist records one (#1552), the outing's detail otherwise (#1212).
+    func walkScreenClosed() {
+        guard mirroredSession.isMirroring else {
+            (openedOuting, outingDetail) = (outingDetail, nil)
+            return
+        }
+        outingDetail = nil
+        isShowingMirroredWalk = true
     }
 }
 
