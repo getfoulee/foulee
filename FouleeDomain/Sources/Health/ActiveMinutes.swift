@@ -15,8 +15,11 @@ import Foundation
 /// - Overlapping sessions are unioned before counting, never summed: the same
 ///   walk written by both Garmin Connect and the Apple Watch is one walk, and
 ///   adding both would invent minutes the clock never had (issue #183).
-/// - A session belongs to the calendar day it starts on (simple and
-///   deterministic — a walk crossing midnight credits the day it began).
+/// - A session is cut at midnight: each calendar day is credited the clock
+///   the session covers on that day. A run from 23:40 to 00:30 is 20 minutes
+///   on the first day and 30 on the second. Credited whole to the day it
+///   began, the run would sit beside the second day's own Apple minutes: 80
+///   minutes for 50, and a streak validated twice.
 /// - Day value = `max(appleMinutes, workoutMinutes)`, never a sum: a hybrid
 ///   Apple Watch + Garmin user's workout is already counted inside
 ///   `appleExerciseTime`, so adding the two would double-count.
@@ -89,9 +92,9 @@ nonisolated public enum ActiveMinutes {
     }
 
     /// Whole workout minutes per day (keyed by the day's start), every
-    /// activity type included, each session attributed to the day its span
-    /// starts on (simple and deterministic — a walk crossing midnight credits
-    /// the day it began).
+    /// activity type included, each session **clipped** to the days it spans:
+    /// a run from 23:40 to 00:30 credits 20 minutes to the first day and 30
+    /// to the second, as `workoutMinutesByHour` does hour by hour.
     ///
     /// Overlapping sessions are unioned before counting, never summed: a
     /// hybrid Apple Watch + Garmin user has the same walk written twice, and
@@ -102,20 +105,14 @@ nonisolated public enum ActiveMinutes {
         _ workouts: [WorkoutInterval],
         calendar: Calendar = .current
     ) -> [Date: Int] {
-        var secondsByDay: [Date: TimeInterval] = [:]
-        for span in unionedSpans(workouts) {
-            let day = calendar.startOfDay(for: span.lowerBound)
-            secondsByDay[day, default: 0] += span.upperBound.timeIntervalSince(span.lowerBound)
-        }
-        return secondsByDay.mapValues { Int($0 / 60) }
+        secondsByBucket(workouts, of: .day, calendar: calendar).mapValues { Int($0 / 60) }
     }
 
     /// Whole workout minutes per hour bucket (keyed by the hour's start),
     /// each workout **clipped** to the hours it actually spans: a session
     /// from 10:50 to 11:20 credits 10 minutes to the 10 o'clock hour and 20
-    /// to the 11 o'clock one. Unlike the daily attribution (which credits the
-    /// whole session to its start day), the hourly chart is a shape — putting
-    /// 30 minutes into a single bucket would draw a spike that never happened.
+    /// to the 11 o'clock one. Putting 30 minutes into a single bucket would
+    /// draw a spike that never happened.
     ///
     /// Overlapping sessions are unioned before clipping, not summed: a hybrid
     /// Apple Watch + Garmin user has the same walk written twice, and adding
@@ -124,19 +121,43 @@ nonisolated public enum ActiveMinutes {
         _ workouts: [WorkoutInterval],
         calendar: Calendar = .current
     ) -> [Date: Int] {
-        var secondsByHour: [Date: TimeInterval] = [:]
+        wholeMinutes(secondsByBucket(workouts, of: .hour, calendar: calendar))
+    }
+
+    /// The part of each session that falls inside `window`, sessions outside
+    /// it dropped. A read of today receives the session begun before midnight
+    /// whole; only its part after midnight belongs to today's curve.
+    public static func clipped(_ workouts: [WorkoutInterval], to window: Range<Date>) -> [WorkoutInterval] {
+        workouts.compactMap { workout in
+            guard let span = span(of: workout), overlap(span, window) else { return nil }
+            let start = max(span.lowerBound, window.lowerBound)
+            let end = min(span.upperBound, window.upperBound)
+            return WorkoutInterval(start: start, duration: end.timeIntervalSince(start))
+        }
+    }
+
+    /// Seconds of unioned workout clock per calendar bucket (`.day` or
+    /// `.hour`), keyed by the bucket's start. The bucket's end comes from the
+    /// calendar, so a 23 or 25 hour day is cut at its real midnight.
+    private static func secondsByBucket(
+        _ workouts: [WorkoutInterval],
+        of component: Calendar.Component,
+        calendar: Calendar
+    ) -> [Date: TimeInterval] {
+        var seconds: [Date: TimeInterval] = [:]
         for span in unionedSpans(workouts) {
-            var bucket = calendar.dateInterval(of: .hour, for: span.lowerBound)?.start ?? span.lowerBound
-            while bucket < span.upperBound {
-                let next = calendar.date(byAdding: .hour, value: 1, to: bucket)
-                    ?? bucket.addingTimeInterval(3_600)
-                guard next > bucket else { break }
-                let overlap = min(next, span.upperBound).timeIntervalSince(max(bucket, span.lowerBound))
-                if overlap > 0 { secondsByHour[bucket, default: 0] += overlap }
-                bucket = next
+            var cursor = span.lowerBound
+            while cursor < span.upperBound {
+                guard let bucket = calendar.dateInterval(of: component, for: cursor), bucket.end > cursor else {
+                    seconds[cursor, default: 0] += span.upperBound.timeIntervalSince(cursor)
+                    break
+                }
+                let end = min(bucket.end, span.upperBound)
+                seconds[bucket.start, default: 0] += end.timeIntervalSince(cursor)
+                cursor = end
             }
         }
-        return wholeMinutes(secondsByHour)
+        return seconds
     }
 
     /// Seconds per bucket → whole minutes, truncated on the *running* total so
@@ -182,10 +203,10 @@ nonisolated public enum ActiveMinutes {
     /// `unionedSpans` folds touching spans on top of this predicate (see there),
     /// and the résumé deliberately does not. That fold is invisible while both
     /// halves of a back-to-back pair fall on one day — it only shows across
-    /// midnight, where it decides which day is credited: 23:30→00:00 then
-    /// 00:00→00:30 is 60 minutes on the first day for the ring and two 30-minute
-    /// rows on two days for the résumé. Pre-dates #218 and is left alone there:
-    /// folding those rows would delete a session the user really did twice.
+    /// midnight, and not even there for the minutes: the ring cuts the folded
+    /// span at midnight, so 23:30→00:00 then 00:00→00:30 is 30 minutes on each
+    /// day, as the résumé's two rows say. Folding those rows would delete a
+    /// session the user really did twice.
     public static func overlap(_ lhs: Range<Date>, _ rhs: Range<Date>) -> Bool {
         lhs.lowerBound < rhs.upperBound && rhs.lowerBound < lhs.upperBound
     }

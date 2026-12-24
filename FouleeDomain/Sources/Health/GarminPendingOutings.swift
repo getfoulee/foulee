@@ -57,14 +57,16 @@ nonisolated public enum GarminPendingOutings {
         }
     }
 
-    /// The clock the outings cover, for the minute count of `window`: an
-    /// outing belongs to the window it starts in, as `ActiveMinutes` files a
-    /// workout under the day it starts.
+    /// The clock the outings cover, for the minute count of `window`: every
+    /// outing that covers part of the window, as `ActiveMinutes` credits each
+    /// day the part of a workout that falls on it.
     public static func intervals(
         _ pending: [GarminSessionSummary],
-        startingIn window: Range<Date>
+        overlapping window: Range<Date>
     ) -> [ActiveMinutes.WorkoutInterval] {
-        pending.filter { window.contains($0.startedAt) }.map(\.interval)
+        pending.map(\.interval).filter { interval in
+            ActiveMinutes.span(of: interval).map { ActiveMinutes.overlap($0, window) } ?? false
+        }
     }
 
     /// The outings of `window`, as the résumé lists a Santé workout.
