@@ -43,6 +43,27 @@ struct WatchPhoneSessionTests {
         #expect(sut.snapshot?.phase == .active)
     }
 
+    /// The iPhone sends the route when it grew, the figures every time
+    /// (#1585).
+    @Test("A state that comes without its route keeps the route held")
+    func routeIsKept() {
+        let route = [MirroredRoutePortion(activity: .running, coordinates: [
+            Coordinate(latitude: 48.85, longitude: 2.35), Coordinate(latitude: 48.86, longitude: 2.35)
+        ])]
+        let sut = session()
+        sut.receive(snapshot(sentAgo: 3, route: route), at: now)
+        var figures = snapshot()
+        figures.steps = 1_900
+        figures.keepsRoute = true
+        sut.receive(figures, at: now)
+        #expect(sut.snapshot?.steps == 1_900)
+        #expect(sut.snapshot?.route == route)
+
+        // A state with a route of its own replaces it.
+        sut.receive(snapshot(.paused, sentAgo: -1), at: now)
+        #expect(sut.snapshot?.route.isEmpty == true)
+    }
+
     @Test("No session from the phone clears what was shown")
     func noSessionClears() {
         let sut = session()

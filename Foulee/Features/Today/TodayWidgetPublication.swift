@@ -1,6 +1,5 @@
 import FouleeDomain
 import Foundation
-import WidgetKit
 
 /// What a refresh pass hands to the outside world — the app-group snapshot the
 /// widgets read, plus the payload for the Watch — and the per-leg rule that
@@ -34,7 +33,7 @@ nonisolated struct TodayWidgetPublication {
     /// the widgets take the hydration prefs and the mode from it, so the two
     /// surfaces switch together.
     ///
-    /// Per-leg discipline, same as `refreshSnapshotMetrics` on the background
+    /// Per-leg discipline, same as `HealthWakePass` on the background
     /// path: a leg nobody could read keeps the stored value instead of
     /// publishing a zero. Two legs feed a pass — the history behind the streak
     /// (issue #200) and today's metrics behind the counters (issue #201) — and
@@ -158,9 +157,11 @@ extension TodayWidgetPublication {
         // spent on figures that changed. The same figures read again are
         // still written, for their dates: a widget's next reload then says
         // « Il y a 2 min », not the age of the first read.
-        let isUnchanged = snapshot.isUnchanged(from: stored)
+        // Only the widgets that draw what changed (#1585), as in the
+        // background.
+        let changed = WidgetKind.drawing(changesFrom: stored, to: snapshot)
         SharedStore.write(snapshot)
-        if !isUnchanged { WidgetCenter.shared.reloadAllTimelines() }
+        reloadWidgets(ofKinds: changed)
         sendToWatch()
     }
 

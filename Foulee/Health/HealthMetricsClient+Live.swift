@@ -81,7 +81,7 @@ nonisolated extension HealthMetricsClient {
             garminStatus: {
                 await garminDetector.status(store: store)
             },
-            enableBackgroundDelivery: healthBackgroundDeliveryClosure(store: store)
+            enableBackgroundDelivery: HealthWakes.enableBackgroundDelivery(store: store)
         )
     }()
 }

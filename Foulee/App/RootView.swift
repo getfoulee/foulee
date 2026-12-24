@@ -85,8 +85,9 @@ struct RootView: View {
                 // misses this because it doesn't change on a day boundary.
                 // The others need it since #394: permission granted from
                 // Réglages, or in iOS Settings, changes no preference either,
-                // yet the schedule must follow. Every sync replaces its
-                // requests: idempotent.
+                // yet the schedule must follow. A sync whose plan and
+                // permission are those of the last one adds no request
+                // (`ReminderQueue`).
                 Task { await syncReminders() }
                 Task { await forgetDeletedWorkouts() }
             default:

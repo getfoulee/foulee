@@ -63,6 +63,15 @@ nonisolated public struct SessionAnnouncements: Codable, Equatable, Sendable {
         return outings.compactMap { announce($0, now: now) }
     }
 
+    /// Whether `workouts` hold an outing to announce, or one whose pending
+    /// notification is to be replaced, at `now`; the register is left as it
+    /// is. Asked of the last days' workouts before the months the
+    /// comparisons need are read (#1585).
+    public func hasNews(in workouts: [WorkoutSummary], now: Date) -> Bool {
+        var register = self
+        return !register.announce(workouts, now: now).isEmpty
+    }
+
     /// The angle the notification `id` should avoid: that of the outing
     /// announced before it. Its own, when it replaces itself, is not one.
     func angle(before id: UUID) -> SessionHighlight.Angle? {

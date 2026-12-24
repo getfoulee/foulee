@@ -3,8 +3,8 @@ import Foundation
 /// Should a Health background wake pay for a streak recompute — and the
 /// recompute itself.
 ///
-/// `refreshSnapshotMetrics` only overlays *today's* counters onto the shared
-/// snapshot and carries `streak` through untouched, so it holds whatever the
+/// A background pass (`HealthWakePass`) only overlays *today's* counters onto
+/// the shared snapshot and carries `streak` through untouched, so it holds whatever the
 /// last foreground pass computed. A Garmin user whose J-1 sessions land at J
 /// and who never opens the app keeps a pre-repair streak on the Série widget
 /// and the watch complication (issue #194).

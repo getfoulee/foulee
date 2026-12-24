@@ -89,6 +89,9 @@ nonisolated public enum HealthKitTodaySums {
     /// The five counters the rings and widgets draw, read concurrently so a
     /// widget provider or a background wake stays inside its time budget.
     ///
+    /// `only` reads the counters named and leaves the others nil, like a
+    /// read HealthKit refused: one query each, two for the minutes (#1585).
+    ///
     /// The minutes take the same max() as the app (see `ActiveMinutes`), so a
     /// Garmin-only user's minutes match the hero ring. Both legs must answer:
     /// merging a failed workout read as 0 would overwrite that user's merged
@@ -96,16 +99,26 @@ nonisolated public enum HealthKitTodaySums {
     /// outings Santé doesn't have yet, which only its process can read.
     public static func counters(
         store: HKHealthStore,
+        only wanted: Set<DayCounter> = Set(DayCounter.allCases),
         workoutMinutes: @escaping @Sendable (HKHealthStore) async throws -> Int = {
             try await HealthKitTodaySums.todayWorkoutMinutes(store: $0)
         }
     ) async -> Counters {
-        async let steps = sumIfAvailable(.steps, store: store)
-        async let minutes = sumIfAvailable(.minutes, store: store)
-        async let distanceKm = sumIfAvailable(.distance, store: store)
-        async let kcal = sumIfAvailable(.calories, store: store)
-        async let water = sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
-        async let workouts = try? workoutMinutes(store)
+        @Sendable func ifWanted<Value: Sendable>(
+            _ counter: DayCounter,
+            _ read: @Sendable () async -> Value?
+        ) async -> Value? {
+            guard wanted.contains(counter) else { return nil }
+            return await read()
+        }
+        async let steps = ifWanted(.steps) { await sumIfAvailable(.steps, store: store) }
+        async let minutes = ifWanted(.minutes) { await sumIfAvailable(.minutes, store: store) }
+        async let distanceKm = ifWanted(.distance) { await sumIfAvailable(.distance, store: store) }
+        async let kcal = ifWanted(.calories) { await sumIfAvailable(.calories, store: store) }
+        async let water = ifWanted(.water) {
+            await sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: store)
+        }
+        async let workouts = ifWanted(.minutes) { try? await workoutMinutes(store) }
         var counters = Counters()
         counters.steps = (await steps).map { Int($0) }
         if let minutes = await minutes, let workouts = await workouts {

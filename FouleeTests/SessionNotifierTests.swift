@@ -59,6 +59,37 @@ struct SessionNotifierTests {
         #expect(await run(defaults, workouts: [walk], minutesAfterEnd: 5).isEmpty)
     }
 
+    /// Six months of sessions are what the notice compares the outing with:
+    /// read only when there is one to announce (#1585).
+    @Test("Two days are read first, the months of the comparisons only for an outing to announce")
+    func readsTheMonthsOnlyForNews() async {
+        let defaults = cleanDefaults()
+        SessionNotifier.prepare(now: Self.start, defaults: defaults)
+        let walk = walk
+        let read = LockedRef<[Int]>([])
+        func changed(_ workouts: [WorkoutSummary], minutesAfterEnd: Double) async {
+            await withDependencies {
+                $0.healthWorkouts.recentWorkouts = { days in
+                    read.set(read.value + [days])
+                    return workouts
+                }
+                $0.notifications.scheduleSessionNotice = { _ in }
+            } operation: {
+                let now = Self.start.addingTimeInterval(2_880 + minutesAfterEnd * 60)
+                await SessionNotifier().outingsChanged(now: now, defaults: defaults, appGroup: nil)
+            }
+        }
+
+        await changed([], minutesAfterEnd: 0)
+        #expect(read.value == [HistoryPatch.days])
+        await changed([walk], minutesAfterEnd: 1)
+        #expect(read.value == [HistoryPatch.days, HistoryPatch.days, SessionNotifier.daysBack])
+        // Announced: read again, it is two days and no more.
+        await changed([walk], minutesAfterEnd: 5)
+        #expect(read.value.suffix(1) == [HistoryPatch.days])
+        #expect(read.value.count == 4)
+    }
+
     @Test("« Masquer les chiffres » keeps the distance and the duration out of the notification")
     func hiddenFigures() async {
         let defaults = cleanDefaults()

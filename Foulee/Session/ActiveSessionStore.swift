@@ -97,8 +97,8 @@ final class ActiveSessionStore {
     @Dependency(\.sessionNotifications) private var sessionNotifications
     @ObservationIgnored @Dependency(\.notifications) private var notifications
 
-    /// When the wrist was last told; paces `tellWatchIfDue`.
-    @ObservationIgnored var lastWatchUpdateAt: Date?
+    /// When the wrist was last told, and of how much of the route.
+    @ObservationIgnored var watchTelling = WatchTelling()
 
     @ObservationIgnored
     private var pedometerTask: Task<Void, Never>?
