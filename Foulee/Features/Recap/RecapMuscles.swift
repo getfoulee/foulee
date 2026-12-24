@@ -3,13 +3,10 @@ import FouleeDomain
 import SwiftUI
 
 /// The muscle groups the period's strength sets worked (#885): the sets of
-/// each, from what the watch sent. Absent without a set.
+/// each, from what the watch sent, counted by the store with the period.
+/// Absent without a set.
 struct RecapMuscles: View {
     let groups: [(group: StrengthMuscleGroup, sets: Int)]
-
-    init(period: DateInterval) {
-        groups = StrengthProgress.setsByMuscle(in: SessionDetailStore.all(), during: period)
-    }
 
     var body: some View {
         if let most = groups.first?.sets, most > 0 {

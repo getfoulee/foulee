@@ -44,7 +44,7 @@ struct OutingDetailScreen: View {
                     WorkoutDetailSheet(
                         summary: outing,
                         merging: store.mergeOptions(for: outing, onChange: onClose),
-                        onDeleted: { Task { await store.reload() } },
+                        onDeleted: { Task { await store.sessionsChanged() } },
                         onClose: onClose
                     )
                 } else if isMissing {
@@ -78,6 +78,7 @@ struct OutingDetailScreen: View {
     private func find() async {
         guard case .finished(let interval) = request else { return }
         let week = RecapPeriod.containing(interval.start, .week)
+        store.prepare(week)
         var reads = 0
         while true {
             switch OutingDay.step(toward: interval, in: store.content(for: week)?.outings, isRead: reads >= Self.reads) {

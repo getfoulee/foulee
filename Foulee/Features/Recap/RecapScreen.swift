@@ -110,6 +110,7 @@ struct RecapScreen: View {
                             .frame(minHeight: 44)
                         // Its place kept while the history is read (#914): a
                         // placeholder of the same height, so nothing below moves.
+                        // A read that failed leaves no outline waiting for it.
                         if let streak = store.streak {
                             RecapStreakBanner(streak: streak, sport: bannerSport, isYearShown: $isYearShown)
                             // The year doesn't page with the period: it stays put.
@@ -119,7 +120,7 @@ struct RecapScreen: View {
                             }
                             // Santé shares only part of the history (#1055).
                             if streak.isHistoryLimited { DegradedBanner(state: .historyLimited) }
-                        } else {
+                        } else if store.isLoading || store.lastError == nil {
                             RecapStreakBanner(streak: .placeholder)
                                 .redacted(reason: .placeholder)
                                 .accessibilityHidden(true)
@@ -134,6 +135,11 @@ struct RecapScreen: View {
                             later: period.later(at: date.now) != nil ? { page(by: 1) } : nil
                         )
 
+                        // The figures in place are the last read that worked:
+                        // say the one that did not, as the statistics do.
+                        if content != nil, let failure = store.lastError {
+                            FailureNoticeView(notice: failure)
+                        }
                         if let content {
                             // Keyed on the period, so paging replays the reveal and
                             // starts again from its own day.
@@ -141,12 +147,17 @@ struct RecapScreen: View {
                                 recap: content.recap,
                                 outings: content.outings,
                                 headlines: content.headlines,
+                                muscles: content.muscles,
                                 water: content.water,
                                 isInProgress: period.isInProgress(at: date.now)
                             )
                             .id(period)
                             .transition(reduceMotion ? .opacity : .push(from: arrival))
-                        } else if store.isLoading {
+                        } else if let failure = store.lastError, !store.isLoading {
+                            // A read that failed is not an empty period.
+                            FailureNoticeView(notice: failure, alignment: .center)
+                                .frame(maxWidth: .infinity, minHeight: 200)
+                        } else {
                             // A period's first read (#1318): its outline, not a lone spinner.
                             RecapSkeleton(recap: Recap.make(
                                 period: period,
@@ -154,8 +165,6 @@ struct RecapScreen: View {
                                 goalMinutes: goalMinutes,
                                 activeDays: activeDays
                             ))
-                        } else if let failure = store.lastError {
-                            FailureNoticeView(notice: failure)
                         }
                         // Once the read is in, not while a seeded or kept
                         // Bilan is refreshed underneath (#914): the link closes
@@ -182,7 +191,7 @@ struct RecapScreen: View {
                 WorkoutDetailSheet(
                     summary: outing,
                     merging: store.mergeOptions(for: outing) { path = [] },
-                    onDeleted: { Task { await reload() } }
+                    onDeleted: { Task { await store.sessionsChanged() } }
                 )
             }
         }
@@ -193,6 +202,7 @@ struct RecapScreen: View {
         .task {
             let wait = FluidityInterval("Recap data")
             store.seed(from: .home)
+            shown.values.forEach(store.prepare)
             await reload()
             hasRead = true
             wait.end()
@@ -234,6 +244,7 @@ struct RecapScreen: View {
             : period.later(at: now)
         guard let target else { return }
         arrival = step < 0 ? .leading : .trailing
+        store.prepare(target)
         withAnimation(reduceMotion ? nil : .snappy) { shown[kind] = target }
     }
 
@@ -269,6 +280,7 @@ private struct RecapContent: View {
     let recap: Recap
     let outings: [OutingDay]
     let headlines: [WorkoutSummary.ID: [SessionFigure]]
+    let muscles: [(group: StrengthMuscleGroup, sets: Int)]
     let water: RecapWater?
     /// Whether today falls in the period: its empty state says « pas encore ».
     let isInProgress: Bool
@@ -304,8 +316,6 @@ private struct RecapContent: View {
             RecapDaysView(recap: recap, selection: $selectedDay, isRevealed: isRevealed)
             if !isWeek { legend }
             Divider()
-            RecapPeriodTotals(totals: recap.totals)
-            Divider()
             if recap.isEmpty {
                 // Bars with nothing in them say nothing (#369): say what the
                 // period is waiting for instead.
@@ -331,7 +341,7 @@ private struct RecapContent: View {
                     }
                 }
                 RecapHighlights(recap: recap)
-                RecapMuscles(period: DateInterval(start: recap.period.start, end: recap.period.end))
+                RecapMuscles(groups: muscles)
             }
             if let water {
                 GlassSection("Hydratation") {
