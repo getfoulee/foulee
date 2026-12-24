@@ -16,16 +16,31 @@ extension WatchWorkoutStore {
     /// read back from its journal (#1015). The climb of the leg, measured by
     /// the app and lost with it, starts again from here.
     ///
-    /// No-op unless idle with a session to recover; never prompts.
+    /// No-op unless idle with a session to recover; never prompts. A second
+    /// call while the first is at work waits for it and recovers nothing more.
+    /// A start under way keeps the wrist (#1554): picked up beside it, the
+    /// session would be replaced by the new one with its builder left open.
     func recover() async {
-        guard case .idle = state, !isRecovering else { return }
+        if let recovery { return await recovery.value }
+        guard case .idle = state, !isStarting else { return }
         #if DEBUG
         // Capture mode (issue #239): nothing reaches HealthKit.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
         guard engine.isAvailable() else { return }
-        isRecovering = true
-        defer { isRecovering = false }
+        let pickUp = Task { await pickUpSession() }
+        recovery = pickUp
+        await pickUp.value
+        recovery = nil
+    }
+
+    /// Returns once no recovery is at work, so that what follows reads the
+    /// state it left (#1554).
+    func recoveryEnded() async {
+        await recovery?.value
+    }
+
+    private func pickUpSession() async {
         guard let recovered = await engine.recoverSession(self) else { return }
         var earlier: [WatchWorkoutSegment] = []
         if let leg = recovered.leg {

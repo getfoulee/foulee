@@ -37,8 +37,8 @@ final class WatchWorkoutStore: NSObject {
     /// a time, and the button says so.
     private(set) var isRetrying = false
     /// From launch until a session left running is picked up, or found absent
-    /// (issue #554): a second launch signal must not recover it twice.
-    @ObservationIgnored var isRecovering = false
+    /// (issue #554): a second launch signal joins it, and a start waits for it.
+    @ObservationIgnored var recovery: Task<Void, Never>?
 
     /// Internal for `WatchWorkoutStore+Recovery` (issue #554).
     @ObservationIgnored let engine: WorkoutEngine
@@ -198,7 +198,9 @@ final class WatchWorkoutStore: NSObject {
             try await engine.requestAuthorization(types.write, types.read)
             return true
         }
-        guard granted == true else { return }
+        // Santé gave the main actor back: a session picked up meanwhile stays
+        // the only one (#1554).
+        guard granted == true, case .idle = state else { return }
         await beginSession(activity: activity)
     }
 

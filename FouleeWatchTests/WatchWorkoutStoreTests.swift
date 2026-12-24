@@ -23,6 +23,8 @@ final class WorkoutHealthKitStub {
     var mirrorHold: (() async -> Void)?
     /// Awaited by the authorization request before it answers (#1322).
     var authHold: (() async -> Void)?
+    /// Awaited by the recovery before it answers (#1554).
+    var recoverHold: (() async -> Void)?
     /// Awaited by the last snapshot's send and by the save before they answer:
     /// a continuation HealthKit never resumes (issue #972).
     var sendHold: (() async -> Void)?
@@ -136,6 +138,7 @@ final class WorkoutHealthKitStub {
             },
             recoverSession: { _ in
                 self.recoverCalls += 1
+                await self.recoverHold?()
                 guard let session = self.recoverable else { return nil }
                 self.recoverable = nil
                 return RecoveredWorkoutSession(
