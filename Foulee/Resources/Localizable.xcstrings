@@ -652,16 +652,6 @@
       },
       "shouldTranslate" : false
     },
-    "%@, %@ cette semaine" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@ this week"
-          }
-        }
-      }
-    },
     "%lld jours tenus sur %lld" : {
       "localizations" : {
         "en" : {

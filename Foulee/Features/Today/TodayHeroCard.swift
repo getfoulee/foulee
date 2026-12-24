@@ -50,6 +50,10 @@ struct TodayHeroCard: View {
     /// Whether the main button is on screen: once it is not, the start
     /// capsule takes its place at the bottom (#1210).
     var onStartVisibilityChange: (Bool) -> Void = { _ in }
+    /// Where the minutes' and the steps' statistics zoom from (#918).
+    var zoom: Namespace.ID?
+    /// A figure of the goal card touched: its statistics (#1607).
+    var onSelectMetric: (MetricID) -> Void = { _ in }
 
     /// Bumped each time a goal is met while the card is on screen (#368): it
     /// replays the burst and the haptic, both keyed on it.
@@ -65,7 +69,12 @@ struct TodayHeroCard: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            GoalTrackCard(minutes: .todayMinutes(snapshot), steps: .todaySteps(snapshot)) {
+            GoalTrackCard(
+                minutes: .todayMinutes(snapshot),
+                steps: .todaySteps(snapshot),
+                zoom: zoom,
+                onSelect: onSelectMetric
+            ) {
                 message
             }
             .overlay {

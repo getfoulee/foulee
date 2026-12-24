@@ -230,7 +230,7 @@ struct TodayScreen: View {
                     if let last = RecapStore.home.lastOuting {
                         LastOutingCard(outing: last) { openedOuting = .outing(last) }
                     }
-                    TodayStatsGrid(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
+                    TodayDayFigures(snapshot: snapshot, zoom: cards) { selectedMetric = $0 }
                     HydrationHomeCard(preferences: preferences, store: hydration)
                         .id("hydrationCard")
                     if snapshot.weather.isAvailable {
@@ -452,7 +452,9 @@ extension TodayScreen {
                     openURL(url)
                 }
             },
-            onStartVisibilityChange: { isHeroVisible = $0 }
+            onStartVisibilityChange: { isHeroVisible = $0 },
+            zoom: cards,
+            onSelectMetric: { selectedMetric = $0 }
         )
     }
 }

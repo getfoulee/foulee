@@ -5,6 +5,7 @@ import SwiftUI
 /// One of the goal card's two tracks (#1411): a day's figure against its
 /// goal, as the screen computed them.
 struct GoalTrack {
+    var metric: MetricID
     /// `0...1`, or `nil` while the figure is unknown.
     var fill: Double?
     /// « 18 / 30 min », « 8 250 / 8 000 pas ».
@@ -16,6 +17,7 @@ struct GoalTrack {
     /// The minutes of activity, in Piste.
     static func minutes(_ value: Int?, goal: Int) -> GoalTrack {
         GoalTrack(
+            metric: .minutes,
             fill: GoalFill.fraction(value: value, goal: goal),
             text: Text("\(value?.groupedText() ?? "—") / \(goal.groupedText()) min"),
             label: Text(MetricID.minutes.title),
@@ -27,6 +29,7 @@ struct GoalTrack {
     /// The steps, in Lilas.
     static func steps(_ value: Int?, goal: Int) -> GoalTrack {
         GoalTrack(
+            metric: .steps,
             fill: GoalFill.fraction(value: value, goal: goal),
             text: Text("\(value?.groupedText() ?? "—") / \(goal.groupedText()) pas"),
             label: Text(MetricID.steps.title),
@@ -41,13 +44,18 @@ struct GoalTrack {
 struct GoalTrackCard<Header: View>: View {
     var minutes: GoalTrack
     var steps: GoalTrack
+    /// Where a figure's statistics screen zooms from (#918).
+    var zoom: Namespace.ID?
+    /// A figure touched: the home opens its statistics (#1607). Without it
+    /// the figures are text.
+    var onSelect: ((MetricID) -> Void)?
     @ViewBuilder var header: Header
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
                 .padding([.top, .horizontal], 22)
-            GoalTracks(minutes: minutes, steps: steps)
+            GoalTracks(minutes: minutes, steps: steps, zoom: zoom, onSelect: onSelect)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(FouleeColor.inkSurface)
@@ -68,6 +76,8 @@ struct GoalTrackCard<Header: View>: View {
 struct GoalTracks: View {
     var minutes: GoalTrack
     var steps: GoalTrack
+    var zoom: Namespace.ID?
+    var onSelect: ((MetricID) -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -126,16 +136,38 @@ struct GoalTracks: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// A figure, a button when the screen opens its statistics: 44 pt of
+    /// touch height around the line without moving the tracks.
+    @ViewBuilder
     private func figure(_ track: GoalTrack) -> some View {
+        if let onSelect {
+            Button { onSelect(track.metric) } label: {
+                figureText(track)
+                    .padding(.vertical, 11)
+                    .contentShape(Rectangle())
+                    .padding(.vertical, -11)
+            }
+            .buttonStyle(.pressable)
+            .zoomSource(id: track.metric, in: zoom)
+            .accessibilityLabel(track.label)
+            .accessibilityValue(track.spokenValue)
+            .accessibilityHint("Voir les statistiques")
+            .accessibilityIdentifier(TodayAccessibility.metricCard(track.metric))
+        } else {
+            figureText(track)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(track.label)
+                .accessibilityValue(track.spokenValue)
+        }
+    }
+
+    private func figureText(_ track: GoalTrack) -> some View {
         track.text
             .font(FouleeFont.headline)
             .foregroundStyle(FouleeColor.ink)
             // Wraps rather than shrinks or cuts a figure.
             .multilineTextAlignment(.trailing)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(track.label)
-            .accessibilityValue(track.spokenValue)
     }
 
     /// The room a track's level line takes under its figure.
