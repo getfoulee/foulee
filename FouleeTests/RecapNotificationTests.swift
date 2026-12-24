@@ -43,15 +43,6 @@ struct RecapNotificationTests {
         #expect(UserPreferences(defaults: defaults).recapNotificationsEnabled == false)
     }
 
-    /// Taken once, so a rebuild of the home does not open the recap again.
-    @Test("A requested recap is handed over once")
-    func routerTakesOnce() {
-        let router = RecapRouter()
-        router.open(.month)
-        #expect(router.take() == RecapRequest(kind: .month))
-        #expect(router.take() == nil)
-    }
-
     /// The 1st, the month in progress is a day old: the notification opens
     /// the month that just ended (#444). Sunday evening, the week in progress.
     @Test("The month's notification opens the month that ended, the week's the week in progress")

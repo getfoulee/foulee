@@ -97,13 +97,3 @@ struct OutingDetailScreen: View {
         }
     }
 }
-
-extension View {
-    /// The home's session detail, in its own sheet (#1312).
-    func outingDetailSheet(item: Binding<OutingDetailRequest?>, colorScheme: ColorScheme?) -> some View {
-        sheet(item: item) { request in
-            OutingDetailScreen(request: request) { item.wrappedValue = nil }
-                .preferredColorScheme(colorScheme)
-        }
-    }
-}

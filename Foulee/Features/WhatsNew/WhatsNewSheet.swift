@@ -6,30 +6,13 @@ extension View {
     /// The « Nouveautés » of a notable version (issue #621), over the home at
     /// its first appearance after the update. `isAllowed` is false until the
     /// home has loaded and while a session covers it: a shortcut that opened
-    /// one at launch leaves the screen for later. Never over another sheet.
-    func whatsNewPresentation(isAllowed: Bool, colorScheme: ColorScheme) -> some View {
-        modifier(WhatsNewPresentation(isAllowed: isAllowed, colorScheme: colorScheme))
-    }
-}
-
-private struct WhatsNewPresentation: ViewModifier {
-    let isAllowed: Bool
-    let colorScheme: ColorScheme
-    private let store = WhatsNewStore.shared
-    @State private var release: WhatsNewRelease?
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: isAllowed, initial: true) { _, allowed in
-                guard allowed, release == nil, UIApplication.shared.isHomeFrontmost else { return }
-                release = store.pending()
-            }
-            .sheet(item: $release) { release in
-                WhatsNewSheet(release: release) { self.release = nil }
-                    .presentationBackground { SheetBackground() }
-                    .preferredColorScheme(colorScheme)
-                    .onAppear { store.markSeen() }
-            }
+    /// one at launch leaves the screen for later. Never over another sheet:
+    /// the router opens it only on a bare home.
+    func whatsNewPresentation(isAllowed: Bool, router: HomeRouter) -> some View {
+        onChange(of: isAllowed, initial: true) { _, allowed in
+            guard allowed, router.isHomeFrontmost, let release = WhatsNewStore.shared.pending() else { return }
+            router.open(.whatsNew(release))
+        }
     }
 }
 

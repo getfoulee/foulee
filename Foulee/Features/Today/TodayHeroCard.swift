@@ -3,20 +3,8 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The top of the Today screen under its header (#1413): the goal's message
-/// and its two tracks on the Encre card, then « Démarrer · [sport] », the
-/// bell, the device and « Autre sport ». The message follows the day:
-/// minutes left, a rest day, the goal reached with a session recorded
-/// (« Sortie terminée ») or without (« Objectif atteint », #1305).
-/// The bell next to the primary CTA opens a menu to snooze the reminder
-/// or flip the global notifications toggle without leaving the screen.
-///
-/// The copy is activity-neutral on purpose (#222): the card is read every
-/// day, and naming one activity is what made a runner feel the app wasn't
-/// for them. Only the main button names a sport, the one it starts (#743).
-/// "Séance" names any session; "sortie" only one done outdoors
-/// (`SportDescriptor.isOuting`, #1297).
-struct TodayHeroCard: View {
+/// What the top of the home draws.
+struct HeroState {
     var snapshot: TodaySnapshot
     /// What the reached goal came with: a session recorded today or not.
     var completion = DayCompletion.pending
@@ -32,48 +20,70 @@ struct TodayHeroCard: View {
     /// (« Forerunner »): « Sur ma Forerunner » says how to start there
     /// (#1207). `nil` without one.
     var garminName: String?
-    var onStartOnWatch: () -> Void = {}
     /// Where a start asked of the watch stands (#911).
     var watchStart = WatchStart.idle
     /// What « Démarrer » starts: the last sport (#743).
     var sport: SessionActivity = .walking
-    /// « Autre sport »: the picker, favourites first.
-    var onChooseSport: () -> Void = {}
     var notificationsEnabled: Bool
     /// System permission is denied: the pref alone would lie ("activés" while
     /// iOS delivers nothing), so the bell surfaces the real state instead.
     var notificationsDenied: Bool
-    var onStart: () -> Void
-    var onSnooze: (TimeInterval) -> Void
-    var onToggleNotifications: () -> Void
-    var onOpenNotificationSettings: () -> Void
+}
+
+/// What the top of the home asks of its screen.
+enum HeroAction {
+    /// « Démarrer », on the iPhone; with an outing on the wrist, its screen.
+    case start
+    case startOnWatch
+    /// « Autre sport »: the picker, favourites first.
+    case chooseSport
+    /// « Sur ma Forerunner »'s sheet (#1207).
+    case showGarminStart
+    /// « Plus tard »: the reminder put off by so many seconds.
+    case snooze(TimeInterval)
+    case toggleNotifications
+    case openNotificationSettings
     /// Whether the main button is on screen: once it is not, the start
     /// capsule takes its place at the bottom (#1210).
-    var onStartVisibilityChange: (Bool) -> Void = { _ in }
+    case startVisibilityChanged(Bool)
+    /// A figure of the goal card touched: its statistics (#1607).
+    case selectMetric(MetricID)
+}
+
+/// The top of the Today screen under its header (#1413): the goal's message
+/// and its two tracks on the Encre card, then « Démarrer · [sport] », the
+/// bell, the device and « Autre sport ». The message follows the day:
+/// minutes left, a rest day, the goal reached with a session recorded
+/// (« Sortie terminée ») or without (« Objectif atteint », #1305).
+/// The bell next to the primary CTA opens a menu to snooze the reminder
+/// or flip the global notifications toggle without leaving the screen.
+///
+/// The copy is activity-neutral on purpose (#222): the card is read every
+/// day, and naming one activity is what made a runner feel the app wasn't
+/// for them. Only the main button names a sport, the one it starts (#743).
+/// "Séance" names any session; "sortie" only one done outdoors
+/// (`SportDescriptor.isOuting`, #1297).
+struct TodayHeroCard: View {
+    var state: HeroState
     /// Where the minutes' and the steps' statistics zoom from (#918).
     var zoom: Namespace.ID?
-    /// A figure of the goal card touched: its statistics (#1607).
-    var onSelectMetric: (MetricID) -> Void = { _ in }
+    var onAction: (HeroAction) -> Void
 
     /// Bumped each time a goal is met while the card is on screen (#368): it
     /// replays the burst and the haptic, both keyed on it.
     /// The app's clock: the countdown reads it, so a capture can pin it.
     @Dependency(\.date) private var date
-    /// The app's theme, the root's: a sheet does not inherit it (#1467).
-    @Environment(\.colorScheme) private var colorScheme
     @State private var celebrations = 0
     /// Reminders put off, for their haptic (#919).
     @State private var snoozes = 0
-    /// « Sur ma Forerunner »'s sheet (#1207).
-    @State private var isShowingGarminStart = false
 
     var body: some View {
         VStack(spacing: 16) {
             GoalTrackCard(
-                minutes: .todayMinutes(snapshot),
-                steps: .todaySteps(snapshot),
+                minutes: .todayMinutes(state.snapshot),
+                steps: .todaySteps(state.snapshot),
                 zoom: zoom,
-                onSelect: onSelectMetric
+                onSelect: selectMetric
             ) {
                 message
             }
@@ -87,21 +97,17 @@ struct TodayHeroCard: View {
                 actionRow
                     // Half of it gone and the capsule shows: the two never
                     // offer the start at once.
-                    .onScrollVisibilityChange(threshold: 0.5, onStartVisibilityChange)
+                    .onScrollVisibilityChange(threshold: 0.5) { onAction(.startVisibilityChanged($0)) }
                 if !links.isEmpty {
                     HeroLinkRow(links: links)
                 }
             }
         }
-        .sheet(isPresented: $isShowingGarminStart) {
-            GarminStartSheet(watchName: garminName ?? "") { isShowingGarminStart = false }
-                .preferredColorScheme(colorScheme)
-        }
         .sensoryFeedback(.success, trigger: celebrations)
         .sensoryFeedback(FouleeHaptic.success, trigger: snoozes)
         // Only a change counts: a goal already met when the home opens was
         // celebrated when it happened, not again on every launch.
-        .onChange(of: DailyGoals(snapshot)) { old, new in
+        .onChange(of: DailyGoals(state.snapshot)) { old, new in
             if new.closesARing(since: old) { celebrations += 1 }
         }
     }
@@ -111,17 +117,17 @@ struct TodayHeroCard: View {
     /// shape under the thumb.
     private var actionRow: some View {
         HStack(spacing: 12) {
-            if let mirroring {
-                PrimaryButton(title: "Séance en cours sur \(mirroring.name)", systemIcon: mirroring.icon, action: onStart)
-            } else if canStartOnWatch {
+            if let mirroring = state.mirroring {
+                PrimaryButton(title: "Séance en cours sur \(mirroring.name)", systemIcon: mirroring.icon) { onAction(.start) }
+            } else if state.canStartOnWatch {
                 // The wrist first, because it records a *better* outing: real
                 // HealthKit samples, heart rate, and the leg-by-leg split of
                 // issue #265, none of which the phone can produce.
-                StartOnWatchButton(sport: sport, state: watchStart, action: onStartOnWatch)
+                StartOnWatchButton(sport: state.sport, state: state.watchStart) { onAction(.startOnWatch) }
             } else {
                 // « Démarrer » whatever the day (#1305): « Repartir » claimed an
                 // outing the goal alone does not prove.
-                PrimaryButton(title: sport.startTitle, systemIcon: FouleeIcon.play, action: onStart)
+                PrimaryButton(title: state.sport.startTitle, systemIcon: FouleeIcon.play) { onAction(.start) }
             }
             // Beside every main button (ADR 0035, D2; #1472): with a watch
             // too, « Plus tard » and the switch have no other home.
@@ -134,12 +140,12 @@ struct TodayHeroCard: View {
     /// goal: the other device on the left when there is one, « Autre sport »
     /// on the right. The Bilan has its own doors further down the home.
     private var links: [HeroLink] {
-        guard mirroring == nil else { return [] }
+        guard state.mirroring == nil else { return [] }
         let other = HeroLink(
             title: String(localized: "Autre sport"),
             icon: FouleeIcon.otherSport,
             identifier: TodayAccessibility.otherSport,
-            action: onChooseSport
+            action: { onAction(.chooseSport) }
         )
         return [otherDevice, other].compactMap(\.self)
     }
@@ -147,23 +153,23 @@ struct TodayHeroCard: View {
     /// Where else the outing can start: the iPhone when « Démarrer » goes to
     /// the watch, the Garmin otherwise, nothing without either.
     private var otherDevice: HeroLink? {
-        if canStartOnWatch {
-            return HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.phone, action: onStart)
+        if state.canStartOnWatch {
+            return HeroLink(title: String(localized: "Sur l'iPhone"), icon: FouleeIcon.phone) { onAction(.start) }
         }
-        guard let garminName else { return nil }
+        guard let garminName = state.garminName else { return nil }
         return HeroLink(title: String(localized: "Sur ma \(garminName)"), icon: FouleeIcon.watch) {
-            isShowingGarminStart = true
+            onAction(.showGarminStart)
         }
     }
 
     /// The pref says on, but iOS won't deliver anything.
-    private var remindersBlocked: Bool { notificationsEnabled && notificationsDenied }
+    private var remindersBlocked: Bool { state.notificationsEnabled && state.notificationsDenied }
 
     private var reminderMenu: some View {
         Menu {
             // Nothing to put off once the goal is met (#1313): a snoozed
             // reminder would then nudge someone who has already moved.
-            if !snapshot.hasWalkedToday {
+            if !state.snapshot.hasWalkedToday {
                 Section("Plus tard") {
                     Button {
                         snooze(30 * 60)
@@ -179,22 +185,22 @@ struct TodayHeroCard: View {
             }
             if remindersBlocked {
                 Button {
-                    onOpenNotificationSettings()
+                    onAction(.openNotificationSettings)
                 } label: {
                     Label("Autoriser dans Réglages", systemImage: FouleeIcon.settingsOutline)
                 }
             }
-            Button(role: notificationsEnabled ? .destructive : nil) {
-                onToggleNotifications()
+            Button(role: state.notificationsEnabled ? .destructive : nil) {
+                onAction(.toggleNotifications)
             } label: {
                 Label(
-                    notificationsEnabled ? "Désactiver les rappels" : "Activer les rappels",
-                    systemImage: notificationsEnabled ? FouleeIcon.notificationsOffOutline : FouleeIcon.bellOutline
+                    state.notificationsEnabled ? "Désactiver les rappels" : "Activer les rappels",
+                    systemImage: state.notificationsEnabled ? FouleeIcon.notificationsOffOutline : FouleeIcon.bellOutline
                 )
             }
         } label: {
             RoundActionCircle(
-                systemImage: notificationsEnabled && !remindersBlocked ? FouleeIcon.bellOutline : FouleeIcon.notificationsOffOutline,
+                systemImage: state.notificationsEnabled && !remindersBlocked ? FouleeIcon.bellOutline : FouleeIcon.notificationsOffOutline,
                 size: .regular,
                 glyph: bellStyle
             )
@@ -203,17 +209,21 @@ struct TodayHeroCard: View {
         .accessibilityLabel("Rappels de séance")
         .accessibilityValue(Text(bellAccessibilityValue))
         .accessibilityHint(
-            snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"
+            state.snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"
         )
     }
 
 }
 
 extension TodayHeroCard {
+    fileprivate func selectMetric(_ metric: MetricID) {
+        onAction(.selectMetric(metric))
+    }
+
     /// Put off, and felt (#919).
     fileprivate func snooze(_ interval: TimeInterval) {
         snoozes += 1
-        onSnooze(interval)
+        onAction(.snooze(interval))
     }
 }
 
@@ -222,12 +232,12 @@ extension TodayHeroCard {
 extension TodayHeroCard {
     fileprivate var bellStyle: AnyShapeStyle {
         if remindersBlocked { return AnyShapeStyle(FouleeColor.minutesText) }
-        return AnyShapeStyle(notificationsEnabled ? FouleeColor.ink : FouleeColor.secondaryText)
+        return AnyShapeStyle(state.notificationsEnabled ? FouleeColor.ink : FouleeColor.secondaryText)
     }
 
     fileprivate var bellAccessibilityValue: LocalizedStringResource {
         if remindersBlocked { return "refusées dans Réglages" }
-        return notificationsEnabled ? "activés" : "désactivés"
+        return state.notificationsEnabled ? "activés" : "désactivés"
     }
 }
 
@@ -266,7 +276,7 @@ extension TodayHeroCard {
         .accessibilityAddTraits(.isHeader)
     }
 
-    fileprivate var goalMessage: TodayGoalMessage { TodayGoalMessage(snapshot, completion: completion) }
+    fileprivate var goalMessage: TodayGoalMessage { TodayGoalMessage(state.snapshot, completion: state.completion) }
 
     private var title: LocalizedStringResource {
         switch goalMessage {
@@ -316,7 +326,7 @@ extension TodayHeroCard {
     /// Minutes between `now` and `snapshot.walkWindowStart` (today).
     /// Negative when the window already opened today, `nil` without one.
     private func minutesUntilWindow(now: Date) -> Int? {
-        guard let start = snapshot.walkWindowStart else { return nil }
+        guard let start = state.snapshot.walkWindowStart else { return nil }
         let calendar = Calendar.current
         var components = calendar.dateComponents([.year, .month, .day], from: now)
         components.hour = start.hour

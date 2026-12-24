@@ -115,6 +115,36 @@ struct SessionOwnerTests {
         }
     }
 
+    @Test("The watch taking over saves the outing and leaves its screen, with no screen mounted (#1552)")
+    func handsOverToTheWatch() async throws {
+        let finished = LockedRef<[SessionRecord]>([])
+        try await withOwner(recovering: recovered(), finished: finished) { owner in
+            owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: {})
+            #expect(await owner.setPaused(false) == .unchanged)
+            #expect(owner.isOnScreen)
+
+            await owner.handOverToWatch()
+
+            let saved = try #require(owner.handedOver)
+            #expect(finished.value == [saved])
+            #expect(!owner.isOnScreen)
+
+            // The next start forgets it.
+            owner.open()
+            #expect(owner.handedOver == nil)
+        }
+    }
+
+    @Test("Handing over with no outing started closes the screen on nothing")
+    func handsOverNothing() async {
+        await withOwner(recovering: nil) { owner in
+            owner.open()
+            await owner.handOverToWatch()
+            #expect(owner.handedOver == nil)
+            #expect(!owner.isOnScreen)
+        }
+    }
+
     @Test("A recovery that never answers does not hold a command for ever (#1573)")
     func commandsDoNotWaitForEver() async {
         let clock = TestClock()

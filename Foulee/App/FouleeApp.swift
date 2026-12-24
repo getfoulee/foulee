@@ -219,15 +219,31 @@ struct FouleeApp: App {
         OutingPauseControl.shared.register(MirroredSessionStore.shared)
         Task { @MainActor in
             await MirroredSessionStore.shared.observe { store in
+                wristChanged(store)
                 await MirroredLiveActivity.shared.reflect(store)
             }
         }
         Task { @MainActor in
             await MirroredSessionStore.shared.observeGarmin { store in
+                wristChanged(store)
                 await MirroredLiveActivity.shared.reflect(store)
             }
         }
     }()
+
+    /// The wrist started or ended an outing: the home's router shows or
+    /// closes its screen, and the iPhone's own outing steps aside (#1552).
+    /// Here rather than on the home, as a mirror can arrive while no screen
+    /// is mounted.
+    private static func wristChanged(_ store: MirroredSessionStore) {
+        let owner = SessionOwner.shared
+        let handsOver = HomeRouter.shared.wristChanged(
+            isMirroring: store.isMirroring,
+            askedFromHere: store.takeWatchStart,
+            isWalking: owner.isOnScreen
+        )
+        if handsOver { Task { await owner.handOverToWatch() } }
+    }
 
     /// Ask iOS for a background refresh in ~2 h. Called when the app goes to
     /// the background; iOS decides the actual timing from usage patterns. This

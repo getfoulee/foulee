@@ -82,26 +82,3 @@ nonisolated struct RecapRequest: Hashable, Identifiable {
         return lastCompleted ? RecapPeriod.lastCompleted(kind, before: now) : nil
     }
 }
-
-/// Which recap to open, handed from the notification delegate — which runs
-/// before any screen may exist — to the home that presents it (issue #344).
-@Observable
-final class RecapRouter {
-    static let shared = RecapRouter()
-
-    private(set) var pending: RecapRequest?
-
-    func open(_ kind: RecapPeriod.Kind) {
-        open(RecapRequest(kind: kind))
-    }
-
-    func open(_ request: RecapRequest) {
-        pending = request
-    }
-
-    /// Read and clear, so a rebuild of the home does not open it twice.
-    func take() -> RecapRequest? {
-        defer { pending = nil }
-        return pending
-    }
-}

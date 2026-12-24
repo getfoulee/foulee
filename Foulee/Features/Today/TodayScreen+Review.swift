@@ -1,7 +1,6 @@
 import FouleeDomain
 import StoreKit
 import SwiftUI
-import UIKit
 
 /// The App Store review request (issue #580), asked from the home the moment
 /// it celebrates: a streak record, seven days in a row, the tenth outing.
@@ -11,8 +10,14 @@ extension View {
     /// `progress` is `nil` until the home has loaded, so the first snapshot is
     /// never mistaken for a moment. `isAllowed` is false while the home shows
     /// an error: the request must come from the moment, not land on a problem.
-    func reviewRequest(store: ReviewPromptStore, at progress: ReviewProgress?, isAllowed: Bool) -> some View {
-        modifier(ReviewRequest(store: store, progress: progress, isAllowed: isAllowed))
+    /// Nor over a sheet or a session: the router says when the home is bare.
+    func reviewRequest(
+        store: ReviewPromptStore,
+        at progress: ReviewProgress?,
+        isAllowed: Bool,
+        router: HomeRouter
+    ) -> some View {
+        modifier(ReviewRequest(store: store, progress: progress, isAllowed: isAllowed, router: router))
     }
 }
 
@@ -20,12 +25,13 @@ private struct ReviewRequest: ViewModifier {
     let store: ReviewPromptStore
     let progress: ReviewProgress?
     let isAllowed: Bool
+    let router: HomeRouter
 
     @Environment(\.requestReview) private var requestReview
 
     func body(content: Content) -> some View {
         content.onChange(of: progress) { old, new in
-            guard isAllowed, UIApplication.shared.isHomeFrontmost, let old, let new,
+            guard isAllowed, router.isHomeFrontmost, let old, let new,
                   store.shouldRequest(from: old, to: new) else { return }
             requestReview()
         }

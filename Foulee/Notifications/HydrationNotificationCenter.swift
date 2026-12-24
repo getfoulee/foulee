@@ -58,7 +58,7 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
         if let recap {
             let completion = UncheckedSendableBox(completionHandler)
             Task { @MainActor in
-                RecapRouter.shared.open(recap)
+                HomeRouter.shared.open(.recap(recap))
                 completion.value()
             }
             return
