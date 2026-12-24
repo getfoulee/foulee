@@ -32,12 +32,15 @@ final class TodayStore {
     /// The forecast and the location access the weather sheet explains.
     let weather = TodayWeatherLoader()
 
-    /// The home's Bilan, told of a session just recorded so that its detail
-    /// opens on it.
-    @ObservationIgnored private let recap: RecapStore
+    /// The home's week, month and last outing, filled by this store's pass
+    /// and by nothing else (`TodayStore+Recap`).
+    @ObservationIgnored let recap: RecapStore
 
     init(recap: RecapStore = .home) {
         self.recap = recap
+        // A session deleted, merged or separated, or one awaited by its
+        // detail: the pass reads everything again.
+        recap.passReader = { [weak self] in await self?.refresh(everything: true) }
     }
 
     /// Garmin-only setup whose day looks behind — see `GarminFreshness`. The
@@ -86,8 +89,19 @@ final class TodayStore {
     /// Last fetched history, kept so `apply(preferences:)` can re-derive the
     /// streaks immediately when the goal or active days change.
     @ObservationIgnored private var cachedHistory: [DailyMinutes] = []
+    /// The day the whole history was last read on: it is valid for that day
+    /// only, kept current by `HistoryPatch`.
+    @ObservationIgnored private var historyReadOn: Date?
+    /// Set when the next pass must read the whole history whatever the day:
+    /// a session changed, the app came back from the background, or the last
+    /// read failed.
+    @ObservationIgnored var needsWholeHistory = true
     /// The first day Santé shares, when only part of the history is (#1055).
     @ObservationIgnored private var historyStart: Date?
+    /// The last forecast read, laid into each pass's snapshot.
+    @ObservationIgnored private var forecast: WeatherSnapshot?
+    /// The forecast being read on its own, beside the pass that asked for it.
+    @ObservationIgnored private(set) var weatherRead: Task<Void, Never>?
 
     /// Whether the streak currently on screen was measured at all: the history
     /// was read, or an earlier read left a cache to carry forward. False on a
@@ -144,6 +158,7 @@ final class TodayStore {
         hydrationSnoozeMinutes = preferences.hydrationSnoozeMinutes
         favoriteSports = preferences.favoriteSports
         lastSport = preferences.lastSport
+        if changed { recap.measureHome(goalMinutes: minutesGoal, activeDays: activeDays) }
         // Re-derive from the cached history (see `TodaySnapshotBuilder.rederived`).
         // Not over the last known day (#910): no history is read behind it
         // yet, and its streak would be recomputed from nothing.
@@ -154,11 +169,21 @@ final class TodayStore {
         // The forecast is for the window's start, or for now without one: a
         // moved, added or removed window needs a new one, not the next
         // refresh's.
-        if windowMoved, snapshot != nil { Task { await refreshWeather() } }
+        if windowMoved, snapshot != nil { readWeather() }
     }
 
-    func refreshWeather() async {
-        guard let forecast = await weather.forecast(windowStart: walkWindowStart) else { return }
+    /// Reads the forecast on its own (#1583): the position and WeatherKit can
+    /// take seconds, and no pass waits for them. Passes that overlap share
+    /// one request (`TodayWeatherLoader`).
+    private func readWeather() {
+        weatherRead = Task { await refreshWeather() }
+    }
+
+    private func refreshWeather() async {
+        let window = walkWindowStart
+        // A forecast for a time slot moved meanwhile is not the one to show.
+        guard let forecast = await weather.forecast(windowStart: window), window == walkWindowStart else { return }
+        self.forecast = forecast
         snapshot?.weather = forecast
     }
 
@@ -178,7 +203,7 @@ final class TodayStore {
         } catch {
             authError = error.localizedDescription
         }
-        await refresh(seedError: authError)
+        await refresh(seedError: authError, everything: true)
         startObservingHealthChanges { healthKit.observeChanges() }
         // Hourly background wakes keep the widget snapshot fresh even when
         // the app stays closed all day.
@@ -198,22 +223,31 @@ final class TodayStore {
         // Before anything is awaited: « Voir le détail » opens on it.
         recap.sessionRecorded(session.summary)
         walk.walkFinished(steps: session.steps, distanceKm: session.distanceKm, now: date.now)
-        await refresh()
+        await refresh(everything: true)
     }
 
-    /// Re-fetches today's metrics + midday weather + the full streak history
-    /// (`StreakCalculator.historyWindowDays` — same window as the calendar
-    /// sheet, so the record here can't diverge from the one shown there) in
-    /// parallel. Always sets `snapshot`, falling back to today's figures
-    /// already on screen (zeros without any) and to the last known history
-    /// when a fetch fails, so the
-    /// UI renders even when HealthKit/WeatherKit are unavailable (sim, free
-    /// dev signing, denied perms). Failures are surfaced via `lastError`
-    /// for an in-screen banner.
-    func refresh(seedError: String? = nil) async {
+    /// The home's one pass over Santé (#1583): today's figures, the days'
+    /// minutes behind the streak and the week, and the week, the month and
+    /// the last outing the cards show (`RecapStore.refreshHome`). Nothing
+    /// else reads for the home.
+    ///
+    /// The whole history (`StreakCalculator.historyWindowDays`, the calendar
+    /// sheet's window, so the record here can't diverge from the one shown
+    /// there) is read with `everything`, on a new day and after a read that
+    /// failed. Otherwise the last `HistoryPatch.days` are read and laid
+    /// over the history held (#740).
+    ///
+    /// Always sets `snapshot`, falling back to today's figures already on
+    /// screen (zeros without any) and to the last known history when a fetch
+    /// fails, so the UI renders even when HealthKit is unavailable (sim, free
+    /// dev signing, denied perms). Failures are surfaced via `lastError` for
+    /// an in-screen banner. The forecast is read on its own and lands in the
+    /// snapshot when it is there: the pass returns with Santé's figures.
+    func refresh(seedError: String? = nil, everything: Bool = false) async {
         refreshGeneration += 1
         let generation = refreshGeneration
         missedHealthChange = false
+        let readsEverything = readsWholeHistory(everything)
         // Clean slate for this pass (a superseded pass may have left its
         // verdict behind); bootstrap seeds its auth error here.
         passError = seedError
@@ -227,21 +261,23 @@ final class TodayStore {
         async let metricsTask: HealthMetrics? = runOrTrap(generation: generation) {
             try await healthKit.todayMetrics()
         }
-        async let weatherTask: WeatherSnapshot? = weather.forecast(windowStart: walkWindowStart)
+        readWeather()
         async let historyTask: [DailyMinutes]? = runOrTrap(generation: generation) {
-            try await healthKit.dailyMinutes(StreakCalculator.historyWindowDays)
+            try await healthKit.dailyMinutes(readsEverything ? StreakCalculator.historyWindowDays : HistoryPatch.days)
         }
         // Non-throwing by design: a missing verdict only means "no adapted
         // hint", never a data error worth showing the user.
         async let garminTask = healthKit.garminStatus()
-        async let historyStartTask = healthKit.historyStart()
+        // What Santé shares only changes in the Réglages, away from the app.
+        let heldHistoryStart = historyStart
+        async let historyStartTask = readsEverything ? healthKit.historyStart() : heldHistoryStart
 
         let fetchedMetrics = await metricsTask
         // A failed read keeps today's figures on screen (#1557).
         let metrics = fetchedMetrics.map(garmin.metrics) ?? snapshotBuilder.keptCounters(snapshot) ?? .zero
-        // Metrics return first (local HealthKit); commit the walk baseline
-        // and overlay verdict promptly — weather can take seconds, and
-        // walkWillStart() must not read a stale baseline in the meantime.
+        // Metrics return first; commit the walk baseline and overlay verdict
+        // promptly: walkWillStart() must not read a stale baseline while the
+        // history is read.
         if generation == refreshGeneration {
             // Same rule for the metrics leg as for the history (issue #201): a
             // refused read means "no new counters", not "zero steps". The
@@ -252,12 +288,16 @@ final class TodayStore {
             // …and only such a leg may move the walk baseline (issue #203).
             walk.measured(fetchedMetrics, now: date.now)
         }
-        let fetchedHistory = await historyTask
+        let readHistory = await historyTask
+        // What a failed read missed is not known: the next one reads it all.
+        if readHistory == nil { needsWholeHistory = true }
         let garminStatus = await garminTask
-        historyStart = await historyStartTask
+        let readHistoryStart = await historyStartTask
         // A newer refresh() started while these fetches were in flight — let
         // it publish; this pass's data (and error verdict) is already stale.
         guard generation == refreshGeneration else { return }
+        historyStart = readHistoryStart
+        let fetchedHistory = readHistory.map { currentHistory(read: $0, isWhole: readsEverything) }
         // A failed history read is "no new data", not "no days" (#200): only
         // the failure carries the last known history forward — streak, record,
         // week bars — so today's bar can lag the hero's minutes until a read
@@ -272,7 +312,7 @@ final class TodayStore {
         snapshot = snapshotBuilder.snapshot(
             metrics: walk.overlaid(metrics),
             history: history,
-            weather: snapshot?.weather ?? TodayWeatherLoader.unavailable
+            weather: forecast ?? TodayWeatherLoader.unavailable
         )
         if fetchedMetrics != nil { FluidityMilestones.endTodayData() }
         publishToWidgets()
@@ -280,10 +320,29 @@ final class TodayStore {
         // must not pin the banner, nor clearing it mid-pass make it flicker.
         lastError = passError
         passError = nil
-        // The weather lands after the figures (#910): the GPS and WeatherKit
-        // can take seconds, Santé does not.
-        guard let weather = await weatherTask, generation == refreshGeneration else { return }
-        snapshot?.weather = weather
+        // The week and the last outing, from the history just read; without
+        // one, they stay as they were.
+        guard isHistoryKnown else { return }
+        await recap.refreshHome(minutes: history, everything: readsEverything, goalMinutes: minutesGoal, activeDays: activeDays)
+    }
+
+    /// Whether this pass reads the whole history: asked to, on a new day, or
+    /// while a whole read is still owed. Owed until one is published, so a
+    /// pass that overtakes this one reads everything too.
+    private func readsWholeHistory(_ everything: Bool) -> Bool {
+        let isCurrent = historyReadOn.map { Calendar.current.isDate($0, inSameDayAs: date.now) } ?? false
+        needsWholeHistory = needsWholeHistory || everything || !isCurrent
+        return needsWholeHistory
+    }
+
+    /// The history as it stands once this pass has `read`: the whole of it,
+    /// or the days read again laid over the history held (`HistoryPatch`).
+    private func currentHistory(read: [DailyMinutes], isWhole: Bool) -> [DailyMinutes] {
+        let now = date.now
+        guard isWhole else { return HistoryPatch.minutes(cachedHistory, recent: read, endingOn: now, calendar: .current) }
+        historyReadOn = now
+        needsWholeHistory = false
+        return read
     }
 
     /// The home's outline while the very first launch waits for Santé (#1318).

@@ -26,9 +26,23 @@ final class TodayWeatherLoader {
         WeatherSnapshot(temperatureCelsius: 0, condition: "—", advice: "")
     }
 
+    /// The request under way and the time slot it is for.
+    @ObservationIgnored private var inFlight: (windowStart: DateComponents?, read: Task<WeatherSnapshot?, Never>)?
+
     /// The forecast for the slot starting at `windowStart`, or nil when the
-    /// position or WeatherKit doesn't answer.
+    /// position or WeatherKit doesn't answer. Asked again for the same slot
+    /// while a request is under way, it waits for that one: two passes of the
+    /// home that overlap call WeatherKit once (#1583).
     func forecast(windowStart: DateComponents?) async -> WeatherSnapshot? {
+        if let inFlight, inFlight.windowStart == windowStart { return await inFlight.read.value }
+        let read = Task { await self.read(windowStart: windowStart) }
+        inFlight = (windowStart, read)
+        let forecast = await read.value
+        if inFlight?.read == read { inFlight = nil }
+        return forecast
+    }
+
+    private func read(windowStart: DateComponents?) async -> WeatherSnapshot? {
         guard let coordinate = await location.currentLocation() else {
             // Read only when it matters: a fix already says it is granted.
             locationAccess = await location.access()

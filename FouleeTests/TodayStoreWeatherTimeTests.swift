@@ -48,6 +48,7 @@ struct TodayStoreWeatherTimeTests {
             preferences.walkWindowStart = TimeOfDay(hour: 12, minute: 30)
             store.apply(preferences: preferences)
             await store.refresh()
+            await store.weatherRead?.value
 
             let first = try #require(asked.all.last)
             #expect(hourAndMinute(first) == [12, 30])
@@ -82,6 +83,7 @@ struct TodayStoreWeatherTimeTests {
             let store = TodayStore()
             store.apply(preferences: preferences)
             await store.refresh()
+            await store.weatherRead?.value
 
             let time = try #require(asked.all.last)
             #expect(time == Self.instant)

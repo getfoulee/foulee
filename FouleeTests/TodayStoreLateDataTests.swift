@@ -14,7 +14,10 @@ import Testing
 /// since deleting a duplicate Garmin session in Santé must be able to shorten
 /// a run.
 ///
-/// **Boundary of this guarantee.** Repair happens on `TodayStore.refresh()`.
+/// **Boundary of this guarantee.** Repair happens on `TodayStore.refresh()`:
+/// of today and yesterday on every pass, of an older day on a pass that reads
+/// the whole history (launch, a new day, the return from the background where
+/// Garmin Connect was opened, pull to refresh, a session changed; #1583).
 /// The HealthKit background wake (`refreshSnapshotMetrics`) only re-reads
 /// today's counters and carries `snapshot.streak` forward, so a widget or a
 /// complication can show a pre-repair streak until the app next comes to the
@@ -85,7 +88,7 @@ struct TodayStoreLateDataTests {
 
             // The hole fills in weeks later: the two runs become one.
             history.set(StreakTestSupport.walkedDays(Array(0...21)))
-            await store.refresh()
+            await store.refresh(everything: true)
             #expect(store.snapshot?.streak == 22)
             #expect(store.snapshot?.bestStreak == 22)
         }
@@ -108,7 +111,8 @@ struct TodayStoreLateDataTests {
             #expect(store.snapshot?.bestStreak == 11)
 
             history.set(StreakTestSupport.walkedDays([0, 1, 2] + Array(4...10)))
-            await store.refresh()
+            // A change older than yesterday is seen by a whole read.
+            await store.refresh(everything: true)
             // Today, J-1 and J-2 survive; the record falls back to the
             // seven-day run that now sits before the hole.
             #expect(store.snapshot?.streak == 3)

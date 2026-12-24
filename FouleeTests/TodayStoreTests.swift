@@ -109,6 +109,7 @@ struct TodayStoreTests {
         } operation: {
             let store = TodayStore()
             await store.refresh()
+            await store.weatherRead?.value
 
             #expect(store.snapshot?.weather.temperatureCelsius == 18)
             #expect(store.snapshot?.weather.condition == "Partiellement nuageux")

@@ -14,8 +14,9 @@ import Observation
 /// screen only looks it up (`content(for:)`).
 @Observable
 final class RecapStore {
-    /// The home card's (#914): kept for the process, so the Bilan can open on
-    /// what it already read.
+    /// The home's (#914): kept for the process, so the Bilan can open on what
+    /// it already read. Filled by `TodayStore`'s pass and by nothing else
+    /// (`refreshHome`).
     static let home = RecapStore()
     /// The Bilan's (#914): kept between openings, so a second one shows the
     /// last read at once and refreshes it underneath, with no indicator. A
@@ -63,6 +64,9 @@ final class RecapStore {
     @ObservationIgnored private var generation = 0
     /// The store that shows the same sessions (`sessionsChanged()`).
     @ObservationIgnored private weak var sibling: RecapStore?
+    /// The pass that fills this store, when it does not read by itself: the
+    /// home's, which `TodayStore` sets. `reload()` asks it to read everything.
+    @ObservationIgnored var passReader: (() async -> Void)?
 
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthMetrics
@@ -294,8 +298,10 @@ final class RecapStore {
         await sibling?.reload()
     }
 
-    /// Read again what the last read was asked for.
+    /// Read again what the last read was asked for; the home's asks the
+    /// pass that fills it.
     func reload() async {
+        if let passReader { return await passReader() }
         guard let request = lastRequest else { return }
         await load(
             goalMinutes: request.goalMinutes,
@@ -350,6 +356,66 @@ final class RecapStore {
         let earliest = periods.map { $0.previous(calendar: calendar).start }.min() ?? now
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: earliest), to: calendar.startOfDay(for: now)).day ?? 0
         return days + 1
+    }
+}
+
+// MARK: - The home's pass
+
+extension RecapStore {
+    /// The home's week, month and last outing, as part of `TodayStore`'s pass
+    /// (#1583): `minutes` is the history that pass read, so the days' minutes
+    /// are read once. With `everything`, the sessions and the series of the
+    /// periods are read whole; otherwise the sessions of the last
+    /// `HistoryPatch.days` are laid over what is held, and nothing is worked
+    /// out again when that changes nothing. A store that holds nothing yet
+    /// reads everything.
+    func refreshHome(minutes: [DailyMinutes], everything: Bool, goalMinutes: Int, activeDays: Set<Weekday>) async {
+        generation += 1
+        let read = generation
+        let now = date.now
+        let periods = RecapPeriod.Kind.allCases.map { RecapPeriod.current($0, at: now) }
+        do {
+            let inputs: Recap.Inputs
+            if !everything, let held = source {
+                let recent = try await readWorkouts(HistoryPatch.days)
+                inputs = held.inputs.patched(minutes: minutes, recentWorkouts: recent, at: now, calendar: .current)
+                let isSame = inputs == held.inputs && held.goalMinutes == goalMinutes && held.activeDays == activeDays
+                guard !isSame else { return }
+            } else {
+                let daysBack = Self.daysBack(covering: periods, from: now)
+                async let steps = healthMetrics.metricSeries(.steps, daysBack)
+                async let distance = healthMetrics.metricSeries(.distance, daysBack)
+                async let calories = healthMetrics.metricSeries(.calories, daysBack)
+                async let workouts = readWorkouts(daysBack)
+                inputs = try await Recap.Inputs(minutes: minutes, steps: steps, distance: distance, calories: calories, workouts: workouts)
+            }
+            guard read == generation else { return }
+            keep(Source(inputs: inputs, water: nil, goalMinutes: goalMinutes, activeDays: activeDays), periods: periods)
+            lastError = nil
+        } catch {
+            guard read == generation else { return }
+            lastError = FailureNotice(.refresh, error: error)
+        }
+    }
+
+    /// The sessions of the last `daysBack` days. A ride, a swim or a day on
+    /// the slopes seen for the first time asks to read its distance (#757),
+    /// then is read again behind the sheet.
+    private func readWorkouts(_ daysBack: Int) async throws -> [WorkoutSummary] {
+        let workouts = try await healthWorkouts.recentWorkouts(daysBack)
+        let sports = Set(workouts.flatMap(\.activities).compactMap(\.sport))
+        guard (try? await healthMetrics.requestSportAuthorization(sports)) == true else { return workouts }
+        return try await healthWorkouts.recentWorkouts(daysBack)
+    }
+
+    /// The home's periods measured against new goals or active days, from
+    /// what is held: nothing is read.
+    func measureHome(goalMinutes: Int, activeDays: Set<Weekday>) {
+        guard var held = source, held.goalMinutes != goalMinutes || held.activeDays != activeDays else { return }
+        held.goalMinutes = goalMinutes
+        held.activeDays = activeDays
+        let now = date.now
+        keep(held, periods: RecapPeriod.Kind.allCases.map { RecapPeriod.current($0, at: now) })
     }
 }
 

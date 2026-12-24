@@ -70,13 +70,15 @@ struct TodayScreen: View {
             // foreground so the dashboard isn't stuck on stale (or zero)
             // values after the user walked and came back.
             .onChange(of: scenePhase) { _, phase in
+                if phase == .background { store.didEnterBackground() }
                 if phase == .active {
                     Task { await store.refresh() }
                     Task { await hydration.refresh() }
                 }
             }
-            // Nobody sees the home under an outing or in the background (#1479).
-            .onChange(of: isWalking || scenePhase != .active) { _, paused in
+            // Nobody reads the home under a sheet, under a session, the
+            // iPhone's or the wrist's, or in the background (#1479, #1583).
+            .onChange(of: !router.isHomeFrontmost || scenePhase != .active) { _, paused in
                 Task { await store.setObservationPaused(paused) }
             }
             // Today's goal just reached: without a time slot, today's evening
@@ -185,13 +187,10 @@ struct TodayScreen: View {
                         .accessibilityHidden(true)
                     // The week, then the outing most often opened again
                     // (#913, #1208), right under the start (#1415).
-                    RecapHomeCard(
-                        goalMinutes: store.minutesGoal,
-                        activeDays: preferences.activeDays,
-                        todayMinutes: snapshot.minutes,
-                        zoom: cards
-                    ) { router.open(.recap(RecapRequest(kind: .week))) }
-                    if let last = RecapStore.home.lastOuting {
+                    RecapHomeCard(week: store.week, activeDays: store.activeDays, zoom: cards) {
+                        router.open(.recap(RecapRequest(kind: .week)))
+                    }
+                    if let last = store.lastOuting {
                         LastOutingCard(outing: last) { router.open(.outing(.outing(last))) }
                     }
                     TodayDayFigures(snapshot: snapshot, zoom: cards) { router.open(.stats($0)) }
@@ -212,7 +211,7 @@ struct TodayScreen: View {
         // card and Apple Weather's attribution are never left under it (#1458).
         .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: isHeroVisible)
-        .refreshable { await store.refresh() }
+        .refreshable { await store.refresh(everything: true) }
         .modifier(HydrationDeepLinkScroll(proxy: proxy, pending: $scrollToHydration))
         }
     }
@@ -456,7 +455,7 @@ extension TodayScreen {
                 snapshot: snapshot,
                 completion: DayCompletion(
                     goalReached: snapshot.hasWalkedToday,
-                    workouts: RecapStore.home.monthWorkouts,
+                    workouts: store.monthWorkouts,
                     now: snapshot.date
                 ),
                 mirroring: mirroredSession.session?.device,

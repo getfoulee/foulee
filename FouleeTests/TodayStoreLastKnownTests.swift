@@ -77,7 +77,7 @@ struct TodayStoreLastKnownTests {
         #expect(shown.isLastKnown)
     }
 
-    @Test("Santé's figures are on screen before the weather has answered")
+    @Test("The pass returns with Santé's figures, and the weather lands on its own")
     func figuresBeforeWeather() async throws {
         let (gate, release) = AsyncStream<Void>.makeStream()
         try await withDependencies {
@@ -90,15 +90,14 @@ struct TodayStoreLastKnownTests {
             })
         } operation: {
             let store = TodayStore()
-            let refresh = Task { await store.refresh() }
-            await waitUntil { store.snapshot != nil }
+            await store.refresh()
 
             let first = try #require(store.snapshot)
             #expect(!first.weather.isAvailable)
 
             release.yield()
             release.finish()
-            await refresh.value
+            await store.weatherRead?.value
             #expect(store.snapshot?.weather.temperatureCelsius == 18)
         }
     }

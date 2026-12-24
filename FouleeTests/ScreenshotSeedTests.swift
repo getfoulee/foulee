@@ -65,6 +65,7 @@ struct ScreenshotSeedTests {
             let store = TodayStore()
             store.apply(preferences: preferences)
             await store.refresh()
+            await store.weatherRead?.value
             let snapshot = store.snapshot
             #expect(snapshot?.steps == ScreenshotSeed.todaySteps)
             #expect(snapshot?.stepsGoal == ScreenshotSeed.stepsGoal)
