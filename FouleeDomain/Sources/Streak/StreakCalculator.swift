@@ -34,9 +34,7 @@ nonisolated public enum StreakCalculator {
         calendar: Calendar = .current
     ) -> Int {
         let active = activeWeekdays.isEmpty ? everyDay : activeWeekdays
-        let dayMap = Dictionary(
-            uniqueKeysWithValues: history.map { (calendar.startOfDay(for: $0.date), $0.minutes) }
-        )
+        let dayMap = history.minutesByDay(calendar: calendar)
         let startOfToday = calendar.startOfDay(for: today)
 
         func isActive(_ date: Date) -> Bool { active.contains(calendar.component(.weekday, from: date)) }
@@ -92,9 +90,7 @@ nonisolated public enum StreakCalculator {
         calendar: Calendar = .current
     ) -> Int {
         let active = activeWeekdays.isEmpty ? everyDay : activeWeekdays
-        let dayMap = Dictionary(
-            uniqueKeysWithValues: history.map { (calendar.startOfDay(for: $0.date), $0.minutes) }
-        )
+        let dayMap = history.minutesByDay(calendar: calendar)
         guard let earliest = dayMap.keys.min(), let latest = dayMap.keys.max() else { return 0 }
 
         var best = 0

@@ -47,12 +47,17 @@ struct GarminPendingOutingsTests {
         #expect(GarminPendingOutings.remaining([empty], healthKitWorkouts: [], now: Self.noon).isEmpty)
     }
 
-    @Test("Only the outings starting in the window count for it")
+    @Test("Only the outings covering part of the window count for it")
     func intervalsInWindow() {
         let inside = Self.outing(at: Self.noon)
         let before = Self.outing(at: Self.noon.addingTimeInterval(-86_400))
+        let straddling = Self.outing(at: Self.noon.addingTimeInterval(-3_600 - 600))
+        let endingAtStart = Self.outing(at: Self.noon.addingTimeInterval(-3_600 - 1_800))
         let window = Self.noon.addingTimeInterval(-3_600)..<Self.noon.addingTimeInterval(3_600)
-        #expect(GarminPendingOutings.intervals([before, inside], startingIn: window) == [inside.interval])
+        let intervals = GarminPendingOutings.intervals(
+            [before, endingAtStart, straddling, inside], overlapping: window
+        )
+        #expect(intervals == [straddling.interval, inside.interval])
     }
 
     @Test("A pending outing of the window is a résumé row, under the watch's name")

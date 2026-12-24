@@ -43,8 +43,9 @@ nonisolated func mergedDailyMinutes(
     return output
 }
 
-/// Today's workout minutes (all activity types, attributed by `startDate`)
-/// for the `HealthMetrics.activeMinutes` and widget-snapshot merges.
+/// Today's workout minutes (all activity types, a session begun before
+/// midnight counted from midnight) for the `HealthMetrics.activeMinutes` and
+/// widget-snapshot merges.
 nonisolated func todayWorkoutMinutes(store: HKHealthStore) async throws -> Int {
     let calendar = Calendar.current
     let start = calendar.startOfDay(for: .now)
@@ -70,7 +71,7 @@ nonisolated func mergedHourlyMinutesToday(
     async let workoutsTask = workoutIntervals(store: store, start: start, end: end)
     let minutesByHour = ActiveMinutes.mergedHourlyMinutes(
         appleMinutesByHour: try await appleTask,
-        workouts: try await workoutsTask,
+        workouts: ActiveMinutes.clipped(try await workoutsTask, to: start..<end),
         calendar: calendar
     )
     var output: [MetricPoint] = []
@@ -152,7 +153,8 @@ nonisolated private func appleMinutesByBucket(
     }
 }
 
-/// The workouts of `start..<end` the minutes are counted from: Santé's, plus
+/// The workouts covering part of `start..<end`, which the minutes are counted
+/// from: Santé's, plus
 /// the Garmin outings it doesn't have yet (ADR 0009, D2). One more interval
 /// each, so `ActiveMinutes` unions an outing with Garmin Connect's copy the day
 /// it lands instead of counting it twice; the store then lets it go.
@@ -163,7 +165,7 @@ nonisolated private func workoutIntervals(
 ) async throws -> [ActiveMinutes.WorkoutInterval] {
     let healthKit = try await HealthKitTodaySums.workoutIntervals(store: store, start: start, end: end)
     let pending = GarminPendingOutingStore.remaining(healthKitWorkouts: healthKit)
-    return healthKit + GarminPendingOutings.intervals(pending, startingIn: start..<end)
+    return healthKit + GarminPendingOutings.intervals(pending, overlapping: start..<end)
 }
 
 /// The latest of the first readable dates of `types` (#1055): the streak

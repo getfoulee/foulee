@@ -83,14 +83,12 @@ struct WorkoutDeduplicationTests {
         #expect(rows.count == 2)
     }
 
-    @Test("Back-to-back across midnight: the ring folds them, the résumé won't")
-    func touchingSpansAcrossMidnightAreTheOneRemainingGap() {
-        // The single shape `everyGeometryAgreesWithTheRing` cannot include, and
-        // it pre-dates #218: `unionedSpans` folds *touching* spans, so 23:30 →
-        // 00:00 → 00:30 is one 60-minute span credited to the first day, while
-        // the résumé keeps two rows on two days. Pinned rather than fixed —
-        // folding the rows would erase a session the user really did twice
-        // (criterion 2), and re-attributing the ring would move the streak.
+    @Test("Back-to-back across midnight: two rows, and thirty minutes on each day")
+    func touchingSpansAcrossMidnightKeepTheirDays() {
+        // `unionedSpans` folds *touching* spans, so 23:30 → 00:00 → 00:30 is
+        // one 60-minute span for the ring, which then cuts it at midnight: 30
+        // minutes on each day, as the résumé's two rows say. Folding the rows
+        // would erase a session the user really did twice (criterion 2).
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         let workouts = [
@@ -101,7 +99,7 @@ struct WorkoutDeduplicationTests {
             workouts.map { ActiveMinutes.WorkoutInterval(start: $0.startedAt, duration: $0.durationSeconds) },
             calendar: calendar
         )
-        #expect(ring.values.sorted() == [60])
+        #expect(ring.values.sorted() == [30, 30])
         #expect(WorkoutDeduplication.collapsingOverlaps(workouts).count == 2)
     }
 
@@ -189,8 +187,10 @@ struct WorkoutDeduplicationTests {
     func everyGeometryAgreesWithTheRing() {
         // Acceptance criterion 3 of #218, stated as the invariant it actually
         // is: *per day*, not as one scalar on one day. A merged row covers the
-        // group's unioned span, which is the very range the ring counted, so
-        // both sides land on the same day with the same minutes.
+        // group's unioned span, which is the very range the ring counted. A
+        // row is listed whole under its start day while the ring cuts the span
+        // at midnight, so the row's minutes are cut the same way here before
+        // comparing.
         var calendar = Calendar(identifier: .gregorian)
         // Pinned: the two midnight shapes below have to straddle midnight on
         // the CI runner's clock as well as the developer's.
@@ -201,10 +201,16 @@ struct WorkoutDeduplicationTests {
                 workouts.map { ActiveMinutes.WorkoutInterval(start: $0.startedAt, duration: $0.durationSeconds) },
                 calendar: calendar
             )
-            let sheet = Dictionary(grouping: WorkoutDeduplication.collapsingOverlaps(workouts)) {
-                calendar.startOfDay(for: $0.startedAt)
-            }.mapValues { rows in rows.reduce(0) { $0 + Int($1.durationSeconds / 60) } }
+            let rows = WorkoutDeduplication.collapsingOverlaps(workouts)
+            let sheet = rows.reduce(into: [Date: Int]()) { minutes, row in
+                let byDay = ActiveMinutes.workoutMinutesByDay(
+                    [ActiveMinutes.WorkoutInterval(start: row.startedAt, duration: row.durationSeconds)],
+                    calendar: calendar
+                )
+                minutes.merge(byDay, uniquingKeysWith: +)
+            }
             #expect(sheet == ring, "\(name)")
+            #expect(rows.reduce(0) { $0 + Int($1.durationSeconds / 60) } == ring.values.reduce(0, +), "\(name)")
         }
     }
 

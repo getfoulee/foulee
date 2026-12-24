@@ -117,8 +117,8 @@ nonisolated public enum HealthKitTodaySums {
         return counters
     }
 
-    /// Today's workout minutes from Santé alone (any activity type, attributed
-    /// by `startDate`).
+    /// Today's workout minutes from Santé alone (any activity type, a session
+    /// begun before midnight counted from midnight).
     public static func todayWorkoutMinutes(store: HKHealthStore) async throws -> Int {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: .now)
@@ -126,15 +126,17 @@ nonisolated public enum HealthKitTodaySums {
         return ActiveMinutes.workoutMinutesByDay(intervals, calendar: calendar)[start] ?? 0
     }
 
-    /// All `HKWorkout`s started in `start..<end`, any activity type, reduced to
-    /// the pure `WorkoutInterval` shape. Workouts are sparse — a plain
-    /// `HKSampleQuery` over a whole streak window is trivial.
+    /// All `HKWorkout`s covering part of `start..<end`, any activity type,
+    /// reduced to the pure `WorkoutInterval` shape. A workout begun before
+    /// `start` and still running after it is returned whole: `ActiveMinutes`
+    /// cuts it at midnight. Workouts are sparse, so a plain `HKSampleQuery`
+    /// over a whole streak window is trivial.
     public static func workoutIntervals(
         store: HKHealthStore,
         start: Date,
         end: Date
     ) async throws -> [ActiveMinutes.WorkoutInterval] {
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKSampleQuery(
                 sampleType: .workoutType(),

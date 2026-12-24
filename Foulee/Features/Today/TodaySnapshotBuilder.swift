@@ -128,9 +128,7 @@ nonisolated struct TodaySnapshotBuilder {
     /// happened yet (and days missing from the history) come out as 0.
     private func currentWeekMinutes(history: [DailyMinutes]) -> [Int] {
         let calendar = Calendar.iso8601Monday
-        let byDay = Dictionary(uniqueKeysWithValues: history.map {
-            (calendar.startOfDay(for: $0.date), $0.minutes)
-        })
+        let byDay = history.minutesByDay(calendar: calendar)
         let days = ISOWeek.days(containing: now, calendar: calendar)
         guard days.count == 7 else { return Array(repeating: 0, count: 7) }
         return days.map { byDay[$0] ?? 0 }
