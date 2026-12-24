@@ -14,7 +14,9 @@ extension WatchWorkoutStore {
     /// the next leg joins it in Santé; the legs it saved before are read back
     /// so the screen totals the whole outing, and the route walked so far is
     /// read back from its journal (#1015). The climb of the leg, measured by
-    /// the app and lost with it, starts again from here.
+    /// the app and lost with it, starts again from here. So do the kilometres
+    /// (#1577): the ones already run are not timed again. A swim keeps its
+    /// pool, read back from the session.
     ///
     /// No-op unless idle with a session to recover; never prompts. A second
     /// call while the first is at work waits for it and recovers nothing more.
@@ -52,6 +54,7 @@ extension WatchWorkoutStore {
         let savedStrength = strength.savedStrength()
         // Before the session shows, so its first frame says so (#1332).
         notice = .resumed
+        pool = recovered.pool
         await adopt(
             recovered.handle,
             activity: recovered.activity,
@@ -60,6 +63,7 @@ extension WatchWorkoutStore {
             outing: recovered.leg?.outingID ?? UUID(),
             resumingRoute: recovered.leg != nil
         )
+        splitRecorder = SplitRecorder(resuming: true)
         let now = date.now
         // The builder's clock is the truth: whatever it has not counted since
         // the leg began was paused.

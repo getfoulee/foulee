@@ -49,6 +49,15 @@ nonisolated public extension WorkoutEngine {
         return configuration
     }
 
+    /// The pool `configuration` counts its lengths in, as
+    /// `configuration(for:pool:)` wrote it; `nil` outside a pool. A session
+    /// outlives the app with its configuration, so a recovered swim reads its
+    /// pool back here.
+    static func poolLength(of configuration: HKWorkoutConfiguration) -> PoolLength? {
+        guard configuration.swimmingLocationType == .pool, let length = configuration.lapLength else { return nil }
+        return PoolLength(meters: length.doubleValue(for: .meter()))
+    }
+
     /// The quantity types a measuring session of `sport` collects, from the
     /// sensors its descriptor names.
     ///

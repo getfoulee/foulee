@@ -140,6 +140,12 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
 ///
 /// A pure value, driven by the caller's clock: every rule below is arithmetic
 /// over the two numbers `applyOutingTotals` already computes.
+///
+/// **An outing picked up after the app died resumes** (#1577): the readings
+/// before it are lost, so the kilometres already behind its first reading
+/// count as crossed and are never timed. The kilometre under way is timed
+/// from an estimate of its start, the outing's average pace up to that
+/// reading; the ones after it are measured like any other.
 nonisolated public struct SplitRecorder: Equatable, Sendable {
     public private(set) var splits: [KilometreSplit] = []
     /// One reading of the outing's counters.
@@ -168,6 +174,11 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     /// The stretches as they stood before the last reading, to take it back
     /// when the next one shows its clock ran ahead (#1357).
     private var beforeLast: Rewind?
+    /// The kilometres behind the outing: the recorded ones, and those a
+    /// resumed recorder found already run (#1577). The next boundary's rank.
+    private var crossed = 0
+    /// Whether the recorder still waits for the reading it resumes from.
+    public private(set) var isResuming: Bool
 
     private struct Rewind: Equatable, Sendable {
         var reading: Reading
@@ -176,7 +187,11 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
         var splitCount: Int
     }
 
-    public init() {}
+    /// `resuming` for an outing whose earlier readings are lost: its first
+    /// reading says where the outing stands, and crosses nothing.
+    public init(resuming: Bool = false) {
+        isResuming = resuming
+    }
 
     public static func == (lhs: SplitRecorder, rhs: SplitRecorder) -> Bool {
         lhs.splits == rhs.splits && lhs.lastBoundaryElapsed == rhs.lastBoundaryElapsed
@@ -204,6 +219,7 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
         if let activity { activitiesSinceBoundary.insert(activity) }
         let stretchActivity = activity ?? lastActivity
         if let activity { lastActivity = activity }
+        if isResuming { resume(distanceMeters: distanceMeters, elapsed: elapsed, steps: steps) }
         guard let previous = rewound(to: elapsed) else { return }
         beforeLast = Rewind(reading: previous, parts: partsSinceBoundary, sharedUpTo: sharedUpTo, splitCount: splits.count)
         let covered = distanceMeters - previous.distanceMeters
@@ -212,24 +228,25 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
         // is a kilometre.
         guard covered > 0, took > 0 else { return }
 
-        // The count of recorded kilometres *is* the high-water mark: a distance
+        // The count of kilometres crossed *is* the high-water mark: a distance
         // that dips and climbs again cannot re-cross a boundary already noted.
         let stepped = Double(steps - previous.steps)
-        while distanceMeters >= Double(splits.count + 1) * 1_000 {
-            let boundary = Double(splits.count + 1) * 1_000
+        while distanceMeters >= Double(crossed + 1) * 1_000 {
+            let boundary = Double(crossed + 1) * 1_000
             let fraction = (boundary - previous.distanceMeters) / covered
             let reached = previous.elapsed + fraction * took
             let stepsAtBoundary = Double(previous.steps) + fraction * stepped
             share(previous, covered: covered, took: took, upTo: boundary, as: stretchActivity)
             splits.append(
                 KilometreSplit(
-                    kilometre: splits.count + 1,
+                    kilometre: crossed + 1,
                     duration: reached - lastBoundaryElapsed,
                     steps: max(Int((stepsAtBoundary - lastBoundarySteps).rounded()), 0),
                     activities: activitiesSinceBoundary,
                     parts: KilometreSplit.Part.fitted(partsSinceBoundary, into: reached - lastBoundaryElapsed)
                 )
             )
+            crossed += 1
             partsSinceBoundary = []
             lastBoundaryElapsed = reached
             lastBoundarySteps = stepsAtBoundary
@@ -237,6 +254,18 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
             activitiesSinceBoundary = activity.map { [$0] } ?? []
         }
         share(previous, covered: covered, took: took, upTo: distanceMeters, as: stretchActivity)
+    }
+
+    /// Starts from the outing as its first reading finds it (#1577): the whole
+    /// kilometres behind it are crossed, and the last of their boundaries is
+    /// dated at the outing's average pace, its steps shared out the same way.
+    private mutating func resume(distanceMeters: Double, elapsed: TimeInterval, steps: Int) {
+        isResuming = false
+        guard distanceMeters >= 1_000 else { return }
+        crossed = Int(distanceMeters / 1_000)
+        let behind = Double(crossed) * 1_000 / distanceMeters
+        lastBoundaryElapsed = elapsed * behind
+        lastBoundarySteps = Double(steps) * behind
     }
 
     /// The reading to measure this one from. A clock that steps back shows the

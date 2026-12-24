@@ -90,6 +90,9 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
     public var activitiesBegun: Int
     /// The segments marked in it: a strength session's sets (#876).
     public var segments: [DateInterval]
+    /// The pool a swim counts its lengths in (#751), from the session's own
+    /// configuration; `nil` outside a pool.
+    public var pool: PoolLength?
 
     public init(
         handle: WorkoutSessionHandle,
@@ -99,7 +102,8 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         elapsed: TimeInterval,
         isPaused: Bool,
         activitiesBegun: Int = 0,
-        segments: [DateInterval] = []
+        segments: [DateInterval] = [],
+        pool: PoolLength? = nil
     ) {
         self.handle = handle
         self.activity = activity
@@ -109,6 +113,7 @@ nonisolated public struct RecoveredWorkoutSession: Sendable {
         self.isPaused = isPaused
         self.activitiesBegun = activitiesBegun
         self.segments = segments
+        self.pool = pool
     }
 }
 
@@ -363,7 +368,8 @@ nonisolated public extension WorkoutEngine {
             elapsed: builder.elapsedTime(at: .now),
             isPaused: session.state == .paused,
             activitiesBegun: builder.workoutActivities.count,
-            segments: builder.workoutEvents.filter { $0.type == .segment }.map(\.dateInterval)
+            segments: builder.workoutEvents.filter { $0.type == .segment }.map(\.dateInterval),
+            pool: poolLength(of: session.workoutConfiguration)
         )
     }
 

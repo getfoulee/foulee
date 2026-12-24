@@ -27,7 +27,13 @@ extension WatchWorkoutStore {
         metrics.activityTotals = WatchActivityTotals.of(currentActivity, in: legs, at: now)
         metrics.gaitDetection = gaitDetection
         metrics.recentPaceSecondsPerKm = recentPace(at: now)
-        splitRecorder.record(distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity)
+        // A leg picked up reads zero until its builder's first batch (#1577):
+        // the recorder resumes from that batch, where the outing really stands.
+        if !(splitRecorder.isResuming && currentLeg == .zero) {
+            splitRecorder.record(
+                distanceMeters: outing.distanceMeters, elapsed: outing.elapsed, steps: outing.steps, activity: currentActivity
+            )
+        }
         metrics.splits = splitRecorder.splits
     }
 }

@@ -98,6 +98,38 @@ struct WatchWorkoutRecoveryTests {
         #expect(shown.steps == 1_000)
     }
 
+    /// 5.3 km in 26 min 30 s, five minutes a kilometre, when the app died.
+    @Test("A run picked up at 5.3 km times kilometre 6 alone, never the five behind it (#1577)")
+    func kilometresResume() async throws {
+        let stub = WorkoutHealthKitStub()
+        let clock = stub.clock
+        let start = clock.now
+        clock.advance(by: 1_590)
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: start, elapsed: 1_590)
+        let store = stub.makeStore()
+
+        await store.recover()
+        #expect(metrics(of: store)?.splits.isEmpty == true)
+
+        // The builder's first batch: the leg as it stood.
+        clock.advance(by: 3)
+        store.currentLeg = WatchActivityTotals(elapsed: 1_593, steps: 8_000, distanceMeters: 5_310, activeCalories: 400)
+        store.refreshActivityTotals(at: clock.now)
+        #expect(metrics(of: store)?.splits.isEmpty == true)
+
+        // 800 m further at the same pace: the sixth boundary is behind.
+        clock.advance(by: 240)
+        store.currentLeg = WatchActivityTotals(elapsed: 1_833, steps: 9_200, distanceMeters: 6_110, activeCalories: 460)
+        store.refreshActivityTotals(at: clock.now)
+
+        let splits = try #require(metrics(of: store)).splits
+        let sixth = try #require(splits.first)
+        #expect(splits.count == 1)
+        #expect(sixth.kilometre == 6)
+        #expect(abs(sixth.duration - 300) < 0.01)
+        #expect(sixth.announcement == KilometreSplit(kilometre: 6, duration: 300).announcement)
+    }
+
     @Test("A session paused when the app died comes back paused")
     func pausedSessionStaysPaused() async {
         let stub = WorkoutHealthKitStub()
