@@ -2,7 +2,7 @@ import FouleeDesignSystem
 import SwiftUI
 
 /// The main action of a screen, in a Piste pill under Encre (#1410): «
-/// Démarrer · Course », « Continuer », « Terminer l'installation ».
+/// Démarrer · Course », « Continuer », « Autoriser et terminer ».
 ///
 /// Its states: pressed (it sinks and darkens, `PressableButtonStyle`),
 /// unavailable (dimmed, and VoiceOver says so), loading (a spinner in place of

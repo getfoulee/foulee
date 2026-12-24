@@ -25,6 +25,15 @@ nonisolated enum OnboardingStep: Int, CaseIterable {
     var next: OnboardingStep {
         OnboardingStep(rawValue: rawValue + 1) ?? self
     }
+
+    /// The steps the indicator counts. The welcome is a cover with no
+    /// indicator, so the first one seen is step 1.
+    static let numbered = allCases.filter { $0 != .welcome }
+
+    /// The step's rank among `numbered`, from 1.
+    var number: Int {
+        (Self.numbered.firstIndex(of: self) ?? 0) + 1
+    }
 }
 
 /// Where the flow stands, and when it last moved.
@@ -41,10 +50,14 @@ nonisolated struct OnboardingProgress: Equatable, Sendable {
     private var lastAdvance: Date?
 
     /// Moves to the next step, unless the previous move is too recent. A
-    /// clock set back never holds the flow: only a short positive interval
-    /// counts as a double tap.
+    /// clock set back or standing still never holds the flow: only a short
+    /// positive interval counts as a double tap. The capture mode's clock
+    /// stands still (`ScreenshotClock`), and its journey walks every screen.
     mutating func advance(at date: Date) {
-        if let lastAdvance, (0..<Self.minimumInterval).contains(date.timeIntervalSince(lastAdvance)) { return }
+        if let lastAdvance {
+            let elapsed = date.timeIntervalSince(lastAdvance)
+            if elapsed > 0, elapsed < Self.minimumInterval { return }
+        }
         step = step.next
         lastAdvance = date
     }

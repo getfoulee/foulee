@@ -18,37 +18,14 @@ struct OnboardingActivityView: View {
     var onContinue: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Scrolled: the heading and a row per sport outgrow the screen,
-            // all the more at the larger Dynamic Type sizes. The CTA stays
-            // pinned to the bottom.
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    OnboardingStepIndicator(step: .activity)
-                        .frame(maxWidth: .infinity)
-                    heading
-                    choices
-                }
-                .screenColumn(gutter: 24)
-                .padding(.top, 70)
-                .padding(.bottom, 8)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        OnboardingScaffold(
+            step: .activity,
+            title: "Quels sont\ntes sports ?",
+            subtitle: "Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités."
+        ) {
+            choices
+        } footer: {
             PrimaryButton(title: "Continuer", systemIcon: nil, action: confirm)
-                .screenColumn(gutter: 24)
-                .padding(.bottom, 36)
-        }
-    }
-
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Quels sont\ntes sports ?")
-                .font(FouleeFont.largeTitle)
-                .lineSpacing(2)
-                .accessibilityAddTraits(.isHeader)
-            Text("Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités.")
-                .font(FouleeFont.body)
-                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 

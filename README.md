@@ -15,9 +15,9 @@ releases to find, are written up in
 The **onboarding** is four short screens: every sport counts, your favourite
 sports, a goal of days and minutes (no time slot until you choose one in
 Réglages), then Santé and your watch. Its last screen asks for Santé (the
-weight included) and « Mouvements et forme », each with an « Autoriser »
-button that turns to « Demandé » once the sheet was shown; the watch is one
-folded row, « J'ai une montre ». Nothing is asked between « Démarrer » and the
+weight included) and « Mouvements et forme » with one button, « Autoriser et
+terminer »; each row only says « À demander » or « Demandé », once its sheet
+was shown; the watch is one folded row, « J'ai une montre ». Nothing is asked between « Démarrer » and the
 clock: the position is announced by a « Ta position » screen at the first
 outing with a route, the notifications come after the first session, a
 sport's own Health types at its first use. The Watch greets its first launch

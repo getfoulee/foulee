@@ -25,6 +25,12 @@ nonisolated struct HealthMetricsClient: Sendable {
     var requestSetupAuthorization: @Sendable () async throws -> Bool
         = { false }
 
+    /// Whether `requestSetupAuthorization` would show its sheet: `false` once
+    /// every type was put to the user, which survives « Réinitialiser ».
+    /// Defaulted to `true`, a request that turns out unnecessary shows nothing.
+    var needsSetupAuthorization: @Sendable () async throws -> Bool
+        = { true }
+
     /// Asks to read the distance of `sports` when it is not the walk's and
     /// run's (#757): a ride's, a swim's, a day on the slopes'. The first
     /// workout of such a sport is the moment, not the first launch. Answers

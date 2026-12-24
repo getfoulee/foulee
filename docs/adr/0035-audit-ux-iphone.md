@@ -66,7 +66,7 @@ Le principe de l'épic : **retoucher dans le design actuel** (ADR 0033), **une a
 
 ### D8 — Tout se demande à l'installation, sauf la position, qui s'annonce (#1314)
 
-- Le dernier écran de l'installation demande Santé (types de base et poids) **et** Mouvements et forme, avec un bouton « Autoriser » qui devient « Demandé » une fois la feuille montrée, quelle que soit la réponse : HealthKit ne dit jamais si une lecture est refusée, l'ancien interrupteur vert affirmait un accord inconnu.
+- Le dernier écran de l'installation demande Santé (types de base et poids) **et** Mouvements et forme, avec un bouton « Autoriser » qui devient « Demandé » une fois la feuille montrée, quelle que soit la réponse : HealthKit ne dit jamais si une lecture est refusée, l'ancien interrupteur vert affirmait un accord inconnu. Depuis #1588, un seul bouton, « Autoriser et terminer », demande les deux et ferme l'installation (« Terminer » quand tout a déjà été demandé) ; les lignes disent seulement « À demander » ou « Demandé ».
 - **Le chrono part au toucher** : plus aucune demande entre « Démarrer » et le chrono. Seule exception, la première sortie qui trace un parcours : l'écran dit d'abord « Ta position » avec « Continuer » / « Annuler », puis la feuille système, puis le chrono ; jamais par-dessus une séance en cours.
 - Les notifications après la première séance et les types propres à un sport à leur première apparition restent comme dans l'ADR 0024 D2. Une installation faite avant ce changement garde l'ancien comportement au premier départ.
 - L'accueil dit « Ton iPhone ou ta montre enregistre tes sorties » ; « Continuer » est grisé tant qu'aucun jour n'est coché ; la montre est une ligne repliée « J'ai une montre » (Apple Watch et guide Garmin).

@@ -77,7 +77,7 @@ enum ScreenshotCapture {
         let walkAndRun, portions, settings, inProgress, goAgain, close: String
         let stop, outingFinished, finish: String
         /// The onboarding's steps and its Santé switch (#737).
-        let next, healthPermission, finishSetup: String
+        let next: String
         /// The Bilan's share sheet (#737); `sharedPicture` begins its
         /// preview's label.
         let shareSummary, share, sharedPicture: String
@@ -93,7 +93,7 @@ enum ScreenshotCapture {
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "Sortie en cours", goAgain: "Démarrer\u{00A0}· Marche",
             close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
-            next: "Continuer", healthPermission: "Autoriser Santé", finishSetup: "Terminer l'installation",
+            next: "Continuer",
             shareSummary: "Partager le Bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
             forecastAtNoon: "Prévision à 12:00 "
         )
@@ -106,7 +106,7 @@ enum ScreenshotCapture {
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
             portions: "SEGMENTS", settings: "Settings", inProgress: "Outing in progress", goAgain: "Start\u{00A0}· Walk",
             close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
-            next: "Continue", healthPermission: "Allow Health", finishSetup: "Finish setup",
+            next: "Continue",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
             forecastAtNoon: "Forecast at 12:00"
         )
@@ -129,6 +129,11 @@ enum ScreenshotCapture {
 
     /// The Bilan's page, as `TodayAccessibility.recapScreen` spells it.
     static let recapScreen = "recap.screen"
+
+    /// The onboarding's finishing button, as
+    /// `OnboardingPermissions.finishIdentifier` spells it: its title depends
+    /// on what is left to ask.
+    static let onboardingFinish = "onboarding.finish"
 
     /// How long a screen gets to appear before the run is called broken. Wide,
     /// because a capture run is unattended and a cold simulator launch on a

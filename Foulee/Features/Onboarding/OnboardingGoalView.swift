@@ -14,43 +14,18 @@ struct OnboardingGoalView: View {
     var onContinue: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Scrolled like the activity and permissions screens: as a fixed
-            // stack, the sections and their heading ran taller than an
-            // iPhone SE and « Continuer » slid half off the bottom.
-            ScrollView {
-                FouleeGlassGroup {
-                    VStack(alignment: .leading, spacing: 28) {
-                        OnboardingStepIndicator(step: .goal)
-                            .frame(maxWidth: .infinity)
-                        heading
-                        daysSection
-                        goalSection
-                    }
-                    .screenColumn(gutter: 24)
-                    .padding(.top, 70)
-                    .padding(.bottom, 8)
-                }
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        OnboardingScaffold(
+            step: .goal,
+            title: "Ton objectif",
+            subtitle: "Les jours où tu veux bouger, et combien de minutes."
+        ) {
+            daysSection
+            goalSection
+        } footer: {
             // Held back until a day is ticked (#1314): a goal with no day has
             // nothing to follow, and the screen says why above.
             PrimaryButton(title: "Continuer", systemIcon: nil, action: onContinue)
                 .disabled(preferences.activeDays.isEmpty)
-                .screenColumn(gutter: 24)
-                .padding(.bottom, 36)
-        }
-    }
-
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Ton objectif")
-                .font(FouleeFont.largeTitle)
-                .lineSpacing(2)
-                .accessibilityAddTraits(.isHeader)
-            Text("Les jours où tu veux bouger, et combien de minutes.")
-                .font(FouleeFont.body)
-                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 

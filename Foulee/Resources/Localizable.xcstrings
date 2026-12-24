@@ -2890,16 +2890,6 @@
         }
       }
     },
-    "Il te faut au moins un sport favori" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You need at least one favorite sport"
-          }
-        }
-      }
-    },
     "Joindre le résumé" : {
       "localizations" : {
         "en" : {
@@ -5210,16 +5200,6 @@
         }
       }
     },
-    "Pas, distance, calories" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps, distance, calories"
-          }
-        }
-      }
-    },
     "Pause" : {
       "localizations" : {
         "en" : {
@@ -5960,16 +5940,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time"
-          }
-        }
-      }
-    },
-    "Terminer l'installation" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish setup"
           }
         }
       }
@@ -7884,16 +7854,6 @@
         }
       }
     },
-    "Autoriser Santé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Health"
-          }
-        }
-      }
-    },
     "Mouvements et forme" : {
       "localizations" : {
         "en" : {
@@ -7914,32 +7874,12 @@
         }
       }
     },
-    "Autoriser Mouvements et forme" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Motion & Fitness"
-          }
-        }
-      }
-    },
     "Demandé" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asked"
-          }
-        }
-      }
-    },
-    "%@ : demandé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: asked"
           }
         }
       }
@@ -8120,6 +8060,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move down"
+          }
+        }
+      }
+    },
+    "Lit ton activité, ton cœur, tes séances, tes parcours, ton eau et ton poids. Écrit tes séances et ton eau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads your activity, heart rate, workouts, routes, water and weight. Writes your workouts and water."
+          }
+        }
+      }
+    },
+    "Autoriser et terminer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow and finish"
+          }
+        }
+      }
+    },
+    "Terminer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        }
+      }
+    },
+    "À demander" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not asked yet"
+          }
+        }
+      }
+    },
+    "Il te faut au moins un sport favori." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need at least one favorite sport."
           }
         }
       }
