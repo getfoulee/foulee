@@ -20,7 +20,7 @@ struct BrandMark: View {
     var body: some View {
         Image(decorative: ground == .ink ? "FouleeMarkOnInk" : "FouleeMark")
             .resizable()
-            .aspectRatio(contentMode: .fit)
+            .scaledToFit()
     }
 }
 
