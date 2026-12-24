@@ -39,33 +39,34 @@ nonisolated struct TodayEntry: TimelineEntry, Sendable {
     let stepsGoal: Int
     let minutes: Int
     let minutesGoal: Int
-    /// When the values were actually read (HealthKit or snapshot) — shown as
-    /// a live relative stamp so staleness is visible without a reload.
-    let fetchedAt: Date
+    /// When the values were measured (`WidgetSnapshot.writtenAt`), shown as
+    /// a live relative stamp so their age is visible without a reload; `nil`
+    /// when nobody recorded it.
+    let measuredAt: Date?
     /// Which figure the circular family draws (issue #222) — the user's mode,
     /// carried in the app-group snapshot like the goals next to it.
     var activityMode: ActivityMode = .walking
 
     var relevance: TimelineEntryRelevance? {
-        TimelineEntryRelevance(score: WidgetTimelineBuilder.relevanceScore(at: date))
+        TimelineEntryRelevance(score: WidgetRefresh.relevanceScore(at: date))
     }
 
     static let placeholder = TodayEntry(
-        date: .now, steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes, fetchedAt: .now
+        date: .now, steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes, measuredAt: nil
     )
 }
 
 nonisolated extension TodayEntry {
-    /// One point of the timeline, against the goals of the snapshot.
-    init(projecting value: WidgetProjectedValue, goals: WidgetSnapshot, fetchedAt: Date) {
+    /// The snapshot's figures as measured, shown from `date`.
+    init(date: Date, snapshot: WidgetSnapshot) {
         self.init(
-            date: value.date,
-            steps: value.steps,
-            stepsGoal: goals.stepsGoal,
-            minutes: value.minutes,
-            minutesGoal: goals.minutesGoal,
-            fetchedAt: fetchedAt,
-            activityMode: goals.activityMode
+            date: date,
+            steps: snapshot.steps,
+            stepsGoal: snapshot.stepsGoal,
+            minutes: snapshot.minutes,
+            minutesGoal: snapshot.minutesGoal,
+            measuredAt: snapshot.writtenAt,
+            activityMode: snapshot.activityMode
         )
     }
 }
@@ -91,21 +92,18 @@ nonisolated struct TodayProvider: TimelineProvider {
         }
     }
 
-    /// The whole batch (now, interpolated future points, midnight reset)
-    /// comes from this one getTimeline call: more entries, not more reloads,
-    /// so the daily budget stays where WidgetRefresh put it.
+    /// The figures as measured until the next reload, then the midnight
+    /// reset: a figure is only ever one that was read.
     private static func timeline(from snapshot: WidgetSnapshot, now: Date) -> Timeline<TodayEntry> {
-        let timeline = CountersTimeline.make(now: now, projecting: snapshot.counters)
+        let timeline = CountersTimeline.make(now: now, snapshot: snapshot)
         return Timeline(
-            entries: timeline.slots.map { TodayEntry(projecting: $0.value, goals: snapshot, fetchedAt: $0.fetchedAt) },
+            entries: timeline.slots.map { TodayEntry(date: $0.date, snapshot: $0.value) },
             policy: .after(timeline.reloadAt)
         )
     }
 
     private func entry() -> TodayEntry {
-        let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
-        let now = Date.now
-        return TodayEntry(projecting: WidgetTimelineBuilder.point(counters: snapshot.counters, at: now), goals: snapshot, fetchedAt: now)
+        TodayEntry(date: .now, snapshot: (SharedStore.read() ?? .placeholder).zeroedIfStale())
     }
 }
 
@@ -132,7 +130,7 @@ struct TodayProgressView: View {
         content
             .widgetSummary(
                 Text("Aujourd'hui"), value: spokenFigures,
-                fetchedAt: showsStamp ? entry.fetchedAt : nil
+                measuredAt: showsStamp ? entry.measuredAt : nil
             )
             .onWidgetNight()
     }
@@ -176,7 +174,7 @@ struct TodayProgressView: View {
                     .lockScreenFigure()
                 Label("\(entry.minutes) / \(entry.minutesGoal) min", systemImage: MetricID.minutes.glyph)
                     .lockScreenFigure()
-                FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.secondary)
+                FreshnessStamp(measuredAt: entry.measuredAt).foregroundStyle(.secondary)
             }
             .font(FouleeFont.caption.weight(.semibold))
         }
@@ -195,7 +193,7 @@ struct TodayProgressView: View {
                           value: "\(entry.steps.groupedText())", unit: "pas", accentable: true)
                 legendRow(color: MetricID.minutes.brightTint,
                           value: "\(entry.minutes)", unit: "min")
-                FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(FouleeColor.secondaryText)
+                FreshnessStamp(measuredAt: entry.measuredAt).foregroundStyle(FouleeColor.secondaryText)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

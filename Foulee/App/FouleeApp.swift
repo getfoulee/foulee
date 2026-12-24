@@ -141,17 +141,12 @@ struct FouleeApp: App {
     // background, ends it. It runs after the extension has had the chance to
     // re-render that activity, so the sweep is the cleanup and the tolerant
     // decode is what has to hold in the window — see
-    // WalkActivityAttributes.init(from:), which is also explicit about which
-    // half of that story is verified and which is reasoned.
+    // SessionActivityAttributes.init(from:).
     private static func endOrphanedWalkActivities() async {
         // A mirror wake is a launch too (#275): the activity it starts is
         // not an orphan.
         let startedHere = MirroredLiveActivity.startedHere.withLock { $0 }
         for activity in Activity<SessionActivityAttributes>.activities where !startedHere.contains(activity.id) {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
-        // Left by a build before #732; the mirror no longer starts these.
-        for activity in Activity<WalkActivityAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
     }

@@ -54,7 +54,7 @@ final class MirroredLiveActivity {
         // take the one already on the Lock Screen rather than ask for a second.
         if activity == nil { activity = Self.mirroredActivities().first }
         if let activity {
-            await activity.update(ActivityContent(state: state, staleDate: Self.staleDate()))
+            await activity.update(ActivityContent(state: state, staleDate: Self.staleDate(for: state)))
         } else {
             start(with: state, offersPause: session.device != .garmin)
         }
@@ -114,7 +114,7 @@ final class MirroredLiveActivity {
         do {
             let started = try Activity.request(
                 attributes: attributes,
-                content: ActivityContent(state: state, staleDate: Self.staleDate()),
+                content: ActivityContent(state: state, staleDate: Self.staleDate(for: state)),
                 pushType: nil
             )
             let id = started.id
@@ -150,10 +150,13 @@ final class MirroredLiveActivity {
         Activity<SessionActivityAttributes>.activities.filter { $0.attributes.activity == nil }
     }
 
-    /// Past this the system greys the figures as stale; the clock keeps
-    /// running regardless. HealthKit can go minutes between two deliveries.
-    private static func staleDate() -> Date {
-        Date.now.addingTimeInterval(10 * 60)
+    /// Past this the activity is stale and draws itself as such
+    /// (`SessionLiveActivity`): HealthKit can go minutes between two
+    /// deliveries, ten without one is a watch out of reach. `nil` for a
+    /// paused outing, whose figures are frozen by nature and whose
+    /// « Reprendre » has to stay.
+    nonisolated static func staleDate(for state: SessionActivityState, now: Date = .now) -> Date? {
+        state.isPaused ? nil : now.addingTimeInterval(10 * 60)
     }
 
     /// The fact #275 is about: was the app in the foreground when it asked?

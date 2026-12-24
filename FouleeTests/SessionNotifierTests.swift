@@ -34,7 +34,8 @@ struct SessionNotifierTests {
     private func run(
         _ defaults: UserDefaults,
         workouts: [WorkoutSummary],
-        minutesAfterEnd: Double = 1
+        minutesAfterEnd: Double = 1,
+        appGroup: UserDefaults? = nil
     ) async -> [SessionNotice] {
         let scheduled = LockedRef<[SessionNotice]>([])
         await withDependencies {
@@ -42,7 +43,7 @@ struct SessionNotifierTests {
             $0.notifications.scheduleSessionNotice = { notice in scheduled.set(scheduled.value + [notice]) }
         } operation: {
             let now = Self.start.addingTimeInterval(2_880 + minutesAfterEnd * 60)
-            await SessionNotifier().outingsChanged(now: now, defaults: defaults)
+            await SessionNotifier().outingsChanged(now: now, defaults: defaults, appGroup: appGroup)
         }
         return scheduled.value
     }
@@ -56,6 +57,17 @@ struct SessionNotifierTests {
         #expect(first.map(\.title) == ["Marche enregistrée"])
         #expect(first.map(\.body) == ["5,2 km en 48 min. Le détail t'attend."])
         #expect(await run(defaults, workouts: [walk], minutesAfterEnd: 5).isEmpty)
+    }
+
+    @Test("« Masquer les chiffres » keeps the distance and the duration out of the notification")
+    func hiddenFigures() async {
+        let defaults = cleanDefaults()
+        let appGroup = cleanDefaults()
+        LockScreenPrivacy.write(true, to: appGroup)
+        SessionNotifier.prepare(now: Self.start, defaults: defaults)
+        let sent = await run(defaults, workouts: [walk], appGroup: appGroup)
+        #expect(sent.map(\.title) == ["Marche enregistrée"])
+        #expect(sent.map(\.body) == ["Le détail t'attend dans Foulée."])
     }
 
     @Test("An outing recorded on this iPhone is not announced")

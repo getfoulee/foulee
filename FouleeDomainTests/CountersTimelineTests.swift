@@ -26,7 +26,6 @@ import Testing
         let timeline = CountersTimeline.make(now: date(10, 3), today: 5, reset: 0, calendar: calendar)
         #expect(timeline.slots.map(\.date) == [date(10, 3), date(0, 0, day: 12)])
         #expect(timeline.slots.map(\.value) == [5, 0])
-        #expect(timeline.slots.map(\.fetchedAt) == [date(10, 3), date(0, 0, day: 12)])
         #expect(timeline.reloadAt == date(10, 20))
     }
 
@@ -41,11 +40,11 @@ import Testing
         let midnight = date(0, 0, day: 12)
         #expect(timeline.reloadAt == date(8, 0, day: 12))
         #expect(timeline.slots.map(\.date) == timeline.slots.map(\.date).sorted())
-        #expect(timeline.slots.filter { $0.date < midnight }.allSatisfy { $0.value == 5 && $0.fetchedAt == date(21, 10) })
+        #expect(timeline.slots.filter { $0.date < midnight }.allSatisfy { $0.value == 5 })
         let afterMidnight = timeline.slots.filter { $0.date >= midnight }
         #expect(afterMidnight.first?.date == midnight)
         #expect(try #require(afterMidnight.last).date == date(7, 45, day: 12))
-        #expect(afterMidnight.allSatisfy { $0.value == 0 && $0.fetchedAt == midnight })
+        #expect(afterMidnight.allSatisfy { $0.value == 0 })
     }
 
     @Test func aSnapshotKeepsItsGoalsAndLosesItsCountersAtMidnight() throws {
@@ -67,19 +66,13 @@ import Testing
         #expect(timeline.slots.allSatisfy { $0.value.steps == 0 && $0.value.minutes == 0 })
     }
 
-    @Test func aProjectedTimelineEndsOnZerosAtMidnight() throws {
-        let counters = snapshot(day: date(0, 0)).counters
-        let timeline = CountersTimeline.make(now: date(10, 3), projecting: counters, calendar: calendar)
-        let projected = WidgetTimelineBuilder.projectedValues(
-            counters: counters, now: date(10, 3), nextRefresh: date(10, 20),
-            nextMidnight: date(0, 0, day: 12), calendar: calendar
-        )
-        #expect(timeline.slots.dropLast().map(\.value) == projected)
-        #expect(timeline.slots.dropLast().allSatisfy { $0.fetchedAt == date(10, 3) })
-        let reset = try #require(timeline.slots.last)
-        #expect(reset.value == WidgetProjectedValue(date: date(0, 0, day: 12), steps: 0, minutes: 0, distanceKm: 0, calories: 0))
-        #expect(reset.date == date(0, 0, day: 12))
-        #expect(reset.fetchedAt == date(0, 0, day: 12))
-        #expect(timeline.reloadAt == date(10, 20))
+    /// « Il y a » counts from the read until midnight, then from midnight:
+    /// the zeroed day needs no read.
+    @Test func eachSlotCarriesTheDateOfItsOwnCounters() {
+        var today = snapshot(day: date(0, 0))
+        today.writtenAt = date(9, 40)
+        let timeline = CountersTimeline.make(now: date(10, 3), snapshot: today, every: 15 * 60, calendar: calendar)
+        #expect(timeline.slots.map(\.value.writtenAt) == [date(9, 40), date(9, 40), date(0, 0, day: 12)])
+        #expect(timeline.slots.map(\.value.steps) == [4_000, 4_000, 0])
     }
 }

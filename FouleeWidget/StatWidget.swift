@@ -59,21 +59,22 @@ nonisolated struct StatEntry: TimelineEntry {
     let metric: StatMetric
     let value: Double
     let goal: Double
-    /// When the value was actually read (HealthKit or snapshot) — shown as a
-    /// live relative stamp so staleness is visible without a reload.
-    let fetchedAt: Date
+    /// When the value was measured (`WidgetSnapshot.writtenAt`), shown as a
+    /// live relative stamp so its age is visible without a reload; `nil`
+    /// when nobody recorded it.
+    let measuredAt: Date?
     /// Both goals, drawn as rings, when the widget shows `.stepsAndMinutes`.
     var day: TodayEntry?
 
     var relevance: TimelineEntryRelevance? {
-        TimelineEntryRelevance(score: WidgetTimelineBuilder.relevanceScore(at: date))
+        TimelineEntryRelevance(score: WidgetRefresh.relevanceScore(at: date))
     }
 }
 
 /// Reads the chosen stat from the snapshot the app writes to the app group.
 nonisolated struct StatProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> StatEntry {
-        StatEntry(date: .now, metric: .steps, value: 0, goal: Double(DailyGoals.Defaults.steps), fetchedAt: .now)
+        StatEntry(date: .now, metric: .steps, value: 0, goal: Double(DailyGoals.Defaults.steps), measuredAt: nil)
     }
 
     func snapshot(for configuration: StatWidgetIntent, in context: Context) async -> StatEntry {
@@ -84,45 +85,31 @@ nonisolated struct StatProvider: AppIntentTimelineProvider {
         // Live HealthKit when unlocked, snapshot fallback when locked.
         // Daytime cadence — see WidgetRefresh.
         let snapshot = await WidgetLiveMetrics.freshSnapshot()
-        // Interpolated future entries until the next reload slot (steps and
-        // minutes projected, distance and calories flat), then the midnight
-        // reset. Same single getTimeline call, so the reload budget is
-        // unchanged.
-        let timeline = CountersTimeline.make(now: .now, projecting: snapshot.counters)
+        // The figure as measured until the next reload, then the midnight
+        // reset.
+        let timeline = CountersTimeline.make(now: .now, snapshot: snapshot)
         return Timeline(
-            entries: timeline.slots.map {
-                Self.entry(for: configuration.metric, projecting: $0.value, goals: snapshot, fetchedAt: $0.fetchedAt)
-            },
+            entries: timeline.slots.map { Self.entry(for: configuration.metric, at: $0.date, snapshot: $0.value) },
             policy: .after(timeline.reloadAt)
         )
     }
 
     private func entry(for metric: StatMetric) -> StatEntry {
-        let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
-        let now = Date.now
-        return Self.entry(
-            for: metric, projecting: WidgetTimelineBuilder.point(counters: snapshot.counters, at: now),
-            goals: snapshot, fetchedAt: now
-        )
+        Self.entry(for: metric, at: .now, snapshot: (SharedStore.read() ?? .placeholder).zeroedIfStale())
     }
 
-    private static func entry(
-        for metric: StatMetric,
-        projecting value: WidgetProjectedValue,
-        goals snapshot: WidgetSnapshot,
-        fetchedAt: Date
-    ) -> StatEntry {
+    private static func entry(for metric: StatMetric, at date: Date, snapshot: WidgetSnapshot) -> StatEntry {
         guard let metricID = metric.metricID else {
             return StatEntry(
-                date: value.date, metric: metric, value: 0, goal: 0, fetchedAt: fetchedAt,
-                day: TodayEntry(projecting: value, goals: snapshot, fetchedAt: fetchedAt)
+                date: date, metric: metric, value: 0, goal: 0, measuredAt: snapshot.writtenAt,
+                day: TodayEntry(date: date, snapshot: snapshot)
             )
         }
         return StatEntry(
-            date: value.date, metric: metric,
-            value: metricID.value(at: value),
+            date: date, metric: metric,
+            value: metricID.value(in: snapshot),
             goal: metricID.gaugeGoal(stepsGoal: snapshot.stepsGoal, minutesGoal: snapshot.minutesGoal),
-            fetchedAt: fetchedAt
+            measuredAt: snapshot.writtenAt
         )
     }
 }
@@ -163,7 +150,7 @@ private struct StatFigureView: View {
     let metric: MetricID
 
     var body: some View {
-        content.widgetSummary(summaryLabel, value: spokenValue, fetchedAt: showsStamp ? entry.fetchedAt : nil)
+        content.widgetSummary(summaryLabel, value: spokenValue, measuredAt: showsStamp ? entry.measuredAt : nil)
     }
 
     @ViewBuilder private var content: some View {
@@ -222,7 +209,7 @@ private struct StatFigureView: View {
                 size: .small
             )
             .lockScreenFigure()
-            FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(.secondary)
+            FreshnessStamp(measuredAt: entry.measuredAt).foregroundStyle(.secondary)
         }
     }
 
@@ -249,7 +236,7 @@ private struct StatFigureView: View {
                 .foregroundStyle(FouleeColor.ink)
                 .lockScreenFigure()
             Text(label).font(FouleeFont.caption.weight(.semibold)).foregroundStyle(FouleeColor.secondaryText)
-            FreshnessStamp(fetchedAt: entry.fetchedAt).foregroundStyle(FouleeColor.secondaryText)
+            FreshnessStamp(measuredAt: entry.measuredAt).foregroundStyle(FouleeColor.secondaryText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)

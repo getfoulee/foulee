@@ -82,41 +82,15 @@ nonisolated struct WatchStatProvider: AppIntentTimelineProvider {
     func timeline(for configuration: WatchStatIntent, in context: Context) async -> Timeline<WatchStatEntry> {
         let metric = configuration.metric
         let goal = metric.metricID.gaugeGoal(syncedFrom: WatchSyncStore.read())
-        let live = await Self.queriedTodaySum(for: metric)
-        if let live { WatchComplicationCache.write(live, for: metric.rawValue) }
-        // Query failed (protected data after a reboot, transient error):
-        // today's last known value instead of a fake zero.
-        let value = live ?? WatchComplicationCache.read(for: metric.rawValue) ?? 0
-        let now = Date.now
-        let nextRefresh = WidgetRefresh.nextRefresh(after: now)
-        let midnight = WidgetRefresh.nextMidnight(after: now)
-        // Interpolated future entries until the next reload slot — steps
-        // projected (clamped below the gauge's own goal so a crossing is
-        // never fabricated), the other metrics re-dated flat. Still one
-        // timeline call per slot: more entries, not more reloads.
-        // A cached fallback is never projected: "last known value" means
-        // exactly that, not a fabricated progression from a count that may
-        // be hours old — the builder then only provides the re-dated grid.
-        let counters = live == nil
-            ? WidgetCounters(steps: 0, stepsGoal: 0, minutes: 0, minutesGoal: 0)
-            : metric.metricID.complicationCounters(value: value, goal: goal)
-        var entries = WidgetTimelineBuilder
-            .projectedValues(
-                counters: counters,
-                now: now, nextRefresh: nextRefresh, nextMidnight: midnight
-            )
-            .map { point in
-                WatchStatEntry(
-                    date: point.date, metric: metric,
-                    value: live == nil ? value : metric.metricID.value(at: point),
-                    goal: goal
-                )
-            }
-        // Pre-rendered zero entry at local midnight — the system swaps to it
-        // at 00:00 without a reload, so the complication never shows
-        // yesterday's total overnight.
-        entries.append(WatchStatEntry(date: midnight, metric: metric, value: 0, goal: goal))
-        return Timeline(entries: entries, policy: .after(nextRefresh))
+        let value = await Self.todaySum(for: metric)
+        // The figure as measured until the next reload, then a zero at local
+        // midnight: the system swaps to it at 00:00 without a reload, so the
+        // complication never shows yesterday's total overnight.
+        let timeline = CountersTimeline.make(now: .now, today: value, reset: 0)
+        return Timeline(
+            entries: timeline.slots.map { WatchStatEntry(date: $0.date, metric: metric, value: $0.value, goal: goal) },
+            policy: .after(timeline.reloadAt)
+        )
     }
 
     /// watchOS requires recommendations so the metric variants appear in the

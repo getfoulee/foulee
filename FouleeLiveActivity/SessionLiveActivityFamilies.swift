@@ -9,22 +9,25 @@ import WidgetKit
 /// Screen and the banner for `.medium`.
 struct SessionActivityContentView: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
+    let isStale: Bool
     @Environment(\.activityFamily) private var family
 
     var body: some View {
         switch family {
-        case .small: SmallSessionView(state: state, attributes: attributes)
-        default: LockScreenView(state: state, attributes: attributes).padding(14)
+        case .small: SmallSessionView(state: state, attributes: attributes, isStale: isStale)
+        default: LockScreenView(state: state, attributes: attributes, isStale: isStale).padding(14)
         }
     }
 }
 
 /// Two lines for a small slot: the sport's glyph and the clock, then its
-/// first figure (« 2,48 km »). No ring: too small to read at a glance.
-private struct SmallSessionView: View {
+/// first figure (« 2,48 km »), or « Ouvre Foulée » once the activity is
+/// stale. No ring: too small to read at a glance.
+struct SmallSessionView: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
+    var isStale = false
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -37,7 +40,14 @@ private struct SmallSessionView: View {
                     .foregroundStyle(attributes.glyphTint(isPaused: state.isPaused))
                     .accessibilityLabel(attributes.title(isPaused: state.isPaused))
             }
-            if let headline = attributes.headlineMetric, !redactionReasons.hidesFigures(of: attributes) {
+            .dimmed(whenStale: isStale)
+            if isStale {
+                Text("Ouvre Foulée")
+                    .font(FouleeFont.footnote.weight(.semibold))
+                    .foregroundStyle(FouleeColor.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } else if let headline = attributes.headlineMetric, !redactionReasons.hidesFigures(of: attributes) {
                 Text(state.text(for: headline))
                     .tabularFont(.footnote, weight: .bold)
                     .foregroundStyle(FouleeColor.secondaryText)
@@ -110,7 +120,7 @@ struct SessionClock: View {
 /// outing's count, frozen.
 struct GoalMinutesLeft: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
 
     var body: some View {
         let goal = attributes.goalReachedAt(state)
@@ -129,7 +139,7 @@ struct GoalMinutesLeft: View {
 /// (#1214), « Objectif atteint » past it.
 struct GoalCountdownCell: View {
     let state: SessionActivityState
-    let attributes: any SessionActivityContent
+    let attributes: SessionActivityAttributes
 
     var body: some View {
         VStack(spacing: 2) {
@@ -164,7 +174,7 @@ struct GoalCountdownCell: View {
 }
 
 /// « 9 minutes avant ton objectif », « Objectif atteint ».
-func goalSpokenText(state: SessionActivityState, attributes: any SessionActivityContent) -> String {
+func goalSpokenText(state: SessionActivityState, attributes: SessionActivityAttributes) -> String {
     attributes.isGoalReached(state)
         ? String(localized: "Objectif atteint")
         : String(localized: "\(attributes.minutesLeft(state)) minutes avant ton objectif")

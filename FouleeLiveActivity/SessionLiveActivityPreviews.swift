@@ -33,25 +33,25 @@ private extension SessionActivityAttributes {
 }
 
 #Preview("Marche", as: .content, using: SessionActivityAttributes(goalMinutes: 30, activity: .walking)) {
-    SessionLiveActivity<SessionActivityAttributes>()
+    SessionLiveActivity()
 } contentStates: {
     SessionActivityState.halfway
 }
 
 #Preview("Course", as: .dynamicIsland(.expanded), using: SessionActivityAttributes(goalMinutes: 30, activity: .running)) {
-    SessionLiveActivity<SessionActivityAttributes>()
+    SessionLiveActivity()
 } contentStates: {
     SessionActivityState.halfway
 }
 
 #Preview("Sans distance", as: .content, using: SessionActivityAttributes.withoutDistance) {
-    SessionLiveActivity<SessionActivityAttributes>()
+    SessionLiveActivity()
 } contentStates: {
     SessionActivityState.halfway
 }
 
 #Preview("Sans distance, île", as: .dynamicIsland(.expanded), using: SessionActivityAttributes.withoutDistance) {
-    SessionLiveActivity<SessionActivityAttributes>()
+    SessionLiveActivity()
 } contentStates: {
     SessionActivityState.halfway
 }

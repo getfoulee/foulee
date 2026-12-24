@@ -34,7 +34,20 @@ nonisolated public enum WidgetLiveMetrics {
             minutes: live.minutes,
             distanceKm: live.distanceKm,
             calories: live.calories,
-            waterML: live.waterML
+            waterML: live.waterML,
+            // A refused read keeps the stored counters and their date.
+            readAt: .now
+        )
+    }
+
+    /// The shared snapshot with today's water alone read live, for a widget
+    /// that draws nothing else: one query where `freshSnapshot` runs five.
+    public static func freshWater() async -> WidgetSnapshot {
+        let snapshot = (SharedStore.read() ?? .placeholder).zeroedIfStale()
+        guard HKHealthStore.isHealthDataAvailable() else { return snapshot }
+        let water = await HealthKitTodaySums.sumIfAvailable(.dietaryWater, unit: .literUnit(with: .milli), store: HKHealthStore())
+        return snapshot.mergingLiveCounters(
+            steps: nil, minutes: nil, distanceKm: nil, calories: nil, waterML: water.map { Int($0) }
         )
     }
 }

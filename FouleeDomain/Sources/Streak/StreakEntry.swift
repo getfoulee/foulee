@@ -16,12 +16,23 @@ nonisolated public struct StreakEntry: Sendable {
     public var activityMode: ActivityMode
     /// At least `streak` days: Santé shares only part of the history (#1149).
     public var isAtLeast: Bool
+    /// False when nothing vouches for `streak` on `date`'s day
+    /// (`WidgetSnapshot.knownStreak`): the surface then draws no figure and
+    /// asks for the app.
+    public var isKnown: Bool
 
-    public init(date: Date, streak: Int, activityMode: ActivityMode = .walking, isAtLeast: Bool = false) {
+    public init(
+        date: Date,
+        streak: Int,
+        activityMode: ActivityMode = .walking,
+        isAtLeast: Bool = false,
+        isKnown: Bool = true
+    ) {
         self.date = date
         self.streak = streak
         self.activityMode = activityMode
         self.isAtLeast = isAtLeast
+        self.isKnown = isKnown
     }
 
     /// « 12 », or « 30+ ».

@@ -32,9 +32,14 @@ nonisolated public extension SessionAnnouncements {
     /// avoids the angle of the outing announced before it. A session the
     /// watch sent sets or efforts for is told by them (#906): `details` are
     /// every one the iPhone keeps.
+    ///
+    /// `hidesFigures` is « Masquer les chiffres » (#717): a notification
+    /// lands on the Lock Screen like a widget, so it then names the session
+    /// and leaves its distance, duration and records in the app.
     mutating func notices(
         for workouts: [WorkoutSummary],
         details: [SessionDetail] = [],
+        hidesFigures: Bool = false,
         now: Date,
         calendar: Calendar = .iso8601Monday
     ) -> [SessionNotice] {
@@ -47,8 +52,8 @@ nonisolated public extension SessionAnnouncements {
             return SessionNotice(
                 identifier: SessionNotice.prefix + announcement.id.uuidString,
                 fireAt: announcement.fireAt,
-                title: highlight.title,
-                body: highlight.body,
+                title: hidesFigures ? announcement.outing.activity.recordedTitle() : highlight.title,
+                body: hidesFigures ? kitText("Le détail t'attend dans Foulée.") : highlight.body,
                 startedAt: announcement.outing.startedAt,
                 endedAt: announcement.outing.endedAt
             )

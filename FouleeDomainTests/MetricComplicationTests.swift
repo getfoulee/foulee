@@ -2,43 +2,24 @@ import Foundation
 import Testing
 @testable import FouleeDomain
 
-/// The watch « Statistique » complication (#774): its figure goes through the
-/// widget projection and back, and its gauge follows the iPhone's goals.
+/// The « Statistique » widget and watch complication (#774): the figure read
+/// from the snapshot as measured, and the gauge following the iPhone's goals.
 @Suite struct MetricComplicationTests {
-    private var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        return calendar
-    }
-
-    private func date(_ hour: Int, _ minute: Int) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: 6, day: 11, hour: hour, minute: minute))!
-    }
-
-    private func projected(_ metric: MetricID, value: Double, goal: Double) -> [Double] {
-        let now = date(10, 3)
-        return WidgetTimelineBuilder.projectedValues(
-            counters: metric.complicationCounters(value: value, goal: goal),
-            now: now, nextRefresh: date(10, 10),
-            nextMidnight: WidgetRefresh.nextMidnight(after: now, calendar: calendar),
-            calendar: calendar
-        )
-        .map { metric.value(at: $0) }
-    }
+    private let snapshot = WidgetSnapshot(
+        steps: 8_240, stepsGoal: 10_000, minutes: 32, minutesGoal: 30,
+        distanceKm: 4.523, calories: 310, streak: 3
+    )
 
     /// 4 523 m of walking reads back as « 4,5 km », as in the watch app.
-    @Test func distanceReadsInKilometres() throws {
-        let values = projected(.distance, value: 4.523, goal: 0)
-        let first = try #require(values.first)
-        #expect(MetricID.distance.formattedWithUnit(first) == "4,5 km")
-        #expect(values.allSatisfy { $0 == 4.523 })
+    @Test func distanceReadsInKilometres() {
+        #expect(MetricID.distance.formattedWithUnit(MetricID.distance.value(in: snapshot)) == "4,5 km")
     }
 
-    @Test func eachMetricComesBackFromItsOwnSlot() throws {
-        for metric in MetricID.allCases {
-            let first = try #require(projected(metric, value: 42, goal: 100).first)
-            #expect(first == 42, "\(metric)")
-        }
+    @Test func eachMetricReadsItsOwnCounter() {
+        #expect(MetricID.steps.value(in: snapshot) == 8_240)
+        #expect(MetricID.minutes.value(in: snapshot) == 32)
+        #expect(MetricID.distance.value(in: snapshot) == 4.523)
+        #expect(MetricID.calories.value(in: snapshot) == 310)
     }
 
     @Test func gaugeFollowsTheSyncedGoals() {

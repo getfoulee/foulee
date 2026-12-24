@@ -61,13 +61,6 @@ struct SessionActivityAttributesTests {
         #expect(attributes.rowMetrics.map(state.text(for:)) == ["108 kcal"])
     }
 
-    @Test("The legacy attributes draw the same figures as a walk")
-    func legacyAttributes() {
-        let legacy = WalkActivityAttributes(goalMinutes: 30, activity: .running)
-        #expect(legacy.metrics == SessionActivityAttributes(goalMinutes: 30, activity: .running).metrics)
-        #expect(legacy.title(isPaused: true) == SessionActivityAttributes(goalMinutes: 30, activity: .running).title(isPaused: true))
-    }
-
     @Test("Calories a source does not state read « — », never 0")
     func missingCalories() {
         var garmin = state

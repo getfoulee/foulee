@@ -85,6 +85,18 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// The sport « Démarrer » starts, the last one (#743), for « Démarrer ·
     /// Marche » in « Ta journée » (#1230); `nil` from a build before it.
     public var startActivity: SessionActivity?
+    /// When the counters above were last read from Santé, by the app or by a
+    /// widget's own read: what « Il y a 3 min » counts from. Not the date of
+    /// the write: a pass that could not read Santé keeps the counters and
+    /// their date. `nil` from a build before it, which shows no age.
+    public var writtenAt: Date?
+    /// When the app wrote `weatherText`; `nil` without a forecast, or from a
+    /// build before it. See `currentWeather(at:)`.
+    public var weatherAt: Date?
+
+    /// How long « Ta journée » shows a forecast: « 8° · Pluie » written in the
+    /// morning says nothing of the afternoon.
+    public static let weatherLifetime: TimeInterval = 2 * 3_600
 
     public static let placeholder = WidgetSnapshot(
         steps: 0, stepsGoal: DailyGoals.Defaults.steps, minutes: 0, minutesGoal: DailyGoals.Defaults.minutes,
@@ -112,7 +124,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         walkWindowMinutes: Int? = nil,
         weatherText: String? = nil,
         weatherSky: WeatherSky? = nil,
-        startActivity: SessionActivity? = nil
+        startActivity: SessionActivity? = nil,
+        writtenAt: Date? = nil,
+        weatherAt: Date? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -135,6 +149,27 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.weatherText = weatherText
         self.weatherSky = weatherSky
         self.startActivity = startActivity
+        self.writtenAt = writtenAt
+        self.weatherAt = weatherAt
+    }
+
+    /// The forecast and its sky while they are younger than `weatherLifetime`
+    /// at `date`; `nil` past it, and for a forecast with no date.
+    public func currentWeather(at date: Date) -> (text: String, sky: WeatherSky?)? {
+        guard let weatherText, let weatherAt,
+              date.timeIntervalSince(weatherAt) < Self.weatherLifetime else { return nil }
+        return (weatherText, weatherSky)
+    }
+
+    /// The streak as far as `today` can vouch for it: the snapshot's own when
+    /// it was written today or yesterday, `nil` when a whole day went by
+    /// without a write. That day was counted by nobody, so the figure is
+    /// neither kept nor zeroed.
+    public func knownStreak(on today: Date = Calendar.current.startOfDay(for: .now), calendar: Calendar = .current) -> Int? {
+        guard let day, let yesterday = calendar.date(byAdding: .day, value: -1, to: today), day >= yesterday else {
+            return nil
+        }
+        return streak
     }
 
     /// When the day's window opens on `date`'s day, `nil` without one.
@@ -150,8 +185,12 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// nothing new then reloads no widget.
     public func isUnchanged(from stored: WidgetSnapshot?, today: Date = Calendar.current.startOfDay(for: .now)) -> Bool {
         guard let stored, stored.day == today else { return false }
+        // The dates say when, not what: a pass that read the same figures
+        // again changes nothing a widget draws but an age it counts itself.
         var stamped = self
         stamped.day = stored.day
+        stamped.writtenAt = stored.writtenAt
+        stamped.weatherAt = stored.weatherAt
         return stamped == stored
     }
 
@@ -171,6 +210,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         copy.floorSteps = 0
         copy.floorMinutes = 0
         copy.floorDistanceKm = 0
+        // Zeros nobody had to read: known since the day began.
+        copy.writtenAt = today
         return copy
     }
 
@@ -217,14 +258,20 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     ///
     /// Call on a `zeroedIfStale()` receiver — the `max` must not have
     /// yesterday's floor on the other side.
+    ///
+    /// `readAt`, the date of this read, becomes the counters' date when the
+    /// steps were read: Santé answers every counter or none (a locked phone),
+    /// and a read of the water alone leaves the date of the others as it was.
     public func mergingLiveCounters(
         steps: Int?,
         minutes: Int?,
         distanceKm: Double?,
         calories: Int?,
-        waterML: Int?
+        waterML: Int?,
+        readAt: Date? = nil
     ) -> WidgetSnapshot {
         var merged = self
+        if steps != nil, let readAt { merged.writtenAt = readAt }
         if let steps { merged.steps = max(steps, floorSteps ?? self.steps) }
         if let minutes { merged.minutes = ActiveMinutes.merged(minutes, with: floorMinutes ?? self.minutes) }
         if let distanceKm { merged.distanceKm = max(distanceKm, floorDistanceKm ?? self.distanceKm) }
@@ -270,6 +317,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         // know leaves the button generic rather than the widget blank.
         startActivity = (try? container.decodeIfPresent(String.self, forKey: .startActivity)).flatMap { $0 }
             .flatMap(SessionActivity.init(rawValue:))
+        // A date this build cannot read is no date, never no snapshot.
+        writtenAt = try? container.decodeIfPresent(Date.self, forKey: .writtenAt)
+        weatherAt = try? container.decodeIfPresent(Date.self, forKey: .weatherAt)
     }
 }
 
@@ -326,14 +376,15 @@ nonisolated public enum SharedStore {
     }
 }
 
-/// Bridge to the platform-neutral projection input, which the watch widget
-/// builds from its own reads rather than from this snapshot.
 nonisolated public extension WidgetSnapshot {
-    var counters: WidgetCounters {
-        WidgetCounters(
-            steps: steps, stepsGoal: stepsGoal,
-            minutes: minutes, minutesGoal: minutesGoal,
-            distanceKm: distanceKm, calories: calories
-        )
+    /// Whether a counter or a goal the widgets draw differs between two
+    /// states of the app group; the dates, the water and the rest do not count.
+    static func countersMoved(from before: WidgetSnapshot?, to after: WidgetSnapshot?) -> Bool {
+        func counters(_ snapshot: WidgetSnapshot?) -> [Double]? {
+            snapshot.map {
+                [Double($0.steps), Double($0.stepsGoal), Double($0.minutes), Double($0.minutesGoal), $0.distanceKm, Double($0.calories)]
+            }
+        }
+        return counters(before) != counters(after)
     }
 }

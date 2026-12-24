@@ -92,7 +92,7 @@ struct ActiveSessionStoreTests {
             $0.healthWorkouts = .testValue
             $0.continuousClock = TestClock()
         } operation: {
-            // The other half of #225: `WalkActivityAttributesTests` pins what a
+            // The other half of #225: `SessionActivityTitleTests` pins what a
             // given attributes value says, this pins that the store builds the
             // value off the session rather than off a constant. Without it, the
             // wiring can go back to a hardcoded `.walking` — every run

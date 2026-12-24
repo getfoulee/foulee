@@ -9,11 +9,7 @@ import Foundation
 /// ends the activity) and by the FouleeLiveActivity extension (which draws
 /// it, #818). It is the only channel between the two: the extension has no
 /// app group (#225).
-///
-/// Replaces `WalkActivityAttributes` for every new activity. That type stays
-/// one release, so an activity a previous build left running is still drawn
-/// and still reached by the sweeps that end it.
-nonisolated public struct SessionActivityAttributes: ActivityAttributes, SessionActivityContent, Sendable {
+nonisolated public struct SessionActivityAttributes: ActivityAttributes, Sendable {
     public typealias ContentState = SessionActivityState
 
     public var goalMinutes: Int
@@ -80,7 +76,9 @@ nonisolated extension SessionActivityAttributes: Codable {
 
     /// Never fails on what a later build may add: an unknown sport reads as an
     /// unnamed outing and an unknown figure is left out, so the activity stays
-    /// within reach of the sweeps that end it (see `WalkActivityAttributes`).
+    /// within reach of the sweeps that end it: they find it only through
+    /// `Activity<SessionActivityAttributes>.activities`, which needs its
+    /// attributes rebuilt.
     /// `goalMinutes` stays required: a payload without it is corrupt, not new.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -96,20 +94,7 @@ nonisolated extension SessionActivityAttributes: Codable {
     }
 }
 
-/// What the Live Activity draws, whichever attributes type started it: the
-/// views take this, so the legacy attributes need no second set of views.
-nonisolated public protocol SessionActivityContent {
-    var goalMinutes: Int { get }
-    var activity: SessionActivity? { get }
-    var metrics: [MetricID] { get }
-    var showsElevation: Bool { get }
-    var showsSpeed: Bool { get }
-    var hidesFiguresWhenLocked: Bool { get }
-    var minutesBefore: Int { get }
-    var offersPause: Bool { get }
-}
-
-nonisolated extension SessionActivityContent {
+nonisolated extension SessionActivityAttributes {
     /// Title for the Lock Screen row: « Ta marche », « Ta course · En pause »,
     /// from `SessionActivity.sessionTitle` (#222). « Ta séance » for a
     /// session the app cannot name.
@@ -128,7 +113,7 @@ nonisolated extension SessionActivityContent {
 }
 
 /// Where each figure goes, from the sport's list (#732).
-nonisolated extension SessionActivityContent {
+nonisolated extension SessionActivityAttributes {
     /// The large figure of the expanded Dynamic Island: the distance when the
     /// sport has one, else its first figure.
     public var headlineMetric: MetricID? {
