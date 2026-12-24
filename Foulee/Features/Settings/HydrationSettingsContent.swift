@@ -9,16 +9,12 @@ struct HydrationSettingsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Toggle(isOn: $preferences.hydrationEnabled) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Suivi d'hydratation")
-                        .font(FouleeFont.headline)
-                    Text("Une carte sur l'accueil et un bouton « J'ai bu ». L'eau est enregistrée dans Santé.")
-                        .font(FouleeFont.footnote)
-                        .foregroundStyle(FouleeColor.secondaryText)
-                }
-            }
-            .tint(FouleeColor.water)
+            SettingsToggle(
+                "Suivi d'hydratation",
+                detail: "Une carte sur l'accueil et un bouton « J'ai bu ». L'eau est enregistrée dans Santé.",
+                tint: FouleeColor.water,
+                isOn: $preferences.hydrationEnabled
+            )
             if preferences.hydrationEnabled {
                 SettingsField("Objectif quotidien") {
                     SettingsSlider(
@@ -30,17 +26,29 @@ struct HydrationSettingsContent: View {
                     ) { "\(litres($0)) L" }
                 }
                 SettingsField("Taille d'un verre", footer: "Chaque « J'ai bu » ajoute un verre.") {
-                    SettingsSlider(
-                        title: "Taille d'un verre",
-                        value: $preferences.hydrationGlassML,
-                        range: 50...500,
-                        step: 10,
-                        tint: FouleeColor.water
-                    ) { "\($0) ml" }
+                    // Ten sizes rather than a slider's 46 notches.
+                    Stepper(
+                        onIncrement: glassStep(increasing: true),
+                        onDecrement: glassStep(increasing: false)
+                    ) {
+                        Text("\(preferences.hydrationGlassML) ml")
+                            .scaledNumericFont(size: 20, weight: .semibold)
+                            .foregroundStyle(FouleeColor.water)
+                    }
+                    .accessibilityLabel("Taille d'un verre")
+                    .accessibilityValue("\(preferences.hydrationGlassML) ml")
+                    .sensoryFeedback(.selection, trigger: preferences.hydrationGlassML)
                 }
                 Divider()
                 HydrationReminderSettings(preferences: preferences)
             }
+        }
+    }
+
+    /// `nil` greys the stepper's button at the end of the range.
+    private func glassStep(increasing: Bool) -> (() -> Void)? {
+        HydrationMath.glassSize(after: preferences.hydrationGlassML, increasing: increasing).map { size in
+            { preferences.hydrationGlassML = size }
         }
     }
 }

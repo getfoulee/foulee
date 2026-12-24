@@ -56,4 +56,24 @@ struct PhoneWatchSyncTests {
         #expect(!PhoneWatchSync.canPush(activationState: .notActivated, isWatchAppInstalled: true))
         #expect(!PhoneWatchSync.canPush(activationState: .inactive, isWatchAppInstalled: true))
     }
+
+    /// Réglages resends the payload when `watchLocalSettings` changes, and
+    /// the payload is stamped from the defaults: both must tell the same.
+    @MainActor
+    @Test("The settings Réglages watches are the ones stamped on the payload")
+    func localSettingsAgree() throws {
+        let defaults = try #require(UserDefaults(suiteName: "watch-local-settings-\(UUID())"))
+        let preferences = UserPreferences(defaults: defaults)
+        #expect(preferences.watchLocalSettings == WatchLocalSettings(defaults: defaults))
+        preferences.pausesRidesAtStops = false
+        preferences.announcesKilometres = true
+        preferences.recordsDetectionTraces = true
+        let settings = WatchLocalSettings(defaults: defaults)
+        #expect(preferences.watchLocalSettings == settings)
+        var payload = WatchSyncPayload(streak: 0, minutesGoal: 20, stepsGoal: 6_000)
+        settings.stamp(on: &payload)
+        #expect(!payload.pausesRidesAtStops)
+        #expect(payload.announcesKilometres)
+        #expect(payload.recordsDetectionTraces)
+    }
 }

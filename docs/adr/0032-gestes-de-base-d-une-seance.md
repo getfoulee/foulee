@@ -1,6 +1,6 @@
 # ADR 0032 — Les gestes de base d'une séance : annuler, supprimer, mettre en pause, démarrer, partager, entendre
 
-- **Statut** : acceptée (2026-12). « Parcours partagé » est passé dans Réglages › Confidentialité : voir [ADR 0035](0035-audit-ux-iphone.md) D9.
+- **Statut** : acceptée (2026-12). « Parcours partagé » est passé dans Réglages › Confidentialité, puis dans Réglages › Affichage : voir [ADR 0035](0035-audit-ux-iphone.md) D9.
 - **Issues** : épic [#1045](https://github.com/getfoulee/foulee/issues/1045) — [#1047](https://github.com/getfoulee/foulee/issues/1047) à [#1052](https://github.com/getfoulee/foulee/issues/1052)
 - **Complète** : ADR 0003 (séance partagée iPhone ↔ Watch), ADR 0004 (Bilan partagé en image), ADR 0029 (séances fiables)
 

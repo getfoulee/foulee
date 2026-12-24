@@ -9,17 +9,15 @@ struct HydrationReminderSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Toggle(isOn: $preferences.hydrationRemindersEnabled) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Rappels").font(FouleeFont.headline)
-                    Text("Des notifications « Pense à boire » avec « J'ai bu » et « Rappelle-moi ».")
-                        .font(FouleeFont.footnote)
-                        .foregroundStyle(FouleeColor.secondaryText)
-                }
-            }
-            .tint(FouleeColor.water)
+            SettingsToggle(
+                "Rappels",
+                detail: "Des notifications « Pense à boire » avec « J'ai bu » et « Rappelle-moi ».",
+                tint: FouleeColor.water,
+                isOn: $preferences.hydrationRemindersEnabled
+            )
             if preferences.hydrationRemindersEnabled {
-                SettingsField("Créneau") {
+                // « Horaires », not « Créneau »: that word is the session's time slot.
+                SettingsField("Horaires") {
                     TimeWindowPicker(start: $preferences.hydrationWindowStart, end: $preferences.hydrationWindowEnd)
                 }
                 SettingsField("Fréquence") {

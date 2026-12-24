@@ -31,4 +31,20 @@ nonisolated public enum HydrationMath {
         let filled = Double(intakeML) / share
         return (0..<count).map { min(max(filled - Double($0), 0), 1) }
     }
+
+    /// The sizes Réglages offers for a glass: 50 ml to 500 ml.
+    public static let glassRange = 50...500
+    /// One press of the glass size's stepper.
+    public static let glassStep = 50
+
+    /// The glass size one press away, or `nil` at the end of the range. A
+    /// size set before the stepper (330 ml) lands on the next multiple of
+    /// the step, so the sizes offered stay the same ten for everyone.
+    public static func glassSize(after current: Int, increasing: Bool) -> Int? {
+        let next = increasing
+            ? (current / glassStep + 1) * glassStep
+            : (current + glassStep - 1) / glassStep * glassStep - glassStep
+        let clamped = min(max(next, glassRange.lowerBound), glassRange.upperBound)
+        return clamped == current ? nil : clamped
+    }
 }

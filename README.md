@@ -150,9 +150,12 @@ les rappels » opens Réglages › Hydratation ([ADR 0035](docs/adr/0035-audit-u
 The **time slot** is optional ([ADR 0025](docs/adr/0025-plage-horaire-facultative.md),
 French). Without one — the default for a new install — the home speaks of
 the day's goal, the weather is the current one, and a single evening reminder
-(18:00 by default, set in Réglages › Notifications, under its switch) comes on an active day only
+(18:00 by default) comes on an active day only
 while the goal is not reached. With one, the home counts down to it and the
 reminder comes 10 minutes before it; an install from before keeps its slot.
+Réglages › Notifications holds the choice, « Le soir » or « Avant ton
+créneau », under the switch of « Rappel de séance », with the evening's hour
+or the slot's hours.
 
 Nothing is read, resent or measured for nothing ([ADR 0031](docs/adr/0031-sobriete.md),
 French): the weather is fetched at most once per half hour and place, the home
@@ -166,14 +169,19 @@ complications only when the iPhone's data changed, a
 session's sets are decoded once, and the watch opens CoreMotion and the
 barometer only for the sports that read them — none at the gym.
 
-**Réglages** opens from the gear on the home screen: eight rows — Objectifs
-(days, goals, the optional « Créneau », favourite sports), Hydratation, « Ta
-montre » (Apple Watch settings, routines, gyms, the challenge, the Garmin
-guide), Notifications, Autorisations, Confidentialité (« Parcours partagé »,
-« Écran verrouillé »), Apparence and *À propos* (« Réinitialiser Foulée » at
-its foot) — each showing its current value, and a tap away from its page
-([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D9). The notifications page gathers every reminder, and says so — with a way to
-fix it — when iOS blocks Foulée's notifications.
+**Réglages** opens from the gear on the home screen: seven rows: Objectifs
+(days, goals, favourite sports), Hydratation, Notifications (every reminder,
+and the optional time slot as the choice of when the session's reminder
+comes), « Ta montre » (Apple Watch settings, routines, gyms, the challenge,
+the Garmin guide; it says whether the watch or Foulée on it is missing),
+Affichage (the theme, « Parcours partagé », « Écran verrouillé »),
+Autorisations and *À propos* (« Réinitialiser Foulée » at
+its foot), each showing its current value, and a tap away from its page,
+which closes Réglages with its own « × »
+([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D9). The notifications page gathers every reminder, and says so, with a way to
+fix it, when iOS blocks Foulée's notifications or was never asked;
+Autorisations names the notifications with the other permissions, from the
+same reading.
 
 **After an outing** from a watch or another app, one notification says it
 arrived, with what it has best against the six months before — a record, a
@@ -203,7 +211,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A session Foulée wrote, on the iPhone or the Watch, is deleted from its detail with « Supprimer la séance ». The samples taken during it stay in Santé.
 - The iPhone pauses and resumes an Apple Watch session it mirrors.
 - The « Démarrer » complication starts the last sport picked, from the watch face.
-- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Confidentialité › « Parcours partagé » shows the full map, hides the start and the finish (the first and last 200 m, and every point within 200 m of either as the crow flies, with the line split where points are left out), or draws the route alone, in which case the share sheet offers no « Carte »; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos, and asks « Choisir une photo » before « Partager » appears ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
+- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Affichage › « Parcours partagé » shows the full map, hides the start and the finish (the first and last 200 m, and every point within 200 m of either as the crow flies, with the line split where points are left out), or draws the route alone, in which case the share sheet offers no « Carte »; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos, and asks « Choisir une photo » before « Partager » appears ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
 **The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): one colour says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
@@ -699,6 +707,7 @@ secrets the workflows need.
   | Goal reached today | **objectif atteint**; « tenu » only in a count of days (« 4/7 jours tenus ») | — |
   | Activity minutes | **minutes d'activité**, « min d'activité » | « min actives », « Activité » alone |
   | Preferred time of day | **créneau** | « fenêtre », « plage horaire » |
+  | The hours between which water reminders come | **horaires** | « créneau » |
   | Heart rate | **fréquence cardiaque**, unit **bpm** | « rythme cardiaque », « FC », « cardio », « BPM » |
   | The path walked | **parcours**; its map view is the **carte** | « plan », « tracé » |
   | Climb and descent | **montée**, **descente** | « D+ », « D− » |

@@ -28,6 +28,9 @@ nonisolated struct MirroredWorkoutClient: Sendable {
     var startWatchSession: @Sendable (SessionActivity) async throws -> Void
     /// Whether there is a watch app to wake at all.
     var isWatchAppInstalled: @Sendable () -> Bool
+    /// Whether an Apple Watch is paired with this iPhone, with or without
+    /// Foulée on it: Réglages tells the two apart.
+    var isWatchPaired: @Sendable () -> Bool = { false }
 }
 
 nonisolated extension MirroredWorkoutClient: DependencyKey {

@@ -1503,16 +1503,6 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "Avec une Apple Watch." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With an Apple Watch."
-          }
-        }
-      }
-    },
     "Avec une montre : fréquence cardiaque et zones" : {
       "localizations" : {
         "en" : {
@@ -1579,26 +1569,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a photo"
-          }
-        }
-      }
-    },
-    "Confidentialité" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy"
-          }
-        }
-      }
-    },
-    "Créneau" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time slot"
           }
         }
       }
@@ -2320,16 +2290,6 @@
         }
       }
     },
-    "Apparence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
-          }
-        }
-      }
-    },
     "Apple Weather, sources des données" : {
       "localizations" : {
         "en" : {
@@ -2570,16 +2530,6 @@
         }
       }
     },
-    "Si ton objectif du jour n'est pas atteint." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you haven't reached today's goal."
-          }
-        }
-      }
-    },
     "Séances de la semaine" : {
       "localizations" : {
         "en" : {
@@ -2696,16 +2646,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your session shows here, with the time of its last update"
-          }
-        }
-      }
-    },
-    "Tes jours d'affilée comptent toutes tes séances, à toute heure." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your streak counts all your sessions, at any time."
           }
         }
       }
@@ -4386,16 +4326,6 @@
         }
       }
     },
-    "Le rappel de séance arrive 10 minutes avant ton créneau." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The session reminder comes 10 minutes before your slot."
-          }
-        }
-      }
-    },
     "Le week-end" : {
       "localizations" : {
         "en" : {
@@ -5390,26 +5320,6 @@
         }
       }
     },
-    "Quand une séance arrive de ta montre : rythme, records, régularité." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When a session arrives from your watch: pace, records, consistency."
-          }
-        }
-      }
-    },
-    "Rappel avant ta séance" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminder before your session"
-          }
-        }
-      }
-    },
     "Rappel dans %lld min" : {
       "localizations" : {
         "en" : {
@@ -5486,16 +5396,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Rappel du soir" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Evening reminder"
           }
         }
       }
@@ -7684,6 +7584,16 @@
         }
       }
     },
+    "À autoriser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To allow"
+          }
+        }
+      }
+    },
     "Au moins %lld jours, record d'au moins %lld jours" : {
       "localizations" : {
         "en" : {
@@ -8134,12 +8044,142 @@
         }
       }
     },
+    "Affichage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        }
+      }
+    },
+    "Avant ton créneau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before your time slot"
+          }
+        }
+      }
+    },
+    "Avec une Apple Watch jumelée à cet iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an Apple Watch paired with this iPhone."
+          }
+        }
+      }
+    },
+    "Foulée n'est pas sur ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foulée is not on your watch"
+          }
+        }
+      }
+    },
+    "Horaires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        }
+      }
+    },
     "Il te faut au moins un sport favori." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You need at least one favorite sport."
+          }
+        }
+      }
+    },
+    "Installe Foulée sur ta montre, depuis l'app Watch de ton iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Foulée on your watch, from the Watch app on your iPhone."
+          }
+        }
+      }
+    },
+    "Issue publique sur GitHub : compte requis, résumé visible de tous" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public issue on GitHub: account required, summary visible to everyone"
+          }
+        }
+      }
+    },
+    "Le soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the evening"
+          }
+        }
+      }
+    },
+    "Le soir d'un jour actif, si ton objectif du jour n'est pas atteint." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the evening of an active day, if you haven't reached today's goal."
+          }
+        }
+      }
+    },
+    "Moment du rappel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the reminder comes"
+          }
+        }
+      }
+    },
+    "Quand une séance arrive d'une montre ou d'une autre app : rythme, records, régularité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a session arrives from a watch or another app: pace, records, consistency."
+          }
+        }
+      }
+    },
+    "Rappel de séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session reminder"
+          }
+        }
+      }
+    },
+    "Ton créneau règle aussi le compte à rebours et la météo de l'accueil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your time slot also sets the home screen's countdown and weather."
           }
         }
       }

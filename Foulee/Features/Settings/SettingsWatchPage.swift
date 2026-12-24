@@ -5,12 +5,13 @@ import SwiftUI
 
 /// Ta montre (#1315): what only a watch uses, in one place — the Apple
 /// Watch's ride pause, spoken announcements, routines and gyms, greyed out
-/// without one, then the Garmin guide, which needs no Apple Watch. A
+/// until Foulée is on a paired watch, with what is missing said under them,
+/// then the Garmin guide, which needs no Apple Watch. A
 /// challenge is scheduled from here too (#1316), not from the Bilan: only the
 /// watch's Exercice app ever runs it.
 struct SettingsWatchPage: View {
     @Bindable var preferences: UserPreferences
-    let hasWatch: Bool
+    let watch: WatchAvailability
     let routines: RoutineStore
     let gyms: GymStore
 
@@ -24,7 +25,7 @@ struct SettingsWatchPage: View {
     @Environment(\.colorScheme) private var systemColorScheme
 
     var body: some View {
-        GlassSection("Apple Watch", footer: hasWatch ? nil : "Avec une Apple Watch.") {
+        GlassSection("Apple Watch", footer: watch.missing) {
             // A ride's stops on the watch (#843).
             SettingsToggle(
                 "Pause automatique à vélo",
@@ -61,9 +62,7 @@ struct SettingsWatchPage: View {
                 ? String(localized: "Poids à vide des machines")
                 : String(localized: "\(gyms.items.count) salles"))
         }
-        .disabled(!hasWatch)
-        .onChange(of: preferences.pausesRidesAtStops) { PhoneWatchSync.shared.resendLocalSettings() }
-        .onChange(of: preferences.announcesKilometres) { PhoneWatchSync.shared.resendLocalSettings() }
+        .disabled(watch != .ready)
         // The Garmin guide again, for the (common) case where the watch
         // arrives long after the onboarding. A sheet straight away: a page
         // holding a single link would only add a tap.
@@ -89,6 +88,29 @@ struct SettingsWatchPage: View {
                     .filter { StreakChallenge(sport: $0, date: date.now).isSupportedByWorkoutKit }
             ) { isPlanningChallenge = false }
             .preferredColorScheme(preferences.themeMode.colorScheme ?? systemColorScheme)
+        }
+    }
+}
+
+/// What stands between Réglages and the Apple Watch's settings: nothing, no
+/// paired watch, or a paired watch without Foulée on it.
+enum WatchAvailability: Equatable {
+    case noWatch
+    case appMissing
+    case ready
+
+    /// `isWatchAppInstalled` alone cannot tell a missing watch from a
+    /// missing app.
+    init(isPaired: Bool, isAppInstalled: Bool) {
+        self = if isAppInstalled { .ready } else if isPaired { .appMissing } else { .noWatch }
+    }
+
+    /// What to do to get the greyed settings, `nil` when nothing is missing.
+    var missing: LocalizedStringResource? {
+        switch self {
+        case .noWatch: "Avec une Apple Watch jumelée à cet iPhone."
+        case .appMissing: "Installe Foulée sur ta montre, depuis l'app Watch de ton iPhone."
+        case .ready: nil
         }
     }
 }
