@@ -23,13 +23,19 @@ extension TodayStore {
         }
     }
 
-    /// Pauses the Santé observer while nobody looks at the home (#1479): an
-    /// outing on the phone covers it, and every batch of steps it writes
-    /// would read a year of history again. Back, the home reads once, only
-    /// if something changed meanwhile.
+    /// Pauses the Santé observer while nobody looks at the home (#1479,
+    /// #1583): a sheet or a full screen covers it, or the app is not in
+    /// front. Back, the home reads once, only if something changed meanwhile.
     func setObservationPaused(_ paused: Bool) async {
         isObservationPaused = paused
         guard !paused, missedHealthChange else { return }
         await refresh()
+    }
+
+    /// The app left the screen. What Santé receives meanwhile can reach
+    /// further back than the days a pass reads again (a watch that syncs,
+    /// Garmin Connect), so the pass that follows reads the whole history.
+    func didEnterBackground() {
+        needsWholeHistory = true
     }
 }

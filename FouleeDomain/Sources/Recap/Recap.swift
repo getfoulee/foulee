@@ -145,7 +145,7 @@ nonisolated public struct Recap: Equatable, Sendable {
     }
 
     /// What the recap is made of: Santé, read once for both periods.
-    nonisolated public struct Inputs: Sendable {
+    nonisolated public struct Inputs: Equatable, Sendable {
         public var minutes: [DailyMinutes] = []
         public var steps: [MetricPoint] = []
         public var distance: [MetricPoint] = []

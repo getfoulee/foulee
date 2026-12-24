@@ -9,11 +9,9 @@ import SwiftUI
 /// tells something before it is tapped. A tap opens the week and its outings;
 /// the month is one tap away in the Bilan (#1313).
 struct RecapHomeCard: View {
-    let goalMinutes: Int
+    /// The week in progress as the home's pass read it, `nil` before it has.
+    let week: Recap?
     let activeDays: Set<Weekday>
-    /// Today's minutes: today is part of the week, so the card reads again
-    /// whenever they move.
-    let todayMinutes: Int
     /// Where the Bilan zooms from (#918).
     var zoom: Namespace.ID?
     var onOpen: () -> Void
@@ -21,7 +19,6 @@ struct RecapHomeCard: View {
     /// The name the Bilan zooms from and back to (#918).
     static let zoomID = "recap"
 
-    private let store = RecapStore.home
     @Dependency(\.date) private var date
 
     var body: some View {
@@ -30,13 +27,10 @@ struct RecapHomeCard: View {
             .accessibilityIdentifier(TodayAccessibility.weekCard)
             .frame(maxWidth: .infinity, alignment: .leading)
             .zoomSource(id: Self.zoomID, in: zoom)
-            .task(id: "\(goalMinutes)-\(activeDays.bitmask)-\(todayMinutes)") {
-                await store.load(goalMinutes: goalMinutes, activeDays: activeDays)
-            }
     }
 
     private var strip: WeekStrip? {
-        store.recaps[.week].map { WeekStrip(recap: $0, activeDays: activeDays, now: date.now) }
+        week.map { WeekStrip(recap: $0, activeDays: activeDays, now: date.now) }
     }
 
     private var weekPreview: some View {
@@ -74,8 +68,8 @@ struct RecapHomeCard: View {
     /// « 4 jours tenus sur 7, 1 heure et 5 minutes » — written « 4/7 jours
     /// tenus », which VoiceOver would read as a fraction.
     private func weekAccessibilityValue(_ strip: WeekStrip?) -> String {
-        guard let recap = store.recaps[.week], let strip else { return "" }
-        let minutes = spokenDurationText(minutes: recap.totals.minutes)
+        guard let week, let strip else { return "" }
+        let minutes = spokenDurationText(minutes: week.totals.minutes)
         guard strip.plannedDays > 0 else { return minutes }
         return "\(String(localized: "\(strip.keptDays) jours tenus sur \(strip.plannedDays)")), \(minutes)"
     }

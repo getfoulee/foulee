@@ -213,6 +213,9 @@ struct TodayStoreHistoryFailureTests {
             // Santé answered "no days" — the user deleted their history, which
             // is data, not a failure.
             history.set([:])
+            // Deleted in Santé, so away from the app: the return from the
+            // background reads the whole history.
+            store.didEnterBackground()
             await store.refresh()
             #expect(store.snapshot?.streak == 0)
             #expect(store.snapshot?.bestStreak == 0)

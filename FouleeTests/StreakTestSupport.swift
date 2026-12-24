@@ -46,10 +46,11 @@ nonisolated enum StreakTestSupport {
     }
 
     /// Store with every weekday active, so streak counts don't depend on which
-    /// day of the week the test happens to run.
+    /// day of the week the test happens to run. Its week and last outing go
+    /// to a store of its own, never to the process's.
     @MainActor
-    static func everyDayStore() throws -> TodayStore {
-        let store = TodayStore()
+    static func everyDayStore(recap: RecapStore = RecapStore()) throws -> TodayStore {
+        let store = TodayStore(recap: recap)
         let suiteName = "StreakTestSupport-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
