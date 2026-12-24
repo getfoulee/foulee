@@ -2,8 +2,9 @@ import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
-/// The top of the home (#1413): the day, its weather and the settings on one
-/// line, then « Aujourd'hui » and the days in a row.
+/// The top of the home (#1413): the signature over the day (#1550), the
+/// weather and the settings on one line, then « Aujourd'hui » and the days in
+/// a row.
 ///
 /// VoiceOver reads the title first, with the day, as the screen's header.
 struct TodayHeader: View {
@@ -15,13 +16,16 @@ struct TodayHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text(verbatim: snapshot.date.sentenceDayText)
-                    .font(FouleeFont.headline)
-                    .foregroundStyle(FouleeColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Read with the title, below.
-                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    BrandSignature()
+                    Text(verbatim: snapshot.date.sentenceDayText)
+                        .font(FouleeFont.headline)
+                        .foregroundStyle(FouleeColor.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // Read with the title, below.
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if snapshot.weather.isAvailable {
                     weatherButton
                 }

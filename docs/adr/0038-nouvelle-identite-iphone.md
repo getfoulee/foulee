@@ -108,7 +108,7 @@ Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGa
 ### D9 — Ce que la refonte n'a pas changé
 
 - Les parcours des ADR 0033 à 0036 restent : un bouton principal, « Démarrer » nomme le sport, l'arrêt maintenu, le chemin vers le Bilan, le vocabulaire du README.
-- L'icône de l'app ne change pas, et il n'y a pas de logo en plus.
+- L'icône de l'app ne change pas, et il n'y a pas de logo en plus. (Remplacé le 24/12/2026 par l'[ADR 0040](0040-le-symbole.md) : un symbole, une nouvelle icône.)
 - Le moteur de séance, le protocole avec la montre et le format des données ne changent pas.
 - Laissés de côté volontairement (#1417, #1422) : les titres de la barre de navigation des Réglages (police système, il faudrait un réglage global de `UINavigationBar`) ; les carrés colorés des lignes de Réglages ; le sélecteur Semaine / Mois du Bilan, contrôle segmenté du système ; les boutons `.borderedProminent` des listes vides de routines et de salles (toujours là dans `EmptyState`, audit du 23/12/2026) ; le fond clair de la séance suivie depuis la montre ou une Garmin, laissé au propriétaire.
 

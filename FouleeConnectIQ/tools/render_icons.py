@@ -36,13 +36,14 @@ SOURCE = os.path.join(
 # embedded on the watch (store/README.md § 2).
 STORE_ICON_PX = {"icon-500.png": 500, "icon-128.png": 128}
 
-# Memory-in-pixel screens show 64 colours: two bits per channel. The MIP
-# store icon keeps the motif in white on the icon's main colour in that
-# palette; a gradient posterized to it bands, and dithering turns it to noise.
+# Memory-in-pixel screens show 64 colours: two bits per channel. The icon is
+# flat colours, so each goes to the nearest one in that palette, without
+# dithering (it would turn the flats to noise). Encre, the background, has no
+# near neighbour there (the nearest is a navy): it goes to black.
 MIP_ICON = "icon-128-mip.png"
 MIP_ICON_PX = STORE_ICON_PX["icon-128.png"]
 MIP_LEVELS = 4
-MIP_MOTIF_LUMA = "80%"
+MIP_BACKGROUND = "black"
 
 # The hero image tops the listing, the same card as getfoulee.app's social
 # card (getfoulee/web, scripts/generate-assets.mjs, dark theme), at the store's
@@ -118,21 +119,20 @@ def render(tool: str, size: int, output: str) -> None:
 
 
 def render_mip(tool: str, output: str) -> None:
-    resized = [tool, SOURCE, "-filter", "Lanczos", "-resize", f"{MIP_ICON_PX}x{MIP_ICON_PX}"]
+    posterized = [
+        tool, SOURCE, "-filter", "Lanczos", "-resize", f"{MIP_ICON_PX}x{MIP_ICON_PX}",
+        "+dither", "-posterize", str(MIP_LEVELS),
+    ]
     histogram = subprocess.run(
-        [*resized, "+dither", "-posterize", str(MIP_LEVELS), "-format", "%c", "histogram:info:-"],
-        check=True, capture_output=True, text=True,
+        [*posterized, "-format", "%c", "histogram:info:-"], check=True, capture_output=True, text=True,
     ).stdout
-    # Lines read "  12544: (170,85,255) #AA55FF srgb(170,85,255)".
+    # Lines read "  12757: (0,0,85) #000055 srgb(0,0,85)": the most common
+    # colour is what the background became.
     counts = (line.split() for line in histogram.splitlines() if line.strip())
     background = max(counts, key=lambda fields: int(fields[0].rstrip(":")))[2]
-    command = [
-        *resized, "-colorspace", "Gray", "-threshold", MIP_MOTIF_LUMA,
-        "-colorspace", "sRGB", "-type", "TrueColor", "-fill", background, "-opaque", "black",
-        *STRIP, output,
-    ]
+    command = [*posterized, "-fill", MIP_BACKGROUND, "-opaque", background, "-type", "TrueColor", *STRIP, output]
     subprocess.run(command, check=True)
-    print(f"  {os.path.relpath(output, os.path.dirname(ROOT))} ({MIP_ICON_PX} px, fond {background})")
+    print(f"  {os.path.relpath(output, os.path.dirname(ROOT))} ({MIP_ICON_PX} px, fond {background} → {MIP_BACKGROUND})")
 
 
 def render_hero(tool: str, output: str) -> None:
