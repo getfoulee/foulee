@@ -29,7 +29,7 @@ extension WatchWorkoutStore {
     /// is one leg from start to finish, so the outing's count is the leg's.
     private func stampRuns(on handle: WorkoutSessionHandle) async {
         let runs = climb.runs.runs
-        guard currentActivity.sport.descriptor.capabilities.contains(.runs), runs > 0 else { return }
+        guard gait.shown.sport.descriptor.capabilities.contains(.runs), runs > 0 else { return }
         await addMetadata(on: handle, lost: "descentes") { [FouleeWorkoutMetadata.runs: runs] }
     }
 

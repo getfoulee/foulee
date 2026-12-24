@@ -137,13 +137,13 @@ struct WatchBoundedSportChangeTests {
     func anUnsavedLegDoesNotStopTheMeasure() async throws {
         let stub = WorkoutHealthKitStub()
         let store = await stub.walkTurningIntoARun()
-        store.currentLeg = WatchActivityTotals(elapsed: 60, steps: 90, distanceMeters: 70, activeCalories: 5)
+        store.leg.totals = WatchActivityTotals(elapsed: 60, steps: 90, distanceMeters: 70, activeCalories: 5)
         stub.finishError = StubError()
 
         await store.splitIfDue(at: due)
         stub.finishError = nil
         // The run's builder, counting from the boundary.
-        store.currentLeg = WatchActivityTotals(elapsed: 60, steps: 160, distanceMeters: 180, activeCalories: 9)
+        store.leg.totals = WatchActivityTotals(elapsed: 60, steps: 160, distanceMeters: 180, activeCalories: 9)
 
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.configuration.activityType == .running)
@@ -239,7 +239,7 @@ struct WatchBoundedSportChangeTests {
 extension WorkoutHealthKitStub {
     /// When the run `walkTurningIntoARun` detects has held long enough to
     /// be recorded.
-    static let runDue = ManualClock.origin.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)
+    static let runDue = ManualClock.origin.addingTimeInterval(60 + GaitTracking.minimumRunDuration)
 
     /// A walk two minutes in, with a run detected at 60 s waiting to be cut.
     func walkTurningIntoARun() async -> WatchWorkoutStore {

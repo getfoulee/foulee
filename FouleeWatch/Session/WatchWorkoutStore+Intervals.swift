@@ -49,11 +49,11 @@ extension WatchWorkoutStore {
             saveIntervals()
             Task { await markSegment(finished) }
         }
-        return run.status(at: now, elapsed: elapsed, distance: distance, isPaused: pausedSince != nil)
+        return run.status(at: now, elapsed: elapsed, distance: distance, isPaused: isPaused)
     }
 
     private var measuresDistance: Bool {
-        currentActivity.sport.descriptor.measuresDistance
+        gait.shown.sport.descriptor.measuresDistance
     }
 
     /// The sets of a strength session and the steps of an interval plan,
@@ -69,7 +69,7 @@ extension WatchWorkoutStore {
         let names = Dictionary(uniqueKeysWithValues: library.custom.map { ($0.id, $0.name) })
         let detail = SessionDetail(
             leg: OutingLeg(outingID: outingID, index: finishedLegs.count),
-            start: legStartedAt,
+            start: leg.startedAt,
             strength: strength.tracker?.session,
             intervals: steps?.done,
             exerciseNames: names.filter { id, _ in strength.tracker?.sets.contains { $0.exercise == id } == true }

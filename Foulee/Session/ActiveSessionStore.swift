@@ -36,12 +36,14 @@ final class ActiveSessionStore {
     /// Fixes recorded since the walk started, drawn by the route map. Keeps
     /// recording across pauses — a pause just leaves a straight gap.
     private(set) var route: [Coordinate] = []
+    /// The outing's clock: stopped while idle, paused or over.
+    private var timer = ActiveSessionStore.idleTimer
     /// When the clock would have read 0:00, while it runs (#1479): the screen
     /// draws the duration from it every second, so the store need not.
     /// `nil` while paused or over.
-    private(set) var clockBasis: Date?
+    var clockBasis: Date? { timer.basis }
     /// Read before the clock starts, for the calorie estimate (#1030).
-    var bodyMassKg: Double?
+    private var bodyMassKg: Double?
     /// What this outing goes without — a route, live steps — because iOS
     /// refused it (issue #611). Read once, when it starts.
     private(set) var degradedStates: [DegradedState] = []
@@ -56,7 +58,7 @@ final class ActiveSessionStore {
     @Dependency(\.location) var location
 
     @ObservationIgnored @Dependency(\.healthWorkouts) var healthWorkouts
-    @ObservationIgnored @Dependency(\.healthMetrics) var healthMetrics
+    @ObservationIgnored @Dependency(\.healthMetrics) private var healthMetrics
 
     /// The outing's `HKWorkoutSession` (#729), when HealthKit grants one.
     @ObservationIgnored
@@ -75,15 +77,16 @@ final class ActiveSessionStore {
     @ObservationIgnored
     @Dependency(\.date) var date
 
-    /// The announcements' voice and kilometres (#1143); none for an outing picked up after a relaunch.
-    @ObservationIgnored @Dependency(\.speech) var speech
-    @ObservationIgnored var splitRecorder: SplitRecorder?
-    /// The live pace (#1211), over the last few hundred metres; `nil` before.
-    @ObservationIgnored var paceEstimator = PaceEstimator()
-    var recentPace: TimeInterval?
+    /// The announcements' voice (#1143).
+    @ObservationIgnored @Dependency(\.speech) private var speech
+    /// The live pace (#1211) and the kilometres announced (#1143); no
+    /// kilometres for an outing picked up after a relaunch.
+    private var pacing = OutingPace()
+    /// The pace over the last few hundred metres; `nil` before.
+    var recentPace: TimeInterval? { pacing.recent }
     /// The outing's elapsed time at its latest GPS fix (#1311), `nil` before
     /// the first: what tells « GPS faible » from a pace not known yet.
-    var lastFixElapsed: TimeInterval?
+    private(set) var lastFixElapsed: TimeInterval?
 
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
@@ -107,26 +110,15 @@ final class ActiveSessionStore {
 
     @ObservationIgnored private var routeTask: Task<Void, Never>?
 
-    @ObservationIgnored var liveActivity: SessionLiveActivity?
+    @ObservationIgnored private(set) var liveActivity: SessionLiveActivity?
     /// The outing on disk while it runs, and until Santé has it (#1572).
     @ObservationIgnored let journal = OutingJournalWriter()
 
-    // A pause splits the walk into segments. `banked*` carries the totals
-    // from finished segments; the live segment (started at `segmentStart`,
-    // counting `segment*`) is added on top. Paused wall-time — and any
-    // steps taken while paused — never make it into the banked totals.
-    @ObservationIgnored private var bankedElapsed: TimeInterval = 0
-    @ObservationIgnored private var bankedSteps = 0
-    @ObservationIgnored private var bankedDistance: Double = 0
-    @ObservationIgnored private var bankedElevation = Elevation.zero
-    @ObservationIgnored private var segmentStart = Date.distantPast
-    @ObservationIgnored private var segmentSteps = 0
-    @ObservationIgnored private var segmentDistance: Double = 0
-    @ObservationIgnored private var segmentElevation = Elevation.zero
-    /// A ride's distance is summed along the route rather than read from the
-    /// pedometer (#750), from the last fix of the live segment.
-    @ObservationIgnored private var countsDistanceAlongRoute = false
-    @ObservationIgnored private var lastDistanceFix: Coordinate?
+    /// The steps, the distance and the climb across the pauses: paused
+    /// wall-time, and any steps taken while paused, never count.
+    @ObservationIgnored private var tally = OutingTally()
+    /// A clock that never ran: paused at the instant it began.
+    private static let idleTimer = SessionClock(elapsed: 0, at: .distantPast, isPaused: true)
 
     /// Begin a fresh session. No-op when already active or finished — call
     /// `reset()` first to start a second walk in the same screen lifetime.
@@ -140,20 +132,16 @@ final class ActiveSessionStore {
     func start(minutesGoal: Int = DailyGoals.Defaults.minutes, minutesBefore: Int = 0, activity: SessionActivity = .walking) {
         guard case .idle = state else { return }
         let session = SessionRecord(startedAt: date.now, activity: activity, bodyMassKg: bodyMassKg)
-        bankedElapsed = 0
-        bankedSteps = 0
-        bankedDistance = 0
-        bankedElevation = .zero
+        timer = SessionClock(elapsed: 0, at: session.startedAt, isPaused: true)
+        tally = OutingTally(countsDistanceAlongRoute: activity.sport.descriptor.measuresDistanceAlongRoute)
         route = []
-        splitRecorder = SplitRecorder()
-        (paceEstimator, recentPace, lastFixElapsed) = (PaceEstimator(), nil, nil)
-        countsDistanceAlongRoute = activity.sport.descriptor.measuresDistanceAlongRoute
+        (pacing, lastFixElapsed) = (OutingPace(), nil)
         beginSegment()
         routeTask = makeRouteTask(for: activity)
         state = .active(session)
         journal.began(session)
         tickerTask = makeTickerTask()
-        startLiveActivity(for: session, minutesGoal: minutesGoal, minutesBefore: minutesBefore)
+        liveActivity = requestLiveActivity(for: session, minutesGoal: minutesGoal, minutesBefore: minutesBefore)
         tellWatch()
         // A session refused, or not opened in time, is no reason to refuse
         // the outing: it is then saved at the end without one, as before #729.
@@ -165,20 +153,14 @@ final class ActiveSessionStore {
     /// Freeze the clock + pedometer without ending the walk.
     func pause() async {
         guard case .active(var session) = state else { return }
-        bankSegment()
+        bankSegment(into: &session)
         cancelObservers()
-        session.elapsed = bankedElapsed
-        session.steps = bankedSteps
-        session.distanceMeters = bankedDistance
-        session.elevationGainMeters = bankedElevation.ascent
-        session.elevationLossMeters = bankedElevation.descent
         state = .paused(session)
         journal.keep(session, isPaused: true)
-        clockBasis = nil
         tellWatch()
         // Told before the first `await`, so in the order the phases change (#784).
         tellLiveActivity(session: session, isPaused: true)
-        announce(SpokenCue.paused())
+        announce(.paused)
         if routeTask != nil { await location.setRoutePaused(true) }
         await sessionOpening?.value
         await workoutSession.pause()
@@ -193,7 +175,7 @@ final class ActiveSessionStore {
         tickerTask = makeTickerTask()
         tellWatch()
         tellLiveActivity(session: session, isPaused: false)
-        announce(SpokenCue.resumed())
+        announce(.resumed)
         Task {
             if self.routeTask != nil { await self.location.setRoutePaused(false) }
             await self.sessionOpening?.value
@@ -208,12 +190,7 @@ final class ActiveSessionStore {
         let session: SessionRecord
         switch state {
         case .active(var live):
-            bankSegment()
-            live.elapsed = bankedElapsed
-            live.steps = bankedSteps
-            live.distanceMeters = bankedDistance
-            live.elevationGainMeters = bankedElevation.ascent
-            live.elevationLossMeters = bankedElevation.descent
+            bankSegment(into: &live)
             live.endedAt = date.now
             session = live
         case .paused(var held):
@@ -225,7 +202,6 @@ final class ActiveSessionStore {
         // Before the first `await`: a second « Arrêter » finds the session
         // already stopping and leaves (#1003).
         state = .stopping(session)
-        clockBasis = nil
         cancelObservers()
         routeTask?.cancel()
         let recorded = await settledInTime(session)
@@ -236,7 +212,7 @@ final class ActiveSessionStore {
         // which must find the outing already told by the end screen (#529).
         sessionNotifications.recordedHere(recorded.startedAt, recorded.endedAt ?? date.now)
         let saved = await save(recorded)
-        await endLiveActivity(with: session)
+        await endLiveActivity(takeLiveActivity(), with: session)
         if saved { await landed(recorded) }
         // After the first session (#757), and never awaited: the widgets are
         // reloaded and the watch is answered while the sheet is still up.
@@ -260,19 +236,12 @@ final class ActiveSessionStore {
         degradedStates = []
         // Normally already ended by stop(), but no path may leak the handle:
         // an unended activity outlives the store on the Lock Screen.
-        if let liveActivity {
-            self.liveActivity = nil
+        if let liveActivity = takeLiveActivity() {
             Task { await liveActivity.end(with: nil) }
         }
-        bankedElapsed = 0
-        bankedSteps = 0
-        bankedDistance = 0
-        bankedElevation = .zero
-        segmentSteps = 0
-        segmentDistance = 0
-        segmentElevation = .zero
+        timer = Self.idleTimer
+        tally = OutingTally()
         route = []
-        clockBasis = nil
         state = .idle
         lastError = nil
         isSaving = false
@@ -285,27 +254,49 @@ final class ActiveSessionStore {
     /// Open a fresh live segment starting now and (re)start the pedometer
     /// from that instant so its cumulative counts are segment-relative.
     private func beginSegment() {
-        segmentStart = date.now
-        clockBasis = segmentStart.addingTimeInterval(-bankedElapsed)
-        segmentSteps = 0
-        segmentDistance = 0
-        segmentElevation = .zero
-        // A pause is not ridden: the distance resumes from the next fix.
-        lastDistanceFix = nil
+        let segmentStart = date.now
+        timer.resume(at: segmentStart)
+        tally.beginSegment()
         // No steps to count on a ride, and its distance is the route's.
-        pedometerTask = countsDistanceAlongRoute ? nil : makePedometerTask(from: segmentStart)
+        pedometerTask = tally.countsDistanceAlongRoute ? nil : makePedometerTask(from: segmentStart)
         altimeterTask = makeAltimeterTask()
     }
 
-    /// Fold the live segment's totals into the running tally.
-    private func bankSegment() {
-        bankedElapsed += date.now.timeIntervalSince(segmentStart)
-        bankedSteps += segmentSteps
-        bankedDistance += segmentDistance
-        bankedElevation += segmentElevation
-        segmentSteps = 0
-        segmentDistance = 0
-        segmentElevation = .zero
+    /// Stop the clock and fold the live segment's totals into the running
+    /// tally: `session` then carries where the outing stands.
+    private func bankSegment(into session: inout SessionRecord) {
+        let now = date.now
+        timer.pause(at: now)
+        tally.bank()
+        session.elapsed = timer.elapsed(at: now)
+        tally.write(to: &session)
+    }
+
+    /// The Live Activity's handle, handed over once: no path ends it twice.
+    private func takeLiveActivity() -> SessionLiveActivity? {
+        defer { liveActivity = nil }
+        return liveActivity
+    }
+
+    /// Reads the weight in Santé for the calorie estimate (#1030), before
+    /// the clock starts.
+    func readBodyMass() async {
+        bodyMassKg = await healthMetrics.latestBodyMassKg()
+    }
+
+    /// Records the outing's counters and announces a kilometre just crossed.
+    func noteKilometres(of session: SessionRecord) {
+        guard let crossed = pacing.record(session, at: date.now) else { return }
+        announce(.kilometre(crossed))
+    }
+
+    /// Says `cue` aloud (#1143), behind « Annoncer les kilomètres et les
+    /// étapes », in the words the watch uses. The watch never speaks for a
+    /// phone session (it is then only a remote): the two never talk over
+    /// each other.
+    private func announce(_ cue: SessionCue) {
+        guard speech.isEnabled() else { return }
+        Task { [speech] in await speech.say(cue.spoken()) }
     }
 
     private func cancelObservers() {
@@ -319,11 +310,9 @@ final class ActiveSessionStore {
         Task { [pedometer] in
             for await sample in pedometer.updates(from: start) {
                 guard case .active(var session) = self.state else { continue }
-                self.segmentSteps = sample.steps
-                self.segmentDistance = sample.distanceMeters
-                session.steps = self.bankedSteps + sample.steps
-                session.distanceMeters = self.bankedDistance + sample.distanceMeters
-                session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
+                self.tally.record(steps: sample.steps, distanceMeters: sample.distanceMeters)
+                self.tally.write(to: &session)
+                session.elapsed = self.timer.elapsed(at: self.date.now)
                 self.state = .active(session)
                 self.noteKilometres(of: session)
                 self.liveActivity?.noteChange()
@@ -415,14 +404,17 @@ extension ActiveSessionStore {
         guard case .idle = state else { return }
         var session: SessionRecord
         (session, route) = journal.takenBack(SessionRecord(startedAt: recovered.startedAt, activity: recovered.activity))
-        bankedElapsed = recovered.elapsed
-        bankedSteps = await pedometer.steps(recovered.startedAt, date.now) ?? session.steps
-        bankedDistance = session.distanceMeters
-        bankedElevation = Elevation(ascent: session.elevationGainMeters, descent: session.elevationLossMeters)
-        session.elapsed = bankedElapsed
-        session.steps = bankedSteps
-        splitRecorder = nil
-        countsDistanceAlongRoute = recovered.activity.sport.descriptor.measuresDistanceAlongRoute
+        let steps = await pedometer.steps(recovered.startedAt, date.now) ?? session.steps
+        timer = SessionClock(elapsed: recovered.elapsed, at: date.now, isPaused: true)
+        tally = OutingTally(
+            countsDistanceAlongRoute: recovered.activity.sport.descriptor.measuresDistanceAlongRoute,
+            steps: steps,
+            distanceMeters: session.distanceMeters,
+            elevation: Elevation(ascent: session.elevationGainMeters, descent: session.elevationLossMeters)
+        )
+        session.elapsed = recovered.elapsed
+        session.steps = steps
+        pacing.forgetKilometres()
         routeTask = makeRouteTask(for: recovered.activity)
         if recovered.isPaused {
             state = .paused(session)
@@ -435,7 +427,7 @@ extension ActiveSessionStore {
         // Once the state is set: the Lock Screen is told the sport and the
         // time already elapsed.
         journal.keep(session, isPaused: recovered.isPaused)
-        resumeLiveActivity(for: session, isPaused: recovered.isPaused, minutesGoal: minutesGoal)
+        liveActivity = resumedLiveActivity(for: session, isPaused: recovered.isPaused, minutesGoal: minutesGoal)
         tellWatch()
     }
 }
@@ -445,11 +437,8 @@ extension ActiveSessionStore {
         Task { [altitude] in
             for await elevation in altitude.updates() {
                 // The altimeter repeats itself on the flat (#1479).
-                guard case .active(var session) = self.state, elevation != self.segmentElevation else { continue }
-                self.segmentElevation = elevation
-                let total = self.bankedElevation + elevation
-                session.elevationGainMeters = total.ascent
-                session.elevationLossMeters = total.descent
+                guard case .active(var session) = self.state, self.tally.record(elevation) else { continue }
+                self.tally.write(to: &session)
                 self.state = .active(session)
             }
         }
@@ -465,7 +454,7 @@ extension ActiveSessionStore {
                 try? await clock.sleep(for: .seconds(1))
                 guard case .active(var session) = self.state else { continue }
                 let shown = session.elapsed
-                session.elapsed = self.bankedElapsed + self.date.now.timeIntervalSince(self.segmentStart)
+                session.elapsed = self.timer.elapsed(at: self.date.now)
                 if Self.redraws(from: shown, to: session.elapsed) { self.state = .active(session) }
                 self.journal.keepIfDue(session)
                 self.tellLiveActivityIfDue(session: session)
@@ -477,10 +466,8 @@ extension ActiveSessionStore {
     /// Adds the step to `coordinate` to a ride's distance (#750), while the
     /// outing is under way.
     fileprivate func countAlongRoute(to coordinate: Coordinate) {
-        guard countsDistanceAlongRoute, case .active(var session) = state else { return }
-        segmentDistance += RouteDistance.step(from: lastDistanceFix, to: coordinate)
-        lastDistanceFix = coordinate
-        session.distanceMeters = bankedDistance + segmentDistance
+        guard case .active(var session) = state, tally.record(coordinate) else { return }
+        tally.write(to: &session)
         state = .active(session)
         noteKilometres(of: session)
         liveActivity?.noteChange()

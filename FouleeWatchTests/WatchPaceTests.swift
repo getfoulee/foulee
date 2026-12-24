@@ -19,7 +19,7 @@ struct WatchPaceTests {
         #expect(TimeInterval(380).paceText(overKm: 0.83) == "7'37\"/km")
     }
 
-    /// A leg can be as short as 15 s (`WatchWorkoutStore.minimumLegDuration`).
+    /// A leg can be as short as 15 s (`GaitTracking.minimumLegDuration`).
     /// Dividing twenty paces of a GPS-less distance estimate produces a figure
     /// that looks precise and is not, so below 50 m there is no pace to state.
     @Test("Under fifty metres there is no pace to state", arguments: [0.0, 0.01, 0.049])

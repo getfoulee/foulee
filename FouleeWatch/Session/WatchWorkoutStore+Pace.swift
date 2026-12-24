@@ -22,7 +22,7 @@ extension WatchWorkoutStore {
     func recordMovement(distanceMeters: Double, at now: Date) {
         // Every sample, unconditionally: the estimator keeps its own window and
         // its own idea of what standing still looks like.
-        paceEstimator.record(MovementSample(date: now, distanceMeters: currentLeg.distanceMeters))
+        leg.pace.record(MovementSample(date: now, distanceMeters: leg.totals.distanceMeters))
         distanceTrail.record(MovementSample(date: now, distanceMeters: distanceMeters))
     }
 
@@ -44,8 +44,7 @@ extension WatchWorkoutStore {
     /// — the screen goes back to the walk it never stopped being.
     func dropImplausibleRun(at now: Date) {
         FouleeLog.detection.notice("course écartée : allure de marche")
-        currentActivity = legActivity
-        beginActivityDetection(from: legActivity)
+        beginActivityDetection(from: leg.activity)
         refreshActivityTotals(at: now)
     }
 
@@ -59,6 +58,6 @@ extension WatchWorkoutStore {
     /// flicking between 5'07", 5'12" and 5'04" would be showing noise in the
     /// typography of certainty.
     func recentPace(at now: Date) -> TimeInterval? {
-        paceEstimator.pace(at: now).map { currentActivity.quantised(pace: $0) }
+        leg.pace.pace(at: now).map { gait.shown.quantised(pace: $0) }
     }
 }

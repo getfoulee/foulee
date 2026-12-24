@@ -12,26 +12,34 @@ extension ActiveSessionStore {
     /// still on the Lock Screen is kept and told where the outing stands: iOS
     /// refuses a request made in the background, so ending it first would
     /// leave the Lock Screen without the outing. Without one, it is requested.
-    func resumeLiveActivity(for session: SessionRecord, isPaused: Bool, minutesGoal: Int) {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    /// Returns the handle the store keeps, `nil` when there is no activity.
+    func resumedLiveActivity(for session: SessionRecord, isPaused: Bool, minutesGoal: Int) -> SessionLiveActivity? {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return nil }
         // The mirror's activities name no sport; the iPhone's outing names its own.
         let own = Activity<SessionActivityAttributes>.activities.filter {
             $0.attributes.activity == session.activity && $0.activityState != .ended && $0.activityState != .dismissed
         }
         guard let kept = own.first else {
-            return startLiveActivity(for: session, isPaused: isPaused, minutesGoal: minutesGoal)
+            return requestLiveActivity(for: session, isPaused: isPaused, minutesGoal: minutesGoal)
         }
         for extra in own.dropFirst() {
             Task { await extra.end(nil, dismissalPolicy: .immediate) }
         }
-        liveActivity = SessionLiveActivity(kept, startedAt: date.now)
-        tellLiveActivity(session: session, isPaused: isPaused)
+        let resumed = SessionLiveActivity(kept, startedAt: date.now)
+        resumed.tell(liveActivityContent(for: session, isPaused: isPaused), at: date.now)
+        return resumed
     }
 
     /// Requests the Live Activity of `session`, the outing in `state`: its
-    /// first content is where the outing stands, 0:00 at a start.
-    func startLiveActivity(for session: SessionRecord, isPaused: Bool = false, minutesGoal: Int, minutesBefore: Int = 0) {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    /// first content is where the outing stands, 0:00 at a start. Returns the
+    /// handle the store keeps, `nil` when iOS gave no activity.
+    func requestLiveActivity(
+        for session: SessionRecord,
+        isPaused: Bool = false,
+        minutesGoal: Int,
+        minutesBefore: Int = 0
+    ) -> SessionLiveActivity? {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return nil }
         // A crash/force-quit mid-walk can leave a stray activity behind; end
         // it before requesting so the Lock Screen never shows two walks. Also
         // the second of the two places that clear an activity left in flight
@@ -54,11 +62,12 @@ extension ActiveSessionStore {
                 content: content,
                 pushType: nil
             )
-            liveActivity = SessionLiveActivity(activity, startedAt: date.now)
+            return SessionLiveActivity(activity, startedAt: date.now)
         } catch {
             FouleeLog.liveActivity.error(
                 "Activity.request a échoué : \(error.localizedDescription, privacy: .public)"
             )
+            return nil
         }
     }
 
@@ -73,9 +82,10 @@ extension ActiveSessionStore {
         liveActivity?.tellIfDue(at: date.now) { liveActivityContent(for: session, isPaused: false) }
     }
 
-    func endLiveActivity(with session: SessionRecord) async {
+    /// Ends `liveActivity`, the handle the store just let go of, on the
+    /// figures of `session`.
+    func endLiveActivity(_ liveActivity: SessionLiveActivity?, with session: SessionRecord) async {
         guard let liveActivity else { return }
-        self.liveActivity = nil
         let content = ActivityContent(state: activityState(for: session, isPaused: true), staleDate: nil)
         // ActivityKit may never answer: the end is asked for either way.
         _ = await inTime(Self.sideDeadline, "fin de l'activité en direct") { @MainActor in

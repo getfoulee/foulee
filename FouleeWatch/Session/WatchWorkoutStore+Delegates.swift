@@ -142,7 +142,7 @@ extension WatchWorkoutStore {
     /// the detection hears (#1043): no CoreMotion stream at the gym.
     func beginActivityDetection(from activity: SessionActivity) {
         let now = date.now
-        currentActivity = activity
+        gait.show(activity)
         guard activity.sport.descriptor.readsMotion || traces.isOn() else { return detection.stop() }
         detection.start(from: activity, at: now) { [weak self] confirmed in
             self?.applySwitch(confirmed)
@@ -154,7 +154,7 @@ extension WatchWorkoutStore {
     /// **The two halves move at different speeds on purpose.** Renaming cannot
     /// fail and cannot be wrong for long — the next reading corrects it. Cutting
     /// the outing in two writes a permanent workout into Santé, so it waits
-    /// until the new sport has held for `minimumLegDuration` — counted from
+    /// until the new sport has held for `GaitTracking.minimumLegDuration`, counted from
     /// `confirmed.confirmedAt`, the moment it was decided (issue #331).
     ///
     /// Waiting costs no accuracy: the split carries `confirmed.date`, the
@@ -165,13 +165,13 @@ extension WatchWorkoutStore {
     /// whatever the pace on the climbs. Detection still runs for the cadence
     /// and the hidden trace recorder. So does a sport the wearer kept (#1329).
     func applySwitch(_ confirmed: ActivitySwitchDetector.Switch) {
-        guard case .active = state, legActivity.sport.descriptor.followsGaitChanges, !keepsSport else { return }
-        currentActivity = confirmed.activity
-        refreshActivityTotals(at: date.now)
         // Back to what the leg is already recording: whatever was queued is
         // moot, and no workout was created — which is the whole point of
         // waiting. Not while a change of sport is being written: the leg is
         // about to record another sport, and `splitIfDue` settles it then.
-        pendingSplit = confirmed.activity == legActivity && legChange == nil ? nil : confirmed
+        guard case .active = state,
+              gait.detected(confirmed, recording: leg.activity, isChangingLeg: legChange != nil)
+        else { return }
+        refreshActivityTotals(at: date.now)
     }
 }

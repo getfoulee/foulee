@@ -4,7 +4,8 @@ import SwiftUI
 import WatchKit
 
 /// Each kilometre, announced (issue #382): a tap on the wrist, and the
-/// kilometre that just ended laid over the whole session.
+/// kilometre that just ended laid over the whole session. The pager says it
+/// aloud (`SessionCues`).
 ///
 /// Over every page, because a kilometre is crossed whatever page is on screen —
 /// most often with the wrist down, which is what the haptic is for. It leaves
@@ -39,8 +40,6 @@ struct WatchKilometreAlertModifier: ViewModifier {
                 shown = latest
                 // Spaced from a change of sport's haptic (#1177).
                 Task { await WatchHaptics.shared.play(.notification) }
-                // Aloud too, when the iPhone's setting says so (#1051).
-                Task { await WatchSpeech.say(latest.announcement) }
             }
             .task(id: shown?.kilometre) {
                 guard shown != nil else { return }

@@ -42,7 +42,7 @@ struct WatchAbandonedLegCallbackTests {
             guard case .active(let metrics) = store.state else { return false }
             return metrics.activity == .running
         }
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 2)
         return store
     }
@@ -89,7 +89,7 @@ struct WatchAbandonedLegCallbackTests {
             guard case .active(let metrics) = store.state else { return false }
             return metrics.activity == .running
         }
-        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)) }
+        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration)) }
         await waitUntil { stub.startedLegs.count == 2 }
 
         store.handleSessionFailure("another session is starting", from: stub.handleIDs[0])
@@ -125,7 +125,7 @@ struct WatchAbandonedLegCallbackTests {
             guard case .active(let metrics) = store.state else { return false }
             return metrics.activity == .running
         }
-        let decided = base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)
+        let decided = base.addingTimeInterval(60 + GaitTracking.minimumRunDuration)
         let split = Task { await store.splitIfDue(at: decided) }
         await waitUntil { stub.mirrorOffers == 2 }
 

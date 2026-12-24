@@ -71,9 +71,7 @@ nonisolated public struct WatchWorkoutSegment: Equatable, Sendable, Identifiable
     /// them out: the time already paused, and the pause still in progress up
     /// to the instant read. A clock read during a pause therefore stands still.
     public func elapsed(at now: Date) -> TimeInterval {
-        let until = end ?? now
-        let pausing = pausedSince.map { max(0, until.timeIntervalSince($0)) } ?? 0
-        return max(0, until.timeIntervalSince(start) - pausedDuration - pausing)
+        SessionClock(startedAt: start, pausedDuration: pausedDuration, pausedSince: pausedSince).elapsed(at: end ?? now)
     }
 
     /// Fold several readings of the same session into one list.

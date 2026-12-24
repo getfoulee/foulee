@@ -75,7 +75,7 @@ struct WatchWorkoutActivitySwitchingTests {
         detect(.running, from: motion, at: 60)
         await waitUntil { self.activity(of: store) == .running }
         // Long enough after the boundary for the leg to be worth recording.
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
 
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.configuration.activityType == .running)
@@ -95,14 +95,14 @@ struct WatchWorkoutActivitySwitchingTests {
         await waitUntil { self.activity(of: store) == .running }
         // Still running, but only for a few seconds. Every leg costs a
         // permanent workout in Santé, so a stretch this short is noise.
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration - 1))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration - 1))
 
         #expect(stub.startedLegs.count == 1)
         #expect(stub.endCollectionCalls == 0)
 
         // One second later it has held long enough — and the boundary is still
         // where the sport changed, so waiting cost no accuracy.
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.at == base.addingTimeInterval(60))
     }
@@ -129,7 +129,7 @@ struct WatchWorkoutActivitySwitchingTests {
 
         // Held long enough after the decision: now it is cut — at the
         // boundary, so the wait cost no accuracy.
-        await store.splitIfDue(at: base.addingTimeInterval(90 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(90 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 2)
         #expect(stub.endCollectionDates == [base.addingTimeInterval(60)])
     }
@@ -179,7 +179,7 @@ struct WatchWorkoutActivitySwitchingTests {
         #expect(stub.startedLegs.first?.configuration.activityType == .running)
         detect(.walking, from: motion, at: 60)
         await waitUntil { self.activity(of: store) == .walking }
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
 
         #expect(stub.startedLegs.map(\.configuration.activityType) == [.running, .walking])
     }
@@ -200,7 +200,7 @@ struct WatchWorkoutActivitySwitchingTests {
         detect(.running, from: motion, at: 60)
         await waitUntil { self.activity(of: store) == .running }
         stub.startError = StubError()
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
 
         // The walk is saved — it was finished before the run was attempted —
         // and the outing carries on. Nothing more will be measured, which is a
@@ -221,7 +221,7 @@ struct WatchWorkoutActivitySwitchingTests {
         detect(.running, from: motion, at: 60)
         await waitUntil { self.activity(of: store) == .running }
         stub.startError = StubError()
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
         await store.stop()
 
         let saveFailed = try #require(store.state.ended).saveFailed
@@ -285,7 +285,7 @@ struct WatchWorkoutActivitySwitchingTests {
             for await _ in gate { break }
         }
 
-        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration)) }
+        let split = Task { await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration)) }
         for await _ in held { break }
         let stop = Task { await store.stop() }
         // Room for « Arrêter » to run as far as it goes before the walk's
