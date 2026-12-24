@@ -30,13 +30,26 @@ nonisolated struct TodaySnapshotBuilder {
     /// recomputed from `history` rather than copied. The figures, the weather
     /// and the week stay as they were read.
     func rederived(_ shown: TodaySnapshot, history: [DailyMinutes]) -> TodaySnapshot {
-        let counters = HealthMetrics(
+        day(date: shown.date, counters: counters(of: shown), history: history, weather: shown.weather, weekMinutes: shown.weekMinutes)
+    }
+
+    /// The counters a pass keeps when its metrics read failed (#1557): the
+    /// ones `shown` has, when it is today's. A failed read is no new counters,
+    /// not a day back at zero, so the ring does not empty and close again on
+    /// the next read. `nil` when `shown` is another day's: yesterday's figures
+    /// are never shown as today's.
+    func keptCounters(_ shown: TodaySnapshot?) -> HealthMetrics? {
+        guard let shown, Calendar.current.isDate(shown.date, inSameDayAs: now) else { return nil }
+        return counters(of: shown)
+    }
+
+    private func counters(of shown: TodaySnapshot) -> HealthMetrics {
+        HealthMetrics(
             steps: shown.steps,
             distanceKm: shown.distanceKm,
             activeMinutes: shown.minutes,
             activeCalories: shown.calories
         )
-        return day(date: shown.date, counters: counters, history: history, weather: shown.weather, weekMinutes: shown.weekMinutes)
     }
 
     /// The day as the widgets were last given it (#910), so a cold launch

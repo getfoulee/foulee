@@ -40,6 +40,20 @@ struct TodayStoreLastKnownTests {
         #expect(Self.builder.lastKnown(nil) == nil)
     }
 
+    @Test("A failed first read keeps the last known day's figures, never another day's")
+    func lastKnownSurvivesAFailedRead() throws {
+        let today = Calendar.current.startOfDay(for: Self.instant)
+        let shown = try #require(Self.builder.lastKnown(stored(day: today)))
+
+        let kept = Self.builder.keptCounters(shown)
+        #expect(kept == HealthMetrics(steps: 4_200, distanceKm: 3.1, activeMinutes: 25, activeCalories: 180))
+
+        var tomorrow = Self.builder
+        tomorrow.now = Self.instant.addingTimeInterval(86_400)
+        #expect(tomorrow.keptCounters(shown) == nil)
+        #expect(Self.builder.keptCounters(nil) == nil)
+    }
+
     @Test("Yesterday's figures read as zeros, the streak stands")
     func lastKnownYesterday() throws {
         let yesterday = Calendar.current.startOfDay(for: Self.instant.addingTimeInterval(-86_400))
