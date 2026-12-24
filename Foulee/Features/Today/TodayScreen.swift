@@ -255,23 +255,27 @@ struct TodayScreen: View {
 
     /// The main button within reach once it has scrolled away (#1210).
     ///
-    /// Always laid out, only hidden: inserting it into the bottom inset
+    /// Its place is always reserved: inserting it into the bottom inset
     /// shrank the scroll view's visible area, which put the hero's button
-    /// back in view, which removed the capsule again — it flashed and left.
-    /// A constant inset keeps the visibility test out of that loop.
+    /// back in view, which removed the capsule again, so it flashed and left
+    /// (#1547). The button itself exists only while it shows: left in place
+    /// and merely transparent, it stayed a second « Démarrer » for anything
+    /// that reads the screen's elements.
     private var startCapsule: some View {
         let shows = !isHeroVisible && mirroredSession.session == nil
-        return StartCapsule(
+        let capsule = StartCapsule(
             sport: store.startActivity,
             canStartOnWatch: mirroredSession.canStartOnWatch,
             watchStart: mirroredSession.watchStart,
             onStartOnWatch: { startOnWatch() },
             onStart: { startWalk() }
         )
-        .opacity(shows ? 1 : 0)
-        .offset(y: shows || reduceMotion ? 0 : 24)
-        .allowsHitTesting(shows)
-        .accessibilityHidden(!shows)
+        return ZStack {
+            capsule.hidden()
+            if shows {
+                capsule.transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
+            }
+        }
     }
 
     /// The gap between two sections of the home.
