@@ -25,6 +25,15 @@ nonisolated enum OnboardingStep: Int, CaseIterable {
     var next: OnboardingStep {
         OnboardingStep(rawValue: rawValue + 1) ?? self
     }
+
+    /// The steps the indicator counts. The welcome is a cover with no
+    /// indicator, so the first one seen is step 1.
+    static let numbered = allCases.filter { $0 != .welcome }
+
+    /// The step's rank among `numbered`, from 1.
+    var number: Int {
+        (Self.numbered.firstIndex(of: self) ?? 0) + 1
+    }
 }
 
 /// Where the flow stands, and when it last moved.

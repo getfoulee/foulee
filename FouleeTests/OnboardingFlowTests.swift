@@ -51,6 +51,21 @@ struct OnboardingFlowTests {
         #expect(OnboardingStep.allCases.map(\.rawValue) == Array(0..<4))
     }
 
+    @Test("The welcome has no indicator, so the first one seen is step 1 of 3")
+    func stepsAreNumberedFromTheFirstIndicator() {
+        #expect(OnboardingStep.numbered == [.activity, .goal, .permissions])
+        #expect(OnboardingStep.numbered.map(\.number) == [1, 2, 3])
+    }
+
+    @Test("The last favourite's reason is on screen, not only in VoiceOver's hint")
+    func theLastFavouriteSaysWhyOnScreen() {
+        let alone = FavoriteSportsList(favorites: [.walking], toggle: { _ in })
+        let several = FavoriteSportsList(favorites: [.walking, .hiking], toggle: { _ in })
+
+        #expect(ViewTreeProbe.contains(LastFavoriteNote.self, in: alone.body))
+        #expect(!ViewTreeProbe.contains(LastFavoriteNote.self, in: several.body))
+    }
+
     @Test("Every step renders its own screen — one each, and no stand-in")
     func eachStepRendersItsOwnScreen() {
         let (defaults, suiteName) = cleanDefaults()

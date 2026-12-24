@@ -22,12 +22,8 @@ final class JourneyTests: XCTestCase {
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, sports")
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.next), "Continuer, goal")
 
-        let health = app.buttons.labeled(ScreenshotCapture.label.healthPermission)
-        tapWhenReady(health, "Autoriser Santé")
-        // Asked, the button gives way to « Demandé » (#1314).
-        waitForAbsence(health, "Santé asked")
-
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.finishSetup), "Terminer l'installation")
+        // One button asks Santé and the motion, then leaves.
+        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.finishSetup), "Autoriser et terminer")
         waitForScreen(app.buttons[ScreenshotCapture.Card.streak], "Home")
     }
 
@@ -44,14 +40,5 @@ final class JourneyTests: XCTestCase {
         waitForScreen(preview, "Shared picture")
         tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.share), "Partager")
         waitForScreen(app.otherElements["ActivityListView"], "System share sheet")
-    }
-
-    private func waitForAbsence(_ element: XCUIElement, _ description: String) {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [expectation], timeout: ScreenshotCapture.timeout),
-            .completed,
-            "\(description) never happened"
-        )
     }
 }

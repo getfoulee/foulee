@@ -4,16 +4,16 @@ import FouleeDomain
 import FouleeHealth
 import SwiftUI
 
-/// Last onboarding screen — Santé and « Mouvements et forme », then the watch
+/// Last onboarding screen: Santé and « Mouvements et forme », then the watch
 /// folded behind « J'ai une montre » (#925, #1314).
 ///
 /// Santé and the motion are asked here, so the first outing raises no sheet
 /// but the position (#1314): the position at the first outing that draws a
 /// route, announced on its screen; the notifications after the first session
-/// (#757). Each row's button says « Demandé » once asked, whatever the answer:
+/// (#757). One button asks both and leaves; the rows only say where each
+/// stands, « Demandé » once its sheet was shown, whatever the answer:
 /// HealthKit never says whether a read was refused, so a switch turning green
-/// claimed a grant nobody knew of. « Terminer l'installation » asks what was
-/// not asked yet.
+/// claimed a grant nobody knew of.
 struct OnboardingPermissionsView: View {
     var onFinish: () -> Void
 
@@ -21,8 +21,7 @@ struct OnboardingPermissionsView: View {
     @Dependency(\.motionActivity) private var motionActivity
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var healthAsked = false
-    @State private var motionAsked = false
+    @State private var permissions = OnboardingPermissions()
     @State private var isFinishing = false
     @State private var isShowingGarminGuide = false
     // periphery:ignore - read only through a `$` binding. Since Xcode 27,
@@ -31,29 +30,19 @@ struct OnboardingPermissionsView: View {
     @State private var showsWatch = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // The rows plus the heading do not fit a fixed stack —
-            // they clipped the title and the button at larger Dynamic Type
-            // sizes. Scroll the rows, keep the CTA pinned to the bottom.
-            ScrollView {
-                FouleeGlassGroup {
-                    VStack(alignment: .leading, spacing: 28) {
-                        OnboardingStepIndicator(step: .permissions)
-                            .frame(maxWidth: .infinity)
-                        heading
-                        rows
-                    }
-                    .screenColumn(gutter: 24)
-                    .padding(.top, 70)
-                    .padding(.bottom, 8)
-                }
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        // No "uniquement" in the subtitle: the Santé sheet lists every type
+        // of `LiveHealthStore`, so the narrowing was false. The half that
+        // carries the reassurance is the second sentence.
+        OnboardingScaffold(
+            step: .permissions,
+            title: "Connectons\nSanté",
+            subtitle: "Foulée lit tes pas, tes séances et quelques mesures de ta journée.\nAucune donnée n'est partagée."
+        ) {
+            rows
+        } footer: {
             footer
-                .screenColumn(gutter: 24)
-                .padding(.bottom, 36)
         }
-        .task { motionAsked = motionActivity.access() != .notDetermined }
+        .task { permissions = await .current(health: healthMetrics, motion: motionActivity) }
         .sheet(isPresented: $isShowingGarminGuide) {
             GarminSetupSheet { isShowingGarminGuide = false }
         }
@@ -65,19 +54,18 @@ struct OnboardingPermissionsView: View {
                 systemIcon: FouleeIcon.heart,
                 color: FouleeColor.danger,
                 title: "Santé",
-                subtitle: "Pas, distance, calories",
-                askLabel: "Autoriser Santé",
-                isAsked: healthAsked,
-                ask: askHealth
+                subtitle: """
+                Lit ton activité, ton cœur, tes séances, tes parcours, ton eau et ton poids. \
+                Écrit tes séances et ton eau.
+                """,
+                isAsked: permissions.healthAsked
             )
             PermissionRow(
                 systemIcon: FouleeIcon.footsteps,
                 color: MetricPalette.steps,
                 title: "Mouvements et forme",
                 subtitle: "Tes pas pendant une séance",
-                askLabel: "Autoriser Mouvements et forme",
-                isAsked: motionAsked,
-                ask: askMotion
+                isAsked: permissions.motionAsked
             )
             watch
                 .padding(.top, 12)
@@ -116,28 +104,18 @@ struct OnboardingPermissionsView: View {
         .fouleeGlass(cornerRadius: FouleeRadius.inner)
     }
 
+    /// « Terminer » alone when both sheets were already shown: the button
+    /// then asks nothing.
     private var footer: some View {
         VStack(alignment: .leading, spacing: 20) {
             hint
-            PrimaryButton(title: "Terminer l'installation", systemIcon: nil) {
+            PrimaryButton(
+                title: permissions.hasSomethingToAsk ? "Autoriser et terminer" : "Terminer",
+                systemIcon: nil
+            ) {
                 Task { await finish() }
             }
             .disabled(isFinishing)
-        }
-    }
-
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Connectons\nSanté")
-                .font(FouleeFont.largeTitle)
-                .lineSpacing(2)
-                .accessibilityAddTraits(.isHeader)
-            // No "uniquement": the very next tap shows a Santé sheet listing
-            // seven types (`LiveHealthStore`), so the narrowing was false.
-            // The half that carries the reassurance is the second sentence.
-            Text("Foulée lit tes pas, tes séances et quelques mesures de ta journée.\nAucune donnée n'est partagée.")
-                .font(FouleeFont.body)
-                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 
@@ -157,24 +135,8 @@ struct OnboardingPermissionsView: View {
     private func finish() async {
         guard !isFinishing else { return }
         isFinishing = true
-        if !healthAsked { await askHealth() }
-        if !motionAsked { await askMotion() }
+        await permissions.askRemaining(health: healthMetrics, motion: motionActivity)
         onFinish()
-    }
-
-    /// « Demandé » once the sheet was shown, granted or not: the system tells
-    /// nothing more. A sheet that could not show still leaves it asked — the
-    /// home asks Santé again at its launch (`TodayStore.bootstrap`).
-    private func askHealth() async {
-        _ = await FouleeLog.session.fallback("autorisation Santé à l'installation") {
-            try await healthMetrics.requestSetupAuthorization()
-        }
-        healthAsked = true
-    }
-
-    private func askMotion() async {
-        _ = await motionActivity.requestAccess()
-        motionAsked = true
     }
 }
 
@@ -196,19 +158,18 @@ private struct PermissionIcon: View {
     }
 }
 
-/// One permission: « Autoriser » until asked, « Demandé » after (#1314).
+/// One permission and where it stands: « À demander » until its sheet was
+/// shown, « Demandé » after (#1314). Stacked at the accessibility sizes, where
+/// the texts beside the figure and the state got a column too narrow to read.
 private struct PermissionRow: View {
     var systemIcon: String
     var color: Color
     var title: LocalizedStringResource
     var subtitle: LocalizedStringResource
-    /// The button's spoken name: « Autoriser » alone says not what.
-    var askLabel: LocalizedStringResource
     var isAsked: Bool
-    var ask: () async -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        AdaptiveStack(stacked: VStackLayout(alignment: .leading, spacing: 10), regular: HStackLayout(spacing: 12)) {
             PermissionIcon(systemIcon: systemIcon, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(FouleeFont.headline)
@@ -217,11 +178,13 @@ private struct PermissionRow: View {
                     .foregroundStyle(FouleeColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             status
         }
         .padding(14)
         .fouleeGlass(cornerRadius: FouleeRadius.inner)
+        // One row, one element: the title, what it covers, where it stands.
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -230,16 +193,10 @@ private struct PermissionRow: View {
             Label("Demandé", systemImage: FouleeIcon.check)
                 .font(FouleeFont.callout.weight(.semibold))
                 .foregroundStyle(ReadablePalette.greenText)
-                .accessibilityLabel(Text("\(Text(title)) : demandé"))
         } else {
-            Button {
-                Task { await ask() }
-            } label: {
-                ActionPillLabel(title: "Autoriser", style: .primary, size: .compact)
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(Text(askLabel))
-            .accessibilityHint(Text(subtitle))
+            Text("À demander")
+                .font(FouleeFont.callout.weight(.semibold))
+                .foregroundStyle(FouleeColor.secondaryText)
         }
     }
 }

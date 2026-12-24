@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 
@@ -18,7 +19,21 @@ struct FavoriteSportsList: View {
                     toggle: { toggle(activity.sport) }
                 )
             }
+            if favorites.count == 1 {
+                LastFavoriteNote()
+            }
         }
+    }
+}
+
+/// Why the last favourite stays ticked. On screen as well as in the row's
+/// hint: a tap that does nothing needs its reason where everyone reads it.
+struct LastFavoriteNote: View {
+    var body: some View {
+        Text("Il te faut au moins un sport favori.")
+            .font(FouleeFont.footnote)
+            .foregroundStyle(FouleeColor.secondaryText)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -41,7 +56,7 @@ struct FavoriteSportRow: View {
         .accessibilityValue(isFavorite ? Text("Favori") : Text("Pas favori"))
         .accessibilityHint(
             isOnlyFavorite
-                ? Text("Il te faut au moins un sport favori")
+                ? Text("Il te faut au moins un sport favori.")
                 : Text(isFavorite ? "Retire des favoris" : "Ajoute aux favoris")
         )
     }

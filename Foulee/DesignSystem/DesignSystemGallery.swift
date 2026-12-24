@@ -157,7 +157,7 @@ struct DesignSystemGallery: View {
                     .disabled(true)
                 PrimaryButton(title: "Démarrage sur ta montre…", isLoading: true) {}
                 // A long title wraps at the accessibility sizes, never shrinks.
-                PrimaryButton(title: "Terminer l'installation", systemIcon: FouleeIcon.play) {}
+                PrimaryButton(title: "Autoriser et terminer", systemIcon: FouleeIcon.play) {}
                     .dynamicTypeSize(.accessibility3)
             }
         }

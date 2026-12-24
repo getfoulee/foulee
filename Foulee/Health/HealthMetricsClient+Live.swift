@@ -16,6 +16,7 @@ nonisolated extension HealthMetricsClient {
         let dayTypes = MetricID.allCases.map(\.quantityType)
         let minutesType = MetricID.minutes.quantityType
         let workoutType = HKWorkoutType.workoutType()
+        let setupReadTypes = LiveHealthStore.readTypes.union([HKQuantityType(.bodyMass)])
 
         return HealthMetricsClient(
             requestAuthorization: {
@@ -25,9 +26,14 @@ nonisolated extension HealthMetricsClient {
             },
             requestSetupAuthorization: {
                 guard HKHealthStore.isHealthDataAvailable() else { return false }
-                let read = LiveHealthStore.readTypes.union([HKQuantityType(.bodyMass)])
-                try await store.requestAuthorization(toShare: LiveHealthStore.writeTypes, read: read)
+                try await store.requestAuthorization(toShare: LiveHealthStore.writeTypes, read: setupReadTypes)
                 return true
+            },
+            needsSetupAuthorization: {
+                guard HKHealthStore.isHealthDataAvailable() else { return false }
+                return try await store.statusForAuthorizationRequest(
+                    toShare: LiveHealthStore.writeTypes, read: setupReadTypes
+                ) == .shouldRequest
             },
             requestSportAuthorization: { sports in
                 guard HKHealthStore.isHealthDataAvailable() else { return false }
