@@ -6,11 +6,9 @@ import Foundation
 nonisolated extension WatchWorkoutMetrics {
     private typealias Figure = WatchBoard.Figure
 
-    private static let unknown = "—"
-
     func pace(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
-            value: .text(recentPaceFigure ?? Self.unknown),
+            value: .text(recentPaceFigure ?? unknownFigureText),
             unit: paceIsAverage ? kitText("allure moy. /km", locale: locale) : kitText("allure /km", locale: locale),
             spoken: recentPaceSecondsPerKm.map { pace in
                 let spoken = spokenPaceText(secondsPerKm: pace, locale: locale)
@@ -42,7 +40,7 @@ nonisolated extension WatchWorkoutMetrics {
         let spoken = liveStepsPerSecond.flatMap { spokenCadenceText(stepsPerSecond: $0, locale: locale) }
             ?? spokenCadenceText(steps: steps, over: elapsed, locale: locale)
         return Figure(
-            value: .text(cadence.map { "\($0)" } ?? Self.unknown),
+            value: .text(cadence.map { "\($0)" } ?? unknownFigureText),
             unit: kitText("pas/min", locale: locale),
             spoken: spoken ?? kitText("cadence inconnue", locale: locale)
         )
@@ -88,7 +86,7 @@ nonisolated extension WatchWorkoutMetrics {
 
     func speed(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
-            value: .text(recentPaceSecondsPerKm.map { "\(Int((3_600 / $0).rounded()))" } ?? Self.unknown),
+            value: .text(recentPaceSecondsPerKm.map { "\(Int((3_600 / $0).rounded()))" } ?? unknownFigureText),
             unit: paceIsAverage ? kitText("km/h moy.", locale: locale) : "km/h",
             spoken: recentPaceSecondsPerKm.map { spokenSpeedText(secondsPerKm: $0) } ?? kitText("vitesse inconnue", locale: locale)
         )
@@ -96,7 +94,7 @@ nonisolated extension WatchWorkoutMetrics {
 
     func watts(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
-            value: .text(power.map { "\($0)" } ?? Self.unknown),
+            value: .text(power.map { "\($0)" } ?? unknownFigureText),
             unit: kitText("watts", locale: locale),
             spoken: power.map { kitText("\($0) watts", locale: locale) } ?? kitText("puissance inconnue", locale: locale)
         )
@@ -104,7 +102,7 @@ nonisolated extension WatchWorkoutMetrics {
 
     func pedalCadence(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
-            value: .text(cadence.map { "\($0)" } ?? Self.unknown),
+            value: .text(cadence.map { "\($0)" } ?? unknownFigureText),
             unit: kitText("tr/min", locale: locale),
             spoken: cadence.map { kitText("\($0) tours par minute", locale: locale) } ?? kitText("cadence inconnue", locale: locale)
         )
@@ -116,7 +114,7 @@ nonisolated extension WatchWorkoutMetrics {
 
     func swolfFigure(_ locale: Locale) -> WatchBoard.Figure {
         Figure(
-            value: .text(swolf.map { "\($0)" } ?? Self.unknown),
+            value: .text(swolf.map { "\($0)" } ?? unknownFigureText),
             unit: "SWOLF",
             spoken: swolf.map { kitText("SWOLF \($0)", locale: locale) } ?? kitText("SWOLF inconnu", locale: locale)
         )
@@ -126,7 +124,7 @@ nonisolated extension WatchWorkoutMetrics {
         Figure(
             value: .text(recentPaceSecondsPerKm.map {
                 pacePer100mText(secondsPerKm: $0).replacingOccurrences(of: "/100\u{00A0}m", with: "")
-            } ?? Self.unknown),
+            } ?? unknownFigureText),
             unit: "/100 m",
             spoken: recentPaceSecondsPerKm.map { spokenPacePer100mText(secondsPerKm: $0, locale: locale) }
                 ?? kitText("allure inconnue", locale: locale)

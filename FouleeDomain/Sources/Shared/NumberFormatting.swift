@@ -32,3 +32,7 @@ nonisolated public extension Int {
         formatted(.percent.locale(locale)).replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
     }
 }
+
+/// What stands in for a figure nobody measured: a dash, never a zero. The
+/// words VoiceOver says in its place come from the caller.
+nonisolated public let unknownFigureText = "—"

@@ -109,8 +109,8 @@ struct StreakWidgetView: View {
         entry.isKnown ? Text(entry.spokenText) : Text("Série à vérifier, ouvre Foulée")
     }
 
-    /// « 12 », or « – » for a streak nothing vouches for.
-    private var figure: String { entry.isKnown ? entry.figure : "–" }
+    /// « 12 », or the app's dash for a streak nothing vouches for.
+    private var figure: String { entry.isKnown ? entry.figure : unknownFigureText }
 
     // MARK: - Lock Screen (accessory families)
 
