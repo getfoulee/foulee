@@ -7,9 +7,7 @@ nonisolated public extension SessionRecord {
     /// « Marche terminée », « Séance de renfo terminée »: every sport's noun is
     /// feminine (`SportDescriptor.noun`).
     var finishedTitle: String {
-        let noun = activity.sport.descriptor.noun
-        let capitalized = noun.prefix(1).uppercased() + noun.dropFirst()
-        return kitText("\(capitalized) terminée")
+        kitText("\(activity.sport.descriptor.noun.capitalisingFirst(locale: .app)) terminée")
     }
 
     /// The session as Santé will hold it, for `SessionFigures`.
