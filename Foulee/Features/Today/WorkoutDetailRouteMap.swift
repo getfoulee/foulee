@@ -17,7 +17,8 @@ import SwiftUI
 ///
 /// **A numbered pastille at each kilometre, an arrow between two** (#452), so
 /// a loop — whose start and finish meet — still says which way it went. Full
-/// screen, the arrows turn with the map.
+/// screen, the arrows turn with the map. A long ride shows one kilometre in
+/// 2, 5, 10… (`RouteMarks.shown`): each mark is a view the map lays out.
 ///
 /// Absent when no leg has a route: the detail says nothing rather than
 /// showing an empty map.
@@ -35,7 +36,7 @@ struct WorkoutDetailRouteMap: View {
         /// sport's glyph, as on the watch (#1338): in grey the legend's
         /// colours look alike, the glyphs on the line do not.
         let changes: [RouteLine.Change]
-        let kilometres: [RouteMarks.Mark]
+        let kilometres: [RouteMarks.Kilometre]
         let arrows: [RouteMarks.Mark]
 
         init(route: [RouteSegment], legs: [WorkoutSummary]) {
@@ -58,8 +59,9 @@ struct WorkoutDetailRouteMap: View {
                     tint: segment.activity.tint
                 )
             }
-            self.kilometres = RouteMarks.kilometres(along: route.map(\.coordinates))
-            self.arrows = RouteMarks.arrows(along: route.map(\.coordinates))
+            let marks = RouteMarks.shown(along: route.map(\.coordinates))
+            self.kilometres = marks.kilometres
+            self.arrows = marks.arrows
         }
     }
 
@@ -75,7 +77,7 @@ struct WorkoutDetailRouteMap: View {
     private var legs: [WorkoutSummary] { drawing.legs }
     private var strokes: [RouteLine.Stroke] { drawing.strokes }
     private var activities: [RecordedActivity] { drawing.activities }
-    private var kilometres: [RouteMarks.Mark] { drawing.kilometres }
+    private var kilometres: [RouteMarks.Kilometre] { drawing.kilometres }
     private var arrows: [RouteMarks.Mark] { drawing.arrows }
 
     var body: some View {
@@ -117,9 +119,13 @@ struct WorkoutDetailRouteMap: View {
                 }
                 .annotationTitles(.hidden)
             }
-            ForEach(Array(kilometres.enumerated()), id: \.offset) { index, mark in
-                Annotation(String(localized: "Kilomètre \(index + 1)"), coordinate: mark.coordinate.locationCoordinate, anchor: .center) {
-                    KilometrePastille(number: index + 1)
+            ForEach(kilometres) { kilometre in
+                Annotation(
+                    String(localized: "Kilomètre \(kilometre.number)"),
+                    coordinate: kilometre.mark.coordinate.locationCoordinate,
+                    anchor: .center
+                ) {
+                    KilometrePastille(number: kilometre.number)
                 }
                 .annotationTitles(.hidden)
             }

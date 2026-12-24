@@ -83,7 +83,6 @@ struct SportPickerSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
                     .sectionEyebrow()
-                    .accessibilityAddTraits(.isHeader)
                 ForEach(Array(sports.enumerated()), id: \.element) { index, sport in
                     if index > 0 {
                         Rectangle()

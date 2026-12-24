@@ -27,8 +27,56 @@ nonisolated public enum RouteMarks {
 
     /// One arrow halfway between two kilometres, so it never sits under a
     /// pastille: at 500 m, 1.5 km, 2.5 km…
-    public static func arrows(along paths: [[Coordinate]]) -> [Mark] {
+    static func arrows(along paths: [[Coordinate]]) -> [Mark] {
         marks(along: paths, from: spacing / 2)
+    }
+
+    /// A kilometre's mark with its number: 1 for the first kilometre.
+    public struct Kilometre: Equatable, Sendable, Identifiable {
+        public let number: Int
+        public let mark: Mark
+
+        public var id: Int { number }
+    }
+
+    /// What a map draws of a route: a long ride's kilometres thinned, the
+    /// arrows with them.
+    public struct Shown: Equatable, Sendable {
+        public let kilometres: [Kilometre]
+        public let arrows: [Mark]
+    }
+
+    /// The most pastilles a map draws: each one is a view the map lays out.
+    public static let shownLimit = 20
+
+    /// Every kilometre and every arrow up to `limit` kilometres; past that,
+    /// one kilometre in 2, 5, 10, 20… so that `limit` is never passed (an
+    /// 80 km ride shows 5, 10… 80), and one arrow between two of those.
+    public static func shown(along paths: [[Coordinate]], atMost limit: Int = shownLimit) -> Shown {
+        let kilometres = kilometres(along: paths)
+        let step = step(for: kilometres.count, atMost: limit)
+        return Shown(
+            kilometres: kilometres.enumerated().compactMap { index, mark in
+                (index + 1).isMultiple(of: step) ? Kilometre(number: index + 1, mark: mark) : nil
+            },
+            // The arrow at `index` sits half a kilometre past kilometre
+            // `index`: the one nearest the middle of each stretch is kept.
+            arrows: arrows(along: paths).enumerated().compactMap { index, mark in
+                index % step == step / 2 ? mark : nil
+            }
+        )
+    }
+
+    /// The smallest of 1, 2, 5, 10, 20, 50… that leaves `limit` marks at most.
+    static func step(for count: Int, atMost limit: Int) -> Int {
+        guard limit > 0 else { return max(1, count + 1) }
+        var decade = 1
+        while true {
+            for factor in [1, 2, 5] where count / (factor * decade) <= limit {
+                return factor * decade
+            }
+            decade *= 10
+        }
     }
 
     private static func marks(along paths: [[Coordinate]], from first: CLLocationDistance) -> [Mark] {

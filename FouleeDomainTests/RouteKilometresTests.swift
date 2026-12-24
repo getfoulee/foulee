@@ -38,6 +38,21 @@ struct RouteKilometresTests {
         #expect(remainder.activity == .running)
     }
 
+    @Test("Each kilometre's bar is as long as its time over the slowest's")
+    func barsFollowTheTime() throws {
+        let start = Date(timeIntervalSince1970: 0)
+        // 1 km at 30 s a 100 m, then 1 km at 60 s, then a little over 1 km at 45 s.
+        let fast = leg(.running, from: 0, count: 11, secondsPerFix: 30, at: start)
+        let slow = leg(.running, from: 10, count: 11, secondsPerFix: 60, at: start.addingTimeInterval(300))
+        let middle = leg(.running, from: 20, count: 13, secondsPerFix: 45, at: start.addingTimeInterval(900))
+        let kilometres = try #require(RouteKilometres.of([fast, slow, middle]))
+        try #require(kilometres.splits.count == 3)
+        let shares = kilometres.barShares
+        #expect(abs(try #require(shares[1]) - 0.5) < 0.02)
+        #expect(shares[2] == 1)
+        #expect(abs(try #require(shares[3]) - 0.75) < 0.02)
+    }
+
     @Test func aRouteWithoutTimesHasNoKilometres() {
         let segment = RouteSegment(
             id: UUID(),

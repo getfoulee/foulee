@@ -3,19 +3,21 @@ import FouleeDomain
 import SwiftUI
 
 /// « Kilomètres » in the detail (#1213, maquette `docs/design/iphone`,
-/// « Détail »): each kilometre's number, a bar per sport and its time; a
-/// kilometre astride two sports says each part's distance and pace under its
-/// bar, and the kilometre started last is grey, with its distance.
+/// « Détail »): each kilometre's number, its bar and its time. The bar is as
+/// long as the kilometre was slow, the slowest filling the row, and holds one
+/// capsule per sport; a kilometre astride two sports says each part's
+/// distance and pace under its bar, and the kilometre started last is grey,
+/// with its distance.
 struct WorkoutDetailKilometres: View {
     let kilometres: RouteKilometres
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let shares = kilometres.barShares
+        return VStack(alignment: .leading, spacing: 14) {
             Text("Kilomètres")
                 .sectionEyebrow()
-                .accessibilityAddTraits(.isHeader)
             ForEach(kilometres.splits) { split in
-                row(split)
+                row(split, share: shares[split.kilometre] ?? 1)
             }
             if let remainder = kilometres.remainder {
                 remainderRow(remainder)
@@ -26,13 +28,13 @@ struct WorkoutDetailKilometres: View {
         .fouleeGlass()
     }
 
-    private func row(_ split: KilometreSplit) -> some View {
+    private func row(_ split: KilometreSplit, share: Double) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text(verbatim: "\(split.kilometre)")
                 .tabularFont(.callout, weight: .semibold)
                 .frame(minWidth: 22, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                bar(split.parts)
+                bar(split.parts, share: share)
                 if split.parts.count > 1 {
                     Text(split.parts.map { "\($0.shareText) \($0.activity.label.lowercased())" }.joined(separator: " · "))
                         .font(FouleeFont.caption)
@@ -48,14 +50,16 @@ struct WorkoutDetailKilometres: View {
         .accessibilityValue(spoken(split))
     }
 
-    /// One capsule per sport, as long as its share of the kilometre.
-    private func bar(_ parts: [KilometreSplit.Part]) -> some View {
+    /// One capsule per sport, as long as its share of the kilometre, in a
+    /// bar that takes `share` of the row (`RouteKilometres.barShares`).
+    private func bar(_ parts: [KilometreSplit.Part], share: Double) -> some View {
         GeometryReader { proxy in
+            let width = proxy.size.width * share - 3 * CGFloat(parts.count - 1)
             HStack(spacing: 3) {
                 ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                     Capsule()
                         .fill(part.activity.tint)
-                        .frame(width: max(4, (proxy.size.width - 3 * CGFloat(parts.count - 1)) * part.meters / 1_000))
+                        .frame(width: max(4, width * part.meters / 1_000))
                 }
             }
         }

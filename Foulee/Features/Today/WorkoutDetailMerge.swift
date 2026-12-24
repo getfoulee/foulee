@@ -66,7 +66,8 @@ struct WorkoutDetailMerge: View {
             Label { Text(title) } icon: { Image(systemName: icon) }
                 .font(FouleeFont.callout.weight(.semibold))
                 .foregroundStyle(FouleeColor.accentMid)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
     }

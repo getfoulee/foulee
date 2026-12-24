@@ -58,4 +58,37 @@ struct RouteMarksTests {
         #expect(RouteMarks.kilometres(along: [short]).isEmpty)
         #expect(RouteMarks.arrows(along: [short]).isEmpty)
     }
+
+    @Test("A short route shows every kilometre and every arrow")
+    func shortRouteShowsAll() {
+        // About 3.3 km due north.
+        let path = line(from: bordeaux, steps: 300, north: 0.0001, east: 0)
+        let shown = RouteMarks.shown(along: [path])
+        #expect(shown.kilometres.map(\.number) == [1, 2, 3])
+        #expect(shown.kilometres.map(\.mark) == RouteMarks.kilometres(along: [path]))
+        #expect(shown.arrows == RouteMarks.arrows(along: [path]))
+    }
+
+    @Test("A long ride shows one kilometre in five, and an arrow between two")
+    func longRideIsThinned() throws {
+        // About 80.5 km due north: 80 kilometres, 81 arrows.
+        let path = line(from: bordeaux, steps: 7_240, north: 0.0001, east: 0)
+        let all = RouteMarks.kilometres(along: [path])
+        try #require(all.count == 80)
+        let shown = RouteMarks.shown(along: [path])
+        #expect(shown.kilometres.map(\.number) == Array(stride(from: 5, through: 80, by: 5)))
+        #expect(shown.kilometres.first?.mark == all[4])
+        // At 2.5 km, 7.5 km… 77.5 km: halfway between two pastilles.
+        let arrows = RouteMarks.arrows(along: [path])
+        #expect(shown.arrows.count == 16)
+        #expect(shown.arrows.first == arrows[2])
+        #expect(shown.arrows.last == arrows[77])
+    }
+
+    @Test("The step is the smallest of 1, 2, 5, 10… that keeps the limit", arguments: [
+        (0, 1), (20, 1), (21, 2), (41, 2), (42, 5), (104, 5), (105, 10), (209, 10), (210, 20), (1_000, 50)
+    ])
+    func step(count: Int, expected: Int) {
+        #expect(RouteMarks.step(for: count, atMost: 20) == expected)
+    }
 }

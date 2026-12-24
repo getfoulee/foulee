@@ -31,6 +31,9 @@ final class RecapStore {
     /// month has none yet, the latest of the month before, which every read
     /// covers (`daysBack(covering:from:)`).
     private(set) var lastOuting: WorkoutSummary?
+    /// The session the iPhone just recorded, as Santé will hold it: its
+    /// detail opens on it at once, before any read has it.
+    private(set) var recordedSession: WorkoutSummary?
     /// The month's sessions so far: whether one was recorded today tells the
     /// home's « Sortie terminée » from « Objectif atteint » (#1305).
     var monthWorkouts: [WorkoutSummary] {
@@ -159,6 +162,11 @@ final class RecapStore {
             ?? monthBefore.flatMap { month in
                 Self.latestOuting(of: OutingDay.days(in: month, from: read.inputs.workouts).flatMap(\.workouts))
             }
+    }
+
+    /// The iPhone recorded `session`: kept for its detail until Santé has it.
+    func sessionRecorded(_ session: WorkoutSummary) {
+        recordedSession = session
     }
 
     /// The streak over the history read, off the main actor (#786): it

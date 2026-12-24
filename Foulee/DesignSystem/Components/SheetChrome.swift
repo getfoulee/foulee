@@ -37,7 +37,7 @@ struct SheetHeader: View {
         VStack(alignment: .leading, spacing: 2) {
             if let eyebrow {
                 Text(eyebrow)
-                    .sectionEyebrow()
+                    .sectionEyebrow(isHeader: false)
             }
             Text(title)
                 .font(FouleeFont.largeTitle)

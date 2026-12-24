@@ -73,7 +73,7 @@ struct MetricStatsScreen: View {
                 .background(metric.tint.opacity(0.16), in: RoundedRectangle(cornerRadius: FouleeRadius.inner, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Statistiques")
-                    .sectionEyebrow()
+                    .sectionEyebrow(isHeader: false)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(metric.fullTitle)

@@ -14,6 +14,14 @@ nonisolated public struct RouteKilometres: Equatable, Sendable {
     public let splits: [KilometreSplit]
     public let remainder: Remainder?
 
+    /// How much of the row's width each kilometre's bar takes, 0…1, by the
+    /// kilometre's number: its time over the slowest kilometre's, so the
+    /// slow kilometre is the long bar and a steady run draws even ones.
+    public var barShares: [Int: Double] {
+        guard let slowest = splits.map(\.duration).max(), slowest > 0 else { return [:] }
+        return Dictionary(splits.map { ($0.kilometre, min(1, max(0, $0.duration / slowest))) }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// `nil` without a dated route, or for a route under a kilometre: nothing
     /// a kilometre list could tell. Only the legs on foot count (#1230): a
     /// ride's kilometres say nothing, a triathlon's run says its own.

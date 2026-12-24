@@ -16,9 +16,11 @@ nonisolated enum OutingDetailRequest: Hashable, Identifiable {
 /// A session's detail in a sheet of its own, with its own stack (#1312):
 /// closing it comes back to the home, not to a Bilan nobody asked for.
 ///
-/// The session that just finished is looked for in the home's read: kept
-/// until a read has it, read again a few times while Santé saves it, and only
-/// then said missing.
+/// The session that just finished is drawn at once from what the iPhone
+/// recorded, its banner and its figures, the rest held in place; meanwhile it
+/// is looked for in the home's read: kept until a read has it, read again a
+/// few times while Santé saves it, and only then said missing, with
+/// « Réessayer ».
 struct OutingDetailScreen: View {
     let request: OutingDetailRequest
     var onClose: () -> Void
@@ -31,10 +33,21 @@ struct OutingDetailScreen: View {
     @Dependency(\.continuousClock) private var clock
     @State private var found: WorkoutSummary?
     @State private var isMissing = false
+    /// Searches asked with « Réessayer ».
+    @State private var retries = 0
 
     private var outing: WorkoutSummary? {
         if case .outing(let outing) = request { return outing }
         return found
+    }
+
+    /// The session asked for as the iPhone recorded it, while Santé does not
+    /// have it yet.
+    private var recorded: WorkoutSummary? {
+        guard case .finished(let interval) = request,
+              let session = store.recordedSession, session.startedAt == interval.start
+        else { return nil }
+        return session
     }
 
     var body: some View {
@@ -47,8 +60,11 @@ struct OutingDetailScreen: View {
                         onDeleted: { Task { await store.sessionsChanged() } },
                         onClose: onClose
                     )
+                } else if let recorded {
+                    pending(recorded)
                 } else if isMissing {
                     missing
+                        .frame(maxHeight: .infinity)
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -62,16 +78,49 @@ struct OutingDetailScreen: View {
             }
         }
         .presentationBackground { SheetBackground() }
-        .task { await find() }
+        .task(id: retries) { await find() }
+    }
+
+    /// The detail's own column before Santé has the session: the banner and
+    /// the figures the iPhone counted, then the cards to come, or that the
+    /// session is not there yet.
+    private func pending(_ session: WorkoutSummary) -> some View {
+        ScrollView {
+            FouleeGlassGroup {
+                VStack(spacing: 16) {
+                    WorkoutDetailHero(
+                        detail: WorkoutDetail(summary: session, heartRateSamples: [], stepsCount: 0),
+                        figures: SessionFigures.headline(of: session)
+                    )
+                    if isMissing {
+                        missing
+                            .fouleeGlass()
+                    } else {
+                        if session.activity.sport?.descriptor.tracksRoute == true {
+                            WorkoutDetailPlaceholder(height: 240)
+                        }
+                        WorkoutDetailPlaceholder(height: 180)
+                    }
+                }
+                .screenColumn()
+                // Clear of the corner button.
+                .padding(.top, 76)
+                .padding(.bottom, 16)
+            }
+        }
     }
 
     private var missing: some View {
         EmptyState(
             systemImage: FouleeIcon.heart,
             title: Text("Séance pas encore dans Santé"),
-            message: Text("Rouvre-la depuis l'accueil dans un instant.")
-        )
-        .frame(maxHeight: .infinity)
+            message: Text("Santé met parfois un moment à l'enregistrer.")
+        ) {
+            SecondaryButton(title: "Réessayer") {
+                isMissing = false
+                retries += 1
+            }
+        }
     }
 
     /// The session that just finished, once a read of the home has it.

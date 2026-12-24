@@ -27,6 +27,9 @@ struct FinishedSessionView: View {
     @State private var isConfirmingDrop = false
     @State private var hasAppeared = false
     @State private var segmentID = UUID()
+    /// The map's drawing, built when the route lands and not at each redraw:
+    /// the arrival's animation redraws this screen several times.
+    @State private var routeDrawing: WorkoutDetailRouteMap.Drawing?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -35,8 +38,8 @@ struct FinishedSessionView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     header
-                    if session.activity.sport.descriptor.tracksRoute, route.count > 1 {
-                        WorkoutDetailRouteMap(drawing: .init(route: [segment], legs: [session.summary]), height: 190)
+                    if let routeDrawing {
+                        WorkoutDetailRouteMap(drawing: routeDrawing, height: 190)
                     }
                     figures
                     if let goal, lastError == nil { FinishedGoalCard(goal: goal, isOuting: session.activity.sport.descriptor.isOuting) }
@@ -56,6 +59,11 @@ struct FinishedSessionView: View {
         .padding(.bottom, 24)
         .motionAnimation(.snappy, value: highlight)
         .onAppear { hasAppeared = true }
+        .onChange(of: route.count, initial: true) {
+            routeDrawing = session.activity.sport.descriptor.tracksRoute && route.count > 1
+                ? WorkoutDetailRouteMap.Drawing(route: [segment], legs: [session.summary])
+                : nil
+        }
         .confirmationDialog(dropTitle, isPresented: $isConfirmingDrop, titleVisibility: .visible) {
             Button("Abandonner", role: .destructive, action: onFinish)
             Button("Réessayer", action: onRetry)

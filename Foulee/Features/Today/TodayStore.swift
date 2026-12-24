@@ -32,6 +32,14 @@ final class TodayStore {
     /// The forecast and the location access the weather sheet explains.
     let weather = TodayWeatherLoader()
 
+    /// The home's Bilan, told of a session just recorded so that its detail
+    /// opens on it.
+    @ObservationIgnored private let recap: RecapStore
+
+    init(recap: RecapStore = .home) {
+        self.recap = recap
+    }
+
     /// Garmin-only setup whose day looks behind — see `GarminFreshness`. The
     /// screen then shows "Ouvre Garmin Connect" instead of Apple-Watch-flavoured
     /// copy, which would be useless advice for this user.
@@ -187,6 +195,8 @@ final class TodayStore {
     /// `PendingWalkTracker`) and refresh so the home, widgets and Watch reflect
     /// it without waiting for the iPhone to flush the walk into HealthKit.
     func registerFinishedWalk(_ session: SessionRecord) async {
+        // Before anything is awaited: « Voir le détail » opens on it.
+        recap.sessionRecorded(session.summary)
         walk.walkFinished(steps: session.steps, distanceKm: session.distanceKm, now: date.now)
         await refresh()
     }
