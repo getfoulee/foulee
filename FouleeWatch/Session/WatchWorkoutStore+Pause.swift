@@ -16,7 +16,7 @@ import Foundation
 ///   A ride that paused itself keeps the GPS: its resume reads the speed of
 ///   the fixes that follow (#843).
 extension WatchWorkoutStore {
-    var isPaused: Bool { pausedSince != nil }
+    var isPaused: Bool { leg.clock.isPaused }
 
     /// Pause the outing in flight, by hand: the ride's auto-pause keeps out
     /// of it until the wearer resumes (#843). No-op when it is not running.
@@ -38,61 +38,49 @@ extension WatchWorkoutStore {
 
     func applyPause() {
         // Not while saving: the outing is already over (issue #380).
-        guard case .active = state, pausedSince == nil, !isEnding else { return }
+        guard case .active = state, !isPaused, !isEnding else { return }
         let now = date.now
-        pausedSince = now
+        leg.clock.pause(at: now)
         traces.record(.paused(at: now))
         sessionHandle?.pause()
         detection.stop()
         climb.setPaused(true)
         // The dropped change was on screen already: the screen goes back to
         // the sport the leg records, the one Santé receives (#1553).
-        pendingSplit = nil
-        currentActivity = legActivity
+        gait.pause(recording: leg.activity)
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
     }
 
     /// Resume where the outing stopped. No-op when it is not paused.
     func applyResume() {
-        guard case .active = state, let since = pausedSince else { return }
+        guard case .active = state, isPaused else { return }
         let now = date.now
-        legPausedDuration += max(0, now.timeIntervalSince(since))
-        pausedSince = nil
+        leg.clock.resume(at: now)
         traces.record(.resumed(at: now))
         sessionHandle?.resume()
         climb.setPaused(false)
         // From the sport the leg records: the detector ignores a reading equal
         // to its starting sport, so any other start could never be corrected.
-        beginActivityDetection(from: legActivity)
+        beginActivityDetection(from: leg.activity)
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
     }
 
     /// Hands a pause that landed during a change of sport to the leg the
-    /// change opened: `next` is paused in HealthKit, and the leg's clock
-    /// stands still from the pause, or from its start if that came later.
-    /// A pause that also ended meanwhile is time the new leg leaves out, and
-    /// its resume started the detection from the closed leg's sport: it
-    /// starts over from the sport recorded now. Without a pause, the leg
-    /// starts with nothing paused.
-    func carryPause(to next: WorkoutSessionHandle?, pausedBefore: TimeInterval) {
-        legPausedDuration = max(0, legPausedDuration - pausedBefore)
-        if let since = pausedSince {
-            pausedSince = max(since, legStartedAt)
+    /// change opened, whose clock already carries it (`LegInFlight`): `next`
+    /// is paused in HealthKit. A pause that also ended meanwhile started the
+    /// detection again from the closed leg's sport: it starts over from the
+    /// sport recorded now.
+    func carryPause(to next: WorkoutSessionHandle?) {
+        if isPaused {
             next?.pause()
             // The screen names the sport the paused leg records (#1553).
-            currentActivity = legActivity
+            gait.show(leg.activity)
             refreshActivityTotals(at: date.now)
-        } else if legPausedDuration > 0 {
-            beginActivityDetection(from: legActivity)
+        } else if leg.clock.pausedDuration > 0 {
+            beginActivityDetection(from: leg.activity)
             refreshActivityTotals(at: date.now)
         }
-    }
-
-    /// A new leg, or a new outing, starts with nothing paused.
-    func resetPause() {
-        legPausedDuration = 0
-        pausedSince = nil
     }
 }

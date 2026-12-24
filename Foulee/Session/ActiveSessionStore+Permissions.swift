@@ -24,6 +24,6 @@ extension ActiveSessionStore {
         if activity.sport.descriptor.tracksRoute, await location.access() == .notDetermined {
             _ = await location.requestWhenInUse()
         }
-        bodyMassKg = await healthMetrics.latestBodyMassKg()
+        await readBodyMass()
     }
 }

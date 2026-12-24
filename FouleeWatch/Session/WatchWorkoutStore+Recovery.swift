@@ -67,11 +67,12 @@ extension WatchWorkoutStore {
         let now = date.now
         // The builder's clock is the truth: whatever it has not counted since
         // the leg began was paused.
-        legPausedDuration = max(0, now.timeIntervalSince(recovered.startedAt) - recovered.elapsed)
+        leg.clock = SessionClock(
+            startedAt: recovered.startedAt, elapsed: recovered.elapsed, at: now, isPaused: recovered.isPaused
+        )
         // Whether by hand or by a ride's stop is lost with the app: the GPS
         // stays as a ride's resume needs it, the barometer is closed.
         if recovered.isPaused {
-            pausedSince = now
             detection.stop()
             climb.setPaused(true)
         }

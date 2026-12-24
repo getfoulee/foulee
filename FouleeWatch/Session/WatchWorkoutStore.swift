@@ -76,9 +76,10 @@ final class WatchWorkoutStore: NSObject {
     /// Where a start is remembered; a test keeps it off the App Group.
     @ObservationIgnored var recordsStart: (SessionActivity, Date) -> Void = { LastSportRecord.record(of: $0, at: $1) }
     @ObservationIgnored let detection: WatchActivityDetection
-    /// What detection says is happening right now — the source of the sport
-    /// named on screen (issue #250).
-    @ObservationIgnored var currentActivity: SessionActivity = .walking
+    /// The walk and the run as detection follows them: the sport named on
+    /// screen (issue #250), the change waiting to become a leg (#265), and
+    /// « Garder » (#1329).
+    @ObservationIgnored var gait = GaitTracking()
     /// The legs of this outing that are already saved as their own `HKWorkout`
     /// (issue #265).
     ///
@@ -86,35 +87,21 @@ final class WatchWorkoutStore: NSObject {
     /// does it, and the only way Santé ends up with a walk *and* a run.
     /// HealthKit refuses to segment a single session (#256).
     @ObservationIgnored var finishedLegs: [WatchWorkoutSegment] = []
-    /// When the leg in flight began. Its own builder counts from here.
-    @ObservationIgnored var legStartedAt: Date {
-        didSet { strength.legStartedAt = legStartedAt }
+    /// The leg in flight: the sport it is **recorded** as (the display
+    /// follows detection at once, the recording waits, see `applySwitch`),
+    /// its clock and pauses (#384), what its builder measured, its pace
+    /// (issue #300). Replaced whole at a change of sport.
+    @ObservationIgnored var leg: LegInFlight {
+        didSet { strength.legStartedAt = leg.startedAt }
     }
-    /// The sport the leg in flight is **recorded** as: the display follows
-    /// detection at once, the recording waits (see `applySwitch`).
-    @ObservationIgnored var legActivity: SessionActivity = .walking
-    /// Tells the leg in flight from the finished ones in one list.
-    @ObservationIgnored var legIdentity = UUID()
     /// Ties every leg of this outing together in Santé (issue #316).
     @ObservationIgnored var outingID = UUID()
-    /// What the leg in flight has measured so far, as of the last batch.
-    @ObservationIgnored var currentLeg = WatchActivityTotals.zero
-    /// The average heart rate of the leg in flight (#1022).
-    @ObservationIgnored var currentLegHeartRate: Double?
     /// The live heart-rate zone and the builder that stated it (#1057).
     @ObservationIgnored var liveZone: LiveHeartRateZone?
     /// The curve's last three minutes (#1178), kept across legs, and the
     /// sensor's last reading, shown until it is too old to be the wearer's.
     @ObservationIgnored var heartRateTrace = HeartRateTrace()
     @ObservationIgnored var lastHeartRate: HeartRateReading?
-    /// A confirmed change waiting to become a leg (#265), dated from the
-    /// boundary, timed from the decision (#331).
-    @ObservationIgnored var pendingSplit: ActivitySwitchDetector.Switch?
-    /// « Garder » (#1329): no change of sport until the end of the outing.
-    @ObservationIgnored var keepsSport = false
-    /// Paused time of the leg in flight, and the pause under way (#384).
-    @ObservationIgnored var legPausedDuration: TimeInterval = 0
-    @ObservationIgnored var pausedSince: Date?
     /// Pauses a ride at a stop (#843); nil for any other sport, or with the
     /// switch off on the iPhone.
     @ObservationIgnored var autoPause: AutoPauseRule?
@@ -129,8 +116,6 @@ final class WatchWorkoutStore: NSObject {
     @ObservationIgnored var pausesRidesAtStops: () -> Bool = { WatchSyncStore.read()?.pausesRidesAtStops ?? true }
     /// When the next snapshot goes to the phone (issues #278, #1480).
     @ObservationIgnored var mirrorSchedule = MirrorSendSchedule()
-    /// The wearer's recent speed, smoothed (issue #300).
-    @ObservationIgnored var paceEstimator = PaceEstimator()
     /// The outing's distance over time, to check a run's pace (issue #390).
     @ObservationIgnored var distanceTrail = DistanceTrail()
     /// Kilometre boundaries, kept on the outing (#301): they span sports.
@@ -174,7 +159,7 @@ final class WatchWorkoutStore: NSObject {
         self.deadline = deadline
         // Not `date`: self is not ready before super.init.
         let now = Dependency(\.date).wrappedValue.now
-        legStartedAt = now
+        leg = LegInFlight(.walking, startedAt: now)
         strength = WatchStrengthSession(legStartedAt: now)
         super.init()
         route.onFix = { [weak self] fix in self?.hear(fix) }
@@ -294,8 +279,8 @@ final class WatchWorkoutStore: NSObject {
         unsavedLegs = []
         closing = nil
         finishedLegs = []
-        pendingSplit = nil
-        resetPause()
+        gait.dropPending()
+        leg.clock = SessionClock(startedAt: leg.startedAt)
         autoPause = nil
         intervals = nil
         saveIntervals()
@@ -328,7 +313,6 @@ final class WatchWorkoutStore: NSObject {
         if let outing { outingID = outing }
         sessionHandle = handle
         mirrorSchedule = MirrorSendSchedule()
-        paceEstimator = PaceEstimator(startingAt: start)
         distanceTrail = DistanceTrail()
         splitRecorder = SplitRecorder()
         heartRateTrace = HeartRateTrace()
@@ -336,14 +320,8 @@ final class WatchWorkoutStore: NSObject {
         // Beside the start (#912): a locked or distant iPhone must not hold it.
         mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
-        legStartedAt = start
-        legActivity = activity
-        legIdentity = UUID()
-        currentLeg = .zero
-        currentLegHeartRate = nil
-        pendingSplit = nil
-        keepsSport = false
-        resetPause()
+        leg = LegInFlight(activity, startedAt: start)
+        gait = GaitTracking(showing: activity)
         startAutoPause(for: activity, at: start)
         triathlon = nil
         strength.begin(at: start, countsSets: activity.sport.descriptor.capabilities.contains(.sets))
@@ -361,7 +339,7 @@ final class WatchWorkoutStore: NSObject {
 
 extension WatchWorkoutStore {
     func ingest(builder: HKLiveWorkoutBuilder) {
-        // A closed leg's builder can still deliver one last batch. `currentLeg`
+        // A closed leg's builder can still deliver one last batch. `leg.totals`
         // now stands for the *new* leg, so writing the old one's totals into it
         // would rewind the screen and double-count against the legs already
         // saved (issue #290).
@@ -375,17 +353,17 @@ extension WatchWorkoutStore {
         // saved workout with its own builder, so the outing's figures are the
         // sum — the screen must never fall back to the leg's own counters, or
         // it would reset to zero the moment the sport changed.
-        currentLeg = WatchActivityTotals(
+        leg.totals = WatchActivityTotals(
             elapsed: builder.elapsedTime(at: now),
             steps: Int(builder.sum(of: .stepCount, in: .count())),
             // The sport the builder records: a triathlon's three distances
             // added, whatever its stage (#754).
-            distanceMeters: builder.distanceMeters(of: legActivity.sport),
+            distanceMeters: builder.distanceMeters(of: leg.activity.sport),
             activeCalories: Int(builder.sum(of: .activeEnergyBurned, in: .kilocalorie()))
         )
         applyOutingTotals(to: &metrics, at: now)
         lastHeartRate = builder.heartRateReading(at: now)
-        currentLegHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
+        leg.averageHeartRate = builder.average(of: .heartRate, in: HKUnit(from: "count/min"))
         applyHeartRate(to: &metrics, zone: liveZone.flatMap { $0.builder == ObjectIdentifier(builder) ? $0 : nil }, at: now)
         // A bike sensor's, `nil` without one (#749).
         metrics.power = builder.mostRecent(of: .cyclingPower, in: .watt()).map(Int.init)
@@ -421,7 +399,7 @@ extension WatchWorkoutStore {
             )
             return
         }
-        lastError = FailureNotice(.save, cause: cause, isOuting: currentActivity.sport.descriptor.isOuting, detail: message)
+        lastError = FailureNotice(.save, cause: cause, isOuting: gait.shown.sport.descriptor.isOuting, detail: message)
         // The path of issue #256, and the one the console has to survive: the
         // session died on its own, so nothing here chose to stop.
         FouleeLog.session.error("séance interrompue : \(message, privacy: .public)")
@@ -463,7 +441,7 @@ extension WatchWorkoutStore {
 
     /// `runOrTrap`'s catch, for a failure that arrives as a value.
     func trap(_ step: StaticString, as failure: FailureNotice.Step, _ error: any Error, isOuting: Bool? = nil) {
-        lastError = FailureNotice(failure, error: error, isOuting: isOuting ?? currentActivity.sport.descriptor.isOuting)
+        lastError = FailureNotice(failure, error: error, isOuting: isOuting ?? gait.shown.sport.descriptor.isOuting)
         FouleeLog.session.error(
             "\(step, privacy: .public) : \(error.localizedDescription, privacy: .public)"
         )

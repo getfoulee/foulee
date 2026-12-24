@@ -1,3 +1,4 @@
+import FouleeDomain
 import Foundation
 import Testing
 @testable import FouleeWatch
@@ -43,8 +44,8 @@ struct WatchPhantomRunTests {
 
     @Test("A run is held for 45 s before it is recorded, a walk for 15")
     func aRunWaitsLonger() async {
-        #expect(WatchWorkoutStore.minimumLegDuration(becoming: .running) == 45)
-        #expect(WatchWorkoutStore.minimumLegDuration(becoming: .walking) == 15)
+        #expect(GaitTracking.minimumLegDuration(becoming: .running) == 45)
+        #expect(GaitTracking.minimumLegDuration(becoming: .walking) == 15)
 
         let stub = WorkoutHealthKitStub()
         let (store, motion) = await runningSession(stub: stub)
@@ -62,7 +63,7 @@ struct WatchPhantomRunTests {
         // 60 m in 79 s — the outing that prompted the issue.
         move(store, at: 60.0 / 79, from: 0, to: 200)
         await detectRun(motion, store: store, at: 100)
-        await store.splitIfDue(at: at(100 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: at(100 + GaitTracking.minimumRunDuration))
 
         #expect(stub.startedLegs.count == 1, "no workout for a run nobody ran")
         let metrics = try #require(store.state.activeMetrics)
@@ -75,7 +76,7 @@ struct WatchPhantomRunTests {
         let (store, motion) = await runningSession(stub: stub)
         move(store, at: 3, from: 0, to: 200)
         await detectRun(motion, store: store, at: 100)
-        await store.splitIfDue(at: at(100 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: at(100 + GaitTracking.minimumRunDuration))
 
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.configuration.activityType == .running)

@@ -47,8 +47,8 @@ struct WatchSportChangeMeanwhileTests {
 
         let activity = try #require(store.state.activeMetrics).activity
         #expect(activity == .walking)
-        #expect(store.legActivity == .running)
-        #expect(store.pendingSplit?.activity == .walking)
+        #expect(store.leg.activity == .running)
+        #expect(store.gait.pending?.activity == .walking)
         await store.splitIfDue(at: base.addingTimeInterval(600))
         #expect(stub.startedLegs.count == 3)
         #expect(stub.startedLegs.last?.configuration.activityType == .walking)
@@ -65,8 +65,8 @@ struct WatchSportChangeMeanwhileTests {
         release()
         await change.value
 
-        #expect(store.pendingSplit == nil)
-        #expect(store.legActivity == .running)
+        #expect(store.gait.pending == nil)
+        #expect(store.leg.activity == .running)
     }
 
     @Test("A pause during the change pauses the leg it opens")
@@ -95,7 +95,7 @@ struct WatchSportChangeMeanwhileTests {
         stub.clock.advance(by: 30)
         store.resume()
         #expect(stub.resumeCalls == 1)
-        #expect(store.legPausedDuration == 60)
+        #expect(store.leg.clock.pausedDuration == 60)
         #expect(store.isPaused == false)
     }
 
@@ -112,7 +112,7 @@ struct WatchSportChangeMeanwhileTests {
         await change.value
 
         #expect(store.isPaused == false)
-        #expect(store.legPausedDuration == 30)
+        #expect(store.leg.clock.pausedDuration == 30)
         // Detection starts over from the run, and the screen names it.
         let activity = try #require(store.state.activeMetrics).activity
         #expect(activity == .running)

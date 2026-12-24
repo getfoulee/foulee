@@ -10,8 +10,7 @@ import Foundation
 extension WatchWorkoutStore {
     /// What Contrôles offers; `nil` for a sport that never switches by itself.
     var gaitDetection: GaitDetection? {
-        guard legActivity.sport.descriptor.followsGaitChanges else { return nil }
-        return keepsSport ? .kept(legActivity) : .automatic(recording: legActivity)
+        gait.detection(recording: leg.activity)
     }
 
     /// Keep the sport the leg in flight is recorded as, until the end.
@@ -21,13 +20,8 @@ extension WatchWorkoutStore {
     /// means the run. Not while a change of sport is being written — the leg
     /// it keeps would be the one closing.
     func keepSport() {
-        guard case .active = state, gaitDetection == .automatic(recording: legActivity),
-              legChange == nil, !isEnding
-        else { return }
-        keepsSport = true
-        pendingSplit = nil
-        currentActivity = legActivity
-        FouleeLog.detection.notice("sport gardé : \(self.legActivity.label, privacy: .public)")
+        guard case .active = state, legChange == nil, !isEnding, gait.keep(recording: leg.activity) else { return }
+        FouleeLog.detection.notice("sport gardé : \(self.leg.activity.label, privacy: .public)")
         refreshActivityTotals(at: date.now)
     }
 
@@ -35,10 +29,9 @@ extension WatchWorkoutStore {
     /// from the sport kept, so no boundary is ever dated inside the stretch
     /// the wearer kept. A paused outing starts detecting when it resumes.
     func detectSportAgain() {
-        guard case .active = state, keepsSport, !isEnding else { return }
-        keepsSport = false
+        guard case .active = state, !isEnding, gait.detectAgain() else { return }
         FouleeLog.detection.notice("détection auto rétablie")
-        if pausedSince == nil { beginActivityDetection(from: legActivity) }
+        if !isPaused { beginActivityDetection(from: leg.activity) }
         refreshActivityTotals(at: date.now)
     }
 }

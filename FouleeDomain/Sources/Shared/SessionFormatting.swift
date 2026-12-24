@@ -25,7 +25,7 @@ nonisolated public extension TimeInterval {
     /// same way, the way they already agree on `walkClockText`.
     ///
     /// `nil` rather than a number below 50 m. A leg can be as short as 15 s
-    /// (`WatchWorkoutStore.minimumLegDuration`), and over twenty paces the
+    /// (`GaitTracking.minimumLegDuration`), and over twenty paces the
     /// division amplifies a GPS-less distance estimate into a figure that looks
     /// precise and is not. Absent says « too short to say »; « 3'02"/km » on a
     /// stroll says something false.

@@ -46,7 +46,7 @@ struct WatchKeepSportTests {
         store.keepSport()
 
         #expect(store.gaitDetection == nil)
-        #expect(!store.keepsSport)
+        #expect(!store.gait.keepsSport)
     }
 
     @Test("Keeping the sport cancels a change waiting to be recorded")
@@ -62,7 +62,7 @@ struct WatchKeepSportTests {
         let kept = try #require(metrics(of: store))
         #expect(kept.activity == .running)
         #expect(kept.gaitDetection == .kept(.running))
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 1)
         #expect(stub.endCollectionCalls == 0)
     }
@@ -78,7 +78,7 @@ struct WatchKeepSportTests {
 
         let activity = try #require(metrics(of: store)).activity
         #expect(activity == .running)
-        #expect(store.pendingSplit == nil)
+        #expect(store.gait.pending == nil)
         await store.splitIfDue(at: base.addingTimeInterval(600))
         #expect(stub.startedLegs.count == 1)
     }
@@ -97,7 +97,7 @@ struct WatchKeepSportTests {
 
         let activity = try #require(metrics(of: store)).activity
         #expect(activity == .running)
-        await store.splitIfDue(at: base.addingTimeInterval(60 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(60 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.configuration.activityType == .running)
     }

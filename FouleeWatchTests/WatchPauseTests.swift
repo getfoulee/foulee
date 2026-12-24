@@ -97,7 +97,7 @@ struct WatchPauseTests {
         motion.deliver(motionEstimate(startDate: base.addingTimeInterval(60), running: true))
         store.pause()
         #expect(!motion.isStreaming)
-        clock.advance(by: WatchWorkoutStore.minimumLegDuration * 4)
+        clock.advance(by: GaitTracking.minimumLegDuration * 4)
         await store.splitIfDue(at: clock.now)
         #expect(stub.startCalls == 1, "a pause must not open a second leg")
 
@@ -147,7 +147,7 @@ struct WatchPauseTests {
 
         let detected = try #require(activity(of: store))
         #expect(detected == .running)
-        await store.splitIfDue(at: base.addingTimeInterval(120 + WatchWorkoutStore.minimumRunDuration))
+        await store.splitIfDue(at: base.addingTimeInterval(120 + GaitTracking.minimumRunDuration))
         #expect(stub.startedLegs.count == 2)
         #expect(stub.startedLegs.last?.configuration.activityType == .running)
     }

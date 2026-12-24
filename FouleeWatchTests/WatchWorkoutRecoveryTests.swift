@@ -113,13 +113,13 @@ struct WatchWorkoutRecoveryTests {
 
         // The builder's first batch: the leg as it stood.
         clock.advance(by: 3)
-        store.currentLeg = WatchActivityTotals(elapsed: 1_593, steps: 8_000, distanceMeters: 5_310, activeCalories: 400)
+        store.leg.totals = WatchActivityTotals(elapsed: 1_593, steps: 8_000, distanceMeters: 5_310, activeCalories: 400)
         store.refreshActivityTotals(at: clock.now)
         #expect(metrics(of: store)?.splits.isEmpty == true)
 
         // 800 m further at the same pace: the sixth boundary is behind.
         clock.advance(by: 240)
-        store.currentLeg = WatchActivityTotals(elapsed: 1_833, steps: 9_200, distanceMeters: 6_110, activeCalories: 460)
+        store.leg.totals = WatchActivityTotals(elapsed: 1_833, steps: 9_200, distanceMeters: 6_110, activeCalories: 460)
         store.refreshActivityTotals(at: clock.now)
 
         let splits = try #require(metrics(of: store)).splits

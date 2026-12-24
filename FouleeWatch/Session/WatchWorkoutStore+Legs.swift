@@ -53,29 +53,6 @@ extension WatchWorkoutStore {
         return (write, read)
     }
 
-    /// The shortest stretch that deserves a workout of its own.
-    ///
-    /// Chosen with the user, and low on purpose: they would rather tidy an
-    /// occasional stray workout than lose the accuracy of a boundary. Below
-    /// this a leg is shorter than the gap between two readings — noise, not an
-    /// observation.
-    static let minimumLegDuration: TimeInterval = 15
-
-    /// The shortest **run** worth recording — three times the walk's
-    /// (issue #390).
-    ///
-    /// The two mistakes do not cost the same. A missed walk is a run that goes
-    /// on a little longer; a phantom run is a workout in Santé that never
-    /// happened, at a pace nobody runs — 60 m in 1'19" in the middle of a walk.
-    /// A real run lasts; crossing a street at a trot does not. Waiting costs no
-    /// accuracy: the cut is still dated from where the run began (ADR 0002, D7).
-    static let minimumRunDuration: TimeInterval = 45
-
-    /// How long a change to `activity` has to hold before it is recorded.
-    static func minimumLegDuration(becoming activity: SessionActivity) -> TimeInterval {
-        activity == .running ? minimumRunDuration : minimumLegDuration
-    }
-
     /// Offer the leg to the paired iPhone, and never lose a sortie over it
     /// (issue #277).
     ///
@@ -130,14 +107,7 @@ extension WatchWorkoutStore {
     /// Internal so a test can drive it with an explicit clock — `ingest` takes
     /// an `HKLiveWorkoutBuilder`, which no test can build.
     func splitIfDue(at now: Date) async {
-        guard case .active = state, !isEnding,
-              let pending = pendingSplit,
-              // From the decision, never from the back-dated boundary: a
-              // switch noticed late would otherwise be cut on arrival, before
-              // any reading could contradict it (issue #331).
-              now.timeIntervalSince(pending.confirmedAt) >= Self.minimumLegDuration(becoming: pending.activity)
-        else { return }
-        pendingSplit = nil
+        guard case .active = state, !isEnding, let pending = gait.takeDue(at: now) else { return }
         // A run at a walking pace is not one (issue #390): the leg stays whole.
         guard pending.activity != .running || isPlausibleRun(since: pending.date, until: now) else {
             return dropImplausibleRun(at: now)
@@ -148,30 +118,15 @@ extension WatchWorkoutStore {
         legChange = nil
         // A change detected meanwhile was kept whatever it led to: one back
         // to the sport the leg now records is moot.
-        if pendingSplit?.activity == legActivity { pendingSplit = nil }
+        gait.settle(recording: leg.activity)
     }
 
     /// Every leg of the outing: those already saved, plus the one in flight —
     /// which alone carries the pedometer's live cadence (issue #331).
     func allLegs(at now: Date) -> [WatchWorkoutSegment] {
-        var inFlight = legInFlight(endingAt: nil)
+        var inFlight = leg.segment(endingAt: nil)
         inFlight.liveCadence = detection.cadence(at: now)
         return finishedLegs + [inFlight]
-    }
-
-    func legInFlight(endingAt end: Date?) -> WatchWorkoutSegment {
-        WatchWorkoutSegment(
-            id: legIdentity,
-            activity: legActivity,
-            start: legStartedAt,
-            end: end,
-            steps: currentLeg.steps,
-            distanceMeters: currentLeg.distanceMeters,
-            activeCalories: currentLeg.activeCalories,
-            pausedDuration: legPausedDuration,
-            pausedSince: pausedSince,
-            averageHeartRate: currentLegHeartRate
-        )
     }
 
     /// Change the outing's sport at `boundary`: the engine saves the leg in
@@ -190,8 +145,8 @@ extension WatchWorkoutStore {
         guard let handle = sessionHandle else { return }
         // What the leg had paused before the change: a pause that lands
         // while it is written belongs to the next leg.
-        let pausedBefore = legPausedDuration
-        await stampClimb(on: handle, from: legStartedAt, to: boundary)
+        let pausedBefore = leg.clock.pausedDuration
+        await stampClimb(on: handle, from: leg.startedAt, to: boundary)
         let wait = deadline
         let change = await engine.changeSport(
             of: (handle, route.locations),
@@ -200,10 +155,8 @@ extension WatchWorkoutStore {
             delegate: self,
             expiringAfter: { await wait(Self.saveDeadline) }
         )
-        var closed = legInFlight(endingAt: boundary)
-        closed.pausedDuration = pausedBefore
-        closed.pausedSince = nil
-        finishedLegs.append(closed)
+        let changed = leg.changed(to: activity, at: boundary, pausedBefore: pausedBefore)
+        finishedLegs.append(changed.closed)
         if let error = change.unsaved {
             unsavedLegs.append(UnsavedLeg(handle: handle, end: boundary))
             FouleeLog.session.error(
@@ -214,23 +167,19 @@ extension WatchWorkoutStore {
         // (#1357): the new builder's readings are accepted from here, and
         // with the closed leg still in flight as well as finished, the outing
         // counted its time twice, a running stretch longer than its
-        // kilometre, said aloud.
-        legStartedAt = boundary
-        legActivity = activity
-        legIdentity = UUID()
-        currentLeg = .zero
-        // The new builder counts from the boundary (#1284).
-        paceEstimator = PaceEstimator(startingAt: boundary)
-        currentLegHeartRate = nil
+        // kilometre, said aloud. Its counters, its heart rate and its pace
+        // start over with it: the new builder counts from the boundary
+        // (#1284).
+        leg = changed.next
         switch change.next {
         case .failure(let error):
             sessionHandle = nil
-            carryPause(to: nil, pausedBefore: pausedBefore)
+            carryPause(to: nil)
             trap("ouverture de la jambe suivante", as: .record, error)
             FouleeLog.session.error("jambe suivante non ouverte, la sortie continue sans mesure")
         case .success(let next):
             sessionHandle = next
-            carryPause(to: next, pausedBefore: pausedBefore)
+            carryPause(to: next)
             // Each leg is its own session, so each one has to be offered again:
             // the mirror does not survive the session it was opened on (#277).
             await offerMirror(next.startMirroring)

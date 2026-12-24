@@ -34,7 +34,7 @@ extension WatchWorkoutStore {
         closing = OutingClosing(end: end, closedSet: closedSet, detail: detail)
         // Every leg of the outing has an end, and the summary can give each
         // sport its own figures (issue #265).
-        finishedLegs.append(legInFlight(endingAt: end))
+        finishedLegs.append(leg.segment(endingAt: end))
         metrics.legs = finishedLegs
         metrics.elapsed = WatchActivityTotals.of(finishedLegs, at: end).elapsed
         // No basis: the summary shows the final duration, not a clock that
@@ -49,7 +49,7 @@ extension WatchWorkoutStore {
         guard let pending = closing, !pending.isWritten else { return }
         closing?.isWritten = true
         if let set = pending.closedSet { await markSegment(DateInterval(start: set.start, end: set.end)) }
-        await stampClimb(on: handle, from: legStartedAt, to: pending.end)
+        await stampClimb(on: handle, from: leg.startedAt, to: pending.end)
         await stamp(pending.detail, on: handle)
     }
 }

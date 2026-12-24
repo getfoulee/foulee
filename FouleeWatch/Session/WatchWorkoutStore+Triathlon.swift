@@ -21,11 +21,11 @@ extension WatchWorkoutStore {
         triathlon = TriathlonProgress(stage: stage, since: date)
         // A transition keeps showing the discipline it follows.
         if let activity = stage.activity {
-            currentActivity = activity
+            gait.show(activity)
             lockWaterIfSwimming(activity)
         }
         // A pace from the swim must not colour the ride's first speed.
-        paceEstimator = PaceEstimator()
+        leg.pace = PaceEstimator()
         // Only the ride pauses at its stops.
         autoPause = nil
         if stage == .bike { startAutoPause(for: .cycling, at: date) }
