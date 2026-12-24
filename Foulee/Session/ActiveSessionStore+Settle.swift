@@ -46,6 +46,15 @@ extension ActiveSessionStore {
         return settled
     }
 
+    /// `settled`, given up on after `sideDeadline`: a motion history or a
+    /// pedometer that never answers leaves the outing as it was counted, with
+    /// no breakdown, and « Arrêter » goes on to the save.
+    func settledInTime(_ session: SessionRecord) async -> SessionRecord {
+        await inTime(Self.sideDeadline, "répartition des pas par activité") { @MainActor in
+            await self.settled(session)
+        } ?? session
+    }
+
     /// Steps taken during each activity's own stretches, or `nil` when the
     /// breakdown would be worse than none.
     ///

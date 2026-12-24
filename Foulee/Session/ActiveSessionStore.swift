@@ -70,7 +70,7 @@ final class ActiveSessionStore {
     @Dependency(\.motionActivity) var motionActivity
 
     @ObservationIgnored
-    @Dependency(\.continuousClock) private var clock
+    @Dependency(\.continuousClock) var clock
 
     @ObservationIgnored
     @Dependency(\.date) var date
@@ -152,10 +152,10 @@ final class ActiveSessionStore {
         tickerTask = makeTickerTask()
         startLiveActivity(for: session, minutesGoal: minutesGoal, minutesBefore: minutesBefore)
         tellWatch()
-        // A refused session is no reason to refuse the outing: it is then
-        // saved at the end without one, as before #729.
+        // A session refused, or not opened in time, is no reason to refuse
+        // the outing: it is then saved at the end without one, as before #729.
         sessionOpening = Task { [workoutSession] in
-            await FouleeLog.session.fallback("session iPhone refusée") { try await workoutSession.start(activity, session.startedAt) }
+            await self.inTime(Self.saveDeadline, "session iPhone refusée") { try await workoutSession.start(activity, session.startedAt) }
         }
     }
 
@@ -223,7 +223,7 @@ final class ActiveSessionStore {
         clockBasis = nil
         cancelObservers()
         routeTask?.cancel()
-        let recorded = await settled(session)
+        let recorded = await settledInTime(session)
         state = .finished(recorded)
         tellWatch()
         // Before the save: the workout it writes wakes the Health observer,
@@ -231,9 +231,12 @@ final class ActiveSessionStore {
         sessionNotifications.recordedHere(recorded.startedAt, recorded.endedAt ?? date.now)
         let saved = await save(recorded)
         await endLiveActivity(with: session)
-        // After the first session (#757).
-        _ = await FouleeLog.session.fallback("autorisation des notifications") { try await notifications.requestAuthorization() }
         if saved { await landed(recorded) }
+        // After the first session (#757), and never awaited: the widgets are
+        // reloaded and the watch is answered while the sheet is still up.
+        Task { [notifications] in
+            _ = await FouleeLog.session.fallback("autorisation des notifications") { try await notifications.requestAuthorization() }
+        }
     }
 
     /// « Réessayer » after a failed save (#1448): the outing is still held
@@ -249,8 +252,10 @@ final class ActiveSessionStore {
         // exercise-minute widgets to refresh right away rather than
         // waiting for the next tick; the water widget has nothing new (#787).
         for kind in WidgetKind.activity { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
-        let readBack = { [healthWorkouts] in try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack) }
-        if let workouts = await FouleeLog.session.fallback("relecture", readBack) {
+        let workouts = await inTime(Self.sideDeadline, "relecture") { [healthWorkouts] in
+            try await healthWorkouts.recentWorkouts(SessionNotifier.daysBack)
+        }
+        if let workouts {
             let end = recorded.endedAt ?? date.now
             highlight = SessionHighlight.ofOuting(from: recorded.startedAt, to: end, among: workouts)
         }
@@ -377,19 +382,17 @@ final class ActiveSessionStore {
 
 extension ActiveSessionStore {
     /// The session's builder saves the outing; without a session, the outing
-    /// is saved here (#729). A failed session discards itself, so a retry
-    /// finds none and saves here. `true` once Santé has the outing.
+    /// is saved here (#729). A failed session is dropped, so a retry finds
+    /// none and saves here. `true` once Santé has the outing; a save that does
+    /// not answer in time fails like one refused, and leaves « Réessayer ».
     private func save(_ recorded: SessionRecord) async -> Bool {
         isSaving = true
         defer { isSaving = false }
-        await sessionOpening?.value
+        let opening = sessionOpening
         sessionOpening = nil
-        let savedBySession = await FouleeLog.session.fallback("session iPhone non terminée, enregistrement sans elle") {
-            try await workoutSession.finish(recorded)
-        } ?? false
-        if savedBySession { return true }
+        if await savedBySession(recorded, after: opening) { return true }
         return await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
-            try await healthWorkouts.saveWorkout(recorded)
+            try await bounded(Self.saveDeadline) { [healthWorkouts] in try await healthWorkouts.saveWorkout(recorded) }
         }
     }
 

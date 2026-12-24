@@ -26,8 +26,14 @@ final class SessionOwner {
     @ObservationIgnored
     @Dependency(\.phoneWorkoutSession) private var workoutSession
 
+    @ObservationIgnored
+    @Dependency(\.continuousClock) private var clock
+
     /// The launch's recovery, awaited by a command that arrives meanwhile.
     @ObservationIgnored private var recovery: Task<Void, Never>?
+
+    /// How long a command waits for the launch's recovery (ADR 0029, D3).
+    nonisolated static let recoveryDeadline: Duration = .seconds(10)
 
     /// Takes back the outing iOS kept running while the app was gone (#729),
     /// once per process. Never prompts.
@@ -78,8 +84,19 @@ final class SessionOwner {
     /// Carry out what the wrist asked (issue #342), once the launch has taken
     /// back the outing it may be about. `false` when no outing can obey.
     func perform(_ command: PhoneSessionCommand) async -> Bool {
-        await recovery?.value
+        await recovered()
         return await store.perform(command)
+    }
+
+    /// Waits for the launch's recovery, `recoveryDeadline` at most: a
+    /// HealthKit that never answers leaves the command to the store as it
+    /// stands, which refuses it when it holds no outing.
+    private func recovered() async {
+        guard let recovery else { return }
+        let clock = clock
+        _ = await FouleeLog.session.fallback("reprise de la sortie au lancement") {
+            try await Deadline.run({ await recovery.value }, expiringAfter: { try? await clock.sleep(for: Self.recoveryDeadline) })
+        }
     }
 }
 
@@ -88,7 +105,7 @@ final class SessionOwner {
 /// the launch's recovery.
 extension SessionOwner: PausableOuting {
     func setPaused(_ paused: Bool) async -> OutingPauseOutcome? {
-        await recovery?.value
+        await recovered()
         return await store.setPaused(paused)
     }
 }
