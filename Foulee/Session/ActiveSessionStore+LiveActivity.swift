@@ -80,12 +80,11 @@ extension ActiveSessionStore {
     func endLiveActivity(with session: SessionRecord) async {
         guard let liveActivity else { return }
         self.liveActivity = nil
-        await liveActivity.end(
-            with: ActivityContent(
-                state: activityState(for: session, isPaused: true),
-                staleDate: nil
-            )
-        )
+        let content = ActivityContent(state: activityState(for: session, isPaused: true), staleDate: nil)
+        // ActivityKit may never answer: the end is asked for either way.
+        _ = await inTime(Self.sideDeadline, "fin de l'activité en direct") { @MainActor in
+            await liveActivity.end(with: content)
+        }
     }
 
     private func liveActivityContent(for session: SessionRecord, isPaused: Bool) -> ActivityContent<SessionActivityState> {

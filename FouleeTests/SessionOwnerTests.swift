@@ -115,6 +115,32 @@ struct SessionOwnerTests {
         }
     }
 
+    @Test("A recovery that never answers does not hold a command for ever (#1573)")
+    func commandsDoNotWaitForEver() async {
+        let clock = TestClock()
+        await withDependencies {
+            $0.date = .constant(frozen)
+            $0.continuousClock = clock
+            var session = PhoneWorkoutSessionClient.testValue
+            session.recover = { await never() }
+            $0.phoneWorkoutSession = session
+        } operation: {
+            let owner = SessionOwner()
+            owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: {})
+            let answers = LockedRef<[Bool]>([])
+            Task {
+                let stopped = await owner.perform(.stop)
+                let paused = await owner.setPaused(true) != nil
+                answers.set([stopped, paused])
+            }
+            await clock.advance(until: !answers.value.isEmpty)
+
+            // No outing was taken back in time: both are refused.
+            #expect(answers.value == [false, false])
+            #expect(owner.store.state == .idle)
+        }
+    }
+
     @Test("Leaving the screen of an outing under way drops nothing")
     func leavingKeepsTheOutingUnderWay() async throws {
         let finished = LockedRef<[SessionRecord]>([])
