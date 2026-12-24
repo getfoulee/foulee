@@ -251,15 +251,18 @@ final class HomeRouter {
     ///   - askedFromHere: whether this mirror answers a start asked from the
     ///     iPhone (#911), read only when a mirror begins: then its screen
     ///     opens by itself, as the iPhone's own start would.
+    ///   - isSilent: whether the wrist stopped answering without saying the
+    ///     outing was over (#1590). Its screen then stays, to say so; the end,
+    ///     if it comes, closes it. A wrist heard again counts as a start.
     ///   - isWalking: whether the iPhone holds an outing of its own.
-    func wristChanged(isMirroring: Bool, askedFromHere: () -> Bool, isWalking: Bool) -> Bool {
+    func wristChanged(isMirroring: Bool, isSilent: Bool = false, askedFromHere: () -> Bool, isWalking: Bool) -> Bool {
+        if !isMirroring {
+            if cover == .mirror, !isSilent { close() }
+            queue.removeAll { $0 == .cover(.mirror) }
+        }
         guard isMirroring != isWristRecording else { return false }
         isWristRecording = isMirroring
-        guard isMirroring else {
-            if cover == .mirror { close() }
-            queue.removeAll { $0 == .cover(.mirror) }
-            return false
-        }
+        guard isMirroring else { return false }
         if askedFromHere() {
             open(.mirror)
             return false

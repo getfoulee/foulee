@@ -1,4 +1,3 @@
-import CoreLocation
 import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
@@ -123,14 +122,15 @@ struct LiveGoalStatus: View {
 }
 
 /// The route in a 210 pt card under the figures (#1211, #1418), in the
-/// sport's colour, with « Agrandir » for the whole map.
+/// sport's colour, with « Agrandir » for the whole map. A route mirrored
+/// from the wrist comes as one stroke per portion, with its changes of sport.
 struct LiveRoutePreview: View {
-    let route: [CLLocationCoordinate2D]
-    let tint: Color
+    let strokes: [RouteLine.Stroke]
+    var changes: [RouteLine.Change] = []
     var onExpand: () -> Void
 
     var body: some View {
-        SessionRouteMap(strokes: SessionRouteMap.strokes(route: route, tint: tint))
+        SessionRouteMap(strokes: strokes, changes: changes)
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: FouleeRadius.hero, style: .continuous))
             .overlay(alignment: .topTrailing) {

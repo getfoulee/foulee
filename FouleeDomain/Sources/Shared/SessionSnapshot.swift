@@ -125,11 +125,6 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
         elapsed.paceText(overKm: distanceKm)
     }
 
-    /// The same, for VoiceOver.
-    public var averagePaceSpokenText: String? {
-        elapsed.spokenPaceText(overKm: distanceKm)
-    }
-
     /// How old these figures are. What the screen has to say out loud rather
     /// than pretend away.
     public func age(at date: Date) -> TimeInterval {

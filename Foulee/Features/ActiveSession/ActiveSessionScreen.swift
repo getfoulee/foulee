@@ -143,7 +143,7 @@ struct ActiveSessionScreen: View {
                         // goal, in that order of size (#1418).
                         LiveSportLabel(activity: session.activity)
                             .padding(.top, isShort ? 16 : 28)
-                        LiveClock(store: store, frozen: session.elapsed, scale: layout.scale)
+                        LiveClock(basis: store.clockBasis, frozen: session.elapsed, scale: layout.scale)
                         figureStack(session: session)
                             .padding(.horizontal, 20)
                             .padding(.top, 12)
@@ -187,7 +187,7 @@ struct ActiveSessionScreen: View {
                 LiveWatchHint()
             } else if !layout.isSideBySide {
                 LiveRouteReader(store: store) { route in
-                    LiveRoutePreview(route: route, tint: session.activity.tint) { showRoute = true }
+                    LiveRoutePreview(strokes: SessionRouteMap.strokes(route: route, tint: session.activity.tint)) { showRoute = true }
                 }
             }
         }

@@ -78,7 +78,6 @@ nonisolated public enum FouleeIcon {
     public static let locationOutline = "location"
     /// The screen locked against stray taps (#1326).
     public static let lock = "lock.fill"
-    public static let map = "map"
     public static let morning = "cup.and.saucer"
     public static let next = "forward.fill"
     public static let night = "moon.zzz"

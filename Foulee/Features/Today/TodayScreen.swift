@@ -74,6 +74,7 @@ struct TodayScreen: View {
                 if phase == .active {
                     Task { await store.refresh() }
                     Task { await hydration.refresh() }
+                    Task { await FouleeApp.checkWristSilence() }
                 }
             }
             // Nobody reads the home under a sheet, under a session, the
@@ -225,7 +226,7 @@ struct TodayScreen: View {
     /// and merely transparent, it stayed a second « Démarrer » for anything
     /// that reads the screen's elements.
     private var startCapsule: some View {
-        let shows = !isHeroVisible && mirroredSession.session == nil
+        let shows = !isHeroVisible && !mirroredSession.isMirroring
         let capsule = StartCapsule(
             sport: store.startActivity,
             canStartOnWatch: mirroredSession.canStartOnWatch,
@@ -313,7 +314,6 @@ private extension TodayScreen {
             walkScreen
         case .mirror:
             MirroredSessionScreen(store: mirroredSession, onDismiss: { router.close() })
-                .preferredColorScheme(preferredScheme)
         }
     }
 
@@ -458,7 +458,7 @@ extension TodayScreen {
                     workouts: store.monthWorkouts,
                     now: snapshot.date
                 ),
-                mirroring: mirroredSession.session?.device,
+                mirroring: mirroredSession.announcedDevice,
                 canStartOnWatch: mirroredSession.canStartOnWatch,
                 garminName: store.garminName,
                 watchStart: mirroredSession.watchStart,

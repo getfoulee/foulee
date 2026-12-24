@@ -22,6 +22,7 @@ struct MirroredSessionStoreTests {
     private func store() -> MirroredSessionStore {
         withDependencies {
             $0.mirroredWorkout = .testValue
+            $0.date = .constant(base)
         } operation: {
             MirroredSessionStore()
         }
@@ -289,6 +290,7 @@ struct MirroredSessionStoreTests {
         let stopped = LockedRef(false)
         let store = withDependencies {
             $0.mirroredWorkout = .testValue
+            $0.date = .constant(base)
             $0.garminConnectIQ.requestStop = { stopped.set(true) }
         } operation: {
             MirroredSessionStore()
@@ -304,6 +306,7 @@ struct MirroredSessionStoreTests {
     func watchStopUndelivered() async {
         let store = withDependencies {
             $0.mirroredWorkout = .testValue
+            $0.date = .constant(base)
             $0.mirroredWorkout.send = { _ in throw URLError(.notConnectedToInternet) }
         } operation: {
             MirroredSessionStore()
@@ -319,6 +322,7 @@ struct MirroredSessionStoreTests {
         let sent = LockedRef<[MirrorCommand]>([])
         let store = withDependencies {
             $0.mirroredWorkout = .testValue
+            $0.date = .constant(base)
             $0.mirroredWorkout.send = { command in sent.set(sent.value + [command]) }
         } operation: {
             MirroredSessionStore()

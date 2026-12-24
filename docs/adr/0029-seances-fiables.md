@@ -33,6 +33,7 @@ L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins
 ### D5 — Une montre n'est pas retenue par un iPhone silencieux (#1008, #1009)
 
 - Une séance iPhone affichée sur la montre cède l'accueil après 60 s sans nouvelles, ou après 15 min si elle est en pause, car l'iPhone n'annonce une pause qu'une seule fois. Le bouton « Masquer » ramène tout de suite à l'accueil.
+- Dans l'autre sens (#1590, 24/12/2026), l'iPhone ne retient pas non plus une séance que la montre ne raconte plus : `MirrorSilence` (`FouleeDomain`) la tient pour silencieuse après 10 min sans instantané, 15 min en pause. La borne est plus longue que les 60 s de la montre, parce que HealthKit livre les instantanés par lots, à plusieurs minutes d'écart, et elle est celle de la date de péremption de la Live Activity miroir. L'accueil n'annonce plus la séance, l'écran miroir dit « Montre injoignable » et propose « Fermer », la Live Activity est terminée si l'app est au premier plan et se dit périmée sinon. Le premier mot de la montre ramène tout.
 - La vibration de fin de repos part quelle que soit la page affichée : le compte à rebours est porté par le pager, plus par la page du repos.
 
 ### D6 — La montre suit ce que HealthKit fait de la séance (#1010)

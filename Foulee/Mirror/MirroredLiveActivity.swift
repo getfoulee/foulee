@@ -45,6 +45,14 @@ final class MirroredLiveActivity {
             await end()
             return
         }
+        // A wrist gone silent (#1590): the app in front says no outing is
+        // running, so the Lock Screen stops saying one is. Behind, the
+        // activity is left to its stale date: ending it there would need a
+        // new request at the wrist's next word, which iOS may refuse.
+        guard !store.isSilent else {
+            if UIApplication.shared.applicationState == .active { await end() }
+            return
+        }
         let state = Self.state(
             figures: store.figures,
             outingStartedAt: store.outingStartedAt ?? session.startedAt,
@@ -151,12 +159,12 @@ final class MirroredLiveActivity {
     }
 
     /// Past this the activity is stale and draws itself as such
-    /// (`SessionLiveActivity`): HealthKit can go minutes between two
-    /// deliveries, ten without one is a watch out of reach. `nil` for a
-    /// paused outing, whose figures are frozen by nature and whose
-    /// « Reprendre » has to stay.
+    /// (`SessionLiveActivity`): the bound past which the app itself takes
+    /// the wrist for silent (`MirrorSilence`). `nil` for a paused outing,
+    /// whose figures are frozen by nature and whose « Reprendre » has to
+    /// stay.
     nonisolated static func staleDate(for state: SessionActivityState, now: Date = .now) -> Date? {
-        state.isPaused ? nil : now.addingTimeInterval(10 * 60)
+        state.isPaused ? nil : now.addingTimeInterval(MirrorSilence.bound)
     }
 
     /// The fact #275 is about: was the app in the foreground when it asked?

@@ -8,11 +8,14 @@ import SwiftUI
 /// figures, so « 9:59 », « 10:00 » and every second after keep their width,
 /// and the colon its own.
 ///
-/// Its own view, redrawn alone every second from the store's `clockBasis`
-/// (#1479), as the mirrored screen draws its clock: the store no longer
-/// rewrites the session each second, and the figures and the map stay put.
+/// Its own view, redrawn alone every second from the instant the clock
+/// would have read zero (#1479): the iPhone's store no longer rewrites the
+/// session each second, and the figures and the map stay put. The mirrored
+/// screen draws the same clock from the wrist's start (#1590).
 struct LiveClock: View {
-    let store: ActiveSessionStore
+    /// The instant the clock would have read zero; `nil` while it stands
+    /// still.
+    let basis: Date?
     /// The duration while paused, stopping or not yet started.
     let frozen: TimeInterval
     let scale: CGFloat
@@ -20,7 +23,7 @@ struct LiveClock: View {
     @Dependency(\.date) private var date
 
     var body: some View {
-        if let basis = store.clockBasis {
+        if let basis {
             TimelineView(.periodic(from: basis, by: 1)) { _ in
                 clock(max(0, date.now.timeIntervalSince(basis)))
             }
@@ -40,6 +43,9 @@ struct LiveClock: View {
             // « 12:34 » alone is read as a time of day.
             .accessibilityLabel("Durée")
             .accessibilityValue(spokenDurationText(seconds: elapsed))
+            // Its value changes every second: VoiceOver reads it when asked,
+            // not at each change.
+            .accessibilityAddTraits(.updatesFrequently)
     }
 }
 
