@@ -68,17 +68,6 @@ nonisolated extension TodayEntry {
             activityMode: goals.activityMode
         )
     }
-
-    /// Pre-rendered zero entry at local midnight: the system swaps to it at
-    /// 00:00 without a reload, so the rings never show yesterday's totals
-    /// overnight.
-    static func reset(at midnight: Date, goals: WidgetSnapshot) -> TodayEntry {
-        TodayEntry(
-            date: midnight, steps: 0, stepsGoal: goals.stepsGoal,
-            minutes: 0, minutesGoal: goals.minutesGoal, fetchedAt: midnight,
-            activityMode: goals.activityMode
-        )
-    }
 }
 
 /// Reads today's progress from the snapshot the app writes to the app group
@@ -98,25 +87,19 @@ nonisolated struct TodayProvider: TimelineProvider {
         let box = UncheckedSendableBox(completion)
         Task {
             let snapshot = await WidgetLiveMetrics.freshSnapshot()
-            // One clock sample for entries, reset and policy, so a rebuild
-            // straddling midnight cannot pair stale totals with a reset
-            // dated the *following* midnight.
-            let now = Date.now
-            box.value(Self.timeline(from: snapshot, now: now))
+            box.value(Self.timeline(from: snapshot, now: .now))
         }
     }
 
-    /// The whole batch — now, interpolated future points, midnight reset —
+    /// The whole batch (now, interpolated future points, midnight reset)
     /// comes from this one getTimeline call: more entries, not more reloads,
     /// so the daily budget stays where WidgetRefresh put it.
     private static func timeline(from snapshot: WidgetSnapshot, now: Date) -> Timeline<TodayEntry> {
-        let nextRefresh = WidgetRefresh.nextRefresh(after: now)
-        let midnight = WidgetRefresh.nextMidnight(after: now)
-        var entries = WidgetTimelineBuilder
-            .projectedValues(counters: snapshot.counters, now: now, nextRefresh: nextRefresh, nextMidnight: midnight)
-            .map { TodayEntry(projecting: $0, goals: snapshot, fetchedAt: now) }
-        entries.append(.reset(at: midnight, goals: snapshot))
-        return Timeline(entries: entries, policy: .after(nextRefresh))
+        let timeline = CountersTimeline.make(now: now, projecting: snapshot.counters)
+        return Timeline(
+            entries: timeline.slots.map { TodayEntry(projecting: $0.value, goals: snapshot, fetchedAt: $0.fetchedAt) },
+            policy: .after(timeline.reloadAt)
+        )
     }
 
     private func entry() -> TodayEntry {
