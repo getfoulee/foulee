@@ -9,18 +9,17 @@ extension View {
     func mirroredWalkCover(
         store: MirroredSessionStore,
         isPresented: Binding<Bool>,
-        isWalking: Binding<Bool>,
-        scheme: ColorScheme
+        isWalking: Bool,
+        scheme: ColorScheme,
+        handOver: @escaping () -> Void
     ) -> some View {
         fullScreenCover(isPresented: isPresented) {
             MirroredSessionScreen(store: store, onDismiss: { isPresented.wrappedValue = false })
                 .preferredColorScheme(scheme)
         }
-        // A mirror arriving *during* a phone walk: the watch wins. Closing the
-        // cover is the whole of it — `ActiveSessionScreen` owns the walk's store
-        // and already calls `reset()` on disappear, which cancels the sensors
-        // and ends the Live Activity. A `discard()` of our own would duplicate
-        // an exit path that is already correct.
+        // A mirror arriving during a phone walk: the watch wins, once the
+        // phone's outing is stopped and saved (#1552). `handOver` does that and
+        // closes the walk's screen; the mirror rises when that screen is gone.
         .onChange(of: store.isMirroring) { _, mirroring in
             guard mirroring else {
                 // The wrist finished — by « Arrêter » held here (issue
@@ -38,9 +37,8 @@ extension View {
                 isPresented.wrappedValue = true
                 return
             }
-            guard isWalking.wrappedValue else { return }
-            isWalking.wrappedValue = false
-            isPresented.wrappedValue = true
+            guard isWalking else { return }
+            handOver()
         }
     }
 }

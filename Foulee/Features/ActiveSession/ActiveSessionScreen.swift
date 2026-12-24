@@ -70,7 +70,8 @@ struct ActiveSessionScreen: View {
         // Restarted by « Continuer » under the position's notice; cancelled
         // with the screen, so a closed screen starts nothing.
         .task(id: locationAnnounced) { await startSession() }
-        .onDisappear { store.reset() }
+        // An outing still under way is saved before the store is reset.
+        .onDisappear { Task { await store.close() } }
         .sheet(isPresented: $showRoute) {
             LiveRouteReader(store: store) { route in
                 SessionRouteMapView(route: route) { showRoute = false }
