@@ -51,12 +51,59 @@ struct HydrationStoreTests {
             client.waterWriteDenied = { true }
             client.todayWaterML = { 750 }
             $0.healthWater = client
+            $0.date = .constant(referenceNoon)
         } operation: {
             let store = HydrationStore()
             await store.refresh()
 
             #expect(store.intakeML == 750)
             #expect(store.writeDenied == true)
+        }
+    }
+
+    @Test("A failed read keeps the intake read earlier the same day")
+    func failedReadKeepsTodaysIntake() async {
+        let failing = LockedRef(false)
+        await withDependencies {
+            var client = HealthWaterClient.testValue
+            client.todayWaterML = {
+                if failing.value { throw Boom() }
+                return 750
+            }
+            $0.healthWater = client
+            $0.date = .constant(referenceNoon)
+        } operation: {
+            let store = HydrationStore()
+            await store.refresh()
+            #expect(store.intakeML == 750)
+
+            failing.set(true)
+            await store.refresh()
+            #expect(store.intakeML == 750)
+        }
+    }
+
+    @Test("A failed read after midnight does not show yesterday's intake")
+    func failedReadDropsYesterdaysIntake() async {
+        let now = LockedRef(referenceNoon)
+        let failing = LockedRef(false)
+        await withDependencies {
+            var client = HealthWaterClient.testValue
+            client.todayWaterML = {
+                if failing.value { throw Boom() }
+                return 750
+            }
+            $0.healthWater = client
+            $0.date = DateGenerator { now.value }
+        } operation: {
+            let store = HydrationStore()
+            await store.refresh()
+            #expect(store.intakeML == 750)
+
+            now.set(referenceNoon.addingTimeInterval(86_400))
+            failing.set(true)
+            await store.refresh()
+            #expect(store.intakeML == 0)
         }
     }
 }

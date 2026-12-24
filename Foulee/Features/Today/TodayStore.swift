@@ -89,9 +89,9 @@ final class TodayStore {
     /// an honest 0.
     @ObservationIgnored private(set) var isHistoryKnown = false
 
-    /// Whether today's counters on screen were measured at all. False when the
-    /// metrics read was refused: the `.zero` fallback below is nobody's
-    /// measurement either, so it must not overwrite the counters the widgets
+    /// Whether today's counters on screen were measured by this pass. False
+    /// when the metrics read was refused: the fallback below is not this
+    /// pass's measurement, so it must not overwrite the counters the widgets
     /// and the background wakes maintain (issue #201). No cache to fall back
     /// on here — unlike the history, the carry-forward source is the stored
     /// snapshot itself.
@@ -194,8 +194,9 @@ final class TodayStore {
     /// Re-fetches today's metrics + midday weather + the full streak history
     /// (`StreakCalculator.historyWindowDays` — same window as the calendar
     /// sheet, so the record here can't diverge from the one shown there) in
-    /// parallel. Always sets `snapshot` — falling back to zeros for
-    /// metrics and to the last known history when a fetch fails — so the
+    /// parallel. Always sets `snapshot`, falling back to today's figures
+    /// already on screen (zeros without any) and to the last known history
+    /// when a fetch fails, so the
     /// UI renders even when HealthKit/WeatherKit are unavailable (sim, free
     /// dev signing, denied perms). Failures are surfaced via `lastError`
     /// for an in-screen banner.
@@ -226,15 +227,16 @@ final class TodayStore {
         async let historyStartTask = healthKit.historyStart()
 
         let fetchedMetrics = await metricsTask
-        let metrics = garmin.metrics(fetchedMetrics)
+        // A failed read keeps today's figures on screen (#1557).
+        let metrics = fetchedMetrics.map(garmin.metrics) ?? snapshotBuilder.keptCounters(snapshot) ?? .zero
         // Metrics return first (local HealthKit); commit the walk baseline
         // and overlay verdict promptly — weather can take seconds, and
         // walkWillStart() must not read a stale baseline in the meantime.
         if generation == refreshGeneration {
             // Same rule for the metrics leg as for the history (issue #201): a
             // refused read means "no new counters", not "zero steps". The
-            // `.zero` above still renders the screen — with the banner to
-            // explain it — but only a leg that answered may rewrite the
+            // kept figures above still render the screen, with the banner to
+            // explain them, but only a leg that answered may rewrite the
             // counters the widgets read.
             isMetricsKnown = fetchedMetrics != nil
             // …and only such a leg may move the walk baseline (issue #203).

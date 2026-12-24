@@ -48,6 +48,70 @@ struct TodayStoreMetricsFailureTests {
         }
     }
 
+    @Test("A failing metrics read keeps today's figures and does not close the ring twice")
+    func failedMetricsKeepsTodaysFigures() async throws {
+        let failing = LockedRef(false)
+        try await withDependencies {
+            $0.date = .constant(referenceNoon)
+            $0.healthMetrics.todayMetrics = {
+                if failing.value { throw MetricsDown() }
+                return HealthMetrics(steps: 5_400, distanceKm: 4.2, activeMinutes: 40, activeCalories: 210)
+            }
+        } operation: {
+            let store = try StreakTestSupport.everyDayStore()
+            await store.refresh()
+            let read = try #require(store.snapshot)
+            #expect(read.hasWalkedToday)
+
+            failing.set(true)
+            await store.refresh()
+            let kept = try #require(store.snapshot)
+            #expect(kept.steps == 5_400)
+            #expect(kept.minutes == 40)
+            #expect(kept.distanceKm == 4.2)
+            #expect(kept.calories == 210)
+            #expect(kept.hasWalkedToday)
+            #expect(store.lastError == "Santé verrouillée")
+            // The kept figures are still not this pass's measurement.
+            #expect(!store.isMetricsKnown)
+
+            // The hero celebrates a goal that closes between two snapshots:
+            // none does, through the failure or out of it.
+            failing.set(false)
+            await store.refresh()
+            let recovered = try #require(store.snapshot)
+            #expect(!DailyGoals(kept).closesARing(since: DailyGoals(read)))
+            #expect(!DailyGoals(recovered).closesARing(since: DailyGoals(kept)))
+            #expect(store.lastError == nil)
+        }
+    }
+
+    @Test("A failing metrics read after midnight does not show yesterday's figures")
+    func failedMetricsDropsYesterdaysFigures() async throws {
+        let now = LockedRef(referenceNoon)
+        let failing = LockedRef(false)
+        try await withDependencies {
+            $0.date = DateGenerator { now.value }
+            $0.healthMetrics.todayMetrics = {
+                if failing.value { throw MetricsDown() }
+                return HealthMetrics(steps: 5_400, distanceKm: 4.2, activeMinutes: 40, activeCalories: 210)
+            }
+        } operation: {
+            let store = try StreakTestSupport.everyDayStore()
+            await store.refresh()
+            #expect(store.snapshot?.minutes == 40)
+
+            now.set(referenceNoon.addingTimeInterval(86_400))
+            failing.set(true)
+            await store.refresh()
+
+            #expect(store.snapshot?.steps == 0)
+            #expect(store.snapshot?.minutes == 0)
+            #expect(store.snapshot?.distanceKm == 0)
+            #expect(store.snapshot?.calories == 0)
+        }
+    }
+
     @Test("A failing metrics read still pushes the streak to the Watch")
     func failedMetricsStillPushesWatchPayload() async throws {
         try await withDependencies {
