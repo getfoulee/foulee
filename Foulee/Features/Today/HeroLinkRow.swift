@@ -19,27 +19,19 @@ struct HeroLinkRow: View {
     let links: [HeroLink]
 
     var body: some View {
-        AdaptiveStack(stacked: VStackLayout(spacing: 0), regular: HStackLayout(spacing: 0)) {
-            ForEach(Array(links.enumerated()), id: \.element.id) { index, link in
-                if index > 0 {
-                    Rectangle()
-                        .fill(FouleeColor.secondaryText.opacity(0.3))
-                        .frame(width: 1, height: 20)
-                        .accessibilityHidden(true)
-                }
-                Button(action: link.action) {
-                    Label(link.title, systemImage: link.icon)
-                        .font(FouleeFont.headline)
-                        .foregroundStyle(FouleeColor.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        // The whole cell takes the tap, not only the glyphs.
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(link.identifier ?? link.title)
+        RuledRow(items: links) { link in
+            Button(action: link.action) {
+                Label(link.title, systemImage: link.icon)
+                    .font(FouleeFont.headline)
+                    .foregroundStyle(FouleeColor.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    // The whole cell takes the tap, not only the glyphs.
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(link.identifier ?? link.title)
         }
     }
 }
