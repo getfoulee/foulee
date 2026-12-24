@@ -114,7 +114,8 @@ struct WatchPhoneSessionTests {
         #expect(!metrics.isPaused)
         let board = try #require(metrics.board(locale: Locale(identifier: "fr_FR")))
         #expect(board.leading.unit == "allure moy. /km")
-        #expect(board.leading.value != .text("—"))
+        // U+2014 is the board's sign for a figure it does not have.
+        #expect(board.leading.value != .text("\u{2014}"))
         #expect(board.trailing.unit == "km")
 
         let paused = snapshot(.paused).metrics
