@@ -25,7 +25,14 @@ Each step links to its section below. The decisions behind it are in
    shows it once, in a « Nouveautés » sheet, at the first opening after the
    update. A version without an entry shows nothing.
 2. **Tag.** `git tag vX.Y.Z && git push origin vX.Y.Z`. The **Release**
-   workflow stops in its first seconds when either notes file is missing.
+   workflow stops in its first seconds when either notes file is missing. It
+   also refuses a tag that is not a commit of `main`, or whose commit the
+   « Apple » job of CI did not pass (`tools/release_gate.sh`): it waits up to
+   two hours for a run still in progress, and reads the commit before when
+   the tagged one did not touch the app (the notes). When the macOS runners
+   are down and `tools/check_build.sh --periphery --tests` passed on a Mac,
+   release by hand with the reason, which the run keeps in its summary:
+   `gh workflow run release.yml --ref vX.Y.Z -f derogation="…"`.
 3. **TestFlight.** The build is uploaded with the French notes as its « What
    to Test », then the workflow publishes the GitHub release « Foulée X.Y.Z »
    (French notes, then `## English`), which the website shows on its

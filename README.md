@@ -376,13 +376,17 @@ A first job, **Changes** (`dorny/paths-filter`), sorts the change into the
 app side and the Garmin side, and each job below runs only when its side is
 touched (a change to a workflow or a shared action counts as every side).
 GitHub Free runs about five macOS jobs at a time for the whole organisation,
-so a pull request takes one (#1388).
+and a pull request's macOS job often never got a runner. So a pull request
+runs the Linux jobs only, and its proof is `tools/check_build.sh --periphery
+--tests` on a Mac, with the result in its description; the macOS job runs on
+every push to `main`, and a release refuses a tag whose commit it did not
+pass (#1566, #1567).
 
 - **Lint**, on Linux: SwiftLint, strict, on every target (UI test, snapshot
   and launch-time targets included), from its official image at the
   version `mise.toml` pins (the job fails when the two drift), and the
   Info.plist string catalogs.
-- **Apple**, the only macOS job, in the order of `tools/check_build.sh`, with
+- **Apple**, the only macOS job, on a push to `main`, in the order of `tools/check_build.sh`, with
   one DerivedData: the release scripts in `tools/` type-checked; the
   FouleeDomain tests on macOS with their line coverage (#718: the figure in
   the job's summary, the report in the `kit-coverage` artifact, a failure
@@ -392,7 +396,8 @@ so a pull request takes one (#1388).
   (`build-for-testing`) and the Info.plist strings of the bundles built; the
   iPhone tests (FouleeTests, FouleeSnapshotTests) and the watch tests run on
   that build (`test-without-building`), each only when the change can move
-  it; on pull requests, Periphery's dead-code scan on the builds' index. Every
+  it; Periphery's dead-code scan on the builds' index; the Release
+  configuration of the iPhone app, compiled unsigned. Every
   step whose inputs succeeded runs even after another failed, so one red
   test does not hide the rest; a test that hangs fails by name after two
   minutes (five at most), and the failure report stops after ten; the failures, crash reports and result bundles
