@@ -16,6 +16,7 @@ struct RecoverableSession {
     var isPaused = false
     var activitiesBegun = 0
     var segments: [DateInterval] = []
+    var pool: PoolLength?
 }
 
 extension Elevation {

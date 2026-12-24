@@ -1,4 +1,5 @@
 import FouleeDomain
+import FouleeHealth
 import Foundation
 import HealthKit
 import Testing
@@ -19,6 +20,31 @@ struct WatchPoolSwimTests {
         #expect(stub.startedConfiguration?.swimmingLocationType == .pool)
         #expect(stub.startedConfiguration?.lapLength?.doubleValue(for: .meter()) == 50)
         #expect(locked == 1)
+        let metrics = try #require(store.state.activeMetrics)
+        #expect(metrics.pool == PoolLength(meters: 50))
+    }
+
+    @Test("A session's configuration gives its pool back, and none outside a pool (#1577)")
+    func poolReadBack() {
+        let pool = WorkoutEngine.configuration(for: .poolSwimming, pool: PoolLength(meters: 50))
+        #expect(WorkoutEngine.poolLength(of: pool) == PoolLength(meters: 50))
+        #expect(WorkoutEngine.poolLength(of: WorkoutEngine.configuration(for: .openWaterSwimming)) == nil)
+        #expect(WorkoutEngine.poolLength(of: WorkoutEngine.configuration(for: .walking)) == nil)
+    }
+
+    @Test("A swim picked up after the app died keeps its pool (#1577)")
+    func recoveredSwimKeepsItsPool() async throws {
+        let stub = WorkoutHealthKitStub()
+        let start = stub.clock.now
+        stub.clock.advance(by: 600)
+        stub.recoverable = RecoverableSession(
+            activity: .poolSwimming, startedAt: start, elapsed: 600, pool: PoolLength(meters: 50)
+        )
+        let store = stub.makeStore()
+        store.lockWater = {}
+
+        await store.recover()
+
         let metrics = try #require(store.state.activeMetrics)
         #expect(metrics.pool == PoolLength(meters: 50))
     }

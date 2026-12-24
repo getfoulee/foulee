@@ -161,6 +161,37 @@ struct SplitRecorderTests {
         #expect(second?.activities == [.running])
     }
 
+    /// 5.3 km at 300 s a kilometre when the outing is picked up, then 250 s a
+    /// kilometre: the sixth is 300 m at the average and 700 m as measured.
+    @Test("A resumed outing times no kilometre behind it, and the one under way from the average pace (#1577)")
+    func aResumedOutingStartsWhereItStands() throws {
+        var recorder = SplitRecorder(resuming: true)
+        recorder.record(distanceMeters: 5_300, elapsed: 1_590, steps: 5_300)
+        #expect(recorder.splits.isEmpty)
+        #expect(!recorder.isResuming)
+
+        recorder.record(distanceMeters: 6_100, elapsed: 1_790, steps: 6_900)
+        recorder.record(distanceMeters: 7_100, elapsed: 2_040, steps: 8_900)
+
+        #expect(recorder.splits.map(\.kilometre) == [6, 7])
+        let sixth = try #require(recorder.splits.first)
+        let seventh = try #require(recorder.splits.last)
+        #expect(abs(sixth.duration - 265) < 0.001)
+        #expect(sixth.steps == 1_700)
+        #expect(abs(seventh.duration - 250) < 0.001)
+        #expect(seventh.steps == 2_000)
+    }
+
+    @Test("An outing resumed before its first kilometre times it from the start (#1577)")
+    func aResumedOutingUnderAKilometre() {
+        var recorder = SplitRecorder(resuming: true)
+        recorder.record(distanceMeters: 300, elapsed: 120)
+        recorder.record(distanceMeters: 1_100, elapsed: 440)
+
+        #expect(recorder.splits.map(\.kilometre) == [1])
+        #expect(recorder.splits.first?.duration == 400)
+    }
+
     @Test("A kilometre's pace is its own time")
     func aKilometresPaceIsItsTime() {
         let split = KilometreSplit(kilometre: 3, duration: 372)

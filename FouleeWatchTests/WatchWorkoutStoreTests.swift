@@ -150,7 +150,8 @@ final class WorkoutHealthKitStub {
                     elapsed: session.elapsed,
                     isPaused: session.isPaused,
                     activitiesBegun: session.activitiesBegun,
-                    segments: session.segments
+                    segments: session.segments,
+                    pool: session.pool
                 )
             }
         ), savedLegs: { outingID in
