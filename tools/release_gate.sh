@@ -6,11 +6,14 @@
 # Two conditions, checked through the GitHub API (`gh`, GH_TOKEN):
 #
 #   1. The commit is on main: a tag pushed from a branch never ships.
-#   2. The « Apple » job of CI (the builds, the iPhone and watch tests, the
-#      dead-code scan) passed on it. A commit that did not touch the app has
-#      the job skipped: the gate then reads the commit before it, back to the
-#      last one where the job ran. A job still queued or running is waited
-#      for, WAIT_MINUTES at most (160 by default: the job may take 150).
+#   2. The commit was verified: the « Apple » job of CI (the builds, the
+#      iPhone and watch tests, the dead-code scan) passed on it, or it carries
+#      the commit status « Local check », which `tools/attest_local_check.sh`
+#      posts when the same list passed on a Mac (#1696). A commit that did
+#      not touch the app has the job skipped: the gate then reads the commit
+#      before it, back to the last one where the job ran. A job still queued
+#      or running is waited for, WAIT_MINUTES at most (160 by default: the job
+#      may take 150), unless the commit is attested.
 #
 # DEROGATION, when set, replaces the second condition with its text, written
 # in the run's log and summary: for the day the macOS runners are down and
@@ -57,10 +60,24 @@ apple_state() {
     | if . == null then "none" elif .status != "completed" then "pending" else .conclusion end'
 }
 
+# The newest « Local check » status of a commit: "success <login>:
+# <description>", or "none". GitHub lists a commit's statuses newest first.
+local_check() {
+  gh api "repos/$REPO/commits/$1/statuses?per_page=100" --jq '
+    [.[] | select(.context == "Local check")] | first
+    | if . == null or .state != "success" then "none"
+      else "success \(.creator.login) : \(.description)" end'
+}
+
 deadline=$(( $(date +%s) + WAIT_MINUTES * 60 ))
 commits="$(gh api "repos/$REPO/commits?sha=$SHA&per_page=$HISTORY" --jq '.[].sha')"
 
 for commit in $commits; do
+  attested="$(local_check "$commit" || echo none)"
+  if [ "$attested" != none ]; then
+    note "Vérifié : contrôle local attesté sur $commit par ${attested#success }."
+    exit 0
+  fi
   while true; do
     state="$(apple_state "$commit")"
     [ "$state" = pending ] || break
@@ -79,7 +96,7 @@ for commit in $commits; do
       echo "$commit ne touche pas l'app (« Apple » sauté), lecture du commit précédent."
       ;;
     *)
-      fail "Le job « Apple » de la CI est « $state » sur $commit. Corriger main ou relancer sa CI, puis relancer ce job. Runners macOS en panne et tests complets passés sur un Mac : lancer la release à la main avec une dérogation (docs/RELEASE.md)."
+      fail "Le job « Apple » de la CI est « $state » sur $commit. Corriger main ou relancer sa CI, puis relancer ce job. Tests complets passés sur un Mac : attester le commit avec tools/attest_local_check.sh, puis relancer ce job (docs/RELEASE.md)."
       ;;
   esac
 done
