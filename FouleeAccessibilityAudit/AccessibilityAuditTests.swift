@@ -72,10 +72,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testWeather() throws {
         let app = launchHome()
         tapWhenReady(app.buttons[ScreenshotCapture.Card.weather], "Weather card")
-        let forecast = app.staticTexts
-            .matching(NSPredicate(format: "label BEGINSWITH %@", ScreenshotCapture.label.forecastAtNoon))
-            .firstMatch
-        waitForScreen(forecast, "Weather sheet")
+        waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.currentForecast), "Weather sheet")
         try audit(app, "Weather")
     }
 

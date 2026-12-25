@@ -17,13 +17,16 @@ cd "$(dirname "$0")/.." || exit 1
 RESULT_BUNDLE=build/results/smoke.xcresult
 # Its own build folder, outside the checkout, as tools/accessibility_audit.sh
 # does.
-DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/FouleeSmoke"
+# DERIVED_DATA and XCODEBUILD_ACTION are the nightly's: it builds the three
+# checks once into one folder, then runs each with `test-without-building`.
+DERIVED_DATA="${DERIVED_DATA:-$HOME/Library/Developer/Xcode/DerivedData/FouleeSmoke}"
+XCODEBUILD_ACTION="${XCODEBUILD_ACTION:-test}"
 rm -rf "$RESULT_BUNDLE" && mkdir -p build/results
 
 source tools/newest_iphone_simulator.sh "Foulee Duo"
 
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
-xcodebuild test \
+xcodebuild "$XCODEBUILD_ACTION" \
   -workspace Foulee.xcworkspace \
   -scheme FouleeSmoke \
   -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \

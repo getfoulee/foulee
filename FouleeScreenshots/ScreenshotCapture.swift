@@ -75,15 +75,17 @@ enum ScreenshotCapture {
         let start, heroWatch, heroGarmin, currentStreak, seeInHealth, stopSession: String
         let statistics, drankGlass, hydration, glassByGlass: String
         let walkAndRun, portions, settings, inProgress, goAgain, close: String
+        /// The round button of a session's detail pushed in the Bilan.
+        let back: String
         let stop, outingFinished, finish: String
         /// The onboarding's steps and its Santé switch (#737).
         let next: String
         /// The Bilan's share sheet (#737); `sharedPicture` begins its
         /// preview's label.
         let shareSummary, share, sharedPicture: String
-        /// The weather sheet's heading up to the hour: the rest is « 12:00 »
-        /// in French and « 12:00 PM » in the US, with a narrow no-break space.
-        let forecastAtNoon: String
+        /// The weather sheet's heading. The seeded day is at 14:35 and its
+        /// time slot began at 12:00, so the forecast is the current one.
+        let currentForecast: String
 
         static let french = Labels(
             start: "Commencer", heroWatch: "Séance en cours sur ta montre",
@@ -92,10 +94,10 @@ enum ScreenshotCapture {
             statistics: "STATISTIQUES", drankGlass: "J'ai bu un verre", hydration: "Hydratation",
             glassByGlass: "Verre par verre", walkAndRun: "Marche et course",
             portions: "PORTIONS", settings: "Réglages", inProgress: "Sortie en cours", goAgain: "Démarrer\u{00A0}· Marche",
-            close: "Fermer", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
+            close: "Fermer", back: "Retour", stop: "Arrêter", outingFinished: "Sortie terminée", finish: "OK",
             next: "Continuer",
             shareSummary: "Partager le Bilan", share: "Partager", sharedPicture: "Aperçu de l'image partagée",
-            forecastAtNoon: "Prévision à 12:00 "
+            currentForecast: "Prévision actuelle à ton emplacement"
         )
 
         static let english = Labels(
@@ -105,10 +107,10 @@ enum ScreenshotCapture {
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",
             portions: "SEGMENTS", settings: "Settings", inProgress: "Outing in progress", goAgain: "Start\u{00A0}· Walk",
-            close: "Close", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
+            close: "Close", back: "Back", stop: "Stop", outingFinished: "Workout finished", finish: "OK",
             next: "Continue",
             shareSummary: "Share the recap", share: "Share", sharedPicture: "Preview of the shared image",
-            forecastAtNoon: "Forecast at 12:00"
+            currentForecast: "Current forecast at your location"
         )
     }
 

@@ -425,6 +425,9 @@ let project = Project(
                 // a routed view too (issue #224), and two divergent probes
                 // would be two things to keep true.
                 "FouleeTests/ViewTreeProbe.swift",
+                // Its assumptions about SwiftUI's internals, checked on the
+                // watch's SDK too (#1604).
+                "FouleeTests/ViewTreeProbeTests.swift",
                 // The one wait the two suites share (#1493).
                 "FouleeTests/WaitUntil.swift",
                 // The picture checks of the phone's suite (#728).

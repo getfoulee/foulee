@@ -40,13 +40,16 @@ BUDGET=FouleeLaunchTime/LaunchTimeBudget.json
 RESULT_BUNDLE=build/results/launch.xcresult
 # Its own build folder, outside the checkout, as tools/accessibility_audit.sh
 # does.
-DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/FouleeLaunch"
+# DERIVED_DATA and XCODEBUILD_ACTION are the nightly's: it builds the three
+# checks once into one folder, then runs each with `test-without-building`.
+DERIVED_DATA="${DERIVED_DATA:-$HOME/Library/Developer/Xcode/DerivedData/FouleeLaunch}"
+XCODEBUILD_ACTION="${XCODEBUILD_ACTION:-test}"
 rm -rf "$OUT" "$RESULT_BUNDLE" && mkdir -p "$OUT" build/results
 
 source tools/newest_iphone_simulator.sh "Foulee Launch"
 
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
-xcodebuild test \
+xcodebuild "$XCODEBUILD_ACTION" \
   -workspace Foulee.xcworkspace \
   -scheme FouleeLaunchTime \
   -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \

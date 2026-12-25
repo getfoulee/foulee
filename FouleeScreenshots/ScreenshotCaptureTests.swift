@@ -126,10 +126,9 @@ final class ScreenshotCaptureTests: XCTestCase {
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.portions), "Outing detail")
         capture("03_outing")
         // The detail is pushed over the Bilan, whose close button it hides.
-        // Looked up by the system's identifier, not inside the navigation
-        // bar: on the iPhone Duo's inner screen iOS draws the back button in
-        // the side strip under the clock, outside the bar (#672).
-        tapWhenReady(app.buttons["BackButton"].firstMatch, "Back to the Bilan")
+        // It hides the system's bar and draws its own « Retour » in the
+        // corner, so there is no system back button to look up.
+        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.back).firstMatch, "Back to the Bilan")
         close(app)
         scrollHomeToTop(app)
     }
@@ -143,14 +142,7 @@ final class ScreenshotCaptureTests: XCTestCase {
 
     private func captureWeather(_ app: XCUIApplication) {
         tapWhenReady(app.buttons[ScreenshotCapture.Card.weather], "Weather card")
-        // The seeded walk window opens at 12:00, written the way the whole app
-        // writes a time since #395 (`TimeOfDay.clockText`). The pseudo-language
-        // puts the unfilled format first, so there it is anywhere in the label.
-        let match = ScreenshotCapture.isPseudo ? "label CONTAINS %@" : "label BEGINSWITH %@"
-        let forecast = app.staticTexts
-            .matching(NSPredicate(format: match, ScreenshotCapture.label.forecastAtNoon))
-            .firstMatch
-        waitForScreen(forecast, "Weather sheet")
+        waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.currentForecast), "Weather sheet")
         capture("10_weather")
         close(app)
     }
