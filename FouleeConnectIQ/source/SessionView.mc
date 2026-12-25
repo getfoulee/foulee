@@ -6,8 +6,8 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-//! How long the kilometre just completed stays over the figures.
-const KILOMETER_ALERT_MS = 4000;
+//! How long the kilometre or mile just completed stays over the figures.
+const SPLIT_ALERT_MS = 4000;
 
 //! The Séance page: clock, distance, pace of the moment, heart rate, like the
 //! Apple Watch's session (ADR 0009, D4). A sport that goes nowhere shows its
@@ -18,7 +18,7 @@ class SessionView extends WatchUi.View {
     private var _recorder as SessionRecorder;
     private var _refresh as Timer.Timer?;
     private var _lastMeters as Number = 0;
-    private var _alertKilometer as Number = 0;
+    private var _alertSplit as Number = 0;
     private var _alertUntil as Number = 0;
 
     function initialize(recorder as SessionRecorder) {
@@ -65,7 +65,7 @@ class SessionView extends WatchUi.View {
         }
         var sport = _recorder.sport();
         if (SportCatalog.hasDistance(sport)) {
-            noteKilometer(meters);
+            noteSplit(meters);
         }
 
         var width = dc.getWidth();
@@ -84,7 +84,9 @@ class SessionView extends WatchUi.View {
         if (System.getTimer() < _alertUntil) {
             dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(width / 2, height / 2, Graphics.FONT_LARGE,
-                Lang.format(WatchUi.loadResource($.Rez.Strings.KilometerDone) as String, [_alertKilometer]),
+                Lang.format(WatchUi.loadResource(
+                    DisplayUnits.milesForDistance() ? $.Rez.Strings.MileDone : $.Rez.Strings.KilometerDone
+                ) as String, [_alertSplit]),
                 centered);
             return;
         }
@@ -92,13 +94,13 @@ class SessionView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 30 / 100, Graphics.FONT_NUMBER_MEDIUM, SessionMath.clock(seconds), centered);
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * 52 / 100, Graphics.FONT_SMALL, SnapshotFormat.distance(meters * 100), centered);
+        dc.drawText(width / 2, height * 52 / 100, Graphics.FONT_SMALL, DisplayUnits.distance(meters * 100), centered);
 
         // On foot the pace, in a pool the lengths (#846).
         var lengths = _recorder.lengths(meters);
         var third = lengths != null
             ? Lang.format(WatchUi.loadResource($.Rez.Strings.PoolLengths) as String, [lengths])
-            : SessionMath.livePace(speed, SportCatalog.isRunning(sport));
+            : SessionMath.livePace(speed, SportCatalog.isRunning(sport), DisplayUnits.milesForPace());
         dc.setColor(MetricPalette.STEPS, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, height * 67 / 100, Graphics.FONT_SMALL, third != null ? third : "--", centered);
 
@@ -107,15 +109,18 @@ class SessionView extends WatchUi.View {
     }
 
     //! Vibrates and shows the kilometre for a few seconds when one is
-    //! completed (the Apple Watch's alert, #382).
-    private function noteKilometer(meters as Number) as Void {
-        var kilometer = SessionMath.kilometerCrossed(_lastMeters, meters);
+    //! completed (the Apple Watch's alert, #382): the mile on a watch that
+    //! counts the distance in miles.
+    private function noteSplit(meters as Number) as Void {
+        var split = SessionMath.splitCrossed(
+            _lastMeters, meters, DisplayUnits.splitMeters(DisplayUnits.milesForDistance())
+        );
         _lastMeters = meters;
-        if (kilometer == 0) {
+        if (split == 0) {
             return;
         }
-        _alertKilometer = kilometer;
-        _alertUntil = System.getTimer() + $.KILOMETER_ALERT_MS;
+        _alertSplit = split;
+        _alertUntil = System.getTimer() + $.SPLIT_ALERT_MS;
         if (Attention has :vibrate) {
             Attention.vibrate([new Attention.VibeProfile(100, 400)]);
         }

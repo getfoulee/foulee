@@ -14,17 +14,38 @@ module PoolLength {
     //! Any other pool, from the picker.
     const MIN_METERS = 10;
     const MAX_METERS = 100;
+    //! The same range on a watch that counts in yards: 10.06 m to 99.67 m.
+    const MIN_YARDS = 11;
+    const MAX_YARDS = 109;
     //! 25 yards, the one pool not named in metres.
     const YARDS_25 = 22.86;
 
     const KEY_LAST = "poolLength";
 
-    //! « 25 m », « 33 m », « 25 yd ».
-    function label(meters as Float) as String {
+    //! « 25 m », « 33 m », « 25 yd ». The four presets keep the name pools
+    //! go by; any other reads in yards when `yards`, the watch's unit.
+    function label(meters as Float, yards as Boolean) as String {
         if (same(meters, YARDS_25)) {
             return "25 yd";
         }
-        return Math.round(meters).toNumber().format("%d") + " m";
+        if (yards && !isPreset(meters)) {
+            return unitLabel(DisplayUnits.yards(meters), true);
+        }
+        return unitLabel(Math.round(meters).toNumber(), false);
+    }
+
+    //! « 17 m », « 19 yd ».
+    function unitLabel(length as Number, yards as Boolean) as String {
+        return length.format("%d") + (yards ? " yd" : " m");
+    }
+
+    function isPreset(meters as Float) as Boolean {
+        for (var i = 0; i < PRESETS.size(); i += 1) {
+            if (same(PRESETS[i], meters)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     //! The pools the menu offers: `last` first, then the presets in their

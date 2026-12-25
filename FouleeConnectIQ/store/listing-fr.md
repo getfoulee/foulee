@@ -37,7 +37,8 @@ CE QU'ELLE FAIT
   et les cadrans qui les affichent.
 • Lance une séance depuis le poignet : marche, course, randonnée, trail,
   renfo, HIIT, yoga, rameur, elliptique ou tapis. Chrono, distance, allure,
-  fréquence cardiaque, une vibration à chaque kilomètre,
+  fréquence cardiaque, une vibration à chaque kilomètre (ou à chaque mile,
+  selon les unités de ta montre),
   pause, puis « Enregistrer » ou « Supprimer ». La montre l'enregistre
   elle-même et elle part dans Garmin Connect comme tes autres activités.
 • Envoie à ton iPhone, toutes les cinq minutes et seulement quand il est à

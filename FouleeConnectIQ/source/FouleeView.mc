@@ -70,7 +70,7 @@ class FouleeView extends WatchUi.View {
         drawLine(dc, 53, Graphics.FONT_TINY, MetricPalette.MINUTES,
             HomeFormat.minutes(minutes, minutesGoal), HomeFormat.minutes(minutes, 0));
         drawLine(dc, 68, Graphics.FONT_TINY, MetricPalette.DISTANCE,
-            SnapshotFormat.distance(metrics[DailySnapshot.METRIC_DISTANCE_CM]), null);
+            DisplayUnits.distance(metrics[DailySnapshot.METRIC_DISTANCE_CM]), null);
         drawLine(dc, 83, Graphics.FONT_TINY, MetricPalette.CALORIES,
             SnapshotFormat.groupDigits(metrics[DailySnapshot.METRIC_CALORIES], SnapshotFormat.thousandsSeparator())
                 + " " + WatchUi.loadResource($.Rez.Strings.UnitCalories),
