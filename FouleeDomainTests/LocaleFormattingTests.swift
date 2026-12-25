@@ -109,8 +109,6 @@ struct LocaleFormattingTests {
                 == "8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes"
         )
         #expect(plain(spokenDayText(steps: 8_240, minutes: 32, locale: french)) == "8 240 pas, 32 minutes")
-        #expect(spokenGoalText(minutes: 30, locale: french) == "Objectif de 30 minutes")
-        #expect(spokenGoalText(minutes: 30, locale: american) == "Goal: 30 minutes")
     }
 
     @Test("Siri answers where the day stands: streak, steps and minutes against their goals")

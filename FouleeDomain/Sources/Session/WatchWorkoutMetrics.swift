@@ -222,53 +222,10 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     /// No outing comes near it, and the range has to end somewhere.
     public static let clockSpan: TimeInterval = 86_400
 
-    /// « Course · 7'37"/km » — the sport being done and how fast, right now.
-    /// Just « Course » when there is no pace to state (issue #300).
-    ///
-    /// **The pace took the place of this sport's elapsed time**, and only one
-    /// of them fits: three parts on this line wrap on a 40 mm, and the capture
-    /// sentinel said so rather than letting it ship. The elapsed lost, because
-    /// « depuis combien de temps je cours ? » is answered one swipe away on the
-    /// legs page — with a pace per leg besides — while « à quelle allure je
-    /// vais ? » is answered nowhere else at all.
-    ///
-    /// The clock is dropped rather than shown at zero, and the counters below
-    /// it disappear for the same reason: since issue #256 nothing segments the
-    /// session, so there is genuinely nothing to total. « Course · 00:00 » next
-    /// to three zeros reads as a broken counter; « Course » alone reads as what
-    /// it is — the sport, named, with no figures claimed.
-    /// « 5'25"/km ».
-    /// « 24 km/h » for a ride instead (#749).
-    public var recentPace: String? {
-        recentPaceSecondsPerKm.map { pace in
-            switch activity.sport.descriptor.speedDisplay {
-            case .speed: speedText(secondsPerKm: pace)
-            case .per100m: pacePer100mText(secondsPerKm: pace)
-            case .pace, .none: paceText(secondsPerKm: pace, roundedTo: 1)
-            }
-        }
-    }
-
     /// The pace tile's figure, its unit on the label below: « 5'25" »
     /// (#1019).
     public var recentPaceFigure: String? {
         recentPaceSecondsPerKm.map { paceText(secondsPerKm: $0, roundedTo: 1).replacingOccurrences(of: "/km", with: "") }
-    }
-
-    /// `recentPace` as VoiceOver says it.
-    private var spokenRecentPace: String? {
-        recentPaceSecondsPerKm.map { pace in
-            switch activity.sport.descriptor.speedDisplay {
-            case .speed: spokenSpeedText(secondsPerKm: pace)
-            case .per100m: spokenPacePer100mText(secondsPerKm: pace)
-            case .pace, .none: spokenPaceText(secondsPerKm: pace)
-            }
-        }
-    }
-
-    public var activityHeadlineText: String {
-        guard let recentPace else { return activity.label }
-        return "\(activity.label) · \(recentPace)"
     }
 
     /// Whether the current sport's own totals say anything the clock and the
@@ -286,36 +243,6 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     /// a consequence, not the reason — but it is how the defect was found, once
     /// the capture seed stopped photographing a page shorter than the app.
     public var showsActivityBreakdown: Bool { legs.count > 1 && activityTotals != .zero }
-
-    /// One sentence naming the current activity and its running totals, for
-    /// VoiceOver (issue #250).
-    ///
-    /// Six values read out one by one say nothing about which activity they
-    /// belong to, and « quel sport la montre a-t-elle compris ? » is exactly
-    /// the question this block exists to answer — the answer must not be
-    /// available only to people who can see the figure.
-    ///
-    /// Here rather than in the view so it is a pure function of the metrics,
-    /// and so the wording is asserted rather than eyeballed.
-    ///
-    /// In words (issue #600): the live pace the line shows, and durations,
-    /// distances and energy as VoiceOver should say them — « 12:04 » alone
-    /// is read as a time of day, « kcal » letter by letter.
-    public var activitySummaryText: String {
-        var figures: [String] = []
-        if let spokenRecentPace { figures.append(spokenRecentPace) }
-        if showsActivityBreakdown {
-            let totals = activityTotals
-            figures += [
-                spokenDurationText(seconds: totals.elapsed),
-                MetricID.steps.spokenText(Double(totals.steps)),
-                MetricID.distance.spokenText(totals.distanceKm),
-                MetricID.calories.spokenText(Double(totals.activeCalories))
-            ]
-        }
-        guard !figures.isEmpty else { return activity.label }
-        return kitText("\(activity.label) : \(figures.joined(separator: ", "))")
-    }
 }
 
 nonisolated extension WatchWorkoutMetrics {

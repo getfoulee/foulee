@@ -10,7 +10,6 @@ import Observation
 @Observable
 final class TodayStore {
     private(set) var snapshot: TodaySnapshot?
-    private(set) var isLoading = false
     private(set) var lastError: String?
 
     /// Error captured by `runOrTrap` during the current pass. Published into
@@ -226,8 +225,6 @@ final class TodayStore {
         // Clean slate for this pass (a superseded pass may have left its
         // verdict behind); bootstrap seeds its auth error here.
         passError = seedError
-        isLoading = true
-        defer { isLoading = false }
 
         async let metricsTask: HealthMetrics? = runOrTrap(generation: generation) {
             try await healthKit.todayMetrics()

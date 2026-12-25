@@ -24,11 +24,8 @@ struct WatchRideTests {
         #expect(indoor.sportTags == ["indoorCycling"])
     }
 
-    @Test("A ride's live speed reads in km/h, and is not rounded like a pace")
+    @Test("A ride's live speed is not rounded like a pace")
     func speedNotPace() {
-        var metrics = WatchWorkoutMetrics.empty(for: .cycling)
-        metrics.recentPaceSecondsPerKm = 150
-        #expect(metrics.activityHeadlineText == "\(SessionActivity.cycling.label) · 24\u{00A0}km/h")
         #expect(SessionActivity.cycling.quantised(pace: 147) == 147)
         #expect(SessionActivity.running.quantised(pace: 303) == 305)
     }

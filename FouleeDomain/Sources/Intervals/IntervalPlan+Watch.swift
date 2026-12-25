@@ -73,11 +73,11 @@ nonisolated public enum IntervalPlanPreference {
         saved(for: sport, from: store) ?? .standard
     }
 
-    /// The plan kept for `sport`, `nil` when none was started yet or the
-    /// sport cannot run it.
+    /// The plan kept for `sport`, `nil` when none was started yet, the sport
+    /// cannot run it, or a newer build wrote it.
     static func saved(for sport: SportID, from store: SettingsKeyValueStore) -> IntervalPlan? {
         guard let plan = store.decoded(IntervalPlan.self, forKey: key(for: sport)),
-              plan.isAllowed(for: sport.descriptor) else {
+              plan.isReadable, plan.isAllowed(for: sport.descriptor) else {
             return nil
         }
         return plan

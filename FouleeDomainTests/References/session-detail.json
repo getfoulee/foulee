@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "outingID": "6F1B7C0E-3C0B-4E0B-9B43-0C6E3C0A1D31",
+  "legIndex": 1,
+  "start": 788918400,
+  "strength": {
+    "version": 1,
+    "sets": [
+      {
+        "exercise": "bench-press",
+        "reps": 10,
+        "loadKilograms": 42.5,
+        "start": 788918460,
+        "end": 788918500
+      },
+      {
+        "start": 788918590,
+        "end": 788918630
+      }
+    ]
+  },
+  "intervals": [
+    {
+      "kind": "work",
+      "repetition": 1,
+      "start": 788918700,
+      "end": 788918790,
+      "distanceMeters": 400
+    },
+    {
+      "kind": "recovery",
+      "repetition": 1,
+      "start": 788918790,
+      "end": 788918850
+    },
+    {
+      "kind": "coolDown",
+      "start": 788918850,
+      "end": 788919150
+    }
+  ],
+  "exerciseNames": ["custom-1", "Tirage corde"]
+}

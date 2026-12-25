@@ -59,9 +59,9 @@ nonisolated public enum SessionActivity: String, Codable, Sendable, CaseIterable
         }
     }
 
-    /// The recordable sport, `nil` for one Foulée only reads.
+    /// The session of `sport`: same raw value. Every sport of the table is
+    /// recorded today; `nil` is for one that would only be read.
     public init?(sport: SportID) {
-        guard sport.descriptor.isRecordable else { return nil }
         self.init(rawValue: sport.rawValue)
     }
 

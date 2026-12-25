@@ -15,8 +15,8 @@ struct WatchPaceTests {
 
     @Test("A pace is stated to the second, not rounded to the minute")
     func paceKeepsSeconds() {
-        // 457.8 s/km — the seeded run leg.
-        #expect(TimeInterval(380).paceText(overKm: 0.83) == "7'37\"/km")
+        // 457.8 s/km, the seeded run leg, to the nearest second.
+        #expect(TimeInterval(380).paceText(overKm: 0.83) == "7'38\"/km")
     }
 
     /// A leg can be as short as 15 s (`GaitTracking.minimumLegDuration`).

@@ -31,9 +31,7 @@ nonisolated public extension TimeInterval {
     /// stroll says something false.
     func paceText(overKm km: Double) -> String? {
         guard let secondsPerKm = secondsPerKm(overKm: km) else { return nil }
-        let minutes = Int(secondsPerKm) / 60
-        let seconds = Int(secondsPerKm) % 60
-        return String(format: "%d'%02d\"/km", minutes, seconds)
+        return FouleeDomain.paceText(secondsPerKm: secondsPerKm, roundedTo: 1)
     }
 
     /// This duration over `km` as a pace in seconds a kilometre, `nil` where
@@ -64,14 +62,27 @@ nonisolated public extension TimeInterval {
 /// A free function like `litres`, because there is no natural receiver — the
 /// argument is already the answer, only unformatted.
 nonisolated func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval) -> String {
-    let rounded = Int((secondsPerKm / step).rounded() * step)
+    let rounded = paceSeconds(secondsPerKm, roundedTo: step)
     return String(format: "%d'%02d\"/km", rounded / 60, rounded % 60)
+}
+
+/// The whole seconds a pace is stated in: the nearest `step`, a half going
+/// up, so 5'29"5 reads 5'30" and 59"5 rolls to the next minute.
+///
+/// The one rounding of a pace. The written and the spoken forms both go
+/// through it, on the watch and on the iPhone, so the same outing never reads
+/// « 5'29" » on one screen and « 5'30" » on another, and VoiceOver says the
+/// figure that is written.
+nonisolated func paceSeconds(_ seconds: TimeInterval, roundedTo step: TimeInterval = 1) -> Int {
+    guard seconds.isFinite, step > 0 else { return 0 }
+    return max(Int((seconds / step).rounded() * step), 0)
 }
 
 /// A pace as VoiceOver says it: « 5 minutes et 30 secondes par kilomètre ».
 /// « 5'30"/km » is read out symbol by symbol (issue #596).
 nonisolated public func spokenPaceText(secondsPerKm: TimeInterval, locale: Locale = .app) -> String {
-    kitText("\(spokenDurationText(seconds: secondsPerKm, locale: locale)) par kilomètre", locale: locale)
+    let seconds = TimeInterval(paceSeconds(secondsPerKm))
+    return kitText("\(spokenDurationText(seconds: seconds, locale: locale)) par kilomètre", locale: locale)
 }
 
 /// « 95 pas/min » — steps per minute over `elapsed`, or `nil` when the stretch
@@ -176,11 +187,12 @@ nonisolated public extension TimeInterval {
 /// « 2'05"/100 m » from a pace in seconds per kilometre (#752): a swim's,
 /// rounded to `step` seconds a 100 metres.
 nonisolated func pacePer100mText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1) -> String {
-    let rounded = Int((secondsPerKm / 10 / step).rounded() * step)
+    let rounded = paceSeconds(secondsPerKm / 10, roundedTo: step)
     return String(format: "%d'%02d\"/100\u{00A0}m", rounded / 60, rounded % 60)
 }
 
 /// The same pace as VoiceOver says it: « 2 minutes et 5 secondes aux 100 mètres ».
 nonisolated func spokenPacePer100mText(secondsPerKm: TimeInterval, locale: Locale = .app) -> String {
-    kitText("\(spokenDurationText(seconds: secondsPerKm / 10, locale: locale)) aux 100 mètres", locale: locale)
+    let seconds = TimeInterval(paceSeconds(secondsPerKm / 10))
+    return kitText("\(spokenDurationText(seconds: seconds, locale: locale)) aux 100 mètres", locale: locale)
 }

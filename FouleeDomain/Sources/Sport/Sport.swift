@@ -229,9 +229,7 @@ nonisolated public struct SportDescriptor: Sendable {
     /// the outing, one workout per stretch (#265). A hike or a trail is one
     /// sport from start to finish, whatever the pace on the climbs.
     public let followsGaitChanges: Bool
-    /// Whether Foulée records this sport itself, or only reads it from Santé.
-    public let isRecordable: Bool
-    /// Which devices record it, when it is recordable.
+    /// Which devices record it.
     public var devices: Devices = .phoneAndWatch
     /// Kept as resources and resolved on each read, so a label follows the
     /// app's language instead of the one it had when the table was built.

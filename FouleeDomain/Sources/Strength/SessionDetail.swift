@@ -103,9 +103,12 @@ nonisolated public struct SessionDetail: Codable, Equatable, Identifiable, Senda
         self.init(json: Data(text.utf8))
     }
 
+    /// `nil` too when the detail is of this version and its sets are of a
+    /// newer one: the sets are what the detail is kept for.
     private init?(json data: Data) {
         guard let detail = try? JSONDecoder().decode(Self.self, from: data),
-              detail.version <= Self.currentVersion else { return nil }
+              detail.version <= Self.currentVersion,
+              detail.strength?.isReadable ?? true else { return nil }
         self = detail
     }
 }

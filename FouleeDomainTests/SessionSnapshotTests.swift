@@ -102,7 +102,8 @@ struct SessionSnapshotTests {
     /// 600 s over 1,83 km — the seeded sortie, near enough.
     @Test("The average pace divides the outing, not the wait")
     func averagePaceUsesTheOuting() {
-        #expect(snapshot().averagePaceText == "5'27\"/km")
+        // 327.9 s a kilometre, to the nearest second.
+        #expect(snapshot().averagePaceText == "5'28\"/km")
     }
 
     /// The trap this property exists to avoid. The screen's clock advances

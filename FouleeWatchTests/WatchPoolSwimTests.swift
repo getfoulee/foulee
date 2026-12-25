@@ -89,8 +89,6 @@ struct WatchPoolSwimTests {
 
     @Test("An open-water pace reads per 100 m, rounded to 5 seconds")
     func pacePer100m() {
-        var metrics = WatchWorkoutMetrics.empty(for: .openWaterSwimming)
-        metrics.recentPaceSecondsPerKm = SessionActivity.openWaterSwimming.quantised(pace: 1_237)
-        #expect(metrics.recentPace == "2'05\"/100\u{00A0}m")
+        #expect(SessionActivity.openWaterSwimming.quantised(pace: 1_237) == 1_250)
     }
 }

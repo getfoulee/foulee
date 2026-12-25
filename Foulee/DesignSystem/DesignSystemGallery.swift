@@ -16,7 +16,6 @@ struct DesignSystemGallery: View {
                 brand
                 colors
                 typography
-                chips
                 ring
                 goalTracks
                 stats
@@ -73,19 +72,6 @@ struct DesignSystemGallery: View {
                 Text(verbatim: "Body — bouge un peu, chaque jour.").font(FouleeFont.body)
                 Text(verbatim: "Footnote").font(FouleeFont.footnote).foregroundStyle(FouleeColor.secondaryText)
                 Text(verbatim: "1 712").font(FouleeFont.numeric(size: 32))
-            }
-        }
-    }
-
-    private var chips: some View {
-        section("Chips") {
-            HStack(spacing: 8) {
-                Chip(label: "Départ dans 18 min", systemIcon: FouleeIcon.timer,
-                     tint: FouleeColor.accentMid,
-                     fill: FouleeColor.accentMid.opacity(0.16))
-                Chip(label: .verbatim("Terminée"), systemIcon: FouleeIcon.check,
-                     tint: FouleeColor.success,
-                     fill: FouleeColor.success.opacity(0.16))
             }
         }
     }
@@ -182,15 +168,6 @@ struct DesignSystemGallery: View {
 
     private var cards: some View {
         section("Cartes") {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "Encore 12 min")
-                    .font(FouleeFont.largeTitle)
-                    .foregroundStyle(FouleeColor.ink)
-                Text(verbatim: "pour atteindre ton objectif")
-                    .font(FouleeFont.body)
-                    .foregroundStyle(FouleeColor.secondaryText)
-            }
-            .inkCard()
             GlassSection("Cette semaine") {
                 Text(verbatim: "Le contenu de la carte en verre.").font(FouleeFont.body)
             }

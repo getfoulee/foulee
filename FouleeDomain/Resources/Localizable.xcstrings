@@ -1531,16 +1531,6 @@
         }
       }
     },
-    "Objectif de %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goal: %@"
-          }
-        }
-      }
-    },
     "Pas" : {
       "localizations" : {
         "en" : {
@@ -3747,26 +3737,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set %lld"
-          }
-        }
-      }
-    },
-    "%@, série %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, set %lld"
-          }
-        }
-      }
-    },
-    "%@ : %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@"
           }
         }
       }

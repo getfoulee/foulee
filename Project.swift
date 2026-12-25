@@ -151,8 +151,10 @@ let project = Project(
             deploymentTargets: .macOS("15.0"),
             // The instant the phone's suite runs at, shared (#1493).
             sources: ["FouleeDomainTests/**", "FouleeTests/ReferenceNoon.swift"],
-            // Recorded outings the detection is replayed against (#727).
-            resources: ["FouleeDomainTests/Traces/**"],
+            // Recorded outings the detection is replayed against (#727), and
+            // one document per format two builds exchange or one keeps for
+            // good, in a folder of its own so the traces' sweep skips them.
+            resources: ["FouleeDomainTests/Traces/**", .folderReference(path: "FouleeDomainTests/References")],
             dependencies: [
                 .target(name: "FouleeDomain")
             ],

@@ -43,7 +43,6 @@ struct StrengthExerciseTests {
         let added = library.addCustom(named: "  Tirage poitrine prise serrée  ", muscles: [.back])
         let made = try #require(added)
         #expect(made.name == "Tirage poitrine prise serrée")
-        #expect(made.isCustom)
         #expect(made.id.rawValue.hasPrefix("custom-"))
         #expect(library.exercise(made.id) == made)
         #expect(library.exercises(working: .back).first == made)

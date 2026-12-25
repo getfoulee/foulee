@@ -29,32 +29,8 @@ struct WatchActivityWordingTests {
 
     // MARK: - What it reads as
 
-    /// Two legs, because the block only appears on a sortie that has changed
-    /// sport (issue #299) — on one leg it would repeat the clock and the tiles.
-    /// These two tests are about the *wording*, so they set up the state the
-    /// wording is actually shown in.
-    @Test("The spoken summary names the sport before its numbers")
-    func theSummaryNamesTheSport() {
-        var metrics = WatchWorkoutMetrics.empty(for: .running)
-        metrics.legs = [
-            segment(.walking, from: 0, to: 380, id: UUID()),
-            segment(.running, from: 380, to: 1_104, id: UUID())
-        ]
-        metrics.activityTotals = WatchActivityTotals(
-            elapsed: 724,
-            steps: 1_480,
-            distanceMeters: 1_830,
-            activeCalories: 136
-        )
-        // Without the leading word, VoiceOver reads six numbers belonging to
-        // nothing in particular — and « quel sport la montre a compris ? » is
-        // the question this block answers.
-        #expect(
-            plain(metrics.activitySummaryText)
-                == "Course : 12 minutes et 4 secondes, 1 480 pas, 1,8 kilomètre, 136 kilocalories"
-        )
-    }
-
+    /// Two legs, because the counters only appear on a sortie that has changed
+    /// sport (issue #299): on one leg they would repeat the clock and the tiles.
     @Test("The two displayed lines name the sport and its three counters")
     func theDisplayedLinesReadRight() {
         var metrics = WatchWorkoutMetrics.empty(for: .running)
@@ -69,7 +45,6 @@ struct WatchActivityWordingTests {
             activeCalories: 136
         )
         metrics.recentPaceSecondsPerKm = 455
-        #expect(metrics.activityHeadlineText == "Course · 7'35\"/km")
         // The pace tile's figure, its unit on the label (#1019).
         #expect(metrics.recentPaceFigure == "7'35\"")
         // One decimal, not two: this line refreshes with the session, and the
@@ -148,7 +123,7 @@ struct WatchOutingBreakdownTests {
         // « SwiftUI.Image(SwiftUI.ImageProviderBox<…>) », which is what the
         // first capture of this screen actually showed.
         #expect(outing.perSport.first?.text == "Marche · 12:04 · 1,2 km · 9'53\"/km")
-        #expect(outing.perSport.last?.text == "Course · 06:20 · 0,6 km · 10'22\"/km")
+        #expect(outing.perSport.last?.text == "Course · 06:20 · 0,6 km · 10'23\"/km")
     }
 
     /// The pace of a whole stretch is the honest one — the relative error of a
@@ -222,25 +197,17 @@ struct WatchActivityBreakdownTests {
         let outing = metrics([leg(.running, from: 0, to: 1_104, metres: 1_830)])
 
         #expect(outing.showsActivityBreakdown == false)
-        #expect(outing.activityHeadlineText == "Course")
-        #expect(outing.activitySummaryText == "Course")
     }
 
     /// Two legs: the running sport's share is genuinely not the outing's.
     @Test("Once the outing is split, the sport's own share appears")
     func twoLegsEarnTheBreakdown() {
-        var outing = metrics([
+        let outing = metrics([
             leg(.walking, from: 0, to: 724, metres: 1_000),
             leg(.running, from: 724, to: 1_104, metres: 830)
         ])
 
         #expect(outing.showsActivityBreakdown)
-        outing.recentPaceSecondsPerKm = 455
-        #expect(outing.activityHeadlineText == "Course · 7'35\"/km")
-        #expect(
-            plain(outing.activitySummaryText)?
-                .hasPrefix("Course : 7 minutes et 35 secondes par kilomètre, 6 minutes et 20 secondes") == true
-        )
     }
 
     /// A leg with nothing measured in it yet says nothing either — the guard is
@@ -254,6 +221,5 @@ struct WatchActivityBreakdownTests {
         outing.activityTotals = .zero
 
         #expect(outing.showsActivityBreakdown == false)
-        #expect(outing.activityHeadlineText == "Course")
     }
 }

@@ -49,10 +49,6 @@ nonisolated public struct RoutinePlan: Codable, Equatable, Sendable {
         planned.indices.contains(index) ? planned[index] : nil
     }
 
-    public var isDone: Bool {
-        current == nil
-    }
-
     /// The set just done: on to the next. Public for the tests.
     public mutating func advance() {
         index = min(index + 1, planned.count)

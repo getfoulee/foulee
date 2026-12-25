@@ -31,11 +31,6 @@ nonisolated public extension WatchBook {
               book.version <= Self.currentVersion else { return nil }
         self = book
     }
-
-    /// Whether a context carries a book.
-    static func isTransfer(_ userInfo: [String: Any]) -> Bool {
-        userInfo[transferKey] != nil
-    }
 }
 
 /// A book that is a list the iPhone edits: routines, gyms.
