@@ -177,6 +177,11 @@ jobs:
       - name: Check the Info.plist strings
         run: tools/check_infoplist_strings.py
 
+      # English is a language the app ships in full (#1667): a key left
+      # without a translated English value shows its French.
+      - name: Check the string catalogs
+        run: tools/check_string_catalogs.py
+
   store:
     # The App Store listing in fastlane/metadata (issue #581), and the release
     # notes the Fastfile reads from docs/releases (issue #622): every field

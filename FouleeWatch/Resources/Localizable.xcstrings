@@ -410,6 +410,16 @@
         }
       }
     },
+    "Ensuite : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@"
+          }
+        }
+      }
+    },
     "Fréquence cardiaque des trois dernières minutes" : {
       "localizations" : {
         "en" : {
@@ -446,6 +456,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Returns to your watch's home screen"
+          }
+        }
+      }
+    },
+    "Récupération : %lld battements de moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery: %lld beats lower"
           }
         }
       }

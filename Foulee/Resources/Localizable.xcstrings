@@ -986,6 +986,16 @@
         }
       }
     },
+    "Aucune trace reçue pour l'instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trace received yet."
+          }
+        }
+      }
+    },
     "Autoriser les rappels" : {
       "localizations" : {
         "en" : {
@@ -1126,6 +1136,16 @@
         }
       }
     },
+    "Enregistrer les sorties" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record outings"
+          }
+        }
+      }
+    },
     "Feu rouge" : {
       "localizations" : {
         "en" : {
@@ -1172,6 +1192,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foulée's icon on your Home Screen. Your watch keeps the first one."
+          }
+        }
+      }
+    },
+    "La montre garde ses capteurs pendant chaque sortie et envoie la trace ici. Sept appuis sur la version pour arrêter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch keeps its sensors during each outing and sends the trace here. Tap the version seven times to stop."
           }
         }
       }
@@ -1276,6 +1306,16 @@
         }
       }
     },
+    "Partager la trace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the trace"
+          }
+        }
+      }
+    },
     "pas encore autorisés" : {
       "localizations" : {
         "en" : {
@@ -1292,6 +1332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Track"
+          }
+        }
+      }
+    },
+    "Podomètre, mouvement, altitude et GPS de la montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch's pedometer, motion, altitude and GPS"
           }
         }
       }
@@ -1386,6 +1436,16 @@
         }
       }
     },
+    "Supprimer les traces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the traces"
+          }
+        }
+      }
+    },
     "Ta séance est déjà en pause." : {
       "localizations" : {
         "en" : {
@@ -1432,6 +1492,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your sessions"
+          }
+        }
+      }
+    },
+    "Traces de détection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detection traces"
           }
         }
       }
