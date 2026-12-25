@@ -27,4 +27,22 @@ nonisolated extension SessionActivity {
         guard let sport = SportID(hkActivityType) else { return nil }
         self.init(sport: sport)
     }
+
+    /// The sport a configuration asks for, as the iPhone built it to start
+    /// the watch (#283, #1685).
+    ///
+    /// Several sports share a HealthKit type: the two swims, the three runs,
+    /// the two rides. The configuration tells the swims apart by where they
+    /// happen, and the others by indoors or outdoors; a trail, a run like
+    /// any other for HealthKit, still arrives as a run.
+    public init?(_ configuration: HKWorkoutConfiguration) {
+        let sharing = SportID.allCases.filter { $0.hkActivityType == configuration.activityType }
+        let sport: SportID? = if configuration.activityType == .swimming {
+            sharing.first { $0.descriptor.countsPoolLengths == (configuration.swimmingLocationType != .openWater) }
+        } else {
+            sharing.first { ($0.descriptor.location == .indoor) == (configuration.locationType == .indoor) }
+        }
+        guard let sport = sport ?? sharing.first else { return nil }
+        self.init(sport: sport)
+    }
 }

@@ -16,6 +16,15 @@ struct SportChoiceTests {
     private static let earlier = Date(timeIntervalSince1970: 1_800_000_000)
     private static let later = earlier.addingTimeInterval(3_600)
 
+    @Test("The sports only the watch records are the ones the iPhone leaves out")
+    func watchOnly() {
+        #expect(SportChoice.watchOnly == [
+            .indoorCycling, .poolSwimming, .openWaterSwimming, .triathlon, .downhillSkiing, .crossCountrySkiing, .snowboarding
+        ])
+        #expect(Set(SportChoice.watchOnly).isDisjoint(with: SportChoice.recordable(on: .phone)))
+        #expect(Set(SportChoice.recordable(on: .phone) + SportChoice.watchOnly) == Set(SportChoice.recordable(on: .watch)))
+    }
+
     @Test("The last sport wins over the favourites")
     func lastSportWins() {
         let last = LastSport(sport: .running, startedAt: Self.earlier)

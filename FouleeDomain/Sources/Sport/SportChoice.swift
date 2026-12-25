@@ -60,6 +60,12 @@ nonisolated public enum SportChoice {
         SessionActivity.allCases.filter { device == .watch || $0.sport.descriptor.devices == .phoneAndWatch }
     }
 
+    /// The sports only the watch records, in the catalogue's order: what the
+    /// iPhone's « Quel sport ? » offers to start on the wrist (#1685).
+    public static var watchOnly: [SessionActivity] {
+        SessionActivity.allCases.filter { $0.sport.descriptor.devices == .watchOnly }
+    }
+
     /// The sport « Démarrer » starts: the last one, when `device` can still
     /// record it, or else the first favourite it records, or else walking,
     /// the app's original sport.
