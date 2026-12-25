@@ -16,12 +16,15 @@ nonisolated struct StartCapsuleRule: Equatable {
     /// where the hero's button is measured.
     static let page = "today.page"
 
-    /// Whether a button that ends at `bottom` in the page has gone past the
-    /// top of what the scroll view shows, `scrolled` points from the page's
-    /// start. A button not laid out yet is not away.
-    static func isAway(bottom: CGFloat?, scrolled: CGFloat) -> Bool {
-        guard let bottom else { return false }
-        return scrolled > bottom
+    /// Whether a button that starts at `top` in the page has begun to leave:
+    /// the page, `scrolled` points from its start, has taken the button's top
+    /// under the status bar. Measured on the owner's iPhone (#1662): at the
+    /// end of his page the button's last points still showed under the top
+    /// of the screen, out of reach, and waiting for the whole button to pass
+    /// never brought the capsule. A button not laid out yet is not away.
+    static func isAway(top: CGFloat?, scrolled: CGFloat) -> Bool {
+        guard let top else { return false }
+        return scrolled > top
     }
 
     private var reportedVisible = true
@@ -44,13 +47,14 @@ nonisolated struct StartCapsuleRule: Equatable {
 
 extension View {
     /// On the home's scroll view: tells `rule` when the page stops, and when
-    /// it has scrolled past a button that ends at `heroBottom` in the page.
-    func startCapsule(_ rule: Binding<StartCapsuleRule>, heroBottom: CGFloat?) -> some View {
+    /// it has scrolled past the top of a button that starts at `heroTop` in
+    /// the page.
+    func startCapsule(_ rule: Binding<StartCapsuleRule>, heroTop: CGFloat?) -> some View {
         onScrollPhaseChange { _, phase in
             rule.wrappedValue.pageChanged(atRest: phase == .idle)
         }
         .onScrollGeometryChange(for: Bool.self) { page in
-            StartCapsuleRule.isAway(bottom: heroBottom, scrolled: page.contentOffset.y + page.contentInsets.top)
+            StartCapsuleRule.isAway(top: heroTop, scrolled: page.contentOffset.y + page.contentInsets.top)
         } action: { _, away in
             rule.wrappedValue.heroChanged(visible: !away)
         }
