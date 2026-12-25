@@ -46,8 +46,10 @@ extension WatchWorkoutStore {
         detection.stop()
         climb.setPaused(true)
         // The dropped change was on screen already: the screen goes back to
-        // the sport the leg records, the one Santé receives (#1553).
-        gait.pause(recording: leg.activity)
+        // the sport the leg records, the one Santé receives (#1553). A
+        // triathlon's leg records the whole race: its screen keeps the
+        // discipline of the stage.
+        gait.pause(recording: triathlon == nil ? leg.activity : gait.shown)
         refreshActivityTotals(at: now)
         Task { await mirrorSwitch() }
     }

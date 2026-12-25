@@ -84,6 +84,28 @@ struct WatchTriathlonTests {
         #expect(!store.isPaused, "the transition does not")
     }
 
+    @Test("A pause and its resume keep the stage's discipline on screen")
+    func pauseKeepsTheDiscipline() async throws {
+        let (stub, store) = await triathlon()
+        store.advanceTriathlon()
+        store.advanceTriathlon()
+        stub.clock.advance(by: AutoPauseRule.stopDelay)
+        store.checkAutoPause(at: stub.clock.now)
+        try #require(store.isPaused)
+        #expect(try #require(shown(store)).activity == .cycling, "paused at a red light")
+
+        store.resume()
+        try #require(!store.isPaused)
+        #expect(try #require(shown(store)).activity == .cycling, "resumed")
+
+        store.advanceTriathlon()
+        store.pause()
+        try #require(store.isPaused)
+        #expect(try #require(shown(store)).activity == .cycling, "a transition keeps the discipline it follows")
+        store.resume()
+        #expect(try #require(shown(store)).activity == .cycling)
+    }
+
     @Test("A triathlon picked up after a relaunch finds its stage without beginning it again")
     func recovery() async throws {
         let stub = WorkoutHealthKitStub()
