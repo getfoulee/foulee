@@ -2,8 +2,8 @@ import FouleeDesignSystem
 import SwiftUI
 
 /// Affichage: how Foulée looks, and what it shows to others. The theme,
-/// applied to every screen and sheet, then the route on a shared picture and
-/// the figures on the Lock Screen.
+/// applied to every screen and sheet, the Home Screen icon, then the route on
+/// a shared picture and the figures on the Lock Screen.
 struct SettingsDisplayPage: View {
     @Bindable var preferences: UserPreferences
 
@@ -15,6 +15,9 @@ struct SettingsDisplayPage: View {
                 }
             }
             .pickerStyle(.segmented)
+        }
+        GlassSection("Icône", footer: "L'icône de Foulée sur ton écran d'accueil. Ta montre garde la première.") {
+            AppIconPicker()
         }
         GlassSection(
             "Parcours partagé",

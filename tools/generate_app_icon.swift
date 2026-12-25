@@ -8,6 +8,8 @@
 // Outputs:
 //   Foulee/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 //   FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+//   Foulee/Resources/Assets.xcassets/AppIcon-<Theme>.appiconset (the icons to choose from, #1663)
+//   Foulee/Resources/Assets.xcassets/AppIconPreview<Theme>.imageset
 //   Foulee/Resources/Assets.xcassets/FouleeMark.imageset
 //   Foulee/Resources/Assets.xcassets/FouleeMarkOnInk.imageset
 //
@@ -55,16 +57,34 @@ struct Fills {
     static let onIvory = Fills(sun: "#FFAD1F", shoe: "#FF6036", wave: "#805CCE")
 }
 
-/// Encre, the icon's background.
-let ink = "#241731"
+/// An icon the user can choose (#1663): the symbol on a ground, in the
+/// colours of the supplied collection. `AppIconTheme` in the app lists the
+/// same names.
+struct IconTheme {
+    var name: String
+    var ground: String
+    var fills: Fills
+
+    /// The first is the app's icon, and the watch's; the others are the
+    /// iPhone's alternate icons.
+    static let all = [
+        IconTheme(name: "Encre", ground: "#241731", fills: .onInk),
+        IconTheme(name: "Ivoire", ground: "#FFFCF6", fills: Fills(sun: "#FFAC14", shoe: "#F95229", wave: "#7759C4")),
+        IconTheme(name: "Calanque", ground: "#0D3C4B", fills: Fills(sun: "#FFBB50", shoe: "#6AE0CD", wave: "#FCF9EB")),
+        IconTheme(name: "Lavande", ground: "#C5AFFF", fills: Fills(sun: "#FFF4BD", shoe: "#241731", wave: "#7051B3")),
+        IconTheme(name: "Piste", ground: "#FF6036", fills: Fills(sun: "#FFE67B", shoe: "#FBF7F0", wave: "#241731")),
+        IconTheme(name: "Soleil", ground: "#FFE67B", fills: Fills(sun: "#F95630", shoe: "#241731", wave: "#F95630"))
+    ]
+}
 
 /// The symbol centred on a full-bleed square: the system rounds the corners,
 /// and the watch cuts a circle the symbol stays inside.
-func iconSVG() -> String {
+func iconSVG(_ theme: IconTheme) -> String {
     [
         #"<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">"#,
-        #"<rect width="1254" height="1254" fill="\#(ink)"/>"#,
-        #"<g transform="translate(5.016 -5.016)">\#(Symbol.shapes(.onInk))</g></svg>"#
+        #"<rect width="1254" height="1254" fill="\#(theme.ground)"/>"#,
+        #"<g transform="translate(5.016 -5.016)">\#(Symbol.shapes(theme.fills))</g></svg>"#,
+        "\n"
     ].joined()
 }
 
@@ -82,8 +102,8 @@ func markSVG(_ fills: Fills) -> String {
 let canvasSize = 1024
 
 /// The icon as an opaque PNG: App Store Connect refuses an alpha channel.
-func iconPNG() -> Data {
-    guard let image = NSImage(data: Data(iconSVG().utf8)) else {
+func iconPNG(_ theme: IconTheme) -> Data {
+    guard let image = NSImage(data: Data(iconSVG(theme).utf8)) else {
         fatalError("The icon's SVG did not load")
     }
     guard
@@ -131,6 +151,15 @@ func imageSetContents(light: String, dark: String?) throws -> Data {
     return try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]) + Data("\n".utf8)
 }
 
+/// An icon set of one 1024 px image, from which Xcode derives every size.
+func iconSetContents(filename: String) throws -> Data {
+    let contents: [String: Any] = [
+        "images": [["filename": filename, "idiom": "universal", "platform": "ios", "size": "1024x1024"]],
+        "info": ["author": "xcode", "version": 1]
+    ]
+    return try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]) + Data("\n".utf8)
+}
+
 func write(_ data: Data, to relative: String) throws {
     let url = URL(fileURLWithPath: relative)
     try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -140,11 +169,23 @@ func write(_ data: Data, to relative: String) throws {
 
 // MARK: - Outputs
 
-let icon = iconPNG()
-try write(icon, to: "Foulee/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-try write(icon, to: "FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-
 let assets = "Foulee/Resources/Assets.xcassets"
+for (index, theme) in IconTheme.all.enumerated() {
+    let icon = iconPNG(theme)
+    if index == 0 {
+        try write(icon, to: "\(assets)/AppIcon.appiconset/AppIcon.png")
+        try write(icon, to: "FouleeWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+    } else {
+        let name = "AppIcon-\(theme.name)"
+        try write(icon, to: "\(assets)/\(name).appiconset/\(name).png")
+        try write(iconSetContents(filename: "\(name).png"), to: "\(assets)/\(name).appiconset/Contents.json")
+    }
+    // What the settings draw: the icon as a vector, its corners rounded there.
+    let preview = "AppIconPreview\(theme.name)"
+    try write(Data(iconSVG(theme).utf8), to: "\(assets)/\(preview).imageset/\(preview).svg")
+    try write(imageSetContents(light: "\(preview).svg", dark: nil), to: "\(assets)/\(preview).imageset/Contents.json")
+}
+
 try write(Data(markSVG(.onIvory).utf8), to: "\(assets)/FouleeMark.imageset/FouleeMark.svg")
 try write(Data(markSVG(.onInk).utf8), to: "\(assets)/FouleeMark.imageset/FouleeMark-dark.svg")
 try write(

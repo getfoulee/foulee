@@ -996,6 +996,16 @@
         }
       }
     },
+    "Calanque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calanque"
+          }
+        }
+      }
+    },
     "Elles ne seront pas enregistrées." : {
       "localizations" : {
         "en" : {
@@ -1096,6 +1106,16 @@
         }
       }
     },
+    "Encre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ink"
+          }
+        }
+      }
+    },
     "Enregistrement…" : {
       "localizations" : {
         "en" : {
@@ -1122,6 +1142,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak GPS"
+          }
+        }
+      }
+    },
+    "Icône" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        }
+      }
+    },
+    "Ivoire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ivory"
+          }
+        }
+      }
+    },
+    "L'icône de Foulée sur ton écran d'accueil. Ta montre garde la première." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foulée's icon on your Home Screen. Your watch keeps the first one."
+          }
+        }
+      }
+    },
+    "Lavande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavender"
           }
         }
       }
@@ -1226,6 +1286,16 @@
         }
       }
     },
+    "Piste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track"
+          }
+        }
+      }
+    },
     "Rappel à %@" : {
       "localizations" : {
         "en" : {
@@ -1302,6 +1372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak GPS signal"
+          }
+        }
+      }
+    },
+    "Soleil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sun"
           }
         }
       }
