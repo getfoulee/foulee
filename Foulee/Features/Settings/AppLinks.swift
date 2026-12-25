@@ -13,8 +13,10 @@ nonisolated enum AppLinks {
     static let privacyPolicy = page(.privacyPolicy)
     static let support = page(.support)
     static let garminFAQ = page(.garminFAQ)
-    /// The Bilan, as a universal link: French only, the site has no English
-    /// copy of its fallback pages.
+    /// The Bilan, as a universal link. French only for now: the site has no
+    /// `/en/bilan` page and does not claim that path for the app, so an
+    /// English link would open on a missing page. `destination(of:)` already
+    /// reads the English path, for the day the site has it.
     static let bilan = link("\(website)/bilan")
     static let reportIssue = link("\(repository)/issues/new")
     static let sourceCode = link(repository)
@@ -72,7 +74,7 @@ nonisolated enum AppLinks {
             if path.count > 1, path.hasSuffix("/") { path.removeLast() }
             switch path {
             case "/ouvrir": return .home
-            case "/bilan": return .weekRecap
+            case "/bilan", "/en/bilan": return .weekRecap
             case "/hydratation": return .hydration
             default: return nil
             }

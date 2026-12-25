@@ -132,12 +132,15 @@ struct StatWidget: Widget {
 /// The rings of both goals, or the one figure picked.
 struct StatWidgetView: View {
     let entry: StatEntry
+    /// The locale the figures are written in: the app's, a picture's own in
+    /// the snapshot tests. The distance's unit is its system's.
+    var locale: Locale = .app
 
     var body: some View {
         if let day = entry.day {
             TodayProgressView(entry: day)
         } else if let metric = entry.metric.metricID {
-            StatFigureView(entry: entry, metric: metric).onWidgetNight()
+            StatFigureView(entry: entry, metric: metric, locale: locale).onWidgetNight()
         }
     }
 }
@@ -148,6 +151,8 @@ private struct StatFigureView: View {
     private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: StatEntry
     let metric: MetricID
+    let locale: Locale
+    private var distanceUnit: DistanceUnit { UnitSystem(locale: locale).distance }
 
     var body: some View {
         content.widgetSummary(summaryLabel, value: spokenValue, measuredAt: showsStamp ? entry.measuredAt : nil)
@@ -255,7 +260,7 @@ private struct StatFigureView: View {
         switch metric {
         case .steps: "\(valueText) pas"
         case .minutes: "\(valueText) min"
-        case .distance: "\(valueText) \(metric.unit)"
+        case .distance: "\(valueText) \(distanceUnit.symbol)"
         case .calories: "\(valueText) kcal"
         }
     }
@@ -264,15 +269,15 @@ private struct StatFigureView: View {
         switch metric {
         case .steps: "pas aujourd'hui"
         case .minutes: "min d'activité"
-        case .distance: UnitSystem.current.distance == .miles ? "miles" : "kilomètres"
+        case .distance: distanceUnit == .miles ? "miles" : "kilomètres"
         case .calories: "calories"
         }
     }
 
     private var tint: Color { metric.brightTint }
 
-    private var valueText: String { metric.formatted(entry.value) }
-    private var goalText: String { metric.formatted(entry.goal) }
+    private var valueText: String { metric.formatted(entry.value, locale: locale) }
+    private var goalText: String { metric.formatted(entry.goal, locale: locale) }
     /// Shorter form for the tight Lock Screen circle (e.g. `4,2k`).
-    private var compactValue: String { metric.compactText(entry.value) }
+    private var compactValue: String { metric.compactText(entry.value, locale: locale) }
 }

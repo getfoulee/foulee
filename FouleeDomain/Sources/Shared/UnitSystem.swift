@@ -13,7 +13,7 @@ nonisolated public enum UnitSystem: Sendable, CaseIterable {
 
     /// The system `Locale.measurementSystem` gives for `locale`: its
     /// region's.
-    init(locale: Locale) {
+    public init(locale: Locale) {
         switch locale.measurementSystem {
         case .us: self = .us
         case .uk: self = .uk

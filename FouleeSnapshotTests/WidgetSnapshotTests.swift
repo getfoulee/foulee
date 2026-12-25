@@ -37,7 +37,13 @@ struct WidgetSnapshotTests {
         }
     }
 
-    private func check(_ view: some View, _ name: String, _ family: WidgetFamily, look: Snapshot.Look) throws {
+    private func check(
+        _ view: some View,
+        _ name: String,
+        _ family: WidgetFamily,
+        look: Snapshot.Look,
+        locale: Locale = Snapshot.french
+    ) throws {
         let size = Self.size(of: family)
         // The Home Screen's container is the night gradient; the Lock
         // Screen draws its accessories over the wallpaper, black here.
@@ -46,7 +52,9 @@ struct WidgetSnapshotTests {
             .environment(\.drawnWidgetFamily, family)
             .frame(width: size.width, height: size.height)
             .background(background)
-        try Snapshot.check(drawn, named: "\(name)-\(family.snapshotName)", size: size, look: family.isAccessory ? .dark : look)
+        try Snapshot.check(
+            drawn, named: "\(name)-\(family.snapshotName)", size: size, look: family.isAccessory ? .dark : look, locale: locale
+        )
     }
 
     @Test("Statistique, steps against their goal", arguments: Snapshot.Look.all)
@@ -90,6 +98,21 @@ struct WidgetSnapshotTests {
     func hydration(_ look: Snapshot.Look) throws {
         let entry = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)
         try check(HydrationWidgetView(entry: entry), "hydration", .systemSmall, look: look)
+    }
+
+    /// The two figures a widget writes with a unit, in a region that counts
+    /// in miles and fluid ounces (#1676): 4.2 km is 2.6 mi, 900 ml of 2 L is
+    /// 30 of 68 fl oz. On the Lock Screen's line, which holds the figure and
+    /// its unit and no other word: the pictures are drawn in the test host,
+    /// which has the app's English and not the widgets', so a sentence of
+    /// theirs would stay French beside American figures.
+    @Test("Statistique and Hydratation in an American region")
+    func americanUnits() throws {
+        let american = Snapshot.american
+        let distance = StatEntry(date: day, metric: .distance, value: 4.2, goal: 0, measuredAt: measuredAt)
+        try check(StatWidgetView(entry: distance, locale: american), "stat-distance-us", .accessoryInline, look: .dark, locale: american)
+        let water = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)
+        try check(HydrationWidgetView(entry: water, locale: american), "hydration-us", .accessoryInline, look: .dark, locale: american)
     }
 
     @Test("Ta journée, minutes left before the slot", arguments: Snapshot.Look.all)

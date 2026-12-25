@@ -53,6 +53,11 @@ nonisolated enum Snapshot {
         }
     }
 
+    /// The locale every picture is drawn in, unless it names another: the
+    /// few `en_US` ones show a figure in the units of that region (#1676).
+    static let french = Locale(identifier: "fr_FR")
+    static let american = Locale(identifier: "en_US")
+
     /// Fixed whatever the simulator's screen, so a reference does not depend
     /// on the device model the run picked.
     static let scale: CGFloat = 2
@@ -112,10 +117,13 @@ nonisolated enum Snapshot {
         named name: String,
         size: CGSize,
         look: Look = .light,
+        locale: Locale = french,
         testFile: String = #filePath,
         sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
-        var image = try #require(render(view, size: size, look: look), "The view could not be drawn", sourceLocation: sourceLocation)
+        var image = try #require(
+            render(view, size: size, look: look, locale: locale), "The view could not be drawn", sourceLocation: sourceLocation
+        )
         let file = "\(name)-\(look.suffix).png"
         let reference = directory(for: testFile).appending(path: file)
         guard !isRecording, let expected = load(reference) else {
@@ -127,7 +135,7 @@ nonisolated enum Snapshot {
         // first boot, a first picture can come back incomplete.
         var comparison = try #require(Comparison(expected: expected, actual: image), sourceLocation: sourceLocation)
         for _ in 0..<redraws where !comparison.matches {
-            guard let redrawn = render(view, size: size, look: look),
+            guard let redrawn = render(view, size: size, look: look, locale: locale),
                   let again = Comparison(expected: expected, actual: redrawn) else { continue }
             (image, comparison) = (redrawn, again)
         }
@@ -152,7 +160,7 @@ nonisolated enum Snapshot {
     /// while the picture attached a few seconds later matched its reference.
     /// A picture read back empty is drawn again after a pause instead.
     @MainActor
-    static func render(_ view: some View, size: CGSize, look: Look) -> CGImage? {
+    static func render(_ view: some View, size: CGSize, look: Look, locale: Locale = french) -> CGImage? {
         #if os(iOS)
         _ = fontsRegistered
         #endif
@@ -161,7 +169,7 @@ nonisolated enum Snapshot {
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, look.colorScheme)
                 .environment(\.dynamicTypeSize, look.dynamicType)
-                .environment(\.locale, Locale(identifier: "fr_FR"))
+                .environment(\.locale, locale)
         )
         renderer.scale = scale
         renderer.proposedSize = ProposedViewSize(size)

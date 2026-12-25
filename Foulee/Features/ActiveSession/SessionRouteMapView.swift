@@ -90,7 +90,9 @@ struct SessionRouteMap: View {
         Map(position: $position) {
             RouteLine(strokes: strokes, startLabel: String(localized: "Départ"), changes: changes)
             if let last = strokes.last?.coordinates.last {
-                Annotation("Position", coordinate: last) {
+                // Looked up here: given as a literal, the title reached an
+                // English map as « Position ».
+                Annotation(String(localized: "Position"), coordinate: last) {
                     // Neutral glyph (#222): the map is drawn from a route, and
                     // nothing here knows whether it was walked or run.
                     Image(systemName: FouleeIcon.mixedCardio)
