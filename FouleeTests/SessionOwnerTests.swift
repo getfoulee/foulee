@@ -163,7 +163,7 @@ struct SessionOwnerTests {
                 let paused = await owner.setPaused(true) != nil
                 answers.set([stopped, paused])
             }
-            await clock.advance(until: !answers.value.isEmpty)
+            await clock.advance(by: SessionOwner.recoveryDeadline, until: !answers.value.isEmpty)
 
             // No outing was taken back in time: both are refused.
             #expect(answers.value == [false, false])

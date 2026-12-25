@@ -64,7 +64,7 @@ struct ActiveSessionStoreDeadlineTests {
         }
         try await withOuting(doubles) { store, clock in
             let stop = Task { await store.stop() }
-            await clock.advance(until: store.state.finishedSession != nil)
+            await clock.advance(by: ActiveSessionStore.saveDeadline, until: store.state.finishedSession != nil)
             await stop.value
 
             let recorded = try #require(store.state.finishedSession)
@@ -81,7 +81,7 @@ struct ActiveSessionStoreDeadlineTests {
         doubles.session.finish = { _ in await never() }
         try await withOuting(doubles) { store, clock in
             let stop = Task { await store.stop() }
-            await clock.advance(until: !doubles.saved.value.isEmpty)
+            await clock.advance(by: ActiveSessionStore.saveDeadline, until: !doubles.saved.value.isEmpty)
             await stop.value
 
             let recorded = try #require(store.state.finishedSession)
@@ -103,7 +103,7 @@ struct ActiveSessionStoreDeadlineTests {
                 await pause.value
                 paused.set(true)
             }
-            await clock.advance(until: paused.value)
+            await clock.advance(by: ActiveSessionStore.saveDeadline, until: paused.value)
             _ = try #require(store.state.pausedSession)
 
             await store.stop()
@@ -132,7 +132,7 @@ struct ActiveSessionStoreDeadlineTests {
                 await store.stop()
                 stopped.set(true)
             }
-            await clock.advance(until: stopped.value)
+            await clock.advance(by: ActiveSessionStore.saveDeadline, until: stopped.value)
 
             let recorded = try #require(store.state.finishedSession)
             let failure = try #require(store.lastError)
@@ -179,13 +179,18 @@ nonisolated func never<T>() async -> T {
 }
 
 extension TestClock where Duration == Swift.Duration {
-    /// Moves the clock a second at a time until `done`: a deadline is a sleep
+    /// Moves the clock a `step` at a time until `done`: a deadline is a sleep
     /// taken on another task, which a single jump could run past before it
-    /// starts. Gives up after a day of seconds, so a wait no deadline ends
+    /// starts. Gives up after an hour of steps, so a wait no deadline ends
     /// fails the test's expectations instead of hanging it.
-    func advance(until done: @autoclosure () -> Bool) async {
-        for _ in 0..<86_400 where !done() {
-            await advance(by: .seconds(1))
+    ///
+    /// Each step yields many times to let the other tasks run, which costs
+    /// seconds on a busy CI runner (#1660): a test that waits on deadlines
+    /// steps by a whole deadline, and only one that watches the ticker steps
+    /// by its second.
+    func advance(by step: Duration = .seconds(1), until done: @autoclosure () -> Bool) async {
+        for _ in 0..<3_600 where !done() {
+            await advance(by: step)
         }
     }
 }
