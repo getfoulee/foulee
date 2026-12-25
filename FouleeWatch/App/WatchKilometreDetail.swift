@@ -13,7 +13,7 @@ struct WatchKilometreDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("Kilomètre \(split.kilometre)")
+            Text(split.title)
                 .sectionEyebrow(wristSize: captionSize, tint: MetricPalette.distance)
             HStack(alignment: .firstTextBaseline) {
                 Text(split.duration.walkClockText)
@@ -57,7 +57,7 @@ struct WatchKilometreDetail: View {
         HStack {
             ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                 if index > 0 { Spacer(minLength: 4) }
-                Text(part.shareText)
+                Text(part.shareText(in: split.units))
                     .foregroundStyle(part.activity.tint)
             }
         }
@@ -71,6 +71,7 @@ struct WatchKilometreDetail: View {
     /// before its parts were kept.
     private var parts: [KilometreSplit.Part] {
         if !split.parts.isEmpty { return split.parts }
-        return split.activity.map { [KilometreSplit.Part(activity: $0, meters: 1_000, duration: split.duration)] } ?? []
+        let length = split.units.distance.meters
+        return split.activity.map { [KilometreSplit.Part(activity: $0, meters: length, duration: split.duration)] } ?? []
     }
 }

@@ -34,10 +34,14 @@ struct SettingsWatchPage: View {
             )
             Divider()
             // Said aloud on the watch, off by default: each kilometre (#1051),
-            // the pause, the resume and each interval step (#1143).
+            // or each mile where the region counts in miles (#1672), the
+            // pause, the resume and each interval step (#1143).
             SettingsToggle(
-                "Annoncer les kilomètres et les étapes",
-                detail: "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles.",
+                "Annoncer les \(UnitSystem.current.distance.pluralName()) et les étapes",
+                detail: """
+                Dans tes écouteurs, ta montre dit ton temps à chaque \(UnitSystem.current.distance.singularName()), \
+                la pause, la reprise et tes étapes d'intervalles.
+                """,
                 isOn: $preferences.announcesKilometres
             )
             // Only with a watch WorkoutKit can send it to (#1029).

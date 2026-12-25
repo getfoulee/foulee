@@ -1,10 +1,15 @@
 import Foundation
 
-/// One kilometre of an outing, and what it cost (issue #301).
+/// One kilometre of an outing, and what it cost (issue #301); one mile where
+/// the region counts in miles (#1672). The name says kilometre, the length
+/// is `units.distance.meters`.
 nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
     /// 1 for the first kilometre, 2 for the second — the boundary that was
     /// crossed, not an index.
     public var kilometre: Int
+    /// The system the outing was cut in: a split is one of its distance
+    /// unit, a kilometre or a mile.
+    public var units: UnitSystem = .metric
     /// This kilometre's own time. What « temps intermédiaire » means.
     public var duration: TimeInterval
     /// The steps taken over this kilometre, interpolated at both ends like its
@@ -34,20 +39,24 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
             meters > 0 ? duration / meters * 1_000 : nil
         }
 
-        /// « 520 m · 5'32" » under the kilometre's bar (#1180); the metres
-        /// alone when the stretch is too short for a pace.
-        public var shareText: String {
-            let distance = "\(Int(meters.rounded())) m"
-            // A share of a kilometre, in metres: its pace is per kilometre.
+        /// « 520 m · 5'32" » under the kilometre's bar (#1180), « 0.32 mi ·
+        /// 8'54" » under a mile's; the distance alone when the stretch is
+        /// too short for a pace.
+        public func shareText(in units: UnitSystem) -> String {
+            let distance = switch units.distance {
+            case .kilometres: "\(Int(meters.rounded())) m"
+            case .miles: distanceText(km: meters / 1_000, units: units)
+            }
             guard let pace = duration.secondsPerKm(overKm: meters / 1_000) else { return distance }
-            return "\(distance) · \(paceFigure(secondsPerKm: pace, units: .metric))"
+            return "\(distance) · \(paceFigure(secondsPerKm: pace, units: units))"
         }
 
-        /// `parts` scaled to fill their kilometre exactly (#1357): 1 000 m
-        /// and `duration` between them, in proportion to what each was given.
-        /// A sport can never take longer than the kilometre it was done in,
-        /// whatever a late or doubled reading added. Empty stretches go.
-        static func fitted(_ parts: [Part], into duration: TimeInterval) -> [Part] {
+        /// `parts` scaled to fill their split exactly (#1357): its `length`
+        /// in metres and `duration` between them, in proportion to what each
+        /// was given. A sport can never take longer than the kilometre it was
+        /// done in, whatever a late or doubled reading added. Empty stretches
+        /// go.
+        static func fitted(_ parts: [Part], into duration: TimeInterval, length: Double) -> [Part] {
             let kept = parts.filter { $0.meters > 0 }
             let meters = kept.reduce(0) { $0 + $1.meters }
             let time = kept.reduce(0) { $0 + $1.duration }
@@ -55,7 +64,7 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
             return kept.map { part in
                 Part(
                     activity: part.activity,
-                    meters: part.meters / meters * 1_000,
+                    meters: part.meters / meters * length,
                     duration: time > 0 ? part.duration / time * duration : part.meters / meters * duration
                 )
             }
@@ -67,8 +76,10 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         duration: TimeInterval,
         steps: Int = 0,
         activities: Set<SessionActivity> = [],
-        parts: [Part] = []
+        parts: [Part] = [],
+        units: UnitSystem = .metric
     ) {
+        self.units = units
         self.kilometre = kilometre
         self.duration = duration
         self.steps = steps
@@ -78,23 +89,53 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
 
     public var id: Int { kilometre }
 
+    /// « Kilomètre 2 », « Mile 2 »: the split's name on a screen.
+    public var title: String {
+        units.distance.splitTitle(kilometre)
+    }
+
+    /// « Kilomètre 2 en 5 minutes et 42 secondes », « Mile 2 en … »: the
+    /// split and its time as VoiceOver says them.
+    public func spokenText(locale: Locale = .app) -> String {
+        let time = spokenDurationText(seconds: duration, locale: locale)
+        return switch units.distance {
+        case .kilometres: kitText("Kilomètre \(kilometre) en \(time)", locale: locale)
+        case .miles: kitText("Mile \(kilometre) en \(time)", locale: locale)
+        }
+    }
+
     /// What the watch says aloud at the kilometre (#1051): « Kilomètre 2 en
     /// 5 minutes et 42 secondes », its time being its pace. A kilometre that
     /// changed sport adds the stretch of the sport under way, at its own pace
     /// (#1179): « …, dont 520 mètres de course à 5 minutes et 32 secondes par
-    /// kilomètre ».
+    /// kilomètre ». In miles: « Mile 2 en …, dont 0,3 mile de course à … par
+    /// mile ».
     public var announcement: String {
-        let base = kitText("Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
+        announcement(locale: .app)
+    }
+
+    /// `announcement` in `locale`'s words.
+    func announcement(locale: Locale) -> String {
+        let base = spokenText(locale: locale)
         guard parts.count > 1, let last = parts.last, let pace = last.paceSecondsPerKm else { return base }
-        let meters = Int(last.meters.rounded())
-        // The kilometre's announcement counts in metres and kilometres.
-        let spokenPace = spokenPaceText(secondsPerKm: pace, units: .metric)
-        let share: String? = switch last.activity {
-        case .running: kitText("dont \(meters) mètres de course à \(spokenPace)")
-        case .walking: kitText("dont \(meters) mètres de marche à \(spokenPace)")
+        let spokenPace = spokenPaceText(secondsPerKm: pace, units: units, locale: locale)
+        let share: String? = switch (last.activity, units.distance) {
+        case (.running, .kilometres):
+            kitText("dont \(Int(last.meters.rounded())) mètres de course à \(spokenPace)", locale: locale)
+        case (.walking, .kilometres):
+            kitText("dont \(Int(last.meters.rounded())) mètres de marche à \(spokenPace)", locale: locale)
+        case (.running, .miles):
+            kitText("dont \(spokenShare(of: last, locale)) de course à \(spokenPace)", locale: locale)
+        case (.walking, .miles):
+            kitText("dont \(spokenShare(of: last, locale)) de marche à \(spokenPace)", locale: locale)
         default: nil
         }
         return share.map { "\(base), \($0)" } ?? base
+    }
+
+    /// « 0,3 mile »: a stretch of a mile, in the words of the distance.
+    private func spokenShare(of part: Part, _ locale: Locale) -> String {
+        spokenDistanceText(km: part.meters / 1_000, units: units, locale: locale)
     }
 
     /// « Course », « Marche », or « Marche et course » for a kilometre that
@@ -157,6 +198,10 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     /// The kilometres behind the outing: the recorded ones, and those a
     /// resumed recorder found already run (#1577). The next boundary's rank.
     private var crossed = 0
+    /// The system the outing is cut in, and the length of one split: a
+    /// kilometre, or a mile where the region counts in miles.
+    public let units: UnitSystem
+    private var length: Double { units.distance.meters }
     /// Whether the recorder still waits for the reading it resumes from.
     public private(set) var isResuming: Bool
 
@@ -168,9 +213,11 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     }
 
     /// `resuming` for an outing whose earlier readings are lost: its first
-    /// reading says where the outing stands, and crosses nothing.
-    public init(resuming: Bool = false) {
+    /// reading says where the outing stands, and crosses nothing. `units` is
+    /// the region's on the device that records.
+    public init(resuming: Bool = false, units: UnitSystem = .current) {
         isResuming = resuming
+        self.units = units
     }
 
     public static func == (lhs: SplitRecorder, rhs: SplitRecorder) -> Bool {
@@ -211,8 +258,8 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
         // The count of kilometres crossed *is* the high-water mark: a distance
         // that dips and climbs again cannot re-cross a boundary already noted.
         let stepped = Double(steps - previous.steps)
-        while distanceMeters >= Double(crossed + 1) * 1_000 {
-            let boundary = Double(crossed + 1) * 1_000
+        while distanceMeters >= Double(crossed + 1) * length {
+            let boundary = Double(crossed + 1) * length
             let fraction = (boundary - previous.distanceMeters) / covered
             let reached = previous.elapsed + fraction * took
             let stepsAtBoundary = Double(previous.steps) + fraction * stepped
@@ -223,7 +270,8 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
                     duration: reached - lastBoundaryElapsed,
                     steps: max(Int((stepsAtBoundary - lastBoundarySteps).rounded()), 0),
                     activities: activitiesSinceBoundary,
-                    parts: KilometreSplit.Part.fitted(partsSinceBoundary, into: reached - lastBoundaryElapsed)
+                    parts: KilometreSplit.Part.fitted(partsSinceBoundary, into: reached - lastBoundaryElapsed, length: length),
+                    units: units
                 )
             )
             crossed += 1
@@ -241,9 +289,9 @@ nonisolated public struct SplitRecorder: Equatable, Sendable {
     /// dated at the outing's average pace, its steps shared out the same way.
     private mutating func resume(distanceMeters: Double, elapsed: TimeInterval, steps: Int) {
         isResuming = false
-        guard distanceMeters >= 1_000 else { return }
-        crossed = Int(distanceMeters / 1_000)
-        let behind = Double(crossed) * 1_000 / distanceMeters
+        guard distanceMeters >= length else { return }
+        crossed = Int(distanceMeters / length)
+        let behind = Double(crossed) * length / distanceMeters
         lastBoundaryElapsed = elapsed * behind
         lastBoundarySteps = Double(steps) * behind
     }

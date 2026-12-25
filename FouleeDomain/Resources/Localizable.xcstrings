@@ -785,6 +785,38 @@
         }
       }
     },
+    "dont %@ de course à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including %1$@ running at %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "dont %1$@ de course à %2$@"
+          }
+        }
+      }
+    },
+    "dont %@ de marche à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including %1$@ walking at %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "dont %1$@ de marche à %2$@"
+          }
+        }
+      }
+    },
     "Déverrouille ta montre, puis réessaie." : {
       "localizations" : {
         "en" : {
@@ -825,6 +857,46 @@
         }
       }
     },
+    "kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilometer"
+          }
+        }
+      }
+    },
+    "Kilomètre %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometer %lld"
+          }
+        }
+      }
+    },
+    "kilomètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilometers"
+          }
+        }
+      }
+    },
+    "Kilomètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometers"
+          }
+        }
+      }
+    },
     "La mesure s'est arrêtée." : {
       "localizations" : {
         "en" : {
@@ -851,6 +923,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The session didn't start."
+          }
+        }
+      }
+    },
+    "mile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mile"
+          }
+        }
+      }
+    },
+    "Mile %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mile %lld"
+          }
+        }
+      }
+    },
+    "Mile %lld en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mile %1$lld in %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mile %1$lld en %2$@"
+          }
+        }
+      }
+    },
+    "miles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miles"
+          }
+        }
+      }
+    },
+    "Miles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miles"
           }
         }
       }

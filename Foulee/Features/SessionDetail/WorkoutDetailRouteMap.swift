@@ -121,7 +121,7 @@ struct WorkoutDetailRouteMap: View {
             }
             ForEach(kilometres) { kilometre in
                 Annotation(
-                    String(localized: "Kilomètre \(kilometre.number)"),
+                    UnitSystem.current.distance.splitTitle(kilometre.number),
                     coordinate: kilometre.mark.coordinate.locationCoordinate,
                     anchor: .center
                 ) {
@@ -253,7 +253,7 @@ struct KilometrePastille: View {
             .frame(minWidth: 18, minHeight: 18)
             .background(Color.black.opacity(0.75), in: Capsule())
             .overlay(Capsule().stroke(.white, lineWidth: 1.5))
-            .accessibilityLabel("Kilomètre \(number)")
+            .accessibilityLabel(UnitSystem.current.distance.splitTitle(number))
     }
 }
 

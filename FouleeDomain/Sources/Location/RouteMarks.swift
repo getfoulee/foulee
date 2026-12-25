@@ -13,22 +13,20 @@ nonisolated public enum RouteMarks {
         public let bearing: Double
     }
 
-    /// Kilometres between two marks.
-    static let spacing: CLLocationDistance = 1_000
-
     /// The heading is read over this much of the route either side of a mark:
     /// a GPS fix every metre or two turns a single step's heading into noise.
     static let bearingSpan: CLLocationDistance = 25
 
-    /// One mark at each whole kilometre: the first is kilometre 1.
-    public static func kilometres(along paths: [[Coordinate]]) -> [Mark] {
-        marks(along: paths, from: spacing)
+    /// One mark at each whole kilometre, or each whole mile where `units`
+    /// counts in miles: the first is kilometre 1.
+    public static func kilometres(along paths: [[Coordinate]], units: UnitSystem = .current) -> [Mark] {
+        marks(along: paths, from: units.distance.meters, every: units.distance.meters)
     }
 
     /// One arrow halfway between two kilometres, so it never sits under a
     /// pastille: at 500 m, 1.5 km, 2.5 km…
-    static func arrows(along paths: [[Coordinate]]) -> [Mark] {
-        marks(along: paths, from: spacing / 2)
+    static func arrows(along paths: [[Coordinate]], units: UnitSystem = .current) -> [Mark] {
+        marks(along: paths, from: units.distance.meters / 2, every: units.distance.meters)
     }
 
     /// A kilometre's mark with its number: 1 for the first kilometre.
@@ -52,8 +50,8 @@ nonisolated public enum RouteMarks {
     /// Every kilometre and every arrow up to `limit` kilometres; past that,
     /// one kilometre in 2, 5, 10, 20… so that `limit` is never passed (an
     /// 80 km ride shows 5, 10… 80), and one arrow between two of those.
-    public static func shown(along paths: [[Coordinate]], atMost limit: Int = shownLimit) -> Shown {
-        let kilometres = kilometres(along: paths)
+    public static func shown(along paths: [[Coordinate]], atMost limit: Int = shownLimit, units: UnitSystem = .current) -> Shown {
+        let kilometres = kilometres(along: paths, units: units)
         let step = step(for: kilometres.count, atMost: limit)
         return Shown(
             kilometres: kilometres.enumerated().compactMap { index, mark in
@@ -61,7 +59,7 @@ nonisolated public enum RouteMarks {
             },
             // The arrow at `index` sits half a kilometre past kilometre
             // `index`: the one nearest the middle of each stretch is kept.
-            arrows: arrows(along: paths).enumerated().compactMap { index, mark in
+            arrows: arrows(along: paths, units: units).enumerated().compactMap { index, mark in
                 index % step == step / 2 ? mark : nil
             }
         )
@@ -79,7 +77,7 @@ nonisolated public enum RouteMarks {
         }
     }
 
-    private static func marks(along paths: [[Coordinate]], from first: CLLocationDistance) -> [Mark] {
+    private static func marks(along paths: [[Coordinate]], from first: CLLocationDistance, every spacing: CLLocationDistance) -> [Mark] {
         let measured = measure(paths)
         guard let length = measured.last?.end else { return [] }
         return stride(from: first, through: length, by: spacing).compactMap { distance in

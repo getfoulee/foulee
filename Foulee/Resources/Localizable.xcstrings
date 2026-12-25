@@ -986,6 +986,16 @@
         }
       }
     },
+    "Annoncer les %@ et les étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announce %@ and steps"
+          }
+        }
+      }
+    },
     "Aucune trace reçue pour l'instant." : {
       "localizations" : {
         "en" : {
@@ -1012,6 +1022,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calanque"
+          }
+        }
+      }
+    },
+    "Dans tes écouteurs, ta montre dit ton temps à chaque %@, la pause, la reprise et tes étapes d'intervalles." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your earphones, your watch says your time for each %@, the pause, the resume and your interval steps."
           }
         }
       }
@@ -2260,16 +2280,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't delete this glass — check Health."
-          }
-        }
-      }
-    },
-    "Kilomètres" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometers"
           }
         }
       }
@@ -4416,16 +4426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days in a row"
-          }
-        }
-      }
-    },
-    "Kilomètre %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometer %lld"
           }
         }
       }
@@ -7590,26 +7590,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My %@ session with Foulée."
-          }
-        }
-      }
-    },
-    "Annoncer les kilomètres et les étapes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Announce kilometres and steps"
-          }
-        }
-      }
-    },
-    "Dans tes écouteurs, ta montre dit ton temps au kilomètre, la pause, la reprise et tes étapes d'intervalles." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In your earphones, your watch says your time per kilometre, the pause, the resume and your interval steps."
           }
         }
       }
