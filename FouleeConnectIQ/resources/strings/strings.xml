@@ -4,7 +4,8 @@
     <string id="AppName" scope="glance">Foulée</string>
     <string id="UnitSteps" scope="glance">steps</string>
     <string id="UnitActiveMinutes" scope="glance">active min</string>
-    <string id="UnitKilometers" scope="glance">km</string>
+    <string id="UnitKilometers">km</string>
+    <string id="UnitMiles">mi</string>
     <string id="StreakDays" scope="glance">$1$-day streak</string>
     <string id="UnitMinutes" scope="glance">min</string>
     <string id="UnitCalories">kcal</string>
@@ -31,6 +32,7 @@
     <string id="Discard">Discard</string>
     <string id="DiscardConfirm">Discard this session?</string>
     <string id="KilometerDone">km $1$</string>
+    <string id="MileDone">mi $1$</string>
     <string id="SessionSaved">Session saved</string>
     <string id="Done">OK</string>
     <string id="Hydration">Hydration</string>

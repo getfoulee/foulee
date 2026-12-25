@@ -52,10 +52,4 @@ module SnapshotFormat {
         return groupDigits(minutes, thousandsSeparator()) + " "
             + WatchUi.loadResource($.Rez.Strings.UnitActiveMinutes);
     }
-
-    //! "3,4 km", "3.4 km"
-    function distance(centimeters as Number) as String {
-        return kilometers(centimeters, decimalSeparator()) + " "
-            + WatchUi.loadResource($.Rez.Strings.UnitKilometers);
-    }
 }

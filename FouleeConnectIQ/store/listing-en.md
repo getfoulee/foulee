@@ -4,8 +4,8 @@ Ready to paste into the form at <https://apps.garmin.com/developer/upload>.
 Don't rewrite it there: this file is the reference, the form is the copy.
 
 The store listing is bilingual on purpose. The watch app follows the watch's
-language (English, or French on a French watch); **the iPhone app is French
-only**, and the English description says so rather than pretending otherwise.
+language (English, or French on a French watch) and the watch's units; the
+iPhone app is in English and in French too.
 
 ---
 
@@ -39,7 +39,7 @@ WHAT IT DOES
   Face It and the watch faces that show complications.
 • Starts a session from the wrist: walk, run, hike, trail, strength, HIIT,
   yoga, rower, elliptical or treadmill. Clock, distance, pace, heart rate,
-  a vibration at every kilometre, pause, then Save or Discard. The watch
+  a vibration at every kilometre or mile, pause, then Save or Discard. The watch
   records it itself and it lands in Garmin Connect like your other
   activities.
 • Sends five of today's values to your iPhone every five minutes, whenever the
@@ -68,9 +68,10 @@ The watch wakes every five minutes, reads those five values, and only transmits
 if they moved — about a hundred bytes. No GPS, no sensor powered up, no screen
 lit. GPS and the heart-rate sensor only turn on during a session.
 
-LANGUAGE
-The watch app speaks English, or French on a watch set to French. The
-iPhone app is in French.
+LANGUAGE AND UNITS
+The watch app speaks English, or French on a watch set to French, and shows
+kilometres or miles, metres or feet, as your watch is set. The iPhone app is
+in English and in French.
 
 PRIVACY
 Foulée is a local app: nothing goes to a server of ours, there is no account to

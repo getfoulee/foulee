@@ -26,7 +26,9 @@ class SummaryView extends WatchUi.View {
         var seconds = _summary[:seconds] as Number;
         var steps = _summary[:steps] as Number;
         var meters = _summary[:meters] as Number;
-        var elevation = SessionMath.elevation(_summary[:ascent] as Number, _summary[:descent] as Number);
+        var elevation = SessionMath.elevation(
+            _summary[:ascent] as Number, _summary[:descent] as Number, DisplayUnits.feetForElevation()
+        );
         // One more line when there is a climb: the figures move up to make
         // room, and a flat outing keeps the layout it always had.
         var stepsY = elevation != null ? 52 : 55;
@@ -47,7 +49,7 @@ class SummaryView extends WatchUi.View {
             dc.drawText(width / 2, height * stepsY / 100, Graphics.FONT_SMALL, SnapshotFormat.steps(steps), centered);
         }
         dc.setColor(MetricPalette.DISTANCE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * distanceY / 100, Graphics.FONT_SMALL, SnapshotFormat.distance(meters * 100), centered);
+        dc.drawText(width / 2, height * distanceY / 100, Graphics.FONT_SMALL, DisplayUnits.distance(meters * 100), centered);
         if (elevation != null) {
             dc.setColor(MetricPalette.SECONDARY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(width / 2, height * 75 / 100, Graphics.FONT_XTINY, elevation, centered);

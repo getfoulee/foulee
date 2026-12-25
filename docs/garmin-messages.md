@@ -9,6 +9,8 @@ Chaque message porte deux clés communes (ADR 0009, D6) :
 
 Dans un message accepté, un champ manquant ou mal typé vaut zéro (ou `false`, ou la marche pour le sport). Un message n'est jamais refusé pour un chiffre. Seuls les champs qui datent le message le font rejeter.
 
+Tout ce qui est échangé est métrique, quelles que soient les unités réglées sur la montre ou sur l'iPhone : centimètres, mètres, millilitres. Les clés gardent leur nom (`distanceCm`, `distanceM`, `ascentM`, `descentM`, `ml`, `waterGoalML`, `glassML`). Chaque côté convertit à l'affichage seulement : la montre suit ses propres réglages d'unités (`DisplayUnits.mc`, #1674).
+
 Les tests figent ces clés des deux côtés : `FouleeDomainTests/Garmin*Tests.swift` et `FouleeConnectIQ/source/*Test.mc`.
 
 ## Montre → iPhone

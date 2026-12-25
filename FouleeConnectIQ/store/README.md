@@ -10,8 +10,9 @@ navigateur connecté au compte développeur Garmin — c'est signalé à chaque 
 
 L'app montre parle **la langue de la montre** : français sur une montre réglée
 en français, anglais partout ailleurs (`resources-fre/` et `resources/`, #471).
-L'app iPhone, elle, reste en français, et la description anglaise le dit. La
-fiche store est bilingue : le Connect IQ Store est mondial.
+Elle affiche les unités de la montre (kilomètres ou miles, mètres ou pieds,
+#1674). L'app iPhone est en français et en anglais. La fiche store est
+bilingue : le Connect IQ Store est mondial.
 
 ---
 
