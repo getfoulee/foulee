@@ -588,7 +588,11 @@ It writes the icon (the symbol on Encre, 1024×1024, no alpha) to both the iOS
 and watchOS targets' `AppIcon.appiconset/AppIcon.png`, and the symbol alone,
 as vector images, to `FouleeMark.imageset` (deepened in light mode, bright in
 dark mode) and `FouleeMarkOnInk.imageset` (the icon's colours) in the iPhone's
-asset catalogue. The outputs are committed so contributors don't have to run
+asset catalogue. It also writes the five other icons the user can choose in
+Réglages → Affichage → « Icône » (Ivoire, Calanque, Lavande, Piste, Soleil:
+`AppIcon-<Name>.appiconset`) and a vector preview of each of the six
+(`AppIconPreview<Name>.imageset`); `AppIconTheme` lists the same names, and
+the watch keeps Encre. The outputs are committed so contributors don't have to run
 the script every time. The screens show the symbol through `BrandMark` and
 `BrandSignature` (`Foulee/DesignSystem/Components/BrandMark.swift`): the
 signature at the top of the home, the symbol on the welcome screen's card.

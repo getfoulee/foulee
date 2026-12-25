@@ -197,7 +197,8 @@ let project = Project(
                 // The Connect IQ framework ships Objective-C categories; without
                 // -ObjC the linker drops them and the SDK crashes at runtime on
                 // unrecognised selectors (SDK guide, "Add required linker flags").
-                "OTHER_LDFLAGS": ["$(inherited)", "-ObjC"]
+                "OTHER_LDFLAGS": ["$(inherited)", "-ObjC"],
+                "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "YES" // the icons Réglages offers (#1663)
             ]) { $1 })
         ),
         .target(
