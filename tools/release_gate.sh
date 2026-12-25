@@ -10,7 +10,7 @@
 #      dead-code scan) passed on it. A commit that did not touch the app has
 #      the job skipped: the gate then reads the commit before it, back to the
 #      last one where the job ran. A job still queued or running is waited
-#      for, WAIT_MINUTES at most (120 by default).
+#      for, WAIT_MINUTES at most (160 by default: the job may take 150).
 #
 # DEROGATION, when set, replaces the second condition with its text, written
 # in the run's log and summary: for the day the macOS runners are down and
@@ -20,7 +20,7 @@ set -euo pipefail
 
 : "${REPO:?REPO is required (owner/name)}"
 : "${SHA:?SHA is required (the tagged commit)}"
-WAIT_MINUTES="${WAIT_MINUTES:-120}"
+WAIT_MINUTES="${WAIT_MINUTES:-160}"
 HISTORY=30
 
 fail() {

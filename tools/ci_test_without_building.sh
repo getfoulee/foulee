@@ -42,6 +42,15 @@ beautify() {
     fi
 }
 
+# On a hosted runner only (`CI` is set there): the test clock of the suites
+# hands over through background-priority tasks, twenty at each step, and the
+# runner's virtual machine throttles that priority to a tenth of a second or
+# more per task. Four are plenty at that pace, and keep a suite that steps its
+# clock a hundred times within its allowance. A Mac keeps the default.
+if [ -n "${CI:-}" ]; then
+    export TEST_RUNNER_TASK_MEGA_YIELD_COUNT=4
+fi
+
 for attempt in 1 2; do
     rm -rf "$bundle"
     if xcodebuild \

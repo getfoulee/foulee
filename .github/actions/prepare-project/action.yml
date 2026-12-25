@@ -7,6 +7,14 @@ description: >
 runs:
   using: composite
   steps:
+    # The hosted runner has three cores, and Spotlight spends them indexing
+    # the simulator runtimes and the build folder while the tests wait for
+    # their host to launch: ten minutes before the first test, measured on
+    # main. Indexing serves nothing here.
+    - name: Stop Spotlight indexing
+      shell: bash
+      run: sudo mdutil -a -i off >/dev/null 2>&1 || true
+
     # Xcode 27.2 exactly (#1569). The floor has reasons of its own: a Mac on
     # 27.1 no longer builds what CI builds (#766), the iOS 27.1 SDK lays Foulée
     # out on the iPhone Duo inner screen instead of compatibility mode, and
