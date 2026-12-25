@@ -81,18 +81,31 @@ nonisolated public func elevationCount(meters: Double, units: UnitSystem = .curr
 
 // MARK: - Water
 
-/// « 1,5 L », « 51 fl oz »: a day's water stored in millilitres, in litres
-/// to one decimal or in whole US fluid ounces.
-nonisolated func volumeText(millilitres: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
+/// « 1,5 », « 51 »: a day's water stored in millilitres as a bare figure,
+/// litres to one decimal or whole US fluid ounces. The caller writes the
+/// unit, `units.volume.symbol`, beside it.
+nonisolated public func volumeValue(millilitres: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
     switch units.volume {
-    case .litres: "\(litres(millilitres, locale: locale)) L"
-    case .fluidOunces: fluidOuncesText(millilitres: millilitres, locale: locale)
+    case .litres: litres(millilitres, locale: locale)
+    case .fluidOunces: VolumeUnit.fluidOunces(millilitres: millilitres).groupedText(locale: locale)
     }
+}
+
+/// « 1,5 L », « 51 fl oz »: a day's water with its unit.
+nonisolated public func volumeText(millilitres: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
+    "\(volumeValue(millilitres: millilitres, units: units, locale: locale)) \(units.volume.symbol)"
+}
+
+/// « 0,9 / 2,0 L », « 30 / 68 fl oz »: the water drunk against the day's
+/// goal, the unit said once.
+nonisolated public func hydrationText(intakeML: Int, goalML: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
+    let intake = volumeValue(millilitres: intakeML, units: units, locale: locale)
+    return "\(intake) / \(volumeText(millilitres: goalML, units: units, locale: locale))"
 }
 
 /// « 250 ml », « 8 fl oz »: a glass, in millilitres as it is stored or in
 /// whole US fluid ounces.
-nonisolated func servingText(millilitres: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
+nonisolated public func servingText(millilitres: Int, units: UnitSystem = .current, locale: Locale = .app) -> String {
     switch units.volume {
     case .litres: "\(millilitres) ml"
     case .fluidOunces: fluidOuncesText(millilitres: millilitres, locale: locale)

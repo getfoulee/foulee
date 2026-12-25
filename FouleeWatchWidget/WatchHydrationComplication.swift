@@ -108,7 +108,7 @@ struct WatchHydrationView: View {
             value: progress,
             label: { Image(systemName: FouleeIcon.water) },
             currentValueLabel: {
-                Text(litres(entry.waterML)).minimumScaleFactor(0.5)
+                Text(verbatim: volumeValue(millilitres: entry.waterML)).minimumScaleFactor(0.5)
             }
         )
         .gaugeStyle(.accessoryCircular)
@@ -122,7 +122,7 @@ struct WatchHydrationView: View {
                 .scaledSystemFont(size: 20, weight: .bold)
                 .foregroundStyle(FouleeColor.water)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(litres(entry.waterML)) / \(litres(entry.goalML)) L")
+                Text(verbatim: hydrationText(intakeML: entry.waterML, goalML: entry.goalML))
                     .scaledNumericFont(size: 16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -134,6 +134,6 @@ struct WatchHydrationView: View {
     }
 
     private var inline: some View {
-        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
+        Label(hydrationText(intakeML: entry.waterML, goalML: entry.goalML), systemImage: FouleeIcon.water)
     }
 }

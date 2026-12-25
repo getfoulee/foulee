@@ -80,7 +80,7 @@ nonisolated extension PreferencesSnapshot {
         .field(\.themeMode, PreferenceKeys.themeMode, .choice),
         .field(\.sharedRouteDisplay, PreferenceKeys.sharedRouteDisplay, .choice),
         .field(\.hydrationEnabled, PreferenceKeys.hydrationEnabled, .flag) { !$0 },
-        .field(\.hydrationGoalML, PreferenceKeys.hydrationGoalML, .integer(in: 1_000...4_000)),
+        .field(\.hydrationGoalML, PreferenceKeys.hydrationGoalML, .integer(in: HydrationMath.goalRange)),
         .field(\.hydrationGlassML, PreferenceKeys.hydrationGlassML, .integer(in: HydrationMath.glassRange)),
         .field(\.hydrationRemindersEnabled, PreferenceKeys.hydrationRemindersEnabled, .flag),
         .field(\.hydrationWindowStart, PreferenceKeys.hydrationWindowStart, .time),

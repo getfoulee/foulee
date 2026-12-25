@@ -93,7 +93,7 @@ struct LocaleFormattingTests {
         #expect(plain(MetricID.calories.spokenText(320.4, locale: french)) == "320 kilocalories")
         #expect(plain(MetricID.steps.spokenText(8_240, goal: 10_000, locale: french)) == "8 240 pas sur 10 000 pas")
         #expect(plain(spokenHydrationText(intakeML: 900, goalML: 2_000, locale: french)) == "0,9 litre sur 2,0 litres")
-        #expect(spokenHydrationText(intakeML: 2_000, goalML: 2_500, locale: american) == "2.0 liters of 2.5 liters")
+        #expect(spokenHydrationText(intakeML: 2_000, goalML: 2_500, locale: american) == "68 fluid ounces of 85 fluid ounces")
         // French agrees by the number, under 2 singular; rounded first, as drawn.
         #expect(plain(spokenLitresText(1_500, locale: french)) == "1,5 litre")
         #expect(plain(spokenLitresText(1_960, locale: french)) == "2,0 litres")
@@ -103,7 +103,7 @@ struct LocaleFormattingTests {
         #expect(spokenHeartRateText(128, locale: american) == "128 beats per minute")
         #expect(spokenHeartRateText(nil, locale: french) == "Fréquence cardiaque indisponible")
         #expect(spokenMillilitresText(250, locale: french) == "250 millilitres")
-        #expect(spokenMillilitresText(250, locale: american) == "250 milliliters")
+        #expect(spokenMillilitresText(250, locale: american) == "8 fluid ounces")
         #expect(
             plain(spokenDayText(steps: 8_240, minutes: 32, goals: (10_000, 30), locale: french))
                 == "8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes"

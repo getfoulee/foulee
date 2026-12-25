@@ -189,6 +189,21 @@ nonisolated enum VolumeUnit: Sendable {
     case litres
     case fluidOunces
 
+    /// What a day's water is written in: « L », « fl oz ».
+    var symbol: String {
+        switch self {
+        case .litres: "L"
+        case .fluidOunces: "fl oz"
+        }
+    }
+
+    /// The millilitres of `fluidOunces` whole US fluid ounces, to the
+    /// millilitre: what is stored for an amount entered in ounces, and it
+    /// reads back as the same ounces.
+    static func millilitres(fluidOunces: Int) -> Int {
+        Int((Double(fluidOunces) * millilitresPerFluidOunce).rounded())
+    }
+
     /// A US fluid ounce in millilitres.
     static let millilitresPerFluidOunce = 29.573_529_562_5
 

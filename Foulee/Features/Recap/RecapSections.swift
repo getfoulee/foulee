@@ -211,7 +211,7 @@ struct RecapHydration: View {
     var isRevealed = true
 
     private var goalText: LocalizedStringResource {
-        "Objectif de \(litres(water.goalML)) L tenu \(water.goalDaysMet) jours sur \(water.dayCount)"
+        "Objectif de \(volumeText(millilitres: water.goalML)) tenu \(water.goalDaysMet) jours sur \(water.dayCount)"
     }
 
     private var goalRate: Double {
@@ -223,7 +223,7 @@ struct RecapHydration: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: FouleeIcon.water)
                     .foregroundStyle(FouleeColor.water)
-                Text("\(litres(water.averageML)) L")
+                Text(verbatim: volumeText(millilitres: water.averageML))
                     .scaledNumericFont(size: 26)
                 Text("par jour en moyenne")
                     .font(FouleeFont.footnote)

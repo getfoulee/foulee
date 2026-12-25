@@ -154,7 +154,7 @@ struct HydrationWidgetView: View {
             HStack(spacing: 8) {
                 ring(lineWidth: 4).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 1) {
-                    Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
+                    Label(hydrationText(intakeML: entry.waterML, goalML: entry.goalML), systemImage: FouleeIcon.water)
                         .lockScreenFigure()
                     Text("\(Int((progress * 100).rounded()).percentText()) de l'objectif")
                         .lockScreenFigure()
@@ -182,7 +182,7 @@ struct HydrationWidgetView: View {
     }
 
     private var inlineView: some View {
-        Label("\(litres(entry.waterML)) / \(litres(entry.goalML)) L", systemImage: FouleeIcon.water)
+        Label(hydrationText(intakeML: entry.waterML, goalML: entry.goalML), systemImage: FouleeIcon.water)
             .lockScreenFigure()
     }
 
@@ -197,11 +197,11 @@ struct HydrationWidgetView: View {
             }
             .frame(width: 60, height: 60)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(litres(entry.waterML)) L")
+                Text(verbatim: volumeText(millilitres: entry.waterML))
                     .font(FouleeFont.numeric(size: 17))
                     .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
-                Text("sur \(litres(entry.goalML)) L")
+                Text("sur \(volumeText(millilitres: entry.goalML))")
                     .font(FouleeFont.caption2)
                     .foregroundStyle(FouleeColor.secondaryText)
                     .lockScreenFigure()
@@ -215,7 +215,7 @@ struct HydrationWidgetView: View {
 
     private var smallAddButton: some View {
         addGlassButton { glassML in
-            Label("+\(glassML) ml", systemImage: FouleeIcon.water)
+            Label(String("+\(servingText(millilitres: glassML))"), systemImage: FouleeIcon.water)
                 .font(FouleeFont.caption2.weight(.bold))
                 .foregroundStyle(FouleeColor.ink)
                 .padding(.horizontal, 9)

@@ -10,10 +10,9 @@ nonisolated public extension Double {
 }
 
 /// Millilitres rendered as litres with one decimal, no unit — e.g. `1,5`.
-/// Callers append " L" where they want the unit. Always in litres, for that
-/// reason: `volumeText(millilitres:units:locale:)` states the unit of the
-/// region with the figure.
-nonisolated public func litres(_ millilitres: Int, locale: Locale = .app) -> String {
+/// The metric figure of `volumeValue(millilitres:units:locale:)`, which the
+/// screens ask.
+nonisolated func litres(_ millilitres: Int, locale: Locale = .app) -> String {
     (Double(millilitres) / 1_000).decimalText(locale: locale)
 }
 

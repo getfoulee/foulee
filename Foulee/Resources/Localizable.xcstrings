@@ -24,6 +24,22 @@
       },
       "shouldTranslate" : false
     },
+    "%@ : %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ : %2$@, %3$@"
+          }
+        }
+      }
+    },
     "%@ en moyenne" : {
       "localizations" : {
         "en" : {
@@ -204,17 +220,6 @@
         }
       }
     },
-    "%@ / %@ L" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@ L"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%@ / %@ min" : {
       "localizations" : {
         "en" : {
@@ -263,66 +268,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ : %2$@, contre %3$@ avant. Encore %4$@ pour égaler"
-          }
-        }
-      }
-    },
-    "%@ : %lld millilitres, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %#@ml@, %3$@"
-          },
-          "substitutions" : {
-            "ml" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg milliliter"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg milliliters"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ : %#@ml@, %3$@"
-          },
-          "substitutions" : {
-            "ml" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg millilitre"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg millilitres"
-                    }
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -467,10 +412,6 @@
         }
       }
     },
-    "%@ L" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "%@ d'activité" : {
       "localizations" : {
         "en" : {
@@ -537,22 +478,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%@ litre sur %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of %2$@ liters"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ litre sur %2$@"
           }
         }
       }
@@ -634,17 +559,6 @@
           }
         }
       }
-    },
-    "%@ · %lld ml" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$lld ml"
-          }
-        }
-      },
-      "shouldTranslate" : false
     },
     "%lld jours tenus sur %lld" : {
       "localizations" : {
@@ -1196,6 +1110,22 @@
         }
       }
     },
+    "J'ai bu : %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Had a glass: %1$@, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "J'ai bu : %1$@, %2$@"
+          }
+        }
+      }
+    },
     "L'icône de Foulée sur ton écran d'accueil. Ta montre garde la première." : {
       "localizations" : {
         "en" : {
@@ -1302,6 +1232,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause my session"
+          }
+        }
+      }
+    },
+    "Objectif de %@ tenu %lld jours sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ goal met on %2$lld of %#@days@"
+          },
+          "substitutions" : {
+            "days" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif de %1$@ tenu %#@days@ sur %3$lld"
+          },
+          "substitutions" : {
+            "days" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1526,6 +1516,16 @@
         }
       }
     },
+    "Verre annulé : −%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass undone: −%@"
+          }
+        }
+      }
+    },
     "Vitesse en cours de calcul" : {
       "localizations" : {
         "en" : {
@@ -1552,6 +1552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speed · %@"
+          }
+        }
+      }
+    },
+    "· %@ par jour en moyenne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@ a day on average"
           }
         }
       }
@@ -2037,10 +2047,6 @@
         }
       }
     },
-    "%lld ml" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "%lld minutes" : {
       "localizations" : {
         "en" : {
@@ -2140,10 +2146,6 @@
           }
         }
       },
-      "shouldTranslate" : false
-    },
-    "/ %@ L" : {
-      "localizations" : {},
       "shouldTranslate" : false
     },
     "10 min" : {
@@ -2840,16 +2842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route only"
-          }
-        }
-      }
-    },
-    "Verre annulé : −%lld ml" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass undone: −%lld ml"
           }
         }
       }
@@ -4280,66 +4272,6 @@
         }
       }
     },
-    "J'ai bu : %@, %lld millilitres" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Had a glass: %1$@, %#@ml@"
-          },
-          "substitutions" : {
-            "ml" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg milliliter"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg milliliters"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J'ai bu : %1$@, %#@ml@"
-          },
-          "substitutions" : {
-            "ml" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg millilitre"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg millilitres"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "J'ai bu un verre" : {
       "localizations" : {
         "en" : {
@@ -4724,66 +4656,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activity goal"
-          }
-        }
-      }
-    },
-    "Objectif de %@ L tenu %lld jours sur %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ L goal met on %2$lld of %#@days@"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg day"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg days"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objectif de %1$@ L tenu %#@days@ sur %3$lld"
-          },
-          "substitutions" : {
-            "days" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jour"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg jours"
-                    }
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -6602,16 +6474,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“System” follows your iPhone’s light or dark setting."
-          }
-        }
-      }
-    },
-    "· %@ L par jour en moyenne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "· %@ L a day on average"
           }
         }
       }

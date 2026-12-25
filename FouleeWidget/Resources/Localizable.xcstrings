@@ -9,15 +9,7 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "%@ / %@ L" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "%@ kcal" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "%@ L" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -80,10 +72,6 @@
       "shouldTranslate" : false
     },
     "+%lld" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "+%lld ml" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -407,6 +395,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "miles"
+          }
+        }
+      }
+    },
+    "sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
           }
         }
       }
@@ -897,16 +895,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foulée Stat"
-          }
-        }
-      }
-    },
-    "sur %@ L" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "of %@ L"
           }
         }
       }

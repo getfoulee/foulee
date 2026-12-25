@@ -84,13 +84,18 @@ nonisolated public extension StrengthStatus {
     }
 
     /// « 10 × 40 » over « kg visés », « 12 » over « répétitions visées »,
-    /// « 40 » over « kg visés »; « — » when nothing is set.
+    /// « 40 » over « kg visés »; « — » when nothing is set. In pounds:
+    /// « 10 × 88 » over « lb visés ».
     private static func figure(reps: Int?, loadKilograms: Double?, locale: Locale) -> (value: String, caption: String) {
-        let load = loadKilograms.map { $0.formatted(.number.precision(.fractionLength(0...1)).locale(locale)) }
+        let unit = UnitSystem(locale: locale).load
+        let load = loadKilograms.map {
+            unit.stated(kilograms: $0).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        }
+        let caption = kitText("\(unit.symbol) visés", locale: locale)
         return switch (reps, load) {
-        case (let reps?, let load?): ("\(reps)\u{00A0}×\u{00A0}\(load)", kitText("kg visés", locale: locale))
+        case (let reps?, let load?): ("\(reps)\u{00A0}×\u{00A0}\(load)", caption)
         case (let reps?, nil): ("\(reps)", kitText("répétitions visées", locale: locale))
-        case (nil, let load?): (load, kitText("kg visés", locale: locale))
+        case (nil, let load?): (load, caption)
         case (nil, nil): ("—", kitText("objectif", locale: locale))
         }
     }

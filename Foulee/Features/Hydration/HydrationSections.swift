@@ -30,10 +30,10 @@ struct HydrationTodayHero: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(litres(intakeML))
+                    Text(verbatim: volumeValue(millilitres: intakeML))
                         .scaledNumericFont(size: 40)
                         .contentTransition(.numericText())
-                    Text("/ \(litres(goalML)) L")
+                    Text(verbatim: "/ \(volumeText(millilitres: goalML))")
                         .font(FouleeFont.callout.weight(.semibold))
                         .foregroundStyle(FouleeColor.secondaryText)
                 }
@@ -135,7 +135,7 @@ struct HydrationTimeline: View {
                     .frame(maxHeight: .infinity)
             }
             HStack {
-                Text("\(sample.milliliters) ml")
+                Text(verbatim: servingText(millilitres: sample.milliliters))
                     .tabularFont(.callout, weight: .semibold)
                 Spacer()
                 if revealed == sample.id {
@@ -161,7 +161,7 @@ struct HydrationTimeline: View {
             withAnimation(reduceMotion ? nil : .snappy) { revealed = direction == .left ? sample.id : nil }
         })
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(sample.date.clockText) : \(sample.milliliters) millilitres, \(sample.sourceName)")
+        .accessibilityLabel("\(sample.date.clockText) : \(spokenMillilitresText(sample.milliliters)), \(sample.sourceName)")
         .accessibilityActions {
             if sample.isOwn {
                 Button("Supprimer ce verre", role: .destructive) { onDelete(sample) }
@@ -201,7 +201,7 @@ struct HydrationWeekView: View {
                         Text(day.date.weekdayInitial.uppercased())
                             .font(FouleeFont.caption.weight(.semibold))
                             .foregroundStyle(FouleeColor.secondaryText)
-                        Text(day.milliliters > 0 ? litres(day.milliliters) : "–")
+                        Text(verbatim: day.milliliters > 0 ? volumeValue(millilitres: day.milliliters) : "–")
                             .tabularFont(.caption)
                             .foregroundStyle(day.milliliters > 0 ? .primary : .tertiary)
                     }
@@ -227,7 +227,7 @@ struct HydrationWeekView: View {
             HStack(spacing: 6) {
                 Label("Objectif tenu \(history.goalDaysMet)/\(history.days.count)", systemImage: FouleeIcon.done)
                     .foregroundStyle(FouleeColor.water)
-                Text("· \(litres(history.averageML)) L par jour en moyenne")
+                Text("· \(volumeText(millilitres: history.averageML)) par jour en moyenne")
                     .foregroundStyle(FouleeColor.secondaryText)
             }
             .font(FouleeFont.footnote.weight(.semibold))
