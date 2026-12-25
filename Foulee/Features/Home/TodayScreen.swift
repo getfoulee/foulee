@@ -212,7 +212,7 @@ struct TodayScreen: View {
         // card and Apple Weather's attribution are never left under it (#1458).
         .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: capsule.isHeroVisible)
-        .onScrollPastEnd { capsule.pageChanged(pastEnd: $0) }
+        .onScrollPhaseChange { _, phase in capsule.pageChanged(atRest: phase == .idle) }
         // Everything the home shows: Santé's pass and the water, which has
         // its own store.
         .refreshable {
