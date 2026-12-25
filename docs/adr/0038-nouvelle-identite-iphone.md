@@ -73,6 +73,7 @@ Cet ADR écrit les règles qui en sortent, pour garder le design cohérent et po
 Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGallery.swift`) en clair, en sombre et aux grandes tailles :
 
 - **Pilules** : `PrimaryButton`, l'action principale en Piste sous Encre (« Démarrer · Course », « Continuer ») ; `SecondaryButton`, l'action d'à côté dans le fond discret (« Annuler », « Voir le détail ») ; `Chip`, un petit état. États communs : enfoncé, indisponible (dit à VoiceOver), en cours. Le titre passe à la ligne au lieu de rétrécir.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : `Chip` et `InkCard` (le modificateur `inkCard`) ne servaient qu'à la galerie et sont retirés (#1601). La carte d'objectif est `GoalTrackCard` (`GoalTracks.swift`). Trois composants s'ajoutent à la liste : `FigureRowCell`, `IconSquare` et `ProgressCapsule` ; `SheetBackground` et `SheetRoundButton` cèdent la place à `Wallpaper` et `RoundActionButton` (#1603).
 - **Actions rondes** : `RoundActionButton`, un dessin par rôle : démarrer (Piste), pause (Soleil), arrêt (Encre, glyphe Piste), un autre sport, discret (« × », rappel, partage). `RoundActionCircle` est son cercle seul, pour un contrôle qui n'est pas un simple bouton, comme le menu des rappels à côté de « Démarrer ». La zone de toucher fait toujours 44 × 44 pt au moins.
 - **`InkCard`** : la carte d'objectif, en Encre dans tous les modes, au rayon `hero`. Ce qui est posé dessus prend les teintes du mode sombre.
 - **`GoalTracks`** : les deux pistes de la carte d'objectif, les minutes en Piste, les pas en Lilas (« 18 / 30 min », « 8 250 / 8 000 pas »). Elles remplacent l'anneau double et sa légende sur l'accueil.
@@ -96,6 +97,7 @@ Dans `Foulee/DesignSystem/Components`, montrés dans la galerie (`DesignSystemGa
 ### D7 — Les images de partage en DM Sans, contenu inchangé (#1420, #1440)
 
 - Les images de partage d'une séance (`SessionShareImage`) et du Bilan (`RecapShareImage`) sont en DM Sans. Le format carré du Bilan a été resserré pour qu'un mois de six semaines tienne avec la signature.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : ce format s'appelle « Portrait » (#1592), et « Parcours partagé » se règle dans Réglages › Affichage (#1596).
 - Le contenu et les réglages de confidentialité ne changent pas : pas de fréquence cardiaque, la photo seulement si elle est choisie, la carte selon Réglages › Confidentialité › « Parcours partagé » (ADR 0032 D5).
 - **Les calories restent dans le partage par défaut** (décision du propriétaire, 23/12/2026).
 

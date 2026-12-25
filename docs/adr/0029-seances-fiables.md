@@ -14,6 +14,7 @@ L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins
 
 - Sur l'iPhone, `ActiveSessionStore` passe à l'état `stopping` avant tout `await` de `stop()`. Un second « Arrêter », une pause ou une annulation pendant l'enregistrement ne font rien. L'écran reste celui de la sortie, désactivé, jusqu'au résumé.
 - Sur la montre, `stop()` attend la fin d'un changement de sport en cours (`legChange`) avant de fermer la séance. Aucun changement de sport ne démarre pendant l'enregistrement. Une sortie ne laisse jamais deux séances HealthKit ouvertes.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : cette attente est bornée par le délai d'enregistrement, 60 s (#1576). Une étape que Santé n'a pas enregistrée au changement de sport garde son builder jusqu'à la fin de la sortie : « Arrêter » l'enregistre avec le reste, et « Réessayer » la reprend si Santé refuse encore. `stop()` et l'échec d'une séance passent par la même séquence de fermeture, `WatchWorkoutStore+Closing.swift` (#1575). Sur l'iPhone, la séance appartient à `SessionOwner`, créé au lancement du processus, et plus à l'écran (#1571).
 
 ### D2 — Ce qui est mesuré survit à un crash de la montre (#1004, #1005, #1015)
 
@@ -25,6 +26,7 @@ L'audit du 12 décembre 2026 a relevé, dans le moteur des séances, des chemins
 ### D3 — Tout ce qui attend le système est borné (#1006, #1007)
 
 - Les métadonnées de fin de séance (dénivelé, détail des séries, descentes) passent par `bounded(sideDeadline)`, comme le dernier instantané vers l'iPhone (ADR 0014, #972). L'offre de miroir aussi. Une réponse qui n'arrive jamais ne bloque plus l'enregistrement.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : le changement de sport de la montre est borné lui aussi, à la fermeture de l'étape comme à l'ouverture de la suivante ; une séance qui s'ouvre après son délai est abandonnée (#1576). Sur l'iPhone, tout ce que « Arrêter » attend a une limite : 5 s pour les pas par activité, la fin de la Live Activity et la relecture du record, 20 s pour la `HKWorkoutSession` et pour l'enregistrement, 10 s pour une commande qui attend la reprise du lancement (#1573).
 
 ### D4 — Les données illisibles ne sont jamais écrasées (#1011)
 

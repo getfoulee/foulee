@@ -43,6 +43,7 @@ Ajouter le vélo ou la natation aurait demandé de rouvrir tout cela, sport par 
   - `.measured` sur la montre, source de référence pendant une sortie ; les types mesurés viennent des capacités du sport (`WorkoutEngine.collectedTypes(for:)`) ;
   - `.nothing` sur l'iPhone, car iOS écrit déjà les pas et la distance du téléphone : les ajouter compterait la journée deux fois.
 - Le changement de sport en cours de sortie (marche ↔ course) est une opération du moteur, `changeSport(of:at:route:to:delegate:)` : il enregistre l'étape en cours jusqu'à la frontière et ouvre la suivante à cet instant. Santé reçoit toujours une séance par sport, car HealthKit refuse une sous-activité d'un autre sport (ADR 0002, D7).
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : la signature est `changeSport(of:at:to:delegate:expiringAfter:)` et rend un `SportChange` (#1576). La fermeture de l'étape et l'ouverture de la suivante abandonnent chacune après le délai d'enregistrement. Une étape que Santé n'a pas enregistrée est rendue dans `SportChange.unsaved` et l'étape suivante s'ouvre quand même (ADR 0029 D1 et D3).
 - Le moteur est une structure de closures : les machines à états des stores se testent avec des doublures, sans appareil.
 
 ### D5 — Un seul `SessionSnapshot` dans tous les sens
