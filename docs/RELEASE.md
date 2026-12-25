@@ -28,7 +28,7 @@ Each step links to its section below. The decisions behind it are in
    workflow stops in its first seconds when either notes file is missing. It
    also refuses a tag that is not a commit of `main`, or whose commit the
    « Apple » job of CI did not pass (`tools/release_gate.sh`): it waits up to
-   two hours for a run still in progress, and reads the commit before when
+   160 minutes for a run still in progress, and reads the commit before when
    the tagged one did not touch the app (the notes). When the macOS runners
    are down and `tools/check_build.sh --periphery --tests` passed on a Mac,
    release by hand with the reason, which the run keeps in its summary:

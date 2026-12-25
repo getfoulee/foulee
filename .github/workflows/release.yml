@@ -69,7 +69,7 @@ jobs:
   verified:
     name: Verified on main
     runs-on: ubuntu-24.04
-    timeout-minutes: 130
+    timeout-minutes: 170
     permissions:
       contents: read
       checks: read
