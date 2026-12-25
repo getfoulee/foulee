@@ -52,6 +52,7 @@ Côté séances, la seule nouveauté de la WWDC26 est l'API des **zones** de fr�
 
 - Avec iOS 27, l'utilisateur peut n'ouvrir à une app qu'une **partie** de son historique Santé. Cela s'applique aussi à une app compilée pour iOS 26.
 - La série, son record et le Bilan lisent douze mois d'historique (`StreakCalculator.historyWindowDays`). Avec un historique limité, ils peuvent paraître plus courts qu'ils ne sont, sans erreur.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : la fenêtre ne change pas, mais l'accueil ne la relit plus à chaque signal de Santé : deux jours posés sur l'historique gardé (`HistoryPatch`, #1583). En arrière-plan, la série relit encore ses douze mois sur un réveil de séance, une fois toutes les 10 minutes au plus (#1585).
 - Aucune API permettant de détecter cette limite n'a été confirmée. Une issue à part doit vérifier le comportement sur un appareil en iOS 27 et, si besoin, l'expliquer à l'utilisateur.
 - **Amendé (2026-12, #1055)** : iOS 27.2 donne `earliestAuthorizedSampleDate(for:)`. L'iPhone le lit, derrière `#available(iOS 27, *)`, pour les minutes d'exercice et les séances. Avec un historique limité :
   - une série qui remonte jusqu'au premier jour partagé s'affiche « au moins » (« 30+ » sur l'accueil, « au moins 30 jours » dans le Bilan) ;

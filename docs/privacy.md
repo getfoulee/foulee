@@ -1,6 +1,6 @@
 # Politique de confidentialité — Foulée
 
-_Dernière mise à jour : 24 décembre 2026_
+_Dernière mise à jour : 25 décembre 2026_
 
 Foulée est une application **locale**. Elle t'aide à enchaîner les jours
 d'affilée, quel que soit le sport, à partir de tes données d'activité. **Aucune
@@ -70,10 +70,11 @@ sont décrites plus bas.
 
 La **copie des widgets** est ce que l'app range dans son groupe d'apps, sur
 ton iPhone, pour que ses widgets l'affichent même écran verrouillé : les
-chiffres du jour (pas, minutes, distance, calories actives, eau), tes jours
+chiffres du jour (pas, minutes, distance, calories actives, eau) et l'heure
+de leur relevé, tes jours
 d'affilée, tes objectifs et tes réglages d'hydratation, ton choix marche /
 course, ton créneau de sortie, le sport que « Démarrer » lance et la dernière
-météo affichée (température et ciel, sans ta position). Elle ne quitte pas
+météo affichée (température et ciel, avec son heure, sans ta position). Elle ne quitte pas
 ton iPhone ; supprimer Foulée l'efface.
 
 Les sorties Garmin en attente et le détail des séances sont des fichiers de
@@ -216,7 +217,7 @@ ce fichier est effacé quand tu quittes le résumé de la sortie ou que tu en
 démarres une autre. Pendant une sortie lancée sur l'iPhone, l'app garde de la
 même façon, dans un fichier de l'app sur l'iPhone, ce que la sortie a mesuré
 jusque-là (heure de début, sport, durée, distance, dénivelé, pas, pauses et
-parcours), pour le retrouver si l'app s'arrête en cours de route. Ce fichier est
+parcours, et ton poids lu au départ pour estimer les calories), pour le retrouver si l'app s'arrête en cours de route. Ce fichier est
 effacé quand la sortie est enregistrée dans Santé, annulée ou abandonnée ; si
 Santé refuse la sortie, elle y attend jusqu'à ce que Santé l'ait. Le parcours
 tracé par l'iPhone n'est pas conservé après la sortie.
@@ -264,7 +265,8 @@ Le **bilan** des 7 derniers jours et du mois est calculé sur ton iPhone, à par
 données Santé que Foulée lit déjà. Sa notification est programmée localement :
 rien n'est envoyé nulle part pour la produire.
 
-La **notification qui suit une séance** arrivée d'une montre se calcule de la
+La **notification qui suit une séance** arrivée d'une montre ou d'une autre
+app se calcule de la
 même façon : ton iPhone compare la séance à celles des six derniers mois, lues
 dans Santé, et programme lui-même la notification. Rien ne quitte ton iPhone
 pour l'écrire.

@@ -48,6 +48,7 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 ### D5 — Partager une séance en image (#1052)
 
 - « Partager » dans le détail d'une séance propose une image carrée ou au format story. L'image porte le sport, le jour, deux ou trois chiffres du sport (ADR 0027) et la signature Foulée.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : l'image 4:5 s'appelle « Portrait » (#1592). Le réglage « Parcours partagé » est dans Réglages › Affichage (#1596).
 - Le parcours est dessiné sans carte (`RouteSketch`) : une ligne nord en haut, ses proportions gardées. Sans tuiles, sans nom de lieu ni coordonnées. Une séance sans parcours montre l'icône de son sport.
 - **Mise à jour (#1236, décision du propriétaire du 15/12/2026)** : l'image montre maintenant le parcours sur la carte, comme le détail d'une séance. C'est un instantané d'Apple Plans (`MKMapSnapshotter`), cadré comme le détail (`RouteLine.rect(fitting:)`), avec chaque portion dans la couleur de son sport. Départ et arrivée y figurent par défaut. Sans réseau, l'image retombe sur le tracé seul.
 - **Ce que l'image montre se choisit (#1237, #1238, épic #1235)** :

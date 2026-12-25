@@ -108,6 +108,7 @@ Le calcul (`RecapWater.make`) est pur et testé. Il part des totaux quotidiens d
 La fenêtre glissante de D6 faisait commencer la rangée un dimanche le samedi, un mardi le lundi. Ce n'est pas la semaine telle qu'on la vit, et ça ne correspond pas aux autres semaines de l'app, qui sont ISO et commencent le lundi.
 
 - **L'onglet Semaine est la semaine en cours** (`RecapPeriod.weekSoFar`), du lundi à aujourd'hui. Les jours à venir sont dessinés en piste pâle (`daysToCome`, `UpcomingDayRing`) : ni faits, ni manqués, et on ne peut pas les sélectionner. La carte de l'accueil devient « Ta semaine ».
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : `RecapHomeCard` ne lit plus rien elle-même. « Ta semaine », « Dernière sortie » et « Sortie terminée » sont des vues de ce que `TodayStore.refresh` a lu en une passe et remis à `RecapStore.refreshHome` (#1583).
 - **Les totaux et les objectifs portent sur les jours écoulés.**
 - **La comparaison se fait sur les mêmes jours** : la période d'avant d'une semaine est la même plage décalée de sept jours (`previous`). Un samedi, on compare lundi→samedi à lundi→samedi, et une semaine entière à la semaine entière d'avant. Comparer six jours à sept aurait toujours fait baisser la semaine en cours.
 - **La notification du dimanche à 19 h** (D6) tombe sur une semaine presque complète.
@@ -120,6 +121,7 @@ L'hydratation (D7 et ADR 0005, D3) suit la même semaine : la moyenne et les jou
 
 - **Une image, pas un lien** : Foulée n'a ni compte ni serveur. Le bilan part en PNG par la feuille de partage d'iOS (`ShareLink`), accompagné d'une phrase (« Ma semaine sur Foulée : 8 h 30 d'activité, objectif tenu 4 jours sur 5. »).
 - **Deux formats au choix** : carré 4:5 (1080 × 1350) pour Messages, WhatsApp et un fil, story 9:16 (1080 × 1920) pour les stories. Un aperçu précède l'envoi.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : le format 4:5 s'appelle « Portrait » dans les deux feuilles de partage, et plus « Carré » (#1592).
 - **Les chiffres du Bilan, rien de plus** : minutes et évolution, jours où l'objectif a été tenu, anneaux des jours, distance, pas, sorties, meilleur jour. `RecapShareCard` les rédige à partir du `Recap`, sans nouveau calcul.
 - **Ce qui ne part jamais** : ni carte ni parcours, ni heure de sortie, ni fréquence cardiaque, ni hydratation. Une image envoyée à des amis dit comment s'est passée la période, pas où ni quand on sort.
 - **Le même rendu pour tous** : clair, taille de texte par défaut, échelle ×3, fond opaque, sans matériau ni animation (`RecapShareRenderer`). Les réglages de l'appareil de la personne qui partage ne changent pas l'image.
@@ -150,6 +152,7 @@ L'hydratation (D7 et ADR 0005, D3) suit la même semaine : la moyenne et les jou
 - **Le badge de série de l'accueil ouvre le Bilan sur le mois en cours.**
 - **Un seul langage d'anneaux**, celui du Bilan : les minutes vers l'objectif. Les pas restent dans la comparaison et le détail du jour.
 - **Le calcul est pur et testé** (`StreakSummary.make`, FouleeDomain) et lit la même histoire que l'accueil : avec l'historique, `RecapStore` lit au moins `StreakCalculator.historyWindowDays`, sinon le record du Bilan serait le meilleur des jours lus (#176).
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : le Bilan relit toujours cette fenêtre à chaque ouverture. L'accueil ne la relit plus à chaque signal de Santé : il relit aujourd'hui et hier et les pose sur l'historique gardé (`HistoryPatch`), et relit tout au lancement, un nouveau jour, au retour de l'arrière-plan et quand une séance change (#1583). Les deux stores sont liés : une séance supprimée, fusionnée ou séparée d'un côté est relue de l'autre (#1593).
 
 ### D13 — Une comparaison qui dit à quoi elle compare (#454)
 

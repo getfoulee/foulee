@@ -23,6 +23,7 @@ Le suivi d'hydratation (#329) tenait en une carte : une barre de progression, de
   - le verre précédent sur lequel la grille de rappels s'appuyait.
 - **Seul l'échantillon écrit par Foulée est supprimé** (`deleteWater`). HealthKit ne laisse de toute façon une app supprimer que ses propres échantillons. Annuler ne peut donc jamais retirer de l'eau notée par une autre app.
 - **La grille de rappels revient en arrière** (`restoreDrinkAndReschedule`) comme si le verre n'avait pas été bu.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : après un verre, le plan des rappels est `HydrationReminderPlan` (`FouleeDomain`, #1595). Les rappels décalés d'aujourd'hui sont datés pour aujourd'hui seulement ; les jours suivants repartent de la première heure de la plage sans que l'app soit ouverte. L'eau garde 48 demandes en attente au plus (iOS en accorde 64 à l'app). Un verre si tardif que le rappel suivant sortirait de la plage ne laisse aucun rappel aujourd'hui. Les trois chemins qui replanifient (la synchronisation, le verre, le verre annulé) passent par une seule file, `ReminderQueue` (#1585).
 - **Un refus de Santé est dit** dans le toast. L'apport, lui, ne bouge pas.
 
 ### D3 — Un écran Hydratation (#355)

@@ -1,6 +1,6 @@
 # Privacy Policy — Foulée
 
-_Last updated: December 24, 2026_
+_Last updated: December 25, 2026_
 
 Foulée is a **local** app. It helps you keep up a streak of days in a row, whatever the
 sport, from your activity data. **No data is sent to any server of ours, and
@@ -12,8 +12,11 @@ iCloud**, at Apple, to follow your other iPhones (see "iCloud").
 ## Health data (HealthKit)
 
 With your permission, Foulée **reads** from the Health app: your steps, your
-distance, your exercise minutes, your active calories, your heart rate, the
-water you drank, your weight, your workouts and their routes. This data is used
+distance (on foot, cycling, swimming and on the slopes), your exercise minutes,
+your active calories, your heart rate, the water you drank, your weight, your
+workouts and their routes. During a ride on the Apple Watch, it also records
+the speed, cadence and power a Bluetooth sensor sends, if you have one; during
+a pool session, your lengths and your arm strokes. This data is used
 only to show your statistics and your sessions in the app, and to work out your
 streak. Your weight is used only to estimate the calories of a session started
 on the iPhone; without it, the estimate assumes 70 kg. The
@@ -62,10 +65,11 @@ last three are described below.
 
 The **widgets' copy** is what the app puts in its app group, on your iPhone,
 so that its widgets can show it even with the screen locked: the day's figures
-(steps, minutes, distance, active calories, water), your streak, your goals
+(steps, minutes, distance, active calories, water) and the time they were
+read, your streak, your goals
 and your hydration settings, your walk / run choice, your outing window, the
 sport "Démarrer" starts and the last weather shown (temperature and sky,
-without your location). It does not leave your iPhone; deleting Foulée erases
+with its time, without your location). It does not leave your iPhone; deleting Foulée erases
 it.
 
 The Garmin outings waiting for Health and the sessions' detail are files of
@@ -197,7 +201,8 @@ watch only, to recover the route if the app stops along the way: this file is
 erased when you leave the outing's summary or start another one. During an
 outing started on the iPhone, the app keeps in the same way, in a file of the app on
 the iPhone, what the outing has measured so far (start time, sport, duration,
-distance, elevation, steps, pauses and route), to recover it if the app stops
+distance, elevation, steps, pauses and route, and your weight read at the
+start to estimate the calories), to recover it if the app stops
 along the way. This file is erased when the outing is saved in Health,
 cancelled or abandoned; if Health refuses the outing, it waits there until
 Health has it. The route traced by the iPhone is not kept after the outing.
@@ -244,7 +249,8 @@ The **summary** of the last 7 days and of the month is worked out on your
 iPhone, from the Health data Foulée already reads. Its notification is
 scheduled locally: nothing is sent anywhere to produce it.
 
-The **notification that follows a session** arriving from a watch is worked out
+The **notification that follows a session** arriving from a watch or another
+app is worked out
 the same way: your iPhone compares the session with those of the last six months,
 read from Health, and schedules the notification itself. Nothing leaves your
 iPhone to write it.
