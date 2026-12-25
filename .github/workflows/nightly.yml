@@ -9,15 +9,19 @@ name: Nightly
 # (Actions › Nightly › Run workflow). The iPhone Duo walk joined them when
 # pull requests went down to one macOS job (#1388).
 #
-# One after the other, never side by side (#1489): three macOS jobs at once
-# took three of the organisation's five runners, often while pull requests
-# waited. Each job starts when the one before it has finished, whatever its
-# outcome, so one red check does not hide the others.
+# One job, one build (#1604): the app is built once for testing, and each
+# check runs on that build with `test-without-building`. Three jobs compiled
+# it three times, 18 minutes of build for 5 of tests, and held three runners
+# when they ran side by side (#1489). A check that fails does not stop the next one: the
+# last step fails the job when any of them did, and a scheduled run that fails
+# opens an issue, unless one is already open.
 
 on:
   workflow_dispatch:
   schedule:
-    # 3:00, Paris, after the day's merges.
+    # 02:00 UTC: 3:00 in Paris in winter, 4:00 in summer. GitHub starts
+    # scheduled runs late: in December 2026 this one started between 07:15
+    # and 08:15 UTC.
     - cron: '0 2 * * *'
 
 concurrency:
@@ -28,96 +32,145 @@ permissions:
   contents: read
 
 jobs:
-  # Xcode's accessibility audit on the iPhone app's main screens (issue #602),
-  # beside the unit tests rather than inside them: it launches the app eleven
-  # times. Fails on a finding FouleeAccessibilityAudit/AccessibilityAuditBaseline.json
-  # does not list; the script creates its own simulator, the same way as on a
-  # Mac, because the findings depend on the screen and the iOS version.
-  accessibility:
-    name: Accessibility audit
+  nightly:
+    name: Nightly checks
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: write # the « Open an issue » step, the only one given the token
+    env:
+      # The one build folder, the same as CI's « Apple » job, so
+      # prepare-project restores the packages' checkouts into it.
+      DERIVED_DATA: build/dd
     steps:
+      # No token left in the checkout: nothing after it pushes or fetches, and
+      # the job's token can write issues.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/prepare-project
         timeout-minutes: 15
 
-      - name: Audit (iOS)
+      # The app once, then each check's test bundle on top of it: the second
+      # and third schemes find the app already built.
+      - name: Build for testing
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          for scheme in FouleeAccessibilityAudit FouleeLaunchTime FouleeSmoke; do
+            xcodebuild \
+              -workspace Foulee.xcworkspace \
+              -scheme "$scheme" \
+              -destination 'generic/platform=iOS Simulator' \
+              -configuration Debug \
+              -derivedDataPath "$DERIVED_DATA" \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+              build-for-testing | xcbeautify
+          done
+
+      # Xcode's accessibility audit on the iPhone app's main screens (issue
+      # #602): it launches the app eleven times. Fails on a finding
+      # FouleeAccessibilityAudit/AccessibilityAuditBaseline.json does not list;
+      # the script creates its own simulator, the same way as on a Mac, because
+      # the findings depend on the screen and the iOS version.
+      - name: Accessibility audit
+        id: accessibility
+        continue-on-error: true
         timeout-minutes: 25
+        env:
+          XCODEBUILD_ACTION: test-without-building
         run: tools/accessibility_audit.sh
 
       # What the baseline would be after this run, to refresh it from the CI
       # simulator once a finding is fixed.
       - name: Upload the findings
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: accessibility-audit
           path: build/accessibility/AccessibilityAuditBaseline.json
           if-no-files-found: ignore
 
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        timeout-minutes: 10
-        with:
-          name: accessibility
-
-  # The iPhone app's cold launch time (issue #613), in its own job for the
-  # same reason as the audit: it launches the app seven times. Fails when the
-  # fastest launch is more than FouleeLaunchTime/LaunchTimeBudget.json allows.
-  launch:
-    name: Launch time
-    needs: accessibility
-    if: ${{ !cancelled() }}
-    runs-on: xcode-27
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
-        timeout-minutes: 15
-
-      - name: Launch time (iOS)
-        timeout-minutes: 25
+      # The iPhone app's cold launch time (issue #613): seven launches. Fails
+      # when the fastest is more than FouleeLaunchTime/LaunchTimeBudget.json
+      # allows.
+      - name: Launch time
+        id: launch
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          XCODEBUILD_ACTION: test-without-building
         run: tools/launch_time.sh
 
       # What the budget would be after this run, to record it from the CI
       # simulator rather than from a faster Mac.
       - name: Upload the measurement
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: launch-time
           path: build/launch/
           if-no-files-found: ignore
 
-      - uses: ./.github/actions/report-test-failure
-        if: failure()
-        timeout-minutes: 10
-        with:
-          name: launch
-
-  # The iPhone Duo walk (issue #665), the same job as CI's on a push to main:
-  # off pull requests since #1388, so a macOS runner is not held for it there.
-  duo:
-    name: iPhone Duo
-    needs: launch
-    if: ${{ !cancelled() }}
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-project
-        timeout-minutes: 15
-
-      - name: Smoke test (iPhone Duo)
+      # The iPhone Duo walk (issue #665), the same script as CI's job on a
+      # push to main: off pull requests since #1388.
+      - name: iPhone Duo
+        id: duo
+        continue-on-error: true
         timeout-minutes: 20
+        env:
+          XCODEBUILD_ACTION: test-without-building
         run: tools/smoke_test.sh
 
       - uses: ./.github/actions/report-test-failure
-        if: failure()
+        if: ${{ !cancelled() && (steps.accessibility.outcome == 'failure' || steps.launch.outcome == 'failure' || steps.duo.outcome == 'failure') }}
         timeout-minutes: 10
         with:
-          name: smoke
+          name: nightly
+
+      # A night's run that nobody watches: one issue says it failed, with the
+      # run to read. Not on a run started by hand, whose author is looking.
+      # Nothing when an issue of that title is already open: it stays the one
+      # place, until someone closes it.
+      - name: Open an issue
+        if: ${{ !cancelled() && github.event_name == 'schedule' && (failure() || steps.accessibility.outcome == 'failure' || steps.launch.outcome == 'failure' || steps.duo.outcome == 'failure') }}
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: La vérification de nuit a échoué
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ACCESSIBILITY: ${{ steps.accessibility.outcome }}
+          LAUNCH: ${{ steps.launch.outcome }}
+          DUO: ${{ steps.duo.outcome }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --state open --label ci --limit 200 --json title \
+            | jq --arg title "$TITLE" 'map(select(.title == $title)) | length')
+          if [ "$open" -gt 0 ]; then
+            echo "An issue « $TITLE » is already open."
+            exit 0
+          fi
+          body=$(mktemp)
+          {
+            echo "La vérification de nuit de \`main\` a échoué : $RUN_URL"
+            echo
+            echo "- Audit d'accessibilité : $ACCESSIBILITY"
+            echo "- Temps de lancement : $LAUNCH"
+            echo "- iPhone Duo : $DUO"
+            echo
+            echo "« skipped » : la préparation ou la compilation a échoué avant. Fermer cette issue une fois la cause corrigée : la nuit suivante en rouvre une si besoin."
+          } > "$body"
+          gh issue create --title "$TITLE" --label ci --body-file "$body"
+
+      - name: Fail when a check failed
+        if: ${{ !cancelled() }}
+        env:
+          ACCESSIBILITY: ${{ steps.accessibility.outcome }}
+          LAUNCH: ${{ steps.launch.outcome }}
+          DUO: ${{ steps.duo.outcome }}
+        run: |
+          echo "Accessibility audit: $ACCESSIBILITY, launch time: $LAUNCH, iPhone Duo: $DUO"
+          [ "$ACCESSIBILITY" = success ] && [ "$LAUNCH" = success ] && [ "$DUO" = success ]

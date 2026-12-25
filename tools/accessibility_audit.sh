@@ -36,7 +36,10 @@ RESULT_BUNDLE=build/results/accessibility.xcresult
 # Its own build folder, outside the checkout, as tools/check_build.sh does: a
 # clone under ~/Documents is protected by macOS privacy controls, and a folder
 # shared with other builds can link stale objects from another branch.
-DERIVED_DATA="$HOME/Library/Developer/Xcode/DerivedData/FouleeAudit"
+# DERIVED_DATA and XCODEBUILD_ACTION are the nightly's: it builds the three
+# checks once into one folder, then runs each with `test-without-building`.
+DERIVED_DATA="${DERIVED_DATA:-$HOME/Library/Developer/Xcode/DerivedData/FouleeAudit}"
+XCODEBUILD_ACTION="${XCODEBUILD_ACTION:-test}"
 rm -rf "$OUT" "$RESULT_BUNDLE" && mkdir -p "$OUT" build/results
 
 source tools/newest_iphone_simulator.sh "Foulee Audit"
@@ -44,7 +47,7 @@ source tools/newest_iphone_simulator.sh "Foulee Audit"
 # The test status is kept for the end: the findings are exported either way.
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
 set +e
-xcodebuild test \
+xcodebuild "$XCODEBUILD_ACTION" \
   -workspace Foulee.xcworkspace \
   -scheme FouleeAccessibilityAudit \
   -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \

@@ -58,8 +58,13 @@ jobs:
             echo "$changes"
           } > "$notes"
 
-          draft=$(gh api "repos/$GH_REPO/releases" --paginate \
-            --jq ".[] | select(.draft and .tag_name == \"$DRAFT_TAG\") | .id" | head -n 1)
+          # Found by its name: GitHub lists a draft whose tag does not exist
+          # under `untagged-<hash>`, never under « next ». The newest one when
+          # several carry the name. Read whole before the first line is taken,
+          # so a second page never writes into a closed pipe.
+          drafts=$(gh api "repos/$GH_REPO/releases" --paginate \
+            --jq ".[] | select(.draft and .name == \"$DRAFT_TITLE\") | .id")
+          draft=$(printf '%s\n' "$drafts" | sed -n 1p)
           if [ -n "$draft" ]; then
             gh api -X PATCH "repos/$GH_REPO/releases/$draft" \
               -f name="$DRAFT_TITLE" -F body=@"$notes" -f target_commitish="$GITHUB_SHA" >/dev/null

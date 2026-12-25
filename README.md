@@ -431,9 +431,12 @@ Two slow checks run once a night on `main`, and by hand before a release
 (Actions › Nightly › Run workflow), rather than on every pull request (#1202):
 each took 25 to 35 minutes of a macOS runner, and neither had failed on a
 finding, only on the simulator. The **iPhone Duo** walk runs there too, and on
-a push to `main`, but no longer on pull requests (#1388). The three nightly
-jobs run one after the other, each whatever the previous one's outcome, so
-they hold one macOS runner at a time (#1489).
+a push to `main`, but no longer on pull requests (#1388). The nightly is one
+job, **Nightly checks**: the app is built once for testing, then the three
+checks run on that build, each whatever the previous one's outcome, and the
+job fails when any of them did (#1604). A scheduled run that fails opens the
+issue « La vérification de nuit a échoué », label `ci`, unless one is already
+open. The cron is 02:00 UTC; GitHub starts it late, around 08:00 UTC.
 
 **Accessibility audit** (nightly) runs Xcode's accessibility audit (labels, contrast,
 hit regions, clipped text, Dynamic Type) on eleven screens of the iPhone app,
@@ -629,7 +632,7 @@ where to read it:
 |---|---|---|
 | Crashes, hangs, slow launches, CPU and disk-write exceptions (MetricKit, iPhone only) | On the iPhone, ten payloads and a month at most (`Foulee/Diagnostics/DiagnosticsCollector.swift`) | Réglages › À propos › « Signaler un problème »: the summary in a GitHub issue, or the full report through the share sheet |
 | Background wakes (Health observers, app refresh, Garmin snapshot, watch water observer) | Unified log, `background` category | Console.app or `log stream`: see [docs/BACKGROUND.md](docs/BACKGROUND.md) |
-| Launch time | Nightly workflow, **Launch time** job, `launch-time` artifact | Fails the night's run when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
+| Launch time | Nightly workflow, **Launch time** step, `launch-time` artifact | Fails the night's run when the fastest of seven launches exceeds `FouleeLaunchTime/LaunchTimeBudget.json` by more than its tolerance (see [CI](#ci)) |
 | Watch outing stopped on low battery | Unified log, `session` category | « batterie critique, sortie arrêtée » |
 | A fallback taken during an iPhone outing (no workout session, no re-read, no notice) | Unified log, `session` category (`Logger.fallback`) | The step that failed and the system's reason: see [ADR 0029](docs/adr/0029-seances-fiables.md) |
 | Watch sets that no longer decode | The watch's preferences, `watch.sessionDetails.unreadable` | Kept once, never overwritten; the `session` category logs it |

@@ -22,6 +22,7 @@ L'audit du 23/12/2026 (sur v1.73.0) a relevé que la vérification elle-même n'
 
 - Sur `main`, une exécution en cours n'est plus annulée par le merge suivant : les pushes faits entre-temps attendent, et seul le plus récent tourne (`cancel-in-progress` sur les pull requests seulement).
 - « iPhone Duo » tourne après « Apple », quel que soit son résultat, au lieu d'à côté. Les trois jobs de la nightly s'enchaînent de la même façon. Un push sur `main` ne tient qu'un runner macOS à la fois. Aucun job n'est renommé : `Lint` et `Build & Test` restent les vérifications exigées.
+- **Mise à jour (#1604)** : la nightly est un seul job, « Nightly checks ». L'app est compilée une fois (`build-for-testing`), puis l'audit d'accessibilité, le temps de lancement et le parcours iPhone Duo tournent sur ce build (`test-without-building`), chacun quel que soit le résultat du précédent ; la dernière étape fait échouer le job si l'un a échoué. Trois jobs compilaient trois fois l'app, 18 min de build pour 5 min de tests. Une exécution planifiée qui échoue ouvre l'issue « La vérification de nuit a échoué » (label `ci`), sauf si elle est déjà ouverte.
 
 ### D2 — Tout ce qui peut bloquer a une limite de temps (#1488)
 
