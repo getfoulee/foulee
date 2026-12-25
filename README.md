@@ -360,6 +360,10 @@ built, through the script CI uses, and prints how many ran: on the first
 simulator each scheme accepts (newest OS, a booted one preferred), or on the
 ones `IOS_SIMULATOR` and `WATCH_SIMULATOR` name. `--periphery --tests` is
 what CI's « Apple » job checks, for when its runners are down (ADR 0038, D10).
+`tools/attest_local_check.sh` runs that list on the commit checked out and,
+when it passes, posts the commit status « Local check »: the release gate
+accepts it as it accepts a green « Apple » job
+([ADR 0043](docs/adr/0043-attester-le-controle-local.md), French).
 
 ### Signing (required for WeatherKit)
 
