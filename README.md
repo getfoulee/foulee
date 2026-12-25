@@ -405,8 +405,11 @@ pass (#1566, #1567).
 
 - **Lint**, on Linux: SwiftLint, strict, on every target (UI test, snapshot
   and launch-time targets included), from its official image at the
-  version `mise.toml` pins (the job fails when the two drift), and the
-  Info.plist string catalogs.
+  version `mise.toml` pins (the job fails when the two drift), the
+  Info.plist string catalogs, and every other catalog's English
+  (`tools/check_string_catalogs.py`: a key without a translated English
+  value fails; a string of the code never extracted into a catalog is not
+  seen, Xcode adds it at the next build on a Mac).
 - **Apple**, the only macOS job, on a push to `main`, in the order of `tools/check_build.sh`, with
   one DerivedData: the release scripts in `tools/` type-checked; the
   FouleeDomain tests on macOS with their line coverage (#718: the figure in

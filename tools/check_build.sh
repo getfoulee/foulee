@@ -113,6 +113,9 @@ pass watchos xcodebuild build-for-testing \
 # bundles just built ship matching their Info.plist (issue #951).
 pass infoplist tools/check_infoplist_strings.py "$dd/Build/Products"
 
+# Every string of the catalogs translated into English (#1668).
+pass catalogs tools/check_string_catalogs.py
+
 # The same index CI builds for its scan — the iPhone app, the watch app and
 # the kit's tests on macOS — in a derived data folder emptied first.
 dead_code() {
