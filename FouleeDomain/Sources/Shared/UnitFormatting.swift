@@ -13,7 +13,7 @@ import Foundation
 
 /// A distance stored in kilometres as a bare figure of `units`, `1,23` or
 /// `0.77`: the caller writes the unit, `units.distance.symbol`, beside it.
-nonisolated func distanceValue(
+nonisolated public func distanceValue(
     km: Double,
     fractionDigits: Int = 2,
     units: UnitSystem = .current,
@@ -23,7 +23,7 @@ nonisolated func distanceValue(
 }
 
 /// « 1,23 km », « 0.77 mi »: the same decimals in miles as in kilometres.
-nonisolated func distanceText(
+nonisolated public func distanceText(
     km: Double,
     fractionDigits: Int = 2,
     units: UnitSystem = .current,
@@ -34,7 +34,7 @@ nonisolated func distanceText(
 
 /// « 4,2 kilomètres », « 2.6 miles », as VoiceOver says it: the written unit
 /// is spelled out letter by letter (issue #600).
-nonisolated func spokenDistanceText(km: Double, units: UnitSystem = .current, locale: Locale = .app) -> String {
+nonisolated public func spokenDistanceText(km: Double, units: UnitSystem = .current, locale: Locale = .app) -> String {
     Measurement(value: km / units.distance.kilometres, unit: units.distance.dimension).formatted(
         .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1)))
             .locale(locale)
@@ -44,19 +44,19 @@ nonisolated func spokenDistanceText(km: Double, units: UnitSystem = .current, lo
 // MARK: - Climb and descent
 
 /// Which way a height was covered, for the words VoiceOver says.
-nonisolated enum ElevationDirection: Sendable {
+nonisolated public enum ElevationDirection: Sendable {
     case up
     case down
 }
 
 /// « 1 250 m », « 4 101 ft »: a climb or a descent stored in metres, to the
 /// whole unit.
-nonisolated func elevationText(meters: Double, units: UnitSystem = .current, locale: Locale = .app) -> String {
+nonisolated public func elevationText(meters: Double, units: UnitSystem = .current, locale: Locale = .app) -> String {
     "\(elevationCount(meters: meters, units: units).groupedText(locale: locale)) \(units.climb.symbol)"
 }
 
 /// « 120 mètres de montée », « 394 feet up », as VoiceOver says it.
-nonisolated func spokenElevationText(
+nonisolated public func spokenElevationText(
     meters: Double,
     _ direction: ElevationDirection,
     units: UnitSystem = .current,
@@ -71,8 +71,10 @@ nonisolated func spokenElevationText(
     }
 }
 
-/// Finite first: `Int(_:)` on an infinity or a NaN is a crash, not a rounding.
-nonisolated private func elevationCount(meters: Double, units: UnitSystem) -> Int {
+/// A climb or a descent in whole metres or feet, the bare figure of a tile
+/// whose label says `units.climb.symbol`. Finite first: `Int(_:)` on an
+/// infinity or a NaN is a crash, not a rounding.
+nonisolated public func elevationCount(meters: Double, units: UnitSystem = .current) -> Int {
     let count = (meters / units.climb.metres).rounded()
     return count.isFinite ? Int(count) : 0
 }

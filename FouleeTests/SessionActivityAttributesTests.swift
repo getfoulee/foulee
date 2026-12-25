@@ -138,6 +138,11 @@ struct SessionActivityAttributesTests {
         #expect(run.rowMetrics == [.distance])
         #expect(run.rowTexts(paced).count == 2)
         #expect(run.rowTexts(state).last == "—")
+        // The cell's figure is the row's pace without its unit, which the
+        // cell's label says.
+        #expect(paced.paceText == "5'32\"/km")
+        #expect(paced.paceFigureText == "5'32\"")
+        #expect(state.paceFigureText == nil)
         let walk = SessionActivityAttributes(goalMinutes: 30, activity: .walking)
         #expect(!walk.showsPace)
         #expect(walk.rowMetrics == [.steps, .distance])

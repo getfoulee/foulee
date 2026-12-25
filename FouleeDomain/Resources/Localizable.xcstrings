@@ -1575,18 +1575,18 @@
         }
       }
     },
-    "Depuis un mois, %@ %lld s/km plus vite qu'avant." : {
+    "Depuis un mois, %@ %lld s/%@ plus vite qu'avant." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over the past month, %1$@ %2$lld s/km faster than before."
+            "value" : "Over the past month, %1$@ %2$lld s/%3$@ faster than before."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Depuis un mois, %1$@ %2$lld s/km plus vite qu'avant."
+            "value" : "Depuis un mois, %1$@ %2$lld s/%3$@ plus vite qu'avant."
           }
         }
       }

@@ -69,16 +69,14 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         self == .distance ? kitText("Distance à pied") : title
     }
 
-    /// Short unit shown after a value (`5 391 pas`, `4,2 km`, …). The
-    /// distance is always in kilometres here, like the bare figure of
-    /// `formatted(_:locale:)` this unit is written beside and the words of
-    /// `spokenText(_:locale:)`: the three change together, with the screens
-    /// that draw them.
+    /// Short unit shown after a value (`5 391 pas`, `4,2 km`, `2.6 mi`, …):
+    /// the distance's is the region's, like the figure of
+    /// `formatted(_:locale:)` it is written beside.
     public var unit: String {
         switch self {
         case .steps: kitText("pas")
         case .minutes: "min"
-        case .distance: UnitSystem.metric.distance.symbol
+        case .distance: UnitSystem.current.distance.symbol
         case .calories: "kcal"
         }
     }
@@ -87,12 +85,15 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
     public var fractionDigits: Int { self == .distance ? 1 : 0 }
 
     /// Format a value in this metric's display unit, without the unit suffix
-    /// (`5 391`, `4,2`), in `locale`'s numerals. Fractional metrics keep their
+    /// (`5 391`, `4,2`), in `locale`'s numerals. A distance is given in
+    /// kilometres, as it is stored, and written in the unit of `locale`'s
+    /// system. Fractional metrics keep their
     /// own precision; whole-number metrics use thousands grouping. The branch
     /// follows `fractionDigits`, so a new fractional metric needs no change here.
     public func formatted(_ value: Double, locale: Locale = .app) -> String {
         guard fractionDigits > 0 else { return Int(value.rounded()).groupedText(locale: locale) }
-        return value.decimalText(fractionDigits: fractionDigits, locale: locale)
+        guard self == .distance else { return value.decimalText(fractionDigits: fractionDigits, locale: locale) }
+        return distanceValue(km: value, fractionDigits: fractionDigits, units: UnitSystem(locale: locale), locale: locale)
     }
 
     /// The short form for a tight Lock Screen circle or complication: a whole
@@ -125,7 +126,7 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         case .minutes:
             spokenDurationText(minutes: Int(value.rounded()), locale: locale)
         case .distance:
-            spokenDistanceText(km: value, units: .metric, locale: locale)
+            spokenDistanceText(km: value, units: UnitSystem(locale: locale), locale: locale)
         case .calories:
             Measurement(value: value.rounded(), unit: UnitEnergy.kilocalories).formatted(spoken(fractionDigits: 0...0, locale))
         }

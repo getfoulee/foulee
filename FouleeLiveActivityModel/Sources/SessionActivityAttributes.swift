@@ -254,6 +254,14 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
         recentPaceSecondsPerKm.flatMap { $0.paceText(overKm: 1) }
     }
 
+    /// The same pace without its unit, « 5'32" », for a cell whose label
+    /// says it; `nil` where `paceText` is.
+    public var paceFigureText: String? {
+        recentPaceSecondsPerKm.flatMap { pace in
+            pace.secondsPerKm(overKm: 1).map { paceFigure(secondsPerKm: $0) }
+        }
+    }
+
     /// The same pace for VoiceOver.
     public var spokenPaceText: String {
         recentPaceSecondsPerKm.map { FouleeDomain.spokenPaceText(secondsPerKm: $0) } ?? String(localized: "Allure inconnue")

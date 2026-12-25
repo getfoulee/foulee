@@ -255,7 +255,7 @@ private struct StatFigureView: View {
         switch metric {
         case .steps: "\(valueText) pas"
         case .minutes: "\(valueText) min"
-        case .distance: "\(valueText) km"
+        case .distance: "\(valueText) \(metric.unit)"
         case .calories: "\(valueText) kcal"
         }
     }
@@ -264,7 +264,7 @@ private struct StatFigureView: View {
         switch metric {
         case .steps: "pas aujourd'hui"
         case .minutes: "min d'activité"
-        case .distance: "kilomètres"
+        case .distance: UnitSystem.current.distance == .miles ? "miles" : "kilomètres"
         case .calories: "calories"
         }
     }

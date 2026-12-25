@@ -27,7 +27,7 @@ nonisolated extension WatchWorkoutMetrics {
         Figure(
             value: .text(distanceKm.kmValue(locale: locale)),
             unit: "km",
-            spoken: MetricID.distance.spokenText(distanceKm, locale: locale)
+            spoken: spokenDistanceText(km: distanceKm, units: .metric, locale: locale)
         )
     }
 
@@ -58,7 +58,7 @@ nonisolated extension WatchWorkoutMetrics {
     /// « km de course », never a second bare « km » beside the session's
     /// (#1328).
     func sportKilometres(_ locale: Locale) -> WatchBoard.Figure {
-        let distance = MetricID.distance.spokenText(activityTotals.distanceKm, locale: locale)
+        let distance = spokenDistanceText(km: activityTotals.distanceKm, units: .metric, locale: locale)
         let (unit, spoken) = switch activity {
         case .running: (kitText("km de course", locale: locale), kitText("\(distance) de course", locale: locale))
         case .walking: (kitText("km de marche", locale: locale), kitText("\(distance) de marche", locale: locale))

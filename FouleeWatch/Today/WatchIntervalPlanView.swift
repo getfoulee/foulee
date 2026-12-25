@@ -119,7 +119,7 @@ struct WatchIntervalGoalEditor: View {
                 Stepper(value: distanceBinding(meters), in: IntervalPlan.Goal.distanceRange, step: IntervalPlan.Goal.distanceStep) {
                     Text(IntervalPlan.Goal.distance(meters: meters).label()).monospacedDigit()
                 }
-                .accessibilityValue(Text(MetricID.distance.spokenText(meters / 1_000)))
+                .accessibilityValue(Text(spokenDistanceText(km: meters / 1_000, units: .metric)))
             case .open?:
                 Text("Tu passes à la suite avec « Suivant ».")
                     .font(.footnote)

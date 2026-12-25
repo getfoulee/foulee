@@ -75,7 +75,7 @@ struct RecapComparison: View {
         // that writes none would otherwise show two empty bars.
         let climb = now.climbMeters > 0 || before.climbMeters > 0
             ? [Row(label: "Dénivelé", icon: FouleeIcon.climb, tint: AnyShapeStyle(FouleeColor.success),
-                   now: now.climbMeters, before: before.climbMeters) { "\(Int($0.rounded()).groupedText()) m" }]
+                   now: now.climbMeters, before: before.climbMeters) { elevationText(meters: $0) }]
             : []
         return [
             Row(label: "Minutes", icon: FouleeIcon.timer, tint: AnyShapeStyle(FouleeColor.activityGradient),

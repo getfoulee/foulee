@@ -41,6 +41,16 @@
         }
       }
     },
+    "allure /%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pace /%@"
+          }
+        }
+      }
+    },
     "Allure inconnue" : {
       "localizations" : {
         "en" : {
@@ -97,16 +107,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resume"
-          }
-        }
-      }
-    },
-    "allure /km" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pace /km"
           }
         }
       }

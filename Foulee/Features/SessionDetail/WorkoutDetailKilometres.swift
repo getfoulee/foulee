@@ -8,6 +8,9 @@ import SwiftUI
 /// capsule per sport; a kilometre astride two sports says each part's
 /// distance and pace under its bar, and the kilometre started last is grey,
 /// with its distance.
+///
+/// A split is a kilometre in every region: its figures stay in kilometres
+/// and metres with it.
 struct WorkoutDetailKilometres: View {
     let kilometres: RouteKilometres
 
@@ -74,13 +77,13 @@ struct WorkoutDetailKilometres: View {
                 .frame(minWidth: 22, alignment: .leading)
             ProgressCapsule(progress: remainder.meters / 1_000, fill: remainder.activity?.tint ?? ActivityPalette.neutral)
                 .frame(height: 8)
-            Text((remainder.meters / 1_000).kmText(fractionDigits: 1))
+            Text(distanceText(km: remainder.meters / 1_000, fractionDigits: 1, units: .metric))
                 .tabularFont(.callout)
                 .foregroundStyle(FouleeColor.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Dernier bout")
-        .accessibilityValue((remainder.meters / 1_000).kmText(fractionDigits: 1))
+        .accessibilityValue(distanceText(km: remainder.meters / 1_000, fractionDigits: 1, units: .metric))
     }
 
     private func spoken(_ split: KilometreSplit) -> String {
@@ -88,7 +91,7 @@ struct WorkoutDetailKilometres: View {
         guard split.parts.count > 1 else { return time }
         let parts = split.parts.map { part in
             "\(Int(part.meters.rounded())) m \(part.activity.label.lowercased())"
-                + (part.paceSecondsPerKm.map { ", \(spokenPaceText(secondsPerKm: $0))" } ?? "")
+                + (part.paceSecondsPerKm.map { ", \(spokenPaceText(secondsPerKm: $0, units: .metric))" } ?? "")
         }
         return ([time] + parts).joined(separator: ", ")
     }

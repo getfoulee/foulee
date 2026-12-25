@@ -225,9 +225,7 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     /// The pace tile's figure, its unit on the label below: « 5'25" »
     /// (#1019). Per kilometre, as that label says.
     public var recentPaceFigure: String? {
-        recentPaceSecondsPerKm.map {
-            paceText(secondsPerKm: $0, roundedTo: 1, units: .metric).replacingOccurrences(of: "/km", with: "")
-        }
+        recentPaceSecondsPerKm.map { paceFigure(secondsPerKm: $0, units: .metric) }
     }
 
     /// Whether the current sport's own totals say anything the clock and the
