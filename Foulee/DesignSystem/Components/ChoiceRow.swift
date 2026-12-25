@@ -9,6 +9,8 @@ struct ChoiceRow: View {
     var subtitle: Text?
     var systemIcon: String
     var isSelected: Bool
+    /// « Bêta » after the title (#1666). VoiceOver reads it as part of the row.
+    var isBeta = false
     var select: () -> Void
 
     var body: some View {
@@ -16,9 +18,12 @@ struct ChoiceRow: View {
             HStack(spacing: 14) {
                 icon
                 VStack(alignment: .leading, spacing: 2) {
-                    title
-                        .font(FouleeFont.headline)
-                        .foregroundStyle(Color.primary)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        title
+                            .font(FouleeFont.headline)
+                            .foregroundStyle(Color.primary)
+                        if isBeta { BetaBadge() }
+                    }
                     if let subtitle {
                         subtitle
                             .font(FouleeFont.footnote)
