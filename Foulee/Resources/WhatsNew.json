@@ -1,5 +1,54 @@
 [
   {
+    "version": "1.75",
+    "items": [
+      {
+        "icon": "shoe",
+        "title": {
+          "fr": "Un nouveau visage",
+          "en": "A new face"
+        },
+        "text": {
+          "fr": "Foulée a son symbole, sur l'icône, l'accueil et ta montre.",
+          "en": "Foulée has its symbol, on the icon, the home screen and your watch."
+        }
+      },
+      {
+        "icon": "arrow.clockwise",
+        "title": {
+          "fr": "Une sortie ne se perd plus",
+          "en": "An outing no longer gets lost"
+        },
+        "text": {
+          "fr": "Ta sortie est écrite pendant qu'elle se déroule et reprend si l'app se ferme.",
+          "en": "Your outing is written down while it runs and picks up again if the app closes."
+        }
+      },
+      {
+        "icon": "checkmark.seal",
+        "title": {
+          "fr": "Des chiffres justes",
+          "en": "Figures you can trust"
+        },
+        "text": {
+          "fr": "Minuit, fuseaux horaires, lecture ratée de Santé : ta série et tes minutes tiennent.",
+          "en": "Midnight, time zones, a failed Health read: your streak and your minutes hold."
+        }
+      },
+      {
+        "icon": "rectangle.3.group",
+        "title": {
+          "fr": "Des widgets qui disent vrai",
+          "en": "Widgets that tell the truth"
+        },
+        "text": {
+          "fr": "Les pas affichés ont été mesurés, avec l'heure de la mesure.",
+          "en": "The steps shown were measured, with the time of the measurement."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.74",
     "items": [
       {
