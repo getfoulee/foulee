@@ -62,6 +62,7 @@ Un découpage partiel, sans changement de comportement : les écrans de la montr
 - Passent en logique pure dans FouleeDomain, testée sur macOS : `IntervalRun` (passage d'étape, « Suivant », statut) et `MirrorSendSchedule` (quand un instantané part vers l'iPhone, ADR 0031 D8). Trois propriétés du store n'en font plus qu'une.
 - Découpés aussi : `WorkoutEngine+Configuration.swift` et `RecapScreen+Chrome.swift`. `WatchWorkoutStore.swift` passe de 497 à 478 lignes, `WorkoutEngine.swift` de 479 à 361, `RecapScreen.swift` de 463 à 415.
 - Le store reste proche de la limite de 500 lignes : un nouveau rôle de la séance montre part dans son propre type plutôt que dans une extension du store.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : `WatchWorkoutStore.swift` fait 461 lignes, `ActiveSessionStore.swift` 487, `WorkoutEngine.swift` 390, `RecapScreen.swift` 426. L'horloge, l'étape en cours, la détection et les annonces sont sorties des deux stores vers des types purs (`SessionClock`, `LegInFlight`, `GaitTracking`, `SessionCues`, #1578), et la fermeture de la séance vers `WatchWorkoutStore+Closing.swift` (#1575).
 
 ## Conséquences
 

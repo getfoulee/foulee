@@ -112,7 +112,7 @@ place, each sport's share at its own pace: see
 
 **Every screen speaks of the sport being done.**
 - The end of a session shows the sport's own figures on the iPhone. The Watch summary adds calories, average heart rate and, for a paced sport, average pace.
-- The Watch offers a pace tile, the kilometre alert and the Plan page only to sports that use them. It calls a gym or pool session a « séance », never a « sortie ».
+- The Watch offers a pace tile, the kilometre's tap and announcement, and the « Carte » page only to sports that use them. It calls a gym or pool session a « séance », never a « sortie ».
 - The home's distance reads « À pied ». « Semaine » and « Mois » mean the calendar week and month on every screen.
 - When the steps are in but the minutes are not, the home says what the streak still needs.
 - The iPhone offers the Watch card and « Programmer sur ta montre » only when they can work. A sport picked in « Quel sport ? » is only selected: the home's buttons then start it on either; the round button at the end of its row starts it at once, on the Watch when one is paired. Routines are listed under the sports only with a Watch, which runs them.
@@ -128,7 +128,7 @@ year's totals and most regular weekdays open under the streak card, with a
 tap on it or on « Voir tes 12 mois ». A tap on a day lays out its outings
 on a timeline. « Ta semaine » on the home opens the Bilan on the week, the
 streak badge (« 34 j ») on the month. The Bilan can be shared as an image —
-square or story — with the period's headline figures and nothing that says
+« Portrait » (4:5) or story — with the period's headline figures and nothing that says
 where or when you go out. A notification announces it every Sunday
 evening and every 1st of the month: see
 [ADR 0004](docs/adr/0004-recap-semaine-mois.md) (French).
@@ -211,7 +211,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - A session Foulée wrote, on the iPhone or the Watch, is deleted from its detail with « Supprimer la séance ». The samples taken during it stay in Santé.
 - The iPhone pauses and resumes an Apple Watch session it mirrors.
 - The « Démarrer » complication starts the last sport picked, from the watch face.
-- « Partager » in a session's detail makes a square or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Affichage › « Parcours partagé » shows the full map, hides the start and the finish (the first and last 200 m, and every point within 200 m of either as the crow flies, with the line split where points are left out), or draws the route alone, in which case the share sheet offers no « Carte »; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos, and asks « Choisir une photo » before « Partager » appears ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
+- « Partager » in a session's detail makes a « Portrait » (4:5) or story picture: sport, day and distance at the top, the route on its map like the detail (each leg in its sport's colour, a pastille at each kilometre), then the duration, pace or speed, climb and calories. Réglages › Affichage › « Parcours partagé » shows the full map, hides the start and the finish (the first and last 200 m, and every point within 200 m of either as the crow flies, with the line split where points are left out), or draws the route alone, in which case the share sheet offers no « Carte »; the share sheet can put a photo in the map's place, through the system picker, with no access to Photos, and asks « Choisir une photo » before « Partager » appears ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
 - With « Annoncer les kilomètres et les étapes » (off by default), the device that records the session says in the earphones each kilometre and its time, running or walking, the pause and the resume, and on the Watch each interval step. Only that device speaks: the iPhone never talks over a Watch session, nor the Watch over an iPhone one.
 
 **The iPhone, redesigned** ([ADR 0033](docs/adr/0033-refonte-iphone.md), French): one colour says the goal, the sport's colour the sport, the heart-rate zones their own colours on both devices.
@@ -253,6 +253,16 @@ home back after a minute without news (fifteen when paused), or at once with
 - The checks themselves: `main` is verified in full, one macOS runner at a time; a hanging test fails by name after two minutes; `tools/check_build.sh --periphery --tests` runs the full local tests; SwiftLint covers every target and refuses the real clock in tests (`real_clock_in_tests`); one `waitUntil` helper; Debug builds fail on any Swift warning; `WatchWorkoutStore` gives its strength session, trace recorder, interval steps and mirror pacing to their own types ([ADR 0039](docs/adr/0039-verifier-sans-runner-fiable.md)).
 - The last screens outside the identity joined it: the end screen's goal ring is Piste (Soleil once reached, in dark mode), the session followed from a watch and the day chips are in DM Sans, every empty state is an `EmptyState`, a session's detail has the round « × » and « Partager » in its corner instead of a system bar, « Partager », « Autoriser » and the photo picker are the shared pills, « Quel sport ? » and « Sur ta Forerunner » follow the chosen theme, and dates and lists are in the app's language (« Jeudi 14 mai · 12:05 → 12:47 »). The accent on small text is `FouleeColor.accentText`, and SwiftLint now refuses `.monospacedDigit()` and system text styles on the iPhone ([ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md)).
 - At large text sizes nothing hides under the start capsule, « Sur ta Forerunner » and both share sheets scroll (the preview keeps 55 % of the height, « Partager » stays pinned), a row of figures takes one size or goes two to a row, « Démarrer · Marche » keeps its dot on the first line, and at the accessibility sizes the end of a session puts « OK » on the whole width. « J'ai bu » and the hydration toast are written in Encre on the teal and orange (`FouleeColor.onSignal`) ([ADR 0037](docs/adr/0037-accessibilite-et-design-system.md) D3, [ADR 0038](docs/adr/0038-nouvelle-identite-iphone.md) D1).
+
+**The audit of 24/12/2026** (on v1.74.1, [ADR 0041](docs/adr/0041-audit-du-24-12.md), French):
+- An iPhone outing belongs to the process (`SessionOwner`), not to a screen: it is written to disk every ten seconds, taken back at launch after a kill, and everything « Arrêter » waits for has a deadline. A session started on the watch meanwhile stops and saves it first.
+- On the watch, a stopped session and one that died close the same way; a change of sport gives up after 60 s and a leg Santé did not take is saved at the end of the outing.
+- Days are walked through each day's start, so a clock change at midnight no longer breaks the streak; a session across midnight credits each day its own minutes.
+- The home presents through one `HomeRouter` and reads its data in one pass, two days on a Santé signal instead of the whole history. A shortcut's start that waited more than 10 s under a sheet is dropped.
+- A setting is one row of a table; iCloud gets the changed key only. Strength sets, the deletion ledger and pending Garmin outings moved from UserDefaults to protected files, the old key removed only once the file is proven equal.
+- Widgets show measured figures with the measurement's age, never a projection; a Live Activity left without news for ten minutes says so. A watch silent for 10 minutes (15 when paused) is no longer shown as recording, and its session is drawn on the iPhone's own session screen.
+- A pull request runs the Linux jobs and gives the result of `tools/check_build.sh --periphery --tests`; `main` runs the macOS job; a release refuses a tag whose commit it did not pass, signs in a `release` environment, and builds with pinned tools.
+- What was left to the owner is on [#1606](https://github.com/getfoulee/foulee/issues/1606); what only a device can confirm is listed at the end of the ADR.
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
@@ -309,6 +319,9 @@ hangs the iPhone kept, only if you choose to attach it: see
 - **CoreLocation / MapKit** — walk route recording + map
 - **UserDefaults** — on-device preferences (goal, walk window, theme). Walk
   history isn't stored locally — it's read live from HealthKit.
+  Each setting is one row of `PreferencesSnapshot.fields`. The session data
+  the iPhone keeps (strength sets, pending Garmin outings, the outing under
+  way) is in protected files under Application Support, not in UserDefaults.
 - **Tuist** — project generation (no `.xcodeproj` churn in git)
 - **swift-dependencies** ([Point-Free](https://github.com/pointfreeco/swift-dependencies)) — testable wrappers around system frameworks
 
@@ -422,8 +435,8 @@ on `.package.resolved`).
 
 **Build & Test** waits for every job, allows the ones the change did not need
 to skip, and is the required check on `main`, with **Lint**. A push to `main`
-runs the same jobs, without the dead-code scan, and then the **iPhone Duo**
-walk, after **Apple** rather than beside it. On `main` a run in progress is
+runs **Apple**, dead-code scan included, and then the **iPhone Duo** walk,
+after **Apple** rather than beside it. On `main` a run in progress is
 never cancelled: a push made meanwhile waits, and only the newest one waiting
 runs (#1489).
 

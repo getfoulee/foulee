@@ -35,6 +35,7 @@ Le même intent sert Siri, Raccourcis, Spotlight, le Centre de contrôle, l'écr
 Un intent ne fait qu'appeler ce qui existe déjà :
 
 - « Commencer une sortie » dépose la demande dans `SessionStartRouter` (iPhone) ou `WatchPendingStart` (montre) ; l'accueil, qui possède la séance, la prend et la démarre comme son propre bouton. Une demande se **prend** (lue puis effacée), pour qu'une reconstruction de l'écran ne démarre pas deux sorties. Une séance déjà à l'écran l'emporte.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : la demande porte l'instant où elle a été faite (`SessionStartRequest.askedAt`). L'accueil la remet à `HomeRouter` : sous une feuille, elle attend sa fermeture, et elle est abandonnée si elle a attendu plus de 10 s (`HomeRouter.startMaxAge`), y compris quand le raccourci a été lancé pendant l'onboarding (#1582, #1586). La séance elle-même appartient à `SessionOwner`, plus à l'accueil (#1571).
 - « Où j'en suis aujourd'hui » lit les mêmes chiffres que les widgets (`WidgetLiveMetrics`) et les dit avec les textes VoiceOver de l'app.
 - « J'ai bu un verre » écrit dans Santé comme le bouton du widget sur l'iPhone, comme la bannière d'hydratation sur la montre (`WatchWaterLog`), puis rafraîchit le seul widget d'hydratation.
 

@@ -14,6 +14,7 @@ Foulée ne connaissait que la marche et la course, et chaque fait sur un sport v
 - `SportID` (FouleeDomain) est une énumération aux valeurs brutes **stables** : `walking`, `running`, `hiking`. Ce sont les chaînes que `SessionActivity` et `RecordedActivity` enregistraient déjà, dans les préférences, entre la montre et l'iPhone et dans les messages Connect IQ : aucune migration.
 - `SportDescriptor` porte : la famille (à pied…), le lieu (dehors…), les capteurs utilisés (tracé, pas, dénivelé), l'affichage de la vitesse (allure en min/km), si Foulée enregistre ce sport ou se contente de le lire, le libellé, le titre de séance, le symbole SF, le type HealthKit, le nom Garmin et les calories par pas.
 - Ajouter un sport, c'est ajouter un cas et son descripteur. Les tests parcourent `SportID.allCases` et exigent pour chaque sport un type HealthKit réel, un libellé et un symbole distincts, et, s'il est enregistrable, un titre de séance, des calories et un nom Garmin.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : `SportDescriptor.isRecordable` est supprimé (#1601). Il valait vrai pour les 18 sports : Foulée enregistre tous ceux qu'elle nomme, et les tests exigent pour chacun un titre de séance, des calories et un nom Garmin.
 
 ### D2 — Une seule correspondance avec HealthKit, gardée hors du kit
 
@@ -24,6 +25,7 @@ Foulée ne connaissait que la marche et la course, et chaque fait sur un sport v
 
 - `SessionActivity` reste l'ensemble de ce que Foulée a le droit d'**écrire**, et `RecordedActivity` ce qu'elle sait **lire**, avec `.other` pour ce qu'elle ne sait pas nommer. Leur distinction (#223, #245) tient toujours.
 - Ils ne contiennent plus de faits : leurs propriétés lisent le descripteur. Le renommage des types propres à la marche est l'affaire de #722.
+- **Mise à jour du 25/12/2026** (audit du 24/12/2026, ADR 0041) : la fusion de `SessionActivity` et de `RecordedActivity` dans `SportID` a été mesurée et n'est pas faite (#1601) : 148 fichiers pour le premier, aucun format touché tant que les valeurs brutes restent, `.other` à remplacer par un optionnel pour le second. Voir l'ADR 0041.
 
 ### D4 — Les métriques et les repères viendront s'y accrocher
 
