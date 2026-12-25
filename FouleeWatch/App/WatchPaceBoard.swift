@@ -178,17 +178,18 @@ struct WatchPaceBoard: View {
         }
     }
 
-    /// The session's distance: kilometres, or metres in a pool.
+    /// The session's distance: kilometres or miles, as `unit` says, or
+    /// metres in a pool, which is measured in them.
     @ViewBuilder private func distance(unit: String) -> some View {
         if unit == "m" {
             let meters = Int(metrics.distanceMeters.rounded())
             sessionFigure("\(meters)", unit: unit, tint: MetricPalette.distance, spoken: String(localized: "\(meters) mètres"))
         } else {
             sessionFigure(
-                metrics.distanceKm.kmValue(),
+                distanceValue(km: metrics.distanceKm),
                 unit: unit,
                 tint: MetricPalette.distance,
-                spoken: spokenDistanceText(km: metrics.distanceKm, units: .metric)
+                spoken: spokenDistanceText(km: metrics.distanceKm)
             )
         }
     }

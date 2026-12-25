@@ -721,12 +721,12 @@
         }
       }
     },
-    "allure moy. /km" : {
+    "allure moy. /%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "avg pace /km"
+            "value" : "avg pace /%@"
           }
         }
       }
@@ -815,12 +815,12 @@
         }
       }
     },
-    "km/h moy." : {
+    "%@ moy." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "avg km/h"
+            "value" : "avg %@"
           }
         }
       }
@@ -4101,12 +4101,12 @@
         }
       }
     },
-    "allure /km" : {
+    "allure /%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pace /km"
+            "value" : "pace /%@"
           }
         }
       }
@@ -4141,22 +4141,22 @@
         }
       }
     },
-    "m de montée" : {
+    "%@ de montée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "m climbed"
+            "value" : "%@ climbed"
           }
         }
       }
     },
-    "m de descente" : {
+    "%@ de descente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "m descended"
+            "value" : "%@ descended"
           }
         }
       }
@@ -4427,36 +4427,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sensor"
-          }
-        }
-      }
-    },
-    "km de l'étape" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "km this stage"
-          }
-        }
-      }
-    },
-    "km de course" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "km running"
-          }
-        }
-      }
-    },
-    "km de marche" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "km walking"
           }
         }
       }

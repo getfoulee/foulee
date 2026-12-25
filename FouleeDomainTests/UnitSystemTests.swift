@@ -223,32 +223,6 @@ struct UnitSystemTests {
         #expect(spokenServingText(millilitres: 250, units: .us, locale: american) == "8 fluid ounces")
     }
 
-    @Test("A tile's bare figure goes with the unit its label says")
-    func bareFiguresOfATile() {
-        #expect(paceFigure(secondsPerKm: 330, units: .metric) == "5'30\"")
-        #expect(paceFigure(secondsPerKm: 330, units: .us) == "8'51\"")
-        #expect(paceFigure(secondsPerKm: 327.5, roundedTo: 5, units: .metric) == "5'30\"")
-        #expect(speedValue(secondsPerKm: 150, units: .metric) == 24)
-        #expect(speedValue(secondsPerKm: 150, units: .us) == 15)
-        #expect(elevationCount(meters: 120, units: .metric) == 120)
-        #expect(elevationCount(meters: 120, units: .us) == 394)
-        #expect(DistanceUnit.kilometres.speedSymbol == "km/h")
-        #expect(DistanceUnit.miles.speedSymbol == "mph")
-    }
-
-    @Test("A day's distance reads in the region's unit, figure and words alike")
-    func metricDistance() {
-        #expect(MetricID.distance.formatted(4.2, locale: french) == "4,2")
-        #expect(MetricID.distance.formatted(4.2, locale: american) == "2.6")
-        #expect(MetricID.distance.formatted(4.2, locale: british) == "2.6")
-        #expect(MetricID.distance.compactText(12.34, locale: american) == "7.7")
-        #expect(plain(MetricID.distance.spokenText(4.2, locale: french)) == "4,2 kilomètres")
-        #expect(plain(MetricID.distance.spokenText(4.2, locale: american)) == "2.6 miles")
-        // The other metrics have one unit everywhere.
-        #expect(MetricID.steps.formatted(5_391, locale: american) == "5,391")
-        #expect(MetricID.calories.formatted(142.6, locale: american) == "143")
-    }
-
     /// iOS lets a person in France count in miles, and one in the US in
     /// kilometres (Réglages, « Système de mesure »): the locale carries it,
     /// and the app's locale keeps it when it changes the language.

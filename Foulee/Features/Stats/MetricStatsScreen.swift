@@ -143,7 +143,7 @@ struct MetricStatsScreen: View {
             ForEach(store.bars) { point in
                 BarMark(
                     x: .value("Temps", point.date, unit: chartUnit),
-                    y: .value(metric.fullTitle, point.value)
+                    y: .value(metric.fullTitle, metric.plotted(point.value))
                 )
                 .foregroundStyle(barStyle(for: point.value))
                 .opacity(selected == nil || selected?.id == point.id ? 1 : 0.4)
@@ -167,7 +167,7 @@ struct MetricStatsScreen: View {
         .chartXSelection(value: $selectedDate)
         // ~25% headroom above the tallest bar so the scrub tooltip floats in
         // free space instead of clipping the chart's top edge.
-        .chartYScale(domain: 0...yMax)
+        .chartYScale(domain: 0...metric.plotted(yMax))
         .modifier(ChartSpan(span: store.chartSpan))
         .chartXAxis {
             AxisMarks(values: xAxisValues) { _ in
@@ -193,7 +193,7 @@ struct MetricStatsScreen: View {
             // "Objectif" label on the trailing edge — no line slashing over
             // the bars, no floating callout.
             if let goalLine {
-                AxisMarks(position: .trailing, values: [goalLine]) {
+                AxisMarks(position: .trailing, values: [metric.plotted(goalLine)]) {
                     AxisGridLine().foregroundStyle(metric.tint.opacity(0.45))
                     AxisValueLabel {
                         Text("Objectif")

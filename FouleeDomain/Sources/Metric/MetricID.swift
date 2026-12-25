@@ -103,10 +103,23 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         return (value / 1_000).decimalText(locale: locale) + "k"
     }
 
-    /// A chart axis graduation (issue #370): the bare figure, but minutes as a
-    /// duration — `2 h` rather than `120`.
+    /// `value` as a chart plots it: a distance, stored in kilometres, in the
+    /// region's unit, so the graduations the chart picks fall on round miles
+    /// where miles are counted. The other metrics as they are.
+    public func plotted(_ value: Double, units: UnitSystem = .current) -> Double {
+        self == .distance ? value / units.distance.kilometres : value
+    }
+
+    /// A chart axis graduation (issue #370), from a value as `plotted(_:units:)`
+    /// gives it: the bare figure, but minutes as a duration, `2 h` rather
+    /// than `120`.
     public func axisText(_ value: Double) -> String {
-        self == .minutes ? durationText(minutes: Int(value.rounded())) : formatted(value)
+        switch self {
+        case .minutes: durationText(minutes: Int(value.rounded()))
+        // Already in the region's unit: written, not converted again.
+        case .distance: value.decimalText(fractionDigits: fractionDigits)
+        case .steps, .calories: formatted(value)
+        }
     }
 
     /// Same, with the unit appended (`5 391 pas`, `4,2 km`) — and minutes as
