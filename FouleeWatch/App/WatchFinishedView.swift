@@ -324,7 +324,7 @@ struct WatchFinishedView: View {
                 // mm:ss and never tenths: a boundary is interpolated between
                 // two deliveries, so the second it lands on is already the
                 // finest thing worth stating.
-                Text("km \(split.kilometre) · \(split.duration.walkClockText)")
+                Text(verbatim: "\(split.units.distance.symbol) \(split.kilometre) · \(split.duration.walkClockText)")
                     .font(.caption2)
                     .monospacedDigit()
             }
@@ -333,7 +333,7 @@ struct WatchFinishedView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             metrics.splits
-                .map { String(localized: "Kilomètre \($0.kilometre) en \(spokenDurationText(seconds: $0.duration))") }
+                .map { $0.spokenText() }
                 .joined(separator: ", ")
         )
     }

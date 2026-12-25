@@ -77,6 +77,47 @@ nonisolated public enum DistanceUnit: Sendable {
         }
     }
 
+    /// One of this unit in metres: the length of a split, a kilometre or a
+    /// mile.
+    public var meters: Double {
+        switch self {
+        case .kilometres: 1_000
+        case .miles: 1_609.344
+        }
+    }
+
+    /// « kilomètres », « miles »: the unit named in a sentence.
+    public func pluralName(locale: Locale = .app) -> String {
+        switch self {
+        case .kilometres: kitText("kilomètres", locale: locale)
+        case .miles: kitText("miles", locale: locale)
+        }
+    }
+
+    /// « kilomètre », « mile ».
+    public func singularName(locale: Locale = .app) -> String {
+        switch self {
+        case .kilometres: kitText("kilomètre", locale: locale)
+        case .miles: kitText("mile", locale: locale)
+        }
+    }
+
+    /// « Kilomètres », « Miles »: the title of a list of splits.
+    public func splitsTitle(locale: Locale = .app) -> String {
+        switch self {
+        case .kilometres: kitText("Kilomètres", locale: locale)
+        case .miles: kitText("Miles", locale: locale)
+        }
+    }
+
+    /// « Kilomètre 3 », « Mile 3 »: one split, or its mark on a map.
+    public func splitTitle(_ number: Int, locale: Locale = .app) -> String {
+        switch self {
+        case .kilometres: kitText("Kilomètre \(number)", locale: locale)
+        case .miles: kitText("Mile \(number)", locale: locale)
+        }
+    }
+
     var dimension: UnitLength {
         switch self {
         case .kilometres: .kilometers

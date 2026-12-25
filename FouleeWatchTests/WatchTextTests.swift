@@ -30,6 +30,6 @@ struct WatchTextTests {
 
     @Test("Arguments keep their place in English")
     func arguments() {
-        #expect(text("Kilomètre \(3) en \("05:42")", in: american) == "Kilometer 3 in 05:42")
+        #expect(text("Ensuite : \("Run") \(2)/\(5)", in: american) == "Next: Run 2/5")
     }
 }

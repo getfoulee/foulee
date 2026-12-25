@@ -38,15 +38,17 @@ nonisolated public enum SharedRoute {
 
     /// The kilometre pastilles that stay in view once the ends are hidden:
     /// none past the hidden finish, none within `meters` of the first or last
-    /// point. `marks` are one per kilometre along `paths`, the first at 1 km.
+    /// point. `marks` are one per kilometre along `paths`, the first at 1 km,
+    /// or one per mile where `units` counts in miles.
     public static func hidingEnds(
         of marks: [RouteMarks.Mark],
         along paths: [[Coordinate]],
-        meters: Double = hiddenEndMeters
+        meters: Double = hiddenEndMeters,
+        units: UnitSystem = .current
     ) -> [RouteMarks.Mark] {
         guard let total = distances(along: paths).last?.last, let ends = ends(of: paths) else { return [] }
         return zip(marks, 1...).compactMap { mark, kilometre in
-            let distance = Double(kilometre) * 1_000
+            let distance = Double(kilometre) * units.distance.meters
             guard distance >= meters, distance <= total - meters, !isNear(mark.coordinate, ends, meters: meters) else {
                 return nil
             }

@@ -850,48 +850,6 @@
         }
       }
     },
-    "Kilomètre %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometer %lld"
-          }
-        }
-      }
-    },
-    "Kilomètre %lld en %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kilomètre %1$lld en %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilometer %1$lld in %2$@"
-          }
-        }
-      }
-    },
-    "km %lld · %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "km %1$lld · %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "km %1$lld · %2$@"
-          }
-        }
-      }
-    },
     "La séance de l'iPhone est déjà terminée." : {
       "localizations" : {
         "en" : {
