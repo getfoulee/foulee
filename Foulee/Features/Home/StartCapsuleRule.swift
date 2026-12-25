@@ -12,6 +12,18 @@ import SwiftUI
 /// where the page rests. A button that comes back hides the capsule at once,
 /// so the two never offer the start together.
 nonisolated struct StartCapsuleRule: Equatable {
+    /// The name of the page's coordinate space: the scroll view's content,
+    /// where the hero's button is measured.
+    static let page = "today.page"
+
+    /// Whether a button that ends at `bottom` in the page has gone past the
+    /// top of what the scroll view shows, `scrolled` points from the page's
+    /// start. A button not laid out yet is not away.
+    static func isAway(bottom: CGFloat?, scrolled: CGFloat) -> Bool {
+        guard let bottom else { return false }
+        return scrolled > bottom
+    }
+
     private var reportedVisible = true
     private var isAtRest = true
     /// The hero's button as the capsule sees it.
@@ -27,5 +39,20 @@ nonisolated struct StartCapsuleRule: Equatable {
     mutating func pageChanged(atRest: Bool) {
         isAtRest = atRest
         if atRest { isHeroVisible = reportedVisible }
+    }
+}
+
+extension View {
+    /// On the home's scroll view: tells `rule` when the page stops, and when
+    /// it has scrolled past a button that ends at `heroBottom` in the page.
+    func startCapsule(_ rule: Binding<StartCapsuleRule>, heroBottom: CGFloat?) -> some View {
+        onScrollPhaseChange { _, phase in
+            rule.wrappedValue.pageChanged(atRest: phase == .idle)
+        }
+        .onScrollGeometryChange(for: Bool.self) { page in
+            StartCapsuleRule.isAway(bottom: heroBottom, scrolled: page.contentOffset.y + page.contentInsets.top)
+        } action: { _, away in
+            rule.wrappedValue.heroChanged(visible: !away)
+        }
     }
 }

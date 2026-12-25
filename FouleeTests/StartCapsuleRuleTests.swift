@@ -49,4 +49,16 @@ struct StartCapsuleRuleTests {
         rule.heroChanged(visible: false)
         #expect(!rule.isHeroVisible)
     }
+
+    @Test("The button is away once the page has scrolled past its end", arguments: [
+        (0.0, false), (411.0, false), (412.0, false), (413.0, true), (900.0, true), (-80.0, false)
+    ])
+    func away(scrolled: Double, expected: Bool) {
+        #expect(StartCapsuleRule.isAway(bottom: 412, scrolled: scrolled) == expected)
+    }
+
+    @Test("A button not laid out yet is not away")
+    func notLaidOut() {
+        #expect(!StartCapsuleRule.isAway(bottom: nil, scrolled: 500))
+    }
 }

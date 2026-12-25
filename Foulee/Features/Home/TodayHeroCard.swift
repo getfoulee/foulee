@@ -40,9 +40,10 @@ enum HeroAction {
     /// What the bell's menu asks: put the reminder off, the switch, the
     /// permission.
     case bell(BellAction)
-    /// Whether the main button is on screen: once it is not, the start
-    /// capsule takes its place at the bottom (#1210).
-    case startVisibilityChanged(Bool)
+    /// Where the main button ends in the page (`StartCapsuleRule.page`): once
+    /// it has scrolled past the top, the start capsule takes its place at the
+    /// bottom (#1210).
+    case startBottomChanged(CGFloat)
     /// A figure of the goal card touched: its statistics (#1607).
     case selectMetric(MetricID)
 }
@@ -90,9 +91,14 @@ struct TodayHeroCard: View {
             }
             VStack(spacing: 6) {
                 actionRow
-                    // Half of it gone and the capsule shows: the two never
-                    // offer the start at once.
-                    .onScrollVisibilityChange(threshold: 0.5) { onAction(.startVisibilityChanged($0)) }
+                    // Measured rather than watched (#1662): on the owner's
+                    // iPhone the scroll view's own visibility test said the
+                    // button was back while it was still away.
+                    .onGeometryChange(for: CGFloat.self) { button in
+                        button.frame(in: .named(StartCapsuleRule.page)).maxY
+                    } action: { bottom in
+                        onAction(.startBottomChanged(bottom))
+                    }
                 if !links.isEmpty {
                     HeroLinkRow(links: links)
                 }

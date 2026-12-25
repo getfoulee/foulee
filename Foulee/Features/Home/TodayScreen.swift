@@ -32,6 +32,8 @@ struct TodayScreen: View {
     /// Whether the main button is on screen: once it is not, it stays
     /// within reach at the bottom (#1210).
     @State private var capsule = StartCapsuleRule()
+    /// Where the hero's button ends in the page, `nil` until it is laid out.
+    @State private var heroBottom: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(UserPreferences.self) private var preferences
@@ -205,6 +207,7 @@ struct TodayScreen: View {
                 }
                 .screenColumn()
                 .padding(.bottom, Self.sectionSpacing)
+                .coordinateSpace(.named(StartCapsuleRule.page))
             }
         }
         // An inset rather than an overlay over a fixed margin: it reserves the
@@ -212,7 +215,7 @@ struct TodayScreen: View {
         // card and Apple Weather's attribution are never left under it (#1458).
         .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
         .animation(.easeOut(duration: 0.25), value: capsule.isHeroVisible)
-        .onScrollPhaseChange { _, phase in capsule.pageChanged(atRest: phase == .idle) }
+        .startCapsule($capsule, heroBottom: heroBottom)
         // Everything the home shows: Santé's pass and the water, which has
         // its own store.
         .refreshable {
@@ -480,7 +483,7 @@ extension TodayScreen {
         case .chooseSport: router.open(.sportPicker)
         case .showGarminStart: router.open(.garminStart)
         case .bell(let action): Task { await bell.perform(action, preferences: preferences) }
-        case .startVisibilityChanged(let visible): capsule.heroChanged(visible: visible)
+        case .startBottomChanged(let bottom): heroBottom = bottom
         case .selectMetric(let metric): router.open(.stats(metric))
         }
     }
