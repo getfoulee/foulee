@@ -7,10 +7,12 @@ import os
 /// writes them to Santé. The rules are `GarminPendingOutings`; this only keeps
 /// the list.
 ///
-/// **Persisted, in `UserDefaults.standard`**, like `GarminSnapshotStore` and
-/// for the same reasons: iOS wakes the app on BLE activity and kills it again,
-/// and no other process reads it. The widgets see the outings through the
-/// minutes the app publishes, never through this list.
+/// **Persisted, in a file of the app's own container** (`SessionDataStorage`),
+/// written with `FileProtection`: iOS wakes the app on BLE activity, screen
+/// locked or not, and kills it again, and no other process reads the list.
+/// The widgets see the outings through the minutes the app publishes, never
+/// through this list. Up to v1.74.1 it was in `UserDefaults.standard` under
+/// `key`, and `SessionDataFile` brings it over.
 ///
 /// Behind a lock, like `GarminWaterStore` (#779): the SDK's queue adds while a
 /// HealthKit read prunes, and a prune written over an add would lose an outing
@@ -20,9 +22,9 @@ nonisolated enum GarminPendingOutingStore {
     private static let lock = OSAllocatedUnfairLock<Void>()
 
     /// Keeps `summary` once, however many times the watch delivers it.
-    static func add(_ summary: GarminSessionSummary, to defaults: UserDefaults = .standard) {
+    static func add(_ summary: GarminSessionSummary, to storage: SessionDataStorage = .app) {
         lock.withLockUnchecked {
-            write(GarminPendingOutings.adding(summary, to: read(from: defaults)), to: defaults)
+            write(GarminPendingOutings.adding(summary, to: stored(in: storage)), to: storage)
         }
     }
 
@@ -31,23 +33,36 @@ nonisolated enum GarminPendingOutingStore {
     static func remaining(
         healthKitWorkouts: [ActiveMinutes.WorkoutInterval],
         now: Date = .now,
-        defaults: UserDefaults = .standard
+        storage: SessionDataStorage = .app
     ) -> [GarminSessionSummary] {
         lock.withLockUnchecked {
-            let stored = read(from: defaults)
+            let stored = stored(in: storage)
             let kept = GarminPendingOutings.remaining(stored, healthKitWorkouts: healthKitWorkouts, now: now)
             if kept != stored {
-                write(kept, to: defaults)
+                write(kept, to: storage)
             }
             return kept
         }
     }
 
-    static func read(from defaults: UserDefaults = .standard) -> [GarminSessionSummary] {
-        defaults.decoded([GarminSessionSummary].self, forKey: key) ?? []
+    static func read(from storage: SessionDataStorage = .app) -> [GarminSessionSummary] {
+        lock.withLockUnchecked { stored(in: storage) }
     }
 
-    private static func write(_ outings: [GarminSessionSummary], to defaults: UserDefaults) {
-        defaults.setEncoded(outings, forKey: key)
+    /// The list's file. An outing an older version wrote under the key after
+    /// the file wins over the file's of the same start, and the file's other
+    /// outings stay.
+    private static func file(in storage: SessionDataStorage) -> SessionDataFile<[GarminSessionSummary]> {
+        storage.file("garmin-pending-outings.json", legacyKey: key) { newer, file in
+            newer.reduce(file) { GarminPendingOutings.adding($1, to: $0) }
+        }
+    }
+
+    private static func stored(in storage: SessionDataStorage) -> [GarminSessionSummary] {
+        file(in: storage).value() ?? []
+    }
+
+    private static func write(_ outings: [GarminSessionSummary], to storage: SessionDataStorage) {
+        file(in: storage).write(outings)
     }
 }

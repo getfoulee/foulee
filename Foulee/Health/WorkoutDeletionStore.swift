@@ -6,8 +6,11 @@ import Foundation
 /// no longer counts in the progress nor in the Bilan's muscles. The rule is
 /// `WorkoutLegLedger`; this keeps the ledger and its anchor.
 ///
-/// **In `UserDefaults.standard`**, beside `SessionDetailStore`: no other
-/// process reads it, nothing leaves the device.
+/// **A file beside `SessionDetailStore`'s** (`SessionDataStorage`): no other
+/// process reads it, nothing leaves the device. Up to v1.74.1 the ledger was
+/// in `UserDefaults.standard` under `key`. A ledger an older version wrote
+/// there after the file replaces it whole: that version rebuilt it from
+/// Santé.
 nonisolated enum WorkoutDeletionStore {
     private static let key = "health.workoutLegLedger"
 
@@ -17,16 +20,17 @@ nonisolated enum WorkoutDeletionStore {
     /// hundred kilobytes at most, is decoded where it is called.
     static func forgetDeleted(
         reading changes: @Sendable (_ anchor: Data?) async throws -> WorkoutChanges,
-        in defaults: UserDefaults = .standard
+        in storage: SessionDataStorage = .app
     ) async throws {
-        var ledger = defaults.decoded(WorkoutLegLedger.self, forKey: key) ?? WorkoutLegLedger()
+        let file: SessionDataFile<WorkoutLegLedger> = storage.file("workout-leg-ledger.json", legacyKey: key)
+        var ledger = file.value() ?? WorkoutLegLedger()
         let before = ledger
         let forgotten = ledger.apply(try await changes(ledger.anchor))
         if !forgotten.isEmpty {
-            SessionDetailStore.remove(forgotten, from: defaults)
+            SessionDetailStore.remove(forgotten, from: storage)
         }
         if ledger != before {
-            defaults.setEncoded(ledger, forKey: key)
+            file.write(ledger)
         }
     }
 }

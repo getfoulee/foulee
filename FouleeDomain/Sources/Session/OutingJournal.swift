@@ -163,8 +163,7 @@ nonisolated public struct OutingJournal: Sendable {
     private func write<Content: Codable>(_ content: Content, to file: URL) {
         do {
             let data = try JSONEncoder().encode(Versioned(version: Self.version, content: content))
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: file, options: FileProtection.writingOptions)
+            try FileProtection.write(data, to: file)
         } catch {
             FouleeLog.session.error("journal de la sortie non écrit : \(error.localizedDescription, privacy: .public)")
         }

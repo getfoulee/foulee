@@ -359,7 +359,7 @@ nonisolated public extension WorkoutEngine {
             settleUnreadable(builder, collecting: collection)
             return nil
         }
-        FouleeLog.session.notice("séance retrouvée après relance : \(activity.label, privacy: .public)")
+        FouleeLog.session.notice("séance retrouvée après relance : \(activity.label, privacy: .private)")
         return RecoveredWorkoutSession(
             handle: handle(for: session, builder: builder, in: store),
             activity: activity,

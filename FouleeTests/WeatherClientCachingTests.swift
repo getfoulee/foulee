@@ -31,6 +31,20 @@ struct WeatherClientCachingTests {
         #expect(asked.value == 2)
     }
 
+    @Test("WeatherKit is asked for the place to the hundredth of a degree, never the exact position (#1600)")
+    func asksRoundedPlace() async throws {
+        let asked = LockedRef<[Coordinate]>([])
+        let client = WeatherClient.caching(
+            WeatherClient { coordinate, _ in
+                asked.set(asked.value + [coordinate])
+                return WeatherSnapshot(temperatureCelsius: 18, condition: "Nuageux", advice: "")
+            },
+            now: { Date(timeIntervalSinceReferenceDate: 800_000_000) }
+        )
+        _ = try await client.forecast(here, start)
+        #expect(asked.value == [Coordinate(latitude: 44.84, longitude: -0.58)])
+    }
+
     @Test("A failed request is asked again at the next refresh")
     func failuresAreNotKept() async {
         struct Unavailable: Error {}

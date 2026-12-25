@@ -6,73 +6,86 @@ import os
 /// Santé cannot keep. The rules are `SessionDetails`; this only keeps the
 /// list.
 ///
-/// **In `UserDefaults.standard`**, like `GarminPendingOutingStore`: no other
-/// process reads it, and the App Group holds only what the widgets and the
-/// complications read (#871). Nothing leaves the device.
+/// **A file of the app's own container** (`SessionDataStorage`), written
+/// with `FileProtection`: no other process reads it, nothing leaves the
+/// device. Up to v1.74.1 the list was in `UserDefaults.standard` under `key`,
+/// and `SessionDataFile` brings it over.
 ///
 /// Behind a lock: WatchConnectivity delivers on its own queue while the
 /// detail screen reads.
 ///
-/// The list is decoded once and kept with the bytes it came from (#1041):
-/// the Bilan and the session detail read it for every row, and up to 1 000
-/// details decoded each time made scrolling stutter. The bytes compared
-/// tell a list written since, here or in a test's own defaults.
+/// The list is decoded once and kept (#1041): the Bilan and the session
+/// detail read it for every row, and up to 1 000 details read from disk and
+/// decoded each time made scrolling stutter. Only this store writes the
+/// file, so the list kept stands until the next write; while the old key is
+/// still there, the bytes compared tell a list written since.
 nonisolated enum SessionDetailStore {
     private static let key = "watch.sessionDetails"
-    /// A copy of a list that would not decode (#1011), kept for a later
-    /// version to read rather than lost.
+    /// A copy of a list under the old key that would not decode (#1011),
+    /// kept for a later version to read rather than lost.
     static let unreadableKey = "watch.sessionDetails.unreadable"
     private static let decoded = OSAllocatedUnfairLock<Decoded?>(initialState: nil)
 
     private struct Decoded {
-        var data: Data
+        var file: URL
+        var data: Data?
         var details: [SessionDetail]
     }
 
     /// Keeps `detail`, replacing an earlier one of the same leg.
-    static func add(_ detail: SessionDetail, to defaults: UserDefaults = .standard) {
-        update(defaults) { SessionDetails.adding(detail, to: $0) }
+    static func add(_ detail: SessionDetail, to storage: SessionDataStorage = .app) {
+        update(storage) { SessionDetails.adding(detail, to: $0) }
     }
 
     /// The details found on workouts read from Santé (#995), kept where the
     /// watch's transfer never arrived; the ones already kept stay.
-    static func addMissing(_ found: [SessionDetail], to defaults: UserDefaults = .standard) {
+    static func addMissing(_ found: [SessionDetail], to storage: SessionDataStorage = .app) {
         guard !found.isEmpty else { return }
-        update(defaults) { SessionDetails.addingMissing(found, to: $0) }
+        update(storage) { SessionDetails.addingMissing(found, to: $0) }
     }
 
     /// Forgets the details of `legs` (#1048): the session they belong to was
     /// deleted.
-    static func remove(_ legs: [OutingLeg], from defaults: UserDefaults = .standard) {
-        update(defaults) { $0.filter { !legs.contains($0.leg) } }
+    static func remove(_ legs: [OutingLeg], from storage: SessionDataStorage = .app) {
+        update(storage) { $0.filter { !legs.contains($0.leg) } }
     }
 
     /// The details of the workouts of an outing, first leg first.
-    static func details(of legs: [OutingLeg], in defaults: UserDefaults = .standard) -> [SessionDetail] {
-        SessionDetails.details(of: legs, in: all(in: defaults))
+    static func details(of legs: [OutingLeg], in storage: SessionDataStorage = .app) -> [SessionDetail] {
+        SessionDetails.details(of: legs, in: all(in: storage))
     }
 
     /// Every detail kept, newest first: the progress reads them all (#885).
-    static func all(in defaults: UserDefaults = .standard) -> [SessionDetail] {
-        decoded.withLockUnchecked { read(from: defaults, kept: &$0) }
+    static func all(in storage: SessionDataStorage = .app) -> [SessionDetail] {
+        decoded.withLockUnchecked { (try? stored(in: file(in: storage), kept: &$0).get()) ?? [] }
     }
 
-    /// Writes what `change` makes of the list kept — **only when that list
+    /// The list's file. A list an older version wrote under the key after
+    /// the file wins leg by leg, and the file's other details stay.
+    private static func file(in storage: SessionDataStorage) -> SessionDataFile<[SessionDetail]> {
+        storage.file("session-details.json", legacyKey: key) { newer, file in
+            SessionDetails.addingMissing(file, to: newer)
+        }
+    }
+
+    /// Writes what `change` makes of the list kept, **only when that list
     /// was read** (#1011). A list that will not decode, after a change to
     /// `SessionDetail` say, would otherwise be replaced by the new detail
-    /// alone, and every session's sets lost: it stays as it is, copied aside,
-    /// and the new detail is dropped. Nothing is written when nothing
-    /// changed (#1041): Santé's details are offered again at every read.
-    private static func update(_ defaults: UserDefaults, _ change: ([SessionDetail]) -> [SessionDetail]) {
+    /// alone, and every session's sets lost: it stays as it is, and the new
+    /// detail is dropped. Nothing is written when nothing changed (#1041):
+    /// Santé's details are offered again at every read.
+    private static func update(_ storage: SessionDataStorage, _ change: ([SessionDetail]) -> [SessionDetail]) {
         decoded.withLockUnchecked { kept in
-            switch stored(in: defaults, kept: &kept) {
+            let file = file(in: storage)
+            switch stored(in: file, kept: &kept) {
             case .success(let details):
                 let changed = change(details)
                 guard changed != details else { return }
-                write(changed, to: defaults)
+                file.write(changed)
+                kept = nil
             case .failure(let error):
-                if defaults.data(forKey: unreadableKey) == nil {
-                    defaults.set(defaults.data(forKey: key), forKey: unreadableKey)
+                if !file.isSettled, storage.legacy.object(forKey: unreadableKey) == nil {
+                    storage.legacy.set(storage.legacy.object(forKey: key), forKey: unreadableKey)
                 }
                 FouleeLog.session.error(
                     "détails de séance illisibles, rien n'est réécrit : \(error.localizedDescription, privacy: .public)"
@@ -81,25 +94,19 @@ nonisolated enum SessionDetailStore {
         }
     }
 
-    /// The list kept, decoded only when its bytes changed since the last
-    /// decoding.
-    private static func stored(in defaults: UserDefaults, kept: inout Decoded?) -> Result<[SessionDetail], any Error> {
-        guard let data = defaults.data(forKey: key) else { return .success([]) }
-        if let kept, kept.data == data { return .success(kept.details) }
+    /// The list kept, read and decoded only when it may have changed since
+    /// the last time.
+    private static func stored(
+        in file: SessionDataFile<[SessionDetail]>,
+        kept: inout Decoded?
+    ) -> Result<[SessionDetail], any Error> {
+        if let kept, kept.file == file.url, file.isSettled { return .success(kept.details) }
+        let data = file.data()
+        if let kept, kept.file == file.url, kept.data == data { return .success(kept.details) }
         return Result {
-            let details = try JSONStorage.decode([SessionDetail].self, from: data)
-            kept = Decoded(data: data, details: details)
+            let details = try data.map { try JSONStorage.decode([SessionDetail].self, from: $0) } ?? []
+            kept = Decoded(file: file.url, data: data, details: details)
             return details
         }
-    }
-
-    /// The list kept, empty when it will not decode: a screen shows nothing
-    /// rather than fail.
-    private static func read(from defaults: UserDefaults, kept: inout Decoded?) -> [SessionDetail] {
-        (try? stored(in: defaults, kept: &kept).get()) ?? []
-    }
-
-    private static func write(_ details: [SessionDetail], to defaults: UserDefaults) {
-        defaults.setEncoded(details, forKey: key)
     }
 }

@@ -62,11 +62,35 @@ nonisolated public struct DetectionTrace: Codable, Equatable, Sendable {
     /// « trace-20240527-080000.json », from when the outing began: sorts by
     /// date, and names a file without reading its attributes.
     public var fileName: String {
+        "trace-\(Self.fileDateFormatter().string(from: startedAt)).json"
+    }
+
+    private static func fileDateFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "trace-\(formatter.string(from: startedAt)).json"
+        return formatter
+    }
+
+    /// The iPhone keeps this many traces at most, the newest.
+    public static let maximumKept = 20
+
+    /// And none whose outing began longer ago than this.
+    public static let lifetime: TimeInterval = 90 * 24 * 60 * 60
+
+    /// The files the iPhone drops among `fileNames` at `now`: those past
+    /// `lifetime`, then the oldest beyond `maximumKept`. A name that tells no
+    /// date counts as the oldest.
+    public static func expired(among fileNames: [String], now: Date) -> [String] {
+        let formatter = fileDateFormatter()
+        let dated = fileNames.map { name in
+            let stamp = name.dropFirst("trace-".count).prefix("yyyyMMdd-HHmmss".count)
+            return (name: name, startedAt: formatter.date(from: String(stamp)) ?? .distantPast)
+        }
+        let newestFirst = dated.sorted { $0.startedAt > $1.startedAt }
+        let kept = newestFirst.prefix(maximumKept).filter { now.timeIntervalSince($0.startedAt) <= lifetime }
+        return newestFirst.dropFirst(kept.count).map(\.name)
     }
 
     /// How a trace file is written and read: dates in seconds since 1970,

@@ -8,101 +8,100 @@ import Testing
 struct SessionDetailStoreTests {
     private static let start = Date(timeIntervalSince1970: 1_760_961_600)
 
-    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
-        let suiteName = "SessionDetailStoreTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        try body(defaults)
-    }
-
     private func detail(_ leg: OutingLeg, reps: Int) -> SessionDetail {
         let set = StrengthSet(reps: reps, start: Self.start, end: Self.start.addingTimeInterval(30))
         return SessionDetail(leg: leg, start: Self.start, strength: StrengthSession(sets: [set]))
     }
 
     @Test("A detail sent twice is kept once, the last one winning")
-    func keepsOnce() throws {
-        try withDefaults { defaults in
+    func keepsOnce() async throws {
+        try await withSessionData { storage, _ in
             let leg = OutingLeg(outingID: UUID(), index: 0)
-            SessionDetailStore.add(detail(leg, reps: 8), to: defaults)
-            SessionDetailStore.add(detail(leg, reps: 10), to: defaults)
-            let kept = SessionDetailStore.details(of: [leg], in: defaults)
+            SessionDetailStore.add(detail(leg, reps: 8), to: storage)
+            SessionDetailStore.add(detail(leg, reps: 10), to: storage)
+            let kept = SessionDetailStore.details(of: [leg], in: storage)
             #expect(kept.count == 1)
             #expect(kept.first?.strength?.sets.first?.reps == 10)
         }
     }
 
-    /// Counts what is written under the details' key.
-    nonisolated final class CountingDefaults: UserDefaults, @unchecked Sendable {
-        var writes = 0
-        override func set(_ value: Any?, forKey defaultName: String) {
-            if defaultName == "watch.sessionDetails" { writes += 1 }
-            super.set(value, forKey: defaultName)
+    @Test("Santé's details already kept are not written again (#1041)")
+    func addMissingWritesOnlyNews() async throws {
+        try await withSessionData { storage, _ in
+            let leg = OutingLeg(outingID: UUID(), index: 0)
+            SessionDetailStore.addMissing([detail(leg, reps: 8)], to: storage)
+            let file = storage.directory.appending(path: "session-details.json")
+            let written = try #require(try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
+            SessionDetailStore.addMissing([detail(leg, reps: 8)], to: storage)
+            SessionDetailStore.addMissing([detail(leg, reps: 9)], to: storage)
+            #expect(try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate == written)
         }
     }
 
-    @Test("Santé's details already kept are not written again (#1041)")
-    func addMissingWritesOnlyNews() throws {
-        let suiteName = "SessionDetailStoreTests-\(UUID().uuidString)"
-        let defaults = try #require(CountingDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let leg = OutingLeg(outingID: UUID(), index: 0)
-        SessionDetailStore.addMissing([detail(leg, reps: 8)], to: defaults)
-        SessionDetailStore.addMissing([detail(leg, reps: 8)], to: defaults)
-        SessionDetailStore.addMissing([detail(leg, reps: 9)], to: defaults)
-        #expect(defaults.writes == 1)
-    }
-
-    @Test("A list written since the last read is read anew (#1041)")
-    func keptListFollowsWrites() throws {
-        try withDefaults { defaults in
+    @Test("A list an older version writes under the old key is read anew, with the file's own details (#1041)")
+    func keptListFollowsWrites() async throws {
+        try await withSessionData { storage, defaults in
             let first = OutingLeg(outingID: UUID(), index: 0)
             let second = OutingLeg(outingID: UUID(), index: 0)
-            SessionDetailStore.add(detail(first, reps: 8), to: defaults)
-            #expect(SessionDetailStore.all(in: defaults).count == 1)
-            let written = try JSONEncoder().encode([detail(first, reps: 8), detail(second, reps: 6)])
-            defaults.set(written, forKey: "watch.sessionDetails")
-            #expect(SessionDetailStore.all(in: defaults).count == 2)
+            SessionDetailStore.add(detail(first, reps: 8), to: storage)
+            #expect(SessionDetailStore.all(in: storage).count == 1)
+            defaults.set(try JSONEncoder().encode([detail(second, reps: 6)]), forKey: "watch.sessionDetails")
+            #expect(SessionDetailStore.all(in: storage).count == 2)
+            #expect(defaults.data(forKey: "watch.sessionDetails") == nil)
+        }
+    }
+
+    @Test("The list of v1.74.1 leaves the defaults for the file at the first read, and is read from there")
+    func movesOldList() async throws {
+        try await withSessionData { storage, defaults in
+            let leg = OutingLeg(outingID: UUID(), index: 0)
+            defaults.set(try JSONEncoder().encode([detail(leg, reps: 8)]), forKey: "watch.sessionDetails")
+
+            #expect(SessionDetailStore.details(of: [leg], in: storage) == [detail(leg, reps: 8)])
+            #expect(defaults.data(forKey: "watch.sessionDetails") == nil)
+            SessionDetailStore.add(detail(leg, reps: 10), to: storage)
+            #expect(defaults.data(forKey: "watch.sessionDetails") == nil)
+            #expect(SessionDetailStore.details(of: [leg], in: storage) == [detail(leg, reps: 10)])
         }
     }
 
     @Test("A deleted session's details are forgotten, the others kept (#1048)")
-    func removes() throws {
-        try withDefaults { defaults in
+    func removes() async throws {
+        try await withSessionData { storage, _ in
             let gone = OutingLeg(outingID: UUID(), index: 0)
             let kept = OutingLeg(outingID: UUID(), index: 0)
-            SessionDetailStore.add(detail(gone, reps: 8), to: defaults)
-            SessionDetailStore.add(detail(kept, reps: 6), to: defaults)
-            SessionDetailStore.remove([gone], from: defaults)
-            #expect(SessionDetailStore.all(in: defaults).map(\.leg) == [kept])
+            SessionDetailStore.add(detail(gone, reps: 8), to: storage)
+            SessionDetailStore.add(detail(kept, reps: 6), to: storage)
+            SessionDetailStore.remove([gone], from: storage)
+            #expect(SessionDetailStore.all(in: storage).map(\.leg) == [kept])
         }
     }
 
     @Test("A list that will not decode is never overwritten (#1011)")
-    func unreadableStaysIntact() throws {
-        try withDefaults { defaults in
+    func unreadableStaysIntact() async throws {
+        try await withSessionData { storage, defaults in
             let unreadable = Data(#"[{"from":"a later version"}]"#.utf8)
             defaults.set(unreadable, forKey: "watch.sessionDetails")
             let leg = OutingLeg(outingID: UUID(), index: 0)
 
-            SessionDetailStore.add(detail(leg, reps: 8), to: defaults)
-            SessionDetailStore.addMissing([detail(leg, reps: 10)], to: defaults)
+            SessionDetailStore.add(detail(leg, reps: 8), to: storage)
+            SessionDetailStore.addMissing([detail(leg, reps: 10)], to: storage)
 
             #expect(defaults.data(forKey: "watch.sessionDetails") == unreadable)
             #expect(defaults.data(forKey: SessionDetailStore.unreadableKey) == unreadable)
-            #expect(SessionDetailStore.all(in: defaults).isEmpty)
+            #expect(SessionDetailStore.all(in: storage).isEmpty)
         }
     }
 
     @Test("An outing finds the details of its legs only")
-    func byLeg() throws {
-        try withDefaults { defaults in
+    func byLeg() async throws {
+        try await withSessionData { storage, _ in
             let outing = UUID()
             let first = OutingLeg(outingID: outing, index: 0)
             let second = OutingLeg(outingID: outing, index: 1)
-            SessionDetailStore.add(detail(second, reps: 5), to: defaults)
-            SessionDetailStore.add(detail(OutingLeg(outingID: UUID(), index: 0), reps: 3), to: defaults)
-            #expect(SessionDetailStore.details(of: [first, second], in: defaults).map(\.leg) == [second])
+            SessionDetailStore.add(detail(second, reps: 5), to: storage)
+            SessionDetailStore.add(detail(OutingLeg(outingID: UUID(), index: 0), reps: 3), to: storage)
+            #expect(SessionDetailStore.details(of: [first, second], in: storage).map(\.leg) == [second])
         }
     }
 }

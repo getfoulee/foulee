@@ -20,6 +20,16 @@ nonisolated public struct ForecastCache<Value: Sendable>: Sendable {
         ]
     }
 
+    /// `coordinate` to the hundredth of a degree, about a kilometre: the
+    /// place a forecast is asked for. No forecast is finer, and the exact
+    /// position stays on the device.
+    public static func place(_ coordinate: Coordinate) -> Coordinate {
+        Coordinate(
+            latitude: (coordinate.latitude * 100).rounded() / 100,
+            longitude: (coordinate.longitude * 100).rounded() / 100
+        )
+    }
+
     private var entries: [[Int]: (fetchedAt: Date, value: Value)] = [:]
 
     public init() {}

@@ -150,6 +150,20 @@ struct DetectionTraceRecordingTests {
         #expect(trace.fileName.wholeMatch(of: /trace-\d{8}-\d{6}\.json/) != nil)
     }
 
+    @Test("The iPhone keeps the newest traces, and none past three months (#1600)")
+    func expiredTraces() {
+        func name(daysAgo: Int) -> String {
+            let startedAt = referenceNoon.addingTimeInterval(-Double(daysAgo) * 86_400)
+            return DetectionTrace(title: "", startedAt: startedAt, startedAs: .walking, hasPedometerRhythm: false, events: []).fileName
+        }
+        let recent = (0..<25).map(name(daysAgo:))
+        #expect(DetectionTrace.expired(among: recent.shuffled(), now: referenceNoon) == Array(recent.suffix(5)))
+
+        let old = [name(daysAgo: 1), name(daysAgo: 89), name(daysAgo: 91), "notes.json"]
+        #expect(DetectionTrace.expired(among: old, now: referenceNoon) == [name(daysAgo: 91), "notes.json"])
+        #expect(DetectionTrace.expired(among: [], now: referenceNoon).isEmpty)
+    }
+
     @Test("A payload from before the recorder leaves it off")
     func payloadDefaultsOff() throws {
         let json = #"{"streak":3,"minutesGoal":20,"stepsGoal":6000}"#

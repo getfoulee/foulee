@@ -55,10 +55,23 @@ one and does not keep it.
 
 This health data **never leaves your devices**: it is passed on to no third
 party. It lives in Apple's Health app, which you fully control; Foulée keeps
-only the copies its screens need, on your devices: the day's figures (steps,
-minutes, water) for the widgets, the Garmin outings waiting for Health with
-their route, the sessions' detail (sets, intervals) and, during an outing, the
-outing so far and its route. Each is described below.
+only the copies its screens need, on your devices: the widgets' copy, the
+Garmin outings waiting for Health with their route, the sessions' detail
+(sets, intervals) and, during an outing, the outing so far and its route. The
+last three are described below.
+
+The **widgets' copy** is what the app puts in its app group, on your iPhone,
+so that its widgets can show it even with the screen locked: the day's figures
+(steps, minutes, distance, active calories, water), your streak, your goals
+and your hydration settings, your walk / run choice, your outing window, the
+sport "Démarrer" starts and the last weather shown (temperature and sky,
+without your location). It does not leave your iPhone; deleting Foulée erases
+it.
+
+The Garmin outings waiting for Health and the sessions' detail are files of
+the app, encrypted by iOS until the first unlock after a restart, like the
+rest of its data. They are part of your iPhone's backup, so that a new iPhone
+gets them back.
 
 ### Scheduled challenges
 
@@ -170,7 +183,8 @@ when you first start an outing that traces a route:
   figures (duration, steps, distance, calories) are sent to **your Apple
   Watch**, directly between your two devices, to show them on your wrist.
 
-For the weather, your coordinates are sent to **Apple WeatherKit**, which
+For the weather, your location **rounded to the hundredth of a degree** (about
+a kilometre) is sent to **Apple WeatherKit**, which
 returns the local conditions (see
 [Apple's privacy policy](https://www.apple.com/legal/privacy/)).
 
@@ -310,8 +324,9 @@ version, in Settings › About, turn it on or off. While it is on, the Apple
 Watch notes during each outing the readings of its sensors (pedometer, motion
 detection, altitude, GPS accuracy without the location itself, pauses and
 resumes) and sends the trace to your iPhone, directly, when the outing ends.
-The iPhone keeps it, **with no time limit**, until you share it yourself or
-tap "Supprimer les traces" in the same place; deleting the app erases it too.
+The iPhone keeps **the last twenty, three months at most**, or until you
+tap "Supprimer les traces" in the same place; deleting the app erases them
+too.
 Nothing leaves on its own.
 
 ## Apple privacy manifest
