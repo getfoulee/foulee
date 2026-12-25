@@ -133,6 +133,35 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         return share.map { "\(base), \($0)" } ?? base
     }
 
+    /// « 520 m · 5'32" marche »: one sport's stretch under the split's bar,
+    /// with the sport's name. A whole phrase of the catalog for a walk and a
+    /// run, the two sports a split is shared between: « 520 m · 5'32"
+    /// walking » in English.
+    public func shareLine(of part: Part) -> String {
+        let share = part.shareText(in: units)
+        return switch part.activity {
+        case .walking: kitText("\(share) marche")
+        case .running: kitText("\(share) course")
+        default: "\(share) \(part.activity.label.lowercased(with: .app))"
+        }
+    }
+
+    /// « 520 mètres de marche à 5 minutes et 32 secondes par kilomètre »: the
+    /// same stretch as VoiceOver says it, the unit in words (« m » is read
+    /// as a letter) and the pace after it when the stretch has one.
+    public func spokenShareLine(of part: Part, locale: Locale = .app) -> String {
+        let stretch = switch (part.activity, units.distance) {
+        case (.walking, .kilometres): kitText("\(Int(part.meters.rounded())) mètres de marche", locale: locale)
+        case (.running, .kilometres): kitText("\(Int(part.meters.rounded())) mètres de course", locale: locale)
+        case (.walking, .miles): kitText("\(spokenShare(of: part, locale)) de marche", locale: locale)
+        case (.running, .miles): kitText("\(spokenShare(of: part, locale)) de course", locale: locale)
+        default: "\(spokenShare(of: part, locale)) \(part.activity.label.lowercased(with: locale))"
+        }
+        // The pace where the written line has one: not under 50 m.
+        guard let pace = part.duration.secondsPerKm(overKm: part.meters / 1_000) else { return stretch }
+        return kitText("\(stretch) à \(spokenPaceText(secondsPerKm: pace, units: units, locale: locale))", locale: locale)
+    }
+
     /// « 0,3 mile »: a stretch of a mile, in the words of the distance.
     private func spokenShare(of part: Part, _ locale: Locale) -> String {
         spokenDistanceText(km: part.meters / 1_000, units: units, locale: locale)

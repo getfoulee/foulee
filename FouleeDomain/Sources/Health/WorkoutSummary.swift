@@ -143,6 +143,15 @@ nonisolated public extension WorkoutSummary {
         return labels.formatted(.list(type: .and).locale(.app))
     }
 
+    /// « Ma marche avec Foulée. », « My walk with Foulée. »: what goes with
+    /// the shared picture. Built on the sport's noun, which reads inside a
+    /// sentence in both languages; « Ma séance » for an outing of several
+    /// sports.
+    var shareMessage: String {
+        let noun = activities.count == 1 ? activity.noun : kitText("séance")
+        return kitText("Ma \(noun) avec Foulée.")
+    }
+
     /// Where the row's workouts sit in their watch outing: each leg's, or
     /// the session's own. Empty for a workout the watch did not stamp.
     var outingLegs: [OutingLeg] {

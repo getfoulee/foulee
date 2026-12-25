@@ -106,7 +106,7 @@ struct SessionShareSheet: View {
                 SharePictureLink(
                     image: image,
                     subject: summary.activityLabel,
-                    message: String(localized: "Ma séance de \(summary.activityLabel.lowercased()) avec Foulée."),
+                    message: summary.shareMessage,
                     previewTitle: summary.activityLabel
                 )
             }

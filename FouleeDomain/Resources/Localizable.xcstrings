@@ -27,6 +27,16 @@
         }
       }
     },
+    "%@ course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ running"
+          }
+        }
+      }
+    },
     "%@ de dénivelé aujourd'hui. Le précédent record : %@." : {
       "localizations" : {
         "en" : {
@@ -48,7 +58,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ of climb since the 1st, against %2$@ in %3$@."
+            "value" : "%1$@ of climb since the 1st, vs. %2$@ in %3$@."
           }
         },
         "fr" : {
@@ -64,7 +74,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ of climb, against %2$@ on average over the last 6 months."
+            "value" : "%1$@ of climb, vs. %2$@ on average over the last 6 months."
           }
         },
         "fr" : {
@@ -80,7 +90,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ on average, %2$lld s better than usual."
+            "value" : "%1$@ on average, %2$lld s faster than usual."
           }
         },
         "fr" : {
@@ -96,7 +106,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ since the 1st, against %2$@ in %3$@."
+            "value" : "%1$@ since the 1st, vs. %2$@ in %3$@."
           }
         },
         "fr" : {
@@ -129,6 +139,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ saved"
+          }
+        }
+      }
+    },
+    "%@ marche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ walking"
           }
         }
       }
@@ -203,6 +223,22 @@
         }
       }
     },
+    "%@ à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ à %2$@"
+          }
+        }
+      }
+    },
     "%@ – %@" : {
       "localizations" : {
         "en" : {
@@ -250,7 +286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, against %2$@ on average over the last 6 months."
+            "value" : "%1$@, vs. %2$@ on average over the last 6 months."
           }
         },
         "fr" : {
@@ -441,6 +477,46 @@
         }
       }
     },
+    "%lld mètres de course" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meter running"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meters running"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mètre de course"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mètres de course"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld mètres de descente" : {
       "localizations" : {
         "en" : {
@@ -474,6 +550,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld mètres de descente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld mètres de marche" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meter walking"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meters walking"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mètre de marche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mètres de marche"
                 }
               }
             }
@@ -937,6 +1053,16 @@
         }
       }
     },
+    "Ma %@ avec Foulée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My %@ with Foulée."
+          }
+        }
+      }
+    },
     "mile" : {
       "localizations" : {
         "en" : {
@@ -1038,7 +1164,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Health didn't answer."
+            "value" : "Health didn't respond."
           }
         }
       }
@@ -1068,7 +1194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Health isn't answering."
+            "value" : "Health isn't responding."
           }
         }
       }
@@ -1078,7 +1204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outing not saved in Health."
+            "value" : "Outing not saved to Health."
           }
         }
       }
@@ -1088,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session not saved in Health."
+            "value" : "Session not saved to Health."
           }
         }
       }
@@ -1108,7 +1234,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glass not saved in Health."
+            "value" : "Glass not saved to Health."
           }
         }
       }
@@ -2324,7 +2450,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The weather didn't answer. Try again in a moment."
+            "value" : "The weather didn't respond. Try again in a moment."
           }
         }
       }
@@ -4654,7 +4780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "set under way"
+            "value" : "set in progress"
           }
         }
       }

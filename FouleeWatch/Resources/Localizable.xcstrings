@@ -304,7 +304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Battery almost empty: your workout was stopped and saved."
+            "value" : "Battery almost empty: your outing was stopped and saved."
           }
         }
       }
@@ -334,7 +334,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the next exercise, without a rest"
+            "value" : "Choose the next exercise, with no rest"
           }
         }
       }
@@ -354,7 +354,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep the session"
+            "value" : "Continue session"
           }
         }
       }
@@ -1084,7 +1084,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout not saved in Health"
+            "value" : "Outing not saved to Health"
           }
         }
       }
@@ -1264,7 +1264,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your workout is going to Health"
+            "value" : "Saving your outing to Health"
           }
         }
       }
@@ -1514,7 +1514,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free exercise"
+            "value" : "Any exercise"
           }
         }
       }
@@ -1744,7 +1744,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You move on with “Next”."
+            "value" : "Tap “Next” to move on."
           }
         }
       }
@@ -2124,7 +2124,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objective"
+            "value" : "Target"
           }
         }
       }
@@ -2154,7 +2154,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objective %@"
+            "value" : "Target %@"
           }
         }
       }
@@ -2184,7 +2184,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the next set's exercise and objective"
+            "value" : "Choose the next set's exercise and target"
           }
         }
       }
@@ -2224,7 +2224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your session is going to Health"
+            "value" : "Saving your session to Health"
           }
         }
       }
@@ -2234,7 +2234,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session not saved in Health"
+            "value" : "Session not saved to Health"
           }
         }
       }
@@ -2244,7 +2244,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Battery almost empty: your session is stopped and saved."
+            "value" : "Battery almost empty: your session was stopped and saved."
           }
         }
       }
@@ -2274,7 +2274,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing will be saved in Health."
+            "value" : "Nothing will be saved to Health."
           }
         }
       }
@@ -2364,7 +2364,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The next set waits for you to start it"
+            "value" : "The next set starts when you're ready"
           }
         }
       }
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto detection"
+            "value" : "Auto-detect"
           }
         }
       }
@@ -2404,7 +2404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your watch follows your pace again"
+            "value" : "Your watch is following your pace again"
           }
         }
       }
