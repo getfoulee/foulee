@@ -22,7 +22,9 @@ extension ActiveSessionStore {
         await stop()
         switch state {
         case .idle: return .nothingToSave
-        case .finished(let recorded) where lastError == nil: return .saved(recorded)
+        // `stop()` leaves at once when « Arrêter » came first: Santé may
+        // still be writing, and can refuse yet.
+        case .finished(let recorded) where lastError == nil && !isSaving: return .saved(recorded)
         case .active, .paused, .stopping, .finished: return .kept
         }
     }

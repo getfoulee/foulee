@@ -100,6 +100,37 @@ struct ActiveSessionStoreHandOverTests {
         }
     }
 
+    @Test("An outing whose save is still under way is kept: Santé can refuse it yet (#1702)")
+    func handOverDuringTheSaveKeepsTheOuting() async throws {
+        let (asked, ask) = AsyncStream<Void>.makeStream()
+        let (answers, answer) = AsyncStream<Void>.makeStream()
+        try await withDependencies {
+            $0.date = .constant(frozen)
+            $0.pedometer = .testValue
+            $0.continuousClock = TestClock()
+            $0.healthWorkouts.saveWorkout = { _ in
+                ask.yield()
+                for await _ in answers { break }
+                throw Refused()
+            }
+        } operation: {
+            let store = ActiveSessionStore()
+            store.start()
+            // « Arrêter », then the watch's session while Santé is writing.
+            let stop = Task { await store.stop() }
+            for await _ in asked { break }
+            #expect(store.isSaving)
+
+            let outcome = await store.handOverToWatch()
+
+            #expect(outcome == .kept)
+            answer.yield()
+            await stop.value
+            #expect(store.lastError?.step == .save)
+            _ = try #require(store.state.finishedSession)
+        }
+    }
+
     @Test("Nothing is written when no outing had started")
     func handOverWithoutAnOuting() async {
         let finished = LockedRef<[SessionRecord]>([])
