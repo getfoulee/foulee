@@ -223,9 +223,14 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     public static let clockSpan: TimeInterval = 86_400
 
     /// The pace tile's figure, its unit on the label below: « 5'25" »
-    /// (#1019). Per kilometre, as that label says.
+    /// (#1019), per kilometre or per mile as that label says.
     public var recentPaceFigure: String? {
-        recentPaceSecondsPerKm.map { paceFigure(secondsPerKm: $0, units: .metric) }
+        recentPaceFigure(in: .current)
+    }
+
+    /// `recentPaceFigure` in `units`.
+    func recentPaceFigure(in units: UnitSystem) -> String? {
+        recentPaceSecondsPerKm.map { paceFigure(secondsPerKm: $0, units: units) }
     }
 
     /// Whether the current sport's own totals say anything the clock and the

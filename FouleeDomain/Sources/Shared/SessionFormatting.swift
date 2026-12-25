@@ -224,11 +224,11 @@ nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval) -> String {
 }
 
 /// `spokenSpeedText(secondsPerKm:)` in `units`.
-nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval, units: UnitSystem) -> String {
+nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval, units: UnitSystem, locale: Locale = .app) -> String {
     let speed = speedValue(secondsPerKm: secondsPerKm, units: units)
     return switch units.distance {
-    case .kilometres: kitText("\(speed) kilomètres par heure")
-    case .miles: kitText("\(speed) miles par heure")
+    case .kilometres: kitText("\(speed) kilomètres par heure", locale: locale)
+    case .miles: kitText("\(speed) miles par heure", locale: locale)
     }
 }
 
@@ -251,8 +251,7 @@ nonisolated public extension TimeInterval {
 /// the pace of a swim follows the pool, which is measured in metres, not
 /// the region.
 nonisolated func pacePer100mText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1) -> String {
-    let rounded = paceSeconds(secondsPerKm / 10, roundedTo: step)
-    return String(format: "%d'%02d\"/100\u{00A0}m", rounded / 60, rounded % 60)
+    "\(paceFigure(secondsPerKm: secondsPerKm / 10, roundedTo: step, units: .metric))/100\u{00A0}m"
 }
 
 /// The same pace as VoiceOver says it: « 2 minutes et 5 secondes aux 100 mètres ».

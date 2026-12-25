@@ -83,7 +83,7 @@ nonisolated public extension WatchWorkoutMetrics {
         case _ where isFootAlone: .stepCadence(stepCadence(locale))
         case .hiit, .yoga, .rowing, .elliptical: .heartRateOnly
         case .poolSwimming: .full(distanceUnit: "m")
-        default: .full(distanceUnit: activity.sport.descriptor.measuresDistance ? "km" : nil)
+        default: .full(distanceUnit: activity.sport.descriptor.measuresDistance ? UnitSystem(locale: locale).distance.symbol : nil)
         }
     }
 
