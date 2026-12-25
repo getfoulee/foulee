@@ -258,7 +258,8 @@ private struct IntervalGoalSection: View {
                 ) {
                     LabeledContent("Distance", value: IntervalPlan.Goal.distance(meters: meters).label())
                 }
-                .accessibilityValue(Text(MetricID.distance.spokenText(meters / 1_000)))
+                // A goal is entered and written in metres, in every region.
+                .accessibilityValue(Text(spokenDistanceText(km: meters / 1_000, units: .metric)))
             case .open?, nil:
                 EmptyView()
             }

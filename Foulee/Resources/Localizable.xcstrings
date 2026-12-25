@@ -856,26 +856,6 @@
         }
       }
     },
-    "%lld mètres de descente" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld meters descended"
-          }
-        }
-      }
-    },
-    "%lld mètres de montée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld meters climbed"
-          }
-        }
-      }
-    },
     "%lld/%lld jours tenus" : {
       "localizations" : {
         "en" : {
@@ -986,6 +966,26 @@
         }
       }
     },
+    "Allure moyenne · min/%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pace · min/%@"
+          }
+        }
+      }
+    },
+    "Allure · min/%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace · min/%@"
+          }
+        }
+      }
+    },
     "Aucune trace reçue pour l'instant." : {
       "localizations" : {
         "en" : {
@@ -1016,6 +1016,16 @@
         }
       }
     },
+    "Distance · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance · %@"
+          }
+        }
+      }
+    },
     "Elles ne seront pas enregistrées." : {
       "localizations" : {
         "en" : {
@@ -1032,16 +1042,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pace being worked out"
-          }
-        }
-      }
-    },
-    "Allure · min/km" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pace · min/km"
           }
         }
       }
@@ -1082,16 +1082,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Working out…"
-          }
-        }
-      }
-    },
-    "Distance · km" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distance · km"
           }
         }
       }
@@ -1246,6 +1236,16 @@
         }
       }
     },
+    "Montée · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Climb · %@"
+          }
+        }
+      }
+    },
     "Météo indisponible" : {
       "localizations" : {
         "en" : {
@@ -1282,16 +1282,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause my session"
-          }
-        }
-      }
-    },
-    "Montée · m" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Climb · m"
           }
         }
       }
@@ -1516,12 +1506,22 @@
         }
       }
     },
-    "Vitesse · km/h" : {
+    "Vitesse moyenne · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speed · km/h"
+            "value" : "Average speed · %@"
+          }
+        }
+      }
+    },
+    "Vitesse · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed · %@"
           }
         }
       }
@@ -2870,16 +2870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See the details"
-          }
-        }
-      }
-    },
-    "allure /km" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pace /km"
           }
         }
       }
@@ -6416,10 +6406,6 @@
       "localizations" : {},
       "shouldTranslate" : false
     },
-    "km" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
     "minutes" : {
       "localizations" : {
         "en" : {
@@ -8188,16 +8174,6 @@
         }
       }
     },
-    "Allure moyenne · min/km" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average pace · min/km"
-          }
-        }
-      }
-    },
     "Avant ton créneau" : {
       "localizations" : {
         "en" : {
@@ -8374,16 +8350,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your time slot also sets the home screen's countdown and weather."
-          }
-        }
-      }
-    },
-    "Vitesse moyenne · km/h" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average speed · km/h"
           }
         }
       }

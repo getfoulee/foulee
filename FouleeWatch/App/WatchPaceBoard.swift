@@ -188,7 +188,7 @@ struct WatchPaceBoard: View {
                 metrics.distanceKm.kmValue(),
                 unit: unit,
                 tint: MetricPalette.distance,
-                spoken: MetricID.distance.spokenText(metrics.distanceKm)
+                spoken: spokenDistanceText(km: metrics.distanceKm, units: .metric)
             )
         }
     }

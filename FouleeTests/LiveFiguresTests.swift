@@ -13,7 +13,8 @@ struct LiveFiguresTests {
         _ activity: SessionActivity,
         elapsed: TimeInterval = 600,
         recentPace: TimeInterval? = 300,
-        lastFixElapsed: TimeInterval? = 595
+        lastFixElapsed: TimeInterval? = 595,
+        units: UnitSystem = .metric
     ) -> LiveFigures {
         let session = SessionRecord(
             startedAt: Self.start,
@@ -23,7 +24,7 @@ struct LiveFiguresTests {
             elevationGainMeters: 40,
             activity: activity
         )
-        return LiveFigures(session: session, recentPace: recentPace, lastFixElapsed: lastFixElapsed)
+        return LiveFigures(session: session, recentPace: recentPace, lastFixElapsed: lastFixElapsed, units: units)
     }
 
     @Test("Each sport puts its own two figures first", arguments: [
@@ -43,6 +44,34 @@ struct LiveFiguresTests {
         let pace = try #require(figures(.running).main.first)
         #expect(pace.value == "5'00\"")
         #expect(!pace.isPlaceholder)
+    }
+
+    @Test("In kilometres, each figure names its unit in its caption")
+    func metricCaptions() throws {
+        let run = figures(.running)
+        #expect(run.main.map(\.value) == ["5'00\"", "2,00"])
+        #expect(run.main.map(\.caption) == ["Allure · min/km", "Distance · km"])
+        #expect(try #require(figures(.cycling).main.first).caption == "Vitesse · km/h")
+        let climb = try #require(figures(.hiking).main.first)
+        #expect(climb.value == "40")
+        #expect(climb.caption == "Montée · m")
+        #expect(climb.spoken == "40 mètres de montée")
+    }
+
+    /// 2 km at 5'00"/km with 40 m of climb: 1.24 mi at 8'03"/mi, 131 ft.
+    @Test("In an American region, the same outing reads in miles, mph and feet")
+    func americanFigures() throws {
+        let run = figures(.running, units: .us)
+        #expect(run.main.map(\.value) == ["8'03\"", "1,24"])
+        #expect(run.main.map(\.caption) == ["Allure · min/mi", "Distance · mi"])
+        #expect(run.main.first?.spoken == spokenPaceText(secondsPerKm: 300, units: .us))
+        let speed = try #require(figures(.cycling, units: .us).main.first)
+        #expect(speed.value == "7")
+        #expect(speed.caption == "Vitesse · mph")
+        let climb = try #require(figures(.hiking, units: .us).main.first)
+        #expect(climb.value == "131")
+        #expect(climb.caption == "Montée · ft")
+        #expect(climb.spoken == "131 pieds de montée")
     }
 
     @Test("A ride reads its speed to the kilometre per hour")
@@ -146,7 +175,7 @@ struct LiveFiguresTests {
         let pace = try #require(mirrored(.running).main.first)
         // 2 km in 10 minutes.
         #expect(pace.value == "5'00\"")
-        #expect(pace.caption == String(localized: "Allure moyenne · min/km"))
+        #expect(pace.caption == "Allure moyenne · min/km")
     }
 
     @Test("Without a distance yet, a mirrored pace is a dash, never a placeholder that waits for the GPS")

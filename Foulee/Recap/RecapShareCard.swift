@@ -77,7 +77,7 @@ struct RecapShareCard: Equatable, Sendable {
         if totals.climbMeters >= 1 {
             stats.append(Stat(
                 label: String(localized: "Dénivelé"),
-                value: "\(Int(totals.climbMeters.rounded()).groupedText()) m",
+                value: elevationText(meters: totals.climbMeters),
                 icon: FouleeIcon.climb
             ))
         }

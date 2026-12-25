@@ -140,8 +140,8 @@ struct ExpandedSessionCells: View {
             // A run's pace in the steps' place (#1214).
             if attributes.showsPace {
                 statCell(
-                    value: state.paceText?.replacingOccurrences(of: "/km", with: "") ?? "—",
-                    label: String(localized: "allure /km"),
+                    value: state.paceFigureText ?? "—",
+                    label: String(localized: "allure /\(UnitSystem.current.distance.symbol)"),
                     icon: SessionFigure.Kind.pace.icon,
                     spoken: state.spokenPaceText
                 )

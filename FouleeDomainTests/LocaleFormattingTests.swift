@@ -37,7 +37,7 @@ struct LocaleFormattingTests {
         #expect(1.234.kmText(locale: french) == "1,23 km")
         #expect(1.234.kmText(fractionDigits: 1, locale: american) == "0.8 mi")
         #expect(litres(1_500, locale: american) == "1.5")
-        #expect(MetricID.distance.formatted(4.2, locale: american) == "4.2")
+        #expect(MetricID.distance.formatted(4.2, locale: american) == "2.6")
         #expect(MetricID.steps.formatted(5_391, locale: american) == "5,391")
     }
 
@@ -89,7 +89,7 @@ struct LocaleFormattingTests {
         #expect(plain(MetricID.steps.spokenText(8_240, locale: french)) == "8 240 pas")
         #expect(plain(MetricID.minutes.spokenText(65, locale: french)) == "1 heure et 5 minutes")
         #expect(plain(MetricID.distance.spokenText(4.2, locale: french)) == "4,2 kilomètres")
-        #expect(plain(MetricID.distance.spokenText(4.2, locale: american)) == "4.2 kilometers")
+        #expect(plain(MetricID.distance.spokenText(4.2, locale: american)) == "2.6 miles")
         #expect(plain(MetricID.calories.spokenText(320.4, locale: french)) == "320 kilocalories")
         #expect(plain(MetricID.steps.spokenText(8_240, goal: 10_000, locale: french)) == "8 240 pas sur 10 000 pas")
         #expect(plain(spokenHydrationText(intakeML: 900, goalML: 2_000, locale: french)) == "0,9 litre sur 2,0 litres")

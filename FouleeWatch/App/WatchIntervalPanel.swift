@@ -60,7 +60,7 @@ struct WatchIntervalPanel: View {
         case .distance(let meters)?:
             Text(IntervalPlan.Goal.distance(meters: max(meters, 0)).label())
                 .accessibilityLabel(Text("Distance restante"))
-                .accessibilityValue(MetricID.distance.spokenText(meters / 1_000))
+                .accessibilityValue(spokenDistanceText(km: meters / 1_000, units: .metric))
         case .open?, nil:
             Text("Ouvert")
                 .accessibilityLabel(Text("Étape ouverte, termine-la avec Suivant"))

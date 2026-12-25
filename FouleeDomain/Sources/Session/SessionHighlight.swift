@@ -42,18 +42,21 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
     /// A record is news and always told, whatever came before. The outing's
     /// own figures never displace an angle for being new: told twice, a
     /// faster walk still encourages more than a plain « recorded ».
-    static func pick(for benchmark: SessionBenchmark, avoiding previous: Angle? = nil) -> SessionHighlight {
+    ///
+    /// What is compared stays metric; `units` is what the line is written
+    /// in, the region's.
+    static func pick(for benchmark: SessionBenchmark, avoiding previous: Angle? = nil, units: UnitSystem = .current) -> SessionHighlight {
         let candidates = [
-            record(benchmark),
-            pace(benchmark),
-            climb(benchmark),
-            trend(benchmark),
-            month(benchmark),
-            monthClimb(benchmark),
+            record(benchmark, units),
+            pace(benchmark, units),
+            climb(benchmark, units),
+            trend(benchmark, units),
+            month(benchmark, units),
+            monthClimb(benchmark, units),
             week(benchmark)
         ].compactMap { $0 }
         if let record = candidates.first(where: { $0.angle == .record }) { return record }
-        return candidates.first { $0.angle != previous } ?? candidates.first ?? arrival(benchmark)
+        return candidates.first { $0.angle != previous } ?? candidates.first ?? arrival(benchmark, units)
     }
 
     /// What the end screen of an outing recorded on this iPhone adds
@@ -106,25 +109,33 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
 
     /// The longest, the biggest climb, the fastest: the climb first for a
     /// sport told by it, as its descriptor says.
-    private static func record(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func record(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         guard let activity = benchmark.activity, let records = benchmark.records else { return nil }
-        let distance = distanceRecord(benchmark, records)
-        let climb = climbRecord(benchmark, records)
+        let distance = distanceRecord(benchmark, records, units)
+        let climb = climbRecord(benchmark, records, units)
         let ordered = activity.benchmarks.leadingRecord == .climb ? [climb, distance] : [distance, climb]
-        return (ordered + [paceRecord(benchmark)]).compactMap { $0 }.first
+        return (ordered + [paceRecord(benchmark, units)]).compactMap { $0 }.first
     }
 
-    private static func distanceRecord(_ benchmark: SessionBenchmark, _ records: SessionBenchmark.Records) -> SessionHighlight? {
+    private static func distanceRecord(
+        _ benchmark: SessionBenchmark,
+        _ records: SessionBenchmark.Records,
+        _ units: UnitSystem
+    ) -> SessionHighlight? {
         guard let activity = benchmark.activity, records.sessions >= minimumSessions,
               let longest = records.longestKm, benchmark.outing.distanceKm - longest >= 0.1 else { return nil }
         return SessionHighlight(
             angle: .record,
             title: kitText("Ta plus longue \(activity.noun) depuis 6 mois"),
-            body: kitText("\(km(benchmark.outing.distanceKm)) aujourd'hui. La précédente faisait \(km(longest)).")
+            body: kitText("\(km(benchmark.outing.distanceKm, units)) aujourd'hui. La précédente faisait \(km(longest, units)).")
         )
     }
 
-    private static func climbRecord(_ benchmark: SessionBenchmark, _ records: SessionBenchmark.Records) -> SessionHighlight? {
+    private static func climbRecord(
+        _ benchmark: SessionBenchmark,
+        _ records: SessionBenchmark.Records,
+        _ units: UnitSystem
+    ) -> SessionHighlight? {
         let climb = benchmark.outing.elevationMeters
         guard let activity = benchmark.activity, records.climbingSessions >= minimumSessions,
               let highest = records.highestElevationMeters,
@@ -134,32 +145,33 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
             title: activity.benchmarks.leadingRecord == .climb
                 ? kitText("Ton plus gros dénivelé depuis 6 mois")
                 : kitText("Ta \(activity.noun) la plus vallonnée depuis 6 mois"),
-            body: kitText("\(meters(climb)) de dénivelé aujourd'hui. Le précédent record : \(meters(highest)).")
+            body: kitText("\(meters(climb, units)) de dénivelé aujourd'hui. Le précédent record : \(meters(highest, units)).")
         )
     }
 
-    private static func paceRecord(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func paceRecord(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         guard let activity = benchmark.activity, let pace = benchmark.pace, pace.sessions >= minimumSessions,
               let best = pace.best, let average = pace.average,
-              seconds(pace.current) < seconds(best) else { return nil }
+              seconds(pace.current, units) < seconds(best, units) else { return nil }
+        let gain = seconds(average, units) - seconds(pace.current, units)
         return SessionHighlight(
             angle: .record,
             title: kitText("Ta \(activity.noun) la plus rapide depuis 6 mois"),
-            body: kitText("\(paceFigure(pace.current)) de moyenne, \(seconds(average) - seconds(pace.current)) s de mieux que d'habitude.")
+            body: kitText("\(paceFigure(pace.current, units)) de moyenne, \(gain) s de mieux que d'habitude.")
         )
     }
 
-    private static func pace(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func pace(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         guard let pace = benchmark.pace, pace.sessions >= minimumSessions,
-              let average = pace.average, isBetter(pace.current, than: average) else { return nil }
+              let average = pace.average, isBetter(pace.current, than: average, units) else { return nil }
         return SessionHighlight(
             angle: .pace,
             title: kitText("Plus rapide que d'habitude"),
-            body: kitText("\(paceFigure(pace.current)), contre \(paceFigure(average)) en moyenne ces 6 derniers mois.")
+            body: kitText("\(paceFigure(pace.current, units)), contre \(paceFigure(average, units)) en moyenne ces 6 derniers mois.")
         )
     }
 
-    private static func climb(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func climb(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         let climb = benchmark.outing.elevationMeters
         guard let records = benchmark.records, records.climbingSessions >= minimumSessions,
               let average = records.averageElevationMeters, climb >= minimumClimbMeters,
@@ -167,26 +179,28 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         return SessionHighlight(
             angle: .climb,
             title: kitText("Plus de dénivelé que d'habitude"),
-            body: kitText("\(meters(climb)) de dénivelé, contre \(meters(average)) en moyenne ces 6 derniers mois.")
+            body: kitText("\(meters(climb, units)) de dénivelé, contre \(meters(average, units)) en moyenne ces 6 derniers mois.")
         )
     }
 
-    private static func trend(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func trend(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         guard let activity = benchmark.activity, let pace = benchmark.pace,
               pace.recentSessions >= 2, pace.earlierSessions >= minimumSessions,
               let recent = pace.recent, let earlier = pace.earlier,
-              isBetter(recent, than: earlier) else { return nil }
+              isBetter(recent, than: earlier, units) else { return nil }
+        let gain = seconds(earlier, units) - seconds(recent, units)
         return SessionHighlight(
             angle: .trend,
             title: kitText("Ça progresse"),
-            body: kitText("Depuis un mois, \(activity.verb) \(seconds(earlier) - seconds(recent)) s/km plus vite qu'avant.")
+            body: kitText("Depuis un mois, \(activity.verb) \(gain) s/\(units.distance.symbol) plus vite qu'avant.")
         )
     }
 
-    private static func month(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func month(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         let volume = benchmark.volume
         guard volume.kmLastMonth > 0, volume.kmThisMonth > volume.kmLastMonth else { return nil }
-        let (now, before, month) = (wholeKm(volume.kmThisMonth), wholeKm(volume.kmLastMonth), monthName(volume.lastMonth))
+        let (now, before) = (wholeKm(volume.kmThisMonth, units), wholeKm(volume.kmLastMonth, units))
+        let month = monthName(volume.lastMonth)
         return SessionHighlight(
             angle: .regularity,
             title: kitText("Ton mois dépasse déjà le précédent"),
@@ -194,11 +208,12 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         )
     }
 
-    private static func monthClimb(_ benchmark: SessionBenchmark) -> SessionHighlight? {
+    private static func monthClimb(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight? {
         let volume = benchmark.volume
         guard volume.climbLastMonth > 0, volume.climbThisMonth >= 100,
               volume.climbThisMonth > volume.climbLastMonth else { return nil }
-        let (now, before, month) = (meters(volume.climbThisMonth), meters(volume.climbLastMonth), monthName(volume.lastMonth))
+        let (now, before) = (meters(volume.climbThisMonth, units), meters(volume.climbLastMonth, units))
+        let month = monthName(volume.lastMonth)
         return SessionHighlight(
             angle: .climb,
             title: kitText("Ton mois grimpe plus que le précédent"),
@@ -223,12 +238,12 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
     }
 
     /// The outing itself: it arrived, and here is what it was.
-    private static func arrival(_ benchmark: SessionBenchmark) -> SessionHighlight {
+    private static func arrival(_ benchmark: SessionBenchmark, _ units: UnitSystem) -> SessionHighlight {
         let outing = benchmark.outing
         let minutes = durationText(minutes: Int((outing.durationSeconds / 60).rounded()))
-        var figures = outing.distanceKm >= 0.05 ? kitText("\(km(outing.distanceKm)) en \(minutes)") : minutes
+        var figures = outing.distanceKm >= 0.05 ? kitText("\(km(outing.distanceKm, units)) en \(minutes)") : minutes
         if outing.elevationMeters >= 10 {
-            figures += kitText(", \(meters(outing.elevationMeters)) de dénivelé")
+            figures += kitText(", \(meters(outing.elevationMeters, units)) de dénivelé")
         }
         return SessionHighlight(
             angle: .arrival,
@@ -240,34 +255,30 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
     // MARK: - Figures
 
     /// Faster by at least `minimumPaceGain`, and by a second the text shows.
-    private static func isBetter(_ pace: TimeInterval, than reference: TimeInterval) -> Bool {
-        pace <= reference * (1 - minimumPaceGain) && seconds(pace) < seconds(reference)
+    private static func isBetter(_ pace: TimeInterval, than reference: TimeInterval, _ units: UnitSystem) -> Bool {
+        pace <= reference * (1 - minimumPaceGain) && seconds(pace, units) < seconds(reference, units)
     }
 
-    /// Whole seconds, as the text states them: a gain is the difference of
-    /// two figures the reader sees.
-    private static func seconds(_ pace: TimeInterval) -> Int {
-        Int(pace.rounded())
+    /// Whole seconds a kilometre or a mile, as the text states them: a gain
+    /// is the difference of two figures the reader sees.
+    private static func seconds(_ pace: TimeInterval, _ units: UnitSystem) -> Int {
+        Int((pace * units.distance.kilometres).rounded())
     }
 
-    // The highlights compare kilometres, metres and seconds per kilometre
-    // in their sentences (« 12 s/km plus vite »): every distance and pace of
-    // theirs is metric, so one sentence never mixes two systems.
-
-    private static func paceFigure(_ pace: TimeInterval) -> String {
-        paceText(secondsPerKm: pace, roundedTo: 1, units: .metric)
+    private static func paceFigure(_ pace: TimeInterval, _ units: UnitSystem) -> String {
+        paceText(secondsPerKm: pace, roundedTo: 1, units: units)
     }
 
-    private static func km(_ value: Double) -> String {
-        distanceText(km: value, fractionDigits: 1, units: .metric)
+    private static func km(_ value: Double, _ units: UnitSystem) -> String {
+        distanceText(km: value, fractionDigits: 1, units: units)
     }
 
-    private static func wholeKm(_ value: Double) -> String {
-        "\(Int(value.rounded())) km"
+    private static func wholeKm(_ value: Double, _ units: UnitSystem) -> String {
+        "\(Int((value / units.distance.kilometres).rounded())) \(units.distance.symbol)"
     }
 
-    private static func meters(_ value: Double) -> String {
-        "\(Int(value.rounded()).groupedText()) m"
+    private static func meters(_ value: Double, _ units: UnitSystem) -> String {
+        elevationText(meters: value, units: units)
     }
 
     /// « 3ᵉ » in French, as the app always wrote it; « 3rd » elsewhere.

@@ -81,8 +81,14 @@ nonisolated extension TimeInterval {
 /// A free function like `litres`, because there is no natural receiver — the
 /// argument is already the answer, only unformatted.
 nonisolated func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval, units: UnitSystem = .current) -> String {
+    "\(paceFigure(secondsPerKm: secondsPerKm, roundedTo: step, units: units))/\(units.distance.symbol)"
+}
+
+/// « 5'25" », the figure of `paceText(secondsPerKm:roundedTo:units:)` alone,
+/// for a tile whose label says « /km » or « /mi », `units.distance.symbol`.
+nonisolated public func paceFigure(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1, units: UnitSystem = .current) -> String {
     let rounded = paceSeconds(secondsPerKm * units.distance.kilometres, roundedTo: step)
-    return String(format: "%d'%02d\"/", rounded / 60, rounded % 60) + units.distance.symbol
+    return String(format: "%d'%02d\"", rounded / 60, rounded % 60)
 }
 
 /// The whole seconds a pace is stated in: the nearest `step`, a half going
@@ -106,7 +112,7 @@ nonisolated public func spokenPaceText(secondsPerKm: TimeInterval, locale: Local
 
 /// `spokenPaceText(secondsPerKm:locale:)` in `units`: the pace converted,
 /// then rounded as it is written.
-nonisolated func spokenPaceText(secondsPerKm: TimeInterval, units: UnitSystem, locale: Locale = .app) -> String {
+nonisolated public func spokenPaceText(secondsPerKm: TimeInterval, units: UnitSystem, locale: Locale = .app) -> String {
     let distance = units.distance
     let seconds = TimeInterval(paceSeconds(secondsPerKm * distance.kilometres))
     let duration = spokenDurationText(seconds: seconds, locale: locale)
@@ -204,7 +210,7 @@ nonisolated public extension Double {
 /// (#749): a ride's speed, to the whole unit, which is all a wrist claims
 /// honestly.
 nonisolated func speedText(secondsPerKm: TimeInterval, units: UnitSystem = .current) -> String {
-    let speed = wholeSpeed(secondsPerKm: secondsPerKm, in: units.distance)
+    let speed = speedValue(secondsPerKm: secondsPerKm, units: units)
     return switch units.distance {
     case .kilometres: kitText("\(speed)\u{00A0}km/h")
     case .miles: "\(speed)\u{00A0}mph"
@@ -218,18 +224,19 @@ nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval) -> String {
 }
 
 /// `spokenSpeedText(secondsPerKm:)` in `units`.
-nonisolated func spokenSpeedText(secondsPerKm: TimeInterval, units: UnitSystem) -> String {
-    let speed = wholeSpeed(secondsPerKm: secondsPerKm, in: units.distance)
+nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval, units: UnitSystem) -> String {
+    let speed = speedValue(secondsPerKm: secondsPerKm, units: units)
     return switch units.distance {
     case .kilometres: kitText("\(speed) kilomètres par heure")
     case .miles: kitText("\(speed) miles par heure")
     }
 }
 
-/// The speed in whole `unit`s an hour: the one rounding of its written and
-/// spoken forms.
-nonisolated private func wholeSpeed(secondsPerKm: TimeInterval, in unit: DistanceUnit) -> Int {
-    Int((3_600 / secondsPerKm / unit.kilometres).rounded())
+/// The speed in whole units an hour, km/h or mph: the one rounding of its
+/// written and spoken forms, and the bare figure of a tile whose label says
+/// `units.distance.speedSymbol`.
+nonisolated public func speedValue(secondsPerKm: TimeInterval, units: UnitSystem = .current) -> Int {
+    Int((3_600 / secondsPerKm / units.distance.kilometres).rounded())
 }
 
 nonisolated public extension TimeInterval {

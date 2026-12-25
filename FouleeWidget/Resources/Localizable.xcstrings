@@ -1,6 +1,10 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ %@" : {
+      "localizations" : {},
+      "shouldTranslate" : false
+    },
     "%@ / %@" : {
       "localizations" : {},
       "shouldTranslate" : false
@@ -10,10 +14,6 @@
       "shouldTranslate" : false
     },
     "%@ kcal" : {
-      "localizations" : {},
-      "shouldTranslate" : false
-    },
-    "%@ km" : {
       "localizations" : {},
       "shouldTranslate" : false
     },
@@ -397,6 +397,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "miles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miles"
           }
         }
       }

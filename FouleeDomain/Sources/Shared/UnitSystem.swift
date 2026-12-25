@@ -6,7 +6,7 @@ import Foundation
 ///
 /// It follows the region alone, with no setting of its own: a helper that
 /// takes a `locale` reads the system from it, the others from `current`.
-nonisolated enum UnitSystem: Sendable, CaseIterable {
+nonisolated public enum UnitSystem: Sendable, CaseIterable {
     case metric
     case us
     case uk
@@ -22,7 +22,7 @@ nonisolated enum UnitSystem: Sendable, CaseIterable {
     }
 
     /// The system of `Locale.app`: the device's region.
-    static let current = UnitSystem(locale: .app)
+    public static let current = UnitSystem(locale: .app)
 
     /// The unit of each quantity in one system.
     nonisolated private struct Units: Sendable {
@@ -43,21 +43,29 @@ nonisolated enum UnitSystem: Sendable, CaseIterable {
         }
     }
 
-    var distance: DistanceUnit { units.distance }
-    var climb: ClimbUnit { units.climb }
+    public var distance: DistanceUnit { units.distance }
+    public var climb: ClimbUnit { units.climb }
     var load: LoadUnit { units.load }
     var volume: VolumeUnit { units.volume }
 }
 
 /// What a distance, a pace and a speed are counted in.
-nonisolated enum DistanceUnit: Sendable {
+nonisolated public enum DistanceUnit: Sendable {
     case kilometres
     case miles
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .kilometres: "km"
         case .miles: "mi"
+        }
+    }
+
+    /// What a speed is written in: « km/h », « mph ».
+    public var speedSymbol: String {
+        switch self {
+        case .kilometres: "km/h"
+        case .miles: "mph"
         }
     }
 
@@ -78,11 +86,11 @@ nonisolated enum DistanceUnit: Sendable {
 }
 
 /// What a climb and a descent are counted in.
-nonisolated enum ClimbUnit: Sendable {
+nonisolated public enum ClimbUnit: Sendable {
     case metres
     case feet
 
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .metres: "m"
         case .feet: "ft"

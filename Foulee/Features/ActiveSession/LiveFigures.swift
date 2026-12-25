@@ -22,7 +22,9 @@ nonisolated struct LiveFigures: Equatable {
     /// - Parameters:
     ///   - recentPace: over the last few hundred metres; `nil` before.
     ///   - lastFixElapsed: the outing's elapsed time at its latest GPS fix.
-    init(session: SessionRecord, recentPace: TimeInterval?, lastFixElapsed: TimeInterval?) {
+    ///   - units: what the distance, the pace, the speed and the climb are
+    ///     written in: the region's.
+    init(session: SessionRecord, recentPace: TimeInterval?, lastFixElapsed: TimeInterval?, units: UnitSystem = .current) {
         let descriptor = session.activity.sport.descriptor
         self.init(
             Reading(
@@ -35,7 +37,8 @@ nonisolated struct LiveFigures: Equatable {
                 pace: recentPace,
                 gap: LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
             ),
-            descriptor: descriptor
+            descriptor: descriptor,
+            units: units
         )
     }
 
@@ -47,7 +50,7 @@ nonisolated struct LiveFigures: Equatable {
     /// between two deliveries (#298); the calories are the watch's own, not
     /// an estimate; the heart rate and its zone come with them. A Garmin
     /// states neither calories nor climb while it runs: none are drawn.
-    init(snapshot: SessionSnapshot, device: MirroredDevice) {
+    init(snapshot: SessionSnapshot, device: MirroredDevice, units: UnitSystem = .current) {
         let isGarmin = device == .garmin
         self.init(
             Reading(
@@ -62,14 +65,15 @@ nonisolated struct LiveFigures: Equatable {
                 gap: .unknown,
                 heartRate: HeartRate(beatsPerMinute: snapshot.heartRate, zone: snapshot.heartRateZone)
             ),
-            descriptor: snapshot.activity.sport.descriptor
+            descriptor: snapshot.activity.sport.descriptor,
+            units: units
         )
     }
 
-    private init(_ reading: Reading, descriptor: SportDescriptor) {
-        let lead = Self.lead(descriptor.liveBlockLead, reading: reading)
-        main = descriptor.measuresDistance ? [lead, Self.distance(reading)] : [lead]
-        secondary = Self.secondary(reading: reading, descriptor: descriptor, shown: Set(main.map(\.kind)))
+    private init(_ reading: Reading, descriptor: SportDescriptor, units: UnitSystem) {
+        let lead = Self.lead(descriptor.liveBlockLead, reading: reading, units: units)
+        main = descriptor.measuresDistance ? [lead, Self.distance(reading, units: units)] : [lead]
+        secondary = Self.secondary(reading: reading, descriptor: descriptor, shown: Set(main.map(\.kind)), units: units)
     }
 
     /// What either source states: the iPhone's own session, or a watch's
@@ -94,55 +98,66 @@ nonisolated struct LiveFigures: Equatable {
         var zone: Int?
     }
 
-    private static func distance(_ reading: Reading) -> Figure {
+    private static func distance(_ reading: Reading, units: UnitSystem) -> Figure {
         Figure(
             kind: .distance,
-            value: reading.distanceKm.kmValue(),
-            caption: String(localized: "Distance · km"),
-            spoken: MetricID.distance.spokenText(reading.distanceKm)
+            value: distanceValue(km: reading.distanceKm, units: units),
+            caption: String(localized: "Distance · \(units.distance.symbol)"),
+            spoken: spokenDistanceText(km: reading.distanceKm, units: units)
         )
     }
 
-    private static func lead(_ lead: LiveBlockLead, reading: Reading) -> Figure {
+    private static func lead(_ lead: LiveBlockLead, reading: Reading, units: UnitSystem) -> Figure {
         switch lead {
         case .climb:
-            let caption = String(localized: "Montée · m")
-            guard let climb = reading.climbMeters.map({ Int($0) }) else {
+            let caption = String(localized: "Montée · \(units.climb.symbol)")
+            guard let climb = reading.climbMeters.map(wholeMeters) else {
                 return Figure(kind: .climb, value: unknownFigureText, caption: caption, spoken: String(localized: "Montée inconnue"))
             }
             return Figure(
                 kind: .climb,
-                value: "\(climb)",
+                value: "\(elevationCount(meters: climb, units: units))",
                 caption: caption,
-                spoken: String(localized: "\(climb) mètres de montée")
+                spoken: spokenElevationText(meters: climb, .up, units: units)
             )
         case .calories:
             return calories(reading, caption: reading.caloriesAreEstimated ? String(localized: "kcal estimées") : "kcal")
         case .speed:
-            let caption = reading.paceIsAverage ? String(localized: "Vitesse moyenne · km/h") : String(localized: "Vitesse · km/h")
+            let unit = units.distance.speedSymbol
+            let caption = reading.paceIsAverage ? String(localized: "Vitesse moyenne · \(unit)") : String(localized: "Vitesse · \(unit)")
             guard let pace = reading.pace else {
                 return missing(.speed, caption: caption, gap: reading.gap, computing: String(localized: "Vitesse en cours de calcul"),
                                unknown: String(localized: "Vitesse inconnue"))
             }
             return Figure(
                 kind: .speed,
-                value: "\(Int((3_600 / pace).rounded()))",
+                value: "\(speedValue(secondsPerKm: pace, units: units))",
                 caption: caption,
-                spoken: spokenSpeedText(secondsPerKm: pace)
+                spoken: spokenSpeedText(secondsPerKm: pace, units: units)
             )
         case .pace:
-            let caption = reading.paceIsAverage ? String(localized: "Allure moyenne · min/km") : String(localized: "Allure · min/km")
-            guard let pace = reading.pace, let text = pace.paceText(overKm: 1) else {
+            let unit = units.distance.symbol
+            let caption = reading.paceIsAverage
+                ? String(localized: "Allure moyenne · min/\(unit)")
+                : String(localized: "Allure · min/\(unit)")
+            // Too slow a pace says nothing (`paceText(overKm:)`).
+            guard let pace = reading.pace, pace.secondsPerKm(overKm: 1) != nil else {
                 return missing(.pace, caption: caption, gap: reading.gap, computing: String(localized: "Allure en cours de calcul"),
                                unknown: String(localized: "Allure inconnue"))
             }
             return Figure(
                 kind: .pace,
-                value: text.replacingOccurrences(of: "/km", with: ""),
+                value: paceFigure(secondsPerKm: pace, units: units),
                 caption: caption,
-                spoken: spokenPaceText(secondsPerKm: pace)
+                spoken: spokenPaceText(secondsPerKm: pace, units: units)
             )
         }
+    }
+
+    /// The metres covered in full, as the live figures count them: the one
+    /// under way is not shown yet.
+    private static func wholeMeters(_ meters: Double) -> Double {
+        meters.rounded(.towardZero)
     }
 
     /// The pace or the speed not known yet, and why.
@@ -168,7 +183,12 @@ nonisolated struct LiveFigures: Equatable {
 
     /// Steps on foot, the calories, the heart rate a watch states, and the
     /// climb and descent where the sport has them.
-    private static func secondary(reading: Reading, descriptor: SportDescriptor, shown: Set<Figure.Kind>) -> [Figure] {
+    private static func secondary(
+        reading: Reading,
+        descriptor: SportDescriptor,
+        shown: Set<Figure.Kind>,
+        units: UnitSystem
+    ) -> [Figure] {
         var figures: [Figure] = []
         if descriptor.liveLead == .steps || descriptor.liveLead == .climb {
             figures.append(Figure(
@@ -190,18 +210,19 @@ nonisolated struct LiveFigures: Equatable {
                 spoken: spokenHeartRateText(heartRate.beatsPerMinute, zone: heartRate.zone)
             ))
         }
-        if descriptor.showsElevation, let up = reading.climbMeters.map({ Int($0) }), let down = reading.descentMeters.map({ Int($0) }) {
+        if descriptor.showsElevation, let up = reading.climbMeters.map(wholeMeters), let down = reading.descentMeters.map(wholeMeters) {
+            let unit = units.climb.symbol
             figures.append(Figure(
                 kind: .climb,
-                value: "↑ \(up) m",
+                value: "↑ \(elevationCount(meters: up, units: units)) \(unit)",
                 caption: String(localized: "montée"),
-                spoken: String(localized: "\(up) mètres de montée")
+                spoken: spokenElevationText(meters: up, .up, units: units)
             ))
             figures.append(Figure(
                 kind: .descent,
-                value: "↓ \(down) m",
+                value: "↓ \(elevationCount(meters: down, units: units)) \(unit)",
                 caption: String(localized: "descente"),
-                spoken: String(localized: "\(down) mètres de descente")
+                spoken: spokenElevationText(meters: down, .down, units: units)
             ))
         }
         return figures.filter { !shown.contains($0.kind) }

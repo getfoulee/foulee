@@ -39,8 +39,8 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         public var shareText: String {
             let distance = "\(Int(meters.rounded())) m"
             // A share of a kilometre, in metres: its pace is per kilometre.
-            guard let pace = duration.paceText(overKm: meters / 1_000, units: .metric) else { return distance }
-            return "\(distance) · \(pace.replacingOccurrences(of: "/km", with: ""))"
+            guard let pace = duration.secondsPerKm(overKm: meters / 1_000) else { return distance }
+            return "\(distance) · \(paceFigure(secondsPerKm: pace, units: .metric))"
         }
 
         /// `parts` scaled to fill their kilometre exactly (#1357): 1 000 m
