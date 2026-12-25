@@ -23,7 +23,7 @@ struct TodayStoreLimitedHistoryTests {
             $0.healthMetrics.dailyMinutes = { _ in history }
             $0.healthMetrics.historyStart = { historyStart }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: try Self.everyDay())
             await store.refresh()
             return try #require(store.snapshot)

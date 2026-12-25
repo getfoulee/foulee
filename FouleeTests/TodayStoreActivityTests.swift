@@ -29,7 +29,7 @@ struct TodayStoreActivityTests {
     @Test("« Démarrer » starts the first favourite until a sport was started")
     func startActivityFollowsTheFavourites() async throws {
         try await withPreferences { preferences in
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
 
             // One gesture, no question: the favourites already answer it
             // (issues #224, #743). This is what `TodayScreen` hands
@@ -57,7 +57,7 @@ struct TodayStoreActivityTests {
         } operation: {
             try await withPreferences { preferences in
                 preferences.activityMode = .both
-                let store = TodayStore()
+                let store = TodayStore(recap: RecapStore())
                 store.apply(preferences: preferences)
 
                 preferences.recordStart(of: .running)
@@ -83,7 +83,7 @@ struct TodayStoreActivityTests {
             let preferences = UserPreferences(defaults: defaults)
             preferences.activityMode = .both
             preferences.recordStart(of: .walking)
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
 
             // What `PhoneWatchSync` does with the watch's user info.
             let run = LastSport(sport: .running, startedAt: now.addingTimeInterval(600))
@@ -108,7 +108,7 @@ struct TodayStoreActivityTests {
         } operation: {
             try await withPreferences { preferences in
                 preferences.activityMode = .walking
-                let store = TodayStore()
+                let store = TodayStore(recap: RecapStore())
                 store.apply(preferences: preferences)
                 store.select(.rowing, preferences: preferences)
                 #expect(store.startActivity == .rowing)
@@ -126,7 +126,7 @@ struct TodayStoreActivityTests {
         } operation: {
             try await withPreferences { preferences in
                 preferences.activityMode = .walking
-                let store = TodayStore()
+                let store = TodayStore(recap: RecapStore())
                 store.apply(preferences: preferences)
 
                 // A sport the shortcut or the watch names.
@@ -143,7 +143,7 @@ struct TodayStoreActivityTests {
     @Test("A shortcut starts the sport it names, else what the home button would")
     func shortcutStartActivity() async throws {
         try await withPreferences { preferences in
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             preferences.activityMode = .walking
             store.apply(preferences: preferences)
 
@@ -186,7 +186,7 @@ struct TodayStoreActivityTests {
             try await withPreferences { preferences in
                 preferences.activeDays = Set(Weekday.allCases)
                 preferences.activityMode = .running
-                let store = TodayStore()
+                let store = TodayStore(recap: RecapStore())
                 store.apply(preferences: preferences)
                 await store.refresh()
 
@@ -212,7 +212,7 @@ struct TodayStoreActivityTests {
             try await withPreferences { preferences in
                 preferences.activeDays = Set(Weekday.allCases)
                 preferences.activityMode = .running
-                let store = TodayStore()
+                let store = TodayStore(recap: RecapStore())
                 store.apply(preferences: preferences)
                 await store.refresh()
 
@@ -261,7 +261,7 @@ struct TodayStoreActivityTests {
     func changingOnlyTheActivityModeIsNoticed() async throws {
         try await withPreferences { preferences in
             preferences.activityMode = .walking
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: preferences)
             #expect(store.activityMode == .walking)
 

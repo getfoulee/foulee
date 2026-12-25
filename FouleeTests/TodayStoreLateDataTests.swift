@@ -138,7 +138,7 @@ struct TodayVerdictRevisabilityTests {
             $0.date = .constant(referenceNoon)
             $0.healthMetrics.todayMetrics = { metrics.value }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.snapshot?.hasWalkedToday == false)
 
@@ -160,7 +160,7 @@ struct TodayVerdictRevisabilityTests {
             $0.date = .constant(referenceNoon)
             $0.healthMetrics.todayMetrics = { metrics.value }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.snapshot?.hasWalkedToday == true)
 

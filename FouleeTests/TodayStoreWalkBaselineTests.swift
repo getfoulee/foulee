@@ -35,7 +35,7 @@ struct TodayStoreWalkBaselineTests {
                 )
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.snapshot?.steps == 3_000)
 
@@ -77,7 +77,7 @@ struct TodayStoreWalkBaselineTests {
                 )
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             hkSteps.set(5_000)
             await store.refresh()
@@ -126,7 +126,7 @@ struct TodayStoreWalkBaselineTests {
                 )
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: now.value)
@@ -162,7 +162,7 @@ struct TodayStoreWalkBaselineTests {
             // target is the walk alone — small enough to sit inside the
             // catch-up tolerance. Fed the `.zero` fallback, the overlay would
             // be declared reconciled the instant it is created.
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: referenceNoon)
@@ -194,7 +194,7 @@ struct TodayStoreWalkBaselineTests {
                 return hk.value
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.snapshot?.steps == 12_000)
 
@@ -247,7 +247,7 @@ struct TodayStoreWalkBaselineTests {
             }
             $0.garminConnectIQ.todayOverlay = { _ in nil }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: referenceNoon)

@@ -26,7 +26,7 @@ struct TodayStoreObservationPauseTests {
             $0.date = .constant(referenceNoon)
             $0.healthMetrics = counting(reads)
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.setObservationPaused(true)
             #expect(store.isObservationPaused)
             store.missedHealthChange = true
@@ -45,7 +45,7 @@ struct TodayStoreObservationPauseTests {
             $0.date = .constant(referenceNoon)
             $0.healthMetrics = counting(reads)
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.setObservationPaused(true)
             await store.setObservationPaused(false)
 

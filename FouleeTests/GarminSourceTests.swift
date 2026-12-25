@@ -167,7 +167,7 @@ struct TodayStoreGarminHintTests {
             $0.date = .constant(earlyAfternoon)
             $0.healthMetrics = healthMetricsStub(status: status)
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.showsGarminSyncHint)
         }
@@ -179,7 +179,7 @@ struct TodayStoreGarminHintTests {
             $0.date = .constant(earlyAfternoon)
             $0.healthMetrics = healthMetricsStub(status: GarminStatus())
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(!store.showsGarminSyncHint)
         }
