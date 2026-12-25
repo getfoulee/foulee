@@ -137,6 +137,31 @@ struct HydrationNotificationCenterTests {
         #expect(stamp?["amount"] as? Int == 200)
     }
 
+    @Test("« Rappelle-moi » schedules one reminder after the snooze delay of the settings")
+    func snoozeSchedulesThroughTheInjectedClient() async throws {
+        let suiteName = "HydrationNotificationCenterTests"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defaults.set(45, forKey: "preferences.hydrationSnoozeMinutes")
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey)
+        defer { UserDefaults.standard.removeObject(forKey: HydrationNotification.confirmKey) }
+
+        let scheduled = LockedRef<[TimeInterval]>([])
+        await withDependencies {
+            $0.notifications.scheduleHydrationSnooze = { interval in scheduled.set(scheduled.value + [interval]) }
+        } operation: {
+            let center = HydrationNotificationCenter(healthWater: .testValue, defaults: defaults)
+            await center.handle(action: HydrationNotification.snoozeAction)
+        }
+
+        #expect(scheduled.value == [45 * 60])
+        let stamp = UserDefaults.standard.dictionary(forKey: HydrationNotification.confirmKey)
+        #expect(stamp?["kind"] as? String == "snooze")
+        #expect(stamp?["amount"] as? Int == 45)
+    }
+
     @Test("A throwing water write stamps 'failed' too")
     func failedWriteStampsFailure() async throws {
         nonisolated struct Boom: Error {}

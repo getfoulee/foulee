@@ -60,7 +60,8 @@ struct OutingMergeTests {
 
     @Test("A Garmin outing Santé doesn't have yet cannot")
     func pendingOutingCannot() {
-        let pending = outing(from: 520, lasting: 20, source: GarminPendingOutings.sourceName)
+        var pending = outing(from: 520, lasting: 20)
+        pending.origin = .garminPending
         #expect(!OutingMerges.canMerge(outing(from: 480, lasting: 30), pending))
     }
 

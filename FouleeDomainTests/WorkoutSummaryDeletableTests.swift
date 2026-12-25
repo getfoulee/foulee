@@ -8,7 +8,7 @@ struct WorkoutSummaryDeletableTests {
     private func workout(fromFoulee: Bool) -> WorkoutSummary {
         WorkoutSummary(
             id: UUID(), startedAt: .distantPast, endedAt: .distantPast, durationSeconds: 600,
-            distanceKm: 1, activeCalories: 50, sourceName: "x", isFromFoulee: fromFoulee
+            distanceKm: 1, activeCalories: 50, sourceName: "x", origin: fromFoulee ? .foulee : .otherSource
         )
     }
 

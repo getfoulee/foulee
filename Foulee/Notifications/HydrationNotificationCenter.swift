@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 @preconcurrency import UserNotifications
 import WidgetKit
@@ -19,9 +20,10 @@ import WidgetKit
 nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = HydrationNotificationCenter()
 
-    /// Injected so the action path is testable. `@Dependency` is unusable
-    /// here — iOS launches the app in the background straight into this
-    /// delegate, with no dependency context around it.
+    /// Given at init so a test hands its own. The notifications client is a
+    /// `@Dependency` read when an action runs (`handle(action:)`): iOS
+    /// launches the app in the background straight into this delegate, and
+    /// with no test around it the dependency is the live client.
     private let healthWater: HealthWaterClient
     private let defaults: UserDefaults
 
@@ -86,8 +88,11 @@ nonisolated final class HydrationNotificationCenter: NSObject, UNUserNotificatio
             await handleDrank()
         case HydrationNotification.snoozeAction:
             // "Rappelle-moi" → fire a one-off reminder after the snooze delay.
+            // Read when the action runs: the live client in the app, with or
+            // without a scene, and the one a test put in its place.
+            @Dependency(\.notifications) var notifications
             let minutes = PreferencesSnapshot(defaults: defaults).hydrationSnoozeMinutes
-            try? await NotificationsClient.liveValue.scheduleHydrationSnooze(TimeInterval(minutes * 60))
+            try? await notifications.scheduleHydrationSnooze(TimeInterval(minutes * 60))
             HydrationNotification.confirm(kind: "snooze", amount: minutes)
         default:
             break

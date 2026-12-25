@@ -42,9 +42,10 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
     /// Kept rather than folded away: the detail (#318) and the map (#319) show
     /// the outing leg by leg.
     public var legs: [WorkoutSummary] = []
-    /// Whether Foulée wrote it, on the iPhone or the watch (#1048): only
-    /// such a session may be deleted from Foulée.
-    public var isFromFoulee = false
+    /// Where the row was read from. What a row may do (be deleted, be merged,
+    /// show its energy, link to Santé) follows from it, never from
+    /// `sourceName`, which is text for the wearer and changes with the language.
+    public var origin: Origin = .otherSource
 
     public init(
         id: UUID,
@@ -61,7 +62,7 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         activity: RecordedActivity = .other,
         outing: OutingLeg? = nil,
         legs: [WorkoutSummary] = [],
-        isFromFoulee: Bool = false
+        origin: Origin = .otherSource
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -77,15 +78,28 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         self.activity = activity
         self.outing = outing
         self.legs = legs
-        self.isFromFoulee = isFromFoulee
+        self.origin = origin
     }
 }
 
 nonisolated public extension WorkoutSummary {
+    /// Where a row of the résumé comes from: the three cases the app tells
+    /// apart.
+    enum Origin: Equatable, Hashable, Sendable {
+        /// A workout of Santé that Foulée wrote, on the iPhone or the watch
+        /// (#1048): the only one that may be deleted from Foulée.
+        case foulee
+        /// A workout of Santé another app or device wrote.
+        case otherSource
+        /// An outing saved on the Garmin watch that Santé doesn't have yet
+        /// (ADR 0009, D2): the summary the watch sent, not a workout.
+        case garminPending
+    }
+
     /// Whether « Supprimer la séance » is offered (#1048): every workout the
     /// row stands for was written by Foulée.
     var isDeletable: Bool {
-        legs.isEmpty ? isFromFoulee : legs.allSatisfy(\.isFromFoulee)
+        legs.isEmpty ? origin == .foulee : legs.allSatisfy { $0.origin == .foulee }
     }
 
     /// The workouts to delete with the row: itself, or each of its legs.
