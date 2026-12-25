@@ -51,6 +51,7 @@ struct FavoriteSportRow: View {
             subtitle: nil,
             systemIcon: activity.icon,
             isSelected: isFavorite,
+            isBeta: activity.sport.isBeta,
             select: toggle
         )
         .accessibilityValue(isFavorite ? Text("Favori") : Text("Pas favori"))
