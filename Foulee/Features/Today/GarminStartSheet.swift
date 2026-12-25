@@ -34,7 +34,7 @@ struct GarminStartSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
         .presentationDetents([.medium, .large])
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
     }
 
     private func step(_ number: Int, _ text: LocalizedStringResource) -> some View {

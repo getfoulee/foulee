@@ -65,7 +65,7 @@ struct RecapShareImage: View {
         }
         .padding(format.isStory ? 28 : 24)
         .frame(width: format.size.width, height: format.size.height, alignment: .topLeading)
-        .background(SheetBackground())
+        .background(Wallpaper())
     }
 
     /// Between the blocks. DM Sans's lines stand taller than the system

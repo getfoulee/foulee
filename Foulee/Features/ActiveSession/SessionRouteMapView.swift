@@ -107,7 +107,7 @@ struct SessionRouteMap: View {
 
     private var emptyState: some View {
         ZStack {
-            SheetBackground()
+            Wallpaper()
             VStack(spacing: 12) {
                 Image(systemName: FouleeIcon.location)
                     .font(.system(size: 44, weight: .semibold))

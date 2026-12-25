@@ -231,15 +231,8 @@ struct RecapHydration: View {
                 Spacer()
                 RecapChangeChip(old: Double(water.previousAverageML), new: Double(water.averageML))
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(FouleeColor.track)
-                    Capsule()
-                        .fill(FouleeColor.water.gradient)
-                        .frame(width: geo.size.width * (isRevealed ? goalRate : 0))
-                }
-            }
-            .frame(height: 8)
+            ProgressCapsule(progress: isRevealed ? goalRate : 0, fill: FouleeColor.water.gradient)
+                .frame(height: 8)
             Text(goalText)
                 .font(FouleeFont.caption)
                 .foregroundStyle(FouleeColor.secondaryText)

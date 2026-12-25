@@ -15,6 +15,8 @@ struct DesignSystemGallery: View {
             VStack(alignment: .leading, spacing: 24) {
                 brand
                 colors
+                greys
+                radii
                 typography
                 ring
                 goalTracks
@@ -25,6 +27,8 @@ struct DesignSystemGallery: View {
                 rows
                 sheetChrome
                 panoramas
+                figures
+                notices
             }
             .padding(20)
         }
@@ -184,6 +188,7 @@ struct DesignSystemGallery: View {
                     systemIcon: SessionActivity.walking.icon,
                     isSelected: false
                 ) {}
+                SettingsRow(icon: FouleeIcon.bellOutline, tint: FouleeColor.accentEnd, title: "Rappels", summary: "12:30, 18:00")
             }
         }
     }
@@ -223,7 +228,7 @@ struct DesignSystemGallery: View {
         }
     }
 
-    private func section<Content: View>(
+    fileprivate func section<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
@@ -234,12 +239,81 @@ struct DesignSystemGallery: View {
         }
     }
 
-    private func swatch(_ name: String, _ color: Color) -> some View {
+    fileprivate func swatch(_ name: String, _ color: Color) -> some View {
         VStack(spacing: 6) {
             RoundedRectangle(cornerRadius: FouleeRadius.chip, style: .continuous)
                 .fill(color)
                 .frame(height: 56)
             Text(name).font(FouleeFont.caption)
+        }
+    }
+
+}
+
+/// The tokens and the components the gallery shows beside the first ones:
+/// the greys, the radii, figures in a row and the notices.
+private extension DesignSystemGallery {
+    /// The five greys, each over the screen's background and named by its role.
+    var greys: some View {
+        section("Gris") {
+            HStack(spacing: 12) {
+                swatch("faint", FouleeColor.faint)
+                swatch("subtleFill", FouleeColor.subtleFill)
+                swatch("track", FouleeColor.track)
+                swatch("hairline", FouleeColor.hairline)
+                swatch("muted", FouleeColor.muted)
+            }
+        }
+    }
+
+    /// The five radii, from a screen's opening card down to a row's icon.
+    var radii: some View {
+        section("Rayons") {
+            HStack(alignment: .bottom, spacing: 12) {
+                radius("hero", FouleeRadius.hero)
+                radius("card", FouleeRadius.card)
+                radius("inner", FouleeRadius.inner)
+                radius("chip", FouleeRadius.chip)
+                radius("icon", FouleeRadius.icon)
+            }
+        }
+    }
+
+    /// Figures over their captions: on the leading edge in equal columns,
+    /// then centred between rules.
+    var figures: some View {
+        section("Chiffres en rangée") {
+            FigureColumns {
+                FigureColumn(value: "38,6 km", caption: Text(verbatim: "À pied"))
+                FigureColumn(value: "4 h 12", caption: Text(verbatim: "Actif"))
+                FigureColumn(value: "5", caption: Text(verbatim: "Séances"))
+            }
+            FigureRow {
+                FigureRowCell(value: "8 240 pas", label: "Total")
+                FigureRowCell(value: "1 177 pas", label: "Moyenne / jour")
+                FigureRowCell(value: "2 310 pas", label: "Meilleur jour")
+            }
+            .padding(18)
+            .fouleeGlass()
+        }
+    }
+
+    /// Something missing with the button that fixes it, then a call that
+    /// failed.
+    var notices: some View {
+        section("Avertissements") {
+            DegradedBanner(state: .locationDenied)
+            DegradedBanner(state: .noData)
+            FailureNoticeView(notice: FailureNotice(.save, cause: .denied, detail: "Authorization is not determined"))
+        }
+    }
+
+    func radius(_ name: String, _ value: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: value, style: .continuous)
+                .fill(FouleeColor.controlFill)
+                .frame(height: 64)
+            Text(verbatim: "\(name) \(Int(value))").font(FouleeFont.caption)
         }
     }
 }

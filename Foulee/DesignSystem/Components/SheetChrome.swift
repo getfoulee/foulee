@@ -1,27 +1,15 @@
 import FouleeDesignSystem
 import SwiftUI
 
-/// The round button of a sheet's top corner (issues #392, #410): the « × »
-/// every sheet closes with, and the actions that sit beside it. The quiet
-/// round action of the redesign (#1410), opaque so it reads over a map as
-/// well as over the sheet.
-struct SheetRoundButton: View {
-    var systemImage: String
-    var accessibilityLabel: LocalizedStringResource
-    var action: () -> Void
-
-    var body: some View {
-        RoundActionButton(label: accessibilityLabel, systemImage: systemImage, action: action)
-    }
-}
-
-/// The round « × », inset from the sheet's corner.
+/// The round « × » every sheet closes with (issues #392, #410), inset from
+/// the sheet's corner: the quiet `RoundActionButton`, opaque so it reads over
+/// a map as well as over the sheet.
 struct SheetCloseButton: View {
     var accessibilityLabel: LocalizedStringResource = "Fermer"
     var action: () -> Void
 
     var body: some View {
-        SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: accessibilityLabel, action: action)
+        RoundActionButton(label: accessibilityLabel, systemImage: FouleeIcon.close, action: action)
             .padding(20)
     }
 }

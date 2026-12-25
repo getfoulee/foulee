@@ -197,7 +197,7 @@ struct RecapScreen: View {
         }
         .onChange(of: content?.outings, initial: true) { openPendingOuting() }
         .onChange(of: hasRead) { openPendingOuting() }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
         .sensoryFeedback(.selection, trigger: period)
         .task {
             let wait = FluidityInterval("Recap data")
@@ -264,12 +264,12 @@ struct RecapScreen: View {
     private var cornerButtons: some View {
         HStack(spacing: 12) {
             if shareable != nil {
-                SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager le Bilan") {
+                RoundActionButton(label: "Partager le Bilan", systemImage: FouleeIcon.share) {
                     isSharing = true
                 }
                 .transition(.opacity)
             }
-            SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: "Fermer", action: onClose)
+            RoundActionButton(label: "Fermer", systemImage: FouleeIcon.close, action: onClose)
         }
         .padding(20)
     }

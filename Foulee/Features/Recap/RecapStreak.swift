@@ -116,29 +116,13 @@ struct RecapYear: View {
     var body: some View {
         GlassSection("Sur 12 mois") {
             FigureRow {
-                total(value: "\(streak.walks)", label: streak.walks == 1 ? "objectif tenu" : "objectifs tenus")
-                total(value: durationText(minutes: streak.minutes), label: "d'activité")
-                total(value: streak.rate.percentText(), label: "réussite")
+                FigureRowCell(value: "\(streak.walks)", label: streak.walks == 1 ? "objectif tenu" : "objectifs tenus")
+                FigureRowCell(value: durationText(minutes: streak.minutes), label: "d'activité")
+                FigureRowCell(value: streak.rate.percentText(), label: "réussite")
             }
         }
         GlassSection("Tes jours les plus réguliers") {
             StreakWeekdayBreakdown(stats: streak.weekdays)
         }
-    }
-
-    private func total(value: String, label: LocalizedStringResource) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .scaledNumericFont(size: 20, weight: .semibold)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-            Text(label)
-                .font(FouleeFont.caption)
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
     }
 }

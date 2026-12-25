@@ -48,7 +48,7 @@ struct MirroredSessionScreen: View {
 
     var body: some View {
         ZStack {
-            SheetBackground()
+            Wallpaper()
             VStack(spacing: 0) {
                 HStack(spacing: LiveSessionLayout.spacing) {
                     ScrollView {

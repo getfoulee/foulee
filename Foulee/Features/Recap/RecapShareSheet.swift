@@ -93,7 +93,7 @@ struct SharePictureSheetLayout<Controls: View, Preview: View, Share: View>: View
                 .padding(.bottom, 20)
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
     }
 }
 

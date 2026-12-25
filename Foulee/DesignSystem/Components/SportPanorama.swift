@@ -14,8 +14,8 @@ import UIKit
 struct SportPanorama<Overlay: View>: View {
     /// The illustrations' shape: 432 × 176 points, 1×, 2× and 3×.
     static var aspectRatio: CGFloat { 432 / 176 }
-    /// Its corners, which a card standing in for it shares.
-    static var cornerRadius: CGFloat { 24 }
+    /// Its corners, a card's, which a card standing in for it shares.
+    static var cornerRadius: CGFloat { FouleeRadius.card }
 
     let sport: SportID?
     let photo: UIImage?

@@ -38,7 +38,7 @@ struct StrengthExerciseSheet: View {
             .padding(.bottom, 20)
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
     }
 
     private func figures(best: Double) -> some View {

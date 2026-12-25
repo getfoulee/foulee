@@ -48,7 +48,7 @@ struct WorkoutDetailSheet: View {
 
     var body: some View {
         // No background here on purpose: the sheet it sits in, the Bilan's
-        // or its own, already provides the opaque `SheetBackground` via
+        // or its own, already provides the opaque `Wallpaper` via
         // `.presentationBackground`. Drawing a second
         // full-screen gradient here just doubled the work each frame.
         //
@@ -80,7 +80,7 @@ struct WorkoutDetailSheet: View {
     /// Pushed in the Bilan: back to it.
     @ViewBuilder private var backButton: some View {
         if onClose == nil {
-            SheetRoundButton(systemImage: FouleeIcon.back, accessibilityLabel: "Retour") { dismiss() }
+            RoundActionButton(label: "Retour", systemImage: FouleeIcon.back) { dismiss() }
                 .padding(20)
         }
     }
@@ -89,9 +89,9 @@ struct WorkoutDetailSheet: View {
     /// its sheet's root.
     private var cornerButtons: some View {
         HStack(spacing: 12) {
-            SheetRoundButton(systemImage: FouleeIcon.share, accessibilityLabel: "Partager") { isSharing = true }
+            RoundActionButton(label: "Partager", systemImage: FouleeIcon.share) { isSharing = true }
             if let onClose {
-                SheetRoundButton(systemImage: FouleeIcon.close, accessibilityLabel: "Fermer", action: onClose)
+                RoundActionButton(label: "Fermer", systemImage: FouleeIcon.close, action: onClose)
             }
         }
         .padding(20)

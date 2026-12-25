@@ -34,7 +34,7 @@ struct MetricStatsScreen: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SheetBackground()
+            Wallpaper()
             ScrollView {
                 FouleeGlassGroup {
                     VStack(spacing: 16) {
@@ -269,7 +269,7 @@ struct MetricStatsScreen: View {
     private var summaryCard: some View {
         FigureRow {
             ForEach(summaryItems.indices, id: \.self) { index in
-                summaryCell(label: summaryItems[index].label, value: summaryItems[index].value)
+                FigureRowCell(value: summaryItems[index].value, label: summaryItems[index].label)
             }
         }
         .padding(18)
@@ -286,22 +286,6 @@ struct MetricStatsScreen: View {
              ("Moyenne / jour", metric.formattedWithUnit(store.average)),
              ("Meilleur jour", metric.formattedWithUnit(store.best))]
         }
-    }
-
-    private func summaryCell(label: LocalizedStringResource, value: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .scaledNumericFont(size: 20, weight: .semibold)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-            Text(label)
-                .font(FouleeFont.caption)
-                .foregroundStyle(FouleeColor.secondaryText)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
-        .accessibilityValue(value)
     }
 }
 

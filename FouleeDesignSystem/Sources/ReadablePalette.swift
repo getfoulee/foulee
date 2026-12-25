@@ -31,6 +31,9 @@ nonisolated public enum ReadablePalette {
     /// dark, the widgets' `FouleeColor.nightGradient` (#725).
     public static let brightGreen = Color(.sRGB, red: 48 / 255, green: 209 / 255, blue: 88 / 255)
     public static let brightOrange = Color(.sRGB, red: 255 / 255, green: 159 / 255, blue: 10 / 255)
+    /// The one blue, #0A84FF: the distance, moving on, and `blueText` in
+    /// dark mode.
+    public static let brightBlue = Color(.sRGB, red: 10 / 255, green: 132 / 255, blue: 255 / 255)
 
     // MARK: Small text (issue #658)
 
@@ -55,7 +58,7 @@ nonisolated public enum ReadablePalette {
     /// there (#1469). Screens name the role, never this colour.
     public static let purpleText = FouleeColor.accentText
     public static let blueText = Color.readable(
-        dark: Color(.sRGB, red: 10 / 255, green: 132 / 255, blue: 255 / 255),
+        dark: brightBlue,
         light: 0x0050A5,
         increasedContrast: 0x0050A5
     )

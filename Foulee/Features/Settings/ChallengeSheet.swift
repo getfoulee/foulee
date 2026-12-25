@@ -49,7 +49,7 @@ struct ChallengeSheet: View {
             .padding(.bottom, 40)
         }
         .overlay(alignment: .topTrailing) { SheetCloseButton(action: onClose) }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
         .sensoryFeedback(.success, trigger: scheduledCount)
         .task { await store.load() }
     }

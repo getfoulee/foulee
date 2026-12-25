@@ -80,12 +80,7 @@ struct RoutineRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: routine.activity.icon)
-                .scaledSystemFont(size: 16, weight: .semibold)
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(routine.activity.tint.gradient, in: RoundedRectangle(cornerRadius: FouleeRadius.icon, style: .continuous))
-                .accessibilityHidden(true)
+            IconSquare(systemImage: routine.activity.icon, tint: routine.activity.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(routine.name)
                     .font(FouleeFont.headline)
