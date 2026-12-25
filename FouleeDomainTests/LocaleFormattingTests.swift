@@ -30,12 +30,12 @@ struct LocaleFormattingTests {
         #expect(4_218.groupedText(locale: american) == "4,218")
     }
 
-    @Test("Decimals take the locale's separator")
+    @Test("Decimals take the locale's separator, and a distance its region's unit")
     func decimals() {
         #expect(1.5.decimalText(locale: french) == "1,5")
         #expect(1.5.decimalText(locale: american) == "1.5")
         #expect(1.234.kmText(locale: french) == "1,23 km")
-        #expect(1.234.kmText(fractionDigits: 1, locale: american) == "1.2 km")
+        #expect(1.234.kmText(fractionDigits: 1, locale: american) == "0.8 mi")
         #expect(litres(1_500, locale: american) == "1.5")
         #expect(MetricID.distance.formatted(4.2, locale: american) == "4.2")
         #expect(MetricID.steps.formatted(5_391, locale: american) == "5,391")
@@ -77,7 +77,7 @@ struct LocaleFormattingTests {
         #expect(plain(spokenDurationText(minutes: 45, locale: american)) == "45 minutes")
         #expect(plain(spokenDurationText(seconds: -3, locale: french)) == "0 seconde")
         #expect(plain(spokenPaceText(secondsPerKm: 330, locale: french)) == "5 minutes et 30 secondes par kilomètre")
-        #expect(plain(spokenPaceText(secondsPerKm: 330, locale: american)) == "5 minutes, 30 seconds per kilometer")
+        #expect(plain(spokenPaceText(secondsPerKm: 330, locale: american)) == "8 minutes, 51 seconds per mile")
     }
 
     @Test("VoiceOver hears a cadence and a day's figures with their units in words")

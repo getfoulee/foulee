@@ -250,12 +250,16 @@ nonisolated public struct SessionHighlight: Equatable, Sendable {
         Int(pace.rounded())
     }
 
+    // The highlights compare kilometres, metres and seconds per kilometre
+    // in their sentences (« 12 s/km plus vite »): every distance and pace of
+    // theirs is metric, so one sentence never mixes two systems.
+
     private static func paceFigure(_ pace: TimeInterval) -> String {
-        paceText(secondsPerKm: pace, roundedTo: 1)
+        paceText(secondsPerKm: pace, roundedTo: 1, units: .metric)
     }
 
     private static func km(_ value: Double) -> String {
-        value.kmText(fractionDigits: 1)
+        distanceText(km: value, fractionDigits: 1, units: .metric)
     }
 
     private static func wholeKm(_ value: Double) -> String {

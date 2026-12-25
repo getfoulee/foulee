@@ -35,16 +35,33 @@ nonisolated public extension StrengthEquipment {
     }
 }
 
-/// « 40 kg », « 22,5 kg »: a load as the wrist and the iPhone write it (#877).
+/// « 40 kg », « 22,5 kg »: a load as the wrist and the iPhone write it (#877);
+/// « 49.5 lb », to the nearest half pound, where the system of `locale`
+/// counts in pounds.
 nonisolated public func loadText(kilograms: Double, locale: Locale = .app) -> String {
-    let value = kilograms.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
-    return "\(value)\u{00A0}kg"
+    loadText(kilograms: kilograms, units: UnitSystem(locale: locale), locale: locale)
 }
 
-/// « 22,5 kilogrammes », as VoiceOver says it.
+/// `loadText(kilograms:locale:)` in `units`.
+nonisolated func loadText(kilograms: Double, units: UnitSystem, locale: Locale = .app) -> String {
+    let load = units.load
+    let value = load.stated(kilograms: kilograms).formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+    return "\(value)\u{00A0}\(load.symbol)"
+}
+
+/// « 22,5 kilogrammes », « 49.5 pounds », as VoiceOver says it: the figure
+/// that is written, in the unit that is written.
 nonisolated public func spokenLoadText(kilograms: Double, locale: Locale = .app) -> String {
-    Measurement(value: kilograms, unit: UnitMass.kilograms)
-        .formatted(.measurement(width: .wide, numberFormatStyle: .number.precision(.fractionLength(0...1))).locale(locale))
+    spokenLoadText(kilograms: kilograms, units: UnitSystem(locale: locale), locale: locale)
+}
+
+/// `spokenLoadText(kilograms:locale:)` in `units`.
+nonisolated func spokenLoadText(kilograms: Double, units: UnitSystem, locale: Locale = .app) -> String {
+    let load = units.load
+    return Measurement(value: load.stated(kilograms: kilograms), unit: load.dimension).formatted(
+        .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1)))
+            .locale(locale)
+    )
 }
 
 /// « 10 × 40 kg », « 12 reps », « 40 kg »: a set's details on one line; `nil`

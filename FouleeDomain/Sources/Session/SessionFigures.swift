@@ -197,7 +197,8 @@ nonisolated public enum SessionFigures {
                 kind: .volume,
                 title: kitText("Volume", locale: locale),
                 value: "\(Int(rounded).groupedText(locale: locale))\u{00A0}kg",
-                spokenValue: spokenLoadText(kilograms: rounded, locale: locale)
+                // In kilograms, like the figure written.
+                spokenValue: spokenLoadText(kilograms: rounded, units: .metric, locale: locale)
             ))
         }
         return figures
@@ -227,7 +228,7 @@ nonisolated public enum SessionFigures {
                 title: kitText("Distance", locale: locale),
                 value: km.kmText(locale: locale),
                 text: km.kmText(fractionDigits: 1, locale: locale),
-                spokenValue: MetricID.distance.spokenText(km, locale: locale)
+                spokenValue: spokenDistanceText(km: km, units: UnitSystem(locale: locale), locale: locale)
             )]
         let duration = summary.durationSeconds
         // Too short a stretch to divide says nothing (`paceText(overKm:)`).
@@ -245,20 +246,21 @@ nonisolated public enum SessionFigures {
         locale: Locale
     ) -> [SessionFigure] {
         var figures: [SessionFigure] = []
+        let units = UnitSystem(locale: locale)
         switch display {
         case .pace:
             figures.append(SessionFigure(
                 kind: .pace,
                 title: kitText("Allure", locale: locale),
-                value: paceText(secondsPerKm: secondsPerKm, roundedTo: 1),
-                spokenValue: spokenPaceText(secondsPerKm: secondsPerKm, locale: locale)
+                value: paceText(secondsPerKm: secondsPerKm, roundedTo: 1, units: units),
+                spokenValue: spokenPaceText(secondsPerKm: secondsPerKm, units: units, locale: locale)
             ))
         case .speed:
             figures.append(SessionFigure(
                 kind: .speed,
                 title: kitText("Vitesse", locale: locale),
-                value: speedText(secondsPerKm: secondsPerKm),
-                spokenValue: spokenSpeedText(secondsPerKm: secondsPerKm)
+                value: speedText(secondsPerKm: secondsPerKm, units: units),
+                spokenValue: spokenSpeedText(secondsPerKm: secondsPerKm, units: units)
             ))
             // The top speed, from the route, when it is above the average.
             if let maxSpeedKmh, maxSpeedKmh > 3_600 / secondsPerKm {
@@ -266,9 +268,9 @@ nonisolated public enum SessionFigures {
                 figures.append(SessionFigure(
                     kind: .maxSpeed,
                     title: kitText("Vitesse max", locale: locale),
-                    value: speedText(secondsPerKm: top),
-                    text: kitText("max \(speedText(secondsPerKm: top))", locale: locale),
-                    spokenValue: spokenSpeedText(secondsPerKm: top)
+                    value: speedText(secondsPerKm: top, units: units),
+                    text: kitText("max \(speedText(secondsPerKm: top, units: units))", locale: locale),
+                    spokenValue: spokenSpeedText(secondsPerKm: top, units: units)
                 ))
             }
         case .per100m:

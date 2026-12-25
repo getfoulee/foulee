@@ -69,12 +69,16 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         self == .distance ? kitText("Distance à pied") : title
     }
 
-    /// Short unit shown after a value (`5 391 pas`, `4,2 km`, …).
+    /// Short unit shown after a value (`5 391 pas`, `4,2 km`, …). The
+    /// distance is always in kilometres here, like the bare figure of
+    /// `formatted(_:locale:)` this unit is written beside and the words of
+    /// `spokenText(_:locale:)`: the three change together, with the screens
+    /// that draw them.
     public var unit: String {
         switch self {
         case .steps: kitText("pas")
         case .minutes: "min"
-        case .distance: "km"
+        case .distance: UnitSystem.metric.distance.symbol
         case .calories: "kcal"
         }
     }
@@ -121,7 +125,7 @@ nonisolated public enum MetricID: String, CaseIterable, Identifiable, Sendable {
         case .minutes:
             spokenDurationText(minutes: Int(value.rounded()), locale: locale)
         case .distance:
-            Measurement(value: value, unit: UnitLength.kilometers).formatted(spoken(fractionDigits: 0...1, locale))
+            spokenDistanceText(km: value, units: .metric, locale: locale)
         case .calories:
             Measurement(value: value.rounded(), unit: UnitEnergy.kilocalories).formatted(spoken(fractionDigits: 0...0, locale))
         }

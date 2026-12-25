@@ -42,9 +42,12 @@ nonisolated public extension IntervalPlan.Goal {
         }
     }
 
+    /// In metres and kilometres in every unit system: a goal is entered in
+    /// metres, and « 1 km » is not « 1 mi ».
     private func distanceLabel(_ meters: Double, locale: Locale) -> String {
         guard meters >= 1_000 else { return "\(Int(meters.rounded()))\u{00A0}m" }
-        return (meters / 1_000).kmText(fractionDigits: meters.truncatingRemainder(dividingBy: 1_000) == 0 ? 0 : 1, locale: locale)
+        let fractionDigits = meters.truncatingRemainder(dividingBy: 1_000) == 0 ? 0 : 1
+        return distanceText(km: meters / 1_000, fractionDigits: fractionDigits, units: .metric, locale: locale)
     }
 }
 
