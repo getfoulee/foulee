@@ -18,8 +18,10 @@ nonisolated extension PhoneWorkoutSessionClient {
 
 /// Owns the one session the iPhone may run, between calls. The session is
 /// `WorkoutEngine`'s, the watch's own (#730), collecting nothing.
-private final class PhoneWorkoutSessionHolder {
-    private lazy var engine = WorkoutEngine.live(collecting: .nothing)
+///
+/// Internal, and its engine settable, for the tests alone.
+final class PhoneWorkoutSessionHolder {
+    lazy var engine = WorkoutEngine.live(collecting: .nothing)
     private var handle: WorkoutSessionHandle?
 
     nonisolated init() {}
@@ -44,7 +46,9 @@ private final class PhoneWorkoutSessionHolder {
                 handle.end()
                 handle.discard()
             }
-            self.handle = nil
+            // Only the session finished here: a finish the store gave up on
+            // can end after the next outing opened its own.
+            if self.handle?.sessionID == handle.sessionID { self.handle = nil }
         }
         try await handle.addMetadata(outing.workoutMetadata)
         // The phone saves no route: it never has, and its GPS stays on screen.
