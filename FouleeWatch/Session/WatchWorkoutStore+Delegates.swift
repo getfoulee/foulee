@@ -142,7 +142,9 @@ extension WatchWorkoutStore {
     /// the detection hears (#1043): no CoreMotion stream at the gym.
     func beginActivityDetection(from activity: SessionActivity) {
         let now = date.now
-        gait.show(activity)
+        // A triathlon's screen names the discipline of its stage (`enter`),
+        // never the sport the leg records.
+        if triathlon == nil { gait.show(activity) }
         guard activity.sport.descriptor.readsMotion || traces.isOn() else { return detection.stop() }
         detection.start(from: activity, at: now) { [weak self] confirmed in
             self?.applySwitch(confirmed)
