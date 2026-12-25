@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start a ${activity} with ${applicationName}"
+            "value" : "Start ${activity} with ${applicationName}"
           }
         }
       }
@@ -36,7 +36,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Begin a ${activity} with ${applicationName}"
+            "value" : "Begin ${activity} with ${applicationName}"
           }
         }
       }

@@ -54,8 +54,8 @@ enum ScreenshotCapture {
     /// — « Get started Get started » — to show what a longer translation would
     /// truncate. For the layout review only, never for the store boards.
     ///
-    /// It doubles the format, not the result: « Session under way on @ Session
-    /// under way on your watch your watch ». No exact label survives that, so
+    /// It doubles the format, not the result: « Session in progress on @
+    /// Session in progress on your watch your watch ». No exact label survives that, so
     /// the run looks elements up with `labeled(_:)`.
     static let isPseudo = ProcessInfo.processInfo.environment["FOULEE_CAPTURE_PSEUDO"] == "1"
 
@@ -101,8 +101,8 @@ enum ScreenshotCapture {
         )
 
         static let english = Labels(
-            start: "Get started", heroWatch: "Session under way on your watch",
-            heroGarmin: "Session under way on your Garmin", currentStreak: "Days in a row",
+            start: "Get started", heroWatch: "Session in progress on your watch",
+            heroGarmin: "Session in progress on your Garmin", currentStreak: "Days in a row",
             seeInHealth: "Open Health", stopSession: "Stop",
             statistics: "STATISTICS", drankGlass: "I had a glass", hydration: "Hydration",
             glassByGlass: "Glass by glass", walkAndRun: "Walk and run",

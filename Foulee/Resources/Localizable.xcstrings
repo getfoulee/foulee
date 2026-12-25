@@ -245,7 +245,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, against %3$@ before"
+            "value" : "%1$@: %2$@, vs. %3$@ before"
           }
         },
         "fr" : {
@@ -261,7 +261,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, against %3$@ before. %4$@ more to match it"
+            "value" : "%1$@: %2$@, vs. %3$@ before. %4$@ more to match it"
           }
         },
         "fr" : {
@@ -685,7 +685,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this outing"
+            "value" : "%1$lld / %2$lld min of activity, including %3$lld min from this outing"
           }
         }
       }
@@ -695,7 +695,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld min of activity, %3$lld min of them on this session"
+            "value" : "%1$lld / %2$lld min of activity, including %3$lld min from this session"
           }
         }
       }
@@ -975,7 +975,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pace being worked out"
+            "value" : "Calculating pace"
           }
         }
       }
@@ -995,7 +995,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No session under way."
+            "value" : "No session in progress."
           }
         }
       }
@@ -1005,7 +1005,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summary"
+            "value" : "Recap"
           }
         }
       }
@@ -1015,7 +1015,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Working out…"
+            "value" : "Calculating…"
           }
         }
       }
@@ -1181,7 +1181,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pauses the session under way, without unlocking the iPhone."
+            "value" : "Pauses the current session, without unlocking the iPhone."
           }
         }
       }
@@ -1371,7 +1371,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo can’t be read. Pick another one."
+            "value" : "Can’t read this photo. Pick another one."
           }
         }
       }
@@ -1491,7 +1491,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your session is back on."
+            "value" : "Your session has resumed."
           }
         }
       }
@@ -1531,7 +1531,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speed being worked out"
+            "value" : "Calculating speed"
           }
         }
       }
@@ -1657,7 +1657,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ success"
+            "value" : "%@ success rate"
           }
         }
       }
@@ -2401,7 +2401,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-pause on the bike"
+            "value" : "Auto-pause for rides"
           }
         }
       }
@@ -2571,7 +2571,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No session recorded"
+            "value" : "No sessions recorded"
           }
         }
       }
@@ -2671,7 +2671,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tick your favorites: they come first. Your streak counts all your activities."
+            "value" : "Pick your favorites: they come first. Your streak counts all your activities."
           }
         }
       }
@@ -2701,7 +2701,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puts the settings back to default"
+            "value" : "Restores the default settings"
           }
         }
       }
@@ -3241,7 +3241,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing leaves without you. The summary holds no health data and no location."
+            "value" : "Nothing is sent without you. The summary holds no health data and no location."
           }
         }
       }
@@ -3381,7 +3381,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Health data is not touched."
+            "value" : "Your Health data isn't affected."
           }
         }
       }
@@ -3401,7 +3401,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your challenge waits in your watch's Workout app at the time you chose."
+            "value" : "Your challenge will be waiting in the Workout app on your watch at the time you chose."
           }
         }
       }
@@ -3725,7 +3725,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heart rate curve"
+            "value" : "Heart rate chart"
           }
         }
       }
@@ -3809,7 +3809,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start your workout"
+            "value" : "Start your outing"
           }
         }
       }
@@ -3819,7 +3819,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elevation"
+            "value" : "Elevation gain"
           }
         }
       }
@@ -4187,7 +4187,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens its detail"
+            "value" : "Opens its details"
           }
         }
       }
@@ -4387,7 +4387,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading your summary…"
+            "value" : "Loading your recap…"
           }
         }
       }
@@ -4911,7 +4911,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée installs on it: start your sessions on your wrist, your iPhone follows them."
+            "value" : "Foulée installs on it: start your sessions from your wrist and your iPhone follows along."
           }
         }
       }
@@ -5151,7 +5151,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No session today yet"
+            "value" : "No session yet today"
           }
         }
       }
@@ -5161,7 +5161,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No glass today yet"
+            "value" : "No glass yet today"
           }
         }
       }
@@ -5194,13 +5194,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld day to go for your record"
+                  "value" : "%lld day to your record"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld days to go for your record"
+                  "value" : "%lld days to your record"
                 }
               }
             }
@@ -5661,7 +5661,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts"
+            "value" : "Outings"
           }
         }
       }
@@ -5751,7 +5751,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session under way on %@"
+            "value" : "Session in progress on %@"
           }
         }
       }
@@ -5935,7 +5935,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your route will show here from the first GPS points."
+            "value" : "Your route will appear here with the first GPS points."
           }
         }
       }
@@ -6075,7 +6075,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A quiet stretch. The next one will be it!"
+            "value" : "A quiet stretch. The next one's yours!"
           }
         }
       }
@@ -6199,7 +6199,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "wrap up"
+            "value" : "bundle up"
           }
         }
       }
@@ -6353,7 +6353,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your watch isn't answering: bring it closer to your iPhone or open Foulée on it."
+            "value" : "Your watch isn't responding: bring it closer to your iPhone or open Foulée on it."
           }
         }
       }
@@ -6621,7 +6621,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No exercise"
+            "value" : "Any exercise"
           }
         }
       }
@@ -7331,7 +7331,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No session planned, and you are moving anyway: well done."
+            "value" : "No session planned, and you're moving anyway: well done."
           }
         }
       }
@@ -7371,7 +7371,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Location draws your outings and brings the weather."
+            "value" : "Location maps your outings and gets the weather."
           }
         }
       }
@@ -7441,17 +7441,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It leaves Health and the Summary, with its sets."
-          }
-        }
-      }
-    },
-    "Ma séance de %@ avec Foulée." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My %@ session with Foulée."
+            "value" : "It's removed from Health and the Recap, along with its sets."
           }
         }
       }
@@ -7711,7 +7701,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At least one day. A day left unticked never breaks your days in a row."
+            "value" : "At least one day. A day you leave unchecked never breaks your streak."
           }
         }
       }
@@ -7791,7 +7781,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asked"
+            "value" : "Requested"
           }
         }
       }
@@ -7911,7 +7901,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your year's totals and your most regular days."
+            "value" : "Your year's totals and your most consistent days."
           }
         }
       }
@@ -8141,7 +8131,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When the reminder comes"
+            "value" : "Reminder timing"
           }
         }
       }
@@ -8191,7 +8181,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your watch no longer answers. If your session is still going, it is being recorded on your watch."
+            "value" : "Your watch has stopped responding. If your session is still going, your watch is recording it."
           }
         }
       }

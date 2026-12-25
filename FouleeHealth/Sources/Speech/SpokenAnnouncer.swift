@@ -60,8 +60,20 @@ public final class SpokenAnnouncer {
         await activateLoweringOthers()
         #endif
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: Locale.app.identifier)
+        utterance.voice = Self.voice()
         await playback.play(utterance) { [weak self] in self?.lineEnded() }
+    }
+
+    /// A voice of the app's language, even where the region has none of its
+    /// own (English in France); `nil`, the system's default, when the device
+    /// has no voice for that language.
+    private static func voice() -> AVSpeechSynthesisVoice? {
+        SpokenVoice.language(
+            for: .app,
+            preferred: Locale.preferredLanguages,
+            available: AVSpeechSynthesisVoice.speechVoices().map(\.language)
+        )
+        .flatMap(AVSpeechSynthesisVoice.init(language:))
     }
 
     /// The device's current output, the other apps lowered meanwhile: the

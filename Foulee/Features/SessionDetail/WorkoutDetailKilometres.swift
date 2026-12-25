@@ -42,7 +42,7 @@ struct WorkoutDetailKilometres: View {
             VStack(alignment: .leading, spacing: 4) {
                 bar(split.parts, share: share)
                 if split.parts.count > 1 {
-                    Text(split.parts.map { "\($0.shareText(in: split.units)) \($0.activity.label.lowercased())" }.joined(separator: " · "))
+                    Text(split.parts.map(split.shareLine(of:)).joined(separator: " · "))
                         .font(FouleeFont.caption)
                         .foregroundStyle(FouleeColor.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -92,14 +92,7 @@ struct WorkoutDetailKilometres: View {
     private func spoken(_ split: KilometreSplit) -> String {
         let time = spokenDurationText(seconds: split.duration)
         guard split.parts.count > 1 else { return time }
-        let parts = split.parts.map { part in
-            let distance = switch split.units.distance {
-            case .kilometres: "\(Int(part.meters.rounded())) m"
-            case .miles: spokenDistanceText(km: part.meters / 1_000, units: split.units)
-            }
-            return "\(distance) \(part.activity.label.lowercased())"
-                + (part.paceSecondsPerKm.map { ", \(spokenPaceText(secondsPerKm: $0, units: split.units))" } ?? "")
-        }
+        let parts = split.parts.map { split.spokenShareLine(of: $0) }
         return ([time] + parts).joined(separator: ", ")
     }
 }
