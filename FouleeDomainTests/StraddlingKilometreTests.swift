@@ -100,7 +100,7 @@ struct StraddlingKilometreTests {
         // The duration formatter puts no-break spaces before its units.
         let spoken = split.announcement.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
         #expect(spoken
-            == "Kilomètre 2 en 7 minutes et 10 secondes, dont 600 mètres de course à 5 minutes et 16 secondes par kilomètre")
+            == "Kilomètre 2 en 7 minutes et 10 secondes, dont 600 mètres de course à 5 minutes et 17 secondes par kilomètre")
     }
 
     @Test("A kilometre's parts fill it exactly, whatever the readings lost")

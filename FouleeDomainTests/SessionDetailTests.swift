@@ -64,6 +64,12 @@ struct SessionDetailTests {
         var newer = sent
         newer.version = SessionDetail.currentVersion + 1
         #expect(SessionDetail(workoutMetadata: newer.workoutMetadata) == nil)
+
+        // Sets of a newer format under a detail of this one: not read either.
+        var newerSets = sent
+        newerSets.strength?.version = StrengthSession.currentVersion + 1
+        #expect(SessionDetail(workoutMetadata: newerSets.workoutMetadata) == nil)
+        #expect(SessionDetail(transferUserInfo: newerSets.transferUserInfo) == nil)
     }
 
     @Test("A detail found in Santé never replaces the one kept")

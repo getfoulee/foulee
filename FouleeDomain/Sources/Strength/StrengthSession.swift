@@ -62,6 +62,11 @@ nonisolated public struct StrengthSession: Codable, Equatable, Sendable {
         version = Self.currentVersion
         self.sets = sets
     }
+
+    /// Whether this build knows the format the sets were written in.
+    var isReadable: Bool {
+        version <= Self.currentVersion
+    }
 }
 
 /// How long the watch counts down between two sets (#875).

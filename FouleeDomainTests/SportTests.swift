@@ -67,13 +67,9 @@ struct SportTests {
         #expect(SportID(healthKitActivityRawValue: 9) == nil) // climbing
     }
 
-    @Test("A recordable sport has everything a session needs", arguments: SportID.allCases)
-    func recordableSportsAreComplete(sport: SportID) {
+    @Test("Every sport has everything a session needs", arguments: SportID.allCases)
+    func sportsAreComplete(sport: SportID) {
         let descriptor = sport.descriptor
-        guard descriptor.isRecordable else {
-            #expect(SessionActivity(sport: sport) == nil)
-            return
-        }
         #expect(descriptor.sessionTitle != nil)
         // Priced by the step, or by the minute for a sport without steps.
         #expect((descriptor.kcalPerStep ?? descriptor.kcalPerMinute) != nil)

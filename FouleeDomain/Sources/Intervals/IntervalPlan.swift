@@ -39,6 +39,12 @@ nonisolated public struct IntervalPlan: Codable, Equatable, Hashable, Sendable {
         self.coolDown = coolDown
     }
 
+    /// Whether this build knows the format the plan was written in: a plan a
+    /// newer build wrote may mean something its known fields do not say.
+    var isReadable: Bool {
+        version <= Self.currentVersion
+    }
+
     /// Whether `sport` can run this plan: a distance goal needs a sport that
     /// measures one.
     public func isAllowed(for sport: SportDescriptor) -> Bool {

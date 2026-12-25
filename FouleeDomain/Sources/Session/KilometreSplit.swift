@@ -77,28 +77,6 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
 
     public var id: Int { kilometre }
 
-    /// « 6'12"/km ». A kilometre's pace is its own time, said the way runners
-    /// read it.
-    public var paceText: String? { duration.paceText(overKm: 1) }
-
-    /// « 160 pas/min », or `nil` when no step was counted.
-    public var cadenceText: String? { FouleeDomain.cadenceText(steps: steps, over: duration) }
-
-    /// The kilometre as VoiceOver says it (issue #600): « Kilomètre 2 en
-    /// 9 minutes et 12 secondes, Marche, 1 180 pas, 125 pas par minute ».
-    /// « 09:12 » alone is read as a time of day.
-    public var spokenText: String {
-        [
-            announcement,
-            activityText,
-            steps > 0 ? MetricID.steps.spokenText(Double(steps)) : nil,
-            spokenCadenceText(steps: steps, over: duration)
-        ]
-        .compactMap { $0 }
-        .filter { !$0.isEmpty }
-        .joined(separator: ", ")
-    }
-
     /// What the watch says aloud at the kilometre (#1051): « Kilomètre 2 en
     /// 5 minutes et 42 secondes », its time being its pace. A kilometre that
     /// changed sport adds the stretch of the sport under way, at its own pace

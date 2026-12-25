@@ -5,11 +5,10 @@ import Testing
 /// Each kilometre said aloud (#1051), off unless the iPhone turns it on.
 @Suite("Spoken kilometres")
 struct SpokenKilometreTests {
-    @Test("The announcement gives the kilometre and its time, and opens VoiceOver's line")
+    @Test("The announcement gives the kilometre and its time")
     func announcement() {
         let split = KilometreSplit(kilometre: 2, duration: 342)
         #expect(split.announcement.contains("2"))
-        #expect(split.spokenText.hasPrefix(split.announcement))
     }
 
     @Test("Off for a payload from an iPhone that predates the setting")

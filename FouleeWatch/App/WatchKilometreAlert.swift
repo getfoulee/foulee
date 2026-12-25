@@ -4,34 +4,24 @@ import SwiftUI
 import WatchKit
 
 /// Each kilometre, announced (issue #382): a tap on the wrist, and the
-/// kilometre that just ended laid over the whole session. The pager says it
-/// aloud (`SessionCues`).
+/// kilometre that just ended shown in place on « Séance » (#1180) for as long
+/// as `shown` holds it. The pager says it aloud (`SessionCues`).
 ///
-/// Over every page, because a kilometre is crossed whatever page is on screen —
-/// most often with the wrist down, which is what the haptic is for. It leaves
-/// on its own after `shownFor`, or at a touch: the wearer glances, and the
-/// session comes back without a gesture.
+/// Attached over every page, because a kilometre is crossed whatever page is
+/// on screen, most often with the wrist down, which is what the haptic is for.
+/// Only kilometres run on foot are announced (`announcedSplits`), and those
+/// are the sports whose « Séance » page shows the kilometre: the other pages
+/// get the tap and the voice.
 struct WatchKilometreAlertModifier: ViewModifier {
     let splits: [KilometreSplit]
-    /// A walk or a run shows the kilometre in place, on « Séance » (#1180):
-    /// no full screen, only the tap and the voice on the other pages.
-    let inPlace: Bool
     @Binding var shown: KilometreSplit?
 
-    /// Long enough to raise the wrist after the tap and read four figures; a
-    /// little less in place, where the pace and the heart stay in view.
-    private var shownFor: Duration { inPlace ? .seconds(8) : .seconds(10) }
+    /// Long enough to raise the wrist after the tap and read the kilometre,
+    /// with the pace and the heart staying in view.
+    private let shownFor: Duration = .seconds(8)
 
     func body(content: Content) -> some View {
         content
-            .overlay {
-                if let shown, !inPlace {
-                    WatchKilometreAlert(split: shown)
-                        .onTapGesture { self.shown = nil }
-                        .motionTransition(.opacity.combined(with: .scale(scale: 0.9)))
-                }
-            }
-            .animation(.easeOut(duration: 0.25), value: shown)
             // Only a kilometre crossed while the screen is up: `onChange` skips
             // the value the session opens with. Several crossed in one late
             // reading show only the last — the one just run.
@@ -50,59 +40,9 @@ struct WatchKilometreAlertModifier: ViewModifier {
 }
 
 extension View {
-    /// Announce each new kilometre of `splits` (issue #382), in place on
-    /// « Séance » for a walk or a run (#1180), `shown` while it is up.
-    func kilometreAlert(_ splits: [KilometreSplit], inPlace: Bool, shown: Binding<KilometreSplit?>) -> some View {
-        modifier(WatchKilometreAlertModifier(splits: splits, inPlace: inPlace, shown: shown))
-    }
-}
-
-/// The kilometre just run: its time first, then how it was run.
-struct WatchKilometreAlert: View {
-    let split: KilometreSplit
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text("Kilomètre \(split.kilometre)")
-                .font(.headline)
-                .foregroundStyle(MetricPalette.distance)
-            Text(split.duration.walkClockText)
-                .scaledNumericFont(size: 40, weight: .semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            if let pace = split.paceText {
-                Text(pace)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-            // Steps and cadence on one line, in the steps' colour: both count
-            // the same thing, and the cadence already carries its unit.
-            if let rhythmText {
-                Text(rhythmText)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(MetricPalette.steps)
-                    .monospacedDigit()
-                    .padding(.top, 2)
-            }
-            if !split.activityText.isEmpty {
-                Label(split.activityText, systemImage: split.activity?.icon ?? FouleeIcon.mixedCardio)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(split.activity?.tint ?? .secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(split.spokenText)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Touche pour revenir à la séance")
-    }
-
-    /// « 812 pas · 160 pas/min », or nothing when no step was counted (#1020).
-    private var rhythmText: String? {
-        guard split.steps > 0 else { return nil }
-        return [String(localized: "\(split.steps.groupedText()) pas"), split.cadenceText].compactMap { $0 }.joined(separator: " · ")
+    /// Announce each new kilometre of `splits` (issue #382): `shown` holds it
+    /// while « Séance » shows it in place (#1180).
+    func kilometreAlert(_ splits: [KilometreSplit], shown: Binding<KilometreSplit?>) -> some View {
+        modifier(WatchKilometreAlertModifier(splits: splits, shown: shown))
     }
 }

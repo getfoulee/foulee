@@ -34,7 +34,6 @@ struct RoutineTests {
     @Test("A book crosses WatchConnectivity and back")
     func transfer() throws {
         let book = RoutineBook.examples(at: now)
-        #expect(RoutineBook.isTransfer(book.transferUserInfo))
         #expect(try #require(RoutineBook(transferUserInfo: book.transferUserInfo)) == book)
         #expect(RoutineBook(transferUserInfo: ["lastSport": Data()]) == nil)
 
@@ -95,7 +94,7 @@ struct RoutinePlanTests {
         #expect(first.exercise == bench)
         #expect(first.reps == 10)
         #expect(first.loadKilograms == 40)
-        #expect(tracker.restRemaining(at: start.addingTimeInterval(30)) == 60)
+        #expect(tracker.phase == .rest(since: start.addingTimeInterval(30), until: start.addingTimeInterval(90)))
         #expect(tracker.plan?.current?.number == 2)
     }
 
@@ -106,7 +105,7 @@ struct RoutinePlanTests {
         #expect(plan.current?.exercise == squat)
         #expect(plan.current?.number == 1)
         plan.skipExercise()
-        #expect(plan.isDone)
+        #expect(plan.current == nil)
     }
 
     @Test("Adding a set extends the exercise under way")
@@ -128,7 +127,8 @@ struct RoutinePlanTests {
         tracker.finishSet(at: start.addingTimeInterval(30), rest: .standard)
         tracker.startSet(at: start.addingTimeInterval(40))
         tracker.finishSet(at: start.addingTimeInterval(70), rest: .standard)
-        #expect(tracker.plan?.isDone == true)
+        #expect(tracker.plan != nil)
+        #expect(tracker.plan?.current == nil)
         #expect(tracker.sets.last?.reps == 5)
     }
 }

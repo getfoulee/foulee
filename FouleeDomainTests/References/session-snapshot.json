@@ -1,0 +1,22 @@
+{
+  "sentAt": 788918400,
+  "outingStartedAt": 788917800,
+  "elapsed": 600,
+  "activity": "running",
+  "phase": "active",
+  "isEnded": false,
+  "isPaused": false,
+  "steps": 2480,
+  "distanceMeters": 1830,
+  "activeCalories": 108,
+  "heartRate": 118,
+  "heartRateZone": 3,
+  "climbMeters": 12,
+  "descentMeters": 4,
+  "route": [
+    {
+      "activity": "running",
+      "points": [48.85, 2.35, 48.86, 2.35]
+    }
+  ]
+}

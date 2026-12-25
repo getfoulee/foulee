@@ -158,5 +158,12 @@ struct IntervalProgressTests {
         let offered = IntervalPlanPreference.saved(among: [.cycling, .walking, .hiking, .running], from: store)
         #expect(offered.map(\.activity) == [.cycling, .walking, .hiking])
         #expect(offered.first?.plan.summary(locale: Locale(identifier: "fr_FR")) == "8\u{00A0}×\u{00A0}1\u{00A0}min")
+
+        // A plan a newer build wrote is not offered: the standard one is.
+        var newer = track
+        newer.version = IntervalPlan.currentVersion + 1
+        IntervalPlanPreference.write(newer, for: .running, to: store)
+        #expect(IntervalPlanPreference.read(for: .running, from: store) == .standard)
+        #expect(!IntervalPlanPreference.saved(among: [.running], from: store).contains { $0.activity == .running })
     }
 }

@@ -207,7 +207,7 @@ struct WatchScreenshotModeTests {
         #expect(metrics.activity == .running)
         #expect(metrics.activityTotals != .zero)
         #expect(metrics.showsActivityBreakdown)
-        #expect(metrics.activityHeadlineText == "Course · 7'40\"/km")
+        #expect(metrics.recentPaceFigure == "7'40\"")
     }
 
     /// Derived from the legs rather than written out, so the two cannot drift:

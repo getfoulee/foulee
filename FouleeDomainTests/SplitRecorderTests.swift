@@ -129,7 +129,6 @@ struct SplitRecorderTests {
         recorder.record(distanceMeters: 2_100, elapsed: 1_050, steps: 3_150, activity: .running)
 
         #expect(recorder.splits.map(\.steps) == [1_500, 1_500])
-        #expect(recorder.splits.first?.cadenceText == "180\u{00A0}pas/min")
     }
 
     @Test("A kilometre run in one sport names it")
@@ -190,17 +189,5 @@ struct SplitRecorderTests {
 
         #expect(recorder.splits.map(\.kilometre) == [1])
         #expect(recorder.splits.first?.duration == 400)
-    }
-
-    @Test("A kilometre's pace is its own time")
-    func aKilometresPaceIsItsTime() {
-        let split = KilometreSplit(kilometre: 3, duration: 372)
-        #expect(split.paceText == "6'12\"/km")
-    }
-
-    @Test("A kilometre without steps says none (#1020)")
-    func noStepsSaid() {
-        let split = KilometreSplit(kilometre: 1, duration: 300, activities: [.running])
-        #expect(!split.spokenText.contains("pas"))
     }
 }

@@ -550,10 +550,10 @@ The PNG originals and the mockups stay out of Git; a clean clone builds with
 the 18 illustrations and DM Sans.
 
 **Shared components** live in `Foulee/DesignSystem/Components` and show in the
-gallery (`DesignSystemGallery.swift`): the pills `PrimaryButton`,
-`SecondaryButton` and `Chip`; the round actions `RoundActionButton` (start,
-pause, stop, other sport, quiet) and its bare `RoundActionCircle`; `InkCard`,
-the goal's Encre card, with `GoalTracks`; `EmptyState` for an empty or
+gallery (`DesignSystemGallery.swift`): the pills `PrimaryButton`
+and `SecondaryButton`; the round actions `RoundActionButton` (start,
+pause, stop, other sport, quiet) and its bare `RoundActionCircle`;
+`GoalTracks`, the goal's Encre card; `EmptyState` for an empty or
 missing state; `FigureColumns` for a row of figures
 over their captions, all at one size (the largest every figure fits at, then
 two to a row); `SportPanorama`; and `SessionBanner` (in

@@ -156,7 +156,7 @@ private struct IntervalRoutineFields: View {
     var onChange: (SportID, IntervalPlan) -> Void
 
     private var sports: [SportID] {
-        SportID.allCases.filter { $0.descriptor.isRecordable && IntervalPlan.isOffered(to: $0.descriptor) }
+        SportID.allCases.filter { IntervalPlan.isOffered(to: $0.descriptor) }
     }
 
     var body: some View {

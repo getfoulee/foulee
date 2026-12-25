@@ -50,13 +50,6 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
         best > current ? best - current : nil
     }
 
-    /// How far the streak has come toward the record, 0…1. Full as soon as a
-    /// streak starts with no record before it.
-    public var recordProgress: Double {
-        guard best > 0 else { return current > 0 ? 1 : 0 }
-        return min(Double(current) / Double(best), 1)
-    }
-
     /// `history` must cover `StreakCalculator.historyWindowDays`, as every
     /// streak surface does: a shallower one turns the record into the best of
     /// what was read (issue #176).

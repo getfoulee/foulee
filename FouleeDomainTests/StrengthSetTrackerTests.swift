@@ -25,7 +25,6 @@ struct StrengthSetTrackerTests {
 
         tracker.rest(RestDuration(seconds: 90))
         #expect(tracker.phase == .rest(since: at(40), until: at(130)), "the rest counts from the end of the set")
-        #expect(tracker.restRemaining(at: at(100)) == 30)
     }
 
     @Test("Closing the session records the set under way, with what it carries (#1004)")
@@ -70,7 +69,6 @@ struct StrengthSetTrackerTests {
 
         tracker.switchExercise(to: back, earlier: StrengthSetDetails(exercise: back, reps: 12, loadKilograms: 35))
         #expect(tracker.phase == .ready(since: at(40)))
-        #expect(tracker.restRemaining(at: at(41)) == nil)
         tracker.startSet(at: at(60))
         tracker.finishSet(at: at(100), rest: .standard)
 
@@ -186,7 +184,6 @@ struct StrengthSetTrackerTests {
         #expect(tracker.advance(to: at(105)) == true)
         #expect(tracker.phase == .ready(since: at(100)))
         #expect(tracker.advance(to: at(106)) == false)
-        #expect(tracker.restRemaining(at: at(106)) == nil)
     }
 
     @Test("Starting a set during the rest ends the rest at once")

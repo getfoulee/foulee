@@ -3692,16 +3692,6 @@
         }
       }
     },
-    "Départ dans 18 min" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starts in 18 min"
-          }
-        }
-      }
-    },
     "Désactiver les rappels" : {
       "localizations" : {
         "en" : {

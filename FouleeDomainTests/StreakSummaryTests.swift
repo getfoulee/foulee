@@ -71,18 +71,15 @@ struct StreakSummaryTests {
         #expect(summary.best == 3)
     }
 
-    @Test("Toward the record: days left and progress")
-    func recordProgress() {
+    @Test("Toward the record: the days left")
+    func daysToRecord() {
         let behind = StreakSummary(current: 3, best: 12, walks: 0, minutes: 0, rate: 0, weekdays: [])
         #expect(behind.daysToRecord == 9)
-        #expect(behind.recordProgress == 0.25)
 
         let level = StreakSummary(current: 12, best: 12, walks: 0, minutes: 0, rate: 0, weekdays: [])
         #expect(level.daysToRecord == nil)
-        #expect(level.recordProgress == 1)
 
         let first = StreakSummary(current: 0, best: 0, walks: 0, minutes: 0, rate: 0, weekdays: [])
         #expect(first.daysToRecord == nil)
-        #expect(first.recordProgress == 0)
     }
 }

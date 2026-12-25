@@ -226,12 +226,6 @@ nonisolated public struct StrengthSetTracker: Codable, Equatable, Sendable {
         plan?.addSet()
     }
 
-    /// The seconds left in the rest at `now`, `nil` outside a rest.
-    public func restRemaining(at now: Date) -> TimeInterval? {
-        guard case .rest(_, let until) = phase else { return nil }
-        return max(0, until.timeIntervalSince(now))
-    }
-
     /// Fills in the last set done: what the person enters during the rest
     /// (#877). Does nothing before a first set.
     public mutating func updateLastSet(exercise: StrengthExerciseID?, reps: Int?, loadKilograms: Double?) {

@@ -102,10 +102,22 @@ nonisolated public struct DetectionTrace: Codable, Equatable, Sendable {
         return encoder
     }
 
-    public static func decoder() -> JSONDecoder {
+    private static func decoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         return decoder
+    }
+
+    /// The trace a file holds. A file a newer build wrote is refused: its
+    /// layout is one this build does not know, and replaying it would test
+    /// the detection against readings it misreads.
+    static func read(_ data: Data) throws -> DetectionTrace {
+        let trace = try decoder().decode(DetectionTrace.self, from: data)
+        guard trace.version <= currentVersion else {
+            let reason = "trace of version \(trace.version), read by version \(currentVersion)"
+            throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: [], debugDescription: reason))
+        }
+        return trace
     }
 
     /// One thing the watch was told, dated by when it arrived.

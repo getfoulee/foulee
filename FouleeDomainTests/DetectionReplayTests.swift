@@ -109,7 +109,12 @@ struct DetectionReplayTests {
             expecting: [.init(activity: .running, offset: 12)]
         )
         let data = try DetectionTrace.encoder().encode(trace)
-        #expect(try DetectionTrace.decoder().decode(DetectionTrace.self, from: data) == trace)
+        #expect(try DetectionTrace.read(data) == trace)
+
+        // A newer layout is refused rather than replayed as if it were known.
+        var newer = trace
+        newer.version = DetectionTrace.currentVersion + 1
+        #expect(throws: DecodingError.self) { try DetectionTrace.read(DetectionTrace.encoder().encode(newer)) }
     }
 
     // MARK: - Recorded traces
@@ -123,8 +128,7 @@ struct DetectionReplayTests {
         let urls = Bundle(for: BundleToken.self).urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
         try #require(!urls.isEmpty, "no trace in FouleeDomainTests/Traces")
         for url in urls {
-            let trace = try DetectionTrace.decoder().decode(DetectionTrace.self, from: Data(contentsOf: url))
-            #expect(trace.version == DetectionTrace.currentVersion, "\(url.lastPathComponent)")
+            let trace = try DetectionTrace.read(Data(contentsOf: url))
             let found = DetectionReplay.switches(in: trace)
             let offsets = found.map { ($0.activity, $0.date.timeIntervalSince(trace.startedAt)) }
             #expect(DetectionReplay.matches(found, in: trace), "\(url.lastPathComponent) (\(trace.title)): found \(offsets)")

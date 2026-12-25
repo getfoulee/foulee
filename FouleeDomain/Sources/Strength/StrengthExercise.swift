@@ -53,10 +53,6 @@ nonisolated public struct StrengthExercise: Identifiable, Equatable, Sendable {
         customName ?? catalogName.map { kitText($0) } ?? id.rawValue
     }
 
-    public var isCustom: Bool {
-        customName != nil
-    }
-
     init(id: StrengthExerciseID, name: LocalizedStringResource, muscles: [StrengthMuscleGroup], equipment: StrengthEquipment) {
         self.id = id
         self.muscles = muscles

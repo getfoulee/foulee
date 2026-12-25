@@ -56,12 +56,6 @@ nonisolated public func spokenDayText(
     .joined(separator: ", ")
 }
 
-/// « Objectif de 30 minutes » — the session's goal, which the Live Activity
-/// draws as a ring around a bare percentage (issue #601).
-nonisolated func spokenGoalText(minutes: Int, locale: Locale = .app) -> String {
-    kitText("Objectif de \(spokenDurationText(minutes: minutes, locale: locale))", locale: locale)
-}
-
 /// « 12 jours d'affilée. Aujourd'hui, 8 240 pas sur 10 000 pas, 32 minutes sur
 /// 30 minutes. » — what Siri answers to « Où j'en suis aujourd'hui »
 /// (issue #605), from the snapshot the widgets read.

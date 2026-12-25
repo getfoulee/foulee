@@ -34,7 +34,6 @@ struct GymTests {
     @Test("The book crosses to the watch, and a newer app's is refused")
     func transfer() throws {
         let book = GymBook(updatedAt: date, gyms: [Gym(name: "Salle du centre", emptyWeights: [legPress: 50])])
-        #expect(GymBook.isTransfer(book.transferUserInfo))
         #expect(try #require(GymBook(transferUserInfo: book.transferUserInfo)) == book)
         #expect(GymBook(transferUserInfo: RoutineBook(updatedAt: date, routines: []).transferUserInfo) == nil)
 
