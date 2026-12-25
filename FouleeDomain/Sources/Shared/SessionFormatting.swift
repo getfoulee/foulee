@@ -17,7 +17,7 @@ nonisolated public extension TimeInterval {
 
 nonisolated public extension TimeInterval {
     /// This duration spent covering `km`, as a pace — « 6'10"/km » (issue
-    /// #276).
+    /// #276), « 9'55"/mi » where the region counts in miles.
     ///
     /// Nothing new is measured: a leg already carries its distance and its two
     /// dates, and pace is the division of one by the other. It is here rather
@@ -30,8 +30,7 @@ nonisolated public extension TimeInterval {
     /// precise and is not. Absent says « too short to say »; « 3'02"/km » on a
     /// stroll says something false.
     func paceText(overKm km: Double) -> String? {
-        guard let secondsPerKm = secondsPerKm(overKm: km) else { return nil }
-        return FouleeDomain.paceText(secondsPerKm: secondsPerKm, roundedTo: 1)
+        paceText(overKm: km, units: .current)
     }
 
     /// This duration over `km` as a pace in seconds a kilometre, `nil` where
@@ -46,13 +45,33 @@ nonisolated public extension TimeInterval {
 
     /// The same pace as VoiceOver says it, `nil` where `paceText(overKm:)` is.
     func spokenPaceText(overKm km: Double) -> String? {
-        guard paceText(overKm: km) != nil else { return nil }
-        return FouleeDomain.spokenPaceText(secondsPerKm: self / km)
+        spokenPaceText(overKm: km, units: .current)
+    }
+}
+
+nonisolated extension TimeInterval {
+    /// `paceText(overKm:)` in `units`.
+    func paceText(overKm km: Double, units: UnitSystem) -> String? {
+        guard let secondsPerKm = secondsPerKm(overKm: km) else { return nil }
+        return FouleeDomain.paceText(secondsPerKm: secondsPerKm, roundedTo: 1, units: units)
+    }
+
+    /// `spokenPaceText(overKm:)` in `units`.
+    func spokenPaceText(overKm km: Double, units: UnitSystem) -> String? {
+        guard secondsPerKm(overKm: km) != nil else { return nil }
+        return FouleeDomain.spokenPaceText(secondsPerKm: self / km, units: units)
+    }
+
+    /// `speedText(overKm:)` in `units`.
+    func speedText(overKm km: Double, units: UnitSystem) -> String? {
+        guard secondsPerKm(overKm: km) != nil else { return nil }
+        return FouleeDomain.speedText(secondsPerKm: self / km, units: units)
     }
 }
 
 /// « 5'25"/km » from a pace already in seconds per kilometre, rounded to
-/// `step` seconds (issue #300).
+/// `step` seconds (issue #300); « 8'43"/mi », the same shape, where `units`
+/// counts in miles. The pace is converted first and rounded once.
 ///
 /// Distinct from `paceText(overKm:)`, which divides a whole stretch and can
 /// afford the second it lands on. This one states a *live* figure, so it is
@@ -61,9 +80,9 @@ nonisolated public extension TimeInterval {
 ///
 /// A free function like `litres`, because there is no natural receiver — the
 /// argument is already the answer, only unformatted.
-nonisolated func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval) -> String {
-    let rounded = paceSeconds(secondsPerKm, roundedTo: step)
-    return String(format: "%d'%02d\"/km", rounded / 60, rounded % 60)
+nonisolated func paceText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval, units: UnitSystem = .current) -> String {
+    let rounded = paceSeconds(secondsPerKm * units.distance.kilometres, roundedTo: step)
+    return String(format: "%d'%02d\"/", rounded / 60, rounded % 60) + units.distance.symbol
 }
 
 /// The whole seconds a pace is stated in: the nearest `step`, a half going
@@ -78,11 +97,23 @@ nonisolated func paceSeconds(_ seconds: TimeInterval, roundedTo step: TimeInterv
     return max(Int((seconds / step).rounded() * step), 0)
 }
 
-/// A pace as VoiceOver says it: « 5 minutes et 30 secondes par kilomètre ».
+/// A pace as VoiceOver says it: « 5 minutes et 30 secondes par kilomètre »,
+/// « 8 minutes, 51 seconds per mile » in the system of `locale`.
 /// « 5'30"/km » is read out symbol by symbol (issue #596).
 nonisolated public func spokenPaceText(secondsPerKm: TimeInterval, locale: Locale = .app) -> String {
-    let seconds = TimeInterval(paceSeconds(secondsPerKm))
-    return kitText("\(spokenDurationText(seconds: seconds, locale: locale)) par kilomètre", locale: locale)
+    spokenPaceText(secondsPerKm: secondsPerKm, units: UnitSystem(locale: locale), locale: locale)
+}
+
+/// `spokenPaceText(secondsPerKm:locale:)` in `units`: the pace converted,
+/// then rounded as it is written.
+nonisolated func spokenPaceText(secondsPerKm: TimeInterval, units: UnitSystem, locale: Locale = .app) -> String {
+    let distance = units.distance
+    let seconds = TimeInterval(paceSeconds(secondsPerKm * distance.kilometres))
+    let duration = spokenDurationText(seconds: seconds, locale: locale)
+    return switch distance {
+    case .kilometres: kitText("\(duration) par kilomètre", locale: locale)
+    case .miles: kitText("\(duration) par mile", locale: locale)
+    }
 }
 
 /// « 95 pas/min » — steps per minute over `elapsed`, or `nil` when the stretch
@@ -152,40 +183,66 @@ nonisolated private func roundedCadence(stepsPerSecond: Double) -> Int? {
 }
 
 nonisolated public extension Double {
-    /// A km distance in `locale`'s numerals and no unit, e.g. `1,23`.
+    /// A km distance in `locale`'s numerals and no unit, e.g. `1,23`. Always
+    /// in kilometres: its callers write « km » beside it. A screen that
+    /// follows the region asks `distanceValue(km:fractionDigits:units:locale:)`
+    /// and writes the system's own symbol.
     func kmValue(fractionDigits: Int = 2, locale: Locale = .app) -> String {
-        decimalText(fractionDigits: fractionDigits, locale: locale)
+        distanceValue(km: self, fractionDigits: fractionDigits, units: .metric, locale: locale)
     }
 
-    /// A km distance in `locale`'s numerals and the `km` unit, e.g. `1,23 km`.
-    /// `fractionDigits` defaults to 2; live screens that update every second
-    /// pass `1` to keep the trailing digit calm.
+    /// A distance stored in km, in `locale`'s numerals and its system's
+    /// unit, e.g. `1,23 km` or `0.77 mi`. `fractionDigits` defaults to 2;
+    /// live screens that update every second pass `1` to keep the trailing
+    /// digit calm.
     func kmText(fractionDigits: Int = 2, locale: Locale = .app) -> String {
-        "\(kmValue(fractionDigits: fractionDigits, locale: locale)) km"
+        distanceText(km: self, fractionDigits: fractionDigits, units: UnitSystem(locale: locale), locale: locale)
     }
 }
 
-/// « 24 km/h » from a speed given as seconds per kilometre (#749): a ride's
-/// speed, to the kilometre per hour, which is all a wrist claims honestly.
-nonisolated func speedText(secondsPerKm: TimeInterval) -> String {
-    kitText("\(Int((3_600 / secondsPerKm).rounded()))\u{00A0}km/h")
+/// « 24 km/h », « 15 mph », from a speed given as seconds per kilometre
+/// (#749): a ride's speed, to the whole unit, which is all a wrist claims
+/// honestly.
+nonisolated func speedText(secondsPerKm: TimeInterval, units: UnitSystem = .current) -> String {
+    let speed = wholeSpeed(secondsPerKm: secondsPerKm, in: units.distance)
+    return switch units.distance {
+    case .kilometres: kitText("\(speed)\u{00A0}km/h")
+    case .miles: "\(speed)\u{00A0}mph"
+    }
 }
 
-/// The same speed as VoiceOver says it: « 24 kilomètres par heure ».
+/// The same speed as VoiceOver says it: « 24 kilomètres par heure »,
+/// « 15 miles per hour ».
 nonisolated public func spokenSpeedText(secondsPerKm: TimeInterval) -> String {
-    kitText("\(Int((3_600 / secondsPerKm).rounded())) kilomètres par heure")
+    spokenSpeedText(secondsPerKm: secondsPerKm, units: .current)
+}
+
+/// `spokenSpeedText(secondsPerKm:)` in `units`.
+nonisolated func spokenSpeedText(secondsPerKm: TimeInterval, units: UnitSystem) -> String {
+    let speed = wholeSpeed(secondsPerKm: secondsPerKm, in: units.distance)
+    return switch units.distance {
+    case .kilometres: kitText("\(speed) kilomètres par heure")
+    case .miles: kitText("\(speed) miles par heure")
+    }
+}
+
+/// The speed in whole `unit`s an hour: the one rounding of its written and
+/// spoken forms.
+nonisolated private func wholeSpeed(secondsPerKm: TimeInterval, in unit: DistanceUnit) -> Int {
+    Int((3_600 / secondsPerKm / unit.kilometres).rounded())
 }
 
 nonisolated public extension TimeInterval {
     /// « 24 km/h » over a whole stretch, `nil` where `paceText(overKm:)` is.
     func speedText(overKm km: Double) -> String? {
-        guard paceText(overKm: km) != nil else { return nil }
-        return FouleeDomain.speedText(secondsPerKm: self / km)
+        speedText(overKm: km, units: .current)
     }
 }
 
 /// « 2'05"/100 m » from a pace in seconds per kilometre (#752): a swim's,
-/// rounded to `step` seconds a 100 metres.
+/// rounded to `step` seconds a 100 metres. Per 100 m in every unit system:
+/// the pace of a swim follows the pool, which is measured in metres, not
+/// the region.
 nonisolated func pacePer100mText(secondsPerKm: TimeInterval, roundedTo step: TimeInterval = 1) -> String {
     let rounded = paceSeconds(secondsPerKm / 10, roundedTo: step)
     return String(format: "%d'%02d\"/100\u{00A0}m", rounded / 60, rounded % 60)

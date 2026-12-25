@@ -152,23 +152,23 @@ nonisolated public extension WorkoutSummary {
     /// « ↑ 120 m », or `nil` when the source wrote no climb (issue #534):
     /// absent, not « ↑ 0 m », which would read as a flat outing.
     var climbText: String? {
-        elevationMeters >= 1 ? "↑ \(Int(elevationMeters.rounded()).groupedText()) m" : nil
+        elevationMeters >= 1 ? "↑ \(elevationText(meters: elevationMeters))" : nil
     }
 
     /// The same climb as VoiceOver says it: « 120 mètres de montée », not
     /// « flèche vers le haut ».
     var climbSpokenText: String? {
-        elevationMeters >= 1 ? kitText("\(Int(elevationMeters.rounded())) mètres de montée") : nil
+        elevationMeters >= 1 ? spokenElevationText(meters: elevationMeters, .up) : nil
     }
 
     /// « ↓ 115 m », or `nil` when the source wrote no descent (issue #565).
     var descentText: String? {
-        descentMeters >= 1 ? "↓ \(Int(descentMeters.rounded()).groupedText()) m" : nil
+        descentMeters >= 1 ? "↓ \(elevationText(meters: descentMeters))" : nil
     }
 
     /// « 115 mètres de descente », for VoiceOver.
     var descentSpokenText: String? {
-        descentMeters >= 1 ? kitText("\(Int(descentMeters.rounded())) mètres de descente") : nil
+        descentMeters >= 1 ? spokenElevationText(meters: descentMeters, .down) : nil
     }
 
     /// « 08:00 → 08:41 » — the row, the detail and the bubbles all say it so.

@@ -171,7 +171,7 @@ nonisolated public struct WatchActivityTotals: Equatable, Sendable {
 nonisolated func spokenStretchText(duration: TimeInterval, distanceKm: Double, cadence: String?) -> String {
     [
         spokenDurationText(seconds: duration),
-        MetricID.distance.spokenText(distanceKm),
+        spokenDistanceText(km: distanceKm),
         duration.spokenPaceText(overKm: distanceKm),
         cadence
     ]

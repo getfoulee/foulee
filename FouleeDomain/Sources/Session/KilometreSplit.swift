@@ -38,7 +38,8 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         /// alone when the stretch is too short for a pace.
         public var shareText: String {
             let distance = "\(Int(meters.rounded())) m"
-            guard let pace = duration.paceText(overKm: meters / 1_000) else { return distance }
+            // A share of a kilometre, in metres: its pace is per kilometre.
+            guard let pace = duration.paceText(overKm: meters / 1_000, units: .metric) else { return distance }
             return "\(distance) · \(pace.replacingOccurrences(of: "/km", with: ""))"
         }
 
@@ -86,7 +87,8 @@ nonisolated public struct KilometreSplit: Equatable, Sendable, Identifiable {
         let base = kitText("Kilomètre \(kilometre) en \(spokenDurationText(seconds: duration))")
         guard parts.count > 1, let last = parts.last, let pace = last.paceSecondsPerKm else { return base }
         let meters = Int(last.meters.rounded())
-        let spokenPace = spokenPaceText(secondsPerKm: pace)
+        // The kilometre's announcement counts in metres and kilometres.
+        let spokenPace = spokenPaceText(secondsPerKm: pace, units: .metric)
         let share: String? = switch last.activity {
         case .running: kitText("dont \(meters) mètres de course à \(spokenPace)")
         case .walking: kitText("dont \(meters) mètres de marche à \(spokenPace)")

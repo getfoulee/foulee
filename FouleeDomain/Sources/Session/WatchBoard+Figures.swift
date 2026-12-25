@@ -2,7 +2,8 @@ import Foundation
 
 /// Each figure the board may show (#1228), with its unit and its words for
 /// VoiceOver: « 12:04 » alone is read as a time of day, « kcal » letter by
-/// letter (#600).
+/// letter (#600). The board's labels are metric (« allure /km », « km/h »),
+/// so the words said for them are too.
 nonisolated extension WatchWorkoutMetrics {
     private typealias Figure = WatchBoard.Figure
 
@@ -11,7 +12,7 @@ nonisolated extension WatchWorkoutMetrics {
             value: .text(recentPaceFigure ?? unknownFigureText),
             unit: paceIsAverage ? kitText("allure moy. /km", locale: locale) : kitText("allure /km", locale: locale),
             spoken: recentPaceSecondsPerKm.map { pace in
-                let spoken = spokenPaceText(secondsPerKm: pace, locale: locale)
+                let spoken = spokenPaceText(secondsPerKm: pace, units: .metric, locale: locale)
                 return paceIsAverage
                     ? kitText("allure moyenne \(spoken)", locale: locale)
                     : kitText("allure \(spoken)", locale: locale)
@@ -88,7 +89,8 @@ nonisolated extension WatchWorkoutMetrics {
         Figure(
             value: .text(recentPaceSecondsPerKm.map { "\(Int((3_600 / $0).rounded()))" } ?? unknownFigureText),
             unit: paceIsAverage ? kitText("km/h moy.", locale: locale) : "km/h",
-            spoken: recentPaceSecondsPerKm.map { spokenSpeedText(secondsPerKm: $0) } ?? kitText("vitesse inconnue", locale: locale)
+            spoken: recentPaceSecondsPerKm.map { spokenSpeedText(secondsPerKm: $0, units: .metric) }
+                ?? kitText("vitesse inconnue", locale: locale)
         )
     }
 

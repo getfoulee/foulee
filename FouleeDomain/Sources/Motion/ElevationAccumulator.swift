@@ -25,8 +25,8 @@ nonisolated public struct Elevation: Codable, Equatable, Sendable {
     /// when neither was measured (issue #535): absent, not « ↑ 0 m ».
     public var text: String? {
         let parts = [
-            ascent >= 1 ? "↑ \(Int(ascent.rounded()).groupedText()) m" : nil,
-            descent >= 1 ? "↓ \(Int(descent.rounded()).groupedText()) m" : nil
+            ascent >= 1 ? "↑ \(elevationText(meters: ascent))" : nil,
+            descent >= 1 ? "↓ \(elevationText(meters: descent))" : nil
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -35,8 +35,8 @@ nonisolated public struct Elevation: Codable, Equatable, Sendable {
     /// descente ».
     public var spokenText: String? {
         let parts = [
-            ascent >= 1 ? kitText("\(Int(ascent.rounded())) mètres de montée") : nil,
-            descent >= 1 ? kitText("\(Int(descent.rounded())) mètres de descente") : nil
+            ascent >= 1 ? spokenElevationText(meters: ascent, .up) : nil,
+            descent >= 1 ? spokenElevationText(meters: descent, .down) : nil
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
