@@ -4,7 +4,7 @@ import Foundation
 import Observation
 
 /// The home's forecast: where the user is, and what WeatherKit says for the
-/// hour of their time slot. Owned by `TodayStore`, which lays the answer into
+/// start of their time slot while it is ahead, for now otherwise. Owned by `TodayStore`, which lays the answer into
 /// its snapshot.
 @Observable
 final class TodayWeatherLoader {
@@ -53,18 +53,24 @@ final class TodayWeatherLoader {
         // unavailable. Don't route a transient WeatherKit failure (rate limits,
         // flaky network) through `lastError`: that raises the Health-data banner
         // which wrongly tells the user to check their Santé permissions.
-        return try? await weather.forecast(coordinate, Self.forecastTime(windowStart: windowStart, now: date.now))
+        let now = date.now
+        let slotStart = Self.slotStartAhead(windowStart, now: now)
+        var forecast = try? await weather.forecast(coordinate, slotStart ?? now)
+        forecast?.slotStart = slotStart == nil ? nil : windowStart
+        return forecast
     }
 
-    /// The hour the forecast is for: today at the start of the time slot, or
-    /// now without one (#931).
-    private static func forecastTime(windowStart: DateComponents?, now: Date) -> Date {
-        guard let windowStart else { return now }
-        return Calendar.current.date(
+    /// Today at the start of the time slot while that hour is still ahead.
+    /// `nil` without a slot (#931) and once it has begun: the forecast is
+    /// then the current weather, and says so.
+    private static func slotStartAhead(_ windowStart: DateComponents?, now: Date) -> Date? {
+        guard let windowStart else { return nil }
+        let start = Calendar.current.date(
             bySettingHour: windowStart.hour ?? 12,
             minute: windowStart.minute ?? 0,
             second: 0,
             of: now
-        ) ?? now
+        )
+        return start.flatMap { $0 > now ? $0 : nil }
     }
 }

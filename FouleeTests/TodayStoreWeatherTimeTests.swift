@@ -19,7 +19,9 @@ struct TodayStoreWeatherTimeTests {
         var all: [Date] { lock.withLock { values } }
     }
 
-    private static let instant = Date(timeIntervalSince1970: 1_716_897_600) // 2024-05-28 12:00 UTC
+    /// Local noon: the slots below are ahead of it or behind it wherever
+    /// the suite runs.
+    private static let instant = referenceNoon
 
     private func hourAndMinute(_ date: Date) -> [Int] {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
@@ -53,11 +55,49 @@ struct TodayStoreWeatherTimeTests {
             let first = try #require(asked.all.last)
             #expect(hourAndMinute(first) == [12, 30])
             #expect(Calendar.current.isDate(first, inSameDayAs: Self.instant))
+            #expect(store.snapshot?.weather.slotStart == DateComponents(hour: 12, minute: 30))
 
             preferences.walkWindowStart = TimeOfDay(hour: 18, minute: 30)
             store.apply(preferences: preferences)
             await waitUntil { hourAndMinute(asked.all.last ?? first) == [18, 30] }
             #expect(hourAndMinute(try #require(asked.all.last)) == [18, 30])
+        }
+    }
+
+    /// #1586: at 20:00 with a slot at 12:00, the header showed the weather
+    /// of 20:00 under « Météo à 12:00 ».
+    @Test("Once the slot has begun, refresh asks for the weather now and no longer names the slot")
+    func forecastIsNowOnceTheSlotHasBegun() async throws {
+        let asked = AskedTimes()
+        let suiteName = "TodayStoreWeatherTimeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.timeSlotEnabled = true
+        preferences.walkWindowStart = TimeOfDay(hour: 12, minute: 0)
+        preferences.walkWindowEnd = TimeOfDay(hour: 13, minute: 0)
+
+        try await withDependencies {
+            $0.date = .constant(Self.instant)
+            $0.healthMetrics = .previewValue
+            $0.location = .previewValue
+            $0.weather = WeatherClient(forecast: { _, time in
+                asked.append(time)
+                return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
+            })
+        } operation: {
+            let store = TodayStore()
+            store.apply(preferences: preferences)
+            await store.refresh()
+            await store.weatherRead?.value
+
+            #expect(try #require(asked.all.last) == Self.instant)
+            let snapshot = try #require(store.snapshot)
+            #expect(snapshot.weather.isAvailable)
+            #expect(snapshot.weather.slotStart == nil)
+            #expect(snapshot.slotMoment(at: Self.instant) == .open)
+            #expect(snapshot.slotMoment(at: Self.instant.addingTimeInterval(8 * 3_600)) == .passed)
+            #expect(snapshot.slotMoment(at: Self.instant.addingTimeInterval(-3_600)) == .ahead(minutes: 60))
         }
     }
 
@@ -88,6 +128,8 @@ struct TodayStoreWeatherTimeTests {
             let time = try #require(asked.all.last)
             #expect(time == Self.instant)
             #expect(store.snapshot?.walkWindowStart == nil)
+            #expect(store.snapshot?.weather.slotStart == nil)
+            #expect(store.snapshot?.slotMoment(at: Self.instant) == nil)
         }
     }
 }

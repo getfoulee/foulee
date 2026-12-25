@@ -14,6 +14,7 @@ struct LastOutingCard: View {
     var onOpen: () -> Void
 
     @Dependency(\.date) private var date
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: onOpen) {
@@ -26,8 +27,12 @@ struct LastOutingCard: View {
                     Text(figures)
                         .tabularFont(.headline, weight: .semibold)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                // One line each, shrunk to fit, at the usual sizes. At the
+                // accessibility sizes they wrap at full size and the card
+                // grows: shrunk to 60 %, they were cut all the same.
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.6)
+                .multilineTextAlignment(.leading)
             }
         }
         .buttonStyle(.pressable)

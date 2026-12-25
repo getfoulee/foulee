@@ -21,6 +21,8 @@ nonisolated struct TodaySnapshot: Equatable {
     /// The start of the time slot, `nil` without one (#931): the hero then
     /// speaks of the day's goal and the weather is the current one.
     var walkWindowStart: DateComponents?
+    /// The end of the time slot: « C'est l'heure de bouger » stops there.
+    var walkWindowEnd: TimeOfDay?
     var hasWalkedToday: Bool
     /// True when today isn't one of the user's active days — no walk planned,
     /// so the hero shows a rest state instead of the window countdown.
@@ -37,6 +39,10 @@ nonisolated struct WeatherSnapshot: Equatable {
     var advice: String
     /// Picks the symbol beside the condition (#1310); `nil` without a forecast.
     var sky: WeatherSky?
+    /// The start of the time slot when the forecast is for that hour, `nil`
+    /// when it is the current weather: no slot (#931), or one already begun.
+    /// What the header and the sheet name the forecast by.
+    var slotStart: DateComponents?
 
     /// Whether real WeatherKit data is present (vs the "—" placeholder used
     /// when location isn't authorised). Drives the Apple Weather attribution.
@@ -47,6 +53,13 @@ nonisolated extension TodaySnapshot {
     /// The window in minutes after midnight, for « Ta journée » (#1216).
     var walkWindowMinutes: Int? {
         walkWindowStart.flatMap { start in start.hour.map { $0 * 60 + (start.minute ?? 0) } }
+    }
+
+    /// Where `now` stands against the time slot, `nil` without one. A slot
+    /// with no known end is over as soon as it has begun.
+    func slotMoment(at now: Date) -> SlotMoment? {
+        guard let start = walkWindowMinutes.map(TimeOfDay.init(rawMinutes:)) else { return nil }
+        return SlotMoment(slot: start...max(start, walkWindowEnd ?? start), now: TimeOfDay(date: now))
     }
 
     /// « 8° · Ensoleillé », as the home's top card says it; `nil` without one.

@@ -26,6 +26,12 @@ struct TodayStoreLastKnownTests {
         now: instant
     )
 
+    /// Active days that leave `instant`'s day off.
+    private static var everyDayButToday: Set<Weekday> {
+        let today = Calendar.current.component(.weekday, from: instant)
+        return Set(Weekday.allCases).filter { $0.calendarWeekday != today }
+    }
+
     @Test("The last known day shows its figures, marked as still to refresh")
     func lastKnownToday() {
         let today = Calendar.current.startOfDay(for: Self.instant)
@@ -75,6 +81,43 @@ struct TodayStoreLastKnownTests {
         #expect(shown.stepsGoal == DailyGoals.Defaults.steps)
         #expect(!shown.weather.isAvailable)
         #expect(shown.isLastKnown)
+    }
+
+    /// #1586: the first frame said « Encore 30 min » on a day off, then
+    /// « Jour de repos » once Santé had answered.
+    @Test("A day off is a rest day at the first frame, from the active days alone")
+    func lastKnownRestDay() throws {
+        let today = Calendar.current.startOfDay(for: Self.instant)
+        var builder = Self.builder
+        builder.activeDays = Self.everyDayButToday
+
+        #expect(try #require(builder.lastKnown(stored(day: today))).isRestDay)
+        #expect(builder.outline.isRestDay)
+        #expect(try #require(Self.builder.lastKnown(stored(day: today))).isRestDay == false)
+    }
+
+    @Test("The last known day follows the user's goals and days once they reach the store, its figures untouched")
+    func lastKnownRemeasured() throws {
+        let today = Calendar.current.startOfDay(for: Self.instant)
+        let shown = try #require(Self.builder.lastKnown(stored(day: today)))
+        var builder = Self.builder
+        builder.minutesGoal = 45
+        builder.stepsGoal = 9_000
+        builder.activeDays = Self.everyDayButToday
+        builder.walkWindowStart = DateComponents(hour: 18, minute: 30)
+        builder.walkWindowEnd = TimeOfDay(hour: 19, minute: 30)
+
+        let measured = builder.remeasured(lastKnown: shown)
+
+        #expect(measured.isRestDay)
+        #expect(measured.minutesGoal == 45)
+        #expect(measured.stepsGoal == 9_000)
+        #expect(!measured.hasWalkedToday)
+        #expect(measured.walkWindowStart == DateComponents(hour: 18, minute: 30))
+        #expect(measured.walkWindowEnd == TimeOfDay(hour: 19, minute: 30))
+        #expect(measured.minutes == 25)
+        #expect(measured.streak == 12)
+        #expect(measured.isLastKnown)
     }
 
     @Test("The pass returns with Santé's figures, and the weather lands on its own")

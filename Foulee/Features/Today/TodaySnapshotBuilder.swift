@@ -9,6 +9,7 @@ nonisolated struct TodaySnapshotBuilder {
     var minutesGoal: Int
     var activeDays: Set<Weekday>
     var walkWindowStart: DateComponents?
+    var walkWindowEnd: TimeOfDay?
     /// The first day Santé shares, when only part of the history is (#1055).
     var historyStart: Date?
     /// The instant the whole screen answers for (see `TodayStore.date`).
@@ -62,6 +63,20 @@ nonisolated struct TodaySnapshotBuilder {
         return shown(stored.zeroedIfStale(today: Calendar.current.startOfDay(for: now)))
     }
 
+    /// The last known day against the goals, the active days and the time
+    /// slot of now: the user's own reach the store after its first frame.
+    /// The figures and the streak stay as they were stored.
+    func remeasured(lastKnown shown: TodaySnapshot) -> TodaySnapshot {
+        var day = shown
+        day.stepsGoal = stepsGoal
+        day.minutesGoal = minutesGoal
+        day.walkWindowStart = walkWindowStart
+        day.walkWindowEnd = walkWindowEnd
+        day.hasWalkedToday = shown.minutes >= minutesGoal
+        day.isRestDay = isTodayRestDay
+        return day
+    }
+
     /// The home's outline on the very first launch (#1318), drawn redacted
     /// until Santé answers instead of a lone spinner: zeros, no weather.
     var outline: TodaySnapshot { shown(.placeholder) }
@@ -81,8 +96,11 @@ nonisolated struct TodaySnapshotBuilder {
             weather: TodayWeatherLoader.unavailable,
             weekMinutes: [],
             walkWindowStart: walkWindowStart,
+            walkWindowEnd: walkWindowEnd,
             hasWalkedToday: day.minutes >= minutesGoal,
-            isRestDay: false,
+            // From the active days, which need no read of Santé: a rest day
+            // says so at the first frame.
+            isRestDay: isTodayRestDay,
             isLastKnown: true
         )
     }
@@ -112,6 +130,7 @@ nonisolated struct TodaySnapshotBuilder {
             weather: weather,
             weekMinutes: weekMinutes,
             walkWindowStart: walkWindowStart,
+            walkWindowEnd: walkWindowEnd,
             hasWalkedToday: counters.activeMinutes >= minutesGoal,
             isRestDay: isTodayRestDay
         )

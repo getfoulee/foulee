@@ -9,6 +9,9 @@ import SwiftUI
 /// VoiceOver reads the title first, with the day, as the screen's header.
 struct TodayHeader: View {
     var snapshot: TodaySnapshot
+    /// The position is refused: no forecast will come, and the header says
+    /// where to learn why.
+    var locationRefused = false
     var onWeatherTap: () -> Void
     var onOpenRecap: () -> Void
     var onOpenSettings: () -> Void
@@ -28,6 +31,8 @@ struct TodayHeader: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if snapshot.weather.isAvailable {
                     weatherButton
+                } else if locationRefused {
+                    missingWeatherButton
                 }
                 RoundActionButton(label: "Réglages", systemImage: FouleeIcon.settingsOutline, action: onOpenSettings)
             }
@@ -89,10 +94,25 @@ struct TodayHeader: View {
         .accessibilityIdentifier(TodayAccessibility.weatherCard)
     }
 
-    /// « Météo à 12:00 » for the slot's forecast, « Météo actuelle » without
-    /// a slot (#931).
+    /// In place of the weather when the position is refused: a quiet glyph
+    /// that opens the same sheet, which says why and leads to iOS's Settings.
+    private var missingWeatherButton: some View {
+        Button(action: onWeatherTap) {
+            Image(systemName: FouleeIcon.locationOff)
+                .font(FouleeFont.headline)
+                .foregroundStyle(FouleeColor.secondaryText)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Météo indisponible")
+        .accessibilityHint("Voir pourquoi")
+    }
+
+    /// « Météo à 12:00 » for the forecast of the slot's start, « Météo
+    /// actuelle » without a slot (#931) and once it has begun.
     private var weatherLabel: LocalizedStringResource {
-        guard let start = snapshot.walkWindowStart else { return "Météo actuelle" }
+        guard let start = snapshot.weather.slotStart else { return "Météo actuelle" }
         return "Météo à \(start.clockText)"
     }
 }

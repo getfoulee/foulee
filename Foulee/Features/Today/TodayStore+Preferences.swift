@@ -76,6 +76,7 @@ extension TodayStore {
         preferences.stepsGoal != stepsGoal
             || preferences.minutesGoal != minutesGoal
             || Self.window(for: preferences) != walkWindowStart
+            || preferences.timeSlot?.upperBound != walkWindowEnd
             || preferences.activeDays != activeDays
             || preferences.hydrationEnabled != hydrationEnabled
             || preferences.hydrationGoalML != hydrationGoalML
@@ -95,7 +96,7 @@ extension TodayStore {
 /// change be noticed in the session it was made?".
 func todayPreferencesKey(_ preferences: UserPreferences) -> String {
     let goals = "\(preferences.stepsGoal)-\(preferences.minutesGoal)"
-    let slot = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) } ?? "none"
+    let slot = preferences.timeSlot.map { "\($0.lowerBound.rawMinutes)-\($0.upperBound.rawMinutes)" } ?? "none"
     let window = "\(slot)-\(preferences.activeDays.bitmask)"
     let hydration = "\(preferences.hydrationEnabled)-\(preferences.hydrationGoalML)-\(preferences.hydrationGlassML)"
         + "-\(preferences.hydrationSnoozeMinutes)"

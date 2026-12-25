@@ -24,10 +24,8 @@ struct HeroState {
     var watchStart = WatchStart.idle
     /// What « Démarrer » starts: the last sport (#743).
     var sport: SessionActivity = .walking
-    var notificationsEnabled: Bool
-    /// System permission is denied: the pref alone would lie ("activés" while
-    /// iOS delivers nothing), so the bell surfaces the real state instead.
-    var notificationsDenied: Bool
+    /// What the bell draws and offers: the switch and what iOS allows.
+    var bell: BellState
 }
 
 /// What the top of the home asks of its screen.
@@ -39,10 +37,9 @@ enum HeroAction {
     case chooseSport
     /// « Sur ma Forerunner »'s sheet (#1207).
     case showGarminStart
-    /// « Plus tard »: the reminder put off by so many seconds.
-    case snooze(TimeInterval)
-    case toggleNotifications
-    case openNotificationSettings
+    /// What the bell's menu asks: put the reminder off, the switch, the
+    /// permission.
+    case bell(BellAction)
     /// Whether the main button is on screen: once it is not, the start
     /// capsule takes its place at the bottom (#1210).
     case startVisibilityChanged(Bool)
@@ -74,8 +71,6 @@ struct TodayHeroCard: View {
     /// The app's clock: the countdown reads it, so a capture can pin it.
     @Dependency(\.date) private var date
     @State private var celebrations = 0
-    /// Reminders put off, for their haptic (#919).
-    @State private var snoozes = 0
 
     var body: some View {
         VStack(spacing: 16) {
@@ -104,7 +99,6 @@ struct TodayHeroCard: View {
             }
         }
         .sensoryFeedback(.success, trigger: celebrations)
-        .sensoryFeedback(FouleeHaptic.success, trigger: snoozes)
         // Only a change counts: a goal already met when the home opens was
         // celebrated when it happened, not again on every launch.
         .onChange(of: DailyGoals(state.snapshot)) { old, new in
@@ -162,45 +156,39 @@ struct TodayHeroCard: View {
         }
     }
 
-    /// The pref says on, but iOS won't deliver anything.
-    private var remindersBlocked: Bool { state.notificationsEnabled && state.notificationsDenied }
+    /// « Plus tard » only when a reminder put off can arrive (the switch on
+    /// and iOS allowing it) and has someone to reach: once the goal is met
+    /// (#1313), it would nudge someone who has already moved.
+    private var offersSnooze: Bool { state.bell.canSnooze && !state.snapshot.hasWalkedToday }
 
     private var reminderMenu: some View {
         Menu {
-            // Nothing to put off once the goal is met (#1313): a snoozed
-            // reminder would then nudge someone who has already moved.
-            if !state.snapshot.hasWalkedToday {
+            if offersSnooze {
                 Section("Plus tard") {
                     Button {
-                        snooze(30 * 60)
+                        onAction(.bell(.snooze(30 * 60)))
                     } label: {
                         Label("Dans 30 minutes", systemImage: FouleeIcon.clock)
                     }
                     Button {
-                        snooze(60 * 60)
+                        onAction(.bell(.snooze(60 * 60)))
                     } label: {
                         Label("Dans 1 heure", systemImage: FouleeIcon.clock)
                     }
                 }
             }
-            if remindersBlocked {
-                Button {
-                    onAction(.openNotificationSettings)
-                } label: {
-                    Label("Autoriser dans Réglages", systemImage: FouleeIcon.settingsOutline)
-                }
-            }
-            Button(role: state.notificationsEnabled ? .destructive : nil) {
-                onAction(.toggleNotifications)
+            permissionButton
+            Button(role: state.bell.isSwitchedOn ? .destructive : nil) {
+                onAction(.bell(.toggle))
             } label: {
                 Label(
-                    state.notificationsEnabled ? "Désactiver les rappels" : "Activer les rappels",
-                    systemImage: state.notificationsEnabled ? FouleeIcon.notificationsOffOutline : FouleeIcon.bellOutline
+                    state.bell.isSwitchedOn ? "Désactiver les rappels" : "Activer les rappels",
+                    systemImage: state.bell.isSwitchedOn ? FouleeIcon.notificationsOffOutline : FouleeIcon.bellOutline
                 )
             }
         } label: {
             RoundActionCircle(
-                systemImage: state.notificationsEnabled && !remindersBlocked ? FouleeIcon.bellOutline : FouleeIcon.notificationsOffOutline,
+                systemImage: state.bell == .on ? FouleeIcon.bellOutline : FouleeIcon.notificationsOffOutline,
                 size: .regular,
                 glyph: bellStyle
             )
@@ -208,22 +196,35 @@ struct TodayHeroCard: View {
         .menuOrder(.fixed)
         .accessibilityLabel("Rappels de séance")
         .accessibilityValue(Text(bellAccessibilityValue))
-        .accessibilityHint(
-            state.snapshot.hasWalkedToday ? "Activer ou désactiver les rappels" : "Reporter le rappel ou activer les rappels"
-        )
+        .accessibilityHint(offersSnooze ? "Reporter le rappel ou activer les rappels" : "Activer ou désactiver les rappels")
     }
 
+    /// The way to the permission the switch waits for: iOS's own sheet while
+    /// it was never answered, its Settings once it was refused.
+    @ViewBuilder
+    private var permissionButton: some View {
+        switch state.bell {
+        case .unasked:
+            Button {
+                onAction(.bell(.allow))
+            } label: {
+                Label("Autoriser les rappels", systemImage: FouleeIcon.bellOutline)
+            }
+        case .refused:
+            Button {
+                onAction(.bell(.openSettings))
+            } label: {
+                Label("Autoriser dans Réglages", systemImage: FouleeIcon.settingsOutline)
+            }
+        case .on, .off:
+            EmptyView()
+        }
+    }
 }
 
 extension TodayHeroCard {
     fileprivate func selectMetric(_ metric: MetricID) {
         onAction(.selectMetric(metric))
-    }
-
-    /// Put off, and felt (#919).
-    fileprivate func snooze(_ interval: TimeInterval) {
-        snoozes += 1
-        onAction(.snooze(interval))
     }
 }
 
@@ -231,13 +232,20 @@ extension TodayHeroCard {
 
 extension TodayHeroCard {
     fileprivate var bellStyle: AnyShapeStyle {
-        if remindersBlocked { return AnyShapeStyle(FouleeColor.minutesText) }
-        return AnyShapeStyle(state.notificationsEnabled ? FouleeColor.ink : FouleeColor.secondaryText)
+        switch state.bell {
+        case .refused: AnyShapeStyle(FouleeColor.minutesText)
+        case .on: AnyShapeStyle(FouleeColor.ink)
+        case .unasked, .off: AnyShapeStyle(FouleeColor.secondaryText)
+        }
     }
 
     fileprivate var bellAccessibilityValue: LocalizedStringResource {
-        if remindersBlocked { return "refusées dans Réglages" }
-        return state.notificationsEnabled ? "activés" : "désactivés"
+        switch state.bell {
+        case .on: "activés"
+        case .off: "désactivés"
+        case .unasked: "pas encore autorisés"
+        case .refused: "refusées dans Réglages"
+        }
     }
 }
 
@@ -323,24 +331,15 @@ extension TodayHeroCard {
         }
     }
 
-    /// Minutes between `now` and `snapshot.walkWindowStart` (today).
-    /// Negative when the window already opened today, `nil` without one.
-    private func minutesUntilWindow(now: Date) -> Int? {
-        guard let start = state.snapshot.walkWindowStart else { return nil }
-        let calendar = Calendar.current
-        var components = calendar.dateComponents([.year, .month, .day], from: now)
-        components.hour = start.hour
-        components.minute = start.minute
-        guard let windowStart = calendar.date(from: components) else { return nil }
-        return Int(windowStart.timeIntervalSince(now) / 60)
-    }
-
-    /// "Départ dans …" counts down to the window, the same one whatever the
-    /// user does inside it (#222). Nothing without a time slot (#931): the
-    /// message already names the day's goal.
+    /// "Départ dans …" counts down to the slot, the same one whatever the
+    /// user does inside it (#222); « C'est l'heure de bouger » from its start
+    /// to its end, and nothing once it has passed. Nothing without a time
+    /// slot either (#931): the message already names the day's goal.
     private func countdownLabel(now: Date) -> LocalizedStringResource? {
-        guard let minutes = minutesUntilWindow(now: now) else { return nil }
-        if minutes <= 0 { return "C'est l'heure de bouger" }
-        return "Départ dans \(durationText(minutes: minutes))"
+        switch state.snapshot.slotMoment(at: now) {
+        case .ahead(let minutes): "Départ dans \(durationText(minutes: minutes))"
+        case .open: "C'est l'heure de bouger"
+        case .passed, nil: nil
+        }
     }
 }
