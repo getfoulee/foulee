@@ -367,7 +367,7 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ├── Foulee/                # iPhone app sources
 │   ├── App/               # Entry point + root view
 │   ├── DesignSystem/      # iPhone-only components, gallery
-│   ├── Features/          # Today, Active, Stats, Onboarding, Settings
+│   ├── Features/          # Home, SportPicker, Weather, SessionDetail, SessionShare, ActiveSession, Recap, Stats, Settings…
 │   └── Resources/         # Assets, the 18 sport illustrations, DM Sans and its licence, Info.plist
 ├── FouleeTests/           # Unit tests that need the app
 ├── FouleeAccessibilityAudit/ # Accessibility audit (UI tests) + its baseline
@@ -557,7 +557,7 @@ pause, stop, other sport, quiet) and its bare `RoundActionCircle`;
 missing state; `FigureColumns` for a row of figures
 over their captions, all at one size (the largest every figure fits at, then
 two to a row); `SportPanorama`; and `SessionBanner` (in
-`Foulee/Features/Today`) for the head of a session. A new screen extends them
+`Foulee/Features/SessionDetail`) for the head of a session. A new screen extends them
 rather than drawing its own.
 
 ## App icon and symbol

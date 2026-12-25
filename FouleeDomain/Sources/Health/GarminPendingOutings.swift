@@ -86,9 +86,10 @@ nonisolated public enum GarminPendingOutings {
         return [RouteSegment(id: workout.id, activity: workout.activity, coordinates: outing.route)]
     }
 
-    /// Whether `workout` is a pending outing rather than a Santé workout.
+    /// Whether `workout` is a pending outing rather than a Santé workout: by
+    /// its origin, never by `sourceName`, a label that follows the language.
     public static func isPending(_ workout: WorkoutSummary) -> Bool {
-        workout.sourceName == sourceName
+        workout.origin == .garminPending
     }
 
     private static func workout(of outing: GarminSessionSummary) -> WorkoutSummary {
@@ -103,7 +104,8 @@ nonisolated public enum GarminPendingOutings {
             elevationMeters: Double(outing.ascentMeters),
             descentMeters: Double(outing.descentMeters),
             sourceName: sourceName,
-            activity: RecordedActivity(rawValue: outing.activity.rawValue) ?? .other
+            activity: RecordedActivity(rawValue: outing.activity.rawValue) ?? .other,
+            origin: .garminPending
         )
     }
 

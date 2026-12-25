@@ -79,6 +79,27 @@ struct GarminPendingOutingsTests {
         #expect(row.caloriesText == "— kcal")
     }
 
+    @Test("A pending outing is known by its origin, whatever its label says")
+    func recognisedByOrigin() throws {
+        let window = Self.noon..<Self.noon.addingTimeInterval(3_600)
+        var row = try #require(GarminPendingOutings.workouts([Self.outing(at: Self.noon)], startingIn: window).first)
+        #expect(row.origin == .garminPending)
+        let withoutEnergy = row.caloriesText
+
+        // The label in another language, or reworded: still pending.
+        row.sourceName = "Garmin watch"
+        #expect(GarminPendingOutings.isPending(row))
+        #expect(row.caloriesText == withoutEnergy)
+
+        // A Santé workout whose source happens to carry the label is not.
+        var health = row
+        health.origin = .otherSource
+        health.sourceName = GarminPendingOutings.sourceName
+        health.activeCalories = 120
+        #expect(!GarminPendingOutings.isPending(health))
+        #expect(health.caloriesText == "120 kcal")
+    }
+
     @Test("A row keeps its identity from one read to the next, and differs from another outing's")
     func stableIdentity() {
         let window = Self.noon..<Self.noon.addingTimeInterval(7_200)
@@ -102,7 +123,7 @@ struct GarminPendingOutingsTests {
         #expect(segments.map(\.id) == [row.id])
 
         var healthRow = row
-        healthRow.sourceName = "Connect"
+        healthRow.origin = .otherSource
         #expect(GarminPendingOutings.route(of: healthRow, in: [outing]).isEmpty)
         outing.route = Array(walk.prefix(1))
         #expect(GarminPendingOutings.route(of: row, in: [outing]).isEmpty)
