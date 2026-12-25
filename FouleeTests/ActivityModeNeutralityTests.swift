@@ -98,7 +98,7 @@ struct ActivityModeNeutralityTests {
                 return try await history(daysBack)
             }
         } operation: {
-            let today = TodayStore()
+            let today = TodayStore(recap: RecapStore())
             today.apply(preferences: preferences)
             await today.refresh()
             let bilan = RecapStore()

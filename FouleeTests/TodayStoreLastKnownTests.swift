@@ -132,7 +132,7 @@ struct TodayStoreLastKnownTests {
                 return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
             })
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             let first = try #require(store.snapshot)

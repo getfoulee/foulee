@@ -30,7 +30,7 @@ struct TodayStoreErrorFreshnessTests {
                 return HealthMetrics(steps: 2_000, distanceKm: 1.2, activeMinutes: 15, activeCalories: 80)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.lastError == "Santé indisponible")
 
@@ -63,7 +63,7 @@ struct TodayStoreErrorFreshnessTests {
                 return HealthMetrics(steps: 2_000, distanceKm: 1.2, activeMinutes: 15, activeCalories: 80)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             let stalePass = Task { await store.refresh() }
             await waitUntil { parked.value }
 
@@ -99,7 +99,7 @@ struct TodayStoreWalkOverlayStalenessTests {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 4, activeMinutes: 40, activeCalories: 200)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: now.value)
@@ -131,7 +131,7 @@ struct TodayStoreWalkOverlayStalenessTests {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 2, activeMinutes: 20, activeCalories: 100)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: now.value)
@@ -161,7 +161,7 @@ struct TodayStoreWalkOverlayStalenessTests {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 2, activeMinutes: 20, activeCalories: 100)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             var session = SessionRecord(startedAt: referenceNoon)
@@ -190,7 +190,7 @@ struct TodayStoreWalkOverlayStalenessTests {
                 HealthMetrics(steps: hkSteps.value, distanceKm: 0.5, activeMinutes: 10, activeCalories: 40)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             store.walkWillStart()
@@ -228,7 +228,7 @@ struct TodayStoreGoalDayTests {
                 HealthMetrics(steps: 1_000, distanceKm: 0.5, activeMinutes: 10, activeCalories: 40)
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             store.walkWillStart()
             #expect(store.walkGoalDay?.minutes == 10)

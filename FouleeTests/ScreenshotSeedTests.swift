@@ -63,7 +63,7 @@ struct ScreenshotSeedTests {
             $0.notifications = ScreenshotDoubles.notifications
             $0.garminConnectIQ = ScreenshotDoubles.garminConnectIQ(outing: false)
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: preferences)
             await store.refresh()
             await store.weatherRead?.value
@@ -101,7 +101,7 @@ struct ScreenshotSeedTests {
             $0.location = ScreenshotDoubles.location
             $0.notifications = ScreenshotDoubles.notifications
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: preferences)
             await store.refresh()
             let shown = store.snapshot?.date ?? .distantPast

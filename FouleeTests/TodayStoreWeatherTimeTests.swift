@@ -45,7 +45,7 @@ struct TodayStoreWeatherTimeTests {
                 return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
             })
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             preferences.timeSlotEnabled = true
             preferences.walkWindowStart = TimeOfDay(hour: 12, minute: 30)
             store.apply(preferences: preferences)
@@ -86,7 +86,7 @@ struct TodayStoreWeatherTimeTests {
                 return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
             })
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: preferences)
             await store.refresh()
             await store.weatherRead?.value
@@ -120,7 +120,7 @@ struct TodayStoreWeatherTimeTests {
                 return WeatherSnapshot(temperatureCelsius: 18, condition: "Ensoleillé", advice: "idéal")
             })
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             store.apply(preferences: preferences)
             await store.refresh()
             await store.weatherRead?.value

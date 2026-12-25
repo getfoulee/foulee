@@ -23,7 +23,7 @@ struct TodayStoreTests {
                 dailyMinutes: { _ in [] }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             #expect(store.snapshot?.steps == 1_234)
@@ -52,7 +52,7 @@ struct TodayStoreTests {
                 dailyMinutes: { _ in [] }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             #expect(store.snapshot?.hasWalkedToday == true)
@@ -74,7 +74,7 @@ struct TodayStoreTests {
                 dailyMinutes: { _ in [] }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             // Snapshot is always set so the UI never hangs on the placeholder;
@@ -107,7 +107,7 @@ struct TodayStoreTests {
                 }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             await store.weatherRead?.value
 
@@ -136,7 +136,7 @@ struct TodayStoreTests {
                 }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             #expect(store.snapshot != nil)
@@ -172,7 +172,7 @@ struct TodayStoreTests {
                 dailyMinutes: { _ in crafted }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             // First three slots match Mon/Tue/Wed; remaining are zero.
@@ -194,7 +194,7 @@ struct TodayStoreTests {
                 dailyMinutes: { _ in [] }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.bootstrap()
 
             // Auth denied is not a deadlock — UI must render with zeros so
@@ -217,7 +217,7 @@ struct TodayStoreStreakWindowTests {
                 return []
             }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             #expect(captured.value == StreakCalculator.historyWindowDays)
@@ -276,7 +276,7 @@ struct TodayStoreStreakWindowTests {
             $0.date = .constant(referenceNoon)
             $0.healthMetrics.dailyMinutes = { _ in crafted }
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             #expect(store.snapshot?.weekMinutes == expected)
@@ -306,7 +306,7 @@ struct TodayStoreWalkOverlayTests {
                 dailyMinutes: { _ in [] }
             )
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
             #expect(store.snapshot?.steps == 3_000)
 
@@ -371,7 +371,7 @@ struct TodayStoreWeatherTests {
             $0.location = .previewValue
             $0.weather = WeatherClient(forecast: { _, _ in throw WeatherDown() })
         } operation: {
-            let store = TodayStore()
+            let store = TodayStore(recap: RecapStore())
             await store.refresh()
 
             // Metrics loaded fine and only weather failed — the user must NOT be
