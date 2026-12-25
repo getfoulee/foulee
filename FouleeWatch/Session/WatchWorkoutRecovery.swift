@@ -22,7 +22,7 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate {
     /// walk. Nothing else asks for one today, but stamping Santé with a sport
     /// the wearer did not choose is permanent (issue #223).
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) {
-        guard let activity = SessionActivity(workoutConfiguration.activityType) else { return }
+        guard let activity = SessionActivity(workoutConfiguration) else { return }
         Task { @MainActor in WatchPendingStart.shared.request(activity) }
     }
 }

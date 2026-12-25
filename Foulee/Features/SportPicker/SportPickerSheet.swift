@@ -34,6 +34,11 @@ struct SportPickerSheet: View {
                         .padding(.trailing, 56)
                     group("Tes favoris", sports: sections.favorites)
                     group("Autres sports", sports: sections.others)
+                    // What only the wrist records (#1685): started there, and
+                    // never the sport the home's button starts on the iPhone.
+                    if canStartOnWatch {
+                        group("Sur ta montre", sports: SportChoice.watchOnly, startsOnly: true)
+                    }
                     if let routines, !routines.routines.isEmpty {
                         routineGroup(routines)
                             .routineEditor(editing: $editing, store: routines)
@@ -83,7 +88,7 @@ struct SportPickerSheet: View {
     }
 
     @ViewBuilder
-    private func group(_ title: LocalizedStringResource, sports: [SessionActivity]) -> some View {
+    private func group(_ title: LocalizedStringResource, sports: [SessionActivity], startsOnly: Bool = false) -> some View {
         if !sports.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
@@ -99,7 +104,8 @@ struct SportPickerSheet: View {
                         sport: sport,
                         isCurrent: sport == current,
                         startsOnWatch: canStartOnWatch,
-                        select: { finish(.choose(sport)) },
+                        select: { finish(startsOnly ? .start(sport, onWatch: true) : .choose(sport)) },
+                        choosesSport: !startsOnly,
                         start: { finish(.start(sport, onWatch: canStartOnWatch)) }
                     )
                 }
@@ -116,6 +122,9 @@ struct SportPickerRow: View {
     var isCurrent: Bool
     var startsOnWatch: Bool
     var select: () -> Void
+    /// `false` for a sport only the watch records: the row starts it there,
+    /// as its round button does.
+    var choosesSport = true
     var start: () -> Void
 
     var body: some View {
@@ -142,8 +151,8 @@ struct SportPickerRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel(Text("Choisir \(sport.sport.isBeta ? BetaMark.spoken(sport.label) : sport.label)"))
-            .accessibilityHint(Text("Choisit ce sport pour ta prochaine séance"))
+            .accessibilityLabel(rowLabel)
+            .accessibilityHint(choosesSport ? Text("Choisit ce sport pour ta prochaine séance") : Text(verbatim: ""))
             .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
             RoundActionButton(
                 label: startsOnWatch ? "Démarrer \(sport.label) sur ta montre" : "Démarrer \(sport.label)",
@@ -152,6 +161,13 @@ struct SportPickerRow: View {
                 action: start
             )
         }
+    }
+
+    /// What the row does, with « bêta » after the name of a sport that has
+    /// the badge.
+    private var rowLabel: Text {
+        let name = sport.sport.isBeta ? BetaMark.spoken(sport.label) : sport.label
+        return choosesSport ? Text("Choisir \(name)") : Text("Démarrer \(name) sur ta montre")
     }
 
     /// The sport's glyph on a wash of its colour, as everywhere it is drawn.
