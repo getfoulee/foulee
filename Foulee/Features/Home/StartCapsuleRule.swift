@@ -27,12 +27,30 @@ nonisolated struct StartCapsuleRule: Equatable {
     }
 }
 
+nonisolated extension StartCapsuleRule {
+    /// Whether a scroll view is pulled past the end of its page.
+    ///
+    /// The page rests between `-topInset` and `contentHeight - containerHeight
+    /// - topInset`: the container's height is what is left between the safe
+    /// areas, the capsule's inset included. Measured on the home (#1662): the
+    /// first formula added the bottom inset and put the end 160 points too
+    /// low, so the bounce was never seen.
+    static func isPastEnd(offset: CGFloat, contentHeight: CGFloat, containerHeight: CGFloat, topInset: CGFloat) -> Bool {
+        offset > contentHeight - containerHeight - topInset + 1
+    }
+}
+
 extension View {
     /// Tells when a scroll view is pulled past the end of its page, and when
     /// it is back within its bounds.
     func onScrollPastEnd(_ action: @escaping (Bool) -> Void) -> some View {
         onScrollGeometryChange(for: Bool.self) { page in
-            page.contentOffset.y > page.contentSize.height + page.contentInsets.bottom - page.containerSize.height + 1
+            StartCapsuleRule.isPastEnd(
+                offset: page.contentOffset.y,
+                contentHeight: page.contentSize.height,
+                containerHeight: page.containerSize.height,
+                topInset: page.contentInsets.top
+            )
         } action: { _, pastEnd in
             action(pastEnd)
         }

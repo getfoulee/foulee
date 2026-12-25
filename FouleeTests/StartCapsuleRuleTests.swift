@@ -42,4 +42,13 @@ struct StartCapsuleRuleTests {
         rule.pageChanged(pastEnd: false)
         #expect(!rule.isHeroVisible)
     }
+
+    /// The home as measured on an iPhone 17e: 1 066 points of page in the
+    /// 683 left between a 47-point top inset and the capsule's.
+    @Test("The page is past its end beyond its resting offset, and not at it", arguments: [
+        (-47.0, false), (0.0, false), (336.0, false), (337.0, false), (338.0, true), (395.0, true), (555.0, true)
+    ])
+    func pastEnd(offset: Double, expected: Bool) {
+        #expect(StartCapsuleRule.isPastEnd(offset: offset, contentHeight: 1_066, containerHeight: 683, topInset: 47) == expected)
+    }
 }
