@@ -16,6 +16,7 @@ struct GarminStartSheet: View {
                 Text("Sur ta \(watchName)")
                     .font(FouleeFont.title2)
                     .accessibilityAddTraits(.isHeader)
+                    .betaMarked()
                     .padding(.trailing, 48)
                 Text("Ta montre mesure mieux ta séance : fréquence cardiaque et parcours. L'iPhone ne peut pas la lancer à ta place.")
                     .font(FouleeFont.callout)

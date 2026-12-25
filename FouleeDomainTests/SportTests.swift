@@ -20,6 +20,13 @@ struct SportTests {
         #expect(sport.descriptor.id == sport)
     }
 
+    @Test("The water, the snow and the triathlon are marked « Bêta », and nothing else")
+    func betaSports() {
+        #expect(Set(SportID.allCases.filter(\.isBeta)) == [
+            .poolSwimming, .openWaterSwimming, .triathlon, .downhillSkiing, .crossCountrySkiing, .snowboarding
+        ])
+    }
+
     @Test("Every sport has a label and a glyph of its own")
     func everySportIsDistinct() {
         let descriptors = SportID.allCases.map(\.descriptor)

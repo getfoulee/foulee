@@ -128,6 +128,7 @@ struct SportPickerRow: View {
                         .foregroundStyle(FouleeColor.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                    if sport.sport.isBeta { BetaBadge() }
                     if isCurrent {
                         Image(systemName: FouleeIcon.check)
                             .font(.system(size: 17, weight: .bold))
@@ -141,7 +142,7 @@ struct SportPickerRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel(Text("Choisir \(sport.label)"))
+            .accessibilityLabel(Text("Choisir \(sport.sport.isBeta ? BetaMark.spoken(sport.label) : sport.label)"))
             .accessibilityHint(Text("Choisit ce sport pour ta prochaine séance"))
             .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
             RoundActionButton(

@@ -16,6 +16,7 @@ struct GarminWatchLinkCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Relier l'app Foulée de la montre")
                 .font(FouleeFont.headline)
+                .betaMarked()
             Text("""
                 Pour suivre une séance de la montre sur l'iPhone, noter « J'ai bu » depuis la montre \
                 et y voir tes jours d'affilée, choisis ta montre dans Garmin Connect.
