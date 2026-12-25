@@ -35,6 +35,110 @@ nonisolated public extension StrengthEquipment {
     }
 }
 
+/// A load as it is entered: in kilograms as it is stored, or in pounds where
+/// the region counts in them (#1673). The steppers and the crown move the
+/// figure of `entered(kilograms:)`, and what is stored is
+/// `kilograms(entered:)`, which reads back as that figure.
+nonisolated public struct LoadScale: Equatable, Sendable {
+    let unit: LoadUnit
+
+    public init(units: UnitSystem = .current) {
+        unit = units.load
+    }
+
+    /// The loads that can be entered: 0 to 500 kg, 0 to 1 100 lb (499 kg).
+    public var range: ClosedRange<Double> {
+        switch unit {
+        case .kilograms: StrengthEntry.loadRange
+        case .pounds: 0...1_100
+        }
+    }
+
+    /// The steps the wrist offers for the crown, small dumbbells to plates.
+    public var steps: [Double] {
+        switch unit {
+        case .kilograms: StrengthEntry.loadSteps
+        case .pounds: [1, 2.5, 5, 10]
+        }
+    }
+
+    /// The step a piece of equipment moves by: plates go by 2.5 kg or 5 lb,
+    /// dumbbells by 0.5 kg or 2.5 lb.
+    public func step(for equipment: StrengthEquipment) -> Double {
+        switch (unit, equipment) {
+        case (.kilograms, _): equipment.loadStep
+        case (.pounds, .barbell), (.pounds, .machine), (.pounds, .cable), (.pounds, .kettlebell): 5
+        case (.pounds, .dumbbell), (.pounds, .bodyweight), (.pounds, .other): 2.5
+        }
+    }
+
+    /// The step of an exercise whose equipment is not known: `kilograms`
+    /// where the load is in kilograms, the pounds' step nearest to it
+    /// otherwise.
+    public func step(for equipment: StrengthEquipment?, else kilograms: Double) -> Double {
+        if let equipment { return step(for: equipment) }
+        return switch unit {
+        case .kilograms: kilograms
+        case .pounds: kilograms >= 2 ? 5 : 2.5
+        }
+    }
+
+    /// The load offered where the equipment says none: 20 kg, or 45 lb, in
+    /// kilograms as it is stored.
+    public var fallbackLoad: Double {
+        switch unit {
+        case .kilograms: 20
+        case .pounds: kilograms(entered: 45)
+        }
+    }
+
+    /// The step and the least value of a machine's empty weight.
+    public var emptyWeightStep: Double {
+        switch unit {
+        case .kilograms: 0.5
+        case .pounds: 1
+        }
+    }
+
+    /// The load offered for a first set, in kilograms as it is stored: 20 kg
+    /// or 45 lb for a bar; `nil` at body weight.
+    public func defaultLoad(for equipment: StrengthEquipment) -> Double? {
+        switch unit {
+        case .kilograms:
+            return equipment.defaultLoad
+        case .pounds:
+            let pounds: Double? = switch equipment {
+            case .barbell, .machine, .cable: 45
+            case .dumbbell, .kettlebell, .other: 20
+            case .bodyweight: nil
+            }
+            return pounds.map(kilograms(entered:))
+        }
+    }
+
+    /// The stored kilograms as the figure that is entered: themselves, or
+    /// pounds to the nearest half.
+    public func entered(kilograms: Double) -> Double {
+        unit.stated(kilograms: kilograms)
+    }
+
+    /// The kilograms to store for the figure entered.
+    public func kilograms(entered: Double) -> Double {
+        entered * unit.kilograms
+    }
+
+    /// The kilograms to store after a press of a stepper left the figure at
+    /// `entered`. In pounds the figure lands on a multiple of `step`: a load
+    /// first entered in kilograms (44 lb for 20 kg) joins the pounds' grid.
+    /// In kilograms it is kept as it is.
+    public func kilograms(stepped entered: Double, by step: Double) -> Double {
+        switch unit {
+        case .kilograms: entered
+        case .pounds: kilograms(entered: min(max((entered / step).rounded() * step, range.lowerBound), range.upperBound))
+        }
+    }
+}
+
 /// « 40 kg », « 22,5 kg »: a load as the wrist and the iPhone write it (#877);
 /// « 49.5 lb », to the nearest half pound, where the system of `locale`
 /// counts in pounds.

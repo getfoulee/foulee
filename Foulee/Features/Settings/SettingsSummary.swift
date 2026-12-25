@@ -27,10 +27,11 @@ enum SettingsSummary {
         }
     }
 
-    /// « 2,0 L · rappel toutes les 2 h », « 2,0 L », or « Désactivée ».
+    /// « 2,0 L · rappel toutes les 2 h », « 2,0 L », or « Désactivée »;
+    /// « 68 fl oz » where the region counts in fluid ounces.
     static func hydration(enabled: Bool, goalML: Int, remindersEnabled: Bool, intervalMinutes: Int) -> String {
         guard enabled else { return String(localized: "Désactivée") }
-        let goal = "\(litres(goalML)) L"
+        let goal = volumeText(millilitres: goalML)
         return remindersEnabled
             ? String(localized: "\(goal) · rappel toutes les \(durationText(minutes: intervalMinutes))")
             : goal

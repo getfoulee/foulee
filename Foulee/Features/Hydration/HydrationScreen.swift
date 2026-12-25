@@ -116,7 +116,7 @@ struct HydrationScreen: View {
                         Image(systemName: serving.systemImage)
                             .scaledSystemFont(size: 20, weight: .semibold)
                             .foregroundStyle(FouleeColor.water)
-                        Text("\(serving.milliliters) ml")
+                        Text(verbatim: servingText(millilitres: serving.milliliters))
                             .tabularFont(.footnote, weight: .semibold)
                             .foregroundStyle(.primary)
                         // Wraps rather than shrinks (issue #658): a quarter
@@ -133,7 +133,7 @@ struct HydrationScreen: View {
                     .fouleeGlass(cornerRadius: FouleeRadius.inner)
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel("J'ai bu : \(serving.label), \(serving.milliliters) millilitres")
+                .accessibilityLabel("J'ai bu : \(serving.label), \(spokenMillilitresText(serving.milliliters))")
             }
         }
     }

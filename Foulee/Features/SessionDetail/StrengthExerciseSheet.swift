@@ -83,9 +83,11 @@ struct StrengthExerciseSheet: View {
 
     private var loadChart: some View {
         Chart(loaded, id: \.date) { session in
-            LineMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
+            // Plotted in the unit the loads are written in.
+            let load = LoadScale().entered(kilograms: session.maxLoadKilograms ?? 0)
+            LineMark(x: .value("Date", session.date), y: .value("Charge", load))
                 .foregroundStyle(ActivityPalette.training)
-            PointMark(x: .value("Date", session.date), y: .value("Charge", session.maxLoadKilograms ?? 0))
+            PointMark(x: .value("Date", session.date), y: .value("Charge", load))
                 .foregroundStyle(ActivityPalette.training)
         }
         .frame(height: 180)

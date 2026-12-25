@@ -183,6 +183,16 @@
         }
       }
     },
+    "%@ visés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ target"
+          }
+        }
+      }
+    },
     "%@ · %lld min" : {
       "localizations" : {
         "en" : {
@@ -1103,16 +1113,6 @@
         }
       }
     },
-    "Verre noté : +%lld ml" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass logged: +%lld ml"
-          }
-        }
-      }
-    },
     "course sur tapis" : {
       "localizations" : {
         "en" : {
@@ -1619,6 +1619,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glass not saved — try again"
+          }
+        }
+      }
+    },
+    "Verre noté : +%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass logged: +%@"
           }
         }
       }
@@ -4645,16 +4655,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "set under way"
-          }
-        }
-      }
-    },
-    "kg visés" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kg target"
           }
         }
       }

@@ -98,7 +98,7 @@ private struct StrengthSetFields: View {
         }
         Toggle("Poids du corps", isOn: bodyWeightBinding)
         if let load = entry.loadKilograms {
-            Stepper(value: loadBinding, in: StrengthEntry.loadRange, step: step) {
+            Stepper(value: loadBinding, in: loads.range, step: step) {
                 LabeledContent("Charge", value: loadText(kilograms: load))
             }
             .accessibilityValue(Text(spokenLoadText(kilograms: load)))
@@ -112,21 +112,27 @@ private struct StrengthSetFields: View {
         return (custom + catalogue).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    private var loads: LoadScale { LoadScale() }
+
     private var step: Double {
-        entry.exercise.flatMap(StrengthCatalog.exercise)?.equipment.loadStep ?? 0.5
+        loads.step(for: entry.exercise.flatMap(StrengthCatalog.exercise)?.equipment, else: 0.5)
     }
 
     private var repsBinding: Binding<Int> {
         Binding { entry.reps ?? StrengthEntry.defaultReps } set: { entry.reps = $0 }
     }
 
+    /// The load as it is entered, kilograms or pounds; stored in kilograms.
     private var loadBinding: Binding<Double> {
-        Binding { entry.loadKilograms ?? 0 } set: { entry.loadKilograms = $0 }
+        Binding { loads.entered(kilograms: entry.loadKilograms ?? 0) } set: {
+            entry.loadKilograms = loads.kilograms(stepped: $0, by: step)
+        }
     }
 
     private var bodyWeightBinding: Binding<Bool> {
         Binding { entry.loadKilograms == nil } set: { atBodyWeight in
-            entry.loadKilograms = atBodyWeight ? nil : (entry.exercise.flatMap(StrengthCatalog.exercise)?.equipment.defaultLoad ?? 20)
+            let equipment = entry.exercise.flatMap(StrengthCatalog.exercise)?.equipment
+            entry.loadKilograms = atBodyWeight ? nil : (equipment.flatMap(loads.defaultLoad) ?? loads.fallbackLoad)
         }
     }
 }

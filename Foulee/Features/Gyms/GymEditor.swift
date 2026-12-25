@@ -47,7 +47,15 @@ struct GymEditor: View {
             Section {
                 ForEach($weights) { $row in
                     StrengthExercisePicker(selection: $row.exercise)
-                    Stepper(value: $row.kilograms, in: 0.5...StrengthEntry.loadRange.upperBound, step: 0.5) {
+                    // In kilograms by 0.5 or in pounds by 1, stored in kilograms.
+                    Stepper(
+                        value: Binding(
+                            get: { loads.entered(kilograms: row.kilograms) },
+                            set: { row.kilograms = loads.kilograms(stepped: $0, by: loads.emptyWeightStep) }
+                        ),
+                        in: loads.emptyWeightStep...loads.range.upperBound,
+                        step: loads.emptyWeightStep
+                    ) {
                         LabeledContent("À vide", value: loadText(kilograms: row.kilograms))
                     }
                     .accessibilityLabel(Text("Poids à vide"))
@@ -74,12 +82,14 @@ struct GymEditor: View {
         }
     }
 
+    private var loads: LoadScale { LoadScale() }
+
     /// The first suggested machine not listed yet, at its usual weight.
     private func add() {
         let listed = Set(weights.map(\.exercise))
         let exercise = Self.suggested.first { !listed.contains($0) } ?? Self.suggested[0]
         let equipment = StrengthCatalog.exercise(exercise)?.equipment
-        weights.append(EmptyWeight(exercise: exercise, kilograms: equipment?.defaultLoad ?? 20))
+        weights.append(EmptyWeight(exercise: exercise, kilograms: equipment.flatMap(loads.defaultLoad) ?? loads.fallbackLoad))
     }
 
     /// The gym as edited; a machine listed twice keeps its last row.

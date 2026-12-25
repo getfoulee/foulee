@@ -38,7 +38,7 @@ struct HydrationCard: View {
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(FouleeColor.water)
                     .accessibilityHidden(true)
-                Text("\(litres(intakeML)) / \(litres(goalML)) L")
+                Text(verbatim: hydrationText(intakeML: intakeML, goalML: goalML))
                     .scaledNumericFont(size: 18, weight: .semibold)
                     .foregroundStyle(reached ? FouleeColor.water : .primary)
                     .contentTransition(.numericText())
@@ -101,14 +101,14 @@ struct HydrationCard: View {
         .contextMenu {
             ForEach(HydrationServing.presets(glassML: glassML)) { serving in
                 Button { onDrink(serving.milliliters) } label: {
-                    Label("\(serving.label) · \(serving.milliliters) ml", systemImage: serving.systemImage)
+                    Label(String("\(serving.label) · \(servingText(millilitres: serving.milliliters))"), systemImage: serving.systemImage)
                 }
             }
         }
         .accessibilityLabel("J'ai bu un verre")
         .accessibilityActions {
             ForEach(HydrationServing.presets(glassML: glassML)) { serving in
-                Button("J'ai bu : \(serving.label), \(serving.milliliters) millilitres") {
+                Button("J'ai bu : \(serving.label), \(spokenMillilitresText(serving.milliliters))") {
                     onDrink(serving.milliliters)
                 }
             }

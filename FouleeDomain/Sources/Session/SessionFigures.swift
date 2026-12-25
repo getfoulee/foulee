@@ -192,13 +192,17 @@ nonisolated public enum SessionFigures {
         }
         let volume = StrengthProgress.volumeKilograms(of: sets)
         if volume >= 1 {
-            let rounded = volume.rounded()
+            // To the whole kilogram or the whole pound.
+            let unit = UnitSystem(locale: locale).load
+            let total = Measurement(value: (volume / unit.kilograms).rounded(), unit: unit.dimension)
             figures.append(SessionFigure(
                 kind: .volume,
                 title: kitText("Volume", locale: locale),
-                value: "\(Int(rounded).groupedText(locale: locale))\u{00A0}kg",
-                // In kilograms, like the figure written.
-                spokenValue: spokenLoadText(kilograms: rounded, units: .metric, locale: locale)
+                value: "\(Int(total.value).groupedText(locale: locale))\u{00A0}\(unit.symbol)",
+                spokenValue: total.formatted(
+                    .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1)))
+                        .locale(locale)
+                )
             ))
         }
         return figures

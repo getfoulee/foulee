@@ -23,18 +23,16 @@ nonisolated func spokenHeartRateText(_ beatsPerMinute: Int?, locale: Locale = .a
 }
 
 /// « 250 millilitres » — a glass on the widgets' « J'ai bu » button
-/// (issue #601), whose « +250 » is read « plus 250 ». Always in
-/// millilitres, like the « ml » written beside it;
-/// `spokenServingText(millilitres:units:locale:)` follows the region.
+/// (issue #601), whose « +250 » is read « plus 250 »; « 8 fluid ounces »
+/// where the system of `locale` counts in them.
 nonisolated public func spokenMillilitresText(_ millilitres: Int, locale: Locale = .app) -> String {
-    spokenServingText(millilitres: millilitres, units: .metric, locale: locale)
+    spokenServingText(millilitres: millilitres, units: UnitSystem(locale: locale), locale: locale)
 }
 
-/// « 1,5 litre », « 2,0 litres » (#1474). Always in litres, like the
-/// figure of `litres(_:)` it is said for;
-/// `spokenVolumeText(millilitres:units:locale:)` follows the region.
+/// « 1,5 litre », « 2,0 litres » (#1474), « 51 fluid ounces »: a day's
+/// water in the system of `locale`.
 nonisolated public func spokenLitresText(_ millilitres: Int, locale: Locale = .app) -> String {
-    spokenVolumeText(millilitres: millilitres, units: .metric, locale: locale)
+    spokenVolumeText(millilitres: millilitres, units: UnitSystem(locale: locale), locale: locale)
 }
 
 /// « 8 240 pas sur 10 000 pas, 32 minutes sur 30 minutes » — the day's two

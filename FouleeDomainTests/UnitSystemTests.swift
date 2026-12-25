@@ -273,13 +273,11 @@ struct UnitSystemTests {
         #expect(Elevation(ascent: 120, descent: 115).spokenText == "120 mètres de montée, 115 mètres de descente")
     }
 
-    /// A bare figure has its unit written by its caller: it stays metric in
-    /// every region, with the words said for it.
-    @Test("A figure without its unit stays in kilometres and litres")
+    /// The two helpers named after their metric unit give the metric
+    /// figure; the screens ask `distanceValue` and `volumeValue`.
+    @Test("The kilometre and the litre figures stay metric")
     func bareFigures() {
         #expect(1.234.kmValue(locale: american) == "1.23")
         #expect(litres(1_500, locale: american) == "1.5")
-        #expect(spokenLitresText(2_000, locale: american) == "2.0 liters")
-        #expect(spokenMillilitresText(250, locale: american) == "250 milliliters")
     }
 }

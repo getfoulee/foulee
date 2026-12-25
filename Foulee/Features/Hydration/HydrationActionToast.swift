@@ -105,7 +105,7 @@ struct HydrationActionToast: View {
         hideTask?.cancel()
         Task {
             if await onUndo(glass) {
-                show(String(localized: "Verre annulé : −\(glass.milliliters) ml"))
+                show(String(localized: "Verre annulé : −\(servingText(millilitres: glass.milliliters))"))
             } else {
                 show(String(localized: "Impossible d'annuler ce verre — vérifie Santé"), asError: true)
             }

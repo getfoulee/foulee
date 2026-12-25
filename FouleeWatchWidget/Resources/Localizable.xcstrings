@@ -1,17 +1,6 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
-    "%@ / %@ L" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@ L"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%@ %@" : {
       "localizations" : {
         "fr" : {

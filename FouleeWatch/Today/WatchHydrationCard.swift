@@ -19,7 +19,7 @@ struct WatchHydrationCard: View {
                     Image(systemName: FouleeIcon.water)
                         .scaledSystemFont(size: 13, weight: .bold)
                         .foregroundStyle(FouleeColor.water)
-                    Text("\(litres(store.waterML)) / \(litres(store.hydrationGoalML)) L")
+                    Text(verbatim: hydrationText(intakeML: store.waterML, goalML: store.hydrationGoalML))
                         .scaledNumericFont(size: 15, weight: .semibold)
                     Spacer()
                 }

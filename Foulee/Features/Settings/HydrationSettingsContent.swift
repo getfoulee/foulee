@@ -17,13 +17,18 @@ struct HydrationSettingsContent: View {
             )
             if preferences.hydrationEnabled {
                 SettingsField("Objectif quotidien") {
+                    // In litres by 200 ml, or in fluid ounces by 8: stored
+                    // in millilitres either way.
                     SettingsSlider(
                         title: "Objectif quotidien",
-                        value: $preferences.hydrationGoalML,
-                        range: 1_000...4_000,
-                        step: 200,
+                        value: Binding(
+                            get: { goalScale.entered(millilitres: preferences.hydrationGoalML) },
+                            set: { preferences.hydrationGoalML = goalScale.millilitres(entered: $0) }
+                        ),
+                        range: goalScale.range,
+                        step: goalScale.step,
                         tint: FouleeColor.water
-                    ) { "\(litres($0)) L" }
+                    ) { volumeText(millilitres: goalScale.millilitres(entered: $0)) }
                 }
                 SettingsField("Taille d'un verre", footer: "Chaque « J'ai bu » ajoute un verre.") {
                     // Ten sizes rather than a slider's 46 notches.
@@ -31,12 +36,12 @@ struct HydrationSettingsContent: View {
                         onIncrement: glassStep(increasing: true),
                         onDecrement: glassStep(increasing: false)
                     ) {
-                        Text("\(preferences.hydrationGlassML) ml")
+                        Text(verbatim: servingText(millilitres: preferences.hydrationGlassML))
                             .scaledNumericFont(size: 20, weight: .semibold)
                             .foregroundStyle(FouleeColor.water)
                     }
                     .accessibilityLabel("Taille d'un verre")
-                    .accessibilityValue("\(preferences.hydrationGlassML) ml")
+                    .accessibilityValue(Text(verbatim: spokenMillilitresText(preferences.hydrationGlassML)))
                     .sensoryFeedback(.selection, trigger: preferences.hydrationGlassML)
                 }
                 Divider()
@@ -44,6 +49,8 @@ struct HydrationSettingsContent: View {
             }
         }
     }
+
+    private var goalScale: HydrationMath.GoalScale { HydrationMath.goalScale() }
 
     /// `nil` greys the stepper's button at the end of the range.
     private func glassStep(increasing: Bool) -> (() -> Void)? {

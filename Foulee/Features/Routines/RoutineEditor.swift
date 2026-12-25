@@ -87,13 +87,22 @@ private struct StrengthRoutineFields: View {
         }
         Toggle("Poids du corps", isOn: Binding(
             get: { exercise.loadKilograms == nil },
-            set: { item.wrappedValue.loadKilograms = $0 ? nil : (equipment(exercise)?.defaultLoad ?? 20) }
+            set: {
+                let equipment = equipment(exercise)
+                item.wrappedValue.loadKilograms = $0 ? nil : (equipment.flatMap(loads.defaultLoad) ?? loads.fallbackLoad)
+            }
         ))
         if let load = exercise.loadKilograms {
+            // In kilograms or in pounds, as the region counts: stored in
+            // kilograms either way.
+            let step = loads.step(for: equipment(exercise), else: 2.5)
             Stepper(
-                value: Binding(get: { load }, set: { item.wrappedValue.loadKilograms = $0 }),
-                in: StrengthEntry.loadRange,
-                step: equipment(exercise)?.loadStep ?? 2.5
+                value: Binding(
+                    get: { loads.entered(kilograms: load) },
+                    set: { item.wrappedValue.loadKilograms = loads.kilograms(stepped: $0, by: step) }
+                ),
+                in: loads.range,
+                step: step
             ) {
                 LabeledContent("Charge", value: loadText(kilograms: load))
             }
@@ -124,6 +133,8 @@ private struct StrengthRoutineFields: View {
     private func binding(to item: RoutineExercise) -> Binding<RoutineExercise> {
         Binding { item } set: { exercises.update($0) }
     }
+
+    private var loads: LoadScale { LoadScale() }
 
     private func equipment(_ item: RoutineExercise) -> StrengthEquipment? {
         StrengthCatalog.exercise(item.exercise)?.equipment

@@ -52,10 +52,13 @@ struct WatchSetEntry: View {
         self.emptyWeight = emptyWeight
         // A first set on a machine whose empty weight is known starts with
         // no plate.
-        let load = loadKilograms ?? (reps == nil ? emptyWeight ?? equipment.defaultLoad : nil)
-        _load = State(initialValue: max(load ?? emptyWeight ?? equipment.defaultLoad ?? 0, emptyWeight ?? 0))
+        let loads = LoadScale()
+        let usual = loads.defaultLoad(for: equipment)
+        let load = loadKilograms ?? (reps == nil ? emptyWeight ?? usual : nil)
+        _load = State(initialValue: max(load ?? emptyWeight ?? usual ?? 0, emptyWeight ?? 0))
         _atBodyWeight = State(initialValue: load == nil)
-        _step = State(initialValue: equipment.loadStep)
+        // In the unit the load is entered in, kilograms or pounds.
+        _step = State(initialValue: loads.step(for: equipment))
     }
 
     var body: some View {
@@ -86,8 +89,11 @@ struct WatchSetEntry: View {
                         label: "Charge",
                         text: loadText(kilograms: load),
                         spoken: spokenLoadText(kilograms: load),
-                        value: $load,
-                        range: StrengthEntry.loadRange,
+                        value: Binding(
+                            get: { loads.entered(kilograms: load) },
+                            set: { load = loads.kilograms(stepped: $0, by: step) }
+                        ),
+                        range: loads.range,
                         step: step
                     )
                 }
@@ -106,6 +112,10 @@ struct WatchSetEntry: View {
         .navigationTitle(title)
     }
 
+    /// The scale the load is entered on: kilograms, or pounds where the
+    /// region counts in them; what is saved stays in kilograms.
+    private var loads: LoadScale { LoadScale() }
+
     /// « À vide 50 kg », the plates added with the crown, and the total.
     /// What each turn of the crown adds (#997): four buttons a thumb finds,
     /// rather than a picker too small to see, as high as « − » and « + ».
@@ -115,7 +125,7 @@ struct WatchSetEntry: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             HStack(spacing: 4) {
-                ForEach(StrengthEntry.loadSteps, id: \.self) { value in
+                ForEach(loads.steps, id: \.self) { value in
                     Button {
                         step = value
                     } label: {
@@ -128,7 +138,7 @@ struct WatchSetEntry: View {
                     }
                     .buttonStyle(.bordered)
                     .tint(value == step ? SessionActivity.strength.tint : nil)
-                    .accessibilityLabel(Text(spokenLoadText(kilograms: value)))
+                    .accessibilityLabel(Text(spokenLoadText(kilograms: loads.kilograms(entered: value))))
                     .accessibilityAddTraits(value == step ? .isSelected : [])
                 }
             }
@@ -143,8 +153,11 @@ struct WatchSetEntry: View {
             label: "Disques ajoutés",
             text: "+ \(loadText(kilograms: max(0, load - emptyWeight)))",
             spoken: spokenLoadText(kilograms: max(0, load - emptyWeight)),
-            value: Binding(get: { max(0, load - emptyWeight) }, set: { load = emptyWeight + $0 }),
-            range: 0...(StrengthEntry.loadRange.upperBound - emptyWeight),
+            value: Binding(
+                get: { loads.entered(kilograms: max(0, load - emptyWeight)) },
+                set: { load = emptyWeight + loads.kilograms(stepped: $0, by: step) }
+            ),
+            range: 0...loads.entered(kilograms: StrengthEntry.loadRange.upperBound - emptyWeight),
             step: step
         )
         Text("Total \(loadText(kilograms: load))")

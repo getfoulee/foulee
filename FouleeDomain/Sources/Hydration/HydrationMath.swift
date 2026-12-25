@@ -36,15 +36,72 @@ nonisolated public enum HydrationMath {
     public static let glassRange = 50...500
     /// One press of the glass size's stepper.
     public static let glassStep = 50
+    /// The same in US fluid ounces: 4 fl oz to 16 fl oz by 2, all inside
+    /// `glassRange` once stored in millilitres.
+    static let glassOunces = (range: 4...16, step: 2)
+
+    /// The daily goals Réglages offers: 1 L to 4 L by 200 ml.
+    public static let goalRange = 1_000...4_000
+    static let goalStep = 200
+    /// The same in US fluid ounces: 40 fl oz to 128 fl oz by 8, a cup, all
+    /// inside `goalRange` once stored in millilitres.
+    static let goalOunces = (range: 40...128, step: 8)
 
     /// The glass size one press away, or `nil` at the end of the range. A
     /// size set before the stepper (330 ml) lands on the next multiple of
-    /// the step, so the sizes offered stay the same ten for everyone.
-    public static func glassSize(after current: Int, increasing: Bool) -> Int? {
-        let next = increasing
-            ? (current / glassStep + 1) * glassStep
-            : (current + glassStep - 1) / glassStep * glassStep - glassStep
-        let clamped = min(max(next, glassRange.lowerBound), glassRange.upperBound)
-        return clamped == current ? nil : clamped
+    /// the step, so the sizes offered stay the same ten for everyone. In
+    /// fluid ounces the presses land on whole ounces, stored as the
+    /// millilitres that read back as them.
+    public static func glassSize(after current: Int, increasing: Bool, units: UnitSystem = .current) -> Int? {
+        switch units.volume {
+        case .litres:
+            let next = stepped(current, by: glassStep, increasing: increasing)
+            let clamped = min(max(next, glassRange.lowerBound), glassRange.upperBound)
+            return clamped == current ? nil : clamped
+        case .fluidOunces:
+            let ounces = VolumeUnit.fluidOunces(millilitres: current)
+            let next = stepped(ounces, by: glassOunces.step, increasing: increasing)
+            let clamped = min(max(next, glassOunces.range.lowerBound), glassOunces.range.upperBound)
+            return clamped == ounces ? nil : VolumeUnit.millilitres(fluidOunces: clamped)
+        }
+    }
+
+    /// The next multiple of `step` above `value`, or the one below it.
+    private static func stepped(_ value: Int, by step: Int, increasing: Bool) -> Int {
+        increasing ? (value / step + 1) * step : (value + step - 1) / step * step - step
+    }
+
+    /// What the goal's slider moves: the goal as it is entered, millilitres
+    /// or whole fluid ounces, with its bounds and its step.
+    public struct GoalScale: Equatable, Sendable {
+        public let range: ClosedRange<Int>
+        public let step: Int
+        let volume: VolumeUnit
+
+        /// The stored millilitres as the slider's figure.
+        public func entered(millilitres: Int) -> Int {
+            let value = switch volume {
+            case .litres: millilitres
+            case .fluidOunces: VolumeUnit.fluidOunces(millilitres: millilitres)
+            }
+            return min(max(value, range.lowerBound), range.upperBound)
+        }
+
+        /// The millilitres to store for the slider's figure: they read back
+        /// as that figure.
+        public func millilitres(entered: Int) -> Int {
+            switch volume {
+            case .litres: entered
+            case .fluidOunces: VolumeUnit.millilitres(fluidOunces: entered)
+            }
+        }
+    }
+
+    /// The goal's scale in `units`.
+    public static func goalScale(units: UnitSystem = .current) -> GoalScale {
+        switch units.volume {
+        case .litres: GoalScale(range: goalRange, step: goalStep, volume: .litres)
+        case .fluidOunces: GoalScale(range: goalOunces.range, step: goalOunces.step, volume: .fluidOunces)
+        }
     }
 }
