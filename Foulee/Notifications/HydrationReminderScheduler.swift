@@ -9,6 +9,7 @@ import Foundation
 /// action); only the `UserPreferences` entry points stay on the main actor.
 nonisolated struct HydrationReminderScheduler {
     @Dependency(\.notifications) private var notifications
+    @Dependency(\.reminderQueue) private var reminderQueue
     @Dependency(\.date) private var date
 
     /// UserDefaults key holding the unix time of the last logged glass — used
@@ -70,12 +71,25 @@ nonisolated struct HydrationReminderScheduler {
         if preferences.hydrationEnabled, preferences.hydrationRemindersEnabled, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
+        // A failure is silent on purpose: Settings exposes the toggle to
+        // recover, and the next sync tries again.
         let now = date.now
-        do {
-            try await notifications.replaceHydrationReminders(Self.plan(for: preferences, now: now), now)
-        } catch {
-            // Silent on purpose: Settings exposes the toggle to recover.
-        }
+        await replace(at: now) { @MainActor in Self.plan(for: preferences, now: now) }
+    }
+
+    /// Replace the pending reminders with `plan`'s, in turn with every other
+    /// replacement and only when the plan, its day or the permission changed
+    /// (`ReminderQueue`). The plan is made once the replacement before it is
+    /// over: a glass logged meanwhile is in it.
+    private func replace(at now: Date, with plan: @escaping @Sendable () async -> HydrationReminderPlan) async {
+        let notifications = notifications
+        await reminderQueue.replace(.hydration, from: {
+            ReminderInputs(
+                authorization: await notifications.authorizationStatus(),
+                hydration: await plan(),
+                day: Calendar.current.startOfDay(for: now)
+            )
+        }, with: { try await notifications.replaceHydrationReminders($0.hydration, now) })
     }
 
     /// Record a glass drunk *now* and shift today's grid so the next reminder
@@ -107,16 +121,21 @@ nonisolated struct HydrationReminderScheduler {
         let enabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
             && defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
         guard enabled else { return }
-        let startRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int ?? 9 * 60
-        let endRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int ?? 21 * 60
-        let interval = defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int ?? 120
-        let plan = HydrationReminderPlan.make(
-            start: TimeOfDay(rawMinutes: startRaw),
-            end: TimeOfDay(rawMinutes: endRaw),
-            intervalMinutes: interval,
-            lastDrink: Self.lastDrinkToday(defaults: defaults, now: now),
-            now: TimeOfDay(date: now)
-        )
-        try? await notifications.replaceHydrationReminders(plan, now)
+        // `UserDefaults` is safe to read from any thread; it is only not
+        // declared so.
+        let stored = UncheckedSendableBox(defaults)
+        await replace(at: now) {
+            let defaults = stored.value
+            let startRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int ?? 9 * 60
+            let endRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int ?? 21 * 60
+            let interval = defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int ?? 120
+            return HydrationReminderPlan.make(
+                start: TimeOfDay(rawMinutes: startRaw),
+                end: TimeOfDay(rawMinutes: endRaw),
+                intervalMinutes: interval,
+                lastDrink: Self.lastDrinkToday(defaults: defaults, now: now),
+                now: TimeOfDay(date: now)
+            )
+        }
     }
 }

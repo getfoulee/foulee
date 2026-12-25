@@ -29,6 +29,12 @@ nonisolated final class WatchSyncReceiver: NSObject, WCSessionDelegate, @uncheck
     ) {
         // Pick up the latest context already queued at activation.
         store(session.receivedApplicationContext)
+        // This build keeps the route it holds when the iPhone's session
+        // comes without one: said once, in the context, so the iPhone stops
+        // sending the whole route with every figure (#1585).
+        if activationState == .activated {
+            try? session.updateApplicationContext([PhoneSessionKey.keepsRoute: true])
+        }
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {

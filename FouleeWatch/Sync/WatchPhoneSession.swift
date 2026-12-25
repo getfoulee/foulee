@@ -59,7 +59,8 @@ final class WatchPhoneSession {
         }
         if let current = self.snapshot, current.sentAt > snapshot.sentAt { return }
         if snapshot.isEnded, wasShown { endings += 1 }
-        self.snapshot = snapshot
+        // The iPhone leaves the route out while it has not grown.
+        self.snapshot = snapshot.keepingRoute(of: self.snapshot)
     }
 
     /// The session to show, if any: not ended, not gone stale, and not

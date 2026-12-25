@@ -17,13 +17,18 @@ nonisolated struct WatchLiveClient: Sendable {
     /// Whether a wrist listens right now (#1480): without one, the retold
     /// snapshot is not even built.
     var isListening: @Sendable () -> Bool = { true }
+    /// Whether that wrist keeps the route it holds when a snapshot comes
+    /// without one (`PhoneSessionKey.keepsRoute`). A watch build before it
+    /// does not, and is told the route every time.
+    var keepsRoute: @Sendable () -> Bool = { false }
 }
 
 nonisolated extension WatchLiveClient: DependencyKey {
     static let liveValue = WatchLiveClient(
         publish: { PhoneWatchSync.shared.publish(session: $0) },
         retell: { PhoneWatchSync.shared.send(session: $0) },
-        isListening: { PhoneWatchSync.isWristReachable }
+        isListening: { PhoneWatchSync.isWristReachable },
+        keepsRoute: { PhoneWatchSync.wristKeepsRoute }
     )
     static let previewValue = WatchLiveClient { _ in }
     static let testValue = previewValue

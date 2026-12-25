@@ -18,7 +18,7 @@ import Testing
 /// of today and yesterday on every pass, of an older day on a pass that reads
 /// the whole history (launch, a new day, the return from the background where
 /// Garmin Connect was opened, pull to refresh, a session changed; #1583).
-/// The HealthKit background wake (`refreshSnapshotMetrics`) only re-reads
+/// The HealthKit background wake (`HealthWakePass`) only re-reads
 /// today's counters and carries `snapshot.streak` forward, so a widget or a
 /// complication can show a pre-repair streak until the app next comes to the
 /// foreground — filed as issue #194, deliberately out of scope here.

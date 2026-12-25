@@ -15,6 +15,8 @@ struct ActiveSessionStoreWatchTests {
         now: LockedRef<Date>? = nil,
         retold: LockedRef<[SessionSnapshot]> = LockedRef([]),
         listening: Bool = true,
+        keepsRoute: Bool = false,
+        fixes: [Coordinate] = [],
         _ body: (ActiveSessionStore, LockedRef<[SessionSnapshot?]>) async throws -> Void
     ) async throws {
         let told = LockedRef<[SessionSnapshot?]>([])
@@ -27,8 +29,21 @@ struct ActiveSessionStoreWatchTests {
             $0.watchLive = WatchLiveClient(
                 publish: { told.set(told.value + [$0]) },
                 retell: { retold.set(retold.value + [$0]) },
-                isListening: { listening }
+                isListening: { listening },
+                keepsRoute: { keepsRoute }
             )
+            if !fixes.isEmpty {
+                $0.location = LocationClient(
+                    requestWhenInUse: { true },
+                    currentLocation: { nil },
+                    routeUpdates: {
+                        AsyncStream { continuation in
+                            for fix in fixes { continuation.yield(fix) }
+                            continuation.finish()
+                        }
+                    }
+                )
+            }
         } operation: {
             try await body(ActiveSessionStore(), told)
         }
@@ -102,6 +117,77 @@ struct ActiveSessionStoreWatchTests {
             #expect(retold.value.isEmpty)
             // A change of phase still goes to the context, for later.
             #expect(told.value.count == 1)
+        }
+    }
+
+    // MARK: - The route (#1585)
+
+    /// Two fixes about 110 m apart.
+    private var fixes: [Coordinate] {
+        [Coordinate(latitude: 48.860, longitude: 2.330), Coordinate(latitude: 48.861, longitude: 2.330)]
+    }
+
+    /// Retell once per interval, `count` times.
+    private func retell(
+        _ store: ActiveSessionStore,
+        _ count: Int,
+        every seconds: TimeInterval,
+        now: LockedRef<Date>
+    ) async {
+        for _ in 0..<count {
+            now.set(now.value.addingTimeInterval(seconds))
+            await store.tellWatchIfDue()
+        }
+    }
+
+    @Test("A wrist that keeps its route is told the figures every time, the route when it is due")
+    func routeWhenDue() async throws {
+        let now = LockedRef(frozen)
+        let retold = LockedRef<[SessionSnapshot]>([])
+        try await withStore(now: now, retold: retold, keepsRoute: true, fixes: fixes) { store, told in
+            store.start()
+            // Told at the start, before any fix.
+            #expect(told.value.first??.route.isDrawable == false)
+            await waitUntil { store.route.count == fixes.count }
+
+            await retell(store, 3, every: ActiveSessionStore.watchInterval, now: now)
+            #expect(retold.value.map(\.keepsRoute) == [false, true, true])
+            #expect(retold.value.first?.route.first?.coordinates == fixes)
+            #expect(retold.value.last?.route.isEmpty == true)
+
+            // Standing still, the route goes again after its refresh interval.
+            await retell(store, 1, every: RetoldRoute.refreshInterval, now: now)
+            #expect(retold.value.last?.keepsRoute == false)
+            #expect(retold.value.last?.route.first?.coordinates == fixes)
+        }
+    }
+
+    /// The watch build already on wrists replaces what it holds with each
+    /// message: one without a route would erase its map.
+    @Test("A wrist that does not keep its route is told it every time")
+    func routeEveryTimeForAnOlderWatch() async throws {
+        let now = LockedRef(frozen)
+        let retold = LockedRef<[SessionSnapshot]>([])
+        try await withStore(now: now, retold: retold, fixes: fixes) { store, _ in
+            store.start()
+            await waitUntil { store.route.count == fixes.count }
+            await retell(store, 3, every: ActiveSessionStore.watchInterval, now: now)
+            #expect(retold.value.count == 3)
+            #expect(retold.value.allSatisfy { !$0.keepsRoute && $0.route.first?.coordinates == fixes })
+        }
+    }
+
+    @Test("A change of phase carries the whole route, whatever the wrist keeps")
+    func phaseCarriesTheRoute() async throws {
+        let now = LockedRef(frozen)
+        try await withStore(now: now, keepsRoute: true, fixes: fixes) { store, told in
+            store.start()
+            await waitUntil { store.route.count == fixes.count }
+            await store.pause()
+            let paused = try #require(told.value.last.flatMap { $0 })
+            #expect(paused.phase == .paused)
+            #expect(!paused.keepsRoute)
+            #expect(paused.route.first?.coordinates == fixes)
         }
     }
 

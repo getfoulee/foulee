@@ -206,4 +206,52 @@ struct SessionSnapshotTests {
         #expect(object["isEnded"] as? Bool == (phase == .ended))
         #expect(object["isPaused"] as? Bool == (phase == .paused))
     }
+
+    // MARK: - A route left out (#1585)
+
+    private var route: [MirroredRoutePortion] {
+        [MirroredRoutePortion(activity: .running, coordinates: [
+            Coordinate(latitude: 48.85, longitude: 2.35), Coordinate(latitude: 48.86, longitude: 2.35)
+        ])]
+    }
+
+    @Test("A snapshot without its route keeps the one the reader holds")
+    func keepsTheRouteHeld() {
+        var held = snapshot()
+        held.route = route
+        var next = snapshot()
+        next.sentAt = base.addingTimeInterval(3)
+        next.steps = 2_500
+        next.keepsRoute = true
+
+        let kept = next.keepingRoute(of: held)
+        #expect(kept.route == route)
+        #expect(kept.steps == 2_500)
+        #expect(!kept.keepsRoute)
+        // Nothing held: no route, rather than one from nowhere.
+        #expect(next.keepingRoute(of: nil).route.isEmpty)
+    }
+
+    @Test("A snapshot with its route replaces the one held, an empty one included")
+    func replacesTheRouteHeld() {
+        var held = snapshot()
+        held.route = route
+        let ended = snapshot(isEnded: true)
+        #expect(ended.keepingRoute(of: held).route.isEmpty)
+    }
+
+    /// The watch build already on wrists reads this format: the key appears
+    /// only on a snapshot sent to a watch that said it keeps its route.
+    @Test("The mark travels, and is absent from every other snapshot")
+    func keepsRouteOnTheWire() throws {
+        var marked = snapshot()
+        marked.keepsRoute = true
+        let data = try JSONEncoder().encode(marked)
+        #expect(try JSONDecoder().decode(SessionSnapshot.self, from: data).keepsRoute)
+
+        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot())) as? [String: Any]
+        let plain = try #require(object)
+        #expect(plain["keepsRoute"] == nil)
+        #expect(plain["route"] != nil)
+    }
 }

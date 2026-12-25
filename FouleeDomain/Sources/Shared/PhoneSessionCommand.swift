@@ -17,4 +17,9 @@ nonisolated public enum PhoneSessionKey {
     public static let command = "phoneSessionCommand"
     /// Reply to a command: whether the phone carried it out.
     public static let done = "done"
+    /// The wrist's application context: `true` from a watch that keeps the
+    /// route it holds when a snapshot comes without one
+    /// (`SessionSnapshot.keepsRoute`). A build before it says nothing, and
+    /// is sent the route every time.
+    public static let keepsRoute = "phoneSessionKeepsRoute"
 }

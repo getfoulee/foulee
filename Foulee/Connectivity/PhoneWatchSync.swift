@@ -141,6 +141,13 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
         WCSession.isSupported() && WCSession.default.isReachable
     }
 
+    /// Whether the watch said, in its own context, that it keeps the route
+    /// it holds (`PhoneSessionKey.keepsRoute`).
+    static var wristKeepsRoute: Bool {
+        WCSession.isSupported()
+            && WCSession.default.receivedApplicationContext[PhoneSessionKey.keepsRoute] as? Bool == true
+    }
+
     private func update(_ change: @Sendable (inout Context) -> Void) {
         #if DEBUG
         guard !Self.isMuted else { return }

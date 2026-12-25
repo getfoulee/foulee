@@ -17,7 +17,7 @@ or on the same network:
 1. Select the device in the sidebar and click **Start**.
 2. In the search field, type `subsystem:com.eno33.foulee category:background`.
 3. **Action → Include Info Messages** to also see the « prochain réveil
-   demandé » and « observateurs Santé enregistrés » lines.
+   demandé » and « observateur … enregistré » lines.
 
 **Terminal**, for a simulator or a Mac connected to the device:
 
@@ -34,11 +34,14 @@ stream is open.
 
 | Line | Where | Meaning |
 |------|-------|---------|
-| `observateurs Santé enregistrés` | iPhone | The three observers (steps, water, workouts) are registered. Once per process. |
+| `observateur <type> enregistré` | iPhone | The observer of that type (steps, water, workouts) is registered. Once per process and per type, and only once the Santé authorisation was asked for it: on a first install, after the onboarding's Santé sheet. |
+| `état de l'autorisation Santé : …` | iPhone | Santé could not say whether the authorisation was asked. The observer is left for the next call. |
 | `observateur <type> : réveil` | iPhone | Health woke the app for that type. |
-| `observateur <type> : terminé en N s` | iPhone | The wake is done. Comes after every `réveil`. In the background, the widget snapshot was rewritten, and that wake's widgets reloaded (water: the water widget; steps or workouts: the counters and the streak), only if the snapshot changed. In the foreground the home does that work, so the observer leaves the snapshot alone. |
+| `passage Santé (<wakes>) : terminé en N s` | iPhone | One pass served the wakes named (`pas`, `eau`, `séances`, `rafraîchissement`, `Garmin`): those that arrive together, or while a pass runs, share one. In the background, the counters those wakes can move were read, the widget snapshot rewritten, and the widgets that draw what changed reloaded (the water widget, the counters, the streak), only if the snapshot changed. In the foreground the home does that work, so the observers leave the snapshot alone. |
+| `passage Santé (<wakes>) : temps écoulé, abandonné` | iPhone | The pass took more than 15 s: it was cancelled and wrote nothing more. The next wake reads again. |
+| `observateur <type> : terminé en N s` | iPhone | The pass that served this wake is over, and Santé has its completion handler back. Comes after every `réveil`. |
 | `verre non inscrit : …` | iPhone | Santé refused a glass; the reason follows (a locked device, a HealthKit error). |
-| `observateur <type> : livraison refusée : …` | iPhone | `enableBackgroundDelivery` failed. Usually means Health access is denied. That type will never wake the app. |
+| `observateur <type> : livraison refusée : …` | iPhone | `enableBackgroundDelivery` failed. The observer still runs while the app does, and the delivery is asked for again the next time the home appears. |
 | `observateur <type> : erreur : …` | iPhone | The observer fired with an error. Nothing was refreshed. |
 | `rafraîchissement : réveil` | iPhone | The app-refresh task started. |
 | `rafraîchissement : succès en N s` | iPhone | The task finished in time. |
@@ -70,8 +73,10 @@ The type is HealthKit's identifier: `HKQuantityTypeIdentifierStepCount`,
 - **App-refresh task**: a few times a day at best, never sooner than two hours
   after the previous request. iOS learns from how often the app is opened.
   None at all on a phone where Foulée is rarely used is normal, not a bug.
-- **Duration**: a wake normally takes well under a second. Several seconds
+- **Duration**: a pass normally takes well under a second. Several seconds
   points at a slow Health read, usually the streak recompute after a workout.
+  A wake that arrives during a pass waits for the next one, so its `terminé`
+  line counts both.
 
 ## What a missing line tells you
 
@@ -84,7 +89,7 @@ The type is HealthKit's identifier: `HKQuantityTypeIdentifierStepCount`,
 - **A `réveil` without a matching `terminé`**: the process was killed during
   the wake. If this repeats, the wake is too slow for its budget.
 - **`rafraîchissement : échec` often**: the task runs out of time. The
-  Health reads in `refreshWidgetSnapshotFromHealth()` are the place to look.
+  Health reads of the pass (`HealthWakePass`) are the place to look.
 
 ## The other measurements
 

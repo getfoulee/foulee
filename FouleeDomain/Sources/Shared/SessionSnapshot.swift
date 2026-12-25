@@ -47,6 +47,13 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
     /// The outing's route so far, cut by portion and thinned (#334). Empty
     /// when there is no fix, and from a device that sends no route.
     public var route: [MirroredRoutePortion]
+    /// The route is left out of this snapshot because the reader already
+    /// holds it (#1585): the reader keeps the one it has
+    /// (`keepingRoute(of:)`). Only ever set for a reader that said it does
+    /// so, `PhoneSessionKey.keepsRoute`: a build before it would read « no
+    /// route ». Still a complete state as far as the figures go, and the
+    /// route itself is always sent whole.
+    public var keepsRoute = false
 
     public init(
         sentAt: Date,
@@ -74,6 +81,16 @@ nonisolated public struct SessionSnapshot: Equatable, Sendable {
         self.climbMeters = climbMeters
         self.descentMeters = descentMeters
         self.route = route
+    }
+
+    /// This snapshot as the reader holds it after `previous`: with
+    /// `previous`'s route when this one left its own out.
+    public func keepingRoute(of previous: SessionSnapshot?) -> SessionSnapshot {
+        guard keepsRoute else { return self }
+        var kept = self
+        kept.route = previous?.route ?? []
+        kept.keepsRoute = false
+        return kept
     }
 
     public var isEnded: Bool { phase == .ended }
@@ -143,6 +160,7 @@ nonisolated extension SessionSnapshot: Codable {
     private enum CodingKeys: String, CodingKey {
         case sentAt, outingStartedAt, elapsed, activity, phase, isEnded, isPaused
         case steps, distanceMeters, activeCalories, heartRate, heartRateZone, climbMeters, descentMeters, route
+        case keepsRoute
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -162,6 +180,9 @@ nonisolated extension SessionSnapshot: Codable {
         try container.encode(climbMeters, forKey: .climbMeters)
         try container.encode(descentMeters, forKey: .descentMeters)
         try container.encode(route, forKey: .route)
+        // Written only when set: every other snapshot keeps the format a
+        // build before #1585 wrote.
+        if keepsRoute { try container.encode(true, forKey: .keepsRoute) }
     }
 
     /// Tolerant by hand: an unknown sport reads as a walk (the synthesised
@@ -199,5 +220,6 @@ nonisolated extension SessionSnapshot: Codable {
         climbMeters = try container.decodeIfPresent(Double.self, forKey: .climbMeters) ?? 0
         descentMeters = try container.decodeIfPresent(Double.self, forKey: .descentMeters) ?? 0
         route = (try? container.decodeIfPresent([MirroredRoutePortion].self, forKey: .route)) ?? []
+        keepsRoute = (try? container.decodeIfPresent(Bool.self, forKey: .keepsRoute)) ?? false
     }
 }

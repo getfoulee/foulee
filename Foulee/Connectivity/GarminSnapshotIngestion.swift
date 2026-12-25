@@ -1,6 +1,5 @@
 import FouleeDomain
 import Foundation
-import WidgetKit
 
 /// The app's side of the Connect IQ stream (issue #189): what happens to a
 /// snapshot once `GarminConnectIQClient` has decoded it. The BLE plumbing stays
@@ -132,32 +131,31 @@ nonisolated enum GarminSnapshotIngestion {
     ///
     /// This channel writes no HealthKit sample — that is the whole point — so
     /// no observer fires and nothing else would ever refresh the widgets here.
-    /// The reload is therefore explicit, but targeted (`reloadTimelines(ofKind:)`
-    /// over the counter widgets, not `reloadAllTimelines`) and rationed
-    /// (`shouldReloadWidgets`).
+    /// The reload is therefore explicit, but targeted (the counter widgets,
+    /// `kindsToReload`) and rationed (`shouldReloadWidgets`).
     ///
-    /// The rebuild goes through the ordinary HealthKit path, which folds the
-    /// overlay onto the legs HealthKit answered and keeps the stored value for
-    /// the ones it refused. A locked phone therefore defers the freshness gain
-    /// to the next successful read rather than publishing a Garmin total on
-    /// top of counters nobody could measure.
+    /// The rebuild goes through the ordinary Santé pass (`HealthWakePass`),
+    /// which folds the overlay onto the legs HealthKit answered and keeps the
+    /// stored value for the ones it refused. A locked phone therefore defers
+    /// the freshness gain to the next successful read rather than publishing a
+    /// Garmin total on top of counters nobody could measure.
     private static func publish() async {
-        let before = SharedStore.read()
-        await refreshWidgetSnapshotFromHealth()
-        let after = SharedStore.read()
-        let now = Date.now
+        await HealthWakes.wake(.garmin)
+    }
+
+    /// The widgets a pass woken by the watch alone reloads: the counters'
+    /// when they moved and the ration allows, none otherwise.
+    static func kindsToReload(countersMoved: Bool, now: Date, defaults: UserDefaults) -> [String] {
         guard shouldReloadWidgets(
-            countersMoved: WidgetSnapshot.countersMoved(from: before, to: after),
-            lastReloadAt: lastReloadAt(now: now),
+            countersMoved: countersMoved,
+            lastReloadAt: lastReloadAt(defaults: defaults, now: now),
             now: now
         ) else {
             FouleeLog.background.notice("Garmin : instantané reçu, widgets non rechargés")
-            return
+            return []
         }
         FouleeLog.background.notice("Garmin : instantané reçu, widgets rechargés")
-        markReloaded(at: now)
-        for kind in WidgetKind.counters {
-            WidgetCenter.shared.reloadTimelines(ofKind: kind)
-        }
+        markReloaded(at: now, defaults: defaults)
+        return WidgetKind.counters
     }
 }

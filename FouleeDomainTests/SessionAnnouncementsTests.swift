@@ -132,4 +132,24 @@ struct SessionAnnouncementsTests {
         #expect(decoded.entries.first?.angle == .trend)
         #expect(decoded.since == at(0))
     }
+
+    /// Asked of the last two days before the six months of the comparisons
+    /// are read (#1585).
+    @Test("Whether there is an outing to announce is told without touching the register")
+    func hasNews() {
+        var register = register
+        let walk = workout(from: 10, lasting: 40)
+        let untouched = register
+        #expect(register.hasNews(in: [walk], now: at(55)))
+        #expect(register == untouched)
+        #expect(!register.hasNews(in: [], now: at(55)))
+
+        // Still pending: a later leg would replace it.
+        _ = register.announce([walk], now: at(55))
+        #expect(register.hasNews(in: [walk], now: at(55.5)))
+        // Gone: the outing is done with.
+        #expect(!register.hasNews(in: [walk], now: at(57)))
+        // Too old to be news.
+        #expect(!self.register.hasNews(in: [walk], now: at(50 + 7 * 60)))
+    }
 }

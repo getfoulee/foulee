@@ -8,6 +8,7 @@ import Foundation
 /// `static` so they can be unit-tested without spinning up the client.
 struct OutingReminderScheduler {
     @Dependency(\.notifications) private var notifications
+    @Dependency(\.reminderQueue) private var reminderQueue
     @Dependency(\.date) private var date
 
     /// Minutes before `walkWindowStart` the reminder fires.
@@ -102,9 +103,10 @@ struct OutingReminderScheduler {
     }
 
     /// Push the current preferences' implied schedule to iOS. Safe to call
-    /// repeatedly — the client replaces the previous Foulée requests.
-    /// Single error boundary: a denied authorization (or any scheduling
-    /// hiccup) is absorbed here; the Settings screen exposes the toggle
+    /// repeatedly: the requests are replaced only when the schedule or the
+    /// permission changed since they were last (`ReminderQueue`).
+    /// A denied authorization (or any scheduling hiccup) is absorbed, and
+    /// tried again at the next sync; the Settings screen exposes the toggle
     /// the user would actually use to recover.
     ///
     /// `goalReachedToday` comes from `TodayStore` when it knows; else the
@@ -116,16 +118,15 @@ struct OutingReminderScheduler {
         if preferences.notificationsEnabled, NotificationPromptGate.isOpen(preferences.defaults) {
             _ = try? await notifications.requestAuthorization()
         }
-        let now = date.now
-        let reached = goalReachedToday
-            ?? Self.goalReached(in: SharedStore.read(), goal: preferences.minutesGoal, now: now)
-        let reminders = Self.reminders(for: preferences, goalReachedToday: reached, now: now)
-        do {
-            try await notifications.replaceOutingReminders(reminders)
-        } catch {
-            // Intentionally silent: there is no UX surface for a scheduling
-            // failure at the moment the app launches.
-        }
+        let (notifications, now) = (notifications, date.now)
+        await reminderQueue.replace(.outing, from: { @MainActor in
+            let reached = goalReachedToday
+                ?? Self.goalReached(in: SharedStore.read(), goal: preferences.minutesGoal, now: now)
+            return ReminderInputs(
+                authorization: await notifications.authorizationStatus(),
+                outing: Self.reminders(for: preferences, goalReachedToday: reached, now: now)
+            )
+        }, with: { try await notifications.replaceOutingReminders($0.outing) })
     }
 
     /// Add a one-shot reminder in `interval` seconds (bell-menu "Plus tard"
@@ -172,6 +173,7 @@ nonisolated enum EveningReminderSkip {
 
     static func run(minutes: Int, now: Date, defaults: UserDefaults) async {
         @Dependency(\.notifications) var notifications
+        @Dependency(\.reminderQueue) var reminderQueue
         let stamp = defaults.double(forKey: skippedDayKey)
         if stamp > 0, Calendar.current.isDate(Date(timeIntervalSince1970: stamp), inSameDayAs: now) { return }
         let preferences = BackgroundStreakRefresh.preferences(defaults: defaults)
@@ -183,9 +185,12 @@ nonisolated enum EveningReminderSkip {
             now: now
         )
         guard let weekday = moved.first?.weekday else { return }
+        // In turn with the foreground's sync, which replaces the whole set.
         // Marked only once the requests are in: a refused add is retried on
         // the next wake.
-        guard (try? await notifications.replaceOutingRemindersOfWeekday(weekday, moved)) != nil else { return }
+        guard await reminderQueue.change(.outing, with: {
+            try await notifications.replaceOutingRemindersOfWeekday(weekday, moved)
+        }) else { return }
         defaults.set(now.timeIntervalSince1970, forKey: skippedDayKey)
     }
 }

@@ -4,7 +4,6 @@ import Dependencies
 import FouleeDomain
 import FouleeLiveActivityModel
 import SwiftUI
-import WidgetKit
 
 @main
 struct FouleeApp: App {
@@ -91,12 +90,10 @@ struct FouleeApp: App {
             FouleeLog.background.notice("rafraîchissement : réveil")
             scheduleAppRefresh() // chain the next wake
             let start = Date.now
-            let work = Task {
-                // An identical snapshot reloads nothing (#1477).
-                if await refreshWidgetSnapshotFromHealth() {
-                    WidgetCenter.shared.reloadAllTimelines()
-                }
-            }
+            // The pass reloads the widgets whose figures changed, and
+            // none for an identical snapshot (#1477). Cancelled, the wait
+            // ends at once and the pass is left to its own deadline.
+            let work = Task { await HealthWakes.wake(.refresh) }
             // Set the handler before awaiting the result, and complete the
             // task on every path — including expiration — so iOS doesn't
             // penalise future background grants for an un-completed task.
