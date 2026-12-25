@@ -159,12 +159,16 @@ struct WatchActivityChoiceButton: View {
 
     var body: some View {
         Button(action: select) {
-            Label(activity.label, systemImage: activity.icon)
-                .font(.headline)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 6) {
+                Label(activity.label, systemImage: activity.icon)
+                    .font(.headline)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                if activity.sport.isBeta { BetaBadge() }
+            }
+            .frame(maxWidth: .infinity)
         }
+        .accessibilityLabel(activity.sport.isBeta ? BetaMark.spoken(activity.label) : activity.label)
         .buttonStyle(.borderedProminent)
         // The current sport in the accent colour, the others in grey: the
         // same tap starts any of them.

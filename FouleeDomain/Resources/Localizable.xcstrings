@@ -215,6 +215,16 @@
         }
       }
     },
+    "%@, bêta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, beta"
+          }
+        }
+      }
+    },
     "%@, contre %@ en moyenne ces 6 derniers mois." : {
       "localizations" : {
         "en" : {
@@ -577,6 +587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop the session to keep what was measured."
+          }
+        }
+      }
+    },
+    "Bêta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
           }
         }
       }
