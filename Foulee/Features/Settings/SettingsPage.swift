@@ -104,7 +104,7 @@ struct SettingsPageView: View {
                 .padding(.bottom, 40)
             }
         }
-        // No background: the stack sits on the sheet's `SheetBackground`,
+        // No background: the stack sits on the sheet's `Wallpaper`,
         // as the Bilan's pushed detail does.
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)

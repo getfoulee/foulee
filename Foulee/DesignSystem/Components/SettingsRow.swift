@@ -15,12 +15,7 @@ struct SettingsRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
-                .scaledSystemFont(size: 16, weight: .semibold)
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(tint.gradient, in: RoundedRectangle(cornerRadius: FouleeRadius.icon, style: .continuous))
-                .accessibilityHidden(true)
+            IconSquare(systemImage: icon, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(FouleeFont.headline)

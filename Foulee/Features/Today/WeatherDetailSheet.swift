@@ -14,7 +14,7 @@ struct WeatherDetailSheet: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SheetBackground()
+            Wallpaper()
             content
             SheetCloseButton(action: onClose)
         }

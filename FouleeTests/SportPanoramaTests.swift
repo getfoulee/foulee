@@ -1,3 +1,4 @@
+import FouleeDesignSystem
 import FouleeDomain
 import SwiftUI
 import Testing
@@ -17,6 +18,11 @@ struct SportPanoramaTests {
     @Test("The asset is named after the sport's raw value")
     func assetName() {
         #expect(SportID.trailRunning.panoramaAssetName == "FouleeSport_trailRunning")
+    }
+
+    @Test("The panorama has a card's corners")
+    func cornersAreACards() {
+        #expect(SportPanorama<EmptyView>.cornerRadius == FouleeRadius.card)
     }
 
     @Test("A missing illustration falls back to the sport's tint and glyph")

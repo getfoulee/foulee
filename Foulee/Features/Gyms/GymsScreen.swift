@@ -82,12 +82,7 @@ private struct GymRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: FouleeIcon.gym)
-                .scaledSystemFont(size: 16, weight: .semibold)
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(ActivityPalette.training.gradient, in: RoundedRectangle(cornerRadius: FouleeRadius.icon, style: .continuous))
-                .accessibilityHidden(true)
+            IconSquare(systemImage: FouleeIcon.gym, tint: ActivityPalette.training)
             VStack(alignment: .leading, spacing: 2) {
                 Text(gym.name)
                     .font(FouleeFont.headline)

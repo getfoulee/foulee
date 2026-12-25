@@ -1,8 +1,8 @@
 import FouleeDesignSystem
 import SwiftUI
 
-/// A share of a whole as a filled capsule on a grey track: the streak toward
-/// its record (#445), a heart-rate zone's part of a session (#1056). The
+/// A share of a whole as a filled capsule on a grey track: a heart-rate
+/// zone's part of a session (#1056), the days the water goal was kept. The
 /// figure beside it says the same thing to VoiceOver, so the capsule is
 /// hidden from it.
 struct ProgressCapsule<Fill: ShapeStyle>: View {

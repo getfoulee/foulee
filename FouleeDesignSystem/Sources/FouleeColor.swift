@@ -40,8 +40,9 @@ public enum FouleeColor {
     // nothing changes colour: a gesture keeps its tint on every screen.
     /// The streak's flame, and a reminder that cannot fire.
     public static let flame = Color.orange
-    /// A small warning on the wrist, and a failed glass on the iPhone.
-    public static let attention = Color.orange
+    /// A small warning on the wrist, and a failed glass on the iPhone: the
+    /// flame's orange.
+    public static let attention = flame
     /// Stopping, and an error said in words.
     public static let stop = Color.red
     /// Resuming a paused session.
@@ -52,8 +53,8 @@ public enum FouleeColor {
     #else
     public static let pausing = soleil
     #endif
-    /// Moving on: the next step, the map.
-    public static let onward = Color(hex: 0x0A84FF)
+    /// Moving on: the next step, the map. The distance's blue.
+    public static let onward = ReadablePalette.brightBlue
     /// Under white text laid over a sport's illustration (#1412): the dark
     /// end of `SportPanorama`'s gradient. One token so it follows the palette.
     public static let panoramaShade = Color(hex: 0x1A0E2E)

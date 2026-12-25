@@ -299,14 +299,14 @@ private extension TodayScreen {
             OutingDetailScreen(request: request) { router.close() }
         case .settings:
             SettingsScreen(preferences: preferences) { router.close() }
-                .presentationBackground { SheetBackground() }
+                .presentationBackground { Wallpaper() }
         case .hydration:
             HydrationScreen(preferences: preferences, store: hydration) { router.close() }
         case .garminStart:
             GarminStartSheet(watchName: store.garminName ?? "") { router.close() }
         case .whatsNew(let release):
             WhatsNewSheet(release: release) { router.close() }
-                .presentationBackground { SheetBackground() }
+                .presentationBackground { Wallpaper() }
                 .onAppear { WhatsNewStore.shared.markSeen() }
         }
     }

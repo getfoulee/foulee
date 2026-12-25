@@ -77,7 +77,7 @@ struct OutingDetailScreen: View {
                 if outing == nil { SheetCloseButton(action: onClose) }
             }
         }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
         .task(id: retries) { await find() }
     }
 

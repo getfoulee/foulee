@@ -37,7 +37,8 @@ struct DegradedBanner: View {
 }
 
 /// The button that opens where a degraded state is fixed, alone for a screen
-/// that already says what is missing, such as an empty chart.
+/// that already says what is missing, such as an empty chart. A line of text
+/// 16 pt high, touched over 44 pt.
 struct RemedyButton: View {
     let remedy: DegradedState.Remedy
 
@@ -50,6 +51,7 @@ struct RemedyButton: View {
             Text(verbatim: remedy.title)
                 .font(FouleeFont.caption.weight(.semibold))
                 .foregroundStyle(FouleeColor.accentMid)
+                .touchTarget(drawn: 16)
         }
         .buttonStyle(.pressable)
     }

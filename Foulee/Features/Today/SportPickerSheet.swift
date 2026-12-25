@@ -50,7 +50,7 @@ struct SportPickerSheet: View {
         .task {
             if canStartOnWatch, routines == nil { routines = RoutineStore() }
         }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
         .presentationDetents([.medium, .large])
     }
 

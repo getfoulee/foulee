@@ -76,7 +76,7 @@ struct SessionShareImage: View {
         }
         .padding(format.isStory ? 28 : 24)
         .frame(width: format.size.width, height: format.size.height, alignment: .topLeading)
-        .background(SheetBackground())
+        .background(Wallpaper())
     }
 
     /// The route, or the sport's glyph for a session without one.

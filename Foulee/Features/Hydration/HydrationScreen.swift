@@ -87,7 +87,7 @@ struct HydrationScreen: View {
             SettingsScreen(preferences: preferences, opening: .hydration) { isShowingSettings = false }
                 .preferredColorScheme(colorScheme)
         }
-        .presentationBackground { SheetBackground() }
+        .presentationBackground { Wallpaper() }
         .sensoryFeedback(.increase, trigger: store.intakeML)
         // Any change to the day's water, a glass here, one from the watch or an
         // undone one, redraws the timeline and today's ring. So does a goal

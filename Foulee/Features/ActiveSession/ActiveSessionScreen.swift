@@ -61,7 +61,7 @@ struct ActiveSessionScreen: View {
 
     var body: some View {
         ZStack {
-            SheetBackground()
+            Wallpaper()
             content
         }
         // Restarted by « Continuer » under the position's notice; cancelled

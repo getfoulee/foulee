@@ -64,5 +64,5 @@ struct WhatsNewSheet: View {
 
 #Preview {
     WhatsNewSheet(release: WhatsNewStore.bundled().first ?? WhatsNewRelease(version: "1.59", items: [])) {}
-        .background(SheetBackground())
+        .background(Wallpaper())
 }

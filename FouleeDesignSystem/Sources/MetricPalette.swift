@@ -12,7 +12,7 @@ import SwiftUI
 nonisolated public enum MetricPalette {
     public static let steps = FouleeColor.accentMid
     public static let minutes = FouleeColor.minutes
-    public static let distance = Color(.sRGB, red: 10 / 255, green: 132 / 255, blue: 255 / 255)
+    public static let distance = ReadablePalette.brightBlue
     public static let calories = ReadablePalette.orange
     public static let heartRate = Color(.sRGB, red: 255 / 255, green: 69 / 255, blue: 58 / 255)
 }

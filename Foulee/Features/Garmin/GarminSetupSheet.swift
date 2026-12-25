@@ -33,7 +33,7 @@ struct GarminSetupSheet: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SheetBackground()
+            Wallpaper()
             ScrollView {
                 FouleeGlassGroup {
                     VStack(alignment: .leading, spacing: 16) {
