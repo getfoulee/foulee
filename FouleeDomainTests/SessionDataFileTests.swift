@@ -14,17 +14,24 @@ struct SessionDataFileTests {
     }
 
     private struct Full: Error {}
+    private struct Locked: Error {}
 
     /// Counts the files written, and fails when told to.
     private final class Disk: @unchecked Sendable {
         var writes = 0
         var failsWrites = false
+        /// A file that is there and cannot be read, as before the first
+        /// unlock.
+        var failsReads = false
         /// What a file that exists reads as, in place of its content.
         var readsBack: Data?
 
         var access: FileAccess {
             FileAccess(
-                read: { [self] in FileAccess.protected.read($0).map { readsBack ?? $0 } },
+                read: { [self] in
+                    if failsReads { throw Locked() }
+                    return try FileAccess.protected.read($0).map { readsBack ?? $0 }
+                },
                 write: { [self] data, url in
                     if failsWrites { throw Full() }
                     writes += 1
@@ -157,12 +164,12 @@ struct SessionDataFileTests {
     @Test("With nothing stored, nothing is moved and the first write makes the file")
     func nothingToMove() throws {
         defer { forget() }
-        #expect(file.value() == nil)
+        #expect(try file.value() == nil)
         #expect(disk.writes == 0)
 
         let kept = [detail(reps: 8)]
         file.write(kept)
-        #expect(file.value() == kept)
+        #expect(try file.value() == kept)
         #expect(written != nil)
         #expect(store.values.isEmpty)
     }
@@ -173,7 +180,7 @@ struct SessionDataFileTests {
         store.values[Self.key] = Self.sessionDetails
 
         let stored = try JSONStorage.decode([SessionDetail].self, from: Self.sessionDetails)
-        #expect(file.value() == stored)
+        #expect(try file.value() == stored)
         #expect(written == Self.sessionDetails)
         #expect(store.values[Self.key] == nil)
         #expect(file.isSettled)
@@ -183,11 +190,11 @@ struct SessionDataFileTests {
     func movesOnce() throws {
         defer { forget() }
         store.values[Self.key] = Self.sessionDetails
-        _ = file.value()
+        _ = try file.value()
         let writes = disk.writes
 
-        #expect(file.data() == Self.sessionDetails)
-        #expect(file.data() == Self.sessionDetails)
+        #expect(try file.data() == Self.sessionDetails)
+        #expect(try file.data() == Self.sessionDetails)
         #expect(disk.writes == writes)
     }
 
@@ -197,7 +204,7 @@ struct SessionDataFileTests {
         store.values[Self.key] = Self.sessionDetails
         try FileProtection.write(Self.sessionDetails, to: directory.appending(path: "session-details.json"))
 
-        #expect(file.data() == Self.sessionDetails)
+        #expect(try file.data() == Self.sessionDetails)
         #expect(store.values[Self.key] == nil)
         #expect(written == Self.sessionDetails)
     }
@@ -208,18 +215,18 @@ struct SessionDataFileTests {
         store.values[Self.key] = Self.sessionDetails
         disk.failsWrites = true
 
-        #expect(file.data() == Self.sessionDetails)
+        #expect(try file.data() == Self.sessionDetails)
         #expect(store.values[Self.key] as? Data == Self.sessionDetails)
         #expect(written == nil)
         #expect(!file.isSettled)
 
         let kept = [detail(reps: 8)]
         file.write(kept)
-        #expect(file.value() == kept)
+        #expect(try file.value() == kept)
         #expect(written == nil)
 
         disk.failsWrites = false
-        #expect(file.value() == kept)
+        #expect(try file.value() == kept)
         #expect(store.values[Self.key] == nil)
         #expect(written != nil)
     }
@@ -230,12 +237,12 @@ struct SessionDataFileTests {
         store.values[Self.key] = Self.sessionDetails
         disk.readsBack = Data("[]".utf8)
 
-        _ = file.data()
+        _ = try file.data()
         #expect(store.values[Self.key] as? Data == Self.sessionDetails)
         disk.readsBack = nil
         #expect(written == nil)
 
-        #expect(file.data() == Self.sessionDetails)
+        #expect(try file.data() == Self.sessionDetails)
         #expect(store.values[Self.key] == nil)
     }
 
@@ -245,8 +252,8 @@ struct SessionDataFileTests {
         let unreadable = Data(#"[{"from":"a later version"}]"#.utf8)
         store.values[Self.key] = unreadable
 
-        #expect(file.value() == nil)
-        #expect(file.data() == unreadable)
+        #expect(try file.value() == nil)
+        #expect(try file.data() == unreadable)
         #expect(store.values[Self.key] as? Data == unreadable)
         #expect(written == nil)
         #expect(disk.writes == 0)
@@ -256,12 +263,12 @@ struct SessionDataFileTests {
     func staleKeyLoses() throws {
         defer { forget() }
         store.values[Self.key] = Self.sessionDetails
-        _ = file.value()
+        _ = try file.value()
         let newer = [detail(reps: 12)]
         file.write(newer)
 
         store.values[Self.key] = Self.sessionDetails
-        #expect(file.value() == newer)
+        #expect(try file.value() == newer)
         #expect(store.values[Self.key] == nil)
     }
 
@@ -269,7 +276,7 @@ struct SessionDataFileTests {
     func olderVersionWroteTheKey() throws {
         defer { forget() }
         store.values[Self.key] = Self.sessionDetails
-        _ = file.value()
+        _ = try file.value()
         let outing = UUID()
         let onlyInFile = detail(reps: 6)
         file.write([detail(reps: 8, outing: outing), onlyInFile])
@@ -278,7 +285,7 @@ struct SessionDataFileTests {
         let olderKey = try JSONEncoder().encode([fromOlderVersion])
         store.values[Self.key] = olderKey
 
-        let details = try #require(file.value())
+        let details = try #require(try file.value())
         #expect(details.count == 2)
         #expect(details.contains(fromOlderVersion))
         #expect(details.contains(onlyInFile))
@@ -287,6 +294,49 @@ struct SessionDataFileTests {
         // And that key, once moved, is not taken for a newer one again.
         store.values[Self.key] = olderKey
         file.write([onlyInFile])
-        #expect(file.value() == [onlyInFile])
+        #expect(try file.value() == [onlyInFile])
+    }
+}
+
+// MARK: - A file that cannot be read (#1705)
+
+extension SessionDataFileTests {
+    @Test("A file that cannot be read is not an absent one: the read throws rather than answer nothing")
+    func unreadableFileThrows() throws {
+        defer { forget() }
+        let kept = [detail(reps: 8)]
+        file.write(kept)
+
+        disk.failsReads = true
+        #expect(throws: Locked.self) { try file.data() }
+        #expect(throws: Locked.self) { try file.value() }
+
+        disk.failsReads = false
+        #expect(try file.value() == kept)
+    }
+
+    @Test("While the file cannot be read, an old key is neither moved nor written, and the file keeps its details")
+    func unreadableFileStopsTheMove() throws {
+        defer { forget() }
+        let onlyInFile = detail(reps: 6)
+        file.write([onlyInFile])
+        let fromOlderVersion = detail(reps: 10)
+        let olderKey = try JSONEncoder().encode([fromOlderVersion])
+        store.values[Self.key] = olderKey
+        let before = try #require(written)
+        let writes = disk.writes
+
+        disk.failsReads = true
+        #expect(throws: Locked.self) { try file.data() }
+        file.write([detail(reps: 1)])
+        #expect(store.values[Self.key] as? Data == olderKey)
+        #expect(written == before)
+        #expect(disk.writes == writes)
+
+        disk.failsReads = false
+        let details = try #require(try file.value())
+        #expect(details.count == 2)
+        #expect(details.contains(fromOlderVersion))
+        #expect(details.contains(onlyInFile))
     }
 }

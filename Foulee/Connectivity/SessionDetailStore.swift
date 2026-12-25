@@ -19,6 +19,10 @@ import os
 /// decoded each time made scrolling stutter. Only this store writes the
 /// file, so the list kept stands until the next write; while the old key is
 /// still there, the bytes compared tell a list written since.
+///
+/// A file that is there and cannot be read is not an empty list (#1705):
+/// nothing is kept from that read and nothing is written after it, and the
+/// next read tries the file again.
 nonisolated enum SessionDetailStore {
     private static let key = "watch.sessionDetails"
     /// A copy of a list under the old key that would not decode (#1011),
@@ -84,7 +88,7 @@ nonisolated enum SessionDetailStore {
                 file.write(changed)
                 kept = nil
             case .failure(let error):
-                if !file.isSettled, storage.legacy.object(forKey: unreadableKey) == nil {
+                if error is DecodingError, !file.isSettled, storage.legacy.object(forKey: unreadableKey) == nil {
                     storage.legacy.set(storage.legacy.object(forKey: key), forKey: unreadableKey)
                 }
                 FouleeLog.session.error(
@@ -101,9 +105,9 @@ nonisolated enum SessionDetailStore {
         kept: inout Decoded?
     ) -> Result<[SessionDetail], any Error> {
         if let kept, kept.file == file.url, file.isSettled { return .success(kept.details) }
-        let data = file.data()
-        if let kept, kept.file == file.url, kept.data == data { return .success(kept.details) }
         return Result {
+            let data = try file.data()
+            if let kept, kept.file == file.url, kept.data == data { return kept.details }
             let details = try data.map { try JSONStorage.decode([SessionDetail].self, from: $0) } ?? []
             kept = Decoded(file: file.url, data: data, details: details)
             return details

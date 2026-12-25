@@ -93,6 +93,24 @@ struct SessionDetailStoreTests {
         }
     }
 
+    @Test("A file that cannot be read is not an empty list: nothing is kept from it nor written over it (#1705)")
+    func unreadableFileStaysIntact() async throws {
+        try await withSessionData { storage, _ in
+            let kept = OutingLeg(outingID: UUID(), index: 0)
+            SessionDetailStore.add(detail(kept, reps: 8), to: storage)
+            let file = storage.directory.appending(path: "session-details.json").path(percentEncoded: false)
+
+            // There and unreadable, as before the first unlock.
+            try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file)
+            #expect(SessionDetailStore.all(in: storage).isEmpty)
+            SessionDetailStore.add(detail(OutingLeg(outingID: UUID(), index: 0), reps: 10), to: storage)
+            SessionDetailStore.remove([kept], from: storage)
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file)
+            #expect(SessionDetailStore.all(in: storage) == [detail(kept, reps: 8)])
+        }
+    }
+
     @Test("An outing finds the details of its legs only")
     func byLeg() async throws {
         try await withSessionData { storage, _ in

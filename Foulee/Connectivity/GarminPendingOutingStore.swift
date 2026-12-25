@@ -17,6 +17,9 @@ import os
 /// Behind a lock, like `GarminWaterStore` (#779): the SDK's queue adds while a
 /// HealthKit read prunes, and a prune written over an add would lose an outing
 /// the watch already let go.
+///
+/// A file that is there and cannot be read is not an empty list (#1705):
+/// nothing is written after such a read, so the outings it holds stay.
 nonisolated enum GarminPendingOutingStore {
     private static let key = "garmin.connectiq.pendingOutings"
     private static let lock = OSAllocatedUnfairLock<Void>()
@@ -24,7 +27,10 @@ nonisolated enum GarminPendingOutingStore {
     /// Keeps `summary` once, however many times the watch delivers it.
     static func add(_ summary: GarminSessionSummary, to storage: SessionDataStorage = .app) {
         lock.withLockUnchecked {
-            write(GarminPendingOutings.adding(summary, to: stored(in: storage)), to: storage)
+            guard let stored = try? stored(in: storage) else {
+                return FouleeLog.session.error("sorties Garmin en attente illisibles, rien n'est réécrit")
+            }
+            write(GarminPendingOutings.adding(summary, to: stored), to: storage)
         }
     }
 
@@ -36,7 +42,7 @@ nonisolated enum GarminPendingOutingStore {
         storage: SessionDataStorage = .app
     ) -> [GarminSessionSummary] {
         lock.withLockUnchecked {
-            let stored = stored(in: storage)
+            guard let stored = try? stored(in: storage) else { return [] }
             let kept = GarminPendingOutings.remaining(stored, healthKitWorkouts: healthKitWorkouts, now: now)
             if kept != stored {
                 write(kept, to: storage)
@@ -46,7 +52,7 @@ nonisolated enum GarminPendingOutingStore {
     }
 
     static func read(from storage: SessionDataStorage = .app) -> [GarminSessionSummary] {
-        lock.withLockUnchecked { stored(in: storage) }
+        lock.withLockUnchecked { (try? stored(in: storage)) ?? [] }
     }
 
     /// The list's file. An outing an older version wrote under the key after
@@ -58,8 +64,8 @@ nonisolated enum GarminPendingOutingStore {
         }
     }
 
-    private static func stored(in storage: SessionDataStorage) -> [GarminSessionSummary] {
-        file(in: storage).value() ?? []
+    private static func stored(in storage: SessionDataStorage) throws -> [GarminSessionSummary] {
+        try file(in: storage).value() ?? []
     }
 
     private static func write(_ outings: [GarminSessionSummary], to storage: SessionDataStorage) {
