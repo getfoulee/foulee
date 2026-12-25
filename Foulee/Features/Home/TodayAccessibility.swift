@@ -21,6 +21,9 @@ nonisolated enum TodayAccessibility {
     static let weatherCard = "today.card.weather"
     static let otherSport = "today.button.otherSport"
     static let weekCard = "today.card.week"
+    /// The hero's main button: the capsule at the bottom says the same, and
+    /// waits there unseen until the hero's has scrolled away (#1662).
+    static let start = "today.button.start"
     /// The Bilan's page (#1492): the capture target tells « the sheet never
     /// opened » from « its read never finished ».
     static let recapScreen = "recap.screen"

@@ -151,7 +151,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// sport or the first favourite (#743). Nothing is written to Santé: the capture doubles'
     /// `saveWorkout` is a no-op, and this run never stops the session anyway.
     private func captureSession(_ app: XCUIApplication) {
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")
+        tapWhenReady(app.buttons[ScreenshotCapture.Card.start], "Démarrer")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.inProgress), "Session in progress")
         capture("07_session")
     }
