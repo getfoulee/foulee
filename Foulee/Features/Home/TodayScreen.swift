@@ -31,7 +31,7 @@ struct TodayScreen: View {
     @State private var scrollToHydration = false
     /// Whether the main button is on screen: once it is not, it stays
     /// within reach at the bottom (#1210).
-    @State private var isHeroVisible = true
+    @State private var capsule = StartCapsuleRule()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(UserPreferences.self) private var preferences
@@ -211,7 +211,8 @@ struct TodayScreen: View {
         // capsule's real height, which grows with the text size, so the last
         // card and Apple Weather's attribution are never left under it (#1458).
         .safeAreaInset(edge: .bottom, spacing: 0) { startCapsule }
-        .animation(.easeOut(duration: 0.25), value: isHeroVisible)
+        .animation(.easeOut(duration: 0.25), value: capsule.isHeroVisible)
+        .onScrollPastEnd { capsule.pageChanged(pastEnd: $0) }
         // Everything the home shows: Santé's pass and the water, which has
         // its own store.
         .refreshable {
@@ -225,27 +226,25 @@ struct TodayScreen: View {
 
     /// The main button within reach once it has scrolled away (#1210).
     ///
-    /// Its place is always reserved: inserting it into the bottom inset
-    /// shrank the scroll view's visible area, which put the hero's button
-    /// back in view, which removed the capsule again, so it flashed and left
-    /// (#1547). The button itself exists only while it shows: left in place
-    /// and merely transparent, it stayed a second « Démarrer » for anything
-    /// that reads the screen's elements.
+    /// Always laid out, only transparent: inserting it into the bottom inset,
+    /// or into a stack there, made the scroll view test the hero's button
+    /// again, which removed the capsule, so it flashed and left (#1547,
+    /// #1662). Out of reach of the finger and of VoiceOver while it does not
+    /// show; a UI test still finds it, and asks for the hero's button by its
+    /// identifier.
     private var startCapsule: some View {
-        let shows = !isHeroVisible && !mirroredSession.isMirroring
-        let capsule = StartCapsule(
+        let shows = !capsule.isHeroVisible && !mirroredSession.isMirroring
+        return StartCapsule(
             sport: store.startActivity,
             canStartOnWatch: mirroredSession.canStartOnWatch,
             watchStart: mirroredSession.watchStart,
             onStartOnWatch: { startOnWatch() },
             onStart: { startWalk() }
         )
-        return ZStack {
-            capsule.hidden()
-            if shows {
-                capsule.transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
-            }
-        }
+        .opacity(shows ? 1 : 0)
+        .offset(y: shows || reduceMotion ? 0 : 24)
+        .allowsHitTesting(shows)
+        .accessibilityHidden(!shows)
     }
 
     /// The gap between two sections of the home.
@@ -481,7 +480,7 @@ extension TodayScreen {
         case .chooseSport: router.open(.sportPicker)
         case .showGarminStart: router.open(.garminStart)
         case .bell(let action): Task { await bell.perform(action, preferences: preferences) }
-        case .startVisibilityChanged(let visible): isHeroVisible = visible
+        case .startVisibilityChanged(let visible): capsule.heroChanged(visible: visible)
         case .selectMetric(let metric): router.open(.stats(metric))
         }
     }

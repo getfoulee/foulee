@@ -111,6 +111,15 @@ struct TodayHeroCard: View {
     /// shape under the thumb.
     private var actionRow: some View {
         HStack(spacing: 12) {
+            mainButton.accessibilityIdentifier(TodayAccessibility.start)
+            // Beside every main button (ADR 0035, D2; #1472): with a watch
+            // too, « Plus tard » and the switch have no other home.
+            reminderMenu
+        }
+    }
+
+    @ViewBuilder private var mainButton: some View {
+        Group {
             if let mirroring = state.mirroring {
                 PrimaryButton(title: "Séance en cours sur \(mirroring.name)", systemIcon: mirroring.icon) { onAction(.start) }
             } else if state.canStartOnWatch {
@@ -123,9 +132,6 @@ struct TodayHeroCard: View {
                 // outing the goal alone does not prove.
                 PrimaryButton(title: state.sport.startTitle, systemIcon: FouleeIcon.play) { onAction(.start) }
             }
-            // Beside every main button (ADR 0035, D2; #1472): with a watch
-            // too, « Plus tard » and the switch have no other home.
-            reminderMenu
         }
     }
 

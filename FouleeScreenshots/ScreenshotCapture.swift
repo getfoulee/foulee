@@ -126,6 +126,7 @@ enum ScreenshotCapture {
         static let streak = "today.card.streak"
         static let weather = "today.card.weather"
         static let week = "today.card.week"
+        static let start = "today.button.start"
         static func metric(_ name: String) -> String { "today.card.metric.\(name)" }
     }
 

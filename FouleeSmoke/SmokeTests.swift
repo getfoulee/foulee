@@ -36,7 +36,7 @@ final class SmokeTests: XCTestCase {
     /// second (#1211), ends the outing, and « OK » brings the home back.
     func testOuting() {
         let app = launchInCaptureMode()
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")
+        tapWhenReady(app.buttons[ScreenshotCapture.Card.start], "Démarrer")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.inProgress), "Outing in progress")
         holdWhenReady(app.buttons.labeled(ScreenshotCapture.label.stop), "Stop button")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.outingFinished), "Finished outing")

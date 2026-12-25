@@ -78,7 +78,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testSession() throws {
         let app = launchHome()
-        tapWhenReady(app.buttons.labeled(ScreenshotCapture.label.goAgain), "Démarrer")
+        tapWhenReady(app.buttons[ScreenshotCapture.Card.start], "Démarrer")
         waitForScreen(app.staticTexts.labeled(ScreenshotCapture.label.inProgress), "Session in progress")
         try audit(app, "Session")
     }
