@@ -49,4 +49,18 @@ struct StartCapsuleRuleTests {
         rule.heroChanged(visible: false)
         #expect(!rule.isHeroVisible)
     }
+
+    /// The owner's iPhone: the button starts at 411 in a page that shows 778
+    /// points and scrolls 308. A third of 778 is 259.33.
+    @Test("The button is away once it has reached the upper third of what shows", arguments: [
+        (0.0, false), (151.0, false), (152.0, true), (308.0, true), (500.0, true), (-80.0, false)
+    ])
+    func away(scrolled: Double, expected: Bool) {
+        #expect(StartCapsuleRule.isAway(top: 411, scrolled: scrolled, visible: 778) == expected)
+    }
+
+    @Test("A button not laid out yet is not away")
+    func notLaidOut() {
+        #expect(!StartCapsuleRule.isAway(top: nil, scrolled: 500, visible: 778))
+    }
 }
