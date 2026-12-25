@@ -1,5 +1,54 @@
 [
   {
+    "version": "1.76",
+    "items": [
+      {
+        "icon": "globe",
+        "title": {
+          "fr": "Foulée en anglais, jusqu'aux unités",
+          "en": "Foulée in English, down to the units"
+        },
+        "text": {
+          "fr": "Miles, pieds, livres et onces selon ta région. En France, rien ne change.",
+          "en": "Miles, feet, pounds and fluid ounces where your region uses them."
+        }
+      },
+      {
+        "icon": "applewatch",
+        "title": {
+          "fr": "Les sports de ta montre depuis l'iPhone",
+          "en": "Your watch's sports from the iPhone"
+        },
+        "text": {
+          "fr": "Dans « Autre sport », lance au poignet la piscine, le triathlon ou le ski.",
+          "en": "In \"Other sport\", start a pool swim, a triathlon or skiing on your wrist."
+        }
+      },
+      {
+        "icon": "flask",
+        "title": {
+          "fr": "Un badge « Bêta »",
+          "en": "A \"Beta\" badge"
+        },
+        "text": {
+          "fr": "Il marque les sports et la montre Garmin encore en rodage.",
+          "en": "It marks the sports and the Garmin watch still being broken in."
+        }
+      },
+      {
+        "icon": "play.circle",
+        "title": {
+          "fr": "« Démarrer » toujours à portée",
+          "en": "\"Start\" always within reach"
+        },
+        "text": {
+          "fr": "Le bouton te suit en bas de l'accueil quand tu fais défiler.",
+          "en": "The button follows you at the bottom of the home screen as you scroll."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.75",
     "items": [
       {
