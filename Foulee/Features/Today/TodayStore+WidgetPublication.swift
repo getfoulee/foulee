@@ -35,15 +35,15 @@ extension TodayStore {
         )
         let payload = WatchSyncPayload(
             streak: snapshot.streak,
-            minutesGoal: minutesGoal,
-            stepsGoal: stepsGoal,
-            hydrationEnabled: hydrationEnabled,
-            hydrationGoalML: hydrationGoalML,
-            hydrationGlassML: hydrationGlassML,
-            hydrationSnoozeMinutes: hydrationSnoozeMinutes,
+            minutesGoal: inputs.minutesGoal,
+            stepsGoal: inputs.stepsGoal,
+            hydrationEnabled: inputs.hydrationEnabled,
+            hydrationGoalML: inputs.hydrationGoalML,
+            hydrationGlassML: inputs.hydrationGlassML,
+            hydrationSnoozeMinutes: inputs.hydrationSnoozeMinutes,
             activityMode: activityMode,
-            favoriteSports: favoriteSports,
-            lastSport: lastSport,
+            favoriteSports: inputs.favoriteSports,
+            lastSport: inputs.lastSport,
             streakIsAtLeast: snapshot.streakLimit.isAtLeast
         )
         return TodayWidgetPublication(snapshot, payload: payload, startActivity: startActivity, pass: pass, stored: stored)

@@ -79,17 +79,23 @@ import Testing
         // Yesterday's glass.
         defaults.set(now.addingTimeInterval(-18 * 3_600).timeIntervalSince1970, forKey: HydrationReminderScheduler.lastDrinkKey)
 
-        let plan = HydrationReminderScheduler.plan(for: preferences, now: now)
+        let plan = HydrationReminderScheduler.plan(for: preferences.snapshot, defaults: defaults, now: now)
 
         #expect(plan.requests.count == 7)
         #expect(plan.requests.allSatisfy { $0.recurrence == .daily })
     }
 
     @Test func remindersOffSendAnEmptyPlan() {
-        let preferences = UserPreferences(defaults: scratchDefaults())
+        let defaults = scratchDefaults()
+        let preferences = UserPreferences(defaults: defaults)
         preferences.hydrationEnabled = true
         preferences.hydrationRemindersEnabled = false
-        #expect(HydrationReminderScheduler.plan(for: preferences, now: Date(timeIntervalSince1970: 1_000_000)).requests.isEmpty)
+        let plan = HydrationReminderScheduler.plan(
+            for: preferences.snapshot,
+            defaults: defaults,
+            now: Date(timeIntervalSince1970: 1_000_000)
+        )
+        #expect(plan.requests.isEmpty)
     }
 
     // MARK: - Background water delivery (widget / Watch / third-party glasses)

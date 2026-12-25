@@ -154,7 +154,7 @@ struct ReminderSyncTests {
             _ = await (synced, drunk)
 
             let last = try #require(center.hydration.value.last)
-            #expect(last == HydrationReminderScheduler.plan(for: preferences, now: noon))
+            #expect(last == HydrationReminderScheduler.plan(for: preferences.snapshot, defaults: defaults, now: noon))
             #expect(last != HydrationReminderPlan.make(
                 start: preferences.hydrationWindowStart,
                 end: preferences.hydrationWindowEnd,

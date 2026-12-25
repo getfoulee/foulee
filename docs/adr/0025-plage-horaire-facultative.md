@@ -20,8 +20,8 @@ Beaucoup de personnes bougent quand elles veulent, et la série compte toutes le
 
 ### D2 — Sans plage pour une nouvelle installation, rien ne change pour les autres
 
-- Nouvelle installation (onboarding pas terminé, clé absente) : la clé est écrite à `false` tout de suite, comme l'hydratation (#329), pour que la fin de l'onboarding ne la fasse pas passer pour une installation existante.
-- Installation existante (onboarding terminé, clé absente) : la plage est active. La clé n'est pas écrite : les clés existantes suffisent.
+- Nouvelle installation (onboarding pas terminé, clé absente) : pas de plage. La clé est écrite à `false` à la fin de l'onboarding, comme l'hydratation (#329), pour que cette fin ne la fasse pas passer pour une installation existante. Depuis #1584, rien n'est écrit à la lecture des réglages.
+- Installation existante (onboarding terminé, clé absente) : la plage est active. La clé est écrite à `true` à la première synchronisation des réglages (#1584), jamais à la lecture.
 
 ### D3 — Sans plage, chaque écran parle d'autre chose
 

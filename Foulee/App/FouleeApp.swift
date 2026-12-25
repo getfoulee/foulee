@@ -124,7 +124,7 @@ struct FouleeApp: App {
     // sweep would kill the legitimate live activity.
     private static let startSessionOwnerOnce: Void = {
         OutingPauseControl.shared.register(SessionOwner.shared)
-        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferenceKeys.storedMinutesGoal }, sweep: endOrphanedWalkActivities)
+        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferencesSnapshot.stored.minutesGoal }, sweep: endOrphanedWalkActivities)
     }()
 
     // Without an outing to take back, any walk Live Activity found at process

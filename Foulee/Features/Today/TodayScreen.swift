@@ -54,7 +54,7 @@ struct TodayScreen: View {
                 hydration.startObserving()
                 await hydration.refresh()
             }
-            .task(id: todayPreferencesKey(preferences)) {
+            .task(settled: preferences.todayInputs) {
                 // Push the user's current goals + walk-window into the
                 // store on first appear and whenever they change.
                 // `apply` re-derives the snapshot from cached history

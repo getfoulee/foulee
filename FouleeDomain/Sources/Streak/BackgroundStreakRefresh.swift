@@ -57,44 +57,10 @@ nonisolated public enum BackgroundStreakRefresh {
     /// stored streak rather than keep the wake open.
     public static let recomputeDeadline: TimeInterval = 8
 
-    /// Goal + active days + activity mode as the background process sees them.
-    /// `UserPreferences` is `@MainActor` and owns no background-readable
-    /// accessor, so the values are read straight from the same defaults keys it
-    /// writes — same approach as the hydration observer (issue #169) — with the
-    /// same fallbacks.
-    nonisolated public struct Preferences: Sendable {
-        public var goalMinutes: Int
-        public var activeDays: Set<Weekday>
-        /// Not a streak input, and it never will be: the streak is
-        /// activity-agnostic on purpose. It rides along because the payload the
-        /// background wake pushes to the Watch carries it (issue #223), and
-        /// this is the one place that already knows how to read a preference
-        /// without `UserPreferences`.
-        public var activityMode: ActivityMode
-    }
-
-    private static let minutesGoalKey = "preferences.minutesGoal"
-    private static let activeDaysKey = "preferences.activeDays"
-    private static let activityModeKey = FavoriteSportsPreference.modeKey
     private static let lastRecomputeKey = "streak.lastBackgroundRecomputeAt"
     private static let pendingCrossingKey = "streak.pendingGoalCrossingAt"
     private static let measuredMinutesKey = "streak.lastMeasuredMinutes"
     private static let measuredMinutesDayKey = "streak.lastMeasuredMinutesAt"
-
-    public static func preferences(defaults: UserDefaults) -> Preferences {
-        let goal = (defaults.object(forKey: minutesGoalKey) as? Int) ?? DailyGoals.Defaults.minutes
-        let days = (defaults.object(forKey: activeDaysKey) as? Int).map(Set<Weekday>.init(bitmask:))
-        let mode = defaults.string(forKey: activityModeKey).flatMap(ActivityMode.init(rawValue:))
-        return Preferences(
-            goalMinutes: goal,
-            activeDays: days ?? Weekday.workWeek,
-            // The mode, not the favourite sports: it is written by every build,
-            // and a background wake may come before the first launch migrates.
-            // Same fallback as `UserPreferences`: an install that never wrote
-            // the key is a walking install.
-            activityMode: mode ?? .walking
-        )
-    }
 
     /// When the last recompute succeeded, or nil when none ever did. A stamp
     /// in the future — clock pushed forward then back, bad RTC on first boot —

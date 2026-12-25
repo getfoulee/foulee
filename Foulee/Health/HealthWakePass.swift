@@ -216,8 +216,8 @@ nonisolated struct HealthWakePass {
         guard let total else { return }
         let previous = ObservedWater.totalToday(defaults: defaults, now: now)
         ObservedWater.keep(total, at: now, defaults: defaults)
-        let enabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
-            && defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
+        let preferences = PreferencesSnapshot(defaults: defaults)
+        let enabled = preferences.hydrationEnabled && preferences.hydrationRemindersEnabled
         let lastDrinkStamp = defaults.double(forKey: HydrationReminderScheduler.lastDrinkKey)
         let lastDrinkAge: TimeInterval? = lastDrinkStamp > 0
             ? now.timeIntervalSince1970 - lastDrinkStamp
@@ -260,6 +260,7 @@ nonisolated private enum ObservedWater {
 /// The recomputed streak, with the goals and preferences the watch shows
 /// beside it, pushed to the watches.
 nonisolated private func broadcastStreak(of snapshot: WidgetSnapshot, defaults: UserDefaults) {
+    let preferences = PreferencesSnapshot(defaults: defaults)
     WatchSyncBroadcast.send(WatchSyncPayload(
         streak: snapshot.streak,
         minutesGoal: snapshot.minutesGoal,
@@ -267,14 +268,14 @@ nonisolated private func broadcastStreak(of snapshot: WidgetSnapshot, defaults: 
         hydrationEnabled: snapshot.hydrationEnabled,
         hydrationGoalML: snapshot.waterGoalML,
         hydrationGlassML: snapshot.hydrationGlassML,
-        hydrationSnoozeMinutes: defaults.object(forKey: PreferenceKeys.hydrationSnoozeMinutes) as? Int ?? 15,
-        // Read from the defaults rather than the snapshot: the widget snapshot
-        // carries no activity mode (no widget shows one), and defaulting the
-        // field here would push `.walking` over a running user's mode on every
-        // Health wake: the watch would quietly go back to stamping walks
-        // (issue #223).
-        activityMode: BackgroundStreakRefresh.preferences(defaults: defaults).activityMode,
-        favoriteSports: FavoriteSportsPreference.migratedFavoriteSports(in: defaults),
+        hydrationSnoozeMinutes: preferences.hydrationSnoozeMinutes,
+        // Read from the preferences rather than the snapshot: the widget
+        // snapshot carries no activity mode (no widget shows one), and
+        // defaulting the field here would push `.walking` over a running
+        // user's mode on every Health wake: the watch would quietly go back
+        // to stamping walks (issue #223).
+        activityMode: preferences.activityMode,
+        favoriteSports: preferences.favoriteSports,
         // Same reason: a payload without it would hide the iPhone's last
         // sport from the watch until the app is opened (#743).
         lastSport: LastSportPreference.read(from: defaults),

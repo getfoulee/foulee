@@ -157,15 +157,6 @@ import Testing
         ))
     }
 
-    // MARK: - Preferences read from the background process
-
-    @Test func preferencesFallBackToTheAppDefaults() {
-        let preferences = BackgroundStreakRefresh.preferences(defaults: cleanDefaults())
-        #expect(preferences.goalMinutes == 20)
-        #expect(preferences.activeDays == Weekday.workWeek)
-        #expect(preferences.activityMode == .walking)
-    }
-
     @Test func recomputeStampRoundTrips() {
         let defaults = cleanDefaults()
         #expect(BackgroundStreakRefresh.lastRecomputeAt(defaults: defaults, now: date(12, 9)) == nil)

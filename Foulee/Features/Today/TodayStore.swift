@@ -59,25 +59,11 @@ final class TodayStore {
     @Dependency(\.date) var date
     @ObservationIgnored @Dependency(\.continuousClock) var continuousClock
 
-    /// Mirror of the user's preferences. TodayScreen calls
+    /// What the home reads of the user's preferences. TodayScreen calls
     /// `apply(preferences:)` on mount and on every change so the hero
     /// card, streak threshold and walk-window countdown stay in sync
     /// with what the user picked in Onboarding / Settings.
-    private(set) var stepsGoal = DailyGoals.Defaults.steps
-    private(set) var minutesGoal = DailyGoals.Defaults.minutes
-    private(set) var walkWindowStart: DateComponents? = DateComponents(hour: 12, minute: 0)
-    private(set) var walkWindowEnd: TimeOfDay?
-    private(set) var activeDays: Set<Weekday> = Weekday.workWeek
-    /// Mirrored hydration prefs — only used to keep the Watch in sync (the
-    /// home hydration card reads `UserPreferences` directly).
-    private(set) var hydrationEnabled = false
-    private(set) var hydrationGoalML = DailyGoals.Defaults.waterML
-    private(set) var hydrationGlassML = DailyGoals.Defaults.glassML
-    private(set) var hydrationSnoozeMinutes = 15
-    /// Mirrored for the same reason as the hydration prefs: the Watch needs
-    /// them to start its own sessions (issues #223, #743).
-    private(set) var favoriteSports: Set<SportID> = [.walking]
-    private(set) var lastSport: LastSport?
+    private(set) var inputs = TodayInputs.beforeFirstApply
 
     /// Last fetched history, kept so `apply(preferences:)` can re-derive the
     /// streaks immediately when the goal or active days change.
@@ -138,21 +124,11 @@ final class TodayStore {
     /// pick "Course". The streak stays activity-agnostic; the mode only
     /// steers what the app proposes.
     func apply(preferences: UserPreferences) {
-        let newWindow = Self.window(for: preferences)
+        let new = preferences.todayInputs
         let changed = hasChanged(preferences: preferences)
-        let windowMoved = newWindow != walkWindowStart
-        stepsGoal = preferences.stepsGoal
-        minutesGoal = preferences.minutesGoal
-        walkWindowStart = newWindow
-        walkWindowEnd = preferences.timeSlot?.upperBound
-        activeDays = preferences.activeDays
-        hydrationEnabled = preferences.hydrationEnabled
-        hydrationGoalML = preferences.hydrationGoalML
-        hydrationGlassML = preferences.hydrationGlassML
-        hydrationSnoozeMinutes = preferences.hydrationSnoozeMinutes
-        favoriteSports = preferences.favoriteSports
-        lastSport = preferences.lastSport
-        if changed { recap.measureHome(goalMinutes: minutesGoal, activeDays: activeDays) }
+        let windowMoved = new.slotStart != inputs.slotStart
+        inputs = new
+        if changed { recap.measureHome(goalMinutes: inputs.minutesGoal, activeDays: inputs.activeDays) }
         // Re-derive from the cached history (see `TodaySnapshotBuilder.rederived`).
         // Not over the last known day (#910): no history is read behind it
         // yet, and its streak would be recomputed from nothing. That day is
@@ -346,9 +322,9 @@ final class TodayStore {
     /// The day's derivation, at the store's one instant.
     private var snapshotBuilder: TodaySnapshotBuilder {
         TodaySnapshotBuilder(
-            stepsGoal: stepsGoal,
-            minutesGoal: minutesGoal,
-            activeDays: activeDays,
+            stepsGoal: inputs.stepsGoal,
+            minutesGoal: inputs.minutesGoal,
+            activeDays: inputs.activeDays,
             walkWindowStart: walkWindowStart,
             walkWindowEnd: walkWindowEnd,
             historyStart: historyStart,
@@ -388,7 +364,7 @@ extension TodayStore {
                 minutes: isToday ? day.minutes : 0,
                 goal: minutesGoal,
                 streak: day.streak,
-                isPlanned: StreakCalculator.isActive(now, activeDays: activeDays)
+                isPlanned: StreakCalculator.isActive(now, activeDays: inputs.activeDays)
             )
         }
     }

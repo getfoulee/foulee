@@ -19,12 +19,12 @@ nonisolated func recomputedBackgroundStreak(
     now: Date,
     defaults: UserDefaults
 ) async -> (days: Int, isAtLeast: Bool)? {
-    let preferences = BackgroundStreakRefresh.preferences(defaults: defaults)
+    let preferences = PreferencesSnapshot(defaults: defaults)
     let trigger = BackgroundStreakRefresh.Trigger(
         storedDay: measure.storedDay,
         storedMinutes: measure.storedMinutes,
         todayMinutes: measure.todayMinutes,
-        goalMinutes: preferences.goalMinutes,
+        goalMinutes: preferences.minutesGoal,
         wake: measure.wake,
         lastRecomputeAt: BackgroundStreakRefresh.lastRecomputeAt(defaults: defaults, now: now),
         pendingCrossing: BackgroundStreakRefresh.pendingGoalCrossing(defaults: defaults, now: now),
@@ -42,13 +42,13 @@ nonisolated func recomputedBackgroundStreak(
     BackgroundStreakRefresh.clearGoalCrossing(defaults: defaults)
     let days = StreakCalculator.current(
         history: history,
-        goalMinutes: preferences.goalMinutes,
+        goalMinutes: preferences.minutesGoal,
         activeDays: preferences.activeDays,
         today: now
     )
     let isAtLeast = StreakCalculator.reachesHistoryStart(
         history: history,
-        goalMinutes: preferences.goalMinutes,
+        goalMinutes: preferences.minutesGoal,
         activeDays: preferences.activeDays,
         today: now,
         readsFrom: await reads.historyStart()

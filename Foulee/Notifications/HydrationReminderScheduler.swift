@@ -50,14 +50,13 @@ nonisolated struct HydrationReminderScheduler {
 
     /// The plan implied by the prefs: empty when hydration or its reminders
     /// are off (which wipes the pending queue on the next sync).
-    @MainActor
-    static func plan(for preferences: UserPreferences, now: Date) -> HydrationReminderPlan {
+    static func plan(for preferences: PreferencesSnapshot, defaults: UserDefaults, now: Date) -> HydrationReminderPlan {
         guard preferences.hydrationEnabled, preferences.hydrationRemindersEnabled else { return HydrationReminderPlan() }
         return HydrationReminderPlan.make(
             start: preferences.hydrationWindowStart,
             end: preferences.hydrationWindowEnd,
             intervalMinutes: preferences.hydrationIntervalMinutes,
-            lastDrink: lastDrinkToday(defaults: preferences.defaults, now: now),
+            lastDrink: lastDrinkToday(defaults: defaults, now: now),
             now: TimeOfDay(date: now)
         )
     }
@@ -74,7 +73,9 @@ nonisolated struct HydrationReminderScheduler {
         // A failure is silent on purpose: Settings exposes the toggle to
         // recover, and the next sync tries again.
         let now = date.now
-        await replace(at: now) { @MainActor in Self.plan(for: preferences, now: now) }
+        await replace(at: now) { @MainActor in
+            Self.plan(for: preferences.snapshot, defaults: preferences.defaults, now: now)
+        }
     }
 
     /// Replace the pending reminders with `plan`'s, in turn with every other
@@ -94,8 +95,8 @@ nonisolated struct HydrationReminderScheduler {
 
     /// Record a glass drunk *now* and shift today's grid so the next reminder
     /// lands a full interval later — instead of firing minutes after the
-    /// drink. Reads the prefs straight from UserDefaults so it's callable from
-    /// the background notification handler too (keys mirror `UserPreferences`).
+    /// drink. Reads the settings as stored, so it's callable from the
+    /// background notification handler too.
     ///
     /// Returns the drink it replaced, so an undone glass can put it back.
     @discardableResult
@@ -118,24 +119,15 @@ nonisolated struct HydrationReminderScheduler {
     }
 
     private func reschedule(defaults: UserDefaults, now: Date) async {
-        let enabled = defaults.bool(forKey: PreferenceKeys.hydrationEnabled)
-            && defaults.bool(forKey: PreferenceKeys.hydrationRemindersEnabled)
-        guard enabled else { return }
+        // Off, the pending requests are left to the next sync.
+        let preferences = PreferencesSnapshot(defaults: defaults)
+        guard preferences.hydrationEnabled, preferences.hydrationRemindersEnabled else { return }
         // `UserDefaults` is safe to read from any thread; it is only not
         // declared so.
         let stored = UncheckedSendableBox(defaults)
         await replace(at: now) {
             let defaults = stored.value
-            let startRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowStart) as? Int ?? 9 * 60
-            let endRaw = defaults.object(forKey: PreferenceKeys.hydrationWindowEnd) as? Int ?? 21 * 60
-            let interval = defaults.object(forKey: PreferenceKeys.hydrationIntervalMinutes) as? Int ?? 120
-            return HydrationReminderPlan.make(
-                start: TimeOfDay(rawMinutes: startRaw),
-                end: TimeOfDay(rawMinutes: endRaw),
-                intervalMinutes: interval,
-                lastDrink: Self.lastDrinkToday(defaults: defaults, now: now),
-                now: TimeOfDay(date: now)
-            )
+            return Self.plan(for: PreferencesSnapshot(defaults: defaults), defaults: defaults, now: now)
         }
     }
 }

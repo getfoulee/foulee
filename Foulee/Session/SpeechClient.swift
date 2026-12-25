@@ -12,7 +12,7 @@ nonisolated struct SpeechClient: Sendable {
 
 nonisolated extension SpeechClient: DependencyKey {
     static let liveValue = SpeechClient(
-        isEnabled: { UserDefaults.standard.bool(forKey: UserPreferences.announcesKilometresKey) },
+        isEnabled: { PreferencesSnapshot.stored.announcesKilometres },
         say: { text in await SpokenAnnouncer.shared.say(text) }
     )
     static let previewValue = SpeechClient(isEnabled: { false }, say: { _ in })

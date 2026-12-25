@@ -103,7 +103,7 @@ struct SettingsScreen: View {
         }
         // A setting the watch reads goes to it at once, not at the next
         // refresh, from whichever page changed it.
-        .onChange(of: preferences.watchLocalSettings) { PhoneWatchSync.shared.resendLocalSettings() }
+        .onChange(of: preferences.snapshot.watchSettings) { PhoneWatchSync.shared.resendLocalSettings() }
     }
 
     /// Pushed before the first frame and without the slide: Réglages opens

@@ -11,9 +11,6 @@ import Foundation
 /// (`SessionAnnouncements`) decides; this reads Santé, keeps the register in
 /// the defaults and hands the notices to iOS.
 nonisolated struct SessionNotifier {
-    /// `UserPreferences`' key, read straight from the defaults like the
-    /// hydration observer's: a background wake has no preferences object.
-    static let enabledKey = "preferences.sessionNotificationsEnabled"
     private static let registerKey = "sessionNotifications.register"
     /// Six calendar months back, for the comparisons, and a few days to spare.
     static let daysBack = 190
@@ -48,7 +45,7 @@ nonisolated struct SessionNotifier {
         let notices = Self.update(defaults, now: now) {
             $0.notices(for: workouts, details: details, hidesFigures: hidesFigures, now: now)
         }
-        guard Self.isEnabled(defaults) else { return }
+        guard PreferencesSnapshot(defaults: defaults).sessionNotificationsEnabled else { return }
         for notice in notices {
             // Denied or failed: nothing to tell anyone, the outing is in the
             // app regardless.
@@ -72,10 +69,6 @@ nonisolated struct SessionNotifier {
     /// outings recorded before it are never announced.
     static func prepare(now: Date = .now, defaults: UserDefaults = .standard) {
         update(defaults, now: now) { _ in }
-    }
-
-    static func isEnabled(_ defaults: UserDefaults) -> Bool {
-        (defaults.object(forKey: enabledKey) as? Bool) ?? true
     }
 
     /// Several workouts of one Garmin sync wake the observer at once: the

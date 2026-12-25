@@ -53,7 +53,10 @@ struct RootView: View {
         // Réinitialiser, felt (#1341): the one way back to the onboarding.
         .sensoryFeedback(FouleeHaptic.success, trigger: preferences.hasCompletedOnboarding) { done, now in done && !now }
         .environment(preferences)
-        .task(id: scheduleKey) { await syncReminders() }
+        // Whenever a setting changes, once it has settled. Which of them move
+        // a reminder is not listed here: each set is replaced only when what
+        // it is made from changed (`ReminderQueue`).
+        .task(settled: preferences.snapshot) { await syncReminders() }
         // The settings and outing merges of the user's other iPhones (issues
         // #616, #617): at launch, then each time iCloud brings a change. The
         // notification comes on a background queue.
@@ -77,12 +80,14 @@ struct RootView: View {
                 // Ask for a background refresh so the widgets keep moving
                 // while the app stays closed.
                 FouleeApp.scheduleAppRefresh()
+                // A setting changed a moment ago goes to iCloud now.
+                preferences.syncWithCloud()
             case .active:
                 // Re-sync every reminder on each foreground. Hydration needs
                 // it so the plan made after yesterday's glass, whose hours
                 // of the following days are weekly or dated requests,
-                // becomes the plain daily grid again; `scheduleKey` alone
-                // misses this because it doesn't change on a day boundary.
+                // becomes the plain daily grid again; the settings alone
+                // miss this because they don't change on a day boundary.
                 // The others need it since #394: permission granted from
                 // Réglages, or in iOS Settings, changes no preference either,
                 // yet the schedule must follow. A sync whose plan and
@@ -100,28 +105,6 @@ struct RootView: View {
         preferences.syncWithCloud()
         if let cloud { OutingMergeStore.syncWithCloud(cloud) }
         OutingMergeStore.forgetOld()
-    }
-
-    /// Reschedule whenever any input that affects the notification schedule
-    /// changes (onboarding done + active days + window start + toggle).
-    private var scheduleKey: String {
-        let days = preferences.activeDays.bitmask
-        // Without a slot, the evening reminder's hour moves it instead (#932).
-        let start = preferences.timeSlot.map { String($0.lowerBound.rawMinutes) }
-            ?? "evening \(preferences.eveningReminderTime.rawMinutes)"
-        let on = preferences.notificationsEnabled ? 1 : 0
-        let recap = preferences.recapNotificationsEnabled ? 1 : 0
-        return "\(preferences.hasCompletedOnboarding):\(days):\(start):\(on):\(recap):\(hydrationKey)"
-    }
-
-    /// Hydration inputs that change the reminder schedule.
-    private var hydrationKey: String {
-        let on = (preferences.hydrationEnabled && preferences.hydrationRemindersEnabled) ? 1 : 0
-        let start = preferences.hydrationWindowStart.rawMinutes
-        let end = preferences.hydrationWindowEnd.rawMinutes
-        let interval = preferences.hydrationIntervalMinutes
-        let snooze = preferences.hydrationSnoozeMinutes
-        return "\(on):\(start):\(end):\(interval):\(snooze)"
     }
 
     /// The sets of the sessions deleted from Santé since the last foreground

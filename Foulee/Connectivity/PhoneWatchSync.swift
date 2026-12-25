@@ -101,9 +101,11 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
     }
 
     /// Stamped here rather than by each producer: whatever sends the payload,
-    /// the watch must keep hearing the settings neither producer reads.
+    /// the watch must keep hearing the settings neither producer reads. As
+    /// stored: a payload is stamped from the background too, where there is
+    /// no preferences object.
     private static func stampLocalSettings(on payload: inout WatchSyncPayload) {
-        WatchLocalSettings(defaults: .standard).stamp(on: &payload)
+        PreferencesSnapshot.stored.stampWatchSettings(on: &payload)
     }
 
     /// The phone's session in flight, or `nil` once there is none (#342).
@@ -247,44 +249,5 @@ nonisolated final class PhoneWatchSync: NSObject, WCSessionDelegate, @unchecked 
 
     func sessionDidDeactivate(_ session: WCSession) {
         WCSession.default.activate()
-    }
-}
-
-/// The settings the watch reads and no payload producer carries: the hidden
-/// recorder (#727), the ride's auto-pause (#843) and the spoken kilometres
-/// (#1051). One value: Réglages resends the payload when it changes, and a
-/// setting added here travels without a line of its own in a page.
-nonisolated struct WatchLocalSettings: Equatable {
-    var recordsDetectionTraces: Bool
-    var pausesRidesAtStops: Bool
-    var announcesKilometres: Bool
-
-    func stamp(on payload: inout WatchSyncPayload) {
-        payload.recordsDetectionTraces = recordsDetectionTraces
-        payload.pausesRidesAtStops = pausesRidesAtStops
-        payload.announcesKilometres = announcesKilometres
-    }
-}
-
-nonisolated extension WatchLocalSettings {
-    /// As stored: a payload is stamped from the background too, where there
-    /// is no preferences object.
-    init(defaults: UserDefaults) {
-        self.init(
-            recordsDetectionTraces: defaults.bool(forKey: DetectionTrace.recordingSettingKey),
-            pausesRidesAtStops: UserPreferences.pausesRidesAtStops(in: defaults),
-            announcesKilometres: defaults.bool(forKey: UserPreferences.announcesKilometresKey)
-        )
-    }
-}
-
-extension UserPreferences {
-    /// The same settings as Réglages holds them, for it to watch.
-    var watchLocalSettings: WatchLocalSettings {
-        WatchLocalSettings(
-            recordsDetectionTraces: recordsDetectionTraces,
-            pausesRidesAtStops: pausesRidesAtStops,
-            announcesKilometres: announcesKilometres
-        )
     }
 }
