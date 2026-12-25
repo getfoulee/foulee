@@ -71,6 +71,8 @@ struct AppLinkRoutingTests {
     @Test("A getfoulee.app link opens its screen", arguments: [
         ("https://getfoulee.app/ouvrir", AppLinks.Destination.home),
         ("https://getfoulee.app/bilan", .weekRecap),
+        // The English page the site does not have yet (#1676).
+        ("https://getfoulee.app/en/bilan", .weekRecap),
         ("https://getfoulee.app/hydratation", .hydration),
         ("https://www.getfoulee.app/bilan", .weekRecap),
         ("https://GetFoulee.app/bilan/", .weekRecap),

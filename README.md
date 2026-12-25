@@ -40,7 +40,8 @@ rides outdoors and indoors, reading the speed, cadence and power a Bluetooth
 bike sensor sends, and pauses an outdoor ride by itself at each stop, from the
 GPS speed (Réglages › Ta montre › « Pause automatique à vélo » turns it off). The
 iPhone records an outdoor ride with the GPS alone and says the Watch brings
-the rest. Rides read in km/h. Pool and open-water swims are the Watch's only:
+the rest. Rides read in km/h, or in mph where the region counts in miles.
+Pool and open-water swims are the Watch's only:
 it asks for the pool's length first, turns the water lock on, and counts
 lengths, strokes and SWOLF; open water draws the route and a pace per 100 m.
 See [ADR 0021](docs/adr/0021-velo-et-natation.md) (French).
@@ -94,7 +95,7 @@ marks which way it ran — a loop's start and finish meet, its arrows don't.
 **The detail shows what the sport measures**: a strength session opens on its
 sets, exercises and volume, an interval session on « 10 × 400 m », its effort
 time and its best effort; a ride and the slopes show their average and top
-speed in km/h, a swim its metres and pace per 100 m, skis and a board their
+speed in km/h or mph, a swim its metres and pace per 100 m, skis and a board their
 runs. Nothing reads « 0,0 km » where there is no distance, in the detail, the
 Bilan's rows, the shared image or the notification: see
 [ADR 0027](docs/adr/0027-chiffres-de-seance-par-sport.md) (French).
@@ -263,6 +264,15 @@ home back after a minute without news (fifteen when paused), or at once with
 - Widgets show measured figures with the measurement's age, never a projection; a Live Activity left without news for ten minutes says so. A watch silent for 10 minutes (15 when paused) is no longer shown as recording, and its session is drawn on the iPhone's own session screen.
 - A pull request runs the Linux jobs and gives the result of `tools/check_build.sh --periphery --tests`; `main` runs the macOS job; a release refuses a tag whose commit it did not pass, signs in a `release` environment, and builds with pinned tools.
 - What was left to the owner is on [#1606](https://github.com/getfoulee/foulee/issues/1606); what only a device can confirm is listed at the end of the ADR.
+
+**English everywhere** (epic #1667, [ADR 0042](docs/adr/0042-l-anglais-partout.md), French):
+- Units follow the device's region, with no setting in the app: kilometres, metres, kilograms and litres; miles, feet, pounds and US fluid ounces in a region on the US system; miles and feet with kilograms and litres in the UK. iOS's own « Measurement System » setting is honoured.
+- Every distance, pace, speed, climb, load and volume of water is written and said in those units on the iPhone, the widgets, the Live Activity, the watch and its complications; the Garmin app follows the watch's own unit settings.
+- What is stored or exchanged stays metric and keeps its name (`distanceKm`, `waterML`, `loadKilograms`, HealthKit, WatchConnectivity, Garmin messages). A value entered in ounces or pounds reads back as exactly what was entered.
+- A split is a kilometre or a mile, cut again from the stored route each time it is read; the setting reads « Annoncer les kilomètres et les étapes » or « Annoncer les miles et les étapes ».
+- Kept metric on purpose: interval goals (« 400 m », « 1 km »), pool lengths, a swim's metres and its pace per 100 m. The week stays Monday to Sunday.
+- An announcement is said by a voice of the app's language, even where the region has none of its own (English in France).
+- Nothing was seen on a device in a region that counts in miles: the list is at the end of the ADR, the owner's open decisions in a comment on [#1667](https://github.com/getfoulee/foulee/issues/1667).
 
 When something is **missing** — Santé unreadable, location or motion refused,
 no weather — the screen says what is missing and how to fix it, with
@@ -682,6 +692,8 @@ Source language is **French**. The rules that keep a string translatable:
 - Text built outside a view is `String(localized: "…")` in the apps, `kitText("…")` in FouleeDomain. `kitText` reads the kit's catalog in `Locale.app`, the language of the app showing it, so an English iPhone and a French-only watch never mix.
 - One literal per sentence: `"a " + "b"` is never extracted. Counts are plural variations in the catalog (`%lld jours` → « 1 jour », "1 day"), not `count > 1 ? "s" : ""`.
 - `Locale.app` follows the languages whose `Localizable` table the app actually ships, plus French, the source: a target speaks English once its catalog does.
+- A key carries no unit: « km », « kg », « L » and « /km » come from the formatters of `FouleeDomain` as an argument (`Distance · %@`, `%@ visés`), so the same sentence reads in miles and pounds ([ADR 0042](docs/adr/0042-l-anglais-partout.md) D3).
+- Every key has an English value in the « translated » state, or Lint fails (`tools/check_string_catalogs.py`).
 
 To refresh the catalogs from the code: `xcodebuild -exportLocalizations -project Foulee.xcodeproj -localizationPath <dir> -exportLanguage en`, then translate the new keys in Xcode.
 
@@ -748,6 +760,7 @@ secrets the workflows need.
   | Statistics | **Statistiques** | « STATS », « Auj. » |
 
   An error message names what to do, in one sentence, from the kit's closed list `FailureNotice`; the system's own text is never shown alone.
+- **Units**: a figure with a unit goes through a formatter of `FouleeDomain` that takes a `UnitSystem` (`distanceText`, `paceText`, `elevationText`, `loadText`, `volumeText`…), never a hand-written « km », « kg » or « L »; what is stored or exchanged is metric and named after its unit; a value the user enters has a scale per unit with round steps and a round-trip test; `units: .metric` marks what stays metric on purpose ([ADR 0042](docs/adr/0042-l-anglais-partout.md))
 - **Positive code** — guard-based early returns, declarative SwiftUI, no flag-based branches when a value-based one will do
 
 ## License

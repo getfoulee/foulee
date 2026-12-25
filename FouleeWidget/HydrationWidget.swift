@@ -78,6 +78,11 @@ struct HydrationWidgetView: View {
     @Environment(\.drawnWidgetFamily) private var drawnFamily
     private var family: WidgetFamily { drawnFamily ?? systemFamily }
     let entry: HydrationEntry
+    /// The locale the figures are written in: the app's, a picture's own in
+    /// the snapshot tests. The water's unit is its system's.
+    var locale: Locale = .app
+    private var units: UnitSystem { UnitSystem(locale: locale) }
+    private var hydration: String { hydrationText(intakeML: entry.waterML, goalML: entry.goalML, units: units, locale: locale) }
 
     private var progress: Double {
         entry.goalML > 0 ? min(Double(entry.waterML) / Double(entry.goalML), 1) : 0
@@ -154,7 +159,7 @@ struct HydrationWidgetView: View {
             HStack(spacing: 8) {
                 ring(lineWidth: 4).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 1) {
-                    Label(hydrationText(intakeML: entry.waterML, goalML: entry.goalML), systemImage: FouleeIcon.water)
+                    Label(hydration, systemImage: FouleeIcon.water)
                         .lockScreenFigure()
                     Text("\(Int((progress * 100).rounded()).percentText()) de l'objectif")
                         .lockScreenFigure()
@@ -182,7 +187,7 @@ struct HydrationWidgetView: View {
     }
 
     private var inlineView: some View {
-        Label(hydrationText(intakeML: entry.waterML, goalML: entry.goalML), systemImage: FouleeIcon.water)
+        Label(hydration, systemImage: FouleeIcon.water)
             .lockScreenFigure()
     }
 
@@ -197,11 +202,11 @@ struct HydrationWidgetView: View {
             }
             .frame(width: 60, height: 60)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: volumeText(millilitres: entry.waterML))
+                Text(verbatim: volumeText(millilitres: entry.waterML, units: units, locale: locale))
                     .font(FouleeFont.numeric(size: 17))
                     .foregroundStyle(FouleeColor.ink)
                     .lockScreenFigure()
-                Text("sur \(volumeText(millilitres: entry.goalML))")
+                Text("sur \(volumeText(millilitres: entry.goalML, units: units, locale: locale))")
                     .font(FouleeFont.caption2)
                     .foregroundStyle(FouleeColor.secondaryText)
                     .lockScreenFigure()
@@ -215,7 +220,7 @@ struct HydrationWidgetView: View {
 
     private var smallAddButton: some View {
         addGlassButton { glassML in
-            Label(String("+\(servingText(millilitres: glassML))"), systemImage: FouleeIcon.water)
+            Label(String("+\(servingText(millilitres: glassML, units: units, locale: locale))"), systemImage: FouleeIcon.water)
                 .font(FouleeFont.caption2.weight(.bold))
                 .foregroundStyle(FouleeColor.ink)
                 .padding(.horizontal, 9)
