@@ -130,7 +130,11 @@ struct FouleeApp: App {
     /// At launch, and again when the app comes to the front: the owner then
     /// asks only if HealthKit could not answer before (#1708).
     static func recoverOuting() {
-        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferencesSnapshot.stored.minutesGoal }, sweep: endOrphanedWalkActivities)
+        SessionOwner.shared.recoverAtLaunch(
+            minutesGoal: { PreferencesSnapshot.stored.minutesGoal },
+            isWatchRecording: { MirroredSessionStore.shared.isMirroring },
+            sweep: endOrphanedWalkActivities
+        )
     }
 
     // Without an outing to take back, any walk Live Activity found at process
