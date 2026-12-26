@@ -69,6 +69,88 @@ struct ActiveSessionStoreRetryTests {
         }
     }
 
+    /// The outing as Santé gives it back once written.
+    nonisolated private static func summary(of outing: SessionRecord) -> WorkoutSummary {
+        let end = outing.endedAt ?? outing.startedAt
+        return WorkoutSummary(
+            id: UUID(),
+            startedAt: outing.startedAt,
+            endedAt: end,
+            durationSeconds: end.timeIntervalSince(outing.startedAt),
+            distanceKm: 0,
+            activeCalories: 0,
+            sourceName: "Foulée"
+        )
+    }
+
+    @Test("« Réessayer » writes nothing when the save given up on has landed since (#1703)")
+    func retryFindsTheLateSave() async throws {
+        let clock = TestClock()
+        let written = LockedRef<[SessionRecord]>([])
+        let (late, answer) = AsyncStream<Void>.makeStream()
+        try await withDependencies {
+            $0.date = .constant(frozen)
+            $0.pedometer = .testValue
+            $0.continuousClock = clock
+            $0.healthWorkouts.saveWorkout = { outing in
+                // The first write answers after its deadline, not never.
+                if written.value.isEmpty { for await _ in late { break } }
+                written.set(written.value + [outing])
+            }
+            $0.healthWorkouts.recentWorkouts = { _ in written.value.map(Self.summary) }
+        } operation: {
+            let store = ActiveSessionStore()
+            store.start()
+            let stopped = LockedRef(false)
+            Task {
+                await store.stop()
+                stopped.set(true)
+            }
+            await clock.advance(by: ActiveSessionStore.saveDeadline, until: stopped.value)
+            #expect(store.lastError?.cause == .timedOut)
+            let held = try #require(store.state.finishedSession)
+            try #require(written.value.isEmpty)
+
+            // Santé answers the write the store gave up on.
+            answer.yield()
+            for _ in 0..<1_000 where written.value.isEmpty { await Task.yield() }
+            try #require(written.value == [held])
+
+            await store.retrySave()
+
+            #expect(written.value == [held])
+            #expect(store.lastError == nil)
+            #expect(!store.isSaving)
+        }
+    }
+
+    @Test("« Réessayer » writes nothing while Santé cannot be read, and stays")
+    func retryDoesNotWriteBlind() async throws {
+        let attempts = LockedRef(0)
+        try await withDependencies {
+            $0.date = .constant(frozen)
+            $0.pedometer = .testValue
+            $0.continuousClock = TestClock()
+            $0.healthWorkouts.saveWorkout = { _ in
+                attempts.set(attempts.value + 1)
+                throw Refused()
+            }
+            $0.healthWorkouts.recentWorkouts = { _ in throw Refused() }
+        } operation: {
+            let store = ActiveSessionStore()
+            store.start()
+            await store.stop()
+            try #require(attempts.value == 1)
+
+            await store.retrySave()
+
+            #expect(attempts.value == 1)
+            #expect(store.lastError?.step == .save)
+            #expect(!store.isSaving)
+            _ = try #require(store.state.finishedSession)
+        }
+    }
+
     @Test("Nothing is written again once Santé has the outing")
     func noRetryAfterASave() async {
         let attempts = LockedRef(0)

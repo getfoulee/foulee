@@ -51,8 +51,14 @@ final class PhoneWorkoutSessionHolder {
             if self.handle?.sessionID == handle.sessionID { self.handle = nil }
         }
         try await handle.addMetadata(outing.workoutMetadata)
+        // The order of `WorkoutSessionHandle.finish`, apart to look in between.
+        handle.end()
+        try await handle.endCollection(endedAt)
+        // Given up on and dropped meanwhile: the store saved the outing
+        // itself, and a workout saved here would be a second one.
+        guard self.handle?.sessionID == handle.sessionID else { return false }
         // The phone saves no route: it never has, and its GPS stays on screen.
-        try await handle.finish(at: endedAt, route: [])
+        try await handle.finishWorkout([])
         saved = true
         return true
     }

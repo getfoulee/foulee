@@ -222,10 +222,11 @@ final class ActiveSessionStore {
     }
 
     /// « Réessayer » after a failed save (#1448): the outing is still held
-    /// here, so it is written again rather than lost with the screen.
+    /// here, so it is written again rather than lost with the screen. Santé
+    /// is read first: a save given up on at its deadline may have landed.
     func retrySave() async {
         guard case .finished(let recorded) = state, lastError != nil, !isSaving else { return }
-        if await save(recorded) { await landed(recorded) }
+        if await save(recorded, isRetry: true) { await landed(recorded) }
     }
 
     /// Return to idle so a second walk can be started in the same screen.
@@ -367,9 +368,17 @@ extension ActiveSessionStore {
     /// is saved here (#729). A failed session is dropped, so a retry finds
     /// none and saves here. `true` once Santé has the outing; a save that does
     /// not answer in time fails like one refused, and leaves « Réessayer ».
-    private func save(_ recorded: SessionRecord) async -> Bool {
+    private func save(_ recorded: SessionRecord, isRetry: Bool = false) async -> Bool {
         isSaving = true
         defer { isSaving = false }
+        if isRetry {
+            // Not written blind: a Santé that cannot be read leaves « Réessayer ».
+            guard let isSaved = await isInSante(recorded) else { return false }
+            if isSaved {
+                lastError = nil
+                return true
+            }
+        }
         let opening = sessionOpening
         sessionOpening = nil
         if await savedBySession(recorded, after: opening) { return true }

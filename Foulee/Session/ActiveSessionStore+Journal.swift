@@ -22,15 +22,21 @@ extension ActiveSessionStore {
     /// Whether Santé has `record`: already, from a save that answered after
     /// its deadline, or from the save made here.
     private func saveKept(_ record: SessionRecord) async -> Bool {
-        let daysBack = Int(date.now.timeIntervalSince(record.startedAt) / 86_400) + 2
-        let known = await inTime(Self.sideDeadline, "relecture avant d'enregistrer une sortie gardée") { [healthWorkouts] in
-            try await healthWorkouts.recentWorkouts(daysBack)
-        }
-        guard let known else { return false }
-        if OutingJournal.isSaved(record, among: known) { return true }
+        guard let isSaved = await isInSante(record) else { return false }
+        if isSaved { return true }
         let saved: Void? = await inTime(Self.saveDeadline, "enregistrement d'une sortie gardée") { [healthWorkouts] in
             try await healthWorkouts.saveWorkout(record)
         }
         return saved != nil
+    }
+
+    /// Whether Santé already has `record`, from a save that answered after
+    /// its deadline; `nil` when Santé cannot be read.
+    func isInSante(_ record: SessionRecord) async -> Bool? {
+        let daysBack = Int(date.now.timeIntervalSince(record.startedAt) / 86_400) + 2
+        let known = await inTime(Self.sideDeadline, "relecture avant d'enregistrer une sortie") { [healthWorkouts] in
+            try await healthWorkouts.recentWorkouts(daysBack)
+        }
+        return known.map { OutingJournal.isSaved(record, among: $0) }
     }
 }
