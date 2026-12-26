@@ -137,7 +137,8 @@ struct MetricStatsStoreTests {
 
             #expect(store.bars.map(\.value) == [30, 7, 3])
             #expect(store.total == 40)
-            #expect(store.best == 20)
+            // The best of the bars on screen, a month: 30 in January.
+            #expect(store.best == 30)
             // 17 November is the year's 321st day.
             #expect(store.average == 40.0 / 321)
             #expect(store.chartSpan == CalendarPeriod.year.span(containing: november))
@@ -146,6 +147,35 @@ struct MetricStatsStoreTests {
             await store.load()
             #expect(store.bars == store.points)
             #expect(store.chartSpan == nil)
+        }
+    }
+
+    @Test("A touch on a month to come selects no bar, one on a month drawn selects it")
+    func touchOnTheYear() async throws {
+        let calendar = Calendar.iso8601Monday
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2023, month: month, day: day, hour: 12)))
+        }
+        let days = [MetricPoint(date: try day(10, 2), value: 7), MetricPoint(date: try day(11, 3), value: 4)]
+        let today = try day(11, 17)
+        let toCome = try day(12, 15), thisMonth = try day(11, 28), lastMonth = try day(10, 20), tomorrow = try day(11, 18)
+        await withDependencies {
+            $0.healthMetrics.metricSeries = { _, _ in days }
+            $0.date.now = today
+        } operation: {
+            let store = MetricStatsStore(metric: .steps)
+            store.range = .year
+            await store.load()
+
+            #expect(store.bar(at: toCome) == nil)
+            #expect(store.bar(at: thisMonth)?.value == 4)
+            #expect(store.bar(at: lastMonth)?.value == 7)
+
+            // The other ranges stop at today: a finger past the last bar
+            // keeps it.
+            store.range = .month
+            await store.load()
+            #expect(store.bar(at: tomorrow)?.value == 4)
         }
     }
 
