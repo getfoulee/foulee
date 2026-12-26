@@ -95,4 +95,68 @@ struct PhoneWorkoutSessionHolderTests {
         #expect(try await !late.value)
         #expect(sessions.saved.isEmpty)
     }
+
+    /// A session HealthKit gives back to `holder`, begun ten minutes before
+    /// `frozen`, once `found` is told; counted in `dropped` when discarded.
+    private func give(
+        _ engine: WorkoutEngine, to holder: PhoneWorkoutSessionHolder, found: AsyncStream<Void>, dropped: LockedRef<Int>
+    ) {
+        let left = WorkoutSessionHandle(
+            sessionID: ObjectIdentifier(holder),
+            builderID: ObjectIdentifier(holder),
+            end: {},
+            endCollection: { _ in },
+            finishWorkout: { _ in },
+            collectionEndDate: { nil },
+            discard: { dropped.set(dropped.value + 1) }
+        )
+        let startedAt = frozen.addingTimeInterval(-600)
+        var engine = engine
+        engine.recoverSession = { _ in
+            for await _ in found { break }
+            return RecoveredWorkoutSession(
+                handle: left, activity: .walking, startedAt: startedAt, leg: nil, elapsed: 540, isPaused: false
+            )
+        }
+        holder.engine = engine
+    }
+
+    @Test("A session found after the next outing started is dropped, and that outing keeps its own (#1709)")
+    func lateRecoveryLeavesTheNextSession() async throws {
+        let sessions = Sessions()
+        let holder = PhoneWorkoutSessionHolder()
+        let dropped = LockedRef(0)
+        let (found, find) = AsyncStream<Void>.makeStream()
+        give(sessions.engine, to: holder, found: found, dropped: dropped)
+
+        let recovery = Task { try await holder.recover() }
+        for _ in 0..<20 { await Task.yield() }
+        let next = outing(from: 0, to: 600)
+        try await holder.start(.running, at: next.startedAt)
+        find.yield()
+
+        #expect(try await recovery.value == nil)
+        #expect(dropped.value == 1)
+        sessions.release.yield()
+        #expect(try await holder.finish(next))
+        #expect(sessions.saved == [1])
+    }
+
+    @Test("An outing started once a session was found, and not taken back, opens its own (#1709)")
+    func startReplacesARecoveredSession() async throws {
+        let sessions = Sessions()
+        let holder = PhoneWorkoutSessionHolder()
+        let dropped = LockedRef(0)
+        let (found, find) = AsyncStream<Void>.makeStream()
+        give(sessions.engine, to: holder, found: found, dropped: dropped)
+        find.yield()
+        _ = try #require(try await holder.recover())
+
+        let next = outing(from: 0, to: 600)
+        try await holder.start(.running, at: next.startedAt)
+        #expect(dropped.value == 1)
+        sessions.release.yield()
+        #expect(try await holder.finish(next))
+        #expect(sessions.saved == [1])
+    }
 }

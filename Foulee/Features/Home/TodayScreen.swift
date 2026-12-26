@@ -442,6 +442,7 @@ private extension TodayScreen {
             },
             // Cancelled in its first seconds (#916): close, register nothing.
             onCancel: { outing.leave() },
+            isReadyToStart: outing.isReadyToStart,
             // Applied by the screen, which draws the outing under way dark.
             colorScheme: preferredScheme
         )

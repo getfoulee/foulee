@@ -90,10 +90,11 @@ final class OutingJournalWriter {
     }
 
     /// The finished outings Santé does not have, oldest first, the one a
-    /// kill left under way included.
+    /// kill left under way included. Not this process's own, which its end
+    /// screen saves.
     func unsaved() -> [SessionRecord] {
         endLeftOuting()
-        return journal?.unsaved() ?? []
+        return (journal?.unsaved() ?? []).filter { underway?.continues(startedAt: $0.startedAt) != true }
     }
 
     private func open(_ session: SessionRecord) {

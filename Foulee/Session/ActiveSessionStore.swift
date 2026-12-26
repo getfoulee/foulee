@@ -408,21 +408,24 @@ extension ActiveSessionStore {
     ///
     /// The steps since the start are read back from the pedometer; the route,
     /// the distance and the climb come from the journal written before the
-    /// app was killed (#1572), and go on from there.
-    func adopt(_ recovered: RecoveredPhoneWorkout, minutesGoal: Int) async {
-        guard case .idle = state else { return }
+    /// app was killed (#1572), and go on from there. `false` when an outing
+    /// started meanwhile: it keeps the store (#1709).
+    func adopt(_ recovered: RecoveredPhoneWorkout, minutesGoal: Int) async -> Bool {
+        let (steps, start, now) = (pedometer.steps, recovered.startedAt, date.now)
+        let counted = await inTime(Self.sideDeadline, "pas depuis le départ") { await steps(start, now) }
+        guard case .idle = state else { return false }
         var session: SessionRecord
         (session, route) = journal.takenBack(SessionRecord(startedAt: recovered.startedAt, activity: recovered.activity))
-        let steps = await pedometer.steps(recovered.startedAt, date.now) ?? session.steps
+        let stepsSoFar = counted.flatMap(\.self) ?? session.steps
         timer = SessionClock(elapsed: recovered.elapsed, at: date.now, isPaused: true)
         tally = OutingTally(
             countsDistanceAlongRoute: recovered.activity.sport.descriptor.measuresDistanceAlongRoute,
-            steps: steps,
+            steps: stepsSoFar,
             distanceMeters: session.distanceMeters,
             elevation: Elevation(ascent: session.elevationGainMeters, descent: session.elevationLossMeters)
         )
         session.elapsed = recovered.elapsed
-        session.steps = steps
+        session.steps = stepsSoFar
         pacing.forgetKilometres()
         routeTask = makeRouteTask(for: recovered.activity)
         if recovered.isPaused {
@@ -438,6 +441,7 @@ extension ActiveSessionStore {
         journal.keep(session, isPaused: recovered.isPaused)
         liveActivity = resumedLiveActivity(for: session, isPaused: recovered.isPaused, minutesGoal: minutesGoal)
         tellWatch()
+        return true
     }
 }
 
