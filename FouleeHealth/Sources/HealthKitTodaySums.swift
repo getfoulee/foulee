@@ -141,9 +141,10 @@ nonisolated public enum HealthKitTodaySums {
 
     /// All `HKWorkout`s covering part of `start..<end`, any activity type,
     /// reduced to the pure `WorkoutInterval` shape. A workout begun before
-    /// `start` and still running after it is returned whole: `ActiveMinutes`
-    /// cuts it at midnight. Workouts are sparse, so a plain `HKSampleQuery`
-    /// over a whole streak window is trivial.
+    /// `start` and still running after it is returned whole, with its real
+    /// end: `ActiveMinutes` cuts it at the midnight it really crossed.
+    /// Workouts are sparse, so a plain `HKSampleQuery` over a whole streak
+    /// window is trivial.
     public static func workoutIntervals(
         store: HKHealthStore,
         start: Date,
@@ -167,7 +168,7 @@ nonisolated public enum HealthKitTodaySums {
                 }
                 let workouts = (samples as? [HKWorkout]) ?? []
                 continuation.resume(returning: workouts.map {
-                    ActiveMinutes.WorkoutInterval(start: $0.startDate, duration: $0.duration)
+                    ActiveMinutes.WorkoutInterval(start: $0.startDate, duration: $0.duration, end: $0.endDate)
                 })
             }
             store.execute(query)

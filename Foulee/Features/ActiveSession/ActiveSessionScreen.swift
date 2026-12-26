@@ -194,9 +194,14 @@ struct ActiveSessionScreen: View {
     }
 
     /// The day's goal with this outing in it (#1311); the outing alone when
-    /// the home had no day to hand over.
+    /// the home had no day to hand over. Past midnight, the new day's.
     private func dayGoal(_ session: SessionRecord) -> FinishedOutingGoal {
-        FinishedOutingGoal(day: goalDay ?? .init(minutes: 0, goal: minutesGoal, streak: 0), outingElapsed: session.elapsed)
+        FinishedOutingGoal(
+            day: goalDay ?? .init(minutes: 0, goal: minutesGoal, streak: 0),
+            outingElapsed: session.elapsed,
+            from: session.startedAt,
+            to: session.endedAt ?? store.date.now
+        )
     }
 
     /// An indoor session has no map (#745).
@@ -245,7 +250,7 @@ private extension ActiveSessionScreen {
         FinishedSessionView(
             session: session,
             route: store.route,
-            goal: goalDay.map { FinishedOutingGoal(day: $0, outingElapsed: session.elapsed) },
+            goal: goalDay.map { _ in dayGoal(session) },
             highlight: store.highlight,
             lastError: store.lastError,
             isSaving: store.isSaving,
