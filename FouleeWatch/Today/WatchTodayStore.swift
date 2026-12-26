@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import Foundation
 import Observation
@@ -79,6 +80,9 @@ final class WatchTodayStore {
     @ObservationIgnored private var loadsInFlight = 0
     /// The water changed while a `load()` was reading the day.
     @ObservationIgnored private var waterChangedDuringLoad = false
+    /// When the figures on screen were asked of Santé, all four answered.
+    @ObservationIgnored private var lastReadAt: Date?
+    @ObservationIgnored @Dependency(\.date) private var date
     /// How the undo window is waited out: a sleep in the app, a gate in a test.
     @ObservationIgnored private let undoWindow: @Sendable (Duration) async -> Void
     @ObservationIgnored private var undoExpiry: Task<Void, Never>?
@@ -162,13 +166,6 @@ final class WatchTodayStore {
         await refreshWater()
     }
 
-    /// The app came back to the front, or the day changed: the figures on
-    /// screen may be hours old. A load already reading them is enough.
-    func reloadIfIdle() async {
-        guard loadsInFlight == 0 else { return }
-        await load()
-    }
-
     func load() async {
         #if DEBUG
         // Capture mode (issue #239) — the one branch in this file's production
@@ -183,6 +180,7 @@ final class WatchTodayStore {
         #endif
         loadGeneration += 1
         let generation = loadGeneration
+        let askedAt = date.now
         isLoading = true
         loadsInFlight += 1
         defer {
@@ -221,6 +219,9 @@ final class WatchTodayStore {
         if let newCalories { calories = Int(newCalories) }
         if let newWater { waterML = Int(newWater) }
         hasHealthFigures = true
+        // A read Santé refused, on a locked watch for one, is tried again at
+        // the next raise.
+        if newSteps != nil, newMinutes != nil, newDistance != nil, newCalories != nil { lastReadAt = askedAt }
         guard waterChangedDuringLoad else { return }
         waterChangedDuringLoad = false
         await refreshWater()
@@ -412,5 +413,26 @@ final class WatchTodayStore {
     /// Today's total of `metric`, or nil when HealthKit can't answer.
     private func sumToday(_ metric: MetricID) async -> Double? {
         await health.sumToday(metric)
+    }
+}
+
+extension WatchTodayStore {
+    /// How old the figures may be when the app comes back to the front
+    /// without being read again: every wrist raise brings it back, and a
+    /// minute moves the day's steps little. The water has its observer and
+    /// the phone's state its own signal; neither waits for this.
+    static let reloadInterval: TimeInterval = 60
+
+    /// The app came back to the front, or the day changed: the figures on
+    /// screen may be hours old. A load already reading them is enough, and
+    /// so is one that read this same day less than `reloadInterval` ago.
+    func reloadIfIdle() async {
+        guard loadsInFlight == 0, !isFresh(at: date.now) else { return }
+        await load()
+    }
+
+    private func isFresh(at now: Date) -> Bool {
+        guard let lastReadAt, Calendar.current.isDate(now, inSameDayAs: lastReadAt) else { return false }
+        return (0..<Self.reloadInterval).contains(now.timeIntervalSince(lastReadAt))
     }
 }
