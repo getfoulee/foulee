@@ -77,6 +77,12 @@ struct TodayScreen: View {
                     Task { await FouleeApp.checkWristSilence() }
                 }
             }
+            // Left open at midnight, the home would show the day before until
+            // Santé received something.
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+                Task { await store.somethingChanged() }
+                Task { await hydration.refresh() }
+            }
             // Nobody reads the home under a sheet, under a session, the
             // iPhone's or the wrist's, or in the background (#1479, #1583).
             .onChange(of: !router.isHomeFrontmost || scenePhase != .active) { _, paused in

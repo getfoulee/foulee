@@ -65,8 +65,12 @@ final class RecapStore {
     /// The store that shows the same sessions (`sessionsChanged()`).
     @ObservationIgnored private weak var sibling: RecapStore?
     /// The pass that fills this store, when it does not read by itself: the
-    /// home's, which `TodayStore` sets. `reload()` asks it to read everything.
-    @ObservationIgnored var passReader: (() async -> Void)?
+    /// home's, which `TodayStore` sets. Told whether to read everything.
+    @ObservationIgnored var passReader: ((_ everything: Bool) async -> Void)?
+    /// Whether a whole read of the home was asked for and none has landed
+    /// since: a pass that overtakes it then reads everything too, or a
+    /// session deleted further back than its two days would stay.
+    @ObservationIgnored private var owesWholeRead = false
 
     @ObservationIgnored
     @Dependency(\.healthMetrics) private var healthMetrics
@@ -299,9 +303,10 @@ final class RecapStore {
     }
 
     /// Read again what the last read was asked for; the home's asks the
-    /// pass that fills it.
-    func reload() async {
-        if let passReader { return await passReader() }
+    /// pass that fills it, for everything or, for a session that just ended,
+    /// for the last days alone.
+    func reload(everything: Bool = true) async {
+        if let passReader { return await passReader(everything) }
         guard let request = lastRequest else { return }
         await load(
             goalMinutes: request.goalMinutes,
@@ -367,16 +372,18 @@ extension RecapStore {
     /// are read once. With `everything`, the sessions and the series of the
     /// periods are read whole; otherwise the sessions of the last
     /// `HistoryPatch.days` are laid over what is held, and nothing is worked
-    /// out again when that changes nothing. A store that holds nothing yet
-    /// reads everything.
+    /// out again when that changes nothing. A store that holds nothing yet,
+    /// or that is owed a whole read, reads everything.
     func refreshHome(minutes: [DailyMinutes], everything: Bool, goalMinutes: Int, activeDays: Set<Weekday>) async {
         generation += 1
         let read = generation
+        owesWholeRead = owesWholeRead || everything
         let now = date.now
         let periods = RecapPeriod.Kind.allCases.map { RecapPeriod.current($0, at: now) }
         do {
             let inputs: Recap.Inputs
-            if !everything, let held = source {
+            let isWhole = owesWholeRead || source == nil
+            if !isWhole, let held = source {
                 let recent = try await readWorkouts(HistoryPatch.days)
                 inputs = held.inputs.patched(minutes: minutes, recentWorkouts: recent, at: now, calendar: .current)
                 let isSame = inputs == held.inputs && held.goalMinutes == goalMinutes && held.activeDays == activeDays
@@ -390,6 +397,7 @@ extension RecapStore {
                 inputs = try await Recap.Inputs(minutes: minutes, steps: steps, distance: distance, calories: calories, workouts: workouts)
             }
             guard read == generation else { return }
+            if isWhole { owesWholeRead = false }
             keep(Source(inputs: inputs, water: nil, goalMinutes: goalMinutes, activeDays: activeDays), periods: periods)
             lastError = nil
         } catch {

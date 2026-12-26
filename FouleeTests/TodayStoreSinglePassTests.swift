@@ -243,6 +243,93 @@ struct TodayStoreSinglePassTests {
         }
     }
 
+    @Test("A signal that overtakes a whole read of the sessions reads them whole too")
+    func signalDoesNotDropAWholeRead() async throws {
+        let health = SinglePassHealth()
+        let old = Self.session(startedAt: referenceNoon.addingTimeInterval(-5 * 86_400))
+        health.workouts.set([old])
+        // The whole read of the sessions waits while `isHeld`.
+        let isHeld = LockedRef(false)
+        let isWaiting = LockedRef(false)
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        let sessions = health.sessions
+        try await withDependencies {
+            $0.date = .constant(referenceNoon)
+            $0.healthMetrics = health.metrics
+            $0.healthWorkouts = sessions
+            $0.healthWorkouts.recentWorkouts = { daysBack in
+                if isHeld.value, daysBack > HistoryPatch.days {
+                    isHeld.set(false)
+                    isWaiting.set(true)
+                    for await _ in gate {}
+                }
+                return try await sessions.recentWorkouts(daysBack)
+            }
+        } operation: {
+            let recap = RecapStore()
+            let store = try StreakTestSupport.everyDayStore(recap: recap)
+            await store.refresh()
+            #expect(store.lastOuting?.id == old.id)
+
+            // Deleted in the Bilan, five days back; Santé signals meanwhile.
+            health.workouts.set([])
+            isHeld.set(true)
+            let deletion = Task { await recap.sessionsChanged() }
+            await waitUntil { isWaiting.value }
+            await store.refresh()
+            release.finish()
+            await deletion.value
+
+            #expect(store.lastOuting == nil)
+            // Paid once: the next signal reads two days.
+            health.log.clear()
+            await store.refresh()
+            #expect(health.log.all == Self.signalReads)
+        }
+    }
+
+    @Test("A session its detail waits for is looked for in the last two days")
+    func awaitedSessionReadsTwoDays() async throws {
+        let health = SinglePassHealth()
+        try await withHealth(health) {
+            let recap = RecapStore()
+            let store = try StreakTestSupport.everyDayStore(recap: recap)
+            await store.refresh()
+
+            let run = Self.session(startedAt: referenceNoon.addingTimeInterval(-3_600))
+            health.workouts.set([run])
+            health.log.clear()
+            await recap.reload(everything: false)
+
+            #expect(health.log.all == Self.signalReads)
+            #expect(store.lastOuting?.id == run.id)
+        }
+    }
+
+    @Test("At midnight the home reads the new day, at once or when it is seen again")
+    func dayChangeReadsTheNewDay() async throws {
+        let health = SinglePassHealth()
+        let now = LockedRef(referenceNoon)
+        try await withHealth(health, now: now) {
+            let store = try StreakTestSupport.everyDayStore(recap: RecapStore())
+            await store.refresh()
+
+            now.set(Calendar.current.startOfDay(1, daysFrom: referenceNoon))
+            health.log.clear()
+            await store.somethingChanged()
+            #expect(health.log.all == Self.wholeReads)
+            #expect(store.snapshot?.date == now.value)
+
+            now.set(Calendar.current.startOfDay(2, daysFrom: referenceNoon))
+            await store.setObservationPaused(true)
+            health.log.clear()
+            await store.somethingChanged()
+            #expect(health.log.all.isEmpty)
+            await store.setObservationPaused(false)
+            #expect(store.snapshot?.date == now.value)
+        }
+    }
+
     @Test("A new goal measures the week again without reading")
     func goalChangeReadsNothing() async throws {
         let health = SinglePassHealth()

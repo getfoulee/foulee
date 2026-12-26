@@ -32,9 +32,9 @@ final class TodayStore {
 
     init(recap: RecapStore = .home) {
         self.recap = recap
-        // A session deleted, merged or separated, or one awaited by its
-        // detail: the pass reads everything again.
-        recap.passReader = { [weak self] in await self?.refresh(everything: true) }
+        // A session deleted, merged or separated: the pass reads everything
+        // again. One awaited by its detail: the last days.
+        recap.passReader = { [weak self] everything in await self?.refresh(everything: everything) }
     }
 
     /// Garmin-only setup whose day looks behind — see `GarminFreshness`. The

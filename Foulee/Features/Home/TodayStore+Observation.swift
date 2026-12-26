@@ -14,12 +14,18 @@ extension TodayStore {
             for await _ in changes {
                 try? await continuousClock.sleep(for: .seconds(1))
                 guard let self else { return }
-                if isObservationPaused {
-                    missedHealthChange = true
-                } else {
-                    await refresh()
-                }
+                await somethingChanged()
             }
+        }
+    }
+
+    /// Santé received something, or the day changed at midnight: the home
+    /// reads again, or once it is seen again while paused.
+    func somethingChanged() async {
+        if isObservationPaused {
+            missedHealthChange = true
+        } else {
+            await refresh()
         }
     }
 
