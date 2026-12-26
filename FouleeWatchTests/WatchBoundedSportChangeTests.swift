@@ -236,6 +236,53 @@ struct WatchBoundedSportChangeTests {
         #expect(store.lastError == nil)
     }
 
+    // MARK: - A save that landed after its deadline (#1715)
+
+    @Test("A leg whose save was given up on and landed since is not saved a second time")
+    func aLegSanteTookInTheEndIsRecognised() async throws {
+        let stub = WorkoutHealthKitStub()
+        stub.expireFirstSaveWaits(1)
+        let store = await stub.walkTurningIntoARun()
+        hangOnce(stub)
+        await store.splitIfDue(at: due)
+        try #require(store.unsavedLegs.count == 1)
+        // The walk's save lands after its deadline: Santé holds the walk,
+        // and its builder refuses a second save for good.
+        stub.savedLegs = [try #require(store.finishedLegs.first)]
+        stub.finishHold = { [stub] in
+            if stub.finishCalls >= 1 { stub.finishError = StubError() }
+        }
+
+        await store.stop()
+
+        let ended = try #require(store.state.ended)
+        #expect(ended.saveFailed == false)
+        #expect(stub.finishCalls == 1, "the run alone")
+        #expect(store.unsavedLegs.isEmpty)
+    }
+
+    @Test("« Réessayer » recognises the last leg when its save landed after the deadline")
+    func retryRecognisesTheLastLeg() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = stub.makeStore()
+        await store.start(activity: .walking)
+        stub.clock.advance(by: 60)
+        stub.finishError = StubError()
+        await store.stop()
+        let refused = try #require(store.state.ended)
+        try #require(refused.saveFailed)
+        // Santé holds the walk after all; its builder still refuses.
+        stub.savedLegs = refused.metrics.legs
+
+        await store.retrySave()
+
+        let ended = try #require(store.state.ended)
+        #expect(ended.saveFailed == false)
+        #expect(stub.finishCalls == 1)
+        #expect(store.sessionHandle == nil)
+        #expect(store.lastError == nil)
+    }
+
     @Test("With neither a saved leg nor a next one, the outing goes on and « Arrêter » saves the leg")
     func neitherClosedNorOpened() async throws {
         let stub = WorkoutHealthKitStub()

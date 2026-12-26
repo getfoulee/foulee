@@ -101,8 +101,15 @@ final class WorkoutHealthKitStub {
     /// A session left running by an app that died (issue #554), handed out
     /// once by `recoverSession`.
     var recoverable: RecoverableSession?
-    /// What Santé holds for the recovered outing.
-    var savedLegs: [WatchWorkoutSegment] = []
+    /// What Santé holds for the outing asked about; `nil` when unreadable.
+    var savedLegs: [WatchWorkoutSegment]? = []
+    /// Where the store keeps its unsaved legs (#1715); nowhere by default.
+    var legJournal: OutingJournal?
+    /// Set to refuse the write of a leg from its record.
+    var saveLegError: Error?
+    /// The legs written from their records, and the writes asked, refused or not.
+    private(set) var legsWritten: [UnsavedLegRecord] = []
+    private(set) var legWritesAsked = 0
     private(set) var recoverCalls = 0
     /// The outings whose saved legs were read back.
     private(set) var savedLegsAsked: [UUID] = []
@@ -120,7 +127,7 @@ final class WorkoutHealthKitStub {
         _ route: WatchRouteStore,
         _ climb: WatchClimbStore
     ) -> WatchWorkoutStore {
-        WatchWorkoutStore(engine: WorkoutEngine(
+        var engine = WorkoutEngine(
             isAvailable: { self.isAvailable },
             requestAuthorization: { toShare, read in
                 self.requestedShareTypes = toShare
@@ -154,10 +161,16 @@ final class WorkoutHealthKitStub {
                     pool: session.pool
                 )
             }
-        ), savedLegs: { outingID in
+        )
+        engine.saveLeg = { record in
+            self.legWritesAsked += 1
+            if let error = self.saveLegError { throw error }
+            self.legsWritten.append(record)
+        }
+        return WatchWorkoutStore(engine: engine, savedLegs: { outingID in
             self.savedLegsAsked.append(outingID)
             return self.savedLegs
-        }, detection: detection, route: route, climb: climb, battery: { self.battery }, deadline: deadline)
+        }, legJournal: legJournal, detection: detection, route: route, climb: climb, battery: { self.battery }, deadline: deadline)
     }
 
     /// What the phone receives through the mirror (issue #278).
@@ -221,12 +234,6 @@ final class WorkoutHealthKitStub {
             addSegment: { self.segments.append($0) }, discard: { self.discardCalls += 1 }
         )
     }
-}
-
-/// A wait that never ends, with no clock behind it: a cancelled task leaves it.
-@Sendable func never() async {
-    let silence = AsyncStream<Never> { _ in }
-    for await _ in silence {}
 }
 
 @Suite("WatchWorkoutStore state machine")

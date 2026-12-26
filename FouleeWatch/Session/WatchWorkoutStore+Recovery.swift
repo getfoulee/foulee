@@ -33,9 +33,20 @@ extension WatchWorkoutStore {
         guard !WatchScreenshotMode.isActive else { return }
         #endif
         guard engine.isAvailable() else { return }
-        recovery = Task {
-            await pickUpSession()
+        // The legs an app that died left unsaved (#1715): counted in the
+        // outing picked up, and written apart, so that a start waiting for
+        // the recovery does not wait for Santé to take them.
+        let kept = legArchive.claimKept()
+        let pickUp = Task {
+            await pickUpSession(counting: kept)
             recovery = nil
+        }
+        recovery = pickUp
+        if !kept.isEmpty {
+            Task {
+                await pickUp.value
+                await saveKeptLegs(kept)
+            }
         }
         await recoveryEnded()
     }
@@ -54,13 +65,15 @@ extension WatchWorkoutStore {
         if ended == nil { recovery.cancel() }
     }
 
-    private func pickUpSession() async {
+    private func pickUpSession(counting kept: [UnsavedLegRecord]) async {
         guard let recovered = await engine.recoverSession(self) else { return }
         // Given up on (`recoveryEnded`): the wrist may be taken since.
         if Task.isCancelled, !isFree { return await settleLate(recovered) }
         var earlier: [WatchWorkoutSegment] = []
         if let leg = recovered.leg {
-            earlier = await savedLegs(leg.outingID)
+            let saved = await legArchive.saved(leg.outingID) ?? []
+            let unsaved = kept.filter { $0.outingID == leg.outingID && !$0.isSaved(among: saved) }.map(\.segment)
+            earlier = (saved + unsaved).sorted { $0.start < $1.start }
         }
         // Read before `adopt`, which clears it for a fresh session.
         let intervalRun = savedIntervalRun()

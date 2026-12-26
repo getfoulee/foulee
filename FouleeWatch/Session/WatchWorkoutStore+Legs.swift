@@ -153,10 +153,11 @@ extension WatchWorkoutStore {
         await stampClimb(on: handle, from: leg.startedAt, to: boundary)
         let wait = deadline
         let outing = outingID
+        let closing = OutingLeg(outingID: outing, index: finishedLegs.count)
         let change = await engine.changeSport(
             of: (handle, route.locations),
             at: boundary,
-            to: (activity, OutingLeg(outingID: outing, index: finishedLegs.count + 1)),
+            to: (activity, OutingLeg(outingID: outing, index: closing.index + 1)),
             delegate: self,
             expiringAfter: (
                 wait: { await wait(Self.saveDeadline) },
@@ -166,7 +167,10 @@ extension WatchWorkoutStore {
         let changed = leg.changed(to: activity, at: boundary, pausedBefore: pausedBefore)
         finishedLegs.append(changed.closed)
         if let error = change.unsaved {
-            unsavedLegs.append(UnsavedLeg(handle: handle, end: boundary))
+            // On disk too (#1715): the builder is lost with the app.
+            let record = UnsavedLegRecord(changed.closed, as: closing)
+            unsavedLegs.append(UnsavedLeg(handle: handle, end: boundary, record: record))
+            legArchive.keep(record)
             FouleeLog.session.error(
                 "jambe non enregistrée, gardée pour la fin : \(error.localizedDescription, privacy: .public)"
             )

@@ -9,9 +9,10 @@ import FouleeDomain
 /// into legs.
 extension WatchWorkoutSegment {
     /// The legs Santé already holds for `outingID`, oldest first, with the
-    /// totals the screen sums. Nothing on a failed read: the outing goes on
-    /// from the leg in flight.
-    static func saved(of outingID: UUID) async -> [WatchWorkoutSegment] {
+    /// totals the screen sums. `nil` on a failed read: the outing goes on
+    /// from the leg in flight, and nothing is concluded about what Santé
+    /// holds.
+    static func saved(of outingID: UUID) async -> [WatchWorkoutSegment]? {
         let predicate = HKQuery.predicateForObjects(
             withMetadataKey: FouleeWorkoutMetadata.outingID,
             allowedValues: [outingID.uuidString]
@@ -20,7 +21,7 @@ extension WatchWorkoutSegment {
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
-        guard let workouts = try? await descriptor.result(for: HKHealthStore()) else { return [] }
+        guard let workouts = try? await descriptor.result(for: HKHealthStore()) else { return nil }
         return workouts.map(segment(of:))
     }
 

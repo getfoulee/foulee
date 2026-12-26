@@ -12,7 +12,7 @@ import Foundation
 /// own builder had collected when it closed. The aggregation below stayed
 /// exactly as it was, which is the point of having made it a pure function over
 /// values in the first place.
-nonisolated public struct WatchWorkoutSegment: Equatable, Sendable, Identifiable {
+nonisolated public struct WatchWorkoutSegment: Codable, Equatable, Sendable, Identifiable {
     /// Identifies the leg. Carried because `merged(_:)` folds lists that may
     /// describe the same one.
     public var id: UUID
