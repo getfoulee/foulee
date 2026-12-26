@@ -51,7 +51,7 @@ Cet ADR garde ce que l'épic a décidé, ce qui reste métrique exprès, et ce q
 ### D5 : Une valeur saisie se relit exactement comme elle a été saisie (#1673)
 
 - L'eau saisie en onces est stockée au millilitre le plus proche, une charge saisie en livres en kilogrammes exacts. Les deux se relisent comme saisies : c'est testé pour chaque once entière jusqu'à 400, chaque demi-livre jusqu'à 1 100 lb et chaque pas de chaque échelle.
-- Les pas sont ronds dans l'unité affichée. Objectif d'eau : 200 ml de 1 à 4 L, ou 8 fl oz de 40 à 128. Verre : 50 ml de 50 à 500 ml, ou 2 fl oz de 4 à 16 (le maximum stocké de 500 ml borne le verre à 16 fl oz). Charges : les pas de l'équipement en kilos, ou 5 lb pour une barre, une machine, une poulie et un kettlebell, 2,5 lb pour les haltères et le reste, 1 lb pour un poids à vide ; la couronne de la montre propose 1, 2,5, 5 et 10 lb. Une barre vaut 45 lb par défaut, 20 kg ailleurs.
+- Les pas sont ronds dans l'unité affichée. Objectif d'eau : 200 ml de 1 à 4 L, ou 8 fl oz de 40 à 128. Verre : 50 ml de 50 à 500 ml, plus 330 ml, la canette (#1731), ou 2 fl oz de 4 à 16 (le maximum stocké de 500 ml borne le verre à 16 fl oz). Charges : les pas de l'équipement en kilos, ou 5 lb pour une barre, une machine, une poulie et un kettlebell, 2,5 lb pour les haltères et le reste, 1 lb pour un poids à vide ; la couronne de la montre propose 1, 2,5, 5 et 10 lb. Une barre vaut 45 lb par défaut, 20 kg ailleurs.
 - Les plages en onces et en livres tiennent dans les plages stockées (1 100 lb font 499 kg).
 - Une charge saisie d'abord en kilos rejoint la grille des livres au premier appui (20 kg se lit « 44 lb », puis « 50 lb »).
 

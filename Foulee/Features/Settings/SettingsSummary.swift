@@ -44,15 +44,18 @@ enum SettingsSummary {
 
     /// « Aucun rappel », « 1 rappel actif », « 3 rappels actifs », or what
     /// keeps them from arriving whatever the toggles say: « Coupées dans
-    /// iOS » (#394), « À autoriser » while the sheet was never answered.
+    /// iOS » (#394), « À autoriser » while the sheet was never answered. An
+    /// empty line until the permission is read, as for `access`.
     static func notifications(activeCount: Int, permission: NotificationPermission = .allowed) -> String {
+        guard permission != .unknown else { return "" }
         guard activeCount > 0 else {
             return permission == .denied ? String(localized: "Coupées dans iOS") : String(localized: "Aucun rappel")
         }
         return switch permission {
         case .denied: String(localized: "Coupées dans iOS")
         case .notDetermined: String(localized: "À autoriser")
-        case .unknown, .allowed: String(localized: "\(activeCount) rappels actifs")
+        case .unknown: ""
+        case .allowed: String(localized: "\(activeCount) rappels actifs")
         }
     }
 

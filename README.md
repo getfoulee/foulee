@@ -156,7 +156,8 @@ while the goal is not reached. With one, the home counts down to it and the
 reminder comes 10 minutes before it; an install from before keeps its slot.
 Réglages › Notifications holds the choice, « Le soir » or « Avant ton
 créneau », under the switch of « Rappel de séance », with the evening's hour
-or the slot's hours.
+or the slot's hours; with that reminder off, « Ton créneau » has a switch of
+its own.
 
 Nothing is read, resent or measured for nothing ([ADR 0031](docs/adr/0031-sobriete.md),
 French): the weather is fetched at most once per half hour and place, the home

@@ -40,12 +40,12 @@ struct SettingsNotificationsPage: View {
 
     /// The session's reminder and the one choice of when it comes: in the
     /// evening, at its hour (#932), or before the time slot, with its hours.
-    /// The choice shows with the switch off too: the time slot also sets the
-    /// home's countdown and weather (ADR 0025 D3). The hours stay stored
-    /// while the slot is off, so choosing it again finds them.
+    /// With the reminder off, the time slot keeps a switch of its own: it
+    /// also sets the home's countdown and weather (ADR 0025 D3). The hours
+    /// stay stored while the slot is off, so choosing it again finds them.
     private var outingReminder: some View {
         GlassSection(
-            footer: preferences.timeSlotEnabled
+            footer: preferences.timeSlotEnabled && preferences.notificationsEnabled
                 ? "Ton créneau règle aussi le compte à rebours et la météo de l'accueil."
                 : nil
         ) {
@@ -56,11 +56,10 @@ struct SettingsNotificationsPage: View {
                     : "Le soir d'un jour actif, si ton objectif du jour n'est pas atteint.",
                 isOn: $preferences.notificationsEnabled
             )
-            Picker("Moment du rappel", selection: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)) {
-                Text("Le soir").tag(false)
-                Text("Avant ton créneau").tag(true)
-            }
-            .pickerStyle(.segmented)
+            TimeSlotChoice(
+                isReminderOn: preferences.notificationsEnabled,
+                isOn: $preferences.timeSlotEnabled.animation(reduceMotion ? nil : .default)
+            )
             if preferences.timeSlotEnabled {
                 TimeWindowPicker(start: $preferences.walkWindowStart, end: $preferences.walkWindowEnd)
             } else if preferences.notificationsEnabled {
@@ -107,5 +106,31 @@ struct SettingsNotificationsPage: View {
         }
         .buttonStyle(.pressable)
         .accessibilityHint("Les régler dans Hydratation")
+    }
+}
+
+/// Whether the day has a time slot: when the reminder comes while there is
+/// one, a switch that says what else the slot does while there is none.
+/// « Moment du rappel » over reminders switched off hid the way to the home's
+/// countdown.
+struct TimeSlotChoice: View {
+    let isReminderOn: Bool
+    @Binding var isOn: Bool
+
+    var body: some View {
+        if isReminderOn {
+            Picker("Moment du rappel", selection: $isOn) {
+                Text("Le soir").tag(false)
+                Text("Avant ton créneau").tag(true)
+            }
+            .pickerStyle(.segmented)
+        } else {
+            Divider()
+            SettingsToggle(
+                "Ton créneau",
+                detail: "Le compte à rebours et la météo de l'accueil suivent ces heures.",
+                isOn: $isOn
+            )
+        }
     }
 }

@@ -34,8 +34,9 @@ nonisolated public enum HydrationMath {
 
     /// The sizes Réglages offers for a glass: 50 ml to 500 ml.
     public static let glassRange = 50...500
-    /// One press of the glass size's stepper.
-    public static let glassStep = 50
+    /// The sizes the stepper goes through in millilitres: every 50 ml, and
+    /// 330 ml, a can.
+    static let glassSizes = (Array(stride(from: 50, through: 500, by: 50)) + [330]).sorted()
     /// The same in US fluid ounces: 4 fl oz to 16 fl oz by 2, all inside
     /// `glassRange` once stored in millilitres.
     static let glassOunces = (range: 4...16, step: 2)
@@ -48,16 +49,17 @@ nonisolated public enum HydrationMath {
     static let goalOunces = (range: 40...128, step: 8)
 
     /// The glass size one press away, or `nil` at the end of the range. A
-    /// size set before the stepper (330 ml) lands on the next multiple of
-    /// the step, so the sizes offered stay the same ten for everyone. In
-    /// fluid ounces the presses land on whole ounces, stored as the
-    /// millilitres that read back as them.
+    /// size set before the stepper (270 ml) lands on the next one offered, so
+    /// the sizes stay the same eleven for everyone. In fluid ounces the
+    /// presses land on whole ounces, stored as the millilitres that read back
+    /// as them.
     public static func glassSize(after current: Int, increasing: Bool, units: UnitSystem = .current) -> Int? {
         switch units.volume {
         case .litres:
-            let next = stepped(current, by: glassStep, increasing: increasing)
-            let clamped = min(max(next, glassRange.lowerBound), glassRange.upperBound)
-            return clamped == current ? nil : clamped
+            let next = increasing
+                ? glassSizes.first { $0 > current } ?? glassRange.upperBound
+                : glassSizes.last { $0 < current } ?? glassRange.lowerBound
+            return next == current ? nil : next
         case .fluidOunces:
             let ounces = VolumeUnit.fluidOunces(millilitres: current)
             let next = stepped(ounces, by: glassOunces.step, increasing: increasing)
