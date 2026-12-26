@@ -66,7 +66,10 @@ extension WatchWorkoutStore {
     }
 
     private func pickUpSession(counting kept: [UnsavedLegRecord]) async {
-        guard let recovered = await engine.recoverSession(self) else { return }
+        // Nothing is swept on the wrist: a session HealthKit cannot tell of
+        // is as one that is not there, until the next launch.
+        let found = await FouleeLog.session.fallback("séance non retrouvée") { try await engine.recoverSession(self) }
+        guard let recovered = found.flatMap(\.self) else { return }
         // Given up on (`recoveryEnded`): the wrist may be taken since.
         if Task.isCancelled, !isFree { return await settleLate(recovered) }
         var earlier: [WatchWorkoutSegment] = []

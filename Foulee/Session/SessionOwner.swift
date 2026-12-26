@@ -34,13 +34,19 @@ final class SessionOwner {
     @Dependency(\.continuousClock) private var clock
 
     /// The launch's recovery, awaited by a command that arrives meanwhile.
-    @ObservationIgnored private var recovery: Task<Void, Never>?
+    /// `nil` again when HealthKit could not tell whether an outing runs.
+    @ObservationIgnored private var recovery: Task<Bool, Never>?
 
     /// How long a command waits for the launch's recovery (ADR 0029, D3).
     nonisolated static let recoveryDeadline: Duration = .seconds(10)
 
     /// Takes back the outing iOS kept running while the app was gone (#729),
     /// once per process. Never prompts.
+    ///
+    /// When HealthKit cannot tell whether there is one, as it may with the
+    /// iPhone locked, nothing is swept nor ended (#1708): the outing may still
+    /// be running, and its Live Activity and its journal are its own. The app
+    /// asks again when it comes to the front, unless an outing is on screen.
     ///
     /// `sweep` ends the session Live Activities a crash left on the Lock
     /// Screen, and runs only when there was no outing to take back: the one a
@@ -50,15 +56,26 @@ final class SessionOwner {
     /// it, apart: a command that waits for the recovery does not wait for
     /// Santé to take them.
     func recoverAtLaunch(minutesGoal: @escaping () -> Int, sweep: @escaping () async -> Void) {
-        guard recovery == nil else { return }
+        guard recovery == nil, !isOnScreen else { return }
         let recovery = Task {
-            guard let recovered = await self.workoutSession.recover() else { return await sweep() }
-            await self.store.adopt(recovered, minutesGoal: minutesGoal())
-            self.isOnScreen = true
+            let answer = await FouleeLog.session.fallback("sortie en cours illisible au lancement") {
+                try await self.workoutSession.recover()
+            }
+            guard let answer else {
+                self.recovery = nil
+                return false
+            }
+            if let recovered = answer {
+                await self.store.adopt(recovered, minutesGoal: minutesGoal())
+                self.isOnScreen = true
+            } else {
+                await sweep()
+            }
+            return true
         }
         self.recovery = recovery
         Task {
-            await recovery.value
+            guard await recovery.value else { return }
             await self.store.saveKeptOutings()
         }
     }
@@ -123,7 +140,7 @@ final class SessionOwner {
         guard let recovery else { return }
         let clock = clock
         _ = await FouleeLog.session.fallback("reprise de la sortie au lancement") {
-            try await Deadline.run({ await recovery.value }, expiringAfter: { try? await clock.sleep(for: Self.recoveryDeadline) })
+            try await Deadline.run({ _ = await recovery.value }, expiringAfter: { try? await clock.sleep(for: Self.recoveryDeadline) })
         }
     }
 }

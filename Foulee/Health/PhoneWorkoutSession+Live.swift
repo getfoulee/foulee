@@ -11,7 +11,7 @@ nonisolated extension PhoneWorkoutSessionClient {
             resume: { await holder.resume() },
             finish: { session in try await holder.finish(session) },
             discard: { await holder.discard() },
-            recover: { await holder.recover() }
+            recover: { try await holder.recover() }
         )
     }()
 }
@@ -69,9 +69,9 @@ final class PhoneWorkoutSessionHolder {
         handle = nil
     }
 
-    func recover() async -> RecoveredPhoneWorkout? {
+    func recover() async throws -> RecoveredPhoneWorkout? {
         guard handle == nil, engine.isAvailable(),
-              let recovered = await engine.recoverSession(nil) else { return nil }
+              let recovered = try await engine.recoverSession(nil) else { return nil }
         handle = recovered.handle
         return RecoveredPhoneWorkout(
             startedAt: recovered.startedAt,

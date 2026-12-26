@@ -40,10 +40,11 @@ nonisolated public struct WorkoutEngine: Sendable {
     ) async throws -> WorkoutSessionHandle
     /// The session the system kept running while the app was gone — a crash,
     /// a relaunch for memory, a reboot — wired to `delegate`, or `nil` when
-    /// there is none (#554, #729).
+    /// there is none (#554, #729). Throws when HealthKit cannot tell: a
+    /// session may then still be running (#1708).
     public var recoverSession: @MainActor (
         _ delegate: (any WorkoutSessionDelegate)?
-    ) async -> RecoveredWorkoutSession? = { _ in nil }
+    ) async throws -> RecoveredWorkoutSession? = { _ in nil }
     /// Writes a leg of a watch outing from its figures (#1715), when the
     /// builder that measured it went with the app.
     public var saveLeg: @MainActor (_ record: UnsavedLegRecord) async throws -> Void = { _ in }
@@ -54,7 +55,7 @@ nonisolated public struct WorkoutEngine: Sendable {
         startSession: @escaping @MainActor (
             HKWorkoutConfiguration, Date, OutingLeg?, (any WorkoutSessionDelegate)?
         ) async throws -> WorkoutSessionHandle,
-        recoverSession: @escaping @MainActor ((any WorkoutSessionDelegate)?) async -> RecoveredWorkoutSession? = { _ in nil }
+        recoverSession: @escaping @MainActor ((any WorkoutSessionDelegate)?) async throws -> RecoveredWorkoutSession? = { _ in nil }
     ) {
         self.isAvailable = isAvailable
         self.requestAuthorization = requestAuthorization
@@ -253,7 +254,7 @@ nonisolated public extension WorkoutEngine {
                 return started
             },
             recoverSession: { delegate in
-                await recoverSession(in: store, collecting: collection, delegate: delegate)
+                try await recoverSession(in: store, collecting: collection, delegate: delegate)
             }
         )
         engine.saveLeg = { try await saveLeg($0, in: store) }
@@ -355,15 +356,8 @@ nonisolated public extension WorkoutEngine {
         in store: HKHealthStore,
         collecting collection: WorkoutCollection,
         delegate: (any WorkoutSessionDelegate)?
-    ) async -> RecoveredWorkoutSession? {
-        let session: HKWorkoutSession?
-        do {
-            session = try await store.recoverActiveWorkoutSession()
-        } catch {
-            FouleeLog.session.error("séance non retrouvée : \(error.localizedDescription, privacy: .public)")
-            return nil
-        }
-        guard let session else { return nil }
+    ) async throws -> RecoveredWorkoutSession? {
+        guard let session = try await store.recoverActiveWorkoutSession() else { return nil }
         let builder = session.associatedWorkoutBuilder()
         session.delegate = delegate
         builder.delegate = delegate

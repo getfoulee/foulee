@@ -17,6 +17,8 @@ nonisolated private struct World: Sendable {
     var clock = TestClock<Duration>()
     var fixes: AsyncStream<Coordinate>?
     var recovering: RecoveredPhoneWorkout?
+    /// HealthKit cannot tell whether a session runs, as with the iPhone locked.
+    var isSessionUnreadable = LockedRef(false)
     var save: @Sendable (SessionRecord) async throws -> Void = { _ in }
     var known: @Sendable () async throws -> [WorkoutSummary] = { [] }
 }
@@ -54,7 +56,10 @@ private func inProcess<T>(
         $0.healthWorkouts.saveWorkout = world.save
         $0.healthWorkouts.recentWorkouts = { _ in try await world.known() }
         var session = PhoneWorkoutSessionClient.testValue
-        session.recover = { world.recovering }
+        session.recover = {
+            if world.isSessionUnreadable.value { throw Refused() }
+            return world.recovering
+        }
         $0.phoneWorkoutSession = session
     } operation: {
         try await body(SessionOwner())
@@ -172,6 +177,48 @@ struct ActiveSessionStoreJournalTests {
             #expect(journal.unsaved().isEmpty)
             #expect(journal.underway() == nil)
         }
+    }
+
+    @Test("A session that cannot be read sweeps and ends nothing; the outing is taken back once it can be (#1708)")
+    func unreadableSessionKeepsTheOuting() async throws {
+        let journal = temporaryJournal()
+        defer { forget(journal) }
+        let before = World()
+        let killed = await inProcess(over: journal, before) { owner in
+            await startWalk(in: owner)
+            before.now.set(journalStart.addingTimeInterval(90))
+            await owner.store.pause()
+            return owner
+        }
+        let kept = try #require(journal.underway())
+
+        let swept = LockedRef(0)
+        let saved = LockedRef(0)
+        var after = World()
+        after.now.set(journalStart.addingTimeInterval(120))
+        after.save = { _ in saved.set(saved.value + 1) }
+        after.recovering = RecoveredPhoneWorkout(startedAt: journalStart, activity: .walking, elapsed: 90, isPaused: true)
+        after.isSessionUnreadable.set(true)
+        await inProcess(over: journal, after) { owner in
+            owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: { swept.set(swept.value + 1) })
+            #expect(await owner.setPaused(true) == nil)
+            // What follows a recovery has had its turn.
+            for _ in 0..<20 { await Task.yield() }
+            #expect(swept.value == 0)
+            #expect(journal.underway() == kept)
+            #expect(journal.unsaved().isEmpty)
+
+            // The app comes to the front, the iPhone unlocked.
+            after.isSessionUnreadable.set(false)
+            owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: { swept.set(swept.value + 1) })
+            #expect(await owner.setPaused(true) == .unchanged)
+            #expect(owner.store.state.pausedSession?.distanceMeters == 240)
+            #expect(owner.isOnScreen)
+            #expect(swept.value == 0)
+            #expect(saved.value == 0)
+            owner.store.reset()
+        }
+        killed.store.reset()
     }
 
     @Test("Another outing's journal is not taken back: it is saved, and the session starts from its own")
