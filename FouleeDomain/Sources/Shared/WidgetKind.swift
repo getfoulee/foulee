@@ -44,7 +44,8 @@ nonisolated public enum WidgetKind {
         if WidgetSnapshot.countersMoved(from: stored, to: snapshot) || stored.floors != snapshot.floors {
             kinds += counters
         }
-        if stored.streak != snapshot.streak || stored.streakIsAtLeast != snapshot.streakIsAtLeast {
+        if stored.streak != snapshot.streak || stored.streakIsAtLeast != snapshot.streakIsAtLeast
+            || stored.knownStreak(on: today) != snapshot.knownStreak(on: today) {
             // « Ta journée » draws the streak beside its rings.
             kinds += [streak, day]
         }
@@ -71,7 +72,7 @@ nonisolated private extension WidgetSnapshot {
         (steps, stepsGoal, minutes, minutesGoal) = (other.steps, other.stepsGoal, other.minutes, other.minutesGoal)
         (distanceKm, calories) = (other.distanceKm, other.calories)
         (floorSteps, floorMinutes, floorDistanceKm) = (other.floorSteps, other.floorMinutes, other.floorDistanceKm)
-        (streak, streakIsAtLeast) = (other.streak, other.streakIsAtLeast)
+        (streak, streakIsAtLeast, streakDay) = (other.streak, other.streakIsAtLeast, other.streakDay)
         (waterML, waterGoalML) = (other.waterML, other.waterGoalML)
     }
 }

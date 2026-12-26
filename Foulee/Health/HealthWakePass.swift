@@ -144,11 +144,15 @@ nonisolated struct HealthWakePass {
         let today = Calendar.current.startOfDay(for: now)
         var snapshot = current.zeroedIfStale(today: today)
         overlay(measured, onto: &snapshot, now: now)
-        if let streak { (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast) }
+        if let streak {
+            (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast)
+            snapshot.streakDay = today
+        }
         // The same figures read again reload nothing, and are still written for
-        // their date.
+        // their dates.
         let changed = WidgetKind.drawing(changesFrom: current, to: snapshot, today: today)
-        if !changed.isEmpty || snapshot.writtenAt != current.writtenAt { writeSnapshot(snapshot) }
+        let isDatedAnew = snapshot.writtenAt != current.writtenAt || snapshot.streakDay != current.streakDay
+        if !changed.isEmpty || isDatedAnew { writeSnapshot(snapshot) }
         if wakes == .garmin {
             // The watch pushes every five minutes: its reloads are rationed.
             let moved = WidgetSnapshot.countersMoved(from: current, to: snapshot)

@@ -31,6 +31,11 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// `SharedStore.write`). nil on snapshots from older builds — treated as
     /// stale, so readers zero the counters rather than show old totals.
     public var day: Date?
+    /// The local start of the day `streak` was last counted on, by the app
+    /// or by a background wake. Not `day`: a glass of water, or a wake that
+    /// could not read the history, writes the snapshot and counts no streak.
+    /// `nil` from a build before it, whose `day` stands for it.
+    public var streakDay: Date?
     // How much of the counters above the widget process cannot re-measure —
     // the part the app lifted over raw HealthKit before writing them here, and
     // the floor the widget's own live read may not drop below (issue #214).
@@ -126,7 +131,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         weatherSky: WeatherSky? = nil,
         startActivity: SessionActivity? = nil,
         writtenAt: Date? = nil,
-        weatherAt: Date? = nil
+        weatherAt: Date? = nil,
+        streakDay: Date? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -151,6 +157,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.startActivity = startActivity
         self.writtenAt = writtenAt
         self.weatherAt = weatherAt
+        self.streakDay = streakDay
     }
 
     /// The forecast and its sky while they are younger than `weatherLifetime`
@@ -162,14 +169,27 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     }
 
     /// The streak as far as `today` can vouch for it: the snapshot's own when
-    /// it was written today or yesterday, `nil` when a whole day went by
-    /// without a write. That day was counted by nobody, so the figure is
+    /// it was counted today or yesterday, `nil` when a whole day went by
+    /// without a count. That day was counted by nobody, so the figure is
     /// neither kept nor zeroed.
+    ///
+    /// Yesterday is the calendar's day before `today`, not `today` less a
+    /// day: where the clocks go forward at midnight the two differ by an
+    /// hour, and a streak counted the day before read as unknown (#1723).
     public func knownStreak(on today: Date = Calendar.current.startOfDay(for: .now), calendar: Calendar = .current) -> Int? {
-        guard let day, let yesterday = calendar.date(byAdding: .day, value: -1, to: today), day >= yesterday else {
-            return nil
-        }
+        guard let counted = streakDay ?? day, counted >= calendar.startOfDay(-1, daysFrom: today) else { return nil }
         return streak
+    }
+
+    /// This snapshot as it is written on `today`: the counters' day becomes
+    /// `today`, and the streak keeps the day it was counted on. A snapshot
+    /// from a build before `streakDay` had its streak vouched for by `day`,
+    /// which is therefore kept as the streak's before it is replaced.
+    public func stamped(for today: Date) -> WidgetSnapshot {
+        var stamped = self
+        if stamped.streakDay == nil { stamped.streakDay = day }
+        stamped.day = today
+        return stamped
     }
 
     /// When the day's window opens on `date`'s day, `nil` without one.
@@ -191,6 +211,11 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         stamped.day = stored.day
         stamped.writtenAt = stored.writtenAt
         stamped.weatherAt = stored.weatherAt
+        // The streak's day changes what is drawn when it turns the widget's
+        // dash into the figure, even an equal one.
+        if (knownStreak(on: today) == nil) == (stored.knownStreak(on: today) == nil) {
+            stamped.streakDay = stored.streakDay
+        }
         return stamped == stored
     }
 
@@ -320,6 +345,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         // A date this build cannot read is no date, never no snapshot.
         writtenAt = try? container.decodeIfPresent(Date.self, forKey: .writtenAt)
         weatherAt = try? container.decodeIfPresent(Date.self, forKey: .weatherAt)
+        streakDay = try? container.decodeIfPresent(Date.self, forKey: .streakDay)
     }
 }
 
@@ -354,10 +380,8 @@ nonisolated public enum SharedStore {
 
     public static func write(_ snapshot: WidgetSnapshot) {
         // Stamp the write day so readers can tell today's totals from
-        // yesterday's leftovers after midnight.
-        var snapshot = snapshot
-        snapshot.day = Calendar.current.startOfDay(for: .now)
-        defaults?.setEncoded(snapshot, forKey: key)
+        // yesterday's leftovers after midnight. The streak keeps its own.
+        defaults?.setEncoded(snapshot.stamped(for: Calendar.current.startOfDay(for: .now)), forKey: key)
     }
 
     public static func read() -> WidgetSnapshot? {

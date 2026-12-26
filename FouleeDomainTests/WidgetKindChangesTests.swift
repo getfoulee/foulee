@@ -50,6 +50,24 @@ struct WidgetKindChangesTests {
         #expect(kinds { $0.streakIsAtLeast = true } == [WidgetKind.day, WidgetKind.streak])
     }
 
+    @Test("The same streak counted again reloads its widget only when it was not vouched for (#1723)")
+    func streakCountedAgain() {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: today)
+        func kinds(countedDaysAgo days: Int) -> [String] {
+            var before = stored
+            (before.day, before.streakDay) = (today, calendar.startOfDay(-days, daysFrom: today))
+            var after = before
+            after.streakDay = today
+            return WidgetKind.drawing(changesFrom: before, to: after, today: today)
+        }
+        // The widget drew its dash: the figure is known again.
+        #expect(kinds(countedDaysAgo: 2) == [WidgetKind.day, WidgetKind.streak])
+        // It already drew the figure.
+        #expect(kinds(countedDaysAgo: 1).isEmpty)
+        #expect(kinds(countedDaysAgo: 0).isEmpty)
+    }
+
     @Test("Several families reload each widget once")
     func several() {
         let reloaded = kinds {

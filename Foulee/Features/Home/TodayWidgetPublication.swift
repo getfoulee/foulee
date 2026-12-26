@@ -102,6 +102,9 @@ nonisolated struct TodayWidgetPublication {
                 (published.streak, published.streakIsAtLeast) = (carried.streak, carried.streakIsAtLeast)
             }
         }
+        // The streak's day is this pass's when it counted it, the stored one
+        // when it carries the streak forward.
+        published.streakDay = pass.isHistoryKnown ? pass.day : stored.flatMap { $0.streakDay ?? $0.day }
         Self.applyFloors(of: pass, to: &published)
         snapshot = published
         // No push at all when the streak is unmeasured: the Watch keeps the

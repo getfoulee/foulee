@@ -26,6 +26,8 @@ struct HealthWakePassTests {
         let notices = LockedRef<[SessionNotice]>([])
         let plans = LockedRef<Int>(0)
         let water = LockedRef<Int>(750)
+        /// Santé refuses the history, as behind a locked screen.
+        let historyRefused = LockedRef(false)
 
         init(snapshot: WidgetSnapshot?) {
             let name = "health-wake-pass-\(UUID().uuidString)"
@@ -71,7 +73,7 @@ struct HealthWakePassTests {
             },
             streakHistory: {
                 install.reads.set(install.reads.value + ["streakHistory"])
-                return []
+                return install.historyRefused.value ? nil : []
             },
             historyStart: {
                 install.reads.set(install.reads.value + ["historyStart"])
@@ -200,6 +202,21 @@ struct HealthWakePassTests {
         await pass(.steps, on: install, at: later(60))
         #expect(install.reloaded.value == [WidgetKind.counters, []])
         #expect(install.snapshot.value?.writtenAt == later(60))
+    }
+
+    @Test("A pass that counted the streak dates it, and one that could not leaves its date (#1723)")
+    func streakDay() async {
+        let install = install()
+        let today = Calendar.current.startOfDay(for: noon)
+        await pass(.steps, on: install)
+        #expect(install.snapshot.value?.streakDay == today)
+
+        // The next day behind a locked screen: the water is read and
+        // written, the history is refused.
+        install.historyRefused.set(true)
+        await pass(.water, on: install, at: noon.addingTimeInterval(24 * 3_600))
+        #expect(install.snapshot.value?.waterML == 750)
+        #expect(install.snapshot.value?.streakDay == today)
     }
 
     @Test("A pass given up on writes and reloads nothing")
