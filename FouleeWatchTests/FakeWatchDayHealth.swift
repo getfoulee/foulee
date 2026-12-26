@@ -1,3 +1,4 @@
+import Dependencies
 import FouleeDomain
 import Foundation
 import Testing
@@ -69,12 +70,16 @@ extension WatchTodayStore {
     /// Group, and a private notification center for the hydration signals.
     ///
     /// The suite is never written to, so it leaves nothing on disk to remove.
+    /// The store reads `clock`, which stands still until the test moves it.
     static func isolated(
         health: WatchDayHealth = FakeWatchDayHealth().health,
         notifications: NotificationCenter = NotificationCenter(),
+        clock: ManualClock = ManualClock(),
         undoWindow: @escaping @Sendable (Duration) async -> Void = { _ in }
     ) throws -> WatchTodayStore {
         let suite = try #require(UserDefaults(suiteName: "watch-today-store-\(UUID().uuidString)"))
-        return WatchTodayStore(health: health, defaults: suite, notifications: notifications, undoWindow: undoWindow)
+        return withDependencies { $0.date = clock.date } operation: {
+            WatchTodayStore(health: health, defaults: suite, notifications: notifications, undoWindow: undoWindow)
+        }
     }
 }

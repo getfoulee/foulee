@@ -63,8 +63,9 @@ struct WatchTodayView: View {
             await store.load()
         }
         // An app left open shows the morning's figures at 6 pm, and the day
-        // before's after midnight: read again each time it comes back to
-        // the front, and when the day changes with the screen on.
+        // before's after midnight: read again when it comes back to the
+        // front with figures older than `reloadInterval`, and when the day
+        // changes with the screen on.
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await store.reloadIfIdle() }

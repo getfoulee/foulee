@@ -223,6 +223,53 @@ struct WatchTodayStoreTests {
         #expect(fake.accessRequests == 3)
     }
 
+    @Test("A wrist raised again within the minute reads nothing; a minute later, or on another day, the day is read")
+    func wristRaisesAreSpaced() async throws {
+        let fake = FakeWatchDayHealth()
+        fake.sums = [.steps: 1_000, .minutes: 10, .distance: 1, .calories: 50]
+        let clock = ManualClock()
+        let store = try WatchTodayStore.isolated(health: fake.health, clock: clock)
+        await store.load()
+        try #require(fake.sumReads.count == 4)
+
+        fake.sums[.steps] = 1_040
+        for _ in 0..<5 {
+            clock.advance(by: 10)
+            await store.reloadIfIdle()
+        }
+        #expect(fake.sumReads.count == 4, "five raises in fifty seconds ask Santé nothing")
+        #expect(fake.accessRequests == 1)
+        #expect(store.steps == 1_000)
+
+        clock.advance(by: 10)
+        await store.reloadIfIdle()
+        #expect(fake.sumReads.count == 8)
+        #expect(store.steps == 1_040)
+
+        // The next day, however soon after the last read.
+        let midnight = try #require(Calendar.current.nextDate(
+            after: clock.now, matching: DateComponents(hour: 0), matchingPolicy: .nextTime
+        ))
+        clock.advance(by: midnight.timeIntervalSince(clock.now) - 5)
+        await store.reloadIfIdle()
+        try #require(fake.sumReads.count == 12)
+        clock.advance(by: 10)
+        await store.reloadIfIdle()
+        #expect(fake.sumReads.count == 16, "the day changed")
+    }
+
+    @Test("A read Santé refused is tried again at the next raise, not a minute later")
+    func refusedReadIsNotFresh() async throws {
+        let fake = FakeWatchDayHealth()
+        let store = try WatchTodayStore.isolated(health: fake.health)
+        await store.load()
+        try #require(store.steps == 0)
+
+        fake.sums = [.steps: 9_000, .minutes: 10, .distance: 1, .calories: 50]
+        await store.reloadIfIdle()
+        #expect(store.steps == 9_000)
+    }
+
     @Test("The water observer is registered once and reloads the day when Santé changes")
     func waterObserverReloads() async throws {
         let fake = FakeWatchDayHealth()
