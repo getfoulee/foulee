@@ -145,13 +145,15 @@ struct DayWidgetView: View {
         }
     }
 
-    /// « Départ dans 25 min », `nil` without a time slot.
+    /// « Départ dans 25 min » before the time slot, « C'est l'heure de
+    /// bouger » from its start to its end, and nothing once it has passed
+    /// or without one: what the home's top card says.
     private var departure: String? {
-        guard let start = snapshot.walkWindowStart(on: entry.date) else { return nil }
-        let minutes = Int(start.timeIntervalSince(entry.date) / 60)
-        return minutes > 0
-            ? String(localized: "Départ dans \(durationText(minutes: minutes))")
-            : String(localized: "C'est l'heure de bouger")
+        switch snapshot.slotMoment(at: entry.date) {
+        case .ahead(let minutes): String(localized: "Départ dans \(durationText(minutes: minutes))")
+        case .open: String(localized: "C'est l'heure de bouger")
+        case .passed, nil: nil
+        }
     }
 
     private var buttons: some View {

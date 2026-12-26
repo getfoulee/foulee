@@ -58,8 +58,7 @@ nonisolated extension TodaySnapshot {
     /// Where `now` stands against the time slot, `nil` without one. A slot
     /// with no known end is over as soon as it has begun.
     func slotMoment(at now: Date) -> SlotMoment? {
-        guard let start = walkWindowMinutes.map(TimeOfDay.init(rawMinutes:)) else { return nil }
-        return SlotMoment(slot: start...max(start, walkWindowEnd ?? start), now: TimeOfDay(date: now))
+        SlotMoment(startMinutes: walkWindowMinutes, end: walkWindowEnd, now: now)
     }
 
     /// « 8° · Ensoleillé », as the home's top card says it; `nil` without one.
