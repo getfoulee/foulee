@@ -44,6 +44,9 @@ nonisolated public struct WorkoutEngine: Sendable {
     public var recoverSession: @MainActor (
         _ delegate: (any WorkoutSessionDelegate)?
     ) async -> RecoveredWorkoutSession? = { _ in nil }
+    /// Writes a leg of a watch outing from its figures (#1715), when the
+    /// builder that measured it went with the app.
+    public var saveLeg: @MainActor (_ record: UnsavedLegRecord) async throws -> Void = { _ in }
 
     public init(
         isAvailable: @escaping @MainActor () -> Bool,
@@ -216,7 +219,7 @@ nonisolated public extension WorkoutEngine {
     /// The real engine, its builders collecting what `collection` says.
     @MainActor static func live(collecting collection: WorkoutCollection) -> WorkoutEngine {
         let store = HKHealthStore()
-        return WorkoutEngine(
+        var engine = WorkoutEngine(
             isAvailable: { HKHealthStore.isHealthDataAvailable() },
             requestAuthorization: { toShare, read in
                 try await store.requestAuthorization(toShare: toShare, read: read)
@@ -253,6 +256,25 @@ nonisolated public extension WorkoutEngine {
                 await recoverSession(in: store, collecting: collection, delegate: delegate)
             }
         )
+        engine.saveLeg = { try await saveLeg($0, in: store) }
+        return engine
+    }
+
+    /// The leg as a workout of its own, written from its record: its sport,
+    /// its dates, and its figures as metadata (`UnsavedLegRecord`), the way
+    /// the iPhone writes an outing it measured itself. Without its route:
+    /// the workout that carried it is gone.
+    @MainActor private static func saveLeg(_ record: UnsavedLegRecord, in store: HKHealthStore) async throws {
+        guard let end = record.segment.end else { return }
+        let builder = HKWorkoutBuilder(
+            healthStore: store,
+            configuration: configuration(for: record.segment.activity),
+            device: .local()
+        )
+        try await builder.beginCollection(at: record.segment.start)
+        try await builder.addMetadata(record.workoutMetadata)
+        try await builder.endCollection(at: end)
+        _ = try await builder.finishWorkout()
     }
 
     @MainActor private static func handle(

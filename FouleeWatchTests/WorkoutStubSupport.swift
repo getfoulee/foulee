@@ -6,6 +6,12 @@ struct StubError: LocalizedError {
     var errorDescription: String? { "boom" }
 }
 
+/// A wait that never ends, with no clock behind it: a cancelled task leaves it.
+@Sendable func never() async {
+    let silence = AsyncStream<Never> { _ in }
+    for await _ in silence {}
+}
+
 /// What a stub session left running says about itself (issue #554): a
 /// `RecoveredWorkoutSession` without its handle, which the stub makes.
 struct RecoverableSession {

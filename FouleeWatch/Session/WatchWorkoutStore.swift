@@ -43,8 +43,9 @@ final class WatchWorkoutStore: NSObject {
 
     /// Internal for `WatchWorkoutStore+Recovery` (issue #554).
     @ObservationIgnored let engine: WorkoutEngine
-    /// The legs of an outing Santé already holds (issue #554).
-    @ObservationIgnored let savedLegs: @MainActor (_ outingID: UUID) async -> [WatchWorkoutSegment]
+    /// The legs of an outing Santé already holds (issue #554), and those it
+    /// has not taken, on disk (#1715).
+    @ObservationIgnored let legArchive: WatchLegArchive
     /// The time every pause, leg and batch is dated with, injected as on the
     /// iPhone (#723) so tests drive it instead of racing the runner's clock
     /// (issue #406): a pause test once failed because a slow machine took over
@@ -142,7 +143,8 @@ final class WatchWorkoutStore: NSObject {
 
     init(
         engine: WorkoutEngine = .live(collecting: .measured),
-        savedLegs: @escaping @MainActor (UUID) async -> [WatchWorkoutSegment] = WatchWorkoutSegment.saved(of:),
+        savedLegs: @escaping @MainActor (UUID) async -> [WatchWorkoutSegment]? = WatchWorkoutSegment.saved(of:),
+        legJournal: OutingJournal? = .watch,
         detection: WatchActivityDetection = WatchActivityDetection(),
         route: WatchRouteStore = WatchRouteStore(journal: .live),
         climb: WatchClimbStore = WatchClimbStore(),
@@ -150,7 +152,7 @@ final class WatchWorkoutStore: NSObject {
         deadline: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     ) {
         self.engine = engine
-        self.savedLegs = savedLegs
+        legArchive = WatchLegArchive(saved: savedLegs, journal: legJournal)
         self.detection = detection
         self.route = route
         self.climb = climb
@@ -255,11 +257,13 @@ final class WatchWorkoutStore: NSObject {
         let locations = route.locations
         let end = closing?.end ?? date.now
         let saved = await runOrTrap("nouvel essai d'enregistrement", as: .save) {
-            if let handle = sessionHandle {
+            // A save given up on may have landed since (#1715): a second
+            // one on the same builder would fail for good.
+            if let handle = sessionHandle, await !isInSante(legEndingAt: end) {
                 await writeClosing(on: handle)
                 try await bounded(Self.saveDeadline) { try await handle.finishEnded(at: end, route: locations) }
-                sessionHandle = nil
             }
+            sessionHandle = nil
             try await saveUnsavedLegs(route: locations)
             return true as Bool
         }

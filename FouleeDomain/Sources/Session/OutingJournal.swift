@@ -13,6 +13,12 @@ import Foundation
 /// - `Unsaved/`: one file per finished outing, from « Arrêter » until Santé
 ///   has it.
 ///
+/// The watch keeps one kind of file with it (#1715), in a folder of its own
+/// container:
+///
+/// - `UnsavedLegs/`: one file per leg a change of sport closed without
+///   Santé taking its workout, until Santé has it.
+///
 /// Every file carries `version`. One that cannot be read, or of another
 /// version, is removed and logged without any of its figures.
 nonisolated public struct OutingJournal: Sendable {
@@ -180,5 +186,32 @@ nonisolated public struct OutingJournal: Sendable {
             return nil
         }
         return versioned.content
+    }
+}
+
+// MARK: - The watch's legs Santé has not taken
+
+nonisolated public extension OutingJournal {
+    private var unsavedLegsDirectory: URL {
+        directory.appending(path: "UnsavedLegs", directoryHint: .isDirectory)
+    }
+
+    /// One file per leg of an outing: a leg kept twice is kept once.
+    private func unsavedLegFile(_ leg: OutingLeg) -> URL {
+        unsavedLegsDirectory.appending(path: "\(leg.outingID.uuidString)-\(leg.index).json")
+    }
+
+    func keepUnsavedLeg(_ record: UnsavedLegRecord) {
+        write(record, to: unsavedLegFile(record.leg))
+    }
+
+    /// The legs still to save, oldest first.
+    func unsavedLegs() -> [UnsavedLegRecord] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: unsavedLegsDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.compactMap { read(UnsavedLegRecord.self, from: $0) }.sorted { $0.segment.start < $1.segment.start }
+    }
+
+    func forgetUnsavedLeg(_ leg: OutingLeg) {
+        try? FileManager.default.removeItem(at: unsavedLegFile(leg))
     }
 }
