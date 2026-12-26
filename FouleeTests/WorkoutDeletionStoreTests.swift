@@ -41,4 +41,29 @@ struct WorkoutDeletionStoreTests {
             #expect(defaults.object(forKey: "health.workoutLegLedger") == nil)
         }
     }
+
+    @Test("A ledger that cannot be read is not started again from nothing: Santé is not asked (#1705)")
+    func unreadableLedgerStaysIntact() async throws {
+        try await withSessionData { storage, _ in
+            let anchor = Data([1])
+            try await WorkoutDeletionStore.forgetDeleted(reading: { _ in
+                WorkoutChanges(added: [], deleted: [], anchor: anchor)
+            }, in: storage)
+            let file = storage.directory.appending(path: "workout-leg-ledger.json").path(percentEncoded: false)
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file)
+            await #expect(throws: (any Error).self) {
+                try await WorkoutDeletionStore.forgetDeleted(reading: { _ in
+                    Issue.record("Santé was asked without the ledger's anchor")
+                    return WorkoutChanges(added: [], deleted: [], anchor: nil)
+                }, in: storage)
+            }
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file)
+            try await WorkoutDeletionStore.forgetDeleted(reading: { kept in
+                #expect(kept == anchor)
+                return WorkoutChanges(added: [], deleted: [], anchor: anchor)
+            }, in: storage)
+        }
+    }
 }

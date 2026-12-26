@@ -38,6 +38,24 @@ struct GarminPendingOutingStoreTests {
         }
     }
 
+    @Test("A file that cannot be read is not an empty list: no add nor prune is written over it (#1705)")
+    func unreadableFileStaysIntact() async throws {
+        try await withSessionData { storage, _ in
+            GarminPendingOutingStore.add(Self.outing, to: storage)
+            let file = storage.directory.appending(path: "garmin-pending-outings.json").path(percentEncoded: false)
+            var other = Self.outing
+            other.startedAt = Self.noon.addingTimeInterval(3_600)
+            other.endedAt = other.startedAt.addingTimeInterval(1_800)
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file)
+            GarminPendingOutingStore.add(other, to: storage)
+            #expect(GarminPendingOutingStore.read(from: storage).isEmpty)
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file)
+            #expect(GarminPendingOutingStore.read(from: storage) == [Self.outing])
+        }
+    }
+
     /// The SDK's queue adds while a HealthKit read prunes (#779): every prune
     /// here writes, since an outing Santé covers is added again each round, and
     /// no outing added alongside may be lost.

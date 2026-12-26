@@ -34,13 +34,24 @@ nonisolated public struct SessionDataStorage: @unchecked Sendable {
 }
 
 /// How the files are reached: the real ones, or a test's that fail.
+///
+/// `read` gives `nil` for a file that does not exist, and throws for one
+/// that exists and cannot be read (before the first unlock after a restart,
+/// say): the two are never taken for each other, since "nothing stored" is
+/// what a caller writes over.
 nonisolated struct FileAccess: Sendable {
-    var read: @Sendable (URL) -> Data?
+    var read: @Sendable (URL) throws -> Data?
     var write: @Sendable (Data, URL) throws -> Void
     var remove: @Sendable (URL) -> Void
 
     static let protected = FileAccess(
-        read: { try? Data(contentsOf: $0) },
+        read: { url in
+            do {
+                return try Data(contentsOf: url)
+            } catch CocoaError.fileReadNoSuchFile {
+                return nil
+            }
+        },
         write: { try FileProtection.write($0, to: $1) },
         remove: { try? FileManager.default.removeItem(at: $0) }
     )
@@ -61,7 +72,9 @@ nonisolated struct FileAccess: Sendable {
 /// 4. only then is the key removed.
 ///
 /// A step that fails leaves the key where it is, and the next access tries
-/// again. The write is atomic, so a kill leaves either no file, or a file
+/// again. A file that exists and cannot be read stops everything: the read
+/// throws, and nothing is written, to the file or to the key, since what
+/// would be written was made without the file's value. The write is atomic, so a kill leaves either no file, or a file
 /// equal to the key, which is step 2 already done.
 ///
 /// **A key found beside a file.** This version removes the key before it
@@ -88,22 +101,27 @@ nonisolated public struct SessionDataFile<Value: Codable>: @unchecked Sendable {
         legacy.object(forKey: legacyKey) == nil
     }
 
-    /// The stored bytes; `nil` when nothing was ever kept.
-    public func data() -> Data? {
-        bringOver()
-        return legacyData ?? access.read(url)
+    /// The stored bytes; `nil` when nothing was ever kept. Throws when the
+    /// file is there and cannot be read: the caller then knows nothing of
+    /// what is stored, and must neither keep an answer nor write one.
+    public func data() throws -> Data? {
+        try bringOver()
+        return try legacyData ?? access.read(url)
     }
 
     /// The stored value; `nil` when there is none or it does not decode.
-    public func value() -> Value? {
-        data().flatMap(decode)
+    /// Throws as `data()` does.
+    public func value() throws -> Value? {
+        try data().flatMap(decode)
     }
 
     /// Stores `value`. A write that fails is logged, and the value before it
-    /// stays.
+    /// stays; so it does when the file cannot be read.
     public func write(_ value: Value) {
         guard let data = try? JSONEncoder().encode(value) else { return }
-        bringOver()
+        guard (try? bringOver()) != nil else {
+            return FouleeLog.session.error("données de séance illisibles, rien n'est écrit")
+        }
         guard legacyData == nil else { return legacy.set(data, forKey: legacyKey) }
         do {
             try access.write(data, url)
@@ -128,10 +146,10 @@ nonisolated public struct SessionDataFile<Value: Codable>: @unchecked Sendable {
         Data(SHA256.hash(data: data))
     }
 
-    private func bringOver() {
+    private func bringOver() throws {
         guard let old = legacyData else { return }
-        let current = access.read(url)
-        let broughtOver = access.read(marker) == digest(old)
+        let current = try access.read(url)
+        let broughtOver = try access.read(marker) == digest(old)
         if let current, current == old || broughtOver {
             if !broughtOver, (try? access.write(digest(old), marker)) == nil { return }
             legacy.removeObject(forKey: legacyKey)
@@ -148,7 +166,7 @@ nonisolated public struct SessionDataFile<Value: Codable>: @unchecked Sendable {
         }
         do {
             try access.write(data, url)
-            guard access.read(url) == data else { throw ReadBackDiffers() }
+            guard try access.read(url) == data else { throw ReadBackDiffers() }
             try access.write(digest(old), marker)
         } catch {
             // The file goes back to what it was: the key is still the value.
