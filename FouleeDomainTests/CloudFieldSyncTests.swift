@@ -56,7 +56,7 @@ struct CloudFieldSyncTests {
         )
     }
 
-    @Test("A change sends its key and the stamp, and nothing else")
+    @Test("A change sends its key and the two stamps, and nothing else")
     func sendsOnlyTheChangedKey() {
         let local = Store([Self.goal: 35, Self.theme: "dark", Self.slot: true, stamp: 50.0])
         let cloud = Store([Self.goal: 20, Self.theme: "dark", Self.slot: true, stamp: 50.0])
@@ -65,7 +65,7 @@ struct CloudFieldSyncTests {
         let outcome = reconcile(local: local, cloud: cloud, resolved: [Self.goal: 35, Self.theme: "dark", Self.slot: true])
 
         #expect(outcome == .pushed)
-        #expect(cloud.written == [Self.goal, stamp])
+        #expect(cloud.written == [Self.goal, stamp, CloudFieldSync.sentAtKey])
         #expect(cloud.values[Self.goal] as? Int == 35)
         #expect(cloud.values[stamp] as? Double == 100)
         #expect(local.values[stamp] as? Double == 100)
@@ -87,7 +87,7 @@ struct CloudFieldSyncTests {
         #expect(local.values[CloudFieldSync.pendingKey] as? [String] == [Self.goal])
 
         #expect(reconcile(local: local, cloud: cloud, resolved: [Self.goal: 35]) == .pushed)
-        #expect(cloud.written == [Self.goal, stamp])
+        #expect(cloud.written == [Self.goal, stamp, CloudFieldSync.sentAtKey])
         #expect(cloud.values[Self.goal] as? Int == 35)
     }
 

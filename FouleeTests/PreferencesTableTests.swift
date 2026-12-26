@@ -125,7 +125,7 @@ struct PreferencesTableTests {
 
         await clock.advance(by: UserPreferences.cloudDelay)
 
-        #expect(cloud.written == ["preferences.minutesGoal", stamp])
+        #expect(cloud.written == ["preferences.minutesGoal", stamp, CloudFieldSync.sentAtKey])
         #expect(cloud.values["preferences.minutesGoal"] as? Int == 45)
     }
 
@@ -142,7 +142,7 @@ struct PreferencesTableTests {
         let relaunched = preferences(defaults: defaults, cloud: cloud, clock: TestClock())
         relaunched.syncWithCloud()
 
-        #expect(cloud.written == ["preferences.stepsGoal", stamp])
+        #expect(cloud.written == ["preferences.stepsGoal", stamp, CloudFieldSync.sentAtKey])
         #expect(cloud.values["preferences.stepsGoal"] as? Int == 9_000)
     }
 
@@ -172,7 +172,7 @@ struct PreferencesTableTests {
 
         // The new iPhone neither switches the other's time slot off nor its
         // hydration on: it sends what its owner chose.
-        #expect(cloud.written == ["preferences.stepsGoal", stamp])
+        #expect(cloud.written == ["preferences.stepsGoal", stamp, CloudFieldSync.sentAtKey])
         #expect(cloud.values["preferences.timeSlotEnabled"] == nil)
         #expect(cloud.values["preferences.hydrationEnabled"] == nil)
     }

@@ -42,11 +42,26 @@ nonisolated public final class DictionaryKeyValueStore: SettingsKeyValueStore {
 /// would depend on the iPhone that reads it.
 ///
 /// The stamp is still written with each send, for an iPhone on a build that
-/// compares whole sets (`CloudSettingsSync`): a newer stamp makes it read
-/// what changed.
+/// compares whole sets (`CloudSettingsSync`, up to v1.74.1): a newer stamp
+/// makes it read what changed.
+///
+/// **Beside an iPhone on such a build** (#1720). It writes its whole set and
+/// the stamp, never `sentAtKey`: when the two differ in iCloud, it wrote the
+/// stamp last, and its set is read by its own rule, the newer set wins whole.
+/// - Older than this iPhone's stamp, its set arrived late: none of it is
+///   read, and this iPhone's set goes back up whole under a later stamp,
+///   which that build reads in turn.
+/// - Newer and without a single setting, it is that build's « Réinitialiser »,
+///   which removes the keys: they are removed here too.
+/// - Newer otherwise, its keys are read like any other's, and one it does
+///   not hold still says nothing.
 nonisolated public enum CloudFieldSync {
     /// The keys changed on this iPhone and not sent yet. Local, never synced.
     public static let pendingKey = "preferences.pendingCloudKeys"
+
+    /// The stamp of the last send made one key at a time, written to iCloud
+    /// beside the stamp and never read by a build that moves whole sets.
+    public static let sentAtKey = "preferences.fieldsSentAt"
 
     /// A setting was changed on this iPhone: its key waits for the next
     /// `reconcile` that may send.
@@ -89,14 +104,28 @@ nonisolated public enum CloudFieldSync {
             send(fields.map(\.key), resolved: resolved, local: local, cloud: cloud, stamp: (stamp, seedStamp))
             return .pushed
         }
+        let localStamp = local.object(forKey: stamp) as? Double
+        let wholeSet = cloud.object(forKey: sentAtKey) as? Double != cloudStamp
+        if wholeSet, let localStamp, cloudStamp < localStamp {
+            guard let now else { return .unchanged }
+            let sentStamp = max(now.timeIntervalSince1970, localStamp + 1)
+            send(fields.map(\.key), resolved: resolved, local: local, cloud: cloud, stamp: (stamp, sentStamp))
+            return .pushed
+        }
         var pulled = false
+        if wholeSet, cloudStamp > localStamp ?? -.infinity, fields.allSatisfy({ cloud.object(forKey: $0.key) == nil }) {
+            for field in fields where !waiting.contains(field.key) && local.object(forKey: field.key) != nil {
+                local.removeObject(forKey: field.key)
+                pulled = true
+            }
+        }
         for field in fields where !waiting.contains(field.key) {
             guard let value = cloud.object(forKey: field.key), let accepted = field.accepted(value) else { continue }
             guard !isSame(local.object(forKey: field.key), accepted) else { continue }
             local.set(accepted, forKey: field.key)
             pulled = true
         }
-        if local.object(forKey: stamp) as? Double != cloudStamp { local.set(cloudStamp, forKey: stamp) }
+        if localStamp != cloudStamp { local.set(cloudStamp, forKey: stamp) }
         guard let now, !waiting.isEmpty else { return pulled ? .pulled : .unchanged }
         // Later than the stamp in iCloud whatever this iPhone's clock says.
         let sentStamp = max(now.timeIntervalSince1970, cloudStamp + 1)
@@ -134,6 +163,7 @@ nonisolated public enum CloudFieldSync {
             cloud.set(value, forKey: key)
         }
         cloud.set(stamp.value, forKey: stamp.key)
+        cloud.set(stamp.value, forKey: sentAtKey)
         local.set(stamp.value, forKey: stamp.key)
         local.removeObject(forKey: pendingKey)
     }
