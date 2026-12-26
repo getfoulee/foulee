@@ -51,6 +51,7 @@ struct WidgetSnapshotDatesTests {
         #expect(decoded.startActivity == .walking)
         #expect(decoded.writtenAt == nil)
         #expect(decoded.weatherAt == nil)
+        #expect(decoded.streakDay == nil)
         // Its forecast has no date: it is not shown.
         #expect(decoded.currentWeather(at: Date(timeIntervalSinceReferenceDate: 819_250_000)) == nil)
     }
@@ -128,6 +129,39 @@ struct WidgetSnapshotDatesTests {
         #expect(written.knownStreak(on: date(0, day: 12), calendar: calendar) == 12)
         #expect(written.knownStreak(on: date(0, day: 13), calendar: calendar) == nil)
         #expect(snapshot(day: nil).knownStreak(on: date(0), calendar: calendar) == nil)
+    }
+
+    @Test("A streak counted the day before is vouched for, where the day has no midnight too (#1723)", arguments: CalendarsTests.zones)
+    func streakAcrossTheClockChange(zone: CalendarsTests.Zone) throws {
+        let calendar = try zone.calendar()
+        for offset in -1...1 {
+            let counted = snapshot(day: try zone.start(offset - 1))
+            #expect(counted.knownStreak(on: try zone.start(offset), calendar: calendar) == 12)
+            #expect(counted.knownStreak(on: try zone.start(offset + 1), calendar: calendar) == nil)
+        }
+    }
+
+    @Test("A write that counted no streak leaves the streak's day where it was (#1723)")
+    func streakDayOutlivesOtherWrites() throws {
+        // Counted on the 11th, by a build from before the streak had its day.
+        let counted = snapshot(day: date(0))
+        // A glass of water on the 12th writes the snapshot again.
+        let rewritten = counted.stamped(for: date(0, day: 12))
+        #expect(rewritten.day == date(0, day: 12))
+        #expect(rewritten.streakDay == date(0))
+        #expect(rewritten.knownStreak(on: date(0, day: 12), calendar: calendar) == 12)
+        #expect(rewritten.knownStreak(on: date(0, day: 13), calendar: calendar) == nil)
+
+        // Counted again on the 13th: vouched for on the 14th, and stored.
+        var recounted = rewritten
+        recounted.streakDay = date(0, day: 13)
+        let stored = try JSONDecoder().decode(
+            WidgetSnapshot.self,
+            from: try JSONEncoder().encode(recounted.stamped(for: date(0, day: 13)))
+        )
+        #expect(stored.streakDay == date(0, day: 13))
+        #expect(stored.knownStreak(on: date(0, day: 14), calendar: calendar) == 12)
+        #expect(stored.knownStreak(on: date(0, day: 15), calendar: calendar) == nil)
     }
 
     @Test("A counter that moved is told from a date that did")

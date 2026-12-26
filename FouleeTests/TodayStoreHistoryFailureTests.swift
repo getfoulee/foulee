@@ -143,6 +143,12 @@ struct TodayStoreHistoryFailureTests {
             #expect(publication.snapshot.streak == 12)
             #expect(publication.watchPayload == nil)
 
+            // And it keeps the day it was counted on (#1723).
+            var counted = Self.stored(streak: 12)
+            counted.streakDay = Calendar.current.startOfDay(for: referenceNoon.addingTimeInterval(-86_400))
+            let carried = try #require(store.widgetPublication(stored: counted))
+            #expect(carried.snapshot.streakDay == counted.streakDay)
+
             // Nothing stored either (first install): the honest 0 goes out,
             // since it can't overwrite a value anyone measured.
             let firstEver = try #require(store.widgetPublication(stored: nil))
@@ -167,6 +173,7 @@ struct TodayStoreHistoryFailureTests {
             let publication = try #require(store.widgetPublication(stored: Self.stored(streak: 12)))
             #expect(publication.snapshot.streak == 11)
             #expect(publication.watchPayload?.streak == 11)
+            #expect(publication.snapshot.streakDay == Calendar.current.startOfDay(for: referenceNoon))
         }
     }
 
