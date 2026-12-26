@@ -7,14 +7,16 @@ import SwiftUI
 import WatchKit
 import WidgetKit
 
-/// Drives the live walking workout on watchOS via `HKWorkoutSession` +
-/// `HKLiveWorkoutBuilder` — the same APIs the Workouts app uses, which
-/// gives us real heart-rate, distance and calorie samples instead of the
-/// CMPedometer estimates the iPhone target relies on. The HealthKit calls
-/// go through `WorkoutEngine`, shared with the iPhone (#730).
+/// The outing measured on the wrist, whatever its sport: an
+/// `HKWorkoutSession` and its `HKLiveWorkoutBuilder`, which give the heart
+/// rate, the distance and the calories as samples. The HealthKit calls go
+/// through `WorkoutEngine`, shared with the iPhone (#730).
 ///
-/// State is a tiny three-case enum so the view binds declaratively. Errors
-/// funnel through a single boundary (`runOrTrap`); the rest is happy-path.
+/// An outing is a list of legs, one session each: a change of sport closes
+/// the leg in flight (`leg`) and opens the next, and the figures on screen
+/// add the finished ones to it. `state` says where the outing stands; the
+/// save, the discard and the retry under way have a flag each. A start or a
+/// save that fails is kept as `lastError` (`runOrTrap`).
 @Observable
 final class WatchWorkoutStore: NSObject {
     enum State: Equatable {
