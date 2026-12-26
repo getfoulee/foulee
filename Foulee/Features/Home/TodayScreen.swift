@@ -132,6 +132,7 @@ struct TodayScreen: View {
             .sheet(item: $router.shownSheet, onDismiss: presentationDismissed) { sheet in
                 sheetContent(sheet)
                     .preferredColorScheme(preferredScheme)
+                    .shortcutWaitingNotice(router: router)
                     .onAppear { router.appeared() }
             }
     }

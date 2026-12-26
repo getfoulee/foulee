@@ -87,6 +87,8 @@ final class HomeRouter {
     /// Whether the presentation in place has reached the screen: one taken
     /// down before that never reports its dismissal.
     private var hasAppeared = false
+    /// When the presentation in place was put up.
+    private var shownAt: Date?
     /// What was taken down and has not finished leaving.
     private var closing: HomePresentation?
     /// Whether the wrist records an outing (issue #279).
@@ -97,6 +99,9 @@ final class HomeRouter {
 
     /// How long a start may wait for the home before it is dropped.
     nonisolated static let startMaxAge: TimeInterval = 10
+    /// How long a presentation may take to reach the screen before the next
+    /// one asked takes its place.
+    nonisolated static let appearMaxWait: TimeInterval = 2
 
     var presented: HomePresentation? {
         if let sheet { return .sheet(sheet) }
@@ -138,8 +143,26 @@ final class HomeRouter {
     /// opens once.
     func open(_ presentation: HomePresentation) {
         guard presented != presentation, !queue.contains(presentation) else { return }
+        if stepAsideIfStalled() {
+            queue.insert(presentation, at: max(queue.count - 1, 0))
+            return advance()
+        }
         guard isFree else { return queue.append(presentation) }
         show(presentation)
+    }
+
+    /// A presentation that never reached the screen, because the system's own
+    /// sheet was over the home when it was put up, say, must not hold the
+    /// line for ever: past `appearMaxWait` it goes back last in line, and the
+    /// home is free for what is asked now. Returns whether one stepped aside.
+    @discardableResult
+    private func stepAsideIfStalled() -> Bool {
+        guard let presented, !hasAppeared, let shownAt,
+              date.now.timeIntervalSince(shownAt) > Self.appearMaxWait else { return false }
+        sheet = nil
+        cover = nil
+        queue.append(presented)
+        return true
     }
 
     /// Takes down what is up. The next in line waits for `dismissed()`.
@@ -197,6 +220,7 @@ final class HomeRouter {
 
     private func show(_ presentation: HomePresentation) {
         hasAppeared = false
+        shownAt = date.now
         switch presentation {
         case .sheet(let sheet): self.sheet = sheet
         case .cover(let cover): self.cover = cover
@@ -210,6 +234,22 @@ final class HomeRouter {
     func start(_ start: HomeStart) {
         guard cover == nil, !queue.contains(where: \.isCover) else { return }
         pendingStart = start
+        stepAsideIfStalled()
+    }
+
+    /// The shortcut's start that waits for the sheet in place to close: the
+    /// sheet says so, as nothing else would.
+    var waitingShortcut: HomeStart? {
+        guard sheet != nil, let start = pendingStart, start.isShortcut else { return nil }
+        return start
+    }
+
+    /// Forgets a start that waited longer than `startMaxAge` under a sheet,
+    /// and what said it waited goes with it.
+    func dropExpiredStart() {
+        guard let start = pendingStart, date.now.timeIntervalSince(start.askedAt) > Self.startMaxAge else { return }
+        pendingStart = nil
+        advance()
     }
 
     /// The start to carry out now, `nil` while something covers the home.

@@ -1070,6 +1070,16 @@
         }
       }
     },
+    "Ferme cet écran pour démarrer ta séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close this screen to start your session"
+          }
+        }
+      }
+    },
     "Feu rouge" : {
       "localizations" : {
         "en" : {
