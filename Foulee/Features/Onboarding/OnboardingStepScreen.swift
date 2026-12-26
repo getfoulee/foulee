@@ -17,6 +17,9 @@ struct OnboardingStepScreen: View {
     var preferences: UserPreferences
     /// Move to the next step. The last screen calls `finish` instead.
     var advance: () -> Void
+    /// Whether a tap now is meant for this screen. `advance` answers for
+    /// itself; the last screen, which asks and leaves instead, reads this.
+    var acceptsTap: () -> Bool
     /// Hand control back to the container, which closes the onboarding gate.
     var finish: () -> Void
 
@@ -33,7 +36,7 @@ struct OnboardingStepScreen: View {
         case .goal:
             OnboardingGoalView(preferences: preferences, onContinue: advance)
         case .permissions:
-            OnboardingPermissionsView(onFinish: finish)
+            OnboardingPermissionsView(acceptsTap: acceptsTap, onFinish: finish)
         }
     }
 }

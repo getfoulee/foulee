@@ -49,15 +49,20 @@ nonisolated struct OnboardingProgress: Equatable, Sendable {
     private(set) var step = OnboardingStep.welcome
     private var lastAdvance: Date?
 
-    /// Moves to the next step, unless the previous move is too recent. A
-    /// clock set back or standing still never holds the flow: only a short
-    /// positive interval counts as a double tap. The capture mode's clock
-    /// stands still (`ScreenshotClock`), and its journey walks every screen.
+    /// Whether a tap at `date` is meant for the screen it lands on, rather
+    /// than the second half of a double tap on the one before. A clock set
+    /// back or standing still never holds the flow: only a short positive
+    /// interval counts as a double tap. The capture mode's clock stands still
+    /// (`ScreenshotClock`), and its journey walks every screen.
+    func acceptsTap(at date: Date) -> Bool {
+        guard let lastAdvance else { return true }
+        let elapsed = date.timeIntervalSince(lastAdvance)
+        return elapsed <= 0 || elapsed >= Self.minimumInterval
+    }
+
+    /// Moves to the next step, unless the previous move is too recent.
     mutating func advance(at date: Date) {
-        if let lastAdvance {
-            let elapsed = date.timeIntervalSince(lastAdvance)
-            if elapsed > 0, elapsed < Self.minimumInterval { return }
-        }
+        guard acceptsTap(at: date) else { return }
         step = step.next
         lastAdvance = date
     }
