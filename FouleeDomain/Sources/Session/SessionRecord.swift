@@ -4,7 +4,7 @@ import Foundation
 /// a `var` of this; the view reads it directly.
 ///
 /// `Codable` for the iPhone's outing journal (#1572), which writes it under
-/// these property names: renaming one is a change of that file's version.
+/// these property names, and reads it back with `init(from:)` below.
 nonisolated public struct SessionRecord: Codable, Equatable, Sendable {
     public var startedAt: Date
     public var endedAt: Date?
@@ -106,5 +106,24 @@ nonisolated public struct SessionRecord: Codable, Equatable, Sendable {
         self.activity = activity
         self.stepsByActivity = stepsByActivity
         self.bodyMassKg = bodyMassKg
+    }
+}
+
+nonisolated public extension SessionRecord {
+    /// Only the start is needed: an outing kept on disk by an earlier version
+    /// of the app lacks the fields added since, and they take their default
+    /// (#1721). A field added above is read here the same way.
+    init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(startedAt: try fields.decode(Date.self, forKey: .startedAt))
+        endedAt = try fields.decodeIfPresent(Date.self, forKey: .endedAt)
+        elapsed = try fields.decodeIfPresent(TimeInterval.self, forKey: .elapsed) ?? elapsed
+        steps = try fields.decodeIfPresent(Int.self, forKey: .steps) ?? steps
+        distanceMeters = try fields.decodeIfPresent(Double.self, forKey: .distanceMeters) ?? distanceMeters
+        elevationGainMeters = try fields.decodeIfPresent(Double.self, forKey: .elevationGainMeters) ?? elevationGainMeters
+        elevationLossMeters = try fields.decodeIfPresent(Double.self, forKey: .elevationLossMeters) ?? elevationLossMeters
+        activity = try fields.decodeIfPresent(SessionActivity.self, forKey: .activity) ?? activity
+        stepsByActivity = try fields.decodeIfPresent([SessionActivity: Int].self, forKey: .stepsByActivity)
+        bodyMassKg = try fields.decodeIfPresent(Double.self, forKey: .bodyMassKg)
     }
 }

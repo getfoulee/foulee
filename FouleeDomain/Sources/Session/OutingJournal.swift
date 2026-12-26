@@ -19,8 +19,11 @@ import Foundation
 /// - `UnsavedLegs/`: one file per leg a change of sport closed without
 ///   Santé taking its workout, until Santé has it.
 ///
-/// Every file carries `version`. One that cannot be read, or of another
-/// version, is removed and logged without any of its figures.
+/// Every file carries `version`. One written by another version of the app is
+/// read as far as its names are known, what it lacks taking its default
+/// (#1721); one of another version that still does not decode stays on disk,
+/// for a version that can read it. A damaged file is removed. Neither is
+/// logged with any of its figures.
 nonisolated public struct OutingJournal: Sendable {
     public let directory: URL
 
@@ -28,7 +31,9 @@ nonisolated public struct OutingJournal: Sendable {
         self.directory = directory
     }
 
-    /// The format of the files below.
+    /// The format of the files below. A field added with a default, read by
+    /// `init(from:)`, needs no new one; a field whose meaning changes takes a
+    /// new name, so an outing kept by an earlier version is never misread.
     static let version = 1
 
     /// How often the outing under way is written: a kill loses at most this
@@ -175,17 +180,22 @@ nonisolated public struct OutingJournal: Sendable {
         }
     }
 
-    /// The content of `file`; `nil` without one. A file that is not of this
-    /// version, or does not decode, is removed.
+    /// Read in place of a content that does not decode, for its version.
+    private struct Unread: Codable {}
+
+    /// The content of `file`, whatever version wrote it; `nil` without one. A
+    /// file that does not decode is removed, unless another version wrote it.
     private func read<Content: Codable>(_ type: Content.Type, from file: URL) -> Content? {
         guard let data = try? Data(contentsOf: file) else { return nil }
         let decoder = JSONDecoder()
-        guard let versioned = try? decoder.decode(Versioned<Content>.self, from: data), versioned.version == Self.version else {
-            FouleeLog.session.error("journal de la sortie illisible, abandonné")
-            try? FileManager.default.removeItem(at: file)
+        if let versioned = try? decoder.decode(Versioned<Content>.self, from: data) { return versioned.content }
+        if let version = try? decoder.decode(Versioned<Unread>.self, from: data).version, version != Self.version {
+            FouleeLog.session.error("journal de la sortie en version \(version, privacy: .public) illisible, gardé")
             return nil
         }
-        return versioned.content
+        FouleeLog.session.error("journal de la sortie illisible, abandonné")
+        try? FileManager.default.removeItem(at: file)
+        return nil
     }
 }
 
