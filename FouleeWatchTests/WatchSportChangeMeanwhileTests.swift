@@ -54,6 +54,31 @@ struct WatchSportChangeMeanwhileTests {
         #expect(stub.startedLegs.last?.configuration.activityType == .walking)
     }
 
+    @Test("A change back that comes due during the change waits for its end")
+    func aChangeBackDueMeanwhileWaits() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = await stub.walkTurningIntoARun()
+        let (change, release) = await changeHeld(store, stub: stub)
+
+        store.detection.ingest(estimate(.walking, at: 110))
+        // A batch comes while the walk's save is still waiting, the change
+        // back long due by then.
+        await store.splitIfDue(at: base.addingTimeInterval(600))
+        #expect(stub.finishCalls == 0, "the leg being closed is not closed a second time")
+        #expect(stub.startedLegs.count == 1, "no leg opens beside the change under way")
+        #expect(store.gait.pending?.activity == .walking)
+
+        release()
+        await change.value
+        #expect(stub.finishCalls == 1)
+        #expect(stub.startedLegs.map(\.configuration.activityType) == [.walking, .running])
+
+        await store.splitIfDue(at: base.addingTimeInterval(600))
+        #expect(stub.finishCalls == 2)
+        #expect(stub.startedLegs.map(\.configuration.activityType) == [.walking, .running, .walking])
+        #expect(store.finishedLegs.map(\.activity) == [.walking, .running])
+    }
+
     @Test("A change back and forth during the change leaves nothing to record")
     func backAndForthIsMoot() async {
         let stub = WorkoutHealthKitStub()

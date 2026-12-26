@@ -106,8 +106,12 @@ extension WatchWorkoutStore {
     /// a timer of its own — there is nothing to decide between two batches.
     /// Internal so a test can drive it with an explicit clock — `ingest` takes
     /// an `HKLiveWorkoutBuilder`, which no test can build.
+    ///
+    /// One change at a time: a change back detected while the first is being
+    /// written stays waiting until it has ended. Taken meanwhile, it closed
+    /// the same leg a second time, on the same builder.
     func splitIfDue(at now: Date) async {
-        guard case .active = state, !isEnding, let pending = gait.takeDue(at: now) else { return }
+        guard case .active = state, !isEnding, legChange == nil, let pending = gait.takeDue(at: now) else { return }
         // A run at a walking pace is not one (issue #390): the leg stays whole.
         guard pending.activity != .running || isPlausibleRun(since: pending.date, until: now) else {
             return dropImplausibleRun(at: now)
