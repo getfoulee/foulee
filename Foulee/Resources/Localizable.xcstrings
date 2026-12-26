@@ -1206,6 +1206,16 @@
         }
       }
     },
+    "Meilleur mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best month"
+          }
+        }
+      }
+    },
     "Met en pause la séance en cours, sans déverrouiller l'iPhone." : {
       "localizations" : {
         "en" : {

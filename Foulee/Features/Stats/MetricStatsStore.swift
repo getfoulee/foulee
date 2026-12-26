@@ -134,6 +134,16 @@ final class MetricStatsStore {
         shownRange == .year ? CalendarPeriod.year.span(containing: shownDay) : nil
     }
 
+    /// The bar the finger is on at `date`. The year's axis runs to December:
+    /// a month to come has no bar, and must not light the current one.
+    func bar(at date: Date) -> MetricPoint? {
+        guard let bar = bars.bucket(containing: date) else { return nil }
+        guard shownRange != .year || Calendar.iso8601Monday.isDate(date, equalTo: bar.date, toGranularity: .month) else {
+            return nil
+        }
+        return bar
+    }
+
     // MARK: - Summary (pure, derived from `points`)
 
     /// Sum across all buckets: today's total, or the period's.
@@ -146,8 +156,9 @@ final class MetricStatsStore {
         return points.average(overDays: period.daysSoFar(at: shownDay))
     }
 
-    /// Best single bucket (best hour today, best day otherwise).
-    var best: Double { points.map(\.value).max() ?? 0 }
+    /// The tallest bar: the best hour today, the best month over the year,
+    /// the best day otherwise.
+    var best: Double { bars.map(\.value).max() ?? 0 }
 
     var isEmpty: Bool { points.allSatisfy { $0.value == 0 } }
 }

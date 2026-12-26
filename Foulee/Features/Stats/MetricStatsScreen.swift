@@ -78,6 +78,7 @@ struct MetricStatsScreen: View {
                     .minimumScaleFactor(0.7)
                 Text(metric.fullTitle)
                     .font(FouleeFont.largeTitle)
+                    .accessibilityAddTraits(.isHeader)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -133,7 +134,7 @@ struct MetricStatsScreen: View {
 
     /// The bar under the finger while scrubbing.
     private var selectedPoint: MetricPoint? {
-        selectedDate.flatMap { store.bars.bucket(containing: $0) }
+        selectedDate.flatMap { store.bar(at: $0) }
     }
 
     private var chart: some View {
@@ -284,7 +285,7 @@ struct MetricStatsScreen: View {
         case .week, .month, .year:
             [("Total", metric.formattedWithUnit(store.total)),
              ("Moyenne / jour", metric.formattedWithUnit(store.average)),
-             ("Meilleur jour", metric.formattedWithUnit(store.best))]
+             (store.shownRange == .year ? "Meilleur mois" : "Meilleur jour", metric.formattedWithUnit(store.best))]
         }
     }
 }
