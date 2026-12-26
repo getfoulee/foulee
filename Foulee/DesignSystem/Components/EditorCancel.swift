@@ -10,7 +10,8 @@ extension View {
     }
 }
 
-private struct EditorCancel: ViewModifier {
+/// Its own type so a test can tell that an editor cancels through it.
+struct EditorCancel: ViewModifier {
     let hasUnsavedChanges: Bool
     var action: () -> Void
 
@@ -26,9 +27,12 @@ private struct EditorCancel: ViewModifier {
                     }
                 }
             }
-            .confirmationDialog("Abandonner les modifications ?", isPresented: $isConfirming, titleVisibility: .visible) {
+            // An alert, so both ways out are written: a confirmation dialog
+            // is a popover that leaves its cancel button out.
+            .alert("Abandonner les modifications ?", isPresented: $isConfirming) {
                 Button("Abandonner", role: .destructive, action: action)
-                Button("Continuer", role: .cancel) {}
+                // « Continuer » alone also read as « go on and drop them ».
+                Button("Continuer à modifier", role: .cancel) {}
             } message: {
                 Text("Elles ne seront pas enregistrées.")
             }

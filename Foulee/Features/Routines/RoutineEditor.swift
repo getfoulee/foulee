@@ -61,6 +61,8 @@ struct RoutineEditor: View {
 /// reorder do not exist here: each section ends with its own buttons.
 private struct StrengthRoutineFields: View {
     @Binding var exercises: [RoutineExercise]
+    /// The exercise whose « Supprimer » asks to be confirmed.
+    @State private var deleting: RoutineExercise.ID?
 
     var body: some View {
         ForEach(exercises) { item in
@@ -115,17 +117,40 @@ private struct StrengthRoutineFields: View {
 
     /// « Monter », « Descendre » and « Supprimer » on one row. Borderless, so
     /// each button takes its own tap rather than the row taking all three.
+    /// Deleting asks first: the exercise goes with its sets, reps and load.
     private func actions(_ item: RoutineExercise) -> some View {
         HStack(spacing: 24) {
-            Button("Monter", systemImage: FouleeIcon.up) { exercises.move(id: item.id, by: -1) }
+            actionButton("Monter", icon: FouleeIcon.up) { exercises.move(id: item.id, by: -1) }
                 .disabled(!exercises.canMove(id: item.id, by: -1))
-            Button("Descendre", systemImage: FouleeIcon.down) { exercises.move(id: item.id, by: 1) }
+            actionButton("Descendre", icon: FouleeIcon.down) { exercises.move(id: item.id, by: 1) }
                 .disabled(!exercises.canMove(id: item.id, by: 1))
             Spacer()
-            Button("Supprimer", systemImage: FouleeIcon.delete, role: .destructive) { exercises.remove(id: item.id) }
+            actionButton("Supprimer", icon: FouleeIcon.delete, role: .destructive) { deleting = item.id }
+                .confirmationDialog(
+                    "Supprimer l'exercice ?",
+                    isPresented: Binding(get: { deleting == item.id }, set: { if !$0 { deleting = nil } }),
+                    titleVisibility: .visible
+                ) {
+                    Button("Supprimer", role: .destructive) { exercises.remove(id: item.id) }
+                    Button("Garder", role: .cancel) {}
+                }
         }
-        .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
+    }
+
+    /// A symbol of about 20 pt under a 44 pt touch area.
+    private func actionButton(
+        _ title: LocalizedStringKey,
+        icon: String,
+        role: ButtonRole? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(role: role, action: action) {
+            Label(title, systemImage: icon)
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 20, minHeight: 20)
+                .touchTarget(drawn: 20)
+        }
     }
 
     /// Writes to the exercise by its identity: a write that arrives after it
