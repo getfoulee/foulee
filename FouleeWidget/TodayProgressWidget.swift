@@ -71,8 +71,9 @@ nonisolated extension TodayEntry {
     }
 }
 
-/// Reads today's progress from the snapshot the app writes to the app group
-/// (no HealthKit in the widget, so it still works while the phone is locked).
+/// Today's progress: the snapshot the app writes to the app group, with the
+/// counters Santé gives this process read over it (`WidgetLiveMetrics`).
+/// Locked, the iPhone refuses those reads and the snapshot's stay.
 nonisolated struct TodayProvider: TimelineProvider {
     func placeholder(in context: Context) -> TodayEntry { .placeholder }
 

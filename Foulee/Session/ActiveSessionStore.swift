@@ -6,13 +6,13 @@ import Foundation
 import Observation
 import WidgetKit
 
-/// Owns the in-flight walk: starts/stops the pedometer stream, ticks the
-/// elapsed timer once a second, saves a `HKWorkout` on stop. Supports
-/// pausing — the clock and pedometer freeze and paused time never counts.
+/// The iPhone's outing, whatever its sport: hears the sensors, keeps the
+/// outing on disk while it runs, tells the watch and the Live Activity, and
+/// saves the workout at the end. Held by `SessionOwner` for the process.
 ///
-/// State is a simple four-case enum so the view binds against it
-/// declaratively (no flag soup). Errors funnel through a single
-/// `runOrTrap` boundary; the rest of the file is happy-path.
+/// The elapsed time is `timer`'s, a `SessionClock` that leaves the pauses out;
+/// the counters are `tally`'s. A failed save is kept as `lastError`
+/// (`runOrTrap`), a call the outing can do without is only logged (`inTime`).
 @Observable
 final class ActiveSessionStore {
     nonisolated enum State: Equatable {
@@ -33,8 +33,8 @@ final class ActiveSessionStore {
     /// What the finished outing has best, once Santé has it (issue #531).
     private(set) var highlight: SessionHighlight?
 
-    /// Fixes recorded since the walk started, drawn by the route map. Keeps
-    /// recording across pauses — a pause just leaves a straight gap.
+    /// Fixes recorded since the outing started, drawn by the route map. Those
+    /// of a pause are dropped: the line goes straight to the first fix after it.
     private(set) var route: [Coordinate] = []
     /// The outing's clock: stopped while idle, paused or over.
     private var timer = ActiveSessionStore.idleTimer
@@ -120,8 +120,8 @@ final class ActiveSessionStore {
     /// A clock that never ran: paused at the instant it began.
     private static let idleTimer = SessionClock(elapsed: 0, at: .distantPast, isPaused: true)
 
-    /// Begin a fresh session. No-op when already active or finished — call
-    /// `reset()` first to start a second walk in the same screen lifetime.
+    /// Begin a fresh outing. Does nothing unless the store is idle: `reset()`
+    /// brings it back there once the one before is over.
     ///
     /// `activity` is what the finished workout will be stamped with in Santé
     /// (issue #223): the sport the user started (#743). It defaults to
@@ -229,7 +229,7 @@ final class ActiveSessionStore {
         if await save(recorded, isRetry: true) { await landed(recorded) }
     }
 
-    /// Return to idle so a second walk can be started in the same screen.
+    /// Return to idle so another outing can start.
     func reset() {
         journal.putAway()
         cancelObservers()
