@@ -463,7 +463,9 @@ jobs:
       - name: iOS — test (FouleeTests, FouleeSnapshotTests)
         id: test_ios
         if: ${{ !cancelled() && steps.boot_iphone.outcome == 'success' }}
-        timeout-minutes: 50
+        # The first hosted run to pass took 49 min 46 s of the 50 it had (#1696):
+        # the runner needs most of them to open the test session.
+        timeout-minutes: 75
         run: tools/ci_test_without_building.sh Foulee "$IOS_DESTINATION" ios
 
       # Xcode picks the simulator, not us, once the image has finished
