@@ -112,9 +112,9 @@ struct SessionShareImage: View {
                     Path { $0.addLines(stroke.points) }
                         .stroke(stroke.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 }
-                ForEach(Array(map.kilometres.enumerated()), id: \.offset) { index, point in
-                    KilometrePastille(number: index + 1)
-                        .position(point)
+                ForEach(map.kilometres, id: \.number) { kilometre in
+                    KilometrePastille(number: kilometre.number)
+                        .position(kilometre.point)
                 }
             }
             .frame(width: width, height: height)

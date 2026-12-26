@@ -19,7 +19,7 @@ nonisolated public enum RouteMarks {
 
     /// One mark at each whole kilometre, or each whole mile where `units`
     /// counts in miles: the first is kilometre 1.
-    public static func kilometres(along paths: [[Coordinate]], units: UnitSystem = .current) -> [Mark] {
+    static func kilometres(along paths: [[Coordinate]], units: UnitSystem = .current) -> [Mark] {
         marks(along: paths, from: units.distance.meters, every: units.distance.meters)
     }
 

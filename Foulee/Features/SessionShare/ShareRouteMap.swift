@@ -16,8 +16,8 @@ struct ShareRouteMap {
 
     let image: UIImage
     let strokes: [Stroke]
-    /// Where each kilometre's pastille goes, as on the detail's map (#452).
-    let kilometres: [CGPoint]
+    /// Where the pastilles go, with their number, as on the detail's map (#452).
+    let kilometres: [(number: Int, point: CGPoint)]
 
     /// What asking Plans for a route's map gives.
     enum Snapshot {
@@ -46,11 +46,18 @@ struct ShareRouteMap {
         let strokes = segments.map { segment in
             Stroke(tint: segment.activity.tint, points: segment.coordinates.map { snapshot.point(for: $0.locationCoordinate) })
         }
-        let marks = RouteMarks.kilometres(along: full)
-        let kilometres = (hidingEnds ? SharedRoute.hidingEnds(of: marks, along: full) : marks).map {
-            snapshot.point(for: $0.coordinate.locationCoordinate)
+        let kilometres = kilometres(along: full, hidingEnds: hidingEnds).map {
+            (number: $0.number, point: snapshot.point(for: $0.mark.coordinate.locationCoordinate))
         }
         return .drawn(ShareRouteMap(image: snapshot.image, strokes: strokes, kilometres: kilometres))
+    }
+
+    /// The kilometres the picture marks: those the detail's map shows, one in
+    /// 2, 5, 10… of a long ride (`RouteMarks.shown`), without the ones the
+    /// hidden ends cover.
+    static func kilometres(along paths: [[Coordinate]], hidingEnds: Bool) -> [RouteMarks.Kilometre] {
+        let shown = RouteMarks.shown(along: paths).kilometres
+        return hidingEnds ? SharedRoute.hidingEnds(of: shown, along: paths) : shown
     }
 
     /// Each leg's stretches away from the route's start and finish, its sport kept.
