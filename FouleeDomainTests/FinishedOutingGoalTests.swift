@@ -1,3 +1,4 @@
+import Foundation
 import FouleeDomain
 import Testing
 
@@ -48,5 +49,73 @@ struct FinishedOutingGoalTests {
         let goal = FinishedOutingGoal(day: .init(minutes: 10, goal: 0, streak: 0), outingElapsed: 600)
         #expect(!goal.isReached)
         #expect(goal.progress == 0)
+    }
+
+    // MARK: - Across midnight (#1724)
+
+    private var gmt: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }
+
+    /// An outing that starts `before` minutes before a midnight and ends
+    /// `after` minutes after it.
+    private func acrossMidnight(
+        _ day: FinishedOutingGoal.Day,
+        before: Double,
+        after: Double,
+        elapsed: Double? = nil
+    ) -> FinishedOutingGoal {
+        let midnight = Date(timeIntervalSince1970: 1_716_854_400)
+        return FinishedOutingGoal(
+            day: day,
+            outingElapsed: (elapsed ?? before + after) * 60,
+            from: midnight.addingTimeInterval(-before * 60),
+            to: midnight.addingTimeInterval(after * 60),
+            calendar: gmt
+        )
+    }
+
+    /// 23:40 to 00:30: 20 minutes close the first day at 32 out of 30, and
+    /// the day told is the second, which the 30 minutes after midnight reach.
+    @Test func anOutingAcrossMidnightIsToldForTheDayItEndsOn() {
+        let goal = acrossMidnight(.init(minutes: 12, goal: 30, streak: 12), before: 20, after: 30)
+        #expect(goal.outingMinutes == 30)
+        #expect(goal.totalMinutes == 30)
+        #expect(goal.isReached)
+        #expect(goal.streak == 14)
+    }
+
+    @Test func anActiveDayLeftShortAtMidnightBreaksTheStreak() {
+        let goal = acrossMidnight(.init(minutes: 0, goal: 30, streak: 12), before: 10, after: 10)
+        #expect(goal.totalMinutes == 10)
+        #expect(goal.minutesLeft == 20)
+        #expect(goal.streak == 0)
+    }
+
+    @Test func aRestDayOnEitherSideOfMidnightLeavesTheStreak() {
+        let fromARestDay = acrossMidnight(.init(minutes: 0, goal: 30, streak: 5, isPlanned: false), before: 10, after: 40)
+        #expect(fromARestDay.streak == 6)
+        let intoARestDay = acrossMidnight(
+            .init(minutes: 12, goal: 30, streak: 12, isNextDayPlanned: false), before: 20, after: 30
+        )
+        #expect(intoARestDay.isReached)
+        #expect(intoARestDay.streak == 13)
+    }
+
+    /// 23:00 to 00:40 with half an hour of pauses: the second day is given
+    /// its share of the 70 minutes, as the day's count gives it.
+    @Test func aPausedOutingIsCutAtTheRealMidnight() {
+        let goal = acrossMidnight(.init(minutes: 0, goal: 30, streak: 3), before: 60, after: 40, elapsed: 70)
+        #expect(goal.outingMinutes == 28)
+        #expect(goal.streak == 4)
+    }
+
+    @Test func anOutingOfOneDayIsToldAsBefore() {
+        let day = FinishedOutingGoal.Day(minutes: 12, goal: 30, streak: 12)
+        let noon = Date(timeIntervalSince1970: 1_716_854_400 + 12 * 3_600)
+        let goal = FinishedOutingGoal(day: day, outingElapsed: 1_934, from: noon, to: noon.addingTimeInterval(1_934), calendar: gmt)
+        #expect(goal == FinishedOutingGoal(day: day, outingElapsed: 1_934))
     }
 }

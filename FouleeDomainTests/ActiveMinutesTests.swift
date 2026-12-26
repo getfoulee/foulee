@@ -55,6 +55,29 @@ struct ActiveMinutesTests {
         #expect(total == 50)
     }
 
+    @Test("A paused workout is cut at the midnight it really crossed, each day given its share of the activity (#1724)")
+    func pausedAcrossMidnight() {
+        // 23:00 to 00:40 with half an hour of pauses: 70 minutes of activity.
+        // Counted from the start alone, it ended at 00:10.
+        let tomorrow = calendar.startOfDay(1, daysFrom: startOfToday)
+        let start = startOfToday.addingTimeInterval(23 * 3_600)
+        let workout = ActiveMinutes.WorkoutInterval(start: start, duration: 70 * 60, end: start.addingTimeInterval(100 * 60))
+        #expect(ActiveMinutes.workoutMinutesByDay([workout], calendar: calendar) == [startOfToday: 42, tomorrow: 28])
+        // The second day's curve holds the same 28 minutes.
+        let curve = ActiveMinutes.clipped([workout], to: tomorrow..<tomorrow.addingTimeInterval(12 * 3_600), calendar: calendar)
+        #expect(ActiveMinutes.workoutMinutesByHour(curve, calendar: calendar).values.reduce(0, +) == 28)
+    }
+
+    @Test("A pause within one day, and a real end that says no pause, change nothing")
+    func realEndWithoutACut() {
+        let morning = startOfToday.addingTimeInterval(9 * 3_600)
+        let paused = ActiveMinutes.WorkoutInterval(start: morning, duration: 30 * 60, end: morning.addingTimeInterval(45 * 60))
+        #expect(ActiveMinutes.workoutMinutesByDay([paused], calendar: calendar) == [startOfToday: 30])
+        let late = startOfToday.addingTimeInterval(23 * 3_600 + 40 * 60)
+        let whole = ActiveMinutes.WorkoutInterval(start: late, duration: 50 * 60, end: late.addingTimeInterval(50 * 60))
+        #expect(ActiveMinutes.workoutMinutesByDay([whole], calendar: calendar)[startOfToday] == 20)
+    }
+
     @Test("A workout over several days fills the whole day in between")
     func severalDays() throws {
         let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: startOfToday))

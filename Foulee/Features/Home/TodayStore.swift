@@ -361,7 +361,8 @@ extension TodayStore {
                 minutes: isToday ? day.minutes : 0,
                 goal: minutesGoal,
                 streak: day.streak,
-                isPlanned: StreakCalculator.isActive(now, activeDays: inputs.activeDays)
+                isPlanned: StreakCalculator.isActive(now, activeDays: inputs.activeDays),
+                isNextDayPlanned: StreakCalculator.isActive(Calendar.current.startOfDay(1, daysFrom: now), activeDays: inputs.activeDays)
             )
         }
     }

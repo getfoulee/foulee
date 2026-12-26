@@ -20,6 +20,10 @@ import Foundation
 ///   on the first day and 30 on the second. Credited whole to the day it
 ///   began, the run would sit beside the second day's own Apple minutes: 80
 ///   minutes for 50, and a streak validated twice.
+/// - A session that was paused is cut at the midnight it really crossed
+///   (`cutAtRealMidnights`): its duration, which leaves the pauses out, ends
+///   before the session did, and may not reach a midnight the session went
+///   past.
 /// - Day value = `max(appleMinutes, workoutMinutes)`, never a sum: a hybrid
 ///   Apple Watch + Garmin user's workout is already counted inside
 ///   `appleExerciseTime`, so adding the two would double-count.
@@ -43,10 +47,36 @@ nonisolated public enum ActiveMinutes {
     nonisolated public struct WorkoutInterval: Equatable, Sendable {
         public var start: Date
         public var duration: TimeInterval
+        /// When the session really ended: later than `start + duration` when
+        /// it was paused. `nil` when it is not known, or not needed.
+        public var end: Date?
 
-        public init(start: Date, duration: TimeInterval) {
+        public init(start: Date, duration: TimeInterval, end: Date? = nil) {
             self.start = start
             self.duration = duration
+            self.end = end
+        }
+    }
+
+    /// A paused session that really crossed a midnight, as one piece per
+    /// day; any other session as it is.
+    ///
+    /// Where the pauses fell is not known, so each day is given the share of
+    /// the duration that its share of the session's clock is: 23:00 to 00:40
+    /// with 70 minutes of activity is 42 minutes on the first day and 28 on
+    /// the second. Counted from the start alone, the same session ended at
+    /// 00:10 and gave the second day 10 minutes. Each piece starts with its
+    /// day and is no longer than it, so the rest of the count reads it as a
+    /// session of that day.
+    static func cutAtRealMidnights(_ workout: WorkoutInterval, calendar: Calendar) -> [WorkoutInterval] {
+        guard let end = workout.end, workout.duration > 0 else { return [workout] }
+        let days = calendar.days(from: workout.start, to: end)
+        let clock = end.timeIntervalSince(workout.start)
+        guard days.count > 1, clock > workout.duration else { return [workout] }
+        return days.map { day in
+            let from = max(day, workout.start)
+            let until = min(calendar.startOfDay(1, daysFrom: day), end)
+            return WorkoutInterval(start: from, duration: until.timeIntervalSince(from) * workout.duration / clock)
         }
     }
 
@@ -151,8 +181,12 @@ nonisolated public enum ActiveMinutes {
     /// The part of each session that falls inside `window`, sessions outside
     /// it dropped. A read of today receives the session begun before midnight
     /// whole; only its part after midnight belongs to today's curve.
-    public static func clipped(_ workouts: [WorkoutInterval], to window: Range<Date>) -> [WorkoutInterval] {
-        workouts.compactMap { workout in
+    public static func clipped(
+        _ workouts: [WorkoutInterval],
+        to window: Range<Date>,
+        calendar: Calendar = .current
+    ) -> [WorkoutInterval] {
+        workouts.flatMap { cutAtRealMidnights($0, calendar: calendar) }.compactMap { workout in
             guard let span = span(of: workout), overlap(span, window) else { return nil }
             let start = max(span.lowerBound, window.lowerBound)
             let end = min(span.upperBound, window.upperBound)
@@ -163,13 +197,13 @@ nonisolated public enum ActiveMinutes {
     /// Seconds of unioned workout clock per calendar bucket (`.day` or
     /// `.hour`), keyed by the bucket's start. The bucket's end comes from the
     /// calendar, so a 23 or 25 hour day is cut at its real midnight.
-    private static func secondsByBucket(
+    static func secondsByBucket(
         _ workouts: [WorkoutInterval],
         of component: Calendar.Component,
         calendar: Calendar
     ) -> [Date: TimeInterval] {
         var seconds: [Date: TimeInterval] = [:]
-        for span in unionedSpans(workouts) {
+        for span in unionedSpans(workouts.flatMap { cutAtRealMidnights($0, calendar: calendar) }) {
             var cursor = span.lowerBound
             while cursor < span.upperBound {
                 guard let bucket = calendar.dateInterval(of: component, for: cursor), bucket.end > cursor else {
