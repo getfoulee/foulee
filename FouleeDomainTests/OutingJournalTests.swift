@@ -135,18 +135,12 @@ struct OutingJournalTests {
         #expect(journal.unsaved().isEmpty)
     }
 
-    @Test("A file of another version, or one that does not decode, is dropped")
-    func unreadableFilesAreDropped() throws {
+    @Test("A damaged file is dropped")
+    func damagedFilesAreDropped() throws {
         let journal = journal()
         defer { forget(journal) }
         let file = journal.directory.appending(path: "underway.json")
         journal.keep(OutingJournal.Underway(id: UUID(), session: session, writtenAt: referenceNoon))
-        let written = try String(contentsOf: file, encoding: .utf8)
-        #expect(written.contains(#""version":1"#))
-
-        try Data(written.replacingOccurrences(of: #""version":1"#, with: #""version":2"#).utf8).write(to: file)
-        #expect(journal.underway() == nil)
-        #expect(!FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))
 
         try Data(#"{"version":1,"content":{"id":"#.utf8).write(to: file)
         #expect(journal.underway() == nil)
@@ -157,6 +151,62 @@ struct OutingJournalTests {
         try Data("{}".utf8).write(to: unsaved)
         #expect(journal.unsaved().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: unsaved.path(percentEncoded: false)))
+    }
+
+    @Test("Files written by another version are read, not dropped (#1721)")
+    func otherVersionsAreRead() throws {
+        let journal = journal()
+        defer { forget(journal) }
+        func rewrite(_ path: String) throws {
+            let file = journal.directory.appending(path: path)
+            let written = try String(contentsOf: file, encoding: .utf8)
+            try #require(written.contains(#""version":1"#))
+            try Data(written.replacingOccurrences(of: #""version":1"#, with: #""version":2"#).utf8).write(to: file)
+        }
+        let underway = OutingJournal.Underway(id: UUID(), session: session, writtenAt: referenceNoon)
+        journal.keep(underway)
+        try rewrite("underway.json")
+        #expect(journal.underway() == underway)
+
+        var ended = session
+        ended.endedAt = referenceNoon.addingTimeInterval(900)
+        journal.keepUnsaved(ended)
+        let unsaved = journal.directory.appending(path: "Unsaved")
+        let kept = try FileManager.default.contentsOfDirectory(atPath: unsaved.path(percentEncoded: false))
+        let name = try #require(kept.first)
+        try rewrite("Unsaved/\(name)")
+        #expect(journal.unsaved() == [ended])
+    }
+
+    @Test("An outing kept before a field existed is read with that field's default (#1721)")
+    func missingFieldsTakeTheirDefault() throws {
+        let journal = journal()
+        defer { forget(journal) }
+        let unsaved = journal.directory.appending(path: "Unsaved", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: unsaved, withIntermediateDirectories: true)
+        let json = #"{"version":0,"content":{"startedAt":100,"endedAt":800,"elapsed":640,"steps":900,"distanceMeters":812.5}}"#
+        try Data(json.utf8).write(to: unsaved.appending(path: "1.json"))
+
+        let read = try #require(journal.unsaved().first)
+        #expect(read == SessionRecord(
+            startedAt: Date(timeIntervalSinceReferenceDate: 100),
+            endedAt: Date(timeIntervalSinceReferenceDate: 800),
+            elapsed: 640,
+            steps: 900,
+            distanceMeters: 812.5
+        ))
+    }
+
+    @Test("A file of another version that does not decode stays, for a version that can read it (#1721)")
+    func unreadableOtherVersionIsKept() throws {
+        let journal = journal()
+        defer { forget(journal) }
+        let file = journal.directory.appending(path: "Unsaved/1.json")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"version":2,"content":{"began":100}}"#.utf8).write(to: file)
+
+        #expect(journal.unsaved().isEmpty)
+        #expect(FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))
     }
 
     @Test("A file written by version 1 still reads")
