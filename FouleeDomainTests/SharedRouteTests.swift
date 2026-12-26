@@ -74,7 +74,7 @@ struct SharedRouteTests {
     func kilometres() {
         // About 2.14 km: the second kilometre is within 200 m of the finish.
         let route = [line(215)]
-        let marks = RouteMarks.kilometres(along: route)
+        let marks = RouteMarks.shown(along: route).kilometres
         #expect(SharedRoute.hidingEnds(of: marks, along: route).count == 1)
     }
 
@@ -83,8 +83,11 @@ struct SharedRouteTests {
         // Out 550 m and back, then 1.5 km north: kilometre 1 is 100 m from the start.
         let out = line(56)
         let route = [out + out.reversed() + line(150)]
-        let marks = RouteMarks.kilometres(along: route)
+        let marks = RouteMarks.shown(along: route).kilometres
         try #require(marks.count == 2)
-        #expect(SharedRoute.hidingEnds(of: marks, along: route) == [marks[1]])
+        let shown = SharedRoute.hidingEnds(of: marks, along: route)
+        #expect(shown == [marks[1]])
+        // It keeps its number: the first one shown is kilometre 2.
+        #expect(shown.map(\.number) == [2])
     }
 }
