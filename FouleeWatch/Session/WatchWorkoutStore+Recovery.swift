@@ -97,6 +97,9 @@ extension WatchWorkoutStore {
         leg.clock = SessionClock(
             startedAt: recovered.startedAt, elapsed: recovered.elapsed, at: now, isPaused: recovered.isPaused
         )
+        // Its place in the outing, from its own stamp: the legs read back
+        // may not be all of those before it.
+        leg.index = recovered.leg?.index ?? 0
         // Whether by hand or by a ride's stop is lost with the app: the GPS
         // stays as a ride's resume needs it, the barometer is closed.
         if recovered.isPaused {

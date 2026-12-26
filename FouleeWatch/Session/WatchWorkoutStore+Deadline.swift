@@ -1,4 +1,5 @@
 import FouleeDomain
+import Foundation
 
 /// How long the store waits on the system (issue #972), apart from
 /// `WatchWorkoutStore.swift`, which had reached the 500 lines SwiftLint allows.
@@ -12,6 +13,20 @@ extension WatchWorkoutStore {
     ) async throws -> T {
         let wait = deadline
         return try await Deadline.run(operation, expiringAfter: { await wait(limit) })
+    }
+
+    /// The wait the two steps of one change of sport share, from `began`:
+    /// each call waits for what is left of `saveDeadline`, `sideDeadline` at
+    /// least. « Arrêter » waits for the change, so a deadline for each step
+    /// held it twice as long; a next leg that opens after its share is taken
+    /// late (`takeLate`).
+    func changeDeadline(from began: Date) -> @Sendable () async -> Void {
+        let wait = deadline
+        let clock = date
+        return {
+            let left = Self.saveDeadline - .seconds(clock.now.timeIntervalSince(began))
+            await wait(max(left, Self.sideDeadline))
+        }
     }
 
     /// Long enough for Santé to save an hour of route on a busy watch; short

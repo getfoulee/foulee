@@ -87,6 +87,30 @@ struct WatchAutoPauseTests {
         #expect(stub.resumeCalls == 0)
     }
 
+    @Test("A ride resumed by hand is not paused while its GPS comes back")
+    func manualResumeWaitsForTheGPS() async {
+        let (stub, store) = await ride()
+        let clock = stub.clock
+        clock.advance(by: 10)
+        store.hear(fix(speed: 6, at: clock.now))
+        store.pause()
+        clock.advance(by: 60)
+        store.resume()
+
+        // Riding off at once; the GPS, lowered for the pause, takes forty
+        // seconds to give a fix again.
+        for _ in 0..<40 {
+            clock.advance(by: 1)
+            store.checkAutoPause(at: clock.now)
+        }
+        #expect(!store.isPaused)
+
+        store.hear(fix(speed: 6, at: clock.now))
+        clock.advance(by: AutoPauseRule.stopDelay)
+        store.checkAutoPause(at: clock.now)
+        #expect(store.isPaused, "a stop still pauses, counted from the first fix")
+    }
+
     @Test("With the switch off, a ride never pauses itself")
     func switchOff() async {
         let (stub, store) = await ride(autoPause: false)

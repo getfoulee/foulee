@@ -148,7 +148,10 @@ struct WatchPauseSensorsTests {
         barometer.deliver(ascent: 5, descent: 2)
         await waitUntil { store.climb.trail.total == Elevation(ascent: 45, descent: 2) }
 
-        // By the ride's own stop.
+        // By the ride's own stop, which waits for the first fix after a
+        // resume by hand (#1716).
+        gps.deliver(fix(speed: 6, at: clock.now))
+        await waitUntil { store.route.locations.count == 1 }
         clock.advance(by: AutoPauseRule.stopDelay + 10)
         store.checkAutoPause(at: clock.now)
         try #require(store.isPaused)

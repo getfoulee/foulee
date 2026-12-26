@@ -134,8 +134,8 @@ extension WatchWorkoutStore {
     }
 
     /// Change the outing's sport at `boundary`: the engine saves the leg in
-    /// flight and opens the next one there (#730, ADR 0002 D7), each step
-    /// given up on after `saveDeadline` (ADR 0029, D3).
+    /// flight and opens the next one there (#730, ADR 0002 D7), both steps
+    /// given up on after one `saveDeadline` (ADR 0029, D3; `changeDeadline`).
     ///
     /// **A failure here never costs what came before, nor what comes after.**
     /// The session of the leg before is over once the engine has tried to
@@ -151,16 +151,15 @@ extension WatchWorkoutStore {
         // while it is written belongs to the next leg.
         let pausedBefore = leg.clock.pausedDuration
         await stampClimb(on: handle, from: leg.startedAt, to: boundary)
-        let wait = deadline
         let outing = outingID
-        let closing = OutingLeg(outingID: outing, index: finishedLegs.count)
+        let closing = OutingLeg(outingID: outing, index: leg.index)
         let change = await engine.changeSport(
             of: (handle, route.locations),
             at: boundary,
             to: (activity, OutingLeg(outingID: outing, index: closing.index + 1)),
             delegate: self,
             expiringAfter: (
-                wait: { await wait(Self.saveDeadline) },
+                wait: changeDeadline(from: date.now),
                 late: { [weak self] in self?.takeLate($0, legStartingAt: boundary, of: outing) ?? false }
             )
         )

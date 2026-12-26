@@ -12,6 +12,11 @@ nonisolated public struct LegInFlight: Equatable, Sendable {
     public let id: UUID
     /// The sport the leg is recorded as, which Santé receives.
     public let activity: SessionActivity
+    /// The leg's place in its outing, as its workout is stamped
+    /// (`OutingLeg`). Kept on the leg: after a relaunch the legs before it
+    /// are not all in the list (one Santé never took, a read that failed),
+    /// so their count is not the index.
+    public var index = 0
     /// When the leg began and what it paused: its builder counts from there.
     public var clock: SessionClock
     /// What the leg has measured so far, as of its builder's last batch.
@@ -66,7 +71,8 @@ nonisolated public struct LegInFlight: Equatable, Sendable {
         var closed = segment(endingAt: boundary)
         closed.pausedDuration = pausedBefore
         closed.pausedSince = nil
-        let next = LegInFlight(activity, clock: clock.handedOver(at: boundary, pausedBefore: pausedBefore))
+        var next = LegInFlight(activity, clock: clock.handedOver(at: boundary, pausedBefore: pausedBefore))
+        next.index = index + 1
         return (closed, next)
     }
 }

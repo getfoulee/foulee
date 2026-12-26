@@ -30,7 +30,10 @@ import Foundation
 /// like a stop, and resumes on the second fix at its exit.
 ///
 /// A manual pause suspends the rule: a pause the rider chose is never undone
-/// by the bike rolling forward, and a manual resume starts the wait afresh.
+/// by the bike rolling forward. The GPS is lowered for a pause by hand, and
+/// takes a while to come back: a manual resume waits for its first fix, and
+/// the wait for a stop starts afresh from there. Counted from the resume,
+/// a GPS slower than `stopDelay` to return paused the ride on the move.
 nonisolated public struct AutoPauseRule: Equatable, Sendable {
     public enum Decision: Equatable, Sendable {
         case pause
@@ -48,6 +51,9 @@ nonisolated public struct AutoPauseRule: Equatable, Sendable {
     private enum Phase: Equatable, Sendable {
         /// Riding; the last fix that proved it.
         case riding(lastMoving: Date)
+        /// Resumed by the rider, no fix heard since: its silence says
+        /// nothing about a stop.
+        case resumed
         /// Paused by the rule; the riding fix just seen, if any.
         case stopped(lastFast: Date?)
         /// Paused by the rider: the rule says nothing until `restart`.
@@ -73,6 +79,9 @@ nonisolated public struct AutoPauseRule: Equatable, Sendable {
                 return nil
             }
             return check(at: date)
+        case .resumed:
+            phase = .riding(lastMoving: date)
+            return nil
         case .stopped(let lastFast):
             guard speed >= Self.stoppedSpeed else {
                 phase = .stopped(lastFast: nil)
@@ -103,8 +112,9 @@ nonisolated public struct AutoPauseRule: Equatable, Sendable {
         phase = .suspended
     }
 
-    /// The rider resumed by hand at `date`: riding again, with a fresh wait.
-    public mutating func restart(at date: Date) {
-        phase = .riding(lastMoving: date)
+    /// The rider resumed by hand: riding again, the wait for a stop starting
+    /// at the first fix the GPS gives back.
+    public mutating func restart() {
+        phase = .resumed
     }
 }
