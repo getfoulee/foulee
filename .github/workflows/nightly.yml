@@ -35,7 +35,9 @@ jobs:
   nightly:
     name: Nightly checks
     runs-on: xcode-27
-    timeout-minutes: 120
+    # Above the sum of the checks' own limits: a slow one is cut by its step,
+    # with its report, never by the job.
+    timeout-minutes: 190
     permissions:
       contents: read
       issues: write # the « Open an issue » step, the only one given the token
@@ -75,10 +77,15 @@ jobs:
       # FouleeAccessibilityAudit/AccessibilityAuditBaseline.json does not list;
       # the script creates its own simulator, the same way as on a Mac, because
       # the findings depend on the screen and the iOS version.
+      #
+      # The limits of the three checks: the launch and the walk took 16 to 26
+      # minutes, build included, on nights and on main where they passed, and
+      # runs cut at 20 or 25 were still going (#1737). Before its first test
+      # the hosted simulator alone takes ten.
       - name: Accessibility audit
         id: accessibility
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 40
         env:
           XCODEBUILD_ACTION: test-without-building
         run: tools/accessibility_audit.sh
@@ -93,13 +100,23 @@ jobs:
           path: build/accessibility/AccessibilityAuditBaseline.json
           if-no-files-found: ignore
 
+      # Each check boots its own simulator: the one before is shut down, and
+      # an xcodebuild its limit left behind is killed, or the next starves on
+      # the runner's three cores (as CI's « Apple » job does, #1697).
+      - name: Shut the audit's simulator down
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          xcrun simctl shutdown all || true
+          pkill -9 -f 'xcodebuild.*test-without-building' || true
+
       # The iPhone app's cold launch time (issue #613): seven launches. Fails
       # when the fastest is more than FouleeLaunchTime/LaunchTimeBudget.json
       # allows.
       - name: Launch time
         id: launch
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           XCODEBUILD_ACTION: test-without-building
         run: tools/launch_time.sh
@@ -114,12 +131,19 @@ jobs:
           path: build/launch/
           if-no-files-found: ignore
 
+      - name: Shut the launch test's simulator down
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          xcrun simctl shutdown all || true
+          pkill -9 -f 'xcodebuild.*test-without-building' || true
+
       # The iPhone Duo walk (issue #665), the same script as CI's job on a
       # push to main: off pull requests since #1388.
       - name: iPhone Duo
         id: duo
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           XCODEBUILD_ACTION: test-without-building
         run: tools/smoke_test.sh
