@@ -22,6 +22,9 @@ struct ActiveSessionScreen: View {
     /// Cancelled in its first seconds (#916). Distinct from `onDismiss`, which
     /// carries a finished session for the home to overlay: there is none here.
     var onCancel: () -> Void
+    /// Waits for the outing the launch may take back (#1709), and says
+    /// whether this screen still has one to start.
+    let isReadyToStart: () async -> Bool
     /// The app's theme, for the end screen and the position's notice: the
     /// outing under way is always drawn on the night (#1418).
     let colorScheme: ColorScheme?
@@ -47,6 +50,7 @@ struct ActiveSessionScreen: View {
         onDismiss: @escaping (SessionRecord) -> Void,
         onSeeDetail: @escaping (SessionRecord) -> Void = { _ in },
         onCancel: @escaping () -> Void = {},
+        isReadyToStart: @escaping () async -> Bool = { true },
         colorScheme: ColorScheme? = nil
     ) {
         self.minutesGoal = minutesGoal
@@ -55,6 +59,7 @@ struct ActiveSessionScreen: View {
         self.onDismiss = onDismiss
         self.onSeeDetail = onSeeDetail
         self.onCancel = onCancel
+        self.isReadyToStart = isReadyToStart
         self.colorScheme = colorScheme
         self.store = store
     }
@@ -286,7 +291,7 @@ extension ActiveSessionScreen {
     /// An outing already there (taken back at launch, or shown again by a
     /// rebuilt screen) is not started again, and nothing is asked for it.
     func startSession() async {
-        guard case .idle = store.state else { return }
+        guard await isReadyToStart(), case .idle = store.state else { return }
         if !locationAnnounced, await store.needsLocationNotice(for: activity) {
             showsLocationNotice = true
             return

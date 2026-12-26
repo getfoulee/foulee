@@ -33,11 +33,14 @@ final class SessionOwner {
     @ObservationIgnored
     @Dependency(\.continuousClock) private var clock
 
-    /// The launch's recovery, awaited by a command that arrives meanwhile.
+    /// The launch's recovery, awaited by a command or a start that arrives
+    /// meanwhile.
     /// `nil` again when HealthKit could not tell whether an outing runs.
     @ObservationIgnored private var recovery: Task<Bool, Never>?
 
-    /// How long a command waits for the launch's recovery (ADR 0029, D3).
+    /// How long a command or a start waits for the launch's recovery (ADR
+    /// 0029, D3). The recovery itself is not given up on: an outing found
+    /// later is still taken back, unless another one has started.
     nonisolated static let recoveryDeadline: Duration = .seconds(10)
 
     /// Takes back the outing iOS kept running while the app was gone (#729),
@@ -66,9 +69,9 @@ final class SessionOwner {
                 return false
             }
             if let recovered = answer {
-                await self.store.adopt(recovered, minutesGoal: minutesGoal())
-                self.isOnScreen = true
-            } else {
+                if await self.store.adopt(recovered, minutesGoal: minutesGoal()) { self.isOnScreen = true }
+            } else if case .idle = self.store.state {
+                // An outing started meanwhile has its own Live Activity.
                 await sweep()
             }
             return true
@@ -80,11 +83,20 @@ final class SessionOwner {
         }
     }
 
-    /// The home's start: the screen rises on the idle store and starts it.
+    /// The home's start: the screen rises on the idle store and starts it,
+    /// once `isReadyToStart` has answered.
     func open() {
         handedOver = nil
         putAway()
         isOnScreen = true
+    }
+
+    /// Asked by the screen before it starts an outing (#1709): waits for the
+    /// launch's recovery, whose outing then takes the screen. `false` when the
+    /// screen was left meanwhile, by a tap or for the watch's session.
+    func isReadyToStart() async -> Bool {
+        await recovered()
+        return isOnScreen
     }
 
     /// The screen is left: after the end, a cancelled start or a start never
@@ -117,13 +129,11 @@ final class SessionOwner {
     }
 
     /// Back to idle once the outing is over and its screen left; an outing
-    /// under way or still shown is never touched.
+    /// under way or still shown is never touched. Nor is an idle store: the
+    /// journal then holds only what a killed app left, not yet read back.
     private func putAway() {
-        guard !isOnScreen else { return }
-        switch store.state {
-        case .active, .paused, .stopping: return
-        case .idle, .finished: store.reset()
-        }
+        guard !isOnScreen, case .finished = store.state else { return }
+        store.reset()
     }
 
     /// Carry out what the wrist asked (issue #342), once the launch has taken

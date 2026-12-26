@@ -23,11 +23,18 @@ nonisolated extension PhoneWorkoutSessionClient {
 final class PhoneWorkoutSessionHolder {
     lazy var engine = WorkoutEngine.live(collecting: .nothing)
     private var handle: WorkoutSessionHandle?
+    /// When the last outing started here began. A session recovered after
+    /// that start is not taken back (#1709).
+    private var lastStart: Date?
 
     nonisolated init() {}
 
     func start(_ activity: SessionActivity, at date: Date) async throws {
-        guard handle == nil, engine.isAvailable() else { return }
+        guard engine.isAvailable() else { return }
+        // One recovered too late for its outing to go on: the store has kept
+        // that outing from its journal.
+        discard()
+        lastStart = date
         handle = try await engine.startSession(of: activity, at: date, leg: nil, delegate: nil)
     }
 
@@ -72,6 +79,16 @@ final class PhoneWorkoutSessionHolder {
     func recover() async throws -> RecoveredPhoneWorkout? {
         guard handle == nil, engine.isAvailable(),
               let recovered = try await engine.recoverSession(nil) else { return nil }
+        if let lastStart {
+            // The outing started while HealthKit was answering goes on alone.
+            // A session older than it, to the second, is over; a session of
+            // its age is its own.
+            if lastStart.timeIntervalSince(recovered.startedAt) >= 1 {
+                recovered.handle.end()
+                recovered.handle.discard()
+            }
+            return nil
+        }
         handle = recovered.handle
         return RecoveredPhoneWorkout(
             startedAt: recovered.startedAt,
