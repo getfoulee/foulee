@@ -41,7 +41,8 @@ struct OnboardingPermissionsTests {
         let asked = OSAllocatedUnfairLock(initialState: [String]())
 
         await OnboardingPermissions().askRemaining(
-            health: health(needsSetup: true, asked: asked), motion: motion(access: .notDetermined, asked: asked)
+            health: health(needsSetup: true, asked: asked), motion: motion(access: .notDetermined, asked: asked),
+            expiringAfter: Self.never
         )
 
         #expect(asked.withLock { $0 } == ["health", "motion"])
@@ -52,10 +53,12 @@ struct OnboardingPermissionsTests {
         let asked = OSAllocatedUnfairLock(initialState: [String]())
 
         await OnboardingPermissions(healthAsked: true, motionAsked: false).askRemaining(
-            health: health(needsSetup: false, asked: asked), motion: motion(access: .notDetermined, asked: asked)
+            health: health(needsSetup: false, asked: asked), motion: motion(access: .notDetermined, asked: asked),
+            expiringAfter: Self.never
         )
         await OnboardingPermissions(healthAsked: true, motionAsked: true).askRemaining(
-            health: health(needsSetup: false, asked: asked), motion: motion(access: .granted, asked: asked)
+            health: health(needsSetup: false, asked: asked), motion: motion(access: .granted, asked: asked),
+            expiringAfter: Self.never
         )
 
         #expect(asked.withLock { $0 } == ["motion"])
@@ -68,11 +71,62 @@ struct OnboardingPermissionsTests {
         client.requestSetupAuthorization = { throw StatusUnavailable() }
 
         await OnboardingPermissions().askRemaining(
-            health: client, motion: motion(access: .notDetermined, asked: asked)
+            health: client, motion: motion(access: .notDetermined, asked: asked),
+            expiringAfter: Self.never
         )
 
         #expect(asked.withLock { $0 } == ["motion"])
     }
+
+    @Test("A Santé request that answers after the deadline ends the setup without it, and asks nothing later")
+    func lateHealthAnswerDoesNotHoldTheSetup() async {
+        let asked = OSAllocatedUnfairLock(initialState: [String]())
+        let (answer, answered) = AsyncStream<Void>.makeStream()
+        var client = HealthMetricsClient.testValue
+        client.requestSetupAuthorization = {
+            asked.withLock { $0.append("health") }
+            for await _ in answer {}
+            asked.withLock { $0.append("late answer") }
+            return true
+        }
+        let motion = motion(access: .notDetermined, asked: asked)
+        var hasEnded = false
+        let setup = Task {
+            await OnboardingPermissions().askRemaining(health: client, motion: motion, expiringAfter: {})
+            hasEnded = true
+        }
+        await waitUntil { hasEnded }
+
+        answered.finish()
+        await setup.value
+        await waitUntil { asked.withLock { $0.contains("late answer") } }
+        await drainMainActor()
+        #expect(asked.withLock { $0 } == ["health", "late answer"])
+    }
+
+    @Test("A motion request that answers after the deadline ends the setup too")
+    func lateMotionAnswerDoesNotHoldTheSetup() async {
+        let (answer, answered) = AsyncStream<Void>.makeStream()
+        var client = motion(access: .notDetermined)
+        client.requestAccess = {
+            for await _ in answer {}
+            return .granted
+        }
+        let health = health(needsSetup: false)
+        let motion = client
+        var hasEnded = false
+        let setup = Task {
+            await OnboardingPermissions(healthAsked: true, motionAsked: false)
+                .askRemaining(health: health, motion: motion, expiringAfter: {})
+            hasEnded = true
+        }
+        await waitUntil { hasEnded }
+        answered.finish()
+        await setup.value
+    }
+
+    /// A deadline that never comes.
+    private static let never: @Sendable () async -> Void = { try? await Task.sleep(for: .seconds(3_600)) }
 
     private struct StatusUnavailable: Error {}
 

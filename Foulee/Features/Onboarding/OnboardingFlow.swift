@@ -28,6 +28,7 @@ struct OnboardingFlow: View {
                 step: step,
                 preferences: preferences,
                 advance: advance,
+                acceptsTap: { progress.acceptsTap(at: date.now) },
                 // Just forwards: `RootView` owns the completion flag, because
                 // it owns the gate that reads it. Writing it here as well —
                 // as this flow did until #221's review — made two writers for

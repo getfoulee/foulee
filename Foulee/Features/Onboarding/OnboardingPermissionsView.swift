@@ -15,10 +15,15 @@ import SwiftUI
 /// HealthKit never says whether a read was refused, so a switch turning green
 /// claimed a grant nobody knew of.
 struct OnboardingPermissionsView: View {
+    /// False right after the screen came up: a double tap on the goal's
+    /// « Continuer » lands on this button, and would raise Santé's sheet
+    /// before a word of the screen was read.
+    var acceptsTap: () -> Bool
     var onFinish: () -> Void
 
     @Dependency(\.healthMetrics) private var healthMetrics
     @Dependency(\.motionActivity) private var motionActivity
+    @Dependency(\.continuousClock) private var clock
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var permissions = OnboardingPermissions()
@@ -113,6 +118,7 @@ struct OnboardingPermissionsView: View {
                 title: permissions.hasSomethingToAsk ? "Autoriser et terminer" : "Terminer",
                 systemIcon: nil
             ) {
+                guard acceptsTap() else { return }
                 Task { await finish() }
             }
             .disabled(isFinishing)
@@ -132,11 +138,15 @@ struct OnboardingPermissionsView: View {
         }
     }
 
-    /// Asks what was not asked yet, then leaves; one tap at a time.
+    /// Asks what was not asked yet, then leaves, answered or not; one tap at
+    /// a time.
     private func finish() async {
         guard !isFinishing else { return }
         isFinishing = true
-        await permissions.askRemaining(health: healthMetrics, motion: motionActivity)
+        let clock = clock
+        await permissions.askRemaining(health: healthMetrics, motion: motionActivity) {
+            try? await clock.sleep(for: OnboardingPermissions.answerDeadline)
+        }
         onFinish()
     }
 }

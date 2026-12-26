@@ -1,4 +1,7 @@
+import Clocks
+import Dependencies
 import FouleeDomain
+import FouleeHealth
 import Foundation
 import SwiftUI
 import Testing
@@ -33,6 +36,55 @@ struct OnboardingFlowTests {
 
         progress.advance(at: start.addingTimeInterval(OnboardingProgress.minimumInterval + 0.1))
         #expect(progress.step == .goal)
+    }
+
+    @Test("The second tap of a double tap on the goal's button is not one on the last screen's")
+    func lastScreenIgnoresADoubleTap() {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        var progress = OnboardingProgress()
+        #expect(progress.acceptsTap(at: start))
+        for step in 0..<3 { progress.advance(at: start.addingTimeInterval(Double(step) * 60)) }
+        #expect(progress.step == .permissions)
+
+        #expect(!progress.acceptsTap(at: start.addingTimeInterval(120.15)))
+        #expect(progress.acceptsTap(at: start.addingTimeInterval(121)))
+        // A clock standing still, as in the capture mode.
+        #expect(progress.acceptsTap(at: start.addingTimeInterval(120)))
+    }
+
+    @Test("The last screen's button asks Santé only for a tap meant for it")
+    func lastButtonAsksOncePerRealTap() async {
+        let (defaults, suiteName) = cleanDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let asked = LockedRef(0)
+        var acceptsTap = false
+        var finished = 0
+        let screen = withDependencies {
+            $0.continuousClock = TestClock()
+            $0.healthMetrics = .testValue
+            $0.healthMetrics.requestSetupAuthorization = {
+                asked.set(asked.value + 1)
+                return true
+            }
+        } operation: {
+            ViewTreeProbe.first(OnboardingPermissionsView.self, in: OnboardingStepScreen(
+                step: .permissions,
+                preferences: UserPreferences(defaults: defaults),
+                advance: {},
+                acceptsTap: { acceptsTap },
+                finish: { finished += 1 }
+            ).body)
+        }
+        let button = screen.flatMap { ViewTreeProbe.first(PrimaryButton.self, in: $0.body) }
+
+        button?.action()
+        await drainMainActor()
+        #expect(asked.value == 0)
+
+        acceptsTap = true
+        button?.action()
+        await waitUntil { finished == 1 }
+        #expect(asked.value == 1)
     }
 
     @Test("A clock set back does not hold the flow")
@@ -103,6 +155,7 @@ struct OnboardingFlowTests {
             step: .permissions,
             preferences: UserPreferences(defaults: defaults),
             advance: { advanced = true },
+            acceptsTap: { true },
             finish: { finished = true }
         )
 
@@ -233,7 +286,7 @@ struct OnboardingFlowTests {
     /// failure message.
     private func rendered(_ step: OnboardingStep, _ preferences: UserPreferences) -> [String] {
         let body = OnboardingStepScreen(
-            step: step, preferences: preferences, advance: {}, finish: {}
+            step: step, preferences: preferences, advance: {}, acceptsTap: { true }, finish: {}
         ).body
         var found: [String] = []
         if ViewTreeProbe.contains(OnboardingWelcomeView.self, in: body) { found.append("welcome") }

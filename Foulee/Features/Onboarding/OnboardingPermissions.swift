@@ -11,6 +11,11 @@ nonisolated struct OnboardingPermissions: Equatable, Sendable {
     /// `ScreenshotCapture.onboardingFinish` must equal it.
     static let finishIdentifier = "onboarding.finish"
 
+    /// How long a sheet may go without an answer before the setup ends
+    /// without it: time to read Santé's whole list, never a button dead for
+    /// ever behind a request the system lost.
+    static let answerDeadline: Duration = .seconds(120)
+
     var healthAsked = false
     var motionAsked = false
 
@@ -36,15 +41,29 @@ nonisolated struct OnboardingPermissions: Equatable, Sendable {
 
     /// Raises the sheets not shown yet, Santé first. A Santé sheet that
     /// could not show does not hold the flow: the home asks again at its
-    /// launch (`TodayStore.bootstrap`).
-    func askRemaining(health: HealthMetricsClient, motion: MotionActivityClient) async {
+    /// launch (`TodayStore.bootstrap`). Each request is given up on once
+    /// `deadline` returns. Without Santé's answer the motion is not asked, as
+    /// its alert would come over Santé's sheet: the first outing asks it.
+    func askRemaining(
+        health: HealthMetricsClient,
+        motion: MotionActivityClient,
+        expiringAfter deadline: @escaping @Sendable () async -> Void
+    ) async {
         if !healthAsked {
-            _ = await FouleeLog.session.fallback("autorisation Santé à l'installation") {
-                try await health.requestSetupAuthorization()
+            let isAnswered = await FouleeLog.session.fallback("autorisation Santé sans réponse à l'installation") {
+                try await Deadline.run({
+                    _ = await FouleeLog.session.fallback("autorisation Santé à l'installation") {
+                        try await health.requestSetupAuthorization()
+                    }
+                    return true
+                }, expiringAfter: deadline)
             }
+            guard isAnswered == true else { return }
         }
         if !motionAsked {
-            _ = await motion.requestAccess()
+            _ = await FouleeLog.session.fallback("Mouvements sans réponse à l'installation") {
+                try await Deadline.run({ await motion.requestAccess() }, expiringAfter: deadline)
+            }
         }
     }
 }
