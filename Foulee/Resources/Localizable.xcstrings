@@ -940,6 +940,16 @@
         }
       }
     },
+    "Continuer à modifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        }
+      }
+    },
     "Dans tes écouteurs, ta montre dit ton temps à chaque %@, la pause, la reprise et tes étapes d'intervalles." : {
       "localizations" : {
         "en" : {
@@ -1442,6 +1452,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sun"
+          }
+        }
+      }
+    },
+    "Supprimer l'exercice ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the exercise?"
           }
         }
       }

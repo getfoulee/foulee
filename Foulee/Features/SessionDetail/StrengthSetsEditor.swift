@@ -47,18 +47,15 @@ struct StrengthSetsEditor: View {
             }
             .navigationTitle("Séries")
             .navigationBarTitleDisplayMode(.inline)
+            // With any correction unsaved, « Annuler » asks before dropping it
+            // and a swipe down does not close the sheet.
+            .editorCancel(hasUnsavedChanges: sets != (detail.strength?.sets ?? []), action: onCancel)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuler", role: .cancel, action: onCancel)
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Enregistrer") { onSave(edited) }
                 }
             }
         }
-        // A swipe down would drop the corrections without a word: with any
-        // unsaved, the sheet closes by « Annuler » or « Enregistrer » only.
-        .interactiveDismissDisabled(sets != (detail.strength?.sets ?? []))
     }
 
     private var sets: [StrengthSet] { rows.map(\.set) }
