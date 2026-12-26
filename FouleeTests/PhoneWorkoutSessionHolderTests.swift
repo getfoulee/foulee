@@ -76,4 +76,23 @@ struct PhoneWorkoutSessionHolderTests {
         #expect(try await holder.finish(second))
         #expect(sessions.saved.last == 2)
     }
+
+    @Test("A finish given up on, its session dropped, saves no workout when it ends later (#1703)")
+    func droppedFinishSavesNothing() async throws {
+        let sessions = Sessions()
+        let holder = PhoneWorkoutSessionHolder()
+        holder.engine = sessions.engine
+        let first = outing(from: 0, to: 600)
+
+        try await holder.start(.walking, at: first.startedAt)
+        let late = Task { try await holder.finish(first) }
+        for await _ in sessions.ending { break }
+        // The store gave up on that finish, dropped the session and saved
+        // the outing itself.
+        holder.discard()
+        sessions.release.yield()
+
+        #expect(try await !late.value)
+        #expect(sessions.saved.isEmpty)
+    }
 }
