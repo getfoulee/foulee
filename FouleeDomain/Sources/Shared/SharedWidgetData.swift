@@ -81,6 +81,10 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// 25 min » in « Ta journée » (#1216); `nil` without one, or from a build
     /// before it.
     public var walkWindowMinutes: Int?
+    /// The end of that window, in minutes after midnight: « C'est l'heure de
+    /// bouger » stops there (#1725). `nil` without a window, or from a build
+    /// before it, whose window is read as over once it has begun.
+    public var walkWindowEndMinutes: Int?
     /// « 8° · Ensoleillé », the weather the home's top card shows (#1216);
     /// `nil` without a forecast.
     public var weatherText: String?
@@ -132,7 +136,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         startActivity: SessionActivity? = nil,
         writtenAt: Date? = nil,
         weatherAt: Date? = nil,
-        streakDay: Date? = nil
+        streakDay: Date? = nil,
+        walkWindowEndMinutes: Int? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -158,6 +163,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.writtenAt = writtenAt
         self.weatherAt = weatherAt
         self.streakDay = streakDay
+        self.walkWindowEndMinutes = walkWindowEndMinutes
     }
 
     /// The forecast and its sky while they are younger than `weatherLifetime`
@@ -192,9 +198,16 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         return stamped
     }
 
-    /// When the day's window opens on `date`'s day, `nil` without one.
-    public func walkWindowStart(on date: Date, calendar: Calendar = .current) -> Date? {
-        walkWindowMinutes.map { calendar.startOfDay(for: date).addingTimeInterval(TimeInterval($0 * 60)) }
+    /// Where `date` stands against the day's window, `nil` without one: the
+    /// home's own rule (`SlotMoment`), so « Ta journée » says what its top
+    /// card says.
+    public func slotMoment(at date: Date, calendar: Calendar = .current) -> SlotMoment? {
+        SlotMoment(
+            startMinutes: walkWindowMinutes,
+            end: walkWindowEndMinutes.map(TimeOfDay.init(rawMinutes:)),
+            now: date,
+            calendar: calendar
+        )
     }
 
     /// A copy with the daily counters zeroed when the snapshot was written on
@@ -333,6 +346,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         let rawActivityMode = try container.decodeIfPresent(String.self, forKey: .activityMode)
         activityMode = rawActivityMode.flatMap(ActivityMode.init(rawValue:)) ?? .walking
         walkWindowMinutes = try container.decodeIfPresent(Int.self, forKey: .walkWindowMinutes)
+        walkWindowEndMinutes = try? container.decodeIfPresent(Int.self, forKey: .walkWindowEndMinutes)
         weatherText = try container.decodeIfPresent(String.self, forKey: .weatherText)
         // Through the raw string too: a sky this build does not know drops
         // the symbol, never the widget.

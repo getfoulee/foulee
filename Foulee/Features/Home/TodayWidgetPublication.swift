@@ -83,7 +83,8 @@ nonisolated struct TodayWidgetPublication {
             // The counters' date is this pass's when it read them, the stored
             // one when it carries them forward below.
             writtenAt: pass.isMetricsKnown ? pass.now : carried?.writtenAt,
-            weatherAt: shown.weather.isAvailable ? pass.now : nil
+            weatherAt: shown.weather.isAvailable ? pass.now : nil,
+            walkWindowEndMinutes: shown.walkWindowEnd?.rawMinutes
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.
