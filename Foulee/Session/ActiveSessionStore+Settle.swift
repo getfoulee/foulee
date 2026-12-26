@@ -110,10 +110,10 @@ extension ActiveSessionStore {
         )
     }
 
-    // Counters only move on event pushes; past this the activity is stale
-    // and draws itself as such (`SessionLiveActivity`), while the system
-    // keeps the clock ticking.
+    // Past this with nothing told, the activity is stale and draws itself
+    // as such (`SessionLiveActivity`), while the system keeps the clock
+    // ticking. A running outing is retold before, even standing still.
     func nextStaleDate() -> Date {
-        date.now.addingTimeInterval(10 * 60)
+        date.now.addingTimeInterval(SessionLiveActivity.staleAfter)
     }
 }

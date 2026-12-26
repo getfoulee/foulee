@@ -16,11 +16,28 @@ struct UpdatePacerTests {
         }
     }
 
-    @Test("Nothing changed, nothing is told")
+    @Test("Without a keep-alive, nothing changed, nothing is told")
     func quiet() {
         var pacer = UpdatePacer(interval: 10)
         let told = Self.told(&pacer, at: [0, 60])
         #expect(told.isEmpty)
+    }
+
+    @Test("With a keep-alive, figures that do not move are retold each time it passes (#1700)")
+    func keptAlive() {
+        var pacer = UpdatePacer(interval: 10, keepAlive: 300, sentAt: Self.start)
+        let told = Self.told(&pacer, at: Array(1 ... 900).map(TimeInterval.init))
+        #expect(told == [300, 600, 900])
+    }
+
+    @Test("The keep-alive counts from the last telling, whatever told it")
+    func keepAliveAfterAChange() {
+        var pacer = UpdatePacer(interval: 10, keepAlive: 300, sentAt: Self.start)
+        pacer.noteChange()
+        let moved = Self.told(&pacer, at: [200])
+        #expect(moved == [200])
+        let still = Self.told(&pacer, at: Array(201 ... 500).map(TimeInterval.init))
+        #expect(still == [500])
     }
 
     @Test("A first change is told at once")
