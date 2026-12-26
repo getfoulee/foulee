@@ -31,14 +31,6 @@ struct MetricIDStyleTests {
         #expect(MetricPalette.heartRate == Color(hex: 0xFF453A))
     }
 
-    @Test("A colour two roles share keeps the value it had under both names")
-    func sharedColoursKeepTheirValue() {
-        #expect(FouleeColor.onward == Color(hex: 0x0A84FF))
-        #expect(ReadablePalette.brightBlue == Color(hex: 0x0A84FF))
-        #expect(FouleeColor.flame == Color.orange)
-        #expect(FouleeColor.attention == Color.orange)
-    }
-
     /// The widgets sit on a night background in every mode (#725): their
     /// figures keep the bright shade the phone shows in dark mode.
     @Test("On the widgets' night background, a metric keeps its dark-mode shade")

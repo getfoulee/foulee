@@ -14,7 +14,7 @@ import FouleeDomain
 /// relies on.
 @MainActor
 public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
-    public static let shared = RouteRecorder()
+    public static let shared = RouteRecorder(manager: CLLocationManager())
 
     /// Fixes less precise than this are dropped before anything sees them.
     ///
@@ -24,7 +24,7 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
     /// guesses CoreLocation hands out before GPS has locked.
     nonisolated public static let maximumHorizontalAccuracy: CLLocationAccuracy = 50
 
-    private let manager = CLLocationManager()
+    private let manager: CLLocationManager
     private var authContinuation: CheckedContinuation<Bool, Never>?
     private var continuation: AsyncStream<CLLocation>.Continuation?
     /// Which stream `continuation` belongs to. A stream superseded by a newer
@@ -41,7 +41,10 @@ public final class RouteRecorder: NSObject, CLLocationManagerDelegate {
     /// Metres between two fixes during a pause: nobody reads them.
     private static let pausedDistanceFilter: CLLocationDistance = 1000
 
-    override private init() {
+    /// Internal so a test can answer a request as CoreLocation does, through
+    /// the delegate. The app has `shared` alone.
+    init(manager: CLLocationManager) {
+        self.manager = manager
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
