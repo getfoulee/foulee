@@ -140,7 +140,8 @@ struct OutingDetailScreen: View {
             case .wait:
                 if reads > 0 { try? await clock.sleep(for: Self.retryDelay) }
                 guard !Task.isCancelled else { return }
-                await store.reload()
+                // It just ended: today and yesterday hold it, not the year.
+                await store.reload(everything: false)
                 reads += 1
             }
         }
