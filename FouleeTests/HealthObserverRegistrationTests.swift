@@ -9,11 +9,13 @@ import Testing
 struct HealthObserverRegistrationTests {
     private let asked = LockedRef<HealthWake>([])
     private let refused = LockedRef<HealthWake>([])
+    /// The types Santé will not answer for.
+    private let unreadable = LockedRef<HealthWake>([])
     private let log = LockedRef<[String]>([])
 
     private var system: HealthObserverRegistration.System {
         HealthObserverRegistration.System(
-            wasAsked: { [asked] in asked.value.contains($0) },
+            wasAsked: { [asked, unreadable] in unreadable.value.contains($0) ? nil : asked.value.contains($0) },
             enableDelivery: { [refused, log] wake in
                 log.set(log.value + ["deliver \(wake.rawValue)"])
                 return !refused.value.contains(wake)
@@ -38,6 +40,43 @@ struct HealthObserverRegistrationTests {
         await registration.register(with: system)
         #expect(entries("observe").count == 3)
         #expect(entries("deliver").count == 3)
+    }
+
+    /// A launch behind a locked screen: Santé answers the status with an
+    /// error, as it may for hours.
+    @Test("When Santé will not say whether it was asked, the observers are registered all the same, once (#1719)")
+    func registeredWhenTheStatusIsUnreadable() async {
+        unreadable.set(.observers)
+        let registration = HealthObserverRegistration()
+        await registration.register(with: system)
+        #expect(entries("observe").count == 3)
+        #expect(entries("deliver").count == 3)
+
+        await registration.register(with: system)
+        asked.set(.observers)
+        unreadable.set([])
+        await registration.register(with: system)
+        #expect(entries("observe").count == 3)
+        #expect(entries("deliver").count == 3)
+    }
+
+    @Test("An observer started without knowing is started again after the sheet, when Santé says it was never asked")
+    func restartedAfterTheAuthorisation() async {
+        unreadable.set(.observers)
+        let registration = HealthObserverRegistration()
+        await registration.register(with: system)
+        #expect(entries("observe").count == 3)
+
+        // Readable again, and never asked: those observers died.
+        unreadable.set([])
+        await registration.register(with: system)
+        #expect(entries("observe").count == 3)
+
+        asked.set(.observers)
+        await registration.register(with: system)
+        await registration.register(with: system)
+        #expect(entries("observe").count == 6)
+        #expect(entries("deliver").count == 6)
     }
 
     @Test("An observer is started once, however often the app asks")

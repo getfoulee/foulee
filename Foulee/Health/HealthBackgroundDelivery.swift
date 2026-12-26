@@ -26,14 +26,22 @@ nonisolated enum ForegroundPresence {
 /// for one sample. But the first call comes at process start, before the
 /// onboarding's Santé sheet on a new install: a delivery asked for then is
 /// refused and an observer started then dies with an authorisation error.
-/// So a type is left alone until Santé says it was asked for, and the call
-/// that follows the sheet registers it.
+/// So a type Santé says was not asked for is left alone, and the call that
+/// follows the sheet registers it.
+///
+/// When Santé will not say (the iPhone locked, its database closed), the
+/// type is registered all the same (#1719): the process may live for hours
+/// behind a locked screen, and without an observer no delivery refreshes the
+/// widgets. Should Santé later say the type was never asked for, that
+/// observer died with the authorisation error, and the call after the sheet
+/// starts it again.
 actor HealthObserverRegistration {
     /// What registering needs from Santé, as closures so the order of the
     /// calls is tested without it.
     nonisolated struct System: Sendable {
-        /// Whether the authorisation was already asked for this type.
-        var wasAsked: @Sendable (HealthWake) async -> Bool
+        /// Whether the authorisation was already asked for this type; `nil`
+        /// when Santé would not say.
+        var wasAsked: @Sendable (HealthWake) async -> Bool?
         /// Ask iOS to wake the app for this type; `false` when refused.
         var enableDelivery: @Sendable (HealthWake) async -> Bool
         /// Start the observer of this type.
@@ -45,6 +53,8 @@ actor HealthObserverRegistration {
     private var registering: HealthWake = []
     private var delivered: HealthWake = []
     private var observed: HealthWake = []
+    /// Registered without knowing whether the authorisation was asked.
+    private var unconfirmed: HealthWake = []
 
     /// Register what is not yet: the observer once, the delivery until iOS
     /// accepts it. Safe to call as often as the app likes.
@@ -53,7 +63,19 @@ actor HealthObserverRegistration {
             // Claimed before the first await: two calls overlap at launch.
             registering.insert(type)
             defer { registering.remove(type) }
-            guard await system.wasAsked(type) else { continue }
+            switch await system.wasAsked(type) {
+            case true?:
+                unconfirmed.remove(type)
+            case false?:
+                if unconfirmed.contains(type) {
+                    unconfirmed.remove(type)
+                    delivered.remove(type)
+                    observed.remove(type)
+                }
+                continue
+            case nil:
+                if !observed.contains(type) { unconfirmed.insert(type) }
+            }
             if !delivered.contains(type), await system.enableDelivery(type) { delivered.insert(type) }
             if !observed.contains(type) {
                 observed.insert(type)
@@ -126,7 +148,7 @@ nonisolated enum HealthWakes {
                     let status = await FouleeLog.background.fallback("état de l'autorisation Santé") {
                         try await store.statusForAuthorizationRequest(toShare: [], read: [type])
                     }
-                    return status == .unnecessary
+                    return status.map { $0 == .unnecessary }
                 },
                 enableDelivery: { wake in
                     guard let (type, frequency) = wake.delivery else { return false }
