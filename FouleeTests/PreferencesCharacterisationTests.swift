@@ -205,6 +205,8 @@ struct PreferencesCharacterisationTests {
         #expect(Set(PreferenceKeys.synced) == expected)
         #expect(PreferenceKeys.synced.count == expected.count)
         #expect(CloudSettingsSync.modifiedAtKey == "preferences.modifiedAt")
+        // Not a setting: the stamp of the sends made one key at a time (#1720).
+        #expect(CloudFieldSync.sentAtKey == "preferences.fieldsSentAt")
     }
 }
 
