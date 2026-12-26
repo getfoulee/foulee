@@ -17,6 +17,9 @@ extension WatchWorkoutStore {
     /// Long enough for Santé to save an hour of route on a busy watch; short
     /// enough that the summary, with « Réessayer », comes in the end.
     nonisolated static let saveDeadline: Duration = .seconds(60)
+    /// How long a start waits for the launch's recovery, as on the iPhone
+    /// (`SessionOwner.recoveryDeadline`).
+    nonisolated static let recoveryDeadline: Duration = .seconds(10)
     /// For what the outing can do without: the phone's last snapshot, the climb.
     nonisolated static let sideDeadline: Duration = .seconds(5)
 }
