@@ -197,3 +197,50 @@ struct LaunchRecoveryStartTests {
         }
     }
 }
+
+/// The watch's mirror can come before the launch has taken back the iPhone's
+/// outing (#1710): nothing is on screen then for it to end.
+@Suite("The watch takes over during the launch's recovery")
+struct LaunchRecoveryHandOverTests {
+    @Test("An outing taken back while the watch records is saved and leaves its screen")
+    func recoveredOutingGivesWay() async throws {
+        let launch = Launch()
+        launch.count.continuation.yield()
+        let isWatchRecording = LockedRef(false)
+        try await inProcess(launch) { owner in
+            owner.recoverAtLaunch(minutesGoal: { 20 }, isWatchRecording: { isWatchRecording.value }, sweep: {})
+            for _ in 0..<50 { await Task.yield() }
+            // The mirror comes while HealthKit has not answered.
+            isWatchRecording.set(true)
+            launch.recovery.continuation.yield()
+
+            await waitUntil { owner.handedOver != nil }
+            let saved = try #require(owner.handedOver)
+            #expect(saved.startedAt == leftStart)
+            #expect(saved.distanceMeters == 1_500)
+            #expect(launch.saved.value == [saved])
+            #expect(!owner.isOnScreen)
+            #expect(launch.journal.unsaved().isEmpty)
+            owner.screenClosed()
+        }
+    }
+
+    @Test("An outing taken back once the watch has stopped goes on")
+    func recoveredOutingGoesOn() async throws {
+        let launch = Launch()
+        launch.count.continuation.yield()
+        let isWatchRecording = LockedRef(true)
+        try await inProcess(launch) { owner in
+            owner.recoverAtLaunch(minutesGoal: { 20 }, isWatchRecording: { isWatchRecording.value }, sweep: {})
+            for _ in 0..<50 { await Task.yield() }
+            isWatchRecording.set(false)
+            launch.recovery.continuation.yield()
+            #expect(await owner.setPaused(true) == .unchanged)
+            for _ in 0..<50 { await Task.yield() }
+            _ = try #require(owner.store.state.pausedSession)
+            #expect(owner.isOnScreen)
+            #expect(launch.saved.value.isEmpty)
+            owner.store.reset()
+        }
+    }
+}

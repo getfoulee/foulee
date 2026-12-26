@@ -55,10 +55,17 @@ final class SessionOwner {
     /// Screen, and runs only when there was no outing to take back: the one a
     /// recovered outing left there is still its own.
     ///
+    /// An outing taken back while the watch records its own, its mirror come
+    /// before the recovery ended, gives way as one under way does (#1710).
+    ///
     /// The finished outings the journal still holds (#1572) are saved after
     /// it, apart: a command that waits for the recovery does not wait for
     /// Santé to take them.
-    func recoverAtLaunch(minutesGoal: @escaping () -> Int, sweep: @escaping () async -> Void) {
+    func recoverAtLaunch(
+        minutesGoal: @escaping () -> Int,
+        isWatchRecording: @escaping () -> Bool = { false },
+        sweep: @escaping () async -> Void
+    ) {
         guard recovery == nil, !isOnScreen else { return }
         let recovery = Task {
             let answer = await FouleeLog.session.fallback("sortie en cours illisible au lancement") {
@@ -79,6 +86,7 @@ final class SessionOwner {
         self.recovery = recovery
         Task {
             guard await recovery.value else { return }
+            if self.isOnScreen, isWatchRecording() { await self.handOverToWatch() }
             await self.store.saveKeptOutings()
         }
     }
