@@ -52,10 +52,11 @@ final class WorkoutHealthKitStub {
     /// what HealthKit stamps the saved workout with, so asserting on it is
     /// asserting on what lands in Santé (issue #223).
     private(set) var startedConfiguration: HKWorkoutConfiguration?
-    private(set) var endCalls = 0
-    private(set) var endCollectionCalls = 0
-    private(set) var finishCalls = 0
-    private(set) var collectionEndDate: Date?
+    private(set) var endCalls = 0, endCollectionCalls = 0
+    var finishCalls: Int { finishedHandles.count }
+    /// The builder each `finishWorkout` was asked of, and when each builder ended.
+    private(set) var finishedHandles: [ObjectIdentifier] = []
+    private(set) var collectionEnds: [ObjectIdentifier: Date] = [:]
     /// Every leg opened, with the instant it was told to start (issue #265).
     /// A change of sport ends one session and opens another, so an outing is a
     /// list — and the dates are what say whether the boundary was back-dated.
@@ -209,17 +210,17 @@ final class WorkoutHealthKitStub {
                 // tap can land in between (issue #380).
                 if self.yieldsWhileSaving { await Task.yield() }
                 if let error = self.endCollectionError { throw error }
-                self.collectionEndDate = date
+                self.collectionEnds[ObjectIdentifier(token)] = date
                 self.endCollectionDates.append(date)
             },
             finishWorkout: { route in
                 await self.finishHold?()
-                self.finishCalls += 1
+                self.finishedHandles.append(ObjectIdentifier(token))
                 self.finishedRoutes.append(route)
                 self.onFinish?()
                 if let error = self.finishError { throw error }
             },
-            collectionEndDate: { self.collectionEndDate },
+            collectionEndDate: { self.collectionEnds[ObjectIdentifier(token)] },
             pause: { self.pauseCalls += 1 },
             resume: { self.resumeCalls += 1 },
             addMetadata: { metadata in

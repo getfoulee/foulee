@@ -42,9 +42,28 @@ struct WatchBoundedSportChangeTests {
         #expect(stub.startedLegs.count == 2)
         #expect(ended.metrics.legs.map(\.activity) == [.walking, .running])
         #expect(ended.saveFailed == false)
-        #expect(stub.finishCalls == 2)
+        // Each on its own builder: the run's, then the walk's.
+        #expect(stub.finishedHandles == stub.handleIDs.reversed())
         #expect(store.unsavedLegs.isEmpty)
         #expect(store.sessionHandle == nil)
+    }
+
+    @Test("A leg whose collection was refused at the change ends it at the boundary before its save, whatever the run's did")
+    func refusedCollectionEndsAtTheBoundary() async throws {
+        let stub = WorkoutHealthKitStub()
+        let store = await stub.walkTurningIntoARun()
+        stub.endCollectionError = StubError()
+        await store.splitIfDue(at: due)
+        try #require(store.unsavedLegs.count == 1)
+        stub.endCollectionError = nil
+        let boundary = store.leg.startedAt
+
+        await store.stop()
+
+        let (walk, run) = (try #require(stub.handleIDs.first), try #require(stub.handleIDs.last))
+        #expect(stub.collectionEnds == [walk: boundary, run: stub.clock.now])
+        #expect(stub.finishedHandles == [run, walk])
+        #expect(store.state.ended?.saveFailed == false)
     }
 
     @Test("« Arrêter » goes through when the next leg never opens")

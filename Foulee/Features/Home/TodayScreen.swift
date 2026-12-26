@@ -16,7 +16,7 @@ struct TodayScreen: View {
     private let outing = SessionOwner.shared
     /// Every sheet and full screen of the home, one at a time, and what
     /// waits for the one on screen to close.
-    @Bindable private var router = HomeRouter.shared
+    private let router = HomeRouter.shared
     /// The sport of the session on screen: the last one, a shortcut's (#604)
     /// or the one picked in « Autre sport » (#743).
     @State private var startingActivity = SessionActivity.walking
@@ -133,14 +133,10 @@ struct TodayScreen: View {
                 router: router
             )
             .whatsNewPresentation(isAllowed: store.snapshot != nil && !isWalking && router.cover == nil, router: router)
-            .fullScreenCover(item: $router.shownCover, onDismiss: presentationDismissed) { cover in
-                coverContent(cover).onAppear { router.appeared() }
-            }
-            .sheet(item: $router.shownSheet, onDismiss: presentationDismissed) { sheet in
+            .homePresentations(of: router, onClosed: presentationClosed, cover: coverContent) { sheet in
                 sheetContent(sheet)
                     .preferredColorScheme(preferredScheme)
                     .shortcutWaitingNotice(router: router)
-                    .onAppear { router.appeared() }
             }
     }
 
@@ -334,8 +330,8 @@ private extension TodayScreen {
     /// A sheet or a full screen is gone, and the router has opened the next
     /// in line: the outing left returns to idle, the statistics leave a home
     /// read again.
-    func presentationDismissed() {
-        switch router.dismissed() {
+    func presentationClosed(_ closed: HomePresentation?) {
+        switch closed {
         case .cover(.session): outing.screenClosed()
         case .sheet(.stats): Task { await store.refresh() }
         default: break
