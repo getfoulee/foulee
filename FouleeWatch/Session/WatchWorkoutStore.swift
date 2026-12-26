@@ -439,6 +439,12 @@ extension WatchWorkoutStore {
         }
     }
 
+    /// The leg that would not open is open (`takeLate`): its notice leaves
+    /// the screen.
+    func forgetRecordFailure() {
+        if lastError?.step == .record { lastError = nil }
+    }
+
     /// `runOrTrap`'s catch, for a failure that arrives as a value.
     func trap(_ step: StaticString, as failure: FailureNotice.Step, _ error: any Error, isOuting: Bool? = nil) {
         lastError = FailureNotice(failure, error: error, isOuting: isOuting ?? gait.shown.sport.descriptor.isOuting)

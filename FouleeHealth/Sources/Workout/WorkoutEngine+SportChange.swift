@@ -36,17 +36,20 @@ nonisolated public extension WorkoutEngine {
     ///   route, of which the leg keeps its slice.
     /// - Parameter next: the sport from `boundary` on, and the leg it is
     ///   stamped as (#316).
+    /// - Parameter deadline: `wait` returns when a step is given up on;
+    ///   `late` is offered the next session when it opens after that, takes
+    ///   it with `true` and has it dropped with `false`.
     @MainActor func changeSport(
         of leg: (handle: WorkoutSessionHandle, route: [CLLocation]),
         at boundary: Date,
         to next: (activity: SessionActivity, leg: OutingLeg),
         delegate: (any WorkoutSessionDelegate)?,
-        expiringAfter deadline: @escaping @Sendable () async -> Void
+        expiringAfter deadline: (wait: @Sendable () async -> Void, late: @MainActor (WorkoutSessionHandle) -> Bool)
     ) async -> SportChange {
         var unsaved: (any Error)?
         do {
             let (handle, route) = leg
-            try await Deadline.run({ try await handle.finish(at: boundary, route: route) }, expiringAfter: deadline)
+            try await Deadline.run({ try await handle.finish(at: boundary, route: route) }, expiringAfter: deadline.wait)
         } catch {
             unsaved = error
         }
@@ -62,22 +65,24 @@ nonisolated public extension WorkoutEngine {
 
     /// Open a session of `activity`, given up on once `deadline` passes.
     ///
-    /// A session that opens after that is dropped: nobody holds it, and the
-    /// system would keep it running with no screen to stop it.
+    /// A session that opens after that is offered to `deadline.late`, which
+    /// may still have a use for it: it measures from `date` all the same.
+    /// Refused, it is dropped: nobody holds it, and the system would keep it
+    /// running with no screen to stop it.
     @MainActor func startSession(
         of activity: SessionActivity,
         at date: Date,
         leg: OutingLeg?,
         delegate: (any WorkoutSessionDelegate)?,
-        expiringAfter deadline: @escaping @Sendable () async -> Void
+        expiringAfter deadline: (wait: @Sendable () async -> Void, late: @MainActor (WorkoutSessionHandle) -> Bool)
     ) async throws -> WorkoutSessionHandle {
-        let start = BoundedStart()
+        let start = BoundedStart(late: deadline.late)
         do {
             return try await Deadline.run({ @MainActor in
                 let handle = try await startSession(of: activity, at: date, leg: leg, delegate: delegate)
                 start.opened(handle)
                 return handle
-            }, expiringAfter: deadline)
+            }, expiringAfter: deadline.wait)
         } catch let expired as Deadline.Expired {
             // Opened in the same instant the deadline passed: it is the leg.
             guard let handle = start.giveUp() else { throw expired }
@@ -87,13 +92,19 @@ nonisolated public extension WorkoutEngine {
 }
 
 /// A start racing its deadline, settled on the main actor: the session is
-/// either handed to the caller or dropped, never left running unheld.
+/// handed to the caller, taken late or dropped, never left running unheld.
 @MainActor private final class BoundedStart {
+    private let late: @MainActor (WorkoutSessionHandle) -> Bool
     private var handle: WorkoutSessionHandle?
     private var isGivenUp = false
 
+    init(late: @escaping @MainActor (WorkoutSessionHandle) -> Bool) {
+        self.late = late
+    }
+
     func opened(_ handle: WorkoutSessionHandle) {
         guard isGivenUp else { return self.handle = handle }
+        guard !late(handle) else { return }
         FouleeLog.session.error("séance ouverte après son délai, abandonnée")
         handle.discard()
         handle.end()

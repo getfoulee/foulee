@@ -173,6 +173,12 @@ struct WatchSessionPager: View {
         .animation(.easeOut(duration: 0.2), value: isEnding)
         // Pause, resume and end, felt as on the iPhone (#919).
         .sessionHaptics(isEnding ? .ended : metrics.isPaused ? .paused : .running)
+        // The outing goes on without measure (a leg that would not open):
+        // felt on the wrist, where nobody may be looking at the notice.
+        .onChange(of: errorMessage) { _, message in
+            guard message != nil else { return }
+            Task { await WatchHaptics.shared.play(.failure) }
+        }
         // The session is on: say so on the wrist (#912), the mirror may still
         // be on its way to the iPhone; a session picked up says so (#1332).
         .sessionNotice(notice)
