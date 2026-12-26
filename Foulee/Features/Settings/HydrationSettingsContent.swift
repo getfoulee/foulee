@@ -31,7 +31,7 @@ struct HydrationSettingsContent: View {
                     ) { volumeText(millilitres: goalScale.millilitres(entered: $0)) }
                 }
                 SettingsField("Taille d'un verre", footer: "Chaque « J'ai bu » ajoute un verre.") {
-                    // Ten sizes rather than a slider's 46 notches.
+                    // Eleven sizes rather than a slider's 46 notches.
                     Stepper(
                         onIncrement: glassStep(increasing: true),
                         onDecrement: glassStep(increasing: false)

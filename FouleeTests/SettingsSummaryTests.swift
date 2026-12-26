@@ -66,7 +66,12 @@ struct SettingsSummaryTests {
     func notificationsNeverAsked() {
         #expect(SettingsSummary.notifications(activeCount: 3, permission: .notDetermined) == "À autoriser")
         #expect(SettingsSummary.notifications(activeCount: 0, permission: .notDetermined) == "Aucun rappel")
-        #expect(SettingsSummary.notifications(activeCount: 3, permission: .unknown) == "3 rappels actifs")
+    }
+
+    @Test("Reminders say nothing before the permission is read")
+    func notificationsNotReadYet() {
+        #expect(SettingsSummary.notifications(activeCount: 3, permission: .unknown).isEmpty)
+        #expect(SettingsSummary.notifications(activeCount: 0, permission: .unknown).isEmpty)
     }
 
     /// #1315: « 2 refusées » sent the user looking for which.
@@ -139,5 +144,24 @@ struct SettingsSummaryTests {
         prefs.notificationsEnabled = false
         prefs.sessionNotificationsEnabled = false
         #expect(prefs.activeReminderCount == 2)
+    }
+}
+
+/// The time slot stays within reach whatever the reminder (#1731).
+@Suite("Time slot choice")
+struct TimeSlotChoiceTests {
+    @Test("With the reminder off, the slot has a switch of its own that says what it does", arguments: [false, true])
+    func slotWithoutReminder(isReminderOn: Bool) throws {
+        let preferences = UserPreferences(defaults: UserDefaults(suiteName: "time-slot-\(UUID())") ?? .standard)
+        preferences.notificationsEnabled = isReminderOn
+        let page = SettingsNotificationsPage(preferences: preferences, store: AccessStore())
+        let choice = try #require(ViewTreeProbe.first(TimeSlotChoice.self, in: page.body))
+
+        let toggle = ViewTreeProbe.first(SettingsToggle.self, in: choice.body)
+        #expect((toggle == nil) == isReminderOn)
+        guard let toggle else { return }
+        #expect(String(localized: toggle.title) == "Ton créneau")
+        toggle.isOn = true
+        #expect(preferences.timeSlotEnabled)
     }
 }

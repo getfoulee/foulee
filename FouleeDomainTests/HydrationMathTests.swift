@@ -48,6 +48,14 @@ import Testing
 
     // MARK: - Glass size (#1596)
 
+    @Test("330 ml, a can, is one of the sizes, both ways")
+    func canIsASize() {
+        #expect(HydrationMath.glassSize(after: 300, increasing: true, units: .metric) == 330)
+        #expect(HydrationMath.glassSize(after: 330, increasing: true, units: .metric) == 350)
+        #expect(HydrationMath.glassSize(after: 350, increasing: false, units: .metric) == 330)
+        #expect(HydrationMath.glassSize(after: 330, increasing: false, units: .metric) == 300)
+    }
+
     @Test("A press moves the glass by 50 ml and stops at the ends of the range")
     func glassSizeSteps() {
         #expect(HydrationMath.glassSize(after: 250, increasing: true) == 300)
@@ -56,10 +64,10 @@ import Testing
         #expect(HydrationMath.glassSize(after: 50, increasing: false) == nil)
     }
 
-    @Test("A size set off the step lands on the nearest step in the direction pressed")
+    @Test("A size not offered lands on the nearest one in the direction pressed")
     func glassSizeSnaps() {
-        #expect(HydrationMath.glassSize(after: 330, increasing: true) == 350)
-        #expect(HydrationMath.glassSize(after: 330, increasing: false) == 300)
+        #expect(HydrationMath.glassSize(after: 270, increasing: true) == 300)
+        #expect(HydrationMath.glassSize(after: 270, increasing: false) == 250)
         #expect(HydrationMath.glassSize(after: 20, increasing: false) == 50)
         #expect(HydrationMath.glassSize(after: 510, increasing: true) == 500)
     }

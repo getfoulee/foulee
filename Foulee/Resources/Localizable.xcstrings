@@ -1176,6 +1176,16 @@
         }
       }
     },
+    "Le compte à rebours et la météo de l'accueil suivent ces heures." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The home's countdown and weather follow these hours."
+          }
+        }
+      }
+    },
     "Maintiens 1 seconde" : {
       "localizations" : {
         "en" : {
@@ -1532,6 +1542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your sessions"
+          }
+        }
+      }
+    },
+    "Ton créneau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your time slot"
           }
         }
       }
