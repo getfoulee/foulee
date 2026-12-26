@@ -109,8 +109,8 @@ struct WatchBoundedSportChangeTests {
         #expect(store.allLegs(at: stub.clock.now).count == 2)
     }
 
-    @Test("A session that opens after its deadline is dropped, not left running")
-    func lateSessionIsDropped() async {
+    @Test("A next leg that opens after its deadline is taken, and the outing is measured again")
+    func lateSessionIsTaken() async throws {
         let stub = WorkoutHealthKitStub()
         stub.expireFirstSaveWaits(2)
         let store = await stub.walkTurningIntoARun()
@@ -120,6 +120,41 @@ struct WatchBoundedSportChangeTests {
 
         await store.splitIfDue(at: due)
         #expect(store.sessionHandle == nil)
+        #expect(store.lastError?.step == .record)
+        // Paused meanwhile: the session that opens late is paused too.
+        store.pause()
+        release.yield()
+
+        await waitUntil { store.sessionHandle != nil }
+        #expect(store.sessionHandle?.sessionID == stub.handleIDs.last)
+        #expect(stub.discardCalls == 0)
+        // The walk's session alone was ended.
+        #expect(stub.endCalls == 1)
+        #expect(stub.pauseCalls == 1)
+        #expect(store.lastError == nil)
+        // Opened at the boundary, as the leg in flight: nothing is lost.
+        #expect(stub.startedLegs.last?.at == store.leg.startedAt)
+
+        // « Arrêter » saves the run through it, and the walk left unsaved.
+        await waitUntil { stub.mirrorOffers == 2 }
+        await store.stop()
+        let ended = try #require(store.state.ended)
+        #expect(ended.saveFailed == false)
+        #expect(stub.finishCalls == 2)
+    }
+
+    @Test("A next leg that opens after its deadline and after the outing's end is dropped, not left running")
+    func lateSessionAfterTheEndIsDropped() async throws {
+        let stub = WorkoutHealthKitStub()
+        stub.expireFirstSaveWaits(2)
+        let store = await stub.walkTurningIntoARun()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        hangOnce(stub)
+        stub.startHold = { for await _ in gate { break } }
+
+        await store.splitIfDue(at: due)
+        await store.stop()
+        _ = try #require(store.state.ended)
         release.yield()
 
         await waitUntil { stub.discardCalls == 1 }

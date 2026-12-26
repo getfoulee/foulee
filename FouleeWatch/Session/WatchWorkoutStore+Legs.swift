@@ -142,9 +142,9 @@ extension WatchWorkoutStore {
     /// close it, saved or not. A leg that was not saved keeps its builder
     /// among `unsavedLegs`, which the end of the outing saves; it is counted
     /// once, as a finished leg (#1360). A next leg that will not open leaves
-    /// the outing going without measure, with the reason on screen. Nothing
-    /// but « Terminer » ends an outing: a failed split that ended one cost a
-    /// real sortie.
+    /// the outing going without measure, with the reason on screen, until
+    /// its session opens after all (`takeLate`). Nothing but « Terminer »
+    /// ends an outing: a failed split that ended one cost a real sortie.
     func splitLeg(to activity: SessionActivity, at boundary: Date) async {
         guard let handle = sessionHandle else { return }
         // What the leg had paused before the change: a pause that lands
@@ -152,12 +152,16 @@ extension WatchWorkoutStore {
         let pausedBefore = leg.clock.pausedDuration
         await stampClimb(on: handle, from: leg.startedAt, to: boundary)
         let wait = deadline
+        let outing = outingID
         let change = await engine.changeSport(
             of: (handle, route.locations),
             at: boundary,
-            to: (activity, OutingLeg(outingID: outingID, index: finishedLegs.count + 1)),
+            to: (activity, OutingLeg(outingID: outing, index: finishedLegs.count + 1)),
             delegate: self,
-            expiringAfter: { await wait(Self.saveDeadline) }
+            expiringAfter: (
+                wait: { await wait(Self.saveDeadline) },
+                late: { [weak self] in self?.takeLate($0, legStartingAt: boundary, of: outing) ?? false }
+            )
         )
         let changed = leg.changed(to: activity, at: boundary, pausedBefore: pausedBefore)
         finishedLegs.append(changed.closed)
@@ -189,5 +193,28 @@ extension WatchWorkoutStore {
             await offerMirror(next.startMirroring)
             await mirrorSwitch()
         }
+    }
+
+    /// The next leg's session, opened after `saveDeadline`. It becomes the
+    /// leg's while the outing still goes on without one: opened at the
+    /// boundary, it measures the leg from its start, and the notice leaves
+    /// the screen. `false` has it dropped: the outing is over or ending, or
+    /// the leg in flight is not the one this session was opened for.
+    ///
+    /// No second opening is asked while the first has not answered: two
+    /// sessions cannot run together, and the one opening last would end the
+    /// other.
+    func takeLate(_ next: WorkoutSessionHandle, legStartingAt boundary: Date, of outing: UUID) -> Bool {
+        guard case .active = state, !isEnding, sessionHandle == nil, outingID == outing, leg.startedAt == boundary
+        else { return false }
+        FouleeLog.session.notice("jambe suivante ouverte après son délai : la mesure reprend")
+        sessionHandle = next
+        if isPaused { next.pause() }
+        forgetRecordFailure()
+        Task {
+            await offerMirror(next.startMirroring)
+            await mirrorSwitch()
+        }
+        return true
     }
 }
