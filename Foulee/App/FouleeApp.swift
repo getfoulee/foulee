@@ -124,8 +124,14 @@ struct FouleeApp: App {
     // sweep would kill the legitimate live activity.
     private static let startSessionOwnerOnce: Void = {
         OutingPauseControl.shared.register(SessionOwner.shared)
-        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferencesSnapshot.stored.minutesGoal }, sweep: endOrphanedWalkActivities)
+        recoverOuting()
     }()
+
+    /// At launch, and again when the app comes to the front: the owner then
+    /// asks only if HealthKit could not answer before (#1708).
+    static func recoverOuting() {
+        SessionOwner.shared.recoverAtLaunch(minutesGoal: { PreferencesSnapshot.stored.minutesGoal }, sweep: endOrphanedWalkActivities)
+    }
 
     // Without an outing to take back, any walk Live Activity found at process
     // start is an orphan left by a crash/force-quit: without this it sits on

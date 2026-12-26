@@ -33,8 +33,10 @@ nonisolated struct PhoneWorkoutSessionClient: Sendable {
     /// End the session and keep nothing: an outing cancelled in its first
     /// seconds (#916).
     var discard: @Sendable () async -> Void = {}
-    /// Take back the session iOS kept running while the app was gone.
-    var recover: @Sendable () async -> RecoveredPhoneWorkout?
+    /// Take back the session iOS kept running while the app was gone; `nil`
+    /// when there is none. Throws when HealthKit cannot tell, as it may with
+    /// the iPhone locked (#1708).
+    var recover: @Sendable () async throws -> RecoveredPhoneWorkout?
 }
 
 nonisolated extension PhoneWorkoutSessionClient: DependencyKey {

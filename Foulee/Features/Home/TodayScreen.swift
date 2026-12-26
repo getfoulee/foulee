@@ -72,6 +72,7 @@ struct TodayScreen: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { store.didEnterBackground() }
                 if phase == .active {
+                    FouleeApp.recoverOuting()
                     Task { await store.refresh() }
                     Task { await hydration.refresh() }
                     Task { await FouleeApp.checkWristSilence() }
