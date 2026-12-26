@@ -56,13 +56,24 @@ struct LegInFlightTests {
         #expect(walk.pace.pace(at: at(60)) != nil)
         let change = walk.changed(to: .running, at: at(300), pausedBefore: walk.clock.pausedDuration)
 
-        #expect(change.next == LegInFlight(.running, startedAt: at(300), id: change.next.id))
+        var fresh = LegInFlight(.running, startedAt: at(300), id: change.next.id)
+        fresh.index = 1
+        #expect(change.next == fresh)
         #expect(change.next.id != walk.id)
         #expect(change.next.activity == .running)
         #expect(change.next.totals == .zero)
         #expect(change.next.averageHeartRate == nil)
         #expect(change.next.pace.pace(at: at(300)) == nil)
         #expect(change.next.clock == SessionClock(startedAt: at(300)))
+    }
+
+    @Test("Each change of sport moves one place on in the outing, from wherever the leg stood")
+    func indexFollowsTheLeg() {
+        var third = measuredWalk()
+        third.index = 2
+        let change = third.changed(to: .running, at: at(300), pausedBefore: 0)
+        #expect(change.next.index == 3)
+        #expect(change.next.changed(to: .walking, at: at(400), pausedBefore: 0).next.index == 4)
     }
 
     @Test("The closed leg keeps its figures, ends at the boundary and counts once")

@@ -77,16 +77,33 @@ struct AutoPauseRuleTests {
         #expect(rule.record(speed: 3, at: at(30 + AutoPauseRule.resumeWindow + 1)) == nil)
     }
 
-    @Test("A manual pause is never undone by the rule, and a manual resume waits afresh")
+    @Test("A manual pause is never undone by the rule, and a manual resume waits afresh from the first fix")
     func manualPause() {
         var rule = AutoPauseRule(startedAt: start)
         rule.suspend()
         #expect(rule.record(speed: 8, at: at(10)) == nil)
         #expect(rule.record(speed: 8, at: at(11)) == nil)
         #expect(rule.check(at: at(60)) == nil)
-        rule.restart(at: at(100))
+        rule.restart()
+        #expect(rule.record(speed: 0.2, at: at(100)) == nil)
         #expect(rule.check(at: at(100 + AutoPauseRule.stopDelay - 1)) == nil)
         #expect(rule.check(at: at(100 + AutoPauseRule.stopDelay)) == .pause)
+    }
+
+    @Test("After a manual resume, a GPS slow to come back does not pause the ride on the move")
+    func manualResumeWaitsForTheGPS() {
+        var rule = AutoPauseRule(startedAt: start)
+        rule.suspend()
+        rule.restart()
+        // Riding off at once; the GPS, lowered for the pause, gives its
+        // first fix forty seconds later.
+        for second in stride(from: 101.0, through: 139, by: 1) {
+            #expect(rule.check(at: at(second)) == nil)
+        }
+        #expect(rule.record(speed: 6, at: at(140)) == nil)
+        #expect(rule.check(at: at(141)) == nil)
+        // From there a stop pauses as it always does.
+        #expect(rule.check(at: at(140 + AutoPauseRule.stopDelay)) == .pause)
     }
 
     // MARK: - A ride as the route recorder reports it (#1563)

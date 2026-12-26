@@ -68,7 +68,7 @@ extension WatchWorkoutStore {
         let library = strength.exerciseLibrary
         let names = Dictionary(uniqueKeysWithValues: library.custom.map { ($0.id, $0.name) })
         let detail = SessionDetail(
-            leg: OutingLeg(outingID: outingID, index: finishedLegs.count),
+            leg: OutingLeg(outingID: outingID, index: leg.index),
             start: leg.startedAt,
             strength: strength.tracker?.session,
             intervals: steps?.done,

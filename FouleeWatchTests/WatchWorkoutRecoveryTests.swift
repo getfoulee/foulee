@@ -277,6 +277,28 @@ struct WatchWorkoutRecoveryTests {
     }
 }
 
+/// The leg's place in its outing after a relaunch (#1716).
+extension WatchWorkoutRecoveryTests {
+    @Test("The leg after the one picked up follows its index, whatever Santé gave back of the legs before")
+    func legIndexFollowsTheRecoveredLeg() async {
+        let stub = WorkoutHealthKitStub()
+        let outing = UUID()
+        stub.recoverable = RecoverableSession(
+            activity: .walking, startedAt: stub.clock.now, leg: OutingLeg(outingID: outing, index: 2), elapsed: 0
+        )
+        // The two legs before it could not be read back.
+        stub.savedLegs = nil
+        let store = stub.makeStore()
+        await store.recover()
+
+        stub.clock.advance(by: 120)
+        store.detection.ingest(motionEstimate(startDate: ManualClock.origin.addingTimeInterval(60), running: true))
+        await store.splitIfDue(at: WorkoutHealthKitStub.runDue)
+
+        #expect(stub.outingLegs.last == OutingLeg(outingID: outing, index: 3))
+    }
+}
+
 /// A recovery Santé answers after `recoveryDeadline` (#1714).
 extension WatchWorkoutRecoveryTests {
     @Test(

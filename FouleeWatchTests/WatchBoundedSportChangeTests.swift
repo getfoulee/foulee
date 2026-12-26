@@ -303,6 +303,44 @@ struct WatchBoundedSportChangeTests {
     }
 }
 
+/// One deadline for the two steps of a change of sport (#1716).
+extension WatchBoundedSportChangeTests {
+    @Test(
+        "The next leg's opening waits for what the closing left of the deadline, five seconds at least",
+        arguments: [(20.0, Duration.seconds(40)), (50.0, .seconds(10)), (58.0, .seconds(5)), (100.0, .seconds(5))]
+    )
+    func openingWaitsForWhatIsLeft(closingTook: TimeInterval, left: Duration) async throws {
+        let stub = WorkoutHealthKitStub()
+        let waits = WaitsAsked()
+        stub.deadline = { limit in
+            await waits.note(limit)
+            await never()
+        }
+        let store = await stub.walkTurningIntoARun()
+        // The closing leg's save takes its time, then answers.
+        stub.finishHold = { [stub] in
+            stub.finishHold = nil
+            stub.clock.advance(by: closingTook)
+        }
+
+        await store.splitIfDue(at: WorkoutHealthKitStub.runDue)
+
+        let closing = try #require(waits.limits.firstIndex(of: WatchWorkoutStore.saveDeadline))
+        try #require(waits.limits.count > closing + 1)
+        #expect(waits.limits[closing + 1] == left)
+        #expect(store.sessionHandle?.sessionID == stub.handleIDs.last)
+    }
+}
+
+/// Every wait the store asked for, in order.
+@MainActor private final class WaitsAsked {
+    private(set) var limits: [Duration] = []
+
+    func note(_ limit: Duration) {
+        limits.append(limit)
+    }
+}
+
 /// How many save waits a test still lets run out.
 @MainActor private final class SaveWaits {
     private var left: Int

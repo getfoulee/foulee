@@ -27,12 +27,13 @@ extension WatchWorkoutStore {
         route.setPaused(true)
     }
 
-    /// Resume by hand: a ride's auto-pause waits afresh from now (#843).
+    /// Resume by hand: a ride's auto-pause waits afresh (#843), from the
+    /// first fix of the GPS the pause had lowered.
     func resume() {
         guard isPaused else { return }
         applyResume()
         guard !isPaused else { return }
-        autoPause?.restart(at: date.now)
+        autoPause?.restart()
         route.setPaused(false)
     }
 
