@@ -25,7 +25,8 @@ extension WatchWorkoutStore {
     /// The one way the watch's screens start a session (#1073). A second
     /// request while the first is still asking Santé is dropped: two taps
     /// would otherwise open two sessions. A request during a recovery waits
-    /// for it, and is dropped when a session was picked up (#1554). What
+    /// for it, `recoveryDeadline` at most, and is dropped when a session was
+    /// picked up (#1554). What
     /// comes with the sport (a plan, a routine, a first set) is applied only
     /// to the session this request opened: after a start that failed, it
     /// would change the sets kept from the session before.

@@ -1,4 +1,5 @@
 import FouleeDomain
+import FouleeHealth
 import Foundation
 
 /// A session that outlived the app (issue #554).
@@ -22,28 +23,41 @@ extension WatchWorkoutStore {
     /// call while the first is at work waits for it and recovers nothing more.
     /// A start under way keeps the wrist (#1554): picked up beside it, the
     /// session would be replaced by the new one with its builder left open.
+    /// The wait is `recoveryEnded`'s: it returns after `recoveryDeadline` at
+    /// most, with the recovery still at work.
     func recover() async {
-        if let recovery { return await recovery.value }
+        if recovery != nil { return await recoveryEnded() }
         guard case .idle = state, !isStarting else { return }
         #if DEBUG
         // Capture mode (issue #239): nothing reaches HealthKit.
         guard !WatchScreenshotMode.isActive else { return }
         #endif
         guard engine.isAvailable() else { return }
-        let pickUp = Task { await pickUpSession() }
-        recovery = pickUp
-        await pickUp.value
-        recovery = nil
+        recovery = Task {
+            await pickUpSession()
+            recovery = nil
+        }
+        await recoveryEnded()
     }
 
     /// Returns once no recovery is at work, so that what follows reads the
-    /// state it left (#1554).
+    /// state it left (#1554), or after `recoveryDeadline`, as on the iPhone
+    /// (ADR 0029, D3): a HealthKit that never answers held « Démarrage… » on
+    /// screen for good, and refused every start after it. A recovery given
+    /// up on is waited for by nobody after that; what it finds in the end is
+    /// `pickUpSession`'s to settle.
     func recoveryEnded() async {
-        await recovery?.value
+        guard let recovery, !recovery.isCancelled else { return }
+        let ended: Void? = await FouleeLog.session.fallback("reprise de la séance au lancement") {
+            try await bounded(Self.recoveryDeadline) { await recovery.value }
+        }
+        if ended == nil { recovery.cancel() }
     }
 
     private func pickUpSession() async {
         guard let recovered = await engine.recoverSession(self) else { return }
+        // Given up on (`recoveryEnded`): the wrist may be taken since.
+        if Task.isCancelled, !isFree { return await settleLate(recovered) }
         var earlier: [WatchWorkoutSegment] = []
         if let leg = recovered.leg {
             earlier = await savedLegs(leg.outingID)
@@ -92,5 +106,23 @@ extension WatchWorkoutStore {
         saveIntervals()
         refreshActivityTotals(at: now)
         FouleeLog.session.notice("séance reprise, \(earlier.count, privacy: .public) jambe(s) avant")
+    }
+
+    /// Nothing holds the wrist: no session, and no start asking for one.
+    private var isFree: Bool {
+        if case .idle = state { !isStarting } else { false }
+    }
+
+    /// A session found after its recovery was given up on, the wrist taken
+    /// since. The one the start opened meanwhile is left alone. One from
+    /// before it is saved as it stands: picked up, it would replace the
+    /// session in flight, and left alone, no screen would ever stop it.
+    private func settleLate(_ recovered: RecoveredWorkoutSession) async {
+        if case .active = state, recovered.startedAt >= leg.startedAt { return }
+        FouleeLog.session.error("séance retrouvée après le délai : enregistrée, non reprise")
+        let end = date.now
+        _ = await FouleeLog.session.fallback("enregistrement de la séance retrouvée après le délai") {
+            try await bounded(Self.saveDeadline) { try await recovered.handle.finish(at: end, route: []) }
+        }
     }
 }

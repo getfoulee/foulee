@@ -277,6 +277,87 @@ struct WatchWorkoutRecoveryTests {
     }
 }
 
+/// A recovery Santé answers after `recoveryDeadline` (#1714).
+extension WatchWorkoutRecoveryTests {
+    @Test(
+        "A start asked during a recovery that outlasts its deadline starts, and the session found late is saved beside it",
+        .timeLimit(.minutes(1))
+    )
+    func startOutlastsALateRecovery() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let answer = LateAnswer()
+        stub.recoverHold = { await answer.wait() }
+        let waits = RecoveryWaits()
+        stub.deadline = { limit in
+            guard limit == WatchWorkoutStore.recoveryDeadline, await waits.expire else { return await never() }
+        }
+        let store = stub.makeStore()
+        store.recordsStart = { _, _ in }
+
+        // The launch's recovery is at work, Santé silent.
+        let launch = Task { await store.recover() }
+        await waitUntil { store.recovery != nil }
+        stub.clock.advance(by: 30)
+        // The start's own wait runs out.
+        waits.expire = true
+        await store.start(.plain(.walking))
+
+        #expect(store.isStarting == false)
+        #expect(stub.startCalls == 1)
+        #expect(metrics(of: store)?.activity == .walking)
+
+        // Santé answers after the deadline, the walk under way.
+        answer.give()
+        await launch.value
+        await waitUntil { store.recovery == nil }
+        #expect(metrics(of: store)?.activity == .walking)
+        #expect(store.sessionHandle?.sessionID == stub.handleIDs.first, "the walk keeps its session")
+        #expect(stub.finishCalls == 1, "the session found late is saved")
+        #expect(store.notice == nil)
+    }
+
+    @Test("A session found after the deadline is picked up when nothing took the wrist", .timeLimit(.minutes(1)))
+    func lateRecoveryOnAFreeWrist() async {
+        let stub = WorkoutHealthKitStub()
+        stub.recoverable = RecoverableSession(activity: .running, startedAt: stub.clock.now, elapsed: 0)
+        let answer = LateAnswer()
+        stub.recoverHold = { await answer.wait() }
+        stub.deadline = { limit in
+            guard limit == WatchWorkoutStore.recoveryDeadline else { return await never() }
+        }
+        let store = stub.makeStore()
+
+        await store.recover()
+        #expect(store.state == .idle)
+        answer.give()
+        await waitUntil { store.recovery == nil }
+
+        #expect(metrics(of: store)?.activity == .running)
+        #expect(stub.finishCalls == 0)
+    }
+}
+
+/// An answer Santé gives when the test says so, whatever became of the task
+/// waiting for it: a recovery given up on is cancelled, and still answers.
+@MainActor private final class LateAnswer {
+    private var waiting: CheckedContinuation<Void, Never>?
+
+    func wait() async {
+        await withCheckedContinuation { waiting = $0 }
+    }
+
+    func give() {
+        waiting?.resume()
+        waiting = nil
+    }
+}
+
+/// Whether the waits of `recoveryDeadline` asked from now on run out.
+@MainActor private final class RecoveryWaits {
+    var expire = false
+}
+
 private extension WatchWorkoutStore {
     /// `nil` until the outing has ended.
     var saveFailed: Bool? {
