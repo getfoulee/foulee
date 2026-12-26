@@ -76,8 +76,9 @@ extension ActiveSessionStore {
         liveActivity?.tell(liveActivityContent(for: session, isPaused: isPaused), at: date.now)
     }
 
-    /// The figures of the session under way, retold at most every ten seconds.
-    /// Called on every tick of the clock.
+    /// The figures of the session under way, retold at most every ten seconds
+    /// when they move and every five minutes when they do not, which pushes
+    /// the stale date back. Called on every tick of the clock.
     func tellLiveActivityIfDue(session: SessionRecord) {
         liveActivity?.tellIfDue(at: date.now) { liveActivityContent(for: session, isPaused: false) }
     }
@@ -93,9 +94,9 @@ extension ActiveSessionStore {
         }
     }
 
-    /// A running outing goes stale when nothing is told for ten minutes, and
-    /// the Lock Screen then says so. A paused one never does: its figures
-    /// are frozen by nature, and « Reprendre » has to stay.
+    /// A running outing goes stale when nothing is told for ten minutes, the
+    /// app gone, and the Lock Screen then says so. A paused one never does:
+    /// its figures are frozen by nature, and « Reprendre » has to stay.
     private func liveActivityContent(for session: SessionRecord, isPaused: Bool) -> ActivityContent<SessionActivityState> {
         ActivityContent(state: activityState(for: session, isPaused: isPaused), staleDate: isPaused ? nil : nextStaleDate())
     }

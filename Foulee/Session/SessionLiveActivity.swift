@@ -14,10 +14,22 @@ import Foundation
 /// one comes is no longer worth sending.
 ///
 /// The figures that move all the time are retold at most once per `interval`;
-/// a change of phase goes at once, still in turn.
+/// a change of phase goes at once, still in turn. Figures that do not move
+/// are retold every `keepAlive`, before the Lock Screen marks them stale.
 final class SessionLiveActivity {
     /// Shortest time between two retellings of the figures.
     static let interval: TimeInterval = 10
+    /// How long after it was last told a running outing draws itself stale
+    /// on the Lock Screen: the app has then stopped telling it.
+    static let staleAfter: TimeInterval = 10 * 60
+    /// How long figures that do not move go untold: half of `staleAfter`, so
+    /// one retelling missed still leaves the outing fresh.
+    static let keepAlive: TimeInterval = staleAfter / 2
+
+    /// When an activity last told at `sentAt` is to be retold.
+    static func pacer(sentAt: Date) -> UpdatePacer {
+        UpdatePacer(interval: interval, keepAlive: keepAlive, sentAt: sentAt)
+    }
 
     private enum Message: Sendable {
         case update(ActivityContent<SessionActivityState>)
@@ -32,7 +44,7 @@ final class SessionLiveActivity {
     init(_ activity: Activity<SessionActivityAttributes>, startedAt: Date) {
         let (messages, continuation) = AsyncStream.makeStream(of: Message.self, bufferingPolicy: .bufferingNewest(1))
         self.continuation = continuation
-        pacer = UpdatePacer(interval: Self.interval, sentAt: startedAt)
+        pacer = Self.pacer(sentAt: startedAt)
         delivery = Task {
             for await message in messages {
                 switch message {
@@ -56,8 +68,8 @@ final class SessionLiveActivity {
         pacer.noteChange()
     }
 
-    /// Retell the figures if they moved and `interval` has passed. `content`
-    /// is only built when they go.
+    /// Retell the figures if they moved and `interval` has passed, or if
+    /// they did not and `keepAlive` has. `content` is only built when they go.
     func tellIfDue(at now: Date, _ content: () -> ActivityContent<SessionActivityState>) {
         guard pacer.takeDue(at: now) else { return }
         continuation.yield(.update(content()))
