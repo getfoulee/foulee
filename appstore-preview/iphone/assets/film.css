@@ -1,0 +1,175 @@
+/* The film's own look: the frame, the ground, the captions and the iPhone.
+   886 x 1920 is the size App Store Connect takes for a 6.9" iPhone preview.
+   The colours are the app's five (ADR 0038): Encre, Piste, Lilas, Soleil and
+   Ivoire, and the type is its DM Sans, copied from the app by sync-assets.sh. */
+
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 400;
+  src: url("app/fonts/DMSans-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 700;
+  src: url("app/fonts/DMSans-Bold.ttf") format("truetype");
+}
+
+:root {
+  --encre: #241731;
+  --encre-deep: #17101f;
+  --piste: #ff6036;
+  --piste-deep: #f2502a;
+  --lilas: #c5afff;
+  --soleil: #ffe67b;
+  --ivoire: #fbf7f0;
+  --walk: #0097b7;
+  --run: #d96c00;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 886px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--encre);
+  font-family: "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.frame {
+  position: relative;
+  width: 886px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--encre);
+  color: var(--ivoire);
+}
+
+/* ---------- The ground ----------
+   Encre, with the icon's wave and the goal card's two tracks drawn large:
+   a line that climbs, bends and runs level. */
+.ground {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 700px at 105% -5%, rgb(197 175 255 / 0.2), transparent 62%),
+    radial-gradient(800px 800px at -10% 105%, rgb(255 96 54 / 0.2), transparent 60%),
+    linear-gradient(180deg, #2a1b39 0%, var(--encre) 45%, #1d1228 100%);
+}
+.ground svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ground .track {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 34;
+}
+
+/* ---------- Captions ---------- */
+.caption {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 96px;
+  text-align: center;
+  z-index: 20;
+}
+.caption .eyebrow {
+  display: inline-block;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 3.2px;
+  text-transform: uppercase;
+  color: var(--soleil);
+  margin-bottom: 18px;
+}
+.caption h1 {
+  font-size: 74px;
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -2.4px;
+  color: var(--ivoire);
+  text-wrap: balance;
+}
+.caption h1 em {
+  font-style: normal;
+  color: var(--piste);
+}
+
+/* ---------- The iPhone ----------
+   The screen is 440 x 956 points, one CSS pixel a point, so the scenes
+   inside are the app at its own sizes; --phone-scale brings it to the frame. */
+.phone {
+  --phone-scale: 1.6;
+  position: absolute;
+  left: 50%;
+  top: 322px;
+  width: 464px;
+  height: 980px;
+  margin-left: -232px;
+  transform-origin: 50% 0;
+  transform: scale(var(--phone-scale));
+  border-radius: 74px;
+  padding: 12px;
+  background: linear-gradient(140deg, #8d8794 0%, #3c3644 14%, #1d1823 50%, #4a4452 86%, #9a94a2 100%);
+  box-shadow:
+    0 0 0 1px #0d0912,
+    inset 0 0 0 2px rgb(255 255 255 / 0.14),
+    0 60px 90px -30px rgb(0 0 0 / 0.7),
+    0 24px 44px -12px rgb(0 0 0 / 0.5);
+  z-index: 10;
+}
+.phone::before {
+  /* The black border of the glass, inside the band. */
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 69px;
+  background: #050308;
+}
+.phone .screen {
+  position: relative;
+  width: 440px;
+  height: 956px;
+  border-radius: 62px;
+  overflow: hidden;
+  background: var(--ivoire);
+  isolation: isolate;
+}
+.phone .island {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 126px;
+  height: 37px;
+  margin-left: -63px;
+  border-radius: 19px;
+  background: #000;
+  z-index: 100;
+}
+.phone .glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 62px;
+  background: linear-gradient(128deg, rgb(255 255 255 / 0.09), transparent 28%);
+  z-index: 99;
+  pointer-events: none;
+}
+
+/* The credit OpenStreetMap's licence asks for, on every picture of the map. */
+.osm {
+  position: absolute;
+  font-size: 17px;
+  color: rgb(36 23 49 / 0.62);
+  background: rgb(251 247 240 / 0.72);
+  padding: 3px 10px;
+  border-radius: 9px;
+  z-index: 15;
+}

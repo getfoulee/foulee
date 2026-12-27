@@ -1,0 +1,773 @@
+/* The app, redrawn in CSS at its own sizes: one CSS pixel is one point of a
+   6.9" iPhone (440 x 956 pt). Every size, colour and string follows the
+   SwiftUI code (FouleeDesignSystem, Foulee/Features), light mode, ADR 0038.
+   When a screen changes in the app, its rules change here. */
+
+.app {
+  --ink: #241731;
+  --secondary: #5f566b;
+  --bg: #fbf7f0;
+  --action: #ff6036;
+  --action-deep: #f2502a;
+  --soleil: #ffe67b;
+  --control: #efe9e2;
+  --accent: #7254d6;
+  --accent-deep: #6a4bd0;
+  --lilas-bright: #c5afff;
+  --minutes: #e8521f;
+  --minutes-deep: #d8461a;
+  --minutes-text: #b83a14;
+  --track-on-ink: #48374e;
+  --shade: #1a0e2e;
+  --success: #239f42;
+  --warning: #d96c00;
+  --danger: #c01e43;
+  --walk: #0097b7;
+  --run: #d96c00;
+  --hike: #239f42;
+  --blue-text: #0050a5;
+  --orange-text: #894000;
+  /* The system grey of iOS in light mode, at the opacities FouleeColor gives it. */
+  --faint: rgb(142 142 147 / 0.1);
+  --subtle: rgb(142 142 147 / 0.16);
+  --track: rgb(142 142 147 / 0.18);
+  --hairline: rgb(142 142 147 / 0.25);
+  --muted: rgb(142 142 147 / 0.3);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 17px;
+  line-height: 1.302;
+  -webkit-font-smoothing: antialiased;
+}
+.app svg.ic {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.num {
+  font-feature-settings: "tnum", "ss10";
+}
+.bold {
+  font-weight: 700;
+}
+
+/* ---------- Status bar ---------- */
+.status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62px;
+  z-index: 90;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 17px;
+}
+.status .time {
+  position: absolute;
+  left: 52px;
+  top: 21px;
+  line-height: 22px;
+  letter-spacing: -0.2px;
+}
+.status .right {
+  position: absolute;
+  right: 36px;
+  top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.status.on-dark {
+  color: #fff;
+}
+
+/* ---------- Scroll content ---------- */
+.page {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Shared pieces ---------- */
+.round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--control);
+  color: var(--ink);
+  font-size: 17px;
+}
+.round.regular {
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 56px;
+  padding: 12px 20px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--action), var(--action-deep));
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 17px;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.glass {
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.66);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 6px 18px rgb(36 23 49 / 0.06);
+}
+.ruled {
+  display: flex;
+  align-items: center;
+}
+.ruled > * {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.ruled > i {
+  flex: none;
+  width: 1px;
+  min-height: 0;
+  height: 20px;
+  background: rgb(95 86 107 / 0.3);
+}
+
+/* ---------- Home: header ---------- */
+.today-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+.today-header .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.today-header .brand {
+  flex: 1;
+}
+.today-header .signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.today-header .signature img {
+  height: 25px;
+}
+.today-header .date {
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.today-header .weather {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.today-header .weather svg {
+  color: var(--warning);
+  font-size: 21px;
+}
+.today-header h1 {
+  flex: 1;
+  font-size: 34px;
+  font-weight: 700;
+}
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: rgb(255 96 54 / 0.16);
+  color: var(--minutes-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+.streak-badge svg {
+  font-size: 19px;
+}
+
+/* ---------- Home: the goal card and its two tracks ---------- */
+.goal-card {
+  position: relative;
+  height: 246.5px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: var(--bg);
+  overflow: hidden;
+}
+.goal-card .message {
+  padding: 22px 22px 0;
+}
+.goal-card .message h2 {
+  font-size: 40px;
+  font-weight: 700;
+}
+.goal-card .message p {
+  margin-top: 4px;
+  color: #b8aec4;
+}
+.goal-card .tracks {
+  position: absolute;
+  left: 0;
+  top: 110.2px;
+  width: 400px;
+  height: 152px;
+  overflow: visible;
+}
+.goal-card .tracks path {
+  fill: none;
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+.goal-card .figure {
+  position: absolute;
+  right: 23px;
+  font-weight: 700;
+  line-height: 22.13px;
+}
+.goal-card .figure.minutes {
+  top: 110.2px;
+}
+.goal-card .figure.steps {
+  top: 169.3px;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -4px;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hero .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hairline {
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* ---------- Home: « Ta semaine » ---------- */
+.week-card .head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.week-card h3 {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 700;
+}
+.week-card .count {
+  font-size: 16px;
+  color: var(--secondary);
+}
+.week-card .head svg {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.week-strip {
+  display: flex;
+  gap: 6px;
+}
+.week-strip .day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.week-strip .day.today {
+  color: var(--ink);
+}
+.week-strip .disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.week-strip .kept .disc {
+  background: var(--ink);
+  color: var(--bg);
+}
+.week-strip .today.kept .disc::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2.5px solid var(--action);
+}
+.week-strip .upcoming .disc {
+  box-shadow: inset 0 0 0 1.5px var(--hairline);
+}
+
+/* ---------- A sport's illustration, with text over its shaded side ---------- */
+.panorama {
+  position: relative;
+  height: 163px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+}
+.panorama::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(26 14 46 / 0.85) 0%, rgb(26 14 46 / 0.75) 40%, rgb(26 14 46 / 0) 80%);
+}
+.panorama .over {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  text-shadow: 0 1px 4px rgb(26 14 46 / 0.8);
+}
+.panorama .eyebrow {
+  color: #fff;
+}
+.panorama .title {
+  margin-top: 4px;
+  font-size: 34px;
+  font-weight: 700;
+}
+.panorama .figures {
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.day-figures svg {
+  font-size: 18px;
+}
+
+/* ---------- Sheets ---------- */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #0b0710;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70px;
+  bottom: 0;
+  border-radius: 38px 38px 0 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+.behind {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 58px;
+  height: 60px;
+  border-radius: 34px 34px 0 0;
+  background: #b5b1ac;
+}
+.sheet .corner {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  display: flex;
+  gap: 12px;
+  z-index: 5;
+}
+.sheet .column {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sheet h1 {
+  min-height: 44px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 44px;
+}
+
+/* ---------- Bilan ---------- */
+.streak-banner .label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--soleil);
+}
+.streak-banner .count {
+  margin-top: 2px;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 75.5px;
+}
+.streak-banner .record {
+  font-size: 15px;
+  font-weight: 700;
+}
+.streak-banner .toggle {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(26 14 46 / 0.55);
+  font-size: 15px;
+}
+.segmented {
+  display: flex;
+  height: 36px;
+  padding: 3px;
+  border-radius: 18px;
+  background: rgb(118 118 128 / 0.12);
+  font-size: 14px;
+  font-weight: 700;
+}
+.segmented > * {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+}
+.segmented .on {
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.1),
+    0 0 0 0.5px rgb(0 0 0 / 0.04);
+}
+.navigator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.navigator .off {
+  opacity: 0.4;
+}
+.recap-headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.recap-headline b {
+  font-size: 22px;
+}
+.recap-headline span {
+  font-size: 15px;
+  color: var(--secondary);
+}
+.day-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.day-bars .col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+.day-bars .box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 128px;
+}
+.day-bars .bar {
+  width: 26px;
+  border-radius: 7px;
+  background: var(--accent);
+}
+.day-bars .col.lived .box {
+  font-weight: 700;
+  color: var(--ink);
+}
+.day-bars .col.selected {
+  font-weight: 700;
+  color: var(--ink);
+}
+.day-bars .col.selected .bar {
+  background: var(--minutes);
+}
+.day-bars .rest {
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--faint);
+}
+.sessions h2 {
+  font-size: 22px;
+  font-weight: 700;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+.sessions .group {
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+.sessions .group.selected {
+  background: rgb(114 84 214 / 0.1);
+}
+.outing {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 4px;
+}
+.outing .tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  font-size: 25px;
+}
+.outing .text {
+  flex: 1;
+  min-width: 0;
+}
+.outing .name {
+  font-weight: 700;
+}
+.outing .moment {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+.outing .legs {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-top: 6px;
+}
+.outing .legs i {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 10px;
+}
+.outing .figures {
+  text-align: right;
+}
+.outing .figures b {
+  display: block;
+}
+.outing .figures span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+.outing > svg {
+  font-size: 13px;
+  color: var(--secondary);
+}
+
+/* ---------- The picture « Ma semaine », story format: 360 x 640 pt ---------- */
+.share-story {
+  position: relative;
+  width: 360px;
+  height: 640px;
+  padding: 28px;
+  background: #fbf7f0;
+  color: #000;
+  font-family: "DM Sans", sans-serif;
+  line-height: 1.302;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.share-story h1 {
+  font-size: 34px;
+  font-weight: 700;
+}
+.share-story .period {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5f566b;
+}
+.share-story .hero-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.share-story .ring {
+  position: relative;
+  flex: none;
+  width: 100px;
+  height: 100px;
+}
+.share-story .ring svg {
+  position: absolute;
+  inset: -6px;
+  width: 112px;
+  height: 112px;
+}
+.share-story .ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.share-story .minutes {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 57.3px;
+  white-space: nowrap;
+}
+.share-story .of {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #5f566b;
+}
+.share-story .met {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #239f42;
+}
+.share-story .days {
+  display: flex;
+}
+.share-story .days > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5f566b;
+}
+.share-story .days svg {
+  width: 38px;
+  height: 38px;
+}
+.share-story .stats {
+  display: flex;
+  gap: 8px;
+}
+.share-story .stats > div {
+  flex: 1;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.6);
+}
+.share-story .stats svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: #7254d6;
+}
+.share-story .stats b {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.share-story .stats span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #5f566b;
+}
+.share-story .foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+}
+.share-story .foot .best {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #d96c00;
+}
+.share-story .foot .sign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.share-story .foot svg {
+  width: 17px;
+  height: 17px;
+}
+.share-story .foot .sign svg {
+  color: #7254d6;
+}

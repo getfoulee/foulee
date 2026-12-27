@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=886, height=1920" />
+    <title>Planche de style : la sortie sur la carte</title>
+    <link rel="stylesheet" href="../assets/film.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <script src="../assets/i18n.js"></script>
+    <script src="../assets/maps/paris.route.js"></script>
+    <script src="../assets/maps/newyork.route.js"></script>
+    <style>
+      /* The map fills the frame. Its picture and the route share one box, in
+         metres on the ground; the camera is that box's transform. */
+      #world {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #world img,
+      #world svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #world svg {
+        overflow: visible;
+      }
+      .area {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-weight: 700;
+        white-space: nowrap;
+        font-size: 30px;
+        letter-spacing: 0.2px;
+      }
+      .area.park {
+        color: #3f6f3a;
+        text-shadow: 0 0 6px #d2e7c1, 0 0 6px #d2e7c1, 0 0 2px #d2e7c1;
+      }
+      .area.water {
+        color: #2f6f96;
+        font-size: 24px;
+        text-shadow: 0 0 6px #a6d3ec, 0 0 6px #a6d3ec;
+      }
+      .shade-top {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 560px;
+        background: linear-gradient(180deg, rgb(36 23 49 / 0.96) 0%, rgb(36 23 49 / 0.86) 46%, rgb(36 23 49 / 0) 100%);
+        z-index: 12;
+      }
+      /* The figures of the outing in progress, as the app's dark live screen
+         writes them (ActiveSession): the sport, the duration, pace and distance. */
+      .live {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 596px;
+        padding: 44px 48px 0;
+        border-radius: 64px 64px 0 0;
+        background: #17101f;
+        box-shadow: 0 -24px 60px rgb(23 16 31 / 0.35);
+        color: #fbf7f0;
+        text-align: center;
+        z-index: 14;
+      }
+      .live .sport {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 2.8px;
+        text-transform: uppercase;
+        color: #ff9f0a;
+      }
+      .live .sport svg {
+        width: 38px;
+        height: 38px;
+      }
+      .live .clock {
+        margin-top: -6px;
+        font-size: 192px;
+        font-weight: 700;
+        letter-spacing: -6px;
+        line-height: 1.16;
+        font-feature-settings: "tnum", "ss10";
+      }
+      .live .figures {
+        display: flex;
+        margin-top: 6px;
+      }
+      .live .figures > div {
+        flex: 1;
+      }
+      .live .figures > i {
+        width: 2px;
+        margin: 8px 0;
+        background: rgb(142 142 147 / 0.3);
+      }
+      .live .figures b {
+        display: block;
+        font-size: 80px;
+        line-height: 1.2;
+        font-feature-settings: "tnum", "ss10";
+      }
+      .live .figures span {
+        display: block;
+        font-size: 30px;
+        color: #b8aec4;
+      }
+      .live .goal {
+        margin-top: 30px;
+        font-size: 32px;
+        color: #b8aec4;
+      }
+      .osm {
+        left: 28px;
+        bottom: 616px;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="../assets/icons.js"></script>
+    <div class="frame">
+      <div id="world"></div>
+      <div class="shade-top"></div>
+
+      <div class="caption">
+        <span class="eyebrow" data-en="Your outing, live">Ta sortie en direct</span>
+        <h1 data-en="Walk through town,<br /><em>run through the park.</em>">Marche en ville,<br /><em>course en forêt.</em></h1>
+      </div>
+
+      <div class="osm">© OpenStreetMap</div>
+
+      <div class="live">
+        <div class="sport"><svg><use href="#i-run" /></svg><span data-en="Run">Course</span></div>
+        <div class="clock" id="clock"></div>
+        <div class="figures">
+          <div><b id="pace"></b><span data-en="Pace · min/mi">Allure · min/km</span></div>
+          <i></i>
+          <div><b id="distance"></b><span data-en="Distance · mi">Distance · km</span></div>
+        </div>
+        <div class="goal" id="goal"></div>
+      </div>
+    </div>
+
+    <script>
+      Foulee.apply();
+      (function () {
+        var city = Foulee.en ? "newyork" : "paris";
+        var route = FouleeRoutes[city];
+        var walk = route.legs[0];
+        var run = route.legs[1];
+        var ran = 0.34; // how far into the run this still is
+        var colors = { walking: "#0097b7", running: "#d96c00" };
+        var NS = "http://www.w3.org/2000/svg";
+
+        // The camera: pixels per metre. It frames the change of sport and the
+        // runner, between the caption and the figures.
+        var scale = 0.6;
+        var band = { x: 443, y: 800 };
+
+        var world = document.getElementById("world");
+        world.style.width = route.width + "px";
+        world.style.height = route.height + "px";
+        var picture = document.createElement("img");
+        picture.src = "../assets/maps/" + city + ".svg";
+        world.appendChild(picture);
+
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + route.width + " " + route.height);
+        world.appendChild(svg);
+        function draw(tag, attributes) {
+          var node = document.createElementNS(NS, tag);
+          for (var key in attributes) node.setAttribute(key, attributes[key]);
+          svg.appendChild(node);
+          return node;
+        }
+        // Sizes on the map are the app's points (a 5 pt line, an 18 pt
+        // pastille), doubled for the frame, then divided by the camera's scale.
+        var pt = 2 / scale;
+
+        function leg(data, share) {
+          var common = { d: data.d, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 };
+          var casing = draw("path", Object.assign({ stroke: "#fff", "stroke-width": 8 * pt }, common));
+          var line = draw("path", Object.assign({ stroke: colors[data.sport], "stroke-width": 5 * pt }, common));
+          [casing, line].forEach(function (path) {
+            path.setAttribute("stroke-dasharray", share + " 1");
+          });
+          return line;
+        }
+        leg(walk, 1);
+        var runLine = leg(run, ran);
+        var here = runLine.getPointAtLength(runLine.getTotalLength() * ran);
+        var done = walk.length + run.length * ran;
+
+        // Start, the change of sport, the kilometres (miles in the US), the runner.
+        draw("circle", { cx: route.start[0], cy: route.start[1], r: 7 * pt, fill: "#239f42", stroke: "#fff", "stroke-width": 2 * pt });
+        var marks = Foulee.en ? route.miles : route.kilometres;
+        marks.forEach(function (mark) {
+          if (mark.at > done) return;
+          draw("circle", { cx: mark.x, cy: mark.y, r: 9 * pt, fill: "rgb(0 0 0 / 0.75)", stroke: "#fff", "stroke-width": 1.5 * pt });
+          var text = draw("text", { x: mark.x, y: mark.y + 3.6 * pt, "text-anchor": "middle", "font-size": 10 * pt, "font-weight": 700, fill: "#fff", "font-family": "DM Sans" });
+          text.textContent = mark.n;
+        });
+        var change = runLine.getPointAtLength(0);
+        draw("circle", { cx: change.x, cy: change.y, r: 8.5 * pt, fill: colors.running, stroke: "#fff", "stroke-width": 1.5 * pt });
+        draw("use", { href: "#i-run", x: change.x - 5 * pt, y: change.y - 5 * pt, width: 10 * pt, height: 10 * pt, color: "#fff" });
+        draw("circle", { cx: here.x, cy: here.y, r: 22 * pt, fill: "rgb(197 175 255 / 0.3)" });
+        draw("circle", { cx: here.x, cy: here.y, r: 9 * pt, fill: "#c5afff", stroke: "#fff", "stroke-width": 3 * pt });
+
+        var aim = { x: (change.x + here.x) / 2, y: (change.y + here.y) / 2 };
+        var shift = {
+          x: Math.min(0, Math.max(886 - route.width * scale, band.x - aim.x * scale)),
+          y: Math.min(0, Math.max(1920 - route.height * scale, band.y - aim.y * scale)),
+        };
+        world.style.transform = "translate(" + shift.x + "px," + shift.y + "px) scale(" + scale + ")";
+
+        // The park and the water, named upright whatever the map's heading.
+        route.areas.forEach(function (area) {
+          if (shift.y + area.y * scale < 420) return; // under the caption
+          var label = document.createElement("div");
+          label.className = "area " + area.kind;
+          label.textContent = area.text;
+          label.style.left = shift.x + area.x * scale + "px";
+          label.style.top = shift.y + area.y * scale + "px";
+          document.querySelector(".frame").insertBefore(label, document.querySelector(".shade-top"));
+        });
+
+        // The figures at this point: a walk at 12 min/km, a run at 6'50"/km.
+        var runPace = 410;
+        var seconds = (walk.length / 1000) * 720 + ((run.length * ran) / 1000) * runPace;
+        var unit = Foulee.en ? 1609.344 : 1000;
+        var pace = Math.round((runPace * unit) / 1000 / 5) * 5;
+        document.getElementById("clock").textContent =
+          Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+        document.getElementById("pace").textContent = Math.floor(pace / 60) + "'" + String(pace % 60).padStart(2, "0") + '"';
+        document.getElementById("distance").textContent = Foulee.dec(done / unit, 2);
+        // The goal line counts down the day's 30 minutes (LiveGoalStatus).
+        var left = 30 - Math.floor(seconds / 60);
+        document.getElementById("goal").textContent = Foulee.t(left + " min avant ton objectif", left + " min to your goal");
+      })();
+    </script>
+  </body>
+</html>

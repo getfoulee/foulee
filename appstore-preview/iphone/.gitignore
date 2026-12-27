@@ -1,0 +1,9 @@
+# Regenerated: the stills and films (tools/styleframes.js), the music
+# (tools/music.py), the OpenStreetMap downloads (tools/fetch_map.py) and what
+# sync-assets.sh copies from the app.
+renders/
+audio/
+cache/
+assets/app/
+node_modules/
+.hyperframes/
