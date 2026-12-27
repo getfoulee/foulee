@@ -9,6 +9,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Its own stacking context: its white status bar stays under the app once it opens. */
+  isolation: isolate;
   background:
     radial-gradient(520px 420px at 100% 0%, rgb(255 230 123 / 0.5), transparent 70%),
     radial-gradient(560px 520px at 0% 100%, rgb(255 96 54 / 0.75), transparent 72%),

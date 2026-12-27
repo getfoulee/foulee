@@ -1,6 +1,7 @@
-# App previews: iPhone 6.9"
+# App previews and boards: iPhone 6.9"
 
-The App Store previews for the 6.9" iPhone, in French and in English, in the
+The App Store previews for the 6.9" iPhone, and boards to go with them, in
+French and in English, in the
 app's new identity (ADR 0038: Encre, Piste, Lilas, Soleil, Ivoire and
 DM Sans). Motion design at 886 × 1920, the size App Store Connect takes, with
 music and sounds. It is a [HyperFrames](https://hyperframes.heygen.com)
@@ -53,6 +54,34 @@ music alike.
 | 12 – 22 s | Ta semaine, en story. | The share sheet, « Format story », « Partager »: the picture lands in a story |
 | 22 – 30 s | (the last card) | The icon, the name, iPhone · Apple Watch · Garmin, « Sans compte, sans publicité. » |
 
+## The boards
+
+`node tools/boards.js` writes nine store boards a language into
+`renders/boards/<locale>/`, 1320 × 2868, the size App Store Connect takes
+for a 6.9" iPhone, as PNG without transparency. A board is a still of one of
+the films at a moment where the picture has settled, under a caption of its
+own (the table at the top of the script): the films and the boards show the
+same screens, drawn once. The numbers are the store's order.
+
+| Board | Caption | Taken from |
+|-------|---------|------------|
+| `01_home` | Tes jours d'affilée, d'un coup d'œil. | « Progresse », the home after the outing |
+| `02_live` | Ton parcours, ta sortie en direct. | « Bouge », the run on the map |
+| `03_watch` | Tu cours ? Ta montre suit. | « Bouge », the change of sport |
+| `04_outing` | Marche et course, chacune comptée. | « Bouge », the outing's detail |
+| `05_summary` | Ta semaine, en un bilan. | « Progresse », the Bilan |
+| `06_sports` | 18 sports, un seul geste. | « Commence », the illustrations |
+| `07_story` | Ta semaine, en story. | « Progresse », the story |
+| `08_widgets` | Toujours sous les yeux. | « Progresse », the Home Screen and the wrist |
+| `09_goal` | Un objectif à ta mesure. | « Commence », the goal |
+
+These boards are **not** the ones of `appstore-screenshots/`, which
+`tools/compose_appstore_screenshots.swift` composes from real captures of
+the app on a simulator (docs/RELEASE.md, section 9): they are drawn, like the
+films, and written elsewhere so that neither set overwrites the other. They
+cover the 6.9" iPhone only; the iPhone Duo, the iPad and the Apple Watch
+tabs keep the captured boards.
+
 ## Where the films follow the app, and where they do not
 
 The screens are redrawn from the SwiftUI code, not captured: sizes, colours
@@ -98,7 +127,7 @@ What is the film's own, not the app's:
 | `assets/i18n.js` | French is written in the HTML, the English sits in `data-en` |
 | `assets/maps/` | Each city's map (`.svg`) and outing (`.route.js`), built from OpenStreetMap |
 | `styleframes/*.html` | The four stills the look was agreed on |
-| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `frames.js`, `styleframes.js` |
+| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `boards.js`, `frames.js`, `styleframes.js` |
 | `sync-assets.sh` | Copies DM Sans, the sports' illustrations, the mark and the icon from the app into `assets/app/` (not versioned) |
 | `master.sh` | Computes the tracks, renders the films, writes the App Store masters |
 
@@ -169,6 +198,7 @@ npx hyperframes@0.10.79 preview --background   # Studio, to watch and edit
 npm run check                                  # lint, runtime, layout and timing checks
 npx hyperframes@0.10.79 snapshot --at 6,42,78  # frames of the 90 s timeline
 node tools/frames.js bouge 6,12,18 en          # a film's own seconds, quicker, in renders/frames/
+node tools/boards.js                           # the store boards, in renders/boards/
 ./master.sh                                    # the six masters, in renders/
 FILMS="bouge" ./master.sh en                   # one of them
 ```

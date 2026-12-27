@@ -681,6 +681,13 @@ versioned), 886 × 1920, 30 s, with a stereo AAC track. They are uploaded by
 hand in App Store Connect, in that order, in the 6.9" tab of the French and
 the English (U.S.) listings; deliver does not upload previews.
 
+The same project draws nine boards a language in the films' look
+(`node tools/boards.js`, into `appstore-preview/iphone/renders/boards/`,
+1320 × 2868). They are stills of the films, not captures of the app, and are
+kept apart from `appstore-screenshots/`: the set this section composes from
+the simulator stays the reference, and the only one the `screenshots` lane
+uploads.
+
 ## 10. Promote to the public App Store
 
 TestFlight is the release's final step on purpose: the store gets a build only
