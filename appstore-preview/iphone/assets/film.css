@@ -173,3 +173,52 @@ body {
   border-radius: 9px;
   z-index: 15;
 }
+
+/* ---------- A film's moving parts ---------- */
+/* Every caption sits in the same place; the timeline brings one in at a time. */
+.captions .caption {
+  opacity: 0;
+}
+.caption h1 .line {
+  display: block;
+}
+.caption h1 em.soleil {
+  color: var(--soleil);
+}
+/* A finger's press, drawn as a ring that opens. */
+.tap {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.35);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+  opacity: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+/* The dim laid on a scene that steps back. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--encre);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The burst of a goal reached (CelebrationBurst): sixteen dots that fly out. */
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 16;
+}
+.burst i {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  opacity: 0;
+}

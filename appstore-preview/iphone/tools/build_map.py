@@ -48,7 +48,7 @@ CITIES = {
             "turns": 1.0,
             "exit": [],
         },
-        "areas": [("Bois de Vincennes", (48.8268, 2.4172), "park"), ("Lac Daumesnil", (48.8313, 2.4150), "water")],
+        "areas": [("Bois de Vincennes", (48.8258, 2.4212), "park"), ("Lac Daumesnil", (48.8313, 2.4150), "water")],
         "streets": ["Avenue Daumesnil", "Boulevard Poniatowski", "Boulevard Soult", "Rue de Charenton", "Avenue de Gravelle", "Boulevard de Reuilly", "Rue de Picpus"],
     },
     "newyork": {

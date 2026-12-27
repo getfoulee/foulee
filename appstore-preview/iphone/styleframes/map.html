@@ -9,123 +9,7 @@
     <script src="../assets/i18n.js"></script>
     <script src="../assets/maps/paris.route.js"></script>
     <script src="../assets/maps/newyork.route.js"></script>
-    <style>
-      /* The map fills the frame. Its picture and the route share one box, in
-         metres on the ground; the camera is that box's transform. */
-      #world {
-        position: absolute;
-        left: 0;
-        top: 0;
-        transform-origin: 0 0;
-      }
-      #world img,
-      #world svg {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-      }
-      #world svg {
-        overflow: visible;
-      }
-      .area {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        font-weight: 700;
-        white-space: nowrap;
-        font-size: 30px;
-        letter-spacing: 0.2px;
-      }
-      .area.park {
-        color: #3f6f3a;
-        text-shadow: 0 0 6px #d2e7c1, 0 0 6px #d2e7c1, 0 0 2px #d2e7c1;
-      }
-      .area.water {
-        color: #2f6f96;
-        font-size: 24px;
-        text-shadow: 0 0 6px #a6d3ec, 0 0 6px #a6d3ec;
-      }
-      .shade-top {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-        height: 560px;
-        background: linear-gradient(180deg, rgb(36 23 49 / 0.96) 0%, rgb(36 23 49 / 0.86) 46%, rgb(36 23 49 / 0) 100%);
-        z-index: 12;
-      }
-      /* The figures of the outing in progress, as the app's dark live screen
-         writes them (ActiveSession): the sport, the duration, pace and distance. */
-      .live {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 596px;
-        padding: 44px 48px 0;
-        border-radius: 64px 64px 0 0;
-        background: #17101f;
-        box-shadow: 0 -24px 60px rgb(23 16 31 / 0.35);
-        color: #fbf7f0;
-        text-align: center;
-        z-index: 14;
-      }
-      .live .sport {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 34px;
-        font-weight: 700;
-        letter-spacing: 2.8px;
-        text-transform: uppercase;
-        color: #ff9f0a;
-      }
-      .live .sport svg {
-        width: 38px;
-        height: 38px;
-      }
-      .live .clock {
-        margin-top: -6px;
-        font-size: 192px;
-        font-weight: 700;
-        letter-spacing: -6px;
-        line-height: 1.16;
-        font-feature-settings: "tnum", "ss10";
-      }
-      .live .figures {
-        display: flex;
-        margin-top: 6px;
-      }
-      .live .figures > div {
-        flex: 1;
-      }
-      .live .figures > i {
-        width: 2px;
-        margin: 8px 0;
-        background: rgb(142 142 147 / 0.3);
-      }
-      .live .figures b {
-        display: block;
-        font-size: 80px;
-        line-height: 1.2;
-        font-feature-settings: "tnum", "ss10";
-      }
-      .live .figures span {
-        display: block;
-        font-size: 30px;
-        color: #b8aec4;
-      }
-      .live .goal {
-        margin-top: 30px;
-        font-size: 32px;
-        color: #b8aec4;
-      }
-      .osm {
-        left: 28px;
-        bottom: 616px;
-      }
-    </style>
+    <link rel="stylesheet" href="../assets/outing.css" />
   </head>
   <body>
     <script src="../assets/icons.js"></script>
@@ -138,7 +22,7 @@
         <h1 data-en="Walk through town,<br /><em>run through the park.</em>">Marche en ville,<br /><em>course en forêt.</em></h1>
       </div>
 
-      <div class="osm">© OpenStreetMap</div>
+      <div class="osm above-live">© OpenStreetMap</div>
 
       <div class="live">
         <div class="sport"><svg><use href="#i-run" /></svg><span data-en="Run">Course</span></div>

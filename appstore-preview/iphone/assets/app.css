@@ -771,3 +771,233 @@
 .share-story .foot .sign svg {
   color: #7254d6;
 }
+
+/* ---------- A session's detail (SessionDetail/*) ---------- */
+.sheet.detail .column {
+  top: 76px;
+}
+.session-banner .label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--soleil);
+}
+.session-banner .duration {
+  margin-top: 2px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.302;
+}
+.session-banner .when {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.figure-columns {
+  display: flex;
+  gap: 12px;
+  padding: 0 4px;
+}
+.figure-columns > div {
+  flex: 1;
+}
+.figure-columns b {
+  display: block;
+  font-size: 22px;
+}
+.figure-columns span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+.source {
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.route-card {
+  padding: 14px;
+}
+.route-card .map {
+  position: relative;
+  height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f3eee4;
+}
+.route-card .map .mini {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.route-card .map .mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.route-card .map svg.marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.route-card .map .credit {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgb(251 247 240 / 0.75);
+  font-size: 8px;
+  color: rgb(36 23 49 / 0.65);
+}
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+}
+.portions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.portions .timeline {
+  display: flex;
+  height: 30px;
+}
+.portions .timeline i {
+  border-radius: 4px;
+}
+.portions .axis {
+  position: relative;
+  height: 14px;
+  margin-top: -8px;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.portions .axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.portions .hint {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.portions .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portions .row > svg {
+  width: 28px;
+  font-size: 20px;
+}
+.portions .row .name {
+  font-weight: 700;
+}
+.portions .row .detail {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.portions .row .time {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 700;
+}
+.splits {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.splits .split {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.splits .split + .split,
+.splits .split + .astride,
+.splits .astride + .split {
+  margin-top: 12px;
+}
+.splits .split > span:first-child {
+  min-width: 22px;
+}
+.splits .split .bar {
+  flex: 1;
+  height: 8px;
+}
+.splits .split .bar > div {
+  display: flex;
+  gap: 3px;
+  height: 100%;
+}
+.splits .split .bar i {
+  border-radius: 4px;
+}
+.splits .astride {
+  margin: 4px 0 0 34px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.heart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.heart-card .title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.heart-card .title svg {
+  color: var(--danger);
+}
+.heart-card .pair {
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+.heart-card .pair > div {
+  flex: 1;
+}
+.heart-card .pair > i {
+  width: 1px;
+  height: 34px;
+  background: var(--hairline);
+}
+.heart-card .pair b {
+  display: block;
+  font-size: 18px;
+}
+.heart-card .pair span {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.heart-card .chart {
+  width: 100%;
+  height: 120px;
+  margin-top: 4px;
+}

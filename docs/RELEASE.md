@@ -665,6 +665,20 @@ size with the Duo inside it rather than recorded from the simulator.
 They are uploaded by hand in App Store Connect, in the iPhone Duo tab of the
 French and the English (U.S.) listings; deliver does not upload previews.
 
+### 9.5 App preview (iPhone 6.9"), in the new identity
+
+The 6.9" previews are being redone in the identity of ADR 0038, with music,
+as a second HyperFrames project:
+[`appstore-preview/iphone/`](../appstore-preview/iphone/README.md). Three
+films of thirty seconds are planned (App Store Connect takes three previews a
+language): « Commence », « Bouge » and « Progresse ». « Bouge », an outing
+from the wrist to its summary on a real map of Paris, is made in French:
+`appstore-preview/iphone/master.sh fr` computes its track, renders it and
+writes `renders/foulee-iphone-bouge-fr.mp4` (not versioned), 886 × 1920,
+30 s, with a stereo AAC track. Its English cut, on a map of New York, and the
+two other films are still to come; until then the store keeps the published
+preview.
+
 ## 10. Promote to the public App Store
 
 TestFlight is the release's final step on purpose: the store gets a build only

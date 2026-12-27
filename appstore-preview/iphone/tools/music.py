@@ -2,6 +2,11 @@
 """Synthesises the films' music: an original track, written here note by note.
 
     tools/music.py extract            # audio/extract.wav, the 12 s style sample
+    tools/music.py bouge              # audio/bouge.wav, the film « Bouge », 30 s
+
+A film's track is its music and its sounds (a press, the wrist's tap, a
+kilometre passed, the goal reached), placed on the cues the film itself
+reads: assets/<film>.timing.js.
 
 Nothing is sampled or downloaded: every sound is computed (drums from sines
 and filtered noise, a plucked string by Karplus-Strong, a bell by FM, a pad
@@ -11,6 +16,7 @@ re-renders identically. 120 BPM in D major: a beat is 0.5 s, 15 frames at
 
 Needs numpy and scipy.
 """
+import json
 import pathlib
 import subprocess
 import sys
@@ -263,7 +269,7 @@ def sidechain(seconds, kicks, depth=0.62, recovery=0.24):
     return ndimage.uniform_filter1d(gain, samples(0.004))[:, None]
 
 
-def master(mix, target_lufs=-15.0, ceiling_db=-1.0):
+def master(mix, target_lufs=-15.0, ceiling_db=-2.6):
     """High-pass, a touch of saturation, a look-ahead limiter, then the
     loudness asked for, measured as a player would (EBU R 128)."""
     mix = highpass(mix, 28)
@@ -282,7 +288,10 @@ def master(mix, target_lufs=-15.0, ceiling_db=-1.0):
         if abs(loudness - target_lufs) < 0.15:
             break
         gain *= 10 ** ((target_lufs - loudness) / 20)
-    return out
+    # Between two samples the wave can rise above both: keep the true peak
+    # under -1 dB, so that the AAC encoder has room.
+    true_peak = np.max(np.abs(signal.resample_poly(out, 4, 1, axis=0)))
+    return out * min(1.0, 10 ** (-1.0 / 20) / true_peak)
 
 
 def write_wav(path, data):
@@ -423,11 +432,231 @@ def extract():
     return master(mix)
 
 
+# ---------- Sounds of the app, for the films ----------
+
+
+def press():
+    """A finger on a button: a short falling blip over a soft thud."""
+    t = clock(0.09)
+    blip = np.sin(2 * np.pi * np.cumsum(1500 * np.exp(-t / 0.02) + 500) / SR) * np.exp(-t / 0.012)
+    thud = np.sin(2 * np.pi * 150 * t) * np.exp(-t / 0.025)
+    return (blip * 0.6 + thud) * envelope(t, 0.0005, 0.02, t[-1])
+
+
+def wrist_tap():
+    """The watch's tap on the wrist: two short, low knocks."""
+    t = clock(0.28)
+    out = np.zeros(len(t))
+    for start, level in ((0.0, 1.0), (0.11, 0.8)):
+        local = np.clip(t - start, 0, None)
+        knock = np.sin(2 * np.pi * (95 + 70 * np.exp(-local / 0.012)) * local) * np.exp(-local / 0.03) * (t >= start)
+        out += knock * level
+    return np.tanh(out * 1.5)
+
+
+def whoosh(seconds=0.7, rising=True, seed=21):
+    t = clock(seconds)
+    u = t / t[-1]
+    if not rising:
+        u = 1 - u
+    rng = np.random.default_rng(seed)
+    stereo = np.stack([rng.standard_normal(len(t)), rng.standard_normal(len(t))], axis=1)
+    low, mid, high = bandpass(stereo, 250, 900), bandpass(stereo, 900, 3200), highpass(stereo, 3200)
+    sweep = low * np.clip(1 - 2 * u, 0, 1)[:, None] + mid * (1 - np.abs(2 * u - 1))[:, None] + high * np.clip(2 * u - 1, 0, 1)[:, None]
+    swell = np.sin(np.pi * t / t[-1]) ** 2
+    return sweep * swell[:, None]
+
+
+def chime(notes, gap=0.045, ring=1.4):
+    """Bells one after the other: two for the wrist, five for the goal."""
+    out = np.zeros(samples(gap * len(notes) + ring))
+    for index, note in enumerate(notes):
+        sound = bell(note, ring)
+        start = samples(gap * index)
+        out[start : start + len(sound)] += sound * (0.8 + 0.2 * index / max(len(notes) - 1, 1))
+    return out
+
+
+def shimmer(seconds=1.1, seed=23):
+    t = clock(seconds)
+    rng = np.random.default_rng(seed)
+    stereo = np.stack([rng.standard_normal(len(t)), rng.standard_normal(len(t))], axis=1)
+    grains = (rng.random(len(t)) > 0.9985).astype(float)
+    sparkle = signal.fftconvolve(grains, np.exp(-clock(0.03) / 0.006))[: len(t)]
+    return highpass(stereo, 7000, 3) * (sparkle * np.exp(-t / 0.45))[:, None]
+
+
+def cues(film):
+    """The cues the film reads, from assets/<film>.timing.js."""
+    text = (ROOT / "assets" / f"{film}.timing.js").read_text()
+    return json.loads(text[text.index("{", text.index(f"FouleeTiming.{film} =")) : text.rindex("}") + 1])
+
+
+# ---------- A film's score ----------
+
+# The drums of a bar: (kick beats, clap level, hat level, shaker level).
+DRUMS = {
+    "none": ((), 0.0, 0.0, 0.0),
+    "pulse": ((0,), 0.0, 0.5, 0.0),
+    "walk": ((0, 2), 0.42, 0.7, 0.8),
+    "run": ((0, 1, 2, 3), 0.72, 1.0, 1.0),
+    "outro": ((0, 1, 2, 3), 0.5, 0.75, 0.6),
+}
+
+
+def score(bars, seconds):
+    """Plays `bars`, a list of dicts (chord, drums, bass, pluck, pad, hook,
+    build, hit), and returns the buses and the kicks' times."""
+    drums, low, chords, plucks, bells, effects = (Bus(seconds) for _ in range(6))
+    rng = np.random.default_rng(42)
+    k, c, s = kick(), clap(), snare()
+    closed, opened, shake = hat(), hat(0.085, 6), shaker()
+    kicks = []
+    for index, bar in enumerate(bars):
+        start = index * BAR
+        root, voicing = bar["chord"]
+        hold = bar.get("hold", BAR + 0.08)
+
+        if bar.get("pad"):
+            low_cut, high_cut = bar["pad"]
+            chords.add(pad(voicing, hold, low_cut, high_cut, index), start, 0.5)
+
+        level = bar.get("pluck", 0.0)
+        if level:
+            rise = bar.get("pluck_rise", 0.0)
+            for step, note in enumerate(arpeggio(voicing)):
+                accent = 1.0 if step % 3 == 0 else 0.62
+                gain = (level + rise * step / 16) * accent * rng.uniform(0.92, 1.0)
+                brightness = min(1.0, bar.get("bright", 0.75) + 0.25 * (step % 3 == 0))
+                plucks.add(pluck(note, 0.55, brightness, step), start + step * SIXTEENTH, gain * 0.42, 0.35 if step % 2 else -0.35)
+
+        beats, clap_level, hat_level, shaker_level = DRUMS[bar.get("drums", "none")]
+        for beat in beats:
+            kicks.append(start + beat * BEAT)
+            drums.add(k, start + beat * BEAT, 0.95)
+        if clap_level:
+            for beat in (1, 3):
+                drums.add(c, start + beat * BEAT, clap_level)
+        if hat_level:
+            for beat in range(4):
+                drums.add(opened, start + beat * BEAT + BEAT / 2, 0.2 * hat_level, 0.25)
+            for step in range(16):
+                gain = (0.42 if step % 4 == 2 else 0.24 if step % 2 == 0 else 0.13) * rng.uniform(0.85, 1.0)
+                drums.add(closed, start + step * SIXTEENTH, gain * hat_level, 0.3)
+        if shaker_level:
+            for step in range(16):
+                gain = (0.22 if step % 2 else 0.11) * rng.uniform(0.85, 1.0)
+                drums.add(shake, start + step * SIXTEENTH, gain * shaker_level, -0.45)
+
+        build = bar.get("build")
+        if build == "roll":  # a whole bar of snare, louder and louder, under a riser
+            for step in range(16):
+                drums.add(s, start + step * SIXTEENTH, (0.12 + 0.5 * (step / 15) ** 1.6) * (1.0 if step % 2 == 0 or step > 9 else 0.6))
+            effects.add(riser(BAR, 9 + index), start, 0.36)
+        elif build == "fill":  # the last beat
+            for step, gain in ((12, 0.3), (13, 0.4), (14, 0.55), (15, 0.75)):
+                drums.add(s, start + step * SIXTEENTH, gain * 0.55)
+            effects.add(riser(BEAT * 2, 9 + index), start + BEAT * 2, 0.26)
+        elif build == "rise":  # a riser alone, and three snares into the next bar
+            effects.add(riser(BAR, 9 + index), start, 0.34)
+            for step, gain in ((13, 0.35), (14, 0.5), (15, 0.7)):
+                drums.add(s, start + step * SIXTEENTH, gain * 0.5)
+
+        style = bar.get("bass")
+        if style == "eighths":
+            for eighth in range(8):
+                note = root + 12 if eighth in (3, 6) else root
+                low.add(bass(note, BEAT / 2 * 0.86), start + eighth * BEAT / 2, 0.8 if eighth % 2 else 0.68)
+        elif style == "quarters":
+            for beat in range(4):
+                low.add(bass(root + 12 if beat == 3 else root, BEAT * 0.7), start + beat * BEAT, 0.74)
+        elif style == "long":
+            low.add(bass(root, hold * 0.8), start, 0.7)
+
+        hook = bar.get("hook")
+        if hook is not None:
+            for eighth, note in HOOK[hook]:
+                bells.add(bell(note, 0.9), start + eighth * BEAT / 2, 0.36 * bar.get("hook_level", 1.0))
+
+        if bar.get("hit"):  # a downbeat that lands: kick, crash, a low boom, the chord struck
+            if not beats:
+                kicks.append(start)
+                drums.add(k, start, 0.95)
+            drums.add(crash(index), start, 0.2)
+            effects.add(boom(), start, 0.5)
+            for step, note in enumerate((voicing[0] + 5, voicing[1] + 12, voicing[2] + 12, voicing[3] + 12)):
+                plucks.add(pluck(note, 2.0, 0.7, step), start + step * 0.028, 0.32, -0.5 + step * 0.3)
+            for note in (voicing[1] + 12, voicing[3] + 12):
+                bells.add(bell(note, 2.2), start, 0.28)
+    return {"drums": drums, "low": low, "chords": chords, "plucks": plucks, "bells": bells, "effects": effects}, kicks
+
+
+def bouge():
+    """« Bouge »: fifteen bars. An intro on the home and the wrist, a walking
+    groove on the map, a held breath while the watch tells the run, the full
+    groove for the run, a hit when the outing stops, and an outro on the summary."""
+    cue = cues("bouge")
+    seconds = cue["duration"]
+    bars = [
+        {"chord": D_OPEN, "pad": (380, 1500), "pluck": 0.2, "pluck_rise": 0.2, "bright": 0.2},
+        {"chord": A, "pad": (900, 3400), "pluck": 0.38, "pluck_rise": 0.36, "bright": 0.45, "build": "rise"},
+        {"chord": G, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters"},
+        {"chord": D, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 1, "hook_level": 0.7},
+        {"chord": A, "pad": (1900, 3800), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 2, "hook_level": 0.7},
+        {"chord": BM, "pad": (1500, 2400), "pluck": 0.34, "bright": 0.4, "drums": "pulse", "bass": "long"},
+        {"chord": A, "pad": (1200, 4200), "pluck": 0.3, "pluck_rise": 0.5, "bright": 0.5, "build": "roll", "bass": "long"},
+        {"chord": G, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 0, "hit": True},
+        {"chord": D, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 1},
+        {"chord": A, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 2},
+        {"chord": BM, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 3, "build": "fill"},
+        {"chord": G, "pad": (2600, 1200), "pluck": 0.3, "bright": 0.45, "bass": "long", "hit": True},
+        {"chord": D, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 0, "hook_level": 0.8},
+        {"chord": A, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 2, "hook_level": 0.8, "build": "fill"},
+        {"chord": D_OPEN, "pad": (2800, 900), "hold": 2.0, "bass": "long", "hit": True},
+    ]
+    buses, kicks = score(bars, seconds)
+
+    # The app's sounds, on the film's cues.
+    sounds = Bus(seconds)
+    sounds.add(press(), cue["tap"], 0.5)
+    sounds.add(wrist_tap(), cue["wrist"], 0.55)
+    sounds.add(chime((81, 86)), cue["wrist"] + 0.05, 0.3)
+    sounds.add(whoosh(0.8, True, 21), cue["map"] - 0.35, 0.34)
+    for index, at in enumerate(cue["marks"]):  # a kilometre passed
+        sounds.add(chime((90,), ring=0.7), at, 0.34, 0.2 if index % 2 else -0.2)
+    sounds.add(whoosh(0.6, False, 22), cue["watch"] - 0.05, 0.22)
+    sounds.add(wrist_tap(), cue["change"], 0.7)
+    sounds.add(chime((86, 93)), cue["change"] + 0.06, 0.42)
+    sounds.add(whoosh(0.6, True, 24), cue["run"][0] - 0.7, 0.2)
+    sounds.add(chime((74, 78, 81, 86, 90), gap=0.05, ring=1.8), cue["goal"], 0.46)
+    sounds.add(shimmer(), cue["goal"], 0.5)
+    sounds.add(chime((93,), ring=0.9), cue["run"][1], 0.3)
+    sounds.add(whoosh(0.9, True, 25), cue["summary"] - 0.15, 0.3)
+    sounds.add(whoosh(0.7, False, 26), cue["scroll"], 0.14)
+
+    duck = sidechain(seconds, kicks)
+    pad_bus = lowpass(buses["chords"].data, 9000) * duck
+    low_bus = buses["low"].data * (0.35 + 0.65 * duck)
+    pluck_bus = buses["plucks"].data + ping_pong(buses["plucks"].data, BEAT * 0.75, gain=0.42)
+    bell_bus = buses["bells"].data + ping_pong(buses["bells"].data, BEAT * 0.75, feedback=0.3, taps=4, gain=0.3)
+    sound_bus = sounds.data + ping_pong(sounds.data, BEAT * 0.75, feedback=0.25, taps=3, gain=0.18)
+    drum_bus, effect_bus = buses["drums"].data, buses["effects"].data
+
+    send = pad_bus * 0.35 + pluck_bus * 0.3 + bell_bus * 0.45 + drum_bus * 0.07 + effect_bus * 0.3 + sound_bus * 0.4
+    mix = drum_bus * 0.9 + low_bus * 0.5 + pad_bus * 0.5 + pluck_bus * 1.0 + bell_bus * 0.9 + effect_bus * 0.7 + sound_bus * 1.0
+    mix = mix + reverb(send) * 0.95
+
+    # The last chord rings, then the film ends in silence.
+    t = np.arange(len(mix)) / SR
+    mix *= np.clip((seconds - 0.25 - t) / 1.2, 0, 1)[:, None] ** 1.4
+    return master(mix)
+
+
 def main():
     piece = sys.argv[1] if len(sys.argv) > 1 else "extract"
     out = ROOT / "audio"
     out.mkdir(exist_ok=True)
-    data = {"extract": extract}[piece]()
+    data = {"extract": extract, "bouge": bouge}[piece]()
     write_wav(out / f"{piece}.wav", data)
     print(out / f"{piece}.wav", f"{len(data) / SR:.2f} s", f"{measure_lufs(data):.1f} LUFS")
 
