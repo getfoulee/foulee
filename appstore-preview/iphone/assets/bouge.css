@@ -1,0 +1,43 @@
+/* « Bouge », the second of the three films: an outing started on the wrist,
+   a walk through town, a run in the park the watch tells by itself, the goal
+   reached, and the outing's summary. Thirty seconds, fifteen bars at 120 BPM:
+   see assets/bouge.timing.js for the cues. */
+#map-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f3eee4;
+  /* Its own stacking context: the figures and the credit stay under the phones. */
+  isolation: isolate;
+  z-index: 5;
+}
+#veil-summary {
+  z-index: 20;
+}
+#route,
+#names {
+  position: absolute;
+  inset: 0;
+}
+/* Each device rides a rig the timeline moves; the device keeps its own scale. */
+/* The timeline's transforms make each rig a stacking context of its
+   own: their order is said here, map, phones, captions, watch. */
+.rig {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+#wrist {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 886px;
+  height: 276px;
+  z-index: 30;
+}
+#start-going {
+  display: none;
+}
+.week-strip .now .disc {
+  background: var(--action);
+}

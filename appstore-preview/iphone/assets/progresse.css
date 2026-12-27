@@ -1,0 +1,371 @@
+/* « Progresse », the third film: Foulée on the Home Screen and on the wrist,
+   the week's Bilan, its picture shared as a story, and the last card. */
+
+/* ---------- The iPhone's Home Screen, with Foulée's widgets ----------
+   Drawn generic: a wallpaper in the app's colours, plain tiles where other
+   apps would be. The widgets follow FouleeWidget (Encre, the two rings,
+   DM Sans) with the film's own figures. */
+.springboard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 420px at 100% 0%, rgb(255 230 123 / 0.5), transparent 70%),
+    radial-gradient(560px 520px at 0% 100%, rgb(255 96 54 / 0.75), transparent 72%),
+    linear-gradient(165deg, #cdbbff 0%, #a48cf0 55%, #7b5fe0 100%);
+  color: #fff;
+  font-family: "DM Sans", sans-serif;
+  line-height: 1.302;
+}
+.widget {
+  position: absolute;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #2e1f3e, #241731);
+  box-shadow: 0 10px 24px rgb(36 23 49 / 0.28);
+  color: #fbf7f0;
+  overflow: hidden;
+}
+.widget .quiet {
+  color: #b8aec4;
+}
+.widget.small {
+  width: 170px;
+  height: 170px;
+  padding: 16px;
+}
+.widget.medium {
+  left: 38px;
+  top: 78px;
+  width: 364px;
+  height: 170px;
+  padding: 16px;
+}
+.widget.streak .top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+}
+.widget.streak .top svg:last-child {
+  color: #ff9f0a;
+  font-size: 24px;
+}
+.widget.streak b {
+  display: block;
+  margin-top: 26px;
+  font-size: 56px;
+  line-height: 1.1;
+  font-feature-settings: "tnum", "ss10";
+}
+.widget.streak span {
+  font-size: 13px;
+}
+.rings {
+  display: block;
+}
+.widget.today .rings {
+  width: 68px;
+  height: 68px;
+}
+.widget.today .legend {
+  display: block; /* not the route card's legend, which shares the name */
+  margin-top: 12px;
+  font-size: 13px;
+  font-feature-settings: "tnum", "ss10";
+}
+.widget.today .legend div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.widget.today .legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.widget.today .legend b {
+  font-size: 16px;
+}
+.widget .ago {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.widget.day {
+  display: flex;
+  gap: 14px;
+}
+.widget.day .rings {
+  width: 92px;
+  height: 92px;
+  margin-top: 14px;
+}
+.widget.day .text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.widget.day .title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.widget.day .sub {
+  font-size: 13px;
+}
+.widget.day .go {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+.widget.day .go .pill {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 15px;
+  white-space: nowrap;
+  /* The app's colours are named inside its screens only: said here in full. */
+  background: linear-gradient(135deg, #ff6036, #f2502a);
+  color: #241731;
+}
+.widget.day .go .drop {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #33273f;
+  color: #40c8e0;
+  font-size: 18px;
+}
+.tiles {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  display: flex;
+  justify-content: space-between;
+}
+.tiles > div {
+  width: 68px;
+  text-align: center;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgb(36 23 49 / 0.35);
+}
+.tiles i {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 5px;
+  border-radius: 17px;
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  font-size: 30px;
+  color: rgb(255 255 255 / 0.85);
+}
+.tiles img {
+  display: block;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 5px;
+  border-radius: 17px;
+  box-shadow: 0 6px 14px rgb(36 23 49 / 0.3);
+}
+.dock {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 22px;
+  height: 96px;
+  padding: 14px 18px;
+  border-radius: 34px;
+  background: rgb(255 255 255 / 0.26);
+  display: flex;
+  justify-content: space-between;
+}
+.dock i {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 17px;
+  background: rgb(255 255 255 / 0.34);
+  font-size: 30px;
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* ---------- A watch face with Foulée's complications ----------
+   A plain face, not one of Apple's: the hour, the day, and three of the
+   app's complications (the streak, the day's rings, the day in figures). */
+.watch .dial {
+  position: absolute;
+  inset: 0;
+  padding: 26px 18px 0;
+  font-feature-settings: "tnum", "ss10";
+}
+.watch .dial .corners {
+  display: flex;
+  justify-content: space-between;
+}
+.watch .dial .round {
+  width: 44px;
+  height: 44px;
+  background: #1d1826;
+  color: #fff;
+}
+.watch .dial .round.flame {
+  flex-direction: column;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+.watch .dial .round.flame svg {
+  width: 13px;
+  height: 13px;
+  color: #ff9f0a;
+}
+.watch .dial .hour {
+  margin-top: 2px;
+  text-align: right;
+  font-size: 62px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: #c5afff;
+}
+.watch .dial .date {
+  margin-top: -2px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #ff6036;
+}
+.watch .dial .wide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.watch .dial .wide .rings {
+  width: 40px;
+  height: 40px;
+}
+.watch .dial .wide svg.ic {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+.watch .dial .wide small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #98989f;
+}
+
+/* ---------- The last card ---------- */
+.endcard {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: var(--ivoire);
+}
+.endcard svg.tracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.endcard svg.tracks path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 44;
+}
+.endcard .icon {
+  position: absolute;
+  left: 50%;
+  top: 500px;
+  width: 300px;
+  height: 300px;
+  margin-left: -150px;
+  border-radius: 68px;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.1),
+    0 50px 90px -30px rgb(0 0 0 / 0.7);
+}
+.endcard .name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 850px;
+  font-size: 132px;
+  font-weight: 700;
+  letter-spacing: -5px;
+  line-height: 1.1;
+}
+.endcard .tagline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1010px;
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--piste);
+}
+.endcard .devices {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1160px;
+  font-size: 32px;
+  color: #b8aec4;
+}
+.endcard .promise {
+  position: absolute;
+  left: 50%;
+  top: 1250px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 14px 34px;
+  border-radius: 40px;
+  background: rgb(197 175 255 / 0.14);
+  box-shadow: inset 0 0 0 2px rgb(197 175 255 / 0.35);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--lilas);
+}
+
+/* The app's screen, which opens from its icon. */
+#p-app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#p-heart-fly {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+}
+#p-heart-fly i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 30px;
+  color: #ff6036;
+  opacity: 0;
+}
+#p-wrist {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 886px;
+  height: 276px;
+  z-index: 30;
+}
+#p-story {
+  z-index: 6;
+}

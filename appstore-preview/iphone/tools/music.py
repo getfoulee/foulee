@@ -2,7 +2,9 @@
 """Synthesises the films' music: an original track, written here note by note.
 
     tools/music.py extract            # audio/extract.wav, the 12 s style sample
-    tools/music.py bouge              # audio/bouge.wav, the film « Bouge », 30 s
+    tools/music.py bouge fr           # audio/bouge-fr.wav, the film « Bouge », 30 s
+    tools/music.py bouge en           # its English cut: the miles' bells, not the kilometres'
+    tools/music.py commence fr        # likewise « Commence » and « Progresse »
 
 A film's track is its music and its sounds (a press, the wrist's tap, a
 kilometre passed, the goal reached), placed on the cues the film itself
@@ -591,7 +593,7 @@ def score(bars, seconds):
     return {"drums": drums, "low": low, "chords": chords, "plucks": plucks, "bells": bells, "effects": effects}, kicks
 
 
-def bouge():
+def bouge(locale):
     """« Bouge »: fifteen bars. An intro on the home and the wrist, a walking
     groove on the map, a held breath while the watch tells the run, the full
     groove for the run, a hit when the outing stops, and an outro on the summary."""
@@ -622,7 +624,7 @@ def bouge():
     sounds.add(wrist_tap(), cue["wrist"], 0.55)
     sounds.add(chime((81, 86)), cue["wrist"] + 0.05, 0.3)
     sounds.add(whoosh(0.8, True, 21), cue["map"] - 0.35, 0.34)
-    for index, at in enumerate(cue["marks"]):  # a kilometre passed
+    for index, at in enumerate(cue["marks"][locale]):  # a kilometre passed, or a mile
         sounds.add(chime((90,), ring=0.7), at, 0.34, 0.2 if index % 2 else -0.2)
     sounds.add(whoosh(0.6, False, 22), cue["watch"] - 0.05, 0.22)
     sounds.add(wrist_tap(), cue["change"], 0.7)
@@ -634,6 +636,12 @@ def bouge():
     sounds.add(whoosh(0.9, True, 25), cue["summary"] - 0.15, 0.3)
     sounds.add(whoosh(0.7, False, 26), cue["scroll"], 0.14)
 
+    return mixdown(buses, kicks, sounds, seconds)
+
+
+def mixdown(buses, kicks, sounds, seconds):
+    """A film's buses and sounds to its master: the pad and the bass duck
+    under the kick, echoes and a room, then the loudness the films share."""
     duck = sidechain(seconds, kicks)
     pad_bus = lowpass(buses["chords"].data, 9000) * duck
     low_bus = buses["low"].data * (0.35 + 0.65 * duck)
@@ -652,13 +660,107 @@ def bouge():
     return master(mix)
 
 
+def progresse(locale):
+    """« Progresse »: a light pulse on the Home Screen and the wrist, the
+    walking groove for the Bilan, the full groove while the week is shared,
+    a hit for the last card, and the same ending as the two other films."""
+    cue = cues("progresse")
+    seconds = cue["duration"]
+    bars = [
+        {"chord": D_OPEN, "pad": (700, 2200), "pluck": 0.42, "bright": 0.4, "drums": "pulse", "hook": 0, "hook_level": 0.55},
+        {"chord": A, "pad": (1000, 3400), "pluck": 0.46, "pluck_rise": 0.3, "bright": 0.5, "drums": "pulse", "bass": "long", "build": "rise"},
+        {"chord": G, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 0, "hook_level": 0.7, "hit": True},
+        {"chord": D, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 1, "hook_level": 0.7},
+        {"chord": A, "pad": (1900, 3800), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 2, "hook_level": 0.7},
+        {"chord": BM, "pad": (1900, 3800), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 3, "hook_level": 0.7, "build": "fill"},
+        {"chord": G, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 0, "hit": True},
+        {"chord": D, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 1, "build": "fill"},
+        {"chord": A, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 2, "hit": True},
+        {"chord": BM, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 3},
+        {"chord": G, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 0, "build": "fill"},
+        {"chord": D, "pad": (2600, 1400), "pluck": 0.34, "bright": 0.45, "bass": "long", "hit": True},
+        {"chord": A, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 2, "hook_level": 0.8},
+        {"chord": G, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 0, "hook_level": 0.8, "build": "fill"},
+        {"chord": D_OPEN, "pad": (2800, 900), "hold": 2.0, "bass": "long", "hit": True},
+    ]
+    buses, kicks = score(bars, seconds)
+
+    sounds = Bus(seconds)
+    sounds.add(whoosh(0.8, True, 31), cue["watch"] - 0.1, 0.24)
+    for at in (cue["open"], cue["week"], cue["share"], cue["format"], cue["send"], cue["like"]):
+        sounds.add(press(), at, 0.5)
+    sounds.add(whoosh(0.6, True, 32), cue["open"] + 0.05, 0.28)
+    sounds.add(whoosh(0.7, True, 33), cue["week"] + 0.1, 0.2)
+    sounds.add(whoosh(0.9, False, 34), cue["scroll"], 0.14)
+    sounds.add(whoosh(0.7, True, 35), cue["share"] + 0.1, 0.2)
+    sounds.add(chime((86,), ring=0.6), cue["format"] + 0.06, 0.22)
+    sounds.add(whoosh(0.7, True, 36), cue["story"] - 0.2, 0.26)
+    sounds.add(chime((81, 86, 90), ring=1.4), cue["story"] + 0.05, 0.36)
+    sounds.add(chime((93, 98), gap=0.07, ring=0.9), cue["like"] + 0.05, 0.32)
+    sounds.add(shimmer(0.8, 37), cue["like"] + 0.05, 0.3)
+    sounds.add(whoosh(0.9, True, 38), cue["end"] - 0.5, 0.3)
+    sounds.add(chime((86,), ring=0.8), cue["end"] + 2.0, 0.26)
+    return mixdown(buses, kicks, sounds, seconds)
+
+
+def commence(locale):
+    """« Commence »: a chord for the title, a pulse for the cover, the walking
+    groove through the setup, a lighter groove on the home, the full groove
+    for the eighteen sports, and the same ending as the two other films."""
+    cue = cues("commence")
+    seconds = cue["duration"]
+    bars = [
+        {"chord": D_OPEN, "pad": (500, 2400), "pluck": 0.3, "pluck_rise": 0.2, "bright": 0.3, "bass": "long", "hit": True},
+        {"chord": A, "pad": (900, 3400), "pluck": 0.42, "pluck_rise": 0.3, "bright": 0.45, "drums": "pulse", "bass": "long", "build": "fill"},
+        {"chord": G, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 0, "hook_level": 0.7, "hit": True},
+        {"chord": D, "pad": (1900, 3600), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 1, "hook_level": 0.7},
+        {"chord": A, "pad": (1900, 3800), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook": 2, "hook_level": 0.7, "build": "fill"},
+        {"chord": BM, "pad": (2000, 3800), "pluck": 0.74, "drums": "outro", "bass": "eighths", "hook": 3, "hook_level": 0.8, "hit": True},
+        {"chord": G, "pad": (2000, 3800), "pluck": 0.74, "drums": "outro", "bass": "eighths", "hook": 0, "hook_level": 0.8},
+        {"chord": A, "pad": (2000, 4000), "pluck": 0.74, "drums": "outro", "bass": "eighths", "hook": 2, "hook_level": 0.8, "build": "fill"},
+        {"chord": G, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 0, "build": "fill"},
+        {"chord": D, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 1, "hit": True},
+        {"chord": A, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 2},
+        {"chord": BM, "pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths", "hook": 3, "build": "fill"},
+        {"chord": G, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 0, "hook_level": 0.8, "hit": True},
+        {"chord": A, "pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook": 2, "hook_level": 0.8, "build": "fill"},
+        {"chord": D_OPEN, "pad": (2800, 900), "hold": 2.0, "bass": "long", "hit": True},
+    ]
+    buses, kicks = score(bars, seconds)
+
+    sounds = Bus(seconds)
+    sounds.add(whoosh(0.8, True, 41), cue["phone"] - 0.45, 0.28)
+    for at in (cue["begin"], cue["pick"], cue["next"], cue["goal"], cue["allow"], cue["sport"], cue["final"]):
+        sounds.add(press(), at, 0.5)
+    sounds.add(chime((81,), ring=0.5), cue["pick"] + 0.05, 0.2)
+    start, end = cue["slide"]
+    for share, note in ((0.4, 78), (0.9, 81)):  # the slider passes 25, then 30 minutes
+        sounds.add(chime((note,), ring=0.4), start + (end - start) * share, 0.2)
+    for index, note in enumerate((86, 90)):  # the two permissions, asked
+        sounds.add(chime((note,), ring=0.7), cue["allow"] + 0.3 + index * 0.22, 0.26)
+    sounds.add(whoosh(0.6, True, 42), cue["home"] - 0.3, 0.24)
+    sounds.add(whoosh(0.7, True, 43), cue["sport"] + 0.1, 0.2)
+    sounds.add(whoosh(0.9, True, 44), cue["wall"] - 0.45, 0.32)
+    sounds.add(whoosh(0.8, False, 45), cue["back"] - 0.3, 0.26)
+    for at in cue["pulse"]:
+        sounds.add(chime((74, 81), gap=0.06, ring=0.8), at, 0.22)
+    return mixdown(buses, kicks, sounds, seconds)
+
+
+FILMS = {"commence": commence, "bouge": bouge, "progresse": progresse}
+
+
 def main():
     piece = sys.argv[1] if len(sys.argv) > 1 else "extract"
     out = ROOT / "audio"
     out.mkdir(exist_ok=True)
-    data = {"extract": extract, "bouge": bouge}[piece]()
-    write_wav(out / f"{piece}.wav", data)
-    print(out / f"{piece}.wav", f"{len(data) / SR:.2f} s", f"{measure_lufs(data):.1f} LUFS")
+    if piece == "extract":
+        name, data = "extract", extract()
+    else:
+        locale = sys.argv[2] if len(sys.argv) > 2 else "fr"
+        name, data = f"{piece}-{locale}", FILMS[piece](locale)
+    write_wav(out / f"{name}.wav", data)
+    print(out / f"{name}.wav", f"{len(data) / SR:.2f} s", f"{measure_lufs(data):.1f} LUFS")
 
 
 if __name__ == "__main__":

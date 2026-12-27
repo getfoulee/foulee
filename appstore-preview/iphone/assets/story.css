@@ -1,0 +1,112 @@
+/* A story as any social app shows one, for the week shared from the Bilan:
+   no network's name, mark or colours. Shared by « Progresse » and by the
+   story's style frame. */
+.story {
+  position: absolute;
+  inset: 0;
+  background: #0b0710;
+  color: #fff;
+  font-family: "DM Sans", sans-serif;
+}
+.story .media {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  height: 782px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(420px 380px at 100% 0%, rgb(255 230 123 / 0.55), transparent 70%),
+    radial-gradient(520px 460px at 0% 100%, rgb(255 96 54 / 0.9), transparent 72%),
+    linear-gradient(160deg, #c5afff 0%, #9d83ee 55%, #7254d6 100%);
+}
+.story .bars {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 4px;
+}
+.story .bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.4);
+  overflow: hidden;
+}
+.story .bars i b {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+.story .who {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgb(36 23 49 / 0.35);
+}
+.story .who .face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #241731;
+  box-shadow: 0 0 0 2px #fff;
+}
+.story .who .face img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.story .who span {
+  font-weight: 400;
+  opacity: 0.85;
+}
+.story .who svg {
+  margin-left: auto;
+  font-size: 22px;
+}
+.story .card {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  margin-left: -180px;
+  transform: scale(0.94) rotate(-2.2deg);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -18px rgb(36 23 49 / 0.55),
+    0 10px 22px rgb(36 23 49 / 0.2);
+}
+.story .reply {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 860px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+.story .reply .field {
+  flex: 1;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  display: flex;
+  align-items: center;
+  color: rgb(255 255 255 / 0.8);
+}
+.story .reply svg {
+  font-size: 28px;
+}

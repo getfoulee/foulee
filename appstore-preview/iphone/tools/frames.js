@@ -4,6 +4,9 @@
 //
 //   node tools/frames.js bouge 0,1.2,2.5,4 [fr|en] [out dir]
 //
+// The times are the film's own, from 0 to 30: the tool adds the film's place
+// on the three films' timeline.
+//
 // Each time is a PNG in renders/frames/ (886 x 1920), and all of them a
 // contact sheet. Needs Playwright and its Chromium, and GSAP in cache/.
 const fs = require("fs");
@@ -31,7 +34,7 @@ const out = outArg || path.join(root, "renders", "frames");
   const files = [];
   for (const time of times.split(",").map(Number)) {
     await page.evaluate(([id, at]) => {
-      window.__timelines[id].seek(at); // nothing returned: the timeline does not travel
+      window.__timelines.foulee.seek(window.FouleeFilms.offsets[id] + at); // nothing returned: the timeline does not travel
     }, [film, time]);
     await page.waitForTimeout(150);
     const file = path.join(out, `${film}-${locale}-${time.toFixed(2).padStart(5, "0")}.png`);

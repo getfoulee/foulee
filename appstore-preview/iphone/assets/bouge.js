@@ -1,5 +1,6 @@
-// The film « Bouge »: its timeline. The pictures are in index.html, the cues
-// in bouge.timing.js, the map and the outing's figures in outing.js.
+// The film « Bouge »: its timeline. The pictures are in index.html
+// (#film-bouge), the cues in bouge.timing.js, the map and the outing's figures
+// in outing.js. main.js places the timeline on the three films' own.
 //
 // Two kinds of motion live here. What only moves or fades (a phone rising, a
 // caption) is a GSAP tween. What must be computed (the outing's clock, the
@@ -8,12 +9,13 @@
 // timeline is sought.
 (function () {
   window.Foulee.apply();
-  window.__timelines = window.__timelines || {};
 
   var T = window.FouleeTiming.bouge;
   var english = window.Foulee.en;
   var city = english ? "newyork" : "paris";
-  var root = document.getElementById("root");
+  // The kilometres in French, the miles in English: not the same cues.
+  var markCues = T.marks[english ? "en" : "fr"];
+  var root = document.getElementById("film-bouge");
   function $(selector) {
     return root.querySelector(selector);
   }
@@ -85,8 +87,8 @@
     [T.goal, (GOAL - BEFORE) * 60],
     [T.run[1], OUTING],
   ];
-  outing.marks.slice(0, T.marks.length).forEach(function (mark, index) {
-    clockKeys.push([T.marks[index], outing.secondsAt(mark.at)]);
+  outing.marks.slice(0, markCues.length).forEach(function (mark, index) {
+    clockKeys.push([markCues[index], outing.secondsAt(mark.at)]);
   });
   clockKeys.sort(function (a, b) {
     return a[0] - b[0];
@@ -242,7 +244,7 @@
     if (radius <= 0) {
       mapScene.style.visibility = "hidden";
     } else {
-      mapScene.style.visibility = "visible";
+      mapScene.style.visibility = "inherit"; // the film's own, hidden outside its thirty seconds
       mapScene.style.clipPath = radius >= 2300 ? "none" : "circle(" + radius.toFixed(1) + "px at " + WRIST.x + "px " + WRIST.y + "px)";
       outing.render({
         seconds: seconds,
@@ -273,7 +275,7 @@
   bars[1].style.flex = outing.runSeconds;
   [3, 13, 23, 33].forEach(function (minute) {
     var label = document.createElement("span");
-    label.textContent = wall(minute * 60, true);
+    label.textContent = wall(minute * 60, false); // the hour alone: four labels share the bar
     label.style.left = ((minute * 60) / OUTING) * 100 + "%";
     $("#d-axis").appendChild(label);
   });
@@ -499,5 +501,6 @@
   tl.to(film, { time: T.duration, duration: T.duration, ease: "none" }, 0);
   frame(0);
 
-  window.__timelines["bouge"] = tl;
+  window.FouleeFilms = window.FouleeFilms || {};
+  window.FouleeFilms.bouge = tl;
 })();

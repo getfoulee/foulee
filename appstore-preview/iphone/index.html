@@ -6,67 +6,318 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=886, height=1920" />
-    <title>Foulée : Bouge</title>
+    <title>Foulée : les trois films</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <link rel="stylesheet" href="assets/film.css" />
     <link rel="stylesheet" href="assets/app.css" />
     <link rel="stylesheet" href="assets/outing.css" />
     <link rel="stylesheet" href="assets/watch.css" />
+    <link rel="stylesheet" href="assets/commence.css" />
+    <link rel="stylesheet" href="assets/bouge.css" />
+    <link rel="stylesheet" href="assets/story.css" />
+    <link rel="stylesheet" href="assets/progresse.css" />
     <script src="assets/i18n.js"></script>
     <script src="assets/maps/paris.route.js"></script>
     <script src="assets/maps/newyork.route.js"></script>
+    <script src="assets/commence.timing.js"></script>
     <script src="assets/bouge.timing.js"></script>
+    <script src="assets/progresse.timing.js"></script>
     <script src="assets/outing.js"></script>
-    <style>
-      /* « Bouge », the second of the three films: an outing started on the
-         wrist, a walk through town, a run in the park the watch tells by
-         itself, the goal reached, and the outing's summary. Thirty seconds,
-         fifteen bars at 120 BPM: see assets/bouge.timing.js for the cues. */
-      #map-scene {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        background: #f3eee4;
-        /* Its own stacking context: the figures and the credit stay under the phones. */
-        isolation: isolate;
-        z-index: 5;
-      }
-      #veil-summary {
-        z-index: 20;
-      }
-      #route,
-      #names {
-        position: absolute;
-        inset: 0;
-      }
-      /* Each device rides a rig the timeline moves; the device keeps its own scale. */
-      /* The timeline's transforms make each rig a stacking context of its
-         own: their order is said here, map, phones, captions, watch. */
-      .rig {
-        position: absolute;
-        inset: 0;
-        z-index: 10;
-      }
-      #wrist {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 886px;
-        height: 276px;
-        z-index: 30;
-      }
-      #start-going {
-        display: none;
-      }
-      .week-strip .now .disc {
-        background: var(--action);
-      }
-    </style>
   </head>
   <body>
     <script src="assets/icons.js"></script>
-    <div id="root" class="frame" data-composition-id="bouge" data-start="0" data-duration="30" data-width="886" data-height="1920" data-fps="30">
+    <!-- Three films of thirty seconds on one timeline: « Commence » from 0,
+         « Bouge » from 30, « Progresse » from 60. master.sh renders each with
+         --start and --end; the whole is the story told in one go. -->
+    <div id="root" class="frame" data-composition-id="foulee" data-start="0" data-duration="90" data-width="886" data-height="1920" data-fps="30">
       <div class="ground" data-layout-ignore></div>
+
+      <!-- ==================== « Commence », 0 to 30 s ==================== -->
+      <section class="film" id="film-commence">
+        <!-- The title: the icon, the name, what Foulée is for. -->
+        <div class="endcard" id="c-title">
+          <svg class="tracks" viewBox="0 0 886 1920" aria-hidden="true">
+            <path id="c-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L980 1424" />
+            <path id="c-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L980 1540" />
+          </svg>
+          <img class="icon" id="c-title-icon" src="assets/app/app-icon.png" alt="" />
+          <div class="name" id="c-title-name">Foulée</div>
+          <div class="tagline" id="c-title-tagline" data-en="Move a little, every day.">Bouge un peu, chaque jour.</div>
+        </div>
+
+        <!-- The eighteen sports' illustrations, three rows that slide. -->
+        <div class="wall" id="c-wall" data-layout-allow-overflow data-layout-allow-overlap>
+          <div class="row" id="c-wall-0">
+            <div class="card" style="background-image: url(assets/app/sports/walking.jpg)"><span data-en="Walk">Marche</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/running.jpg)"><span data-en="Run">Course</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/hiking.jpg)"><span data-en="Hike">Randonnée</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/trailRunning.jpg)"><span data-en="Trail">Trail</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/cycling.jpg)"><span data-en="Bike">Vélo</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/yoga.jpg)"><span data-en="Yoga">Yoga</span></div>
+          </div>
+          <div class="row" id="c-wall-1">
+            <div class="card" style="background-image: url(assets/app/sports/strength.jpg)"><span data-en="Strength">Renfo</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/hiit.jpg)"><span data-en="HIIT">HIIT</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/rowing.jpg)"><span data-en="Rower">Rameur</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/elliptical.jpg)"><span data-en="Elliptical">Elliptique</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/indoorRunning.jpg)"><span data-en="Treadmill">Tapis</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/indoorCycling.jpg)"><span data-en="Indoor bike">Vélo d'intérieur</span></div>
+          </div>
+          <div class="row" id="c-wall-2">
+            <div class="card" style="background-image: url(assets/app/sports/poolSwimming.jpg)"><span data-en="Pool">Piscine</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/openWaterSwimming.jpg)"><span data-en="Open water">Eau libre</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/triathlon.jpg)"><span data-en="Triathlon">Triathlon</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/downhillSkiing.jpg)"><span data-en="Downhill skiing">Ski alpin</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/crossCountrySkiing.jpg)"><span data-en="Cross-country skiing">Ski de fond</span></div>
+            <div class="card" style="background-image: url(assets/app/sports/snowboarding.jpg)"><span data-en="Snowboarding">Snowboard</span></div>
+          </div>
+        </div>
+
+        <!-- One iPhone: the setup's four screens, the home, the sheet « Quel sport ? ». -->
+        <div class="rig" id="c-rig" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="phone">
+            <div class="screen">
+              <div class="app">
+                <div class="page" id="c-home">
+                  <div class="today-header">
+                    <div class="row">
+                      <div class="brand">
+                        <div class="signature"><img src="assets/app/FouleeMark.svg" alt="" />Foulée</div>
+                        <div class="date" data-en="Thursday, May 14">Jeudi 14 mai</div>
+                      </div>
+                      <div class="weather"><svg class="ic"><use href="#i-sun" /></svg><span data-en="70°">21°</span></div>
+                      <div class="round"><svg class="ic"><use href="#i-gear" /></svg></div>
+                    </div>
+                    <div class="row">
+                      <h1 data-en="Today">Aujourd'hui</h1>
+                      <div class="streak-badge num"><svg class="ic"><use href="#i-flame" /></svg><span data-en="33 days">33 j</span></div>
+                    </div>
+                  </div>
+
+                  <div class="hero">
+                    <div class="goal-card" id="c-goal-card">
+                      <div class="message">
+                        <h2 data-en="26 min to go">Encore 26 min</h2>
+                        <p data-en="to reach your goal">pour atteindre ton objectif</p>
+                      </div>
+                      <svg class="tracks" viewBox="0 0 400 152">
+                        <path stroke="#48374e" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
+                        <path stroke="#ff6036" pathLength="1" stroke-dasharray="0.133 1" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
+                        <circle cx="27.6" cy="102.4" r="4.2" fill="#ffe67b" />
+                        <path stroke="#48374e" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
+                        <path stroke="#c5afff" pathLength="1" stroke-dasharray="0.312 1" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
+                        <circle cx="124.5" cy="91.77" r="4.2" fill="#ffe67b" />
+                      </svg>
+                      <div class="figure minutes">4 / 30 min</div>
+                      <div class="figure steps" data-en="3,120 / 10,000 steps">3 120 / 10 000 pas</div>
+                    </div>
+                    <div class="actions">
+                      <div class="action-row" style="margin-top: 0">
+                        <div class="pill" id="c-start"><svg class="ic"><use href="#i-watch" /></svg><span data-en="Walk on your watch">Marche sur ta montre</span></div>
+                        <div class="round regular"><svg class="ic"><use href="#i-bell" /></svg></div>
+                      </div>
+                      <div class="ruled"><div><svg class="ic"><use href="#i-phone" /></svg><span data-en="On iPhone">Sur l'iPhone</span></div><i></i><div id="c-other"><svg class="ic"><use href="#i-list" /></svg><span data-en="Other sport">Autre sport</span></div></div>
+                    </div>
+                  </div>
+
+                  <div class="hairline"></div>
+
+                  <div class="week-card">
+                    <div class="head">
+                      <h3 data-en="Your week">Ta semaine</h3>
+                      <span class="count num" data-en="3/5 days met">3/5 jours tenus</span>
+                      <svg class="ic"><use href="#i-chev-r" /></svg>
+                    </div>
+                    <div class="week-strip" id="c-week-strip">
+                      <div class="day kept"><span data-en="Mon">Lun</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day kept"><span data-en="Tue">Mar</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day kept"><span data-en="Wed">Mer</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day today now"><span data-en="Thu">Jeu</span><div class="disc num">14</div></div>
+                      <div class="day upcoming"><span data-en="Fri">Ven</span><div class="disc num">15</div></div>
+                      <div class="day upcoming"><span data-en="Sat">Sam</span><div class="disc num">16</div></div>
+                      <div class="day upcoming"><span data-en="Sun">Dim</span><div class="disc num">17</div></div>
+                    </div>
+                  </div>
+
+                  <div class="panorama" id="c-last" style="background-image: url(assets/app/sports/walking.jpg)">
+                    <div class="over">
+                      <div class="eyebrow" data-en="Last outing">Dernière sortie</div>
+                      <div class="title" data-en="Walk">Marche</div>
+                      <div class="figures num" data-en="Yesterday morning · 1.6 mi · 31 min">Hier matin · 2,6 km · 31 min</div>
+                    </div>
+                  </div>
+
+                  <div class="ruled day-figures num">
+                    <div><svg class="ic" style="color: var(--blue-text)"><use href="#i-nav" /></svg><span data-en="1.4 mi">2,3 km</span></div>
+                    <i></i>
+                    <div><svg class="ic" style="color: var(--orange-text)"><use href="#i-flame" /></svg>118 kcal</div>
+                  </div>
+                </div>
+                <div class="dim" id="c-dim"></div>
+                <div class="sheet picker" id="c-picker">
+                  <div class="corner"><div class="round"><svg class="ic"><use href="#i-x" /></svg></div></div>
+                  <div class="column" id="c-picker-column" data-layout-allow-overflow>
+                    <h1 data-en="Which sport?">Quel sport ?</h1>
+                    <div class="picker-group">
+                      <div class="eyebrow" data-en="Your favorites">Tes favoris</div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0097b7 18%, transparent); color: #006577"><svg class="ic"><use href="#i-walk" /></svg></i><span data-en="Walk">Marche</span><svg class="ic"><use href="#i-check" /></svg></div><div class="round start"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #d96c00 18%, transparent); color: #894000"><svg class="ic"><use href="#i-run" /></svg></i><span data-en="Run">Course</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                    </div>
+                    <div class="picker-group">
+                      <div class="eyebrow" data-en="Other sports">Autres sports</div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #239f42 18%, transparent); color: #15632a"><svg class="ic"><use href="#i-hike" /></svg></i><span data-en="Hike">Randonnée</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #d96c00 18%, transparent); color: #894000"><svg class="ic"><use href="#i-run" /></svg></i><span data-en="Trail">Trail</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #3230df 18%, transparent); color: #3230df"><svg class="ic"><use href="#i-dumbbell" /></svg></i><span data-en="Strength">Renfo</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #3230df 18%, transparent); color: #3230df"><svg class="ic"><use href="#i-bolt" /></svg></i><span data-en="HIIT">HIIT</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #3230df 18%, transparent); color: #3230df"><svg class="ic"><use href="#i-yoga" /></svg></i><span data-en="Yoga">Yoga</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #3230df 18%, transparent); color: #3230df"><svg class="ic"><use href="#i-rower" /></svg></i><span data-en="Rower">Rameur</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #3230df 18%, transparent); color: #3230df"><svg class="ic"><use href="#i-mixed" /></svg></i><span data-en="Elliptical">Elliptique</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #d96c00 18%, transparent); color: #894000"><svg class="ic"><use href="#i-run" /></svg></i><span data-en="Treadmill">Tapis</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0050a5 18%, transparent); color: #0050a5"><svg class="ic"><use href="#i-bike" /></svg></i><span data-en="Bike">Vélo</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                    </div>
+                    <div class="picker-group">
+                      <div class="eyebrow" data-en="On your watch">Sur ta montre</div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0050a5 18%, transparent); color: #0050a5"><svg class="ic"><use href="#i-bike" /></svg></i><span data-en="Indoor bike">Vélo d'intérieur</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #6a4bd0 18%, transparent); color: #6a4bd0"><svg class="ic"><use href="#i-wave" /></svg></i><span data-en="Pool">Piscine</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #6a4bd0 18%, transparent); color: #6a4bd0"><svg class="ic"><use href="#i-wave" /></svg></i><span data-en="Open water">Eau libre</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0050a5 18%, transparent); color: #0050a5"><svg class="ic"><use href="#i-medal" /></svg></i><span data-en="Triathlon">Triathlon</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0097b7 18%, transparent); color: #006577"><svg class="ic"><use href="#i-snow" /></svg></i><span data-en="Downhill skiing">Ski alpin</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0097b7 18%, transparent); color: #006577"><svg class="ic"><use href="#i-snow" /></svg></i><span data-en="Cross-country skiing">Ski de fond</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                      <div class="hairline"></div>
+                      <div class="picker-row"><div class="choose"><i style="background: color-mix(in srgb, #0097b7 18%, transparent); color: #006577"><svg class="ic"><use href="#i-snow" /></svg></i><span data-en="Snowboarding">Snowboard</span><span class="beta" data-en="Beta">Bêta</span></div><div class="round ink"><svg class="ic"><use href="#i-watch" /></svg></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="onb" id="c-perm">
+                  <div class="column">
+                    <div class="steps"><i class="done"></i><i class="done"></i><i class="now"></i></div>
+                    <h1 data-en="Let's connect<br />Health">Connectons<br />Santé</h1>
+                    <div class="lead" style="top: 204.5px" data-en="Foulée reads your steps, your sessions and a few measures of your day.<br />No data is shared.">Foulée lit tes pas, tes séances et quelques mesures de ta journée.<br />Aucune donnée n'est partagée.</div>
+                    <div class="content" style="top: 298.9px">
+                      <div class="glass permission">
+                        <i style="background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger)"><svg class="ic"><use href="#i-heart" /></svg></i>
+                        <div class="text"><b data-en="Health">Santé</b><span data-en="Reads your activity, heart rate, workouts, routes, water and weight. Writes your workouts and water.">Lit ton activité, ton cœur, tes séances, tes parcours, ton eau et ton poids. Écrit tes séances et ton eau.</span></div>
+                        <div class="state ask" data-en="Not asked yet">À demander</div>
+                        <div class="state asked"><svg class="ic"><use href="#i-check" /></svg><span data-en="Requested">Demandé</span></div>
+                      </div>
+                      <div class="glass permission">
+                        <i style="background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent)"><svg class="ic"><use href="#i-shoe" /></svg></i>
+                        <div class="text"><b data-en="Motion &amp; Fitness">Mouvements et forme</b><span data-en="Your steps during a session">Tes pas pendant une séance</span></div>
+                        <div class="state ask" data-en="Not asked yet">À demander</div>
+                        <div class="state asked"><svg class="ic"><use href="#i-check" /></svg><span data-en="Requested">Demandé</span></div>
+                      </div>
+                      <div class="glass permission" style="margin-top: 24px">
+                        <i style="background: rgb(114 84 214 / 0.15); color: var(--accent)"><svg class="ic"><use href="#i-watch" /></svg></i>
+                        <div class="text"><b data-en="I have a watch">J'ai une montre</b></div>
+                        <svg class="ic" style="color: var(--secondary); font-size: 14px"><use href="#i-chev-r" /></svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="footer">
+                    <div class="hint"><svg class="ic" style="font-size: 15px; margin-top: 1px"><use href="#i-sparkles" /></svg><span data-en="Location and notifications will be asked for when they are needed.">La position et les notifications te seront demandées au moment où elles servent.</span></div>
+                    <div class="pill" id="c-allow" data-en="Allow and finish">Autoriser et terminer</div>
+                  </div>
+                </div>
+                <div class="onb" id="c-goal">
+                  <div class="column">
+                    <div class="steps"><i class="done"></i><i class="now"></i><i class=""></i></div>
+                    <h1 data-en="Your goal">Ton objectif</h1>
+                    <div class="lead" style="top: 158.3px" data-en="The days you want to move, and for how many minutes.">Les jours où tu veux bouger, et combien de minutes.</div>
+                    <div class="content" style="top: 230.5px">
+                      <div class="eyebrow" data-en="Days">Jours</div>
+                      <div class="day-chips"><i class="on" data-en="M">L</i><i class="on" data-en="T">M</i><i class="on" data-en="W">M</i><i class="on" data-en="T">J</i><i class="on" data-en="F">V</i><i class="" data-en="S">S</i><i class="" data-en="S">D</i></div>
+                      <div class="eyebrow" style="margin-top: 28px" data-en="Daily goal">Objectif quotidien</div>
+                      <div class="glass minutes-card">
+                        <div class="figure"><b class="num" id="c-minutes">20</b>minutes</div>
+                        <div class="slider"><div class="rail"></div><div class="fill" id="c-slider-fill"></div><div class="thumb" id="c-slider-thumb"></div></div>
+                        <div class="ends"><span>10 min</span><span>60 min</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="footer"><div class="pill" id="c-next-2" data-en="Continue">Continuer</div></div>
+                </div>
+                <div class="onb" id="c-sports">
+                  <div class="column">
+                    <div class="steps"><i class="now"></i><i class=""></i><i class=""></i></div>
+                    <h1 data-en="What are<br />your sports?">Quels sont<br />tes sports ?</h1>
+                    <div class="lead" style="top: 204.5px" data-en="Pick your favorites: they come first. Your streak counts all your activities.">Coche tes favoris : ils passent en tête. Tes jours d'affilée, eux, comptent toutes tes activités.</div>
+                    <div class="content" style="top: 276.8px; height: 472px; overflow: hidden" data-layout-allow-overflow>
+                      <div class="choice on"><i><svg class="ic"><use href="#i-walk" /></svg></i><span data-en="Walk">Marche</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice" id="c-choice-run"><i><svg class="ic"><use href="#i-run" /></svg></i><span data-en="Run">Course</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice"><i><svg class="ic"><use href="#i-hike" /></svg></i><span data-en="Hike">Randonnée</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice"><i><svg class="ic"><use href="#i-run" /></svg></i><span data-en="Trail">Trail</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice"><i><svg class="ic"><use href="#i-dumbbell" /></svg></i><span data-en="Strength">Renfo</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice"><i><svg class="ic"><use href="#i-bolt" /></svg></i><span data-en="HIIT">HIIT</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                      <div class="choice"><i><svg class="ic"><use href="#i-yoga" /></svg></i><span data-en="Yoga">Yoga</span><svg class="ic check"><use href="#i-check" /></svg></div>
+                    </div>
+                  </div>
+                  <div class="footer"><div class="pill" id="c-next-1" data-en="Continue">Continuer</div></div>
+                </div>
+                <div class="onb welcome" id="c-welcome">
+                  <div class="block">
+                    <div class="tile"><img src="assets/app/FouleeMarkOnInk.svg" alt="" /></div>
+                    <div class="name">Foulée</div>
+                    <div class="tagline" data-en="Move a little,<br />every day.">Bouge un peu,<br />chaque jour.</div>
+                    <div class="glass card">
+                      <div><i><svg class="ic"><use href="#i-mixed" /></svg></i><span data-en="Every sport counts toward your streak">Chaque sport compte pour tes jours d'affilée</span></div>
+                      <div><i><svg class="ic"><use href="#i-phone" /></svg></i><span data-en="Your iPhone or your watch records your sessions">Ton iPhone ou ta montre enregistre tes séances</span></div>
+                      <div><i><svg class="ic"><use href="#i-target" /></svg></i><span data-en="A simple goal, not a score">Un objectif simple, pas un score</span></div>
+                    </div>
+                  </div>
+                  <div class="footer"><div class="pill" id="c-begin" data-en="Get started">Commencer</div></div>
+                </div>
+                <div class="status">
+                                <span class="time">9:41</span>
+                                <span class="right">
+                                  <svg width="18" height="12" viewBox="0 0 18 12"><path fill="currentColor" d="M1 8h2.2c.6 0 1 .4 1 1v2c0 .6-.4 1-1 1H1c-.6 0-1-.4-1-1V9c0-.6.4-1 1-1zm4.6-2.600h2.200c.600 0 1 .4 1 1V11c0 .6-.4 1-1 1H5.600c-.600 0-1-.4-1-1V6.400c0-.6.4-1 1-1zM10.200 2.800h2.200c.6 0 1 .4 1 1V11c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V3.800c0-.6.4-1 1-1zM14.800 0H17c.6 0 1 .4 1 1v10c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V1c0-.6.4-1 1-1z"/></svg>
+                                  <svg width="17" height="12" viewBox="0 0 17 12"><path fill="currentColor" d="M8.500 2.400c2.300 0 4.400.900 6 2.400.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700A11 11 0 0 0 8.500 0 11 11 0 0 0 .900 3.200c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 1.600-1.500 3.700-2.400 6-2.400zm0 3.800c1.300 0 2.500.500 3.400 1.300.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700a7.300 7.300 0 0 0-10 0c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 .900-.800 2.100-1.300 3.400-1.300zm2.500 3.200c.200-.200.200-.500 0-.700a3.700 3.700 0 0 0-5 0c-.200.200-.200.500 0 .700l2.100 2.200c.200.200.600.200.800 0L11 9.400z"/></svg>
+                                  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.500" fill="currentColor"/><path fill="currentColor" opacity=".45" d="M25 4.500v4c.800-.300 1.500-1.100 1.500-2s-.700-1.700-1.500-2z"/></svg>
+                                </span>
+                              </div>
+              </div>
+              <div class="island"></div>
+              <div class="glare"></div>
+            </div>
+          </div>
+        </div>
+        <i class="tap" id="c-tap"></i>
+
+        <div class="captions">
+          <div class="caption" id="c-caption-setup">
+            <span class="eyebrow" data-en="Welcome">Bienvenue</span>
+            <h1><span class="line" data-en="Ready in">Prêt en</span><span class="line"><em data-en="four screens.">quatre écrans.</em></span></h1>
+          </div>
+          <div class="caption" id="c-caption-home">
+            <span class="eyebrow" data-en="33 days later">33 jours plus tard</span>
+            <h1><span class="line" data-en="Your goal,">Ton objectif,</span><span class="line"><em data-en="at a glance.">d'un coup d'œil.</em></span></h1>
+          </div>
+          <div class="caption" id="c-caption-sports">
+            <span class="eyebrow" data-en="Every sport">Tous tes sports</span>
+            <h1><span class="line" data-en="18 sports,">18 sports,</span><span class="line"><em data-en="one tap.">un seul geste.</em></span></h1>
+          </div>
+          <div class="caption" id="c-caption-go">
+            <span class="eyebrow" data-en="Off you go">C'est parti</span>
+            <h1><span class="line" data-en="Start your">Lance ta</span><span class="line"><em data-en="first outing.">première sortie.</em></span></h1>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== « Bouge », 30 to 60 s ==================== -->
+      <section class="film" id="film-bouge">
 
       <!-- The scenes lie over one another on purpose (the watch over the home,
            the summary over the map): each says so to the layout check. -->
@@ -293,8 +544,6 @@
         </div>
       </div>
 
-      <!-- The music and the app's sounds, one track: tools/music.py bouge. -->
-      <audio id="track" src="audio/bouge.wav" data-start="0" data-duration="30" data-track-index="30" data-volume="1"></audio>
 
       <div class="captions">
         <div class="caption" id="caption-start">
@@ -326,8 +575,435 @@
           <h1><span class="line" data-en="Every stretch">Chaque portion</span><span class="line"><em data-en="counts.">compte.</em></span></h1>
         </div>
       </div>
+      </section>
+
+      <!-- ==================== « Progresse », 60 to 90 s ==================== -->
+      <section class="film" id="film-progresse">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><linearGradient id="activity" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8521f" /><stop offset="1" stop-color="#d8461a" /></linearGradient></defs></svg>
+
+        <!-- One iPhone for the whole film: its Home Screen, then the app opened
+             from its icon (the home, the Bilan, the share sheet, the story). -->
+        <div class="rig" id="p-rig" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="phone">
+            <div class="screen">
+              <div class="springboard" id="p-springboard">
+                <div class="status on-dark">
+                  <span class="time">9:41</span>
+                  <span class="right">
+                    <svg width="18" height="12" viewBox="0 0 18 12"><path fill="currentColor" d="M1 8h2.2c.6 0 1 .4 1 1v2c0 .6-.4 1-1 1H1c-.6 0-1-.4-1-1V9c0-.6.4-1 1-1zm4.6-2.600h2.200c.600 0 1 .4 1 1V11c0 .6-.4 1-1 1H5.600c-.600 0-1-.4-1-1V6.400c0-.6.4-1 1-1zM10.200 2.800h2.200c.6 0 1 .4 1 1V11c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V3.800c0-.6.4-1 1-1zM14.800 0H17c.6 0 1 .4 1 1v10c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V1c0-.6.4-1 1-1z"/></svg>
+                    <svg width="17" height="12" viewBox="0 0 17 12"><path fill="currentColor" d="M8.500 2.400c2.300 0 4.400.900 6 2.400.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700A11 11 0 0 0 8.500 0 11 11 0 0 0 .900 3.200c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 1.600-1.500 3.700-2.400 6-2.400zm0 3.800c1.300 0 2.500.500 3.400 1.300.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700a7.300 7.300 0 0 0-10 0c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 .900-.800 2.100-1.300 3.400-1.300zm2.500 3.200c.200-.200.200-.500 0-.700a3.700 3.700 0 0 0-5 0c-.200.200-.200.500 0 .700l2.100 2.200c.200.200.600.200.800 0L11 9.400z"/></svg>
+                    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.500" fill="currentColor"/><path fill="currentColor" opacity=".45" d="M25 4.500v4c.800-.300 1.500-1.100 1.500-2s-.700-1.700-1.500-2z"/></svg>
+                  </span>
+                </div>
+                <div class="widget medium day">
+                  <svg class="rings" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-steps" cx="50" cy="50" r="41" fill="none" stroke="#c5afff" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="0.824 1" transform="rotate(-90 50 50)" /><circle cx="50" cy="50" r="24" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-minutes" cx="50" cy="50" r="24" fill="none" stroke="#ff6036" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 50 50)" /></svg>
+                  <div class="text">
+                    <div class="title" data-en="Outing finished">Sortie terminée</div>
+                    <div class="sub quiet" data-en="Well done, 42 min of activity">Bravo, 42 min d'activité</div>
+                    <div class="go"><div class="pill"><svg class="ic"><use href="#i-play" /></svg><span data-en="Start&nbsp;· Walk">Démarrer&nbsp;· Marche</span></div><div class="drop"><svg class="ic"><use href="#i-drop" /></svg></div></div>
+                  </div>
+                </div>
+                <div class="widget small streak" style="left: 38px; top: 268px">
+                  <div class="top"><svg class="ic"><use href="#i-walk" /></svg><svg class="ic"><use href="#i-flame" /></svg></div>
+                  <b>34</b>
+                  <span class="quiet" data-en="days in a row">jours d'affilée</span>
+                </div>
+                <div class="widget small today" style="left: 232px; top: 268px">
+                  <svg class="rings" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-steps" cx="50" cy="50" r="41" fill="none" stroke="#c5afff" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="0.824 1" transform="rotate(-90 50 50)" /><circle cx="50" cy="50" r="24" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-minutes" cx="50" cy="50" r="24" fill="none" stroke="#ff6036" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 50 50)" /></svg>
+                  <div class="legend">
+                    <div><i style="background: #c5afff"></i><b data-en="8,240">8 240</b><span class="quiet" data-en="steps">pas</span></div>
+                    <div><i style="background: #ff6036"></i><b>42</b><span class="quiet">min</span></div>
+                  </div>
+                  <div class="ago quiet" data-en="Just now">À l'instant</div>
+                </div>
+                <div class="tiles" style="top: 464px"><div><i><svg class="ic"><use href="#i-cal" /></svg></i></div><div><i><svg class="ic"><use href="#i-sun" /></svg></i></div><div><i><svg class="ic"><use href="#i-heart" /></svg></i></div><div><i><svg class="ic"><use href="#i-bolt" /></svg></i></div></div>
+                <div class="tiles" style="top: 572px"><div id="p-icon"><img src="assets/app/app-icon.png" alt="" />Foulée</div><div><i><svg class="ic"><use href="#i-pin" /></svg></i></div><div><i><svg class="ic"><use href="#i-sparkles" /></svg></i></div><div></div></div>
+                <div class="dock"><i><svg class="ic"><use href="#i-person" /></svg></i><i><svg class="ic"><use href="#i-target" /></svg></i><i><svg class="ic"><use href="#i-glass" /></svg></i><i><svg class="ic"><use href="#i-feet" /></svg></i></div>
+              </div>
+              <div class="app" id="p-app">
+                <div class="status">
+                  <span class="time">9:41</span>
+                  <span class="right">
+                    <svg width="18" height="12" viewBox="0 0 18 12"><path fill="currentColor" d="M1 8h2.2c.6 0 1 .4 1 1v2c0 .6-.4 1-1 1H1c-.6 0-1-.4-1-1V9c0-.6.4-1 1-1zm4.6-2.600h2.200c.600 0 1 .4 1 1V11c0 .6-.4 1-1 1H5.600c-.600 0-1-.4-1-1V6.400c0-.6.4-1 1-1zM10.200 2.800h2.200c.6 0 1 .4 1 1V11c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V3.800c0-.6.4-1 1-1zM14.800 0H17c.6 0 1 .4 1 1v10c0 .6-.4 1-1 1h-2.200c-.6 0-1-.4-1-1V1c0-.6.4-1 1-1z"/></svg>
+                    <svg width="17" height="12" viewBox="0 0 17 12"><path fill="currentColor" d="M8.500 2.400c2.300 0 4.400.900 6 2.400.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700A11 11 0 0 0 8.500 0 11 11 0 0 0 .900 3.200c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 1.600-1.500 3.700-2.400 6-2.400zm0 3.800c1.300 0 2.500.500 3.400 1.300.200.200.500.200.700 0l.900-.900c.200-.200.200-.500 0-.700a7.300 7.300 0 0 0-10 0c-.200.200-.200.500 0 .700l.900.900c.200.200.500.200.700 0 .900-.800 2.100-1.300 3.400-1.300zm2.500 3.200c.200-.200.200-.500 0-.700a3.700 3.700 0 0 0-5 0c-.200.200-.200.500 0 .700l2.100 2.200c.200.200.600.200.800 0L11 9.400z"/></svg>
+                    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.500" fill="currentColor"/><path fill="currentColor" opacity=".45" d="M25 4.500v4c.800-.300 1.500-1.100 1.500-2s-.700-1.700-1.500-2z"/></svg>
+                  </span>
+                </div>
+                <div class="page" id="p-home-page">
+                  <div class="today-header">
+                    <div class="row">
+                      <div class="brand">
+                        <div class="signature"><img src="assets/app/FouleeMark.svg" alt="" />Foulée</div>
+                        <div class="date" data-en="Thursday, May 14">Jeudi 14 mai</div>
+                      </div>
+                      <div class="weather"><svg class="ic"><use href="#i-sun" /></svg><span data-en="70°">21°</span></div>
+                      <div class="round"><svg class="ic"><use href="#i-gear" /></svg></div>
+                    </div>
+                    <div class="row">
+                      <h1 data-en="Today">Aujourd'hui</h1>
+                      <div class="streak-badge num"><svg class="ic"><use href="#i-flame" /></svg><span data-en="34 days">34 j</span></div>
+                    </div>
+                  </div>
+
+                  <div class="hero">
+                    <div class="goal-card">
+                      <div class="message">
+                        <h2 data-en="Outing finished">Sortie terminée</h2>
+                        <p data-en="Well done, 42 min of activity">Bravo, 42 min d'activité</p>
+                      </div>
+                      <svg class="tracks" viewBox="0 0 400 152">
+                        <path stroke="#48374e" d="M10 151.270L32.210 89.580Q52.710 32.630 113.070 32.630L369.500 32.630" />
+                        <path stroke="#ff6036" d="M10 151.270L32.210 89.580Q52.710 32.630 113.070 32.630L369.500 32.630" />
+                        <circle cx="369.500" cy="32.630" r="4.200" fill="#241731" />
+                        <path stroke="#48374e" d="M48 151.270L59.140 120.330Q69.420 91.770 99.690 91.770L369.500 91.770" />
+                        <path stroke="#c5afff" d="M48 151.270L59.140 120.330Q69.420 91.770 99.690 91.770L306.800 91.770" />
+                        <circle cx="306.800" cy="91.770" r="4.200" fill="#ffe67b" />
+                      </svg>
+                      <div class="figure minutes">42 / 30 min</div>
+                      <div class="figure steps" data-en="8,240 / 10,000 steps">8 240 / 10 000 pas</div>
+                    </div>
+                    <div class="actions">
+                      <div class="action-row" style="margin-top: 0">
+                        <div class="pill"><svg class="ic"><use href="#i-play" /></svg><span data-en="Start&nbsp;· Walk">Démarrer&nbsp;· Marche</span></div>
+                        <div class="round regular"><svg class="ic"><use href="#i-bell" /></svg></div>
+                      </div>
+                      <div class="ruled"><div><svg class="ic"><use href="#i-list" /></svg><span data-en="Other sport">Autre sport</span></div></div>
+                    </div>
+                  </div>
+
+                  <div class="hairline"></div>
+
+                  <div class="week-card" id="p-week-card">
+                    <div class="head">
+                      <h3 data-en="Your week">Ta semaine</h3>
+                      <span class="count num" data-en="4/5 days met">4/5 jours tenus</span>
+                      <svg class="ic"><use href="#i-chev-r" /></svg>
+                    </div>
+                    <div class="week-strip">
+                      <div class="day kept"><span data-en="Mon">Lun</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day kept"><span data-en="Tue">Mar</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day kept"><span data-en="Wed">Mer</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day kept today"><span data-en="Thu">Jeu</span><div class="disc"><svg class="ic"><use href="#i-check" /></svg></div></div>
+                      <div class="day upcoming"><span data-en="Fri">Ven</span><div class="disc num">15</div></div>
+                      <div class="day upcoming"><span data-en="Sat">Sam</span><div class="disc num">16</div></div>
+                      <div class="day upcoming"><span data-en="Sun">Dim</span><div class="disc num">17</div></div>
+                    </div>
+                  </div>
+
+                  <div class="panorama" style="background-image: url(assets/app/sports/running.jpg)">
+                    <div class="over">
+                      <div class="eyebrow" data-en="Last outing">Dernière sortie</div>
+                      <div class="title" data-en="Walk and run">Marche et course</div>
+                      <div class="figures num" data-en="This afternoon · 2.6 mi · 38 min">Cet après-midi · 4,2 km · 38 min</div>
+                    </div>
+                  </div>
+
+                  <div class="ruled day-figures num">
+                    <div><svg class="ic" style="color: var(--blue-text)"><use href="#i-nav" /></svg><span data-en="3.8 mi">6,1 km</span></div>
+                    <i></i>
+                    <div><svg class="ic" style="color: var(--orange-text)"><use href="#i-flame" /></svg>386 kcal</div>
+                  </div>
+                </div>
+                <div class="dim" id="p-dim"></div>
+                <div class="sheet" id="p-bilan">
+                  <div class="corner">
+                    <div class="round" id="p-share-button"><svg class="ic"><use href="#i-share" /></svg></div>
+                    <div class="round"><svg class="ic"><use href="#i-x" /></svg></div>
+                  </div>
+                  <div class="column" id="p-bilan-column" data-layout-allow-overflow>
+                    <h1 data-en="Recap">Bilan</h1>
+
+                    <div class="panorama streak-banner" style="background-image: url(assets/app/sports/running.jpg)">
+                      <div class="toggle"><svg class="ic"><use href="#i-chev-d" /></svg></div>
+                      <div class="over">
+                        <div class="label"><svg class="ic"><use href="#i-flame" /></svg><span data-en="Days in a row">Jours d'affilée</span></div>
+                        <div class="count num">34</div>
+                        <div class="record" data-en="Record: 41 days">Record : 41 jours</div>
+                      </div>
+                    </div>
+
+                    <div class="segmented"><div class="on" data-en="Week">Semaine</div><div data-en="Month">Mois</div></div>
+
+                    <div class="navigator">
+                      <div class="round"><svg class="ic"><use href="#i-chev-l" /></svg></div>
+                      <span data-en="May 11 – 17">11 – 17 mai</span>
+                      <div class="round off"><svg class="ic"><use href="#i-chev-r" /></svg></div>
+                    </div>
+
+                    <div class="recap-headline">
+                      <b data-en="2 hr, 36 min of activity">2 h 36 d'activité</b>
+                      <span class="num" data-en="4/4 days met">4/4 jours tenus</span>
+                    </div>
+
+                    <div class="day-bars">
+                    <div class="col lived"><div class="box"><span class="num">48</span><div class="bar" style="height: 100.0px"></div></div><span data-en="Mon">Lun</span></div>
+                    <div class="col lived"><div class="box"><span class="num">35</span><div class="bar" style="height: 72.9px"></div></div><span data-en="Tue">Mar</span></div>
+                    <div class="col lived"><div class="box"><span class="num">31</span><div class="bar" style="height: 64.6px"></div></div><span data-en="Wed">Mer</span></div>
+                    <div class="col lived selected"><div class="box"><span class="num">42</span><div class="bar" style="height: 87.5px"></div></div><span data-en="Thu">Jeu</span></div>
+                    <div class="col"><div class="box"><div class="rest"></div></div><span data-en="Fri">Ven</span></div>
+                    <div class="col"><div class="box"><div class="rest"></div></div><span data-en="Sat">Sam</span></div>
+                    <div class="col"><div class="box"><div class="rest"></div></div><span data-en="Sun">Dim</span></div>
+                    </div>
+
+                    <div class="hairline"></div>
+
+                    <div class="sessions">
+                      <h2 data-en="Your sessions">Tes séances</h2>
+                      <div class="group selected">
+                    <div class="outing">
+                      <div class="tile" style="background: color-mix(in srgb, var(--run) 18%, transparent); color: var(--run)"><svg class="ic"><use href="#i-mixed" /></svg></div>
+                      <div class="text">
+                        <div class="name" data-en="Walk and run">Marche et course</div>
+                        <div class="moment" data-en="This afternoon · 4:12 PM">Cet après-midi · 16:12</div>
+                        <div class="legs"><i style="flex: 20; background: var(--walk)"><svg class="ic"><use href="#i-walk" /></svg></i><i style="flex: 18; background: var(--run)"><svg class="ic"><use href="#i-run" /></svg></i></div>
+                      </div>
+                      <div class="figures num"><b data-en="2.6 mi">4,2 km</b><span>38 min</span></div>
+                      <svg class="ic"><use href="#i-chev-r" /></svg>
+                    </div>
+                      </div>
+                      <div class="group">
+                    <div class="outing">
+                      <div class="tile" style="background: color-mix(in srgb, var(--walk) 18%, transparent); color: var(--walk)"><svg class="ic"><use href="#i-walk" /></svg></div>
+                      <div class="text">
+                        <div class="name" data-en="Walk">Marche</div>
+                        <div class="moment" data-en="Yesterday morning · 8:05 AM">Hier matin · 08:05</div>
+                    
+                      </div>
+                      <div class="figures num"><b data-en="1.6 mi">2,6 km</b><span>31 min</span></div>
+                      <svg class="ic"><use href="#i-chev-r" /></svg>
+                    </div>
+                      </div>
+                      <div class="group">
+                    <div class="outing">
+                      <div class="tile" style="background: color-mix(in srgb, var(--run) 18%, transparent); color: var(--run)"><svg class="ic"><use href="#i-run" /></svg></div>
+                      <div class="text">
+                        <div class="name" data-en="Run">Course</div>
+                        <div class="moment" data-en="Tuesday · 6:30 PM">Mardi · 18:30</div>
+                    
+                      </div>
+                      <div class="figures num"><b data-en="3.2 mi">5,1 km</b><span>35 min</span></div>
+                      <svg class="ic"><use href="#i-chev-r" /></svg>
+                    </div>
+                      </div>
+                    </div>
+                      <div class="glass comparison" id="p-comparison">
+                      <div class="title" data-en="Compared with the same days the week before">Par rapport aux mêmes jours de la semaine d'avant</div>
+                      <div class="span num" data-en="May 4 – May 7">Du 4 mai au 7 mai</div>
+                      <div class="measure">
+                        <div class="top"><svg class="ic" style="color: var(--minutes)"><use href="#i-timer" /></svg><span data-en="Minutes">Minutes</span><b class="num" data-en="2 hr, 36 min">2 h 36</b><span class="chip"><svg class="ic"><use href="#i-arrow-up" /></svg><span data-en="13%">13 %</span></span></div>
+                        <div class="bar now" style="width: 100%; background: var(--minutes)"></div>
+                        <div class="bar before" style="width: 88%"></div>
+                        <div class="caption num" data-en="Before: 2 hr, 18 min">Avant : 2 h 18</div>
+                      </div>
+                      <div class="measure">
+                        <div class="top"><svg class="ic" style="color: var(--accent)"><use href="#i-shoe" /></svg><span data-en="Steps">Pas</span><b class="num" data-en="38,420">38 420</b><span class="chip"><svg class="ic"><use href="#i-arrow-up" /></svg><span data-en="9%">9 %</span></span></div>
+                        <div class="bar now" style="width: 100%; background: var(--accent)"></div>
+                        <div class="bar before" style="width: 91%"></div>
+                        <div class="caption num" data-en="Before: 35,110">Avant : 35 110</div>
+                      </div>
+                      <div class="measure">
+                        <div class="top"><svg class="ic" style="color: #0a84ff"><use href="#i-nav" /></svg><span data-en="On foot">À pied</span><b class="num" data-en="9.8 mi">15,8 km</b><span class="chip"><svg class="ic"><use href="#i-arrow-up" /></svg><span data-en="8%">8 %</span></span></div>
+                        <div class="bar now" style="width: 100%; background: #0a84ff"></div>
+                        <div class="bar before" style="width: 92%"></div>
+                        <div class="caption num" data-en="Before: 9.1 mi">Avant : 14,6 km</div>
+                      </div>
+                      <div class="measure">
+                        <div class="top"><svg class="ic" style="color: var(--accent)"><use href="#i-cal" /></svg><span data-en="Sessions">Séances</span><b class="num" data-en="4">4</b><span class="chip same">=</span></div>
+                        <div class="bar now" style="width: 100%; background: var(--accent)"></div>
+                        <div class="bar before" style="width: 100%"></div>
+                        <div class="caption num" data-en="Before: 4">Avant : 4</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sheet share" id="p-share">
+                  <div class="corner"><div class="round"><svg class="ic"><use href="#i-x" /></svg></div></div>
+                  <div class="column">
+                    <div class="header">
+                      <span class="eyebrow" data-en="Share">Partager</span>
+                      <h1 data-en="My week">Ma semaine</h1>
+                    </div>
+                    <div class="segmented"><div class="on" id="p-format-portrait">Portrait</div><div id="p-format-story" data-en="Story">Format story</div></div>
+                    <div class="preview">
+                      <div id="p-preview-portrait" style="margin-left: -180px; transform: scale(0.9778)">
+                        <div class="share-story portrait">
+                                <div>
+                                  <h1 data-en="My week">Ma semaine</h1>
+                                  <div class="period" data-en="May 11 – May 14">Du 11 mai au 14 mai</div>
+                                </div>
+                                <div class="hero-row">
+                                  <div class="ring">
+                                    <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="url(#activity)" stroke-width="12" /></svg>
+                                    <b class="num">4/4</b>
+                                  </div>
+                                  <div>
+                                    <div class="minutes num" data-en="<span style='font-size: 26px'>2 hr, 36 min</span>">2 h 36</div>
+                                    <div class="of" data-en="of activity">d'activité</div>
+                                    <div class="met" data-en="Goal met on 4 of 4 days">Objectif tenu 4 jours sur 4</div>
+                                  </div>
+                                </div>
+                                <div class="days"><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="M">L</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="W">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">J</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="F">V</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">S</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">D</span></div></div>
+                                <div class="stats">
+                                  <div><svg class="ic"><use href="#i-nav" /></svg><b class="num" data-en="9.8 mi">15,8 km</b><span>Distance</span></div>
+                                  <div><svg class="ic"><use href="#i-shoe" /></svg><b class="num" data-en="38,420">38 420</b><span data-en="Steps">Pas</span></div>
+                                  <div><svg class="ic"><use href="#i-cal" /></svg><b class="num">4</b><span data-en="Sessions">Séances</span></div>
+                                </div>
+                                <div class="foot">
+                                  <div class="best"><svg class="ic"><use href="#i-trophy" /></svg><span data-en="Monday, May 11 · 48 min">Lundi 11 Mai · 48 min</span></div>
+                                  <div class="sign"><svg class="ic"><use href="#i-mixed" /></svg>Foulée</div>
+                                </div>
+                              </div>
+                      </div>
+                      <div id="p-preview-story" style="margin-left: -180px; transform: scale(0.6875)">
+                        <div class="share-story">
+                                <div>
+                                  <h1 data-en="My week">Ma semaine</h1>
+                                  <div class="period" data-en="May 11 – May 14">Du 11 mai au 14 mai</div>
+                                </div>
+                                <div class="hero-row">
+                                  <div class="ring">
+                                    <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="url(#activity)" stroke-width="12" /></svg>
+                                    <b class="num">4/4</b>
+                                  </div>
+                                  <div>
+                                    <div class="minutes num" data-en="<span style='font-size: 30px'>2 hr, 36 min</span>">2 h 36</div>
+                                    <div class="of" data-en="of activity">d'activité</div>
+                                    <div class="met" data-en="Goal met on 4 of 4 days">Objectif tenu 4 jours sur 4</div>
+                                  </div>
+                                </div>
+                                <div class="days"><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="M">L</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="W">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">J</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="F">V</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">S</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">D</span></div></div>
+                                <div class="stats">
+                                  <div><svg class="ic"><use href="#i-nav" /></svg><b class="num" data-en="9.8 mi">15,8 km</b><span>Distance</span></div>
+                                  <div><svg class="ic"><use href="#i-shoe" /></svg><b class="num" data-en="38,420">38 420</b><span data-en="Steps">Pas</span></div>
+                                  <div><svg class="ic"><use href="#i-cal" /></svg><b class="num">4</b><span data-en="Sessions">Séances</span></div>
+                                </div>
+                                <div class="foot">
+                                  <div class="best"><svg class="ic"><use href="#i-trophy" /></svg><span data-en="Monday, May 11 · 48 min">Lundi 11 Mai · 48 min</span></div>
+                                  <div class="sign"><svg class="ic"><use href="#i-mixed" /></svg>Foulée</div>
+                                </div>
+                              </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pill send" id="p-send"><svg class="ic"><use href="#i-share" /></svg><span data-en="Share">Partager</span></div>
+                </div>
+                <div class="story" id="p-story">
+                  <div class="media">
+                    <div class="card" id="p-story-card">
+                      <div class="share-story">
+                              <div>
+                                <h1 data-en="My week">Ma semaine</h1>
+                                <div class="period" data-en="May 11 – May 14">Du 11 mai au 14 mai</div>
+                              </div>
+                              <div class="hero-row">
+                                <div class="ring">
+                                  <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="url(#activity)" stroke-width="12" /></svg>
+                                  <b class="num">4/4</b>
+                                </div>
+                                <div>
+                                  <div class="minutes num" data-en="<span style='font-size: 30px'>2 hr, 36 min</span>">2 h 36</div>
+                                  <div class="of" data-en="of activity">d'activité</div>
+                                  <div class="met" data-en="Goal met on 4 of 4 days">Objectif tenu 4 jours sur 4</div>
+                                </div>
+                              </div>
+                              <div class="days"><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="M">L</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="W">M</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="url(#activity)" stroke-width="5.320"/><circle cx="19" cy="19" r="8.360" fill="rgb(35 159 66 / 0.16)"/></svg><span data-en="T">J</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="F">V</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">S</span></div><div><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16.340" fill="none" stroke="rgb(142 142 147 / 0.1)" stroke-width="5.320"/></svg><span data-en="S">D</span></div></div>
+                              <div class="stats">
+                                <div><svg class="ic"><use href="#i-nav" /></svg><b class="num" data-en="9.8 mi">15,8 km</b><span>Distance</span></div>
+                                <div><svg class="ic"><use href="#i-shoe" /></svg><b class="num" data-en="38,420">38 420</b><span data-en="Steps">Pas</span></div>
+                                <div><svg class="ic"><use href="#i-cal" /></svg><b class="num">4</b><span data-en="Sessions">Séances</span></div>
+                              </div>
+                              <div class="foot">
+                                <div class="best"><svg class="ic"><use href="#i-trophy" /></svg><span data-en="Monday, May 11 · 48 min">Lundi 11 Mai · 48 min</span></div>
+                                <div class="sign"><svg class="ic"><use href="#i-mixed" /></svg>Foulée</div>
+                              </div>
+                            </div>
+                    </div>
+                    <div class="bars"><i><b style="width: 100%"></b></i><i><b id="p-story-progress" style="width: 0%"></b></i><i></i></div>
+                    <div class="who">
+                      <div class="face"><img src="assets/app/app-icon.png" alt="" /></div>
+                      <div><div data-en="Your story">Ta story</div></div>
+                      <span data-en="now">à l'instant</span>
+                      <svg class="ic"><use href="#i-x" /></svg>
+                    </div>
+                  </div>
+                  <div class="reply">
+                    <div class="field" data-en="Send a message">Envoyer un message</div>
+                    <span id="p-heart"><svg class="ic"><use href="#i-heart" /></svg></span><svg class="ic"><use href="#i-share" /></svg>
+                  </div>
+                </div>
+                <div id="p-heart-fly"></div>
+              </div>
+              <div class="island"></div>
+              <div class="glare"></div>
+            </div>
+          </div>
+        </div>
+        <i class="tap" id="p-tap"></i>
+
+        <div id="p-wrist" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="watch" style="--watch-scale: 1.5">
+            <i class="band top" data-layout-allow-overflow></i>
+            <i class="band bottom" data-layout-allow-overflow></i>
+            <div class="case">
+              <i class="crown"></i>
+              <i class="side"></i>
+              <div class="face">
+                <div class="dial">
+                  <div class="corners">
+                    <div class="round flame"><svg><use href="#i-flame" /></svg>34</div>
+                    <svg class="rings round" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-steps" cx="50" cy="50" r="41" fill="none" stroke="#c5afff" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="0.824 1" transform="rotate(-90 50 50)" /><circle cx="50" cy="50" r="24" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-minutes" cx="50" cy="50" r="24" fill="none" stroke="#ff6036" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 50 50)" /></svg>
+                  </div>
+                  <div class="hour">16:58</div>
+                  <div class="date" data-en="THU 14">JEU. 14</div>
+                  <div class="wide">
+                    <svg class="rings" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-steps" cx="50" cy="50" r="41" fill="none" stroke="#c5afff" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="0.824 1" transform="rotate(-90 50 50)" /><circle cx="50" cy="50" r="24" fill="none" stroke="#48374e" stroke-width="13" /><circle class="ring-minutes" cx="50" cy="50" r="24" fill="none" stroke="#ff6036" stroke-width="13" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 50 50)" /></svg>
+                    <div><div><svg class="ic" style="color: #c5afff"><use href="#i-shoe" /></svg><span data-en="8,240 / 10,000">8 240 / 10 000</span></div><div><svg class="ic" style="color: #ff6036"><use href="#i-timer" /></svg>42 / 30 min</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- The last card: the icon, the name, where Foulée runs, what it promises. -->
+        <div class="endcard" id="p-end">
+          <svg class="tracks" viewBox="0 0 886 1920" aria-hidden="true">
+            <path id="p-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L980 1424" />
+            <path id="p-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L980 1540" />
+          </svg>
+          <img class="icon" id="p-end-icon" src="assets/app/app-icon.png" alt="" />
+          <div class="name" id="p-end-name">Foulée</div>
+          <div class="tagline" id="p-end-tagline" data-en="Move a little, every day.">Bouge un peu, chaque jour.</div>
+          <div class="devices" id="p-end-devices">iPhone · Apple Watch · Garmin</div>
+          <div class="promise" id="p-end-promise" data-en="No account, no ads.">Sans compte, sans publicité.</div>
+        </div>
+
+        <div class="captions">
+          <div class="caption" id="p-caption-wrist">
+            <span class="eyebrow" data-en="Widgets and Apple Watch">Widgets et Apple Watch</span>
+            <h1><span class="line" data-en="Always">Toujours</span><span class="line"><em data-en="in sight.">sous les yeux.</em></span></h1>
+          </div>
+          <div class="caption" id="p-caption-bilan">
+            <span class="eyebrow" data-en="Recap">Bilan</span>
+            <h1><span class="line" data-en="Your week,">Ta semaine,</span><span class="line"><em data-en="Monday to Sunday.">du lundi au dimanche.</em></span></h1>
+          </div>
+          <div class="caption" id="p-caption-share">
+            <span class="eyebrow" data-en="Share">Partage</span>
+            <h1><span class="line" data-en="Your week,">Ta semaine,</span><span class="line"><em data-en="as a story.">en story.</em></span></h1>
+          </div>
+        </div>
+      </section>
+
+      <!-- The films' tracks, music and sounds (tools/music.py). The page plays
+           the French ones; master.sh lays each language's own under its film. -->
+      <audio id="track-commence" src="audio/commence-fr.wav" data-start="0" data-duration="30" data-track-index="30" data-volume="1"></audio>
+      <audio id="track-bouge" src="audio/bouge-fr.wav" data-start="30" data-duration="30" data-track-index="31" data-volume="1"></audio>
+      <audio id="track-progresse" src="audio/progresse-fr.wav" data-start="60" data-duration="30" data-track-index="32" data-volume="1"></audio>
     </div>
 
+    <script src="assets/commence.js"></script>
     <script src="assets/bouge.js"></script>
+    <script src="assets/progresse.js"></script>
+    <script src="assets/main.js"></script>
   </body>
 </html>

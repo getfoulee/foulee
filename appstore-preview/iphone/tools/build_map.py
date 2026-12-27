@@ -387,6 +387,19 @@ def build_route(city, network, frame):
     for sport, path in (("walking", walk), ("running", run_path)):
         points = resample(without_hooks(resample(smooth(path))))
         legs.append({"sport": sport, "points": points, "length": LineString(points).length})
+
+    # The films write the walk to two decimals, in kilometres or in miles. A
+    # length that falls on the half (1.585 km) reads 1,58 here and 1,59 there:
+    # the change of sport moves a few metres on until it reads the same everywhere.
+    def on_the_half(length):
+        return any(abs((length / unit * 100) % 1 - 0.5) < 0.12 for unit in (1000.0, 1609.344))
+
+    walked, ran = legs
+    while on_the_half(walked["length"]) and len(ran["points"]) > 2:
+        walked["points"].append(ran["points"][1])
+        ran["points"] = ran["points"][1:]
+        for leg in legs:
+            leg["length"] = LineString(leg["points"]).length
     return legs
 
 

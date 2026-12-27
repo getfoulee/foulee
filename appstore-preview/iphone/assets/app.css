@@ -44,7 +44,7 @@
   line-height: 1.302;
   -webkit-font-smoothing: antialiased;
 }
-.app svg.ic {
+svg.ic {
   display: inline-block;
   flex: none;
   width: 1em;
@@ -1000,4 +1000,483 @@
   width: 100%;
   height: 120px;
   margin-top: 4px;
+}
+
+/* ---------- Bilan: the comparison with the week before (RecapComparison) ---------- */
+.comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+.comparison .title {
+  font-weight: 700;
+}
+.comparison .span {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.comparison .measure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.comparison .measure .top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.comparison .measure .top svg {
+  font-size: 17px;
+}
+.comparison .measure .top b {
+  margin-left: auto;
+  font-size: 16px;
+}
+.comparison .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+  background: rgb(35 159 66 / 0.14);
+}
+.comparison .chip.same {
+  color: var(--secondary);
+  background: rgb(95 86 107 / 0.14);
+}
+.comparison .chip svg {
+  font-size: 11px;
+}
+.comparison .bar {
+  height: 8px;
+  border-radius: 4px;
+}
+.comparison .bar.before {
+  background: var(--muted);
+}
+.comparison .caption {
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+/* ---------- The share sheet (RecapShareSheet) ---------- */
+.sheet.share {
+  top: 86px;
+}
+.sheet.share .column {
+  top: 28px;
+  gap: 18px;
+}
+.sheet.share .header .eyebrow {
+  display: block;
+}
+.sheet.share .header h1 {
+  margin-top: 2px;
+}
+.sheet.share .preview {
+  position: relative;
+  height: 440px;
+}
+.sheet.share .preview > div {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform-origin: 50% 0;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.18);
+}
+.sheet.share .send {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 44px;
+}
+
+/* The picture « Ma semaine », portrait: 360 x 450 pt (RecapShareImage). */
+.share-story.portrait {
+  height: 450px;
+  padding: 24px;
+}
+.share-story.portrait h1 {
+  font-size: 28px;
+}
+.share-story.portrait .ring {
+  width: 84px;
+  height: 84px;
+}
+.share-story.portrait .ring svg {
+  inset: -5px;
+  width: 94px;
+  height: 94px;
+}
+.share-story.portrait .ring b {
+  font-size: 19px;
+}
+.share-story.portrait .minutes {
+  font-size: 38px;
+  line-height: 49.5px;
+}
+.share-story.portrait .of,
+.share-story.portrait .met {
+  margin-top: 2px;
+}
+.share-story.portrait .days svg {
+  width: 32px;
+  height: 32px;
+}
+.share-story.portrait .stats b {
+  font-size: 16px;
+}
+.share-story.portrait .foot {
+  font-size: 13px;
+}
+
+/* ---------- The onboarding (Features/Onboarding): a cover, then three steps ---------- */
+.onb {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.onb .column {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 62px;
+}
+.onb .footer {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 70px;
+}
+.onb .footer .pill {
+  width: 100%;
+}
+.onb .steps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.onb .steps i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--control);
+}
+.onb .steps i.done {
+  background: var(--ink);
+}
+.onb .steps i.now {
+  width: 22px;
+  background: var(--action);
+}
+.onb h1 {
+  position: absolute;
+  left: 0;
+  top: 106px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 46.27px;
+}
+.onb .lead {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: var(--secondary);
+}
+.onb .content {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+/* The cover. */
+.onb.welcome .block {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 184px;
+  text-align: center;
+}
+.onb.welcome .tile {
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  margin: 0 auto;
+  border-radius: 28px;
+  background: var(--ink);
+  box-shadow: 0 14px 24px rgb(36 23 49 / 0.25);
+}
+.onb.welcome .tile img {
+  width: 86px;
+}
+.onb.welcome .name {
+  margin-top: 32px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.onb.welcome .tagline {
+  margin-top: 8px;
+  font-size: 20px;
+  color: var(--secondary);
+}
+.onb.welcome .card {
+  margin-top: 32px;
+  padding: 18px;
+  text-align: left;
+}
+.onb.welcome .card > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.onb.welcome .card i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgb(114 84 214 / 0.15);
+  color: var(--accent);
+  font-size: 21px;
+}
+/* A favourite sport's row (ChoiceRow). */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 68px;
+  margin-bottom: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.66);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 6px 18px rgb(36 23 49 / 0.06);
+  font-weight: 700;
+}
+.choice i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(114 84 214 / 0.15);
+  color: var(--accent);
+  font-size: 21px;
+}
+.choice .check {
+  margin-left: auto;
+  font-size: 17px;
+  color: var(--accent);
+  opacity: 0;
+}
+.choice.on {
+  box-shadow:
+    inset 0 0 0 2px rgb(114 84 214 / 0.8),
+    0 6px 18px rgb(36 23 49 / 0.06);
+}
+.choice.on i {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+}
+.choice.on .check {
+  opacity: 1;
+}
+.beta {
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: rgb(106 75 208 / 0.14);
+  color: var(--accent-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+/* The goal: the days and the minutes. */
+.day-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.day-chips i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.day-chips i.on {
+  background: linear-gradient(135deg, var(--action), var(--action-deep));
+  box-shadow: 0 4px 10px rgb(255 96 54 / 0.35);
+}
+.minutes-card {
+  margin-top: 10px;
+  padding: 18px;
+  border-radius: 16px;
+  text-align: center;
+}
+.minutes-card .figure {
+  font-size: 20px;
+  color: var(--secondary);
+}
+.minutes-card .figure b {
+  margin-right: 6px;
+  font-size: 44px;
+  color: var(--ink);
+}
+.slider {
+  position: relative;
+  height: 28px;
+  margin-top: 8px;
+}
+.slider .rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.slider .fill {
+  position: absolute;
+  left: 0;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--minutes);
+}
+.slider .thumb {
+  position: absolute;
+  top: 2px;
+  width: 38px;
+  height: 24px;
+  margin-left: -19px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 0.16),
+    0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+.minutes-card .ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+/* The permissions. */
+.permission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 16px;
+}
+.permission i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 23px;
+}
+.permission .text {
+  flex: 1;
+}
+.permission .text b {
+  display: block;
+}
+.permission .text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.permission .state {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.permission .state.asked {
+  display: none;
+  color: var(--green-text);
+}
+.permission .state svg {
+  margin-right: 4px;
+}
+.onb .hint {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+/* ---------- The sheet « Quel sport ? » (SportPickerSheet) ---------- */
+.sheet.picker .column {
+  top: 28px;
+  gap: 28px;
+}
+.picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.picker-row .choose {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.picker-row .choose i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 24px;
+}
+.picker-row .choose > svg {
+  font-size: 17px;
+}
+.picker-row .round.start {
+  background: var(--action);
+}
+.picker-row .round.ink {
+  background: var(--ink);
+  color: var(--bg);
 }

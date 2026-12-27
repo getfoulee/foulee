@@ -1,4 +1,4 @@
-# App preview: iPhone 6.9"
+# App previews: iPhone 6.9"
 
 The App Store previews for the 6.9" iPhone, in French and in English, in the
 app's new identity (ADR 0038: Encre, Piste, Lilas, Soleil, Ivoire and
@@ -7,65 +7,100 @@ music and sounds. It is a [HyperFrames](https://hyperframes.heygen.com)
 project: HTML and GSAP, rendered frame by frame to MP4. The iPhone Duo film
 next door (`../iphone-duo/`) still shows the earlier look.
 
-Three films of thirty seconds are planned, one story in three parts:
-« Commence » (the setup, the home, the sports), « Bouge » (an outing) and
-« Progresse » (the week and its story).
+App Store Connect takes three previews a language: these are three films of
+thirty seconds, one story in three parts.
 
-**Where it stands: « Bouge » is made, in French.** Its English cut, and the
-two other films, come next.
+| Film | What it tells |
+|------|---------------|
+| « Commence » | The setup's four screens, the home, the eighteen sports |
+| « Bouge » | An outing: started on the wrist, a walk through town, a run in a park, the goal, the summary |
+| « Progresse » | Foulée on the Home Screen and on the wrist, the week's Bilan, its picture shared as a story |
 
-## « Bouge »
+Each film is fifteen bars at 120 BPM: a bar is 2 s, a beat 15 frames. A
+film's cues are in `assets/<film>.timing.js`, read by the film and by its
+music alike.
 
-Fifteen bars at 120 BPM: a bar is 2 s, a beat 15 frames. The cues are in
-`assets/bouge.timing.js`, read by the film and by the music alike.
+## The three films
+
+### « Commence »
 
 | Time | Caption | What happens |
 |------|---------|--------------|
-| 0 – 3.5 s | Lance ta sortie, au poignet. | The home, a press on « Marche sur ta montre », the watch takes the outing |
-| 4 – 10 s | Marche en ville. | The map follows the walk down avenue Daumesnil; the first kilometre |
+| 0 – 2 s | (the title) | The icon, the name, « Bouge un peu, chaque jour. » |
+| 2 – 10 s | Prêt en quatre écrans. | The cover, the favourite sports, the goal (20 to 30 minutes), the permissions |
+| 10 – 16 s | Ton objectif, d'un coup d'œil. | The home, « 33 jours plus tard »: the goal's two tracks, the week |
+| 16 – 24 s | 18 sports, un seul geste. | « Quel sport ? », then the eighteen illustrations |
+| 24 – 30 s | Lance ta première sortie. | The home again: the button waits |
+
+### « Bouge »
+
+| Time | Caption | What happens |
+|------|---------|--------------|
+| 0 – 3.5 s | Lance ta sortie, au poignet. | A press on « Marche sur ta montre », the watch takes the outing |
+| 4 – 10 s | Marche en ville. | The map follows the walk; the first kilometre |
 | 10 – 14 s | Tu cours ? Ta montre suit. | The watch tells the run by itself: its border turns to the run's colour |
-| 14 – 16.5 s | Course en forêt. | Round the lac Daumesnil |
+| 14 – 16.5 s | Course en forêt. | Round the lake |
 | 16.5 – 21.5 s | Objectif atteint. | The day's 30 minutes are done; the camera draws back to the whole route |
 | 22 – 24 s | 4,2 km en 38 min. | The outing ends |
-| 24 – 30 s | Chaque portion compte. | The outing's detail: the route, the portions, the kilometres |
+| 24 – 30 s | Chaque portion compte. | The outing's detail: the route, the portions, the kilometres, the heart rate |
 
-Three things in it follow the app rather than the first storyboard. An
-outing that changes sport is recorded by the Apple Watch (the iPhone shows
-it), so the film starts on the wrist. The watch tells walking from running
-by itself: nobody presses anything. And the live screen is dark and has no
+### « Progresse »
+
+| Time | Caption | What happens |
+|------|---------|--------------|
+| 0 – 4 s | Toujours sous les yeux. | The widgets on the Home Screen, the complications on a watch face |
+| 4 – 12 s | Ta semaine, du lundi au dimanche. | The app opens from its icon; « Ta semaine » opens the Bilan, down to the comparison with the week before |
+| 12 – 22 s | Ta semaine, en story. | The share sheet, « Format story », « Partager »: the picture lands in a story |
+| 22 – 30 s | (the last card) | The icon, the name, iPhone · Apple Watch · Garmin, « Sans compte, sans publicité. » |
+
+## Where the films follow the app, and where they do not
+
+The screens are redrawn from the SwiftUI code, not captured: sizes, colours
+and strings follow `FouleeDesignSystem`, `Foulee/Features`, `FouleeWatch`
+and `FouleeWidget`, the English comes from the string catalogs, and the day
+is the screenshots' seed (Thursday 14 May, a goal of 30 minutes). When a
+screen changes in the app, its rules change in `assets/app.css`.
+
+Three things in « Bouge » follow the app rather than a storyboard. An outing
+that changes sport is recorded by the Apple Watch (the iPhone shows it), so
+the film starts on the wrist. The watch tells walking from running by
+itself: nobody presses anything. And the live screen is dark and has no
 ring: its goal is a line of text, « 5 min avant ton objectif ».
 
-The figures on the map are the live screen's own (the sport, the duration,
-pace and distance, the goal line), set under the map for the film; in the
-app they sit above a 210-point map card.
+What is the film's own, not the app's:
+
+- the figures under the map in « Bouge » are the live screen's (the sport,
+  the duration, pace and distance, the goal line), set under a map that
+  fills the frame; in the app they sit above a 210-point map card;
+- one screen of the setup leaves to the left as the next arrives from the
+  right; the app moves both on the trailing edge;
+- the Home Screen, the watch face and the story of « Progresse » are drawn
+  generic: a wallpaper in the app's colours and plain tiles where other apps
+  would be, a plain face that is none of Apple's, a story with no network's
+  name, mark or colours. The widgets and the complications on them are
+  Foulée's, with the film's figures;
+- the SF Symbols are replaced by the sprite's icons (`assets/icons.js`) and
+  the watch's rounded system face by DM Sans: only Apple's platforms carry
+  them.
 
 ## What is here
 
 | Path | What |
 |------|------|
-| `index.html` | « Bouge »: its pictures |
-| `assets/bouge.js` | Its timeline |
-| `assets/bouge.timing.js` | Its cues, in seconds |
+| `index.html` | The three films' pictures, one section a film, on one timeline of 90 s |
+| `assets/main.js` | Places each film's timeline: « Commence » from 0, « Bouge » from 30, « Progresse » from 60 |
+| `assets/<film>.js`, `.timing.js`, `.css` | A film's timeline, its cues, its own styles |
 | `assets/outing.js`, `outing.css` | The outing on its map: camera, route, markers, live figures |
-| `assets/watch.css` | The Apple Watch and its « Séance » page |
-| `assets/film.css` | The film's own look: the Encre ground, the captions, the iPhone |
+| `assets/watch.css`, `story.css` | The Apple Watch; a story as any social app shows one |
+| `assets/film.css` | The films' own look: the Encre ground, the captions, the iPhone |
 | `assets/app.css` | The app redrawn in CSS at its own sizes, one CSS pixel a point of a 440 × 956 pt screen |
-| `assets/icons.js` | The icons, one SVG sprite: they stand in for the app's SF Symbols |
+| `assets/icons.js` | The icons, one SVG sprite |
 | `assets/i18n.js` | French is written in the HTML, the English sits in `data-en` |
 | `assets/maps/` | Each city's map (`.svg`) and outing (`.route.js`), built from OpenStreetMap |
 | `styleframes/*.html` | The four stills the look was agreed on |
 | `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `frames.js`, `styleframes.js` |
 | `sync-assets.sh` | Copies DM Sans, the sports' illustrations, the mark and the icon from the app into `assets/app/` (not versioned) |
-| `master.sh` | Computes the track, renders the film, writes the App Store master |
-
-The screens are redrawn from the SwiftUI code, not captured: sizes, colours
-and strings follow `FouleeDesignSystem`, `Foulee/Features` and `FouleeWatch`,
-the English comes from the string catalogs, and the day is the screenshots'
-seed (Thursday 14 May, 30 minutes to do, 4 already done). When a screen
-changes in the app, its rules change in `assets/app.css`.
-
-Two things only Apple's platforms carry are replaced: the SF Symbols by the
-sprite's icons, and the watch's rounded system face by DM Sans.
+| `master.sh` | Computes the tracks, renders the films, writes the App Store masters |
 
 ## How a frame is made
 
@@ -78,6 +113,17 @@ between two frames, so a frame is the same however the timeline reaches it.
 The outing's clock runs in real time on the wrist and many times faster on
 the map; it is laid out so that each kilometre, the change of sport and the
 goal fall on a beat.
+
+A film is shown only during its own thirty seconds: its section is hidden
+outside them, and nothing inside sets itself visible.
+
+## Two languages
+
+French is written in the HTML. An element that reads differently in English
+carries its English markup in `data-en`; `assets/i18n.js` swaps it in when
+the root's `locale` variable is `en`. « Bouge » also changes its city, its
+units and its cues: Paris and kilometres in French, New York and miles in
+English.
 
 ## The maps
 
@@ -101,15 +147,16 @@ the map carries « © OpenStreetMap ».
 
 ## The music and the sounds
 
-`tools/music.py bouge` writes `audio/bouge.wav`: an original track at
-120 BPM in D major, computed note by note (nothing sampled, nothing
-downloaded), with the app's sounds on the film's cues: a press, the wrist's
-tap, a bell at each kilometre, the goal's chime. About -15 LUFS, the true
-peak under -1 dB. `tools/music.py extract` is the twelve seconds the
-direction was agreed on.
+`tools/music.py <film> <fr|en>` writes `audio/<film>-<locale>.wav`: an
+original track at 120 BPM in D major, computed note by note (nothing
+sampled, nothing downloaded), with the app's sounds on the film's cues: a
+press, the wrist's tap, a bell at each kilometre, the goal's chime. The
+three films share their instruments, their hook and their ending. About
+-15 LUFS, the true peak under -1 dB. `tools/music.py extract` is the twelve
+seconds the direction was agreed on.
 
 App Store previews play muted until someone turns the sound on: the
-captions carry the film without it.
+captions carry the films without it.
 
 ## Working on it
 
@@ -117,21 +164,23 @@ Node 22, Python 3 with numpy, scipy and shapely, FFmpeg. Playwright for the
 two preview tools.
 
 ```bash
-./sync-assets.sh                         # once, and when the app's assets change
+./sync-assets.sh                               # once, and when the app's assets change
 npx hyperframes@0.10.79 preview --background   # Studio, to watch and edit
-npm run check                            # lint, runtime, layout and timing checks
-npx hyperframes@0.10.79 snapshot --at 6,12,18  # frames to look at
-node tools/frames.js bouge 6,12,18       # the same, quicker, in renders/frames/
-./master.sh fr                           # renders/foulee-iphone-bouge-fr.mp4
+npm run check                                  # lint, runtime, layout and timing checks
+npx hyperframes@0.10.79 snapshot --at 6,42,78  # frames of the 90 s timeline
+node tools/frames.js bouge 6,12,18 en          # a film's own seconds, quicker, in renders/frames/
+./master.sh                                    # the six masters, in renders/
+FILMS="bouge" ./master.sh en                   # one of them
 ```
 
 `tools/frames.js` seeks the timeline in a plain browser and needs GSAP in
-`cache/gsap.min.js` (the file the film's `<head>` names).
+`cache/gsap.min.js` (the file the page's `<head>` names).
 
-`check` still reports what comes with the brief: the screens are the app's
-size, under the film's reading floor, and the scenes that wait off the
-frame (the summary, the watch) count as overflow.
+`check` passes. It still warns of what comes with the brief: the screens are
+the app's size, under the film's reading floor.
 
-The masters are not versioned, like `appstore-screenshots/`: 886 × 1920,
-30 fps, H.264 High Profile Level 4.0 at about 11 Mbps, stereo AAC at
-256 kbps and 48 kHz, 30 s.
+The masters are not versioned, like `appstore-screenshots/`:
+`renders/foulee-iphone-<film>-<locale>.mp4`, 886 × 1920, 30 fps, H.264 High
+Profile Level 4.0 at about 11 Mbps, stereo AAC at 256 kbps and 48 kHz, 30 s.
+The whole timeline rendered in one go (`npx hyperframes@0.10.79 render`) is
+the three films end to end, 90 s.

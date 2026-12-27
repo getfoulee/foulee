@@ -1,0 +1,54 @@
+/* « Commence », the first film: the title, the setup's four screens, the
+   home, and the eighteen sports. */
+
+/* The eighteen illustrations of the app (FouleeSports.xcassets), three rows
+   that slide past each other, each with its sport's name. */
+.wall {
+  position: absolute;
+  left: 0;
+  top: 430px;
+  width: 886px;
+  height: 549px;
+}
+.wall .row {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: 18px;
+  opacity: 0;
+}
+.wall .row:nth-child(2) {
+  top: 189px;
+}
+.wall .row:nth-child(3) {
+  top: 378px;
+}
+.wall .card {
+  position: relative;
+  flex: none;
+  width: 420px;
+  height: 171px;
+  border-radius: 26px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 18px 36px -14px rgb(0 0 0 / 0.6);
+}
+.wall .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(26 14 46 / 0.8) 0%, rgb(26 14 46 / 0.55) 40%, rgb(26 14 46 / 0) 80%);
+}
+.wall .card span {
+  position: absolute;
+  left: 22px;
+  bottom: 14px;
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(26 14 46 / 0.8);
+}
+#c-start {
+  position: relative;
+}

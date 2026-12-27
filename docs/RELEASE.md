@@ -667,17 +667,19 @@ French and the English (U.S.) listings; deliver does not upload previews.
 
 ### 9.5 App preview (iPhone 6.9"), in the new identity
 
-The 6.9" previews are being redone in the identity of ADR 0038, with music,
+The 6.9" previews are redone in the identity of ADR 0038, with music,
 as a second HyperFrames project:
-[`appstore-preview/iphone/`](../appstore-preview/iphone/README.md). Three
-films of thirty seconds are planned (App Store Connect takes three previews a
-language): « Commence », « Bouge » and « Progresse ». « Bouge », an outing
-from the wrist to its summary on a real map of Paris, is made in French:
-`appstore-preview/iphone/master.sh fr` computes its track, renders it and
-writes `renders/foulee-iphone-bouge-fr.mp4` (not versioned), 886 × 1920,
-30 s, with a stereo AAC track. Its English cut, on a map of New York, and the
-two other films are still to come; until then the store keeps the published
-preview.
+[`appstore-preview/iphone/`](../appstore-preview/iphone/README.md). They are
+three films of thirty seconds (App Store Connect takes three previews a
+language), one story in three parts: « Commence » (the setup, the home, the
+sports), « Bouge » (an outing from the wrist to its summary, on a real map of
+Paris in French and of New York in English) and « Progresse » (the widgets,
+the Bilan, the week shared as a story).
+`appstore-preview/iphone/master.sh` computes each film's track, renders the
+six films and writes `renders/foulee-iphone-<film>-<locale>.mp4` (not
+versioned), 886 × 1920, 30 s, with a stereo AAC track. They are uploaded by
+hand in App Store Connect, in that order, in the 6.9" tab of the French and
+the English (U.S.) listings; deliver does not upload previews.
 
 ## 10. Promote to the public App Store
 
