@@ -26,6 +26,8 @@ struct LiveMainFigures: View {
     let figures: [LiveFigure]
     var scale: CGFloat = 1
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(figures.enumerated()), id: \.offset) { index, figure in
@@ -49,12 +51,13 @@ struct LiveMainFigures: View {
                 .minimumScaleFactor(0.6)
             // Two lines rather than a caption run into the rule at the
             // larger text sizes (#1422), broken after the dot: « Allure · »
-            // over « min/km », never « · km » alone.
+            // over « min/km », never « · km » alone. As many as it takes at
+            // the accessibility sizes, where two cut « Allure moyenne ».
             Text(figure.caption.replacingOccurrences(of: " · ", with: "\u{00A0}· "))
                 .font(FouleeFont.callout)
                 .foregroundStyle(FouleeColor.secondaryText)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 8)

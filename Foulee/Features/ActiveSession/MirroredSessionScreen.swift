@@ -182,6 +182,7 @@ struct MirroredSessionScreen: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Chiffres de \(device.name)")
                 .accessibilityValue(age)
+                .accessibilityAddTraits(.isStaticText)
         }
     }
 

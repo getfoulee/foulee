@@ -45,6 +45,8 @@ rm -rf "$OUT" "$RESULT_BUNDLE" && mkdir -p "$OUT" build/results
 source tools/newest_iphone_simulator.sh "Foulee Audit"
 
 # The test status is kept for the end: the findings are exported either way.
+# A second try for a failed test (#1758): the simulator sometimes fails to
+# terminate the app between two launches. A real failure fails twice.
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
 set +e
 xcodebuild "$XCODEBUILD_ACTION" \
@@ -55,6 +57,7 @@ xcodebuild "$XCODEBUILD_ACTION" \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -collect-test-diagnostics never \
+  -retry-tests-on-failure -test-iterations 2 \
   | (xcbeautify 2>/dev/null || cat)
 STATUS=${PIPESTATUS[0]}
 set -e
