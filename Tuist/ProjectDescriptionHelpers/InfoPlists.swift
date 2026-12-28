@@ -90,7 +90,8 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     "NSHealthShareUsageDescription": .string(
         "Foulée lit tes pas, ta distance, tes minutes d'exercice, tes calories actives, l'eau que tu as bue, ton poids, "
             + "ainsi que tes séances, leur fréquence cardiaque et leur parcours, pour afficher ta journée "
-            + "et estimer tes calories. Foulée ne les envoie nulle part."
+            + "et estimer tes calories. Foulée ne les envoie nulle part : seuls les liens entre tes séances fusionnées "
+            + "passent par ton iCloud."
     ),
     "NSHealthUpdateUsageDescription":
         "Foulée enregistre tes sorties comme séances dans Santé, ainsi que l'eau que tu bois.",
