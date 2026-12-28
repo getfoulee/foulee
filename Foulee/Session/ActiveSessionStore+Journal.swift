@@ -24,8 +24,9 @@ extension ActiveSessionStore {
     private func saveKept(_ record: SessionRecord) async -> Bool {
         guard let isSaved = await isInSante(record) else { return false }
         if isSaved { return true }
+        let route = await journal.route(of: record)
         let saved: Void? = await inTime(Self.saveDeadline, "enregistrement d'une sortie gardée") { [healthWorkouts] in
-            try await healthWorkouts.saveWorkout(record)
+            try await healthWorkouts.saveWorkout(record, route)
         }
         return saved != nil
     }

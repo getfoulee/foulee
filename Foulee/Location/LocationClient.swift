@@ -5,11 +5,12 @@ import Foundation
 /// `CLLocationManager` wrapped as a struct-of-closures. `currentLocation()`
 /// returns `nil` when authorization is denied or no fix is available within
 /// a reasonable window — never throws on the happy-path "the user said no".
-/// `routeUpdates()` streams fixes while a walk is in progress for the map.
+/// `routeUpdates()` streams fixes while a walk is in progress, whole: the
+/// map draws them and Santé keeps them (#1046).
 nonisolated struct LocationClient: Sendable {
     var requestWhenInUse: @Sendable () async -> Bool
     var currentLocation: @Sendable () async -> Coordinate?
-    var routeUpdates: @Sendable () -> AsyncStream<Coordinate>
+    var routeUpdates: @Sendable () -> AsyncStream<LocationFix>
     /// What iOS allows, for the messages that explain a missing route or
     /// forecast (issue #611). Granted by default so a double says nothing.
     var access: @Sendable () async -> Access = { .granted }
@@ -35,7 +36,7 @@ nonisolated extension LocationClient: DependencyKey {
                     var index = 0
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(1))
-                        continuation.yield(path[index % path.count])
+                        continuation.yield(LocationFix(path[index % path.count]))
                         index += 1
                     }
                     continuation.finish()

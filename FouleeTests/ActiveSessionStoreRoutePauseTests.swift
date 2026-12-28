@@ -15,7 +15,7 @@ struct ActiveSessionStoreRoutePauseTests {
 
     @Test("A paused outing lets the GPS go, keeps no fix, and takes both back at the resume")
     func pauseLeavesTheRouteAlone() async {
-        let (fixes, feed) = AsyncStream.makeStream(of: Coordinate.self)
+        let (fixes, feed) = AsyncStream.makeStream(of: LocationFix.self)
         let pauses = LockedRef<[Bool]>([])
         await withDependencies {
             $0.date = .constant(Date(timeIntervalSince1970: 1_700_000_000))
@@ -29,18 +29,18 @@ struct ActiveSessionStoreRoutePauseTests {
         } operation: {
             let store = ActiveSessionStore()
             store.start()
-            feed.yield(Self.before)
+            feed.yield(LocationFix(Self.before))
             await waitUntil { store.route == [Self.before] }
 
             await store.pause()
             #expect(pauses.value == [true])
-            feed.yield(Self.during)
+            feed.yield(LocationFix(Self.during))
             // The fix of the pause is read and dropped before the resume.
             for _ in 0..<50 { await Task.yield() }
 
             store.resume()
             await waitUntil { pauses.value == [true, false] }
-            feed.yield(Self.after)
+            feed.yield(LocationFix(Self.after))
             await waitUntil { store.route.count == 2 }
             #expect(store.route == [Self.before, Self.after])
             store.reset()

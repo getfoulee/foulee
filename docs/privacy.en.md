@@ -192,8 +192,8 @@ a kilometre) is sent to **Apple WeatherKit**, which
 returns the local conditions (see
 [Apple's privacy policy](https://www.apple.com/legal/privacy/)).
 
-The route of an outing made with the **Apple Watch** is saved **in the Health
-app**, with the workout, as Apple's Fitness app does: that is what lets you see
+The route of an outing made with the **Apple Watch** or the **iPhone** is saved
+**in the Health app**, with the workout, as Apple's Fitness app does: that is what lets you see
 it again on a map in Foulée, in Fitness or in any app you give access to Health.
 It stays on your devices, in Health, which you fully control, and is sent to no
 one. During the outing, the watch also keeps a copy in a file of the app, on the
@@ -205,7 +205,8 @@ distance, elevation, steps, pauses and route, and your weight read at the
 start to estimate the calories), to recover it if the app stops
 along the way. This file is erased when the outing is saved in Health,
 cancelled or abandoned; if Health refuses the outing, it waits there until
-Health has it. The route traced by the iPhone is not kept after the outing.
+Health has it, with its route. If you don't allow Foulée to write routes to
+Health, the outing is saved there without a map, and its route is kept nowhere.
 
 ## Motion and fitness
 

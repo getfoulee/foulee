@@ -23,7 +23,7 @@ struct ActiveSessionStoreDeadlineTests {
         let discarded = LockedRef(0)
 
         init() {
-            healthWorkouts.saveWorkout = { [saved] in saved.set(saved.value + [$0]) }
+            healthWorkouts.saveWorkout = { [saved] outing, _ in saved.set(saved.value + [outing]) }
             healthWorkouts.recentWorkouts = { _ in [] }
             session.discard = { [discarded] in discarded.set(discarded.value + 1) }
         }
@@ -58,7 +58,7 @@ struct ActiveSessionStoreDeadlineTests {
         var doubles = Doubles()
         doubles.motion.history = { _, _ in await never() }
         let finished = LockedRef<[SessionRecord]>([])
-        doubles.session.finish = { outing in
+        doubles.session.finish = { outing, _ in
             finished.set(finished.value + [outing])
             return true
         }
@@ -78,7 +78,7 @@ struct ActiveSessionStoreDeadlineTests {
     @Test("A session that never finishes is dropped and the outing saved without it")
     func finishExpires() async throws {
         var doubles = Doubles()
-        doubles.session.finish = { _ in await never() }
+        doubles.session.finish = { _, _ in await never() }
         try await withOuting(doubles) { store, clock in
             let stop = Task { await store.stop() }
             await clock.advance(by: ActiveSessionStore.saveDeadline, until: !doubles.saved.value.isEmpty)
@@ -120,9 +120,9 @@ struct ActiveSessionStoreDeadlineTests {
         doubles.motion.history = { _, _ in await never() }
         doubles.session.start = { _, _ in await never() }
         // The session dropped, a later finish finds none.
-        doubles.session.finish = { _ in answers.value ? false : await never() }
+        doubles.session.finish = { _, _ in answers.value ? false : await never() }
         doubles.session.discard = { await never() }
-        doubles.healthWorkouts.saveWorkout = { [saved = doubles.saved] outing in
+        doubles.healthWorkouts.saveWorkout = { [saved = doubles.saved] outing, _ in
             guard answers.value else { return await never() }
             saved.set(saved.value + [outing])
         }

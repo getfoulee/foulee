@@ -18,7 +18,7 @@ struct ActiveSessionStoreStopTests {
         let finished = LockedRef<[SessionRecord]>([])
         let saved = LockedRef<SessionRecord?>(nil)
         var healthWorkouts = HealthWorkoutsClient.testValue
-        healthWorkouts.saveWorkout = { saved.set($0) }
+        healthWorkouts.saveWorkout = { outing, _ in saved.set(outing) }
         let (entered, enter) = AsyncStream<Void>.makeStream()
         let (gate, release) = AsyncStream<Void>.makeStream()
         var motion = MotionActivityClient.testValue
@@ -37,7 +37,7 @@ struct ActiveSessionStoreStopTests {
                 start: { _, _ in },
                 pause: {},
                 resume: {},
-                finish: { outing in
+                finish: { outing, _ in
                     finished.set(finished.value + [outing])
                     return true
                 },

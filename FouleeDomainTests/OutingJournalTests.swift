@@ -47,7 +47,7 @@ struct OutingJournalTests {
         defer { forget(journal) }
         var underway = OutingJournal.Underway(id: UUID(), session: session, writtenAt: referenceNoon)
         journal.keep(underway)
-        journal.keepRoute([Coordinate(latitude: 48.86, longitude: 2.33)], of: underway.id)
+        journal.keepRoute([LocationFix(Coordinate(latitude: 48.86, longitude: 2.33))], of: underway.id)
         underway.session.distanceMeters = 2_000
         journal.keep(underway)
         #expect(try #require(journal.underway()).session.distanceMeters == 2_000)
@@ -62,7 +62,7 @@ struct OutingJournalTests {
         let journal = journal()
         defer { forget(journal) }
         let outing = UUID()
-        let fixes = (0..<4).map { Coordinate(latitude: 48.86 + Double($0) * 0.001, longitude: 2.33) }
+        let fixes = (0..<4).map { LocationFix(Coordinate(latitude: 48.86 + Double($0) * 0.001, longitude: 2.33)) }
         journal.keepRoute(Array(fixes.prefix(3)), of: outing)
         journal.keepRoute(Array(fixes.suffix(1)), of: outing)
         journal.keepRoute([], of: outing)
@@ -133,6 +133,23 @@ struct OutingJournalTests {
         #expect(journal.unsaved() == [second])
         journal.forgetUnsaved(startedAt: second.startedAt)
         #expect(journal.unsaved().isEmpty)
+    }
+
+    @Test("A finished outing keeps its route, whatever clears the outing under way (#1046)")
+    func unsavedRoute() async {
+        let journal = journal()
+        defer { forget(journal) }
+        let outing = UUID()
+        let fixes = (0..<3).map { LocationFix(Coordinate(latitude: 48.86 + Double($0) * 0.001, longitude: 2.33)) }
+        journal.keepRoute(fixes, of: outing)
+        journal.keepUnsaved(session, routeOf: outing)
+        // Kept again after a retry that failed, then the next outing starts.
+        journal.keepUnsaved(session, routeOf: outing)
+        journal.forgetUnderway()
+        #expect(await journal.unsavedRoute(startedAt: session.startedAt) == fixes)
+
+        journal.forgetUnsaved(startedAt: session.startedAt)
+        #expect(await journal.unsavedRoute(startedAt: session.startedAt).isEmpty)
     }
 
     @Test("A damaged file is dropped")

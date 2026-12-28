@@ -15,11 +15,11 @@ nonisolated private struct Refused: Error {}
 nonisolated private struct World: Sendable {
     var now = LockedRef(journalStart)
     var clock = TestClock<Duration>()
-    var fixes: AsyncStream<Coordinate>?
+    var fixes: AsyncStream<LocationFix>?
     var recovering: RecoveredPhoneWorkout?
     /// HealthKit cannot tell whether a session runs, as with the iPhone locked.
     var isSessionUnreadable = LockedRef(false)
-    var save: @Sendable (SessionRecord) async throws -> Void = { _ in }
+    var save: @Sendable (SessionRecord, [LocationFix]) async throws -> Void = { _, _ in }
     var known: @Sendable () async throws -> [WorkoutSummary] = { [] }
 }
 
@@ -85,19 +85,19 @@ struct ActiveSessionStoreJournalTests {
     func killKeepsTotalsAndRoute() async throws {
         let journal = temporaryJournal()
         defer { forget(journal) }
-        let (fixes, feed) = AsyncStream.makeStream(of: Coordinate.self)
+        let (fixes, feed) = AsyncStream.makeStream(of: LocationFix.self)
         var before = World()
         before.fixes = fixes
         let killed = await inProcess(over: journal, before) { owner in
             await startWalk(in: owner)
-            feed.yield(journalRoute[0])
-            feed.yield(journalRoute[1])
+            feed.yield(LocationFix(journalRoute[0]))
+            feed.yield(LocationFix(journalRoute[1]))
             await waitUntil { owner.store.route.count == 2 }
             // Ten seconds on: the tick writes the outing.
             before.now.set(journalStart.addingTimeInterval(10))
             await before.clock.advance(until: journal.underway()?.session.distanceMeters == 240)
             // Measured after the last write: the kill loses it.
-            feed.yield(journalRoute[2])
+            feed.yield(LocationFix(journalRoute[2]))
             await waitUntil { owner.store.route.count == 3 }
             return owner
         }
@@ -162,7 +162,7 @@ struct ActiveSessionStoreJournalTests {
         defer { forget(journal) }
         let refuses = LockedRef(true)
         var world = World()
-        world.save = { _ in if refuses.value { throw Refused() } }
+        world.save = { _, _ in if refuses.value { throw Refused() } }
         try await inProcess(over: journal, world) { owner in
             await startWalk(in: owner)
             world.now.set(journalStart.addingTimeInterval(120))
@@ -196,7 +196,7 @@ struct ActiveSessionStoreJournalTests {
         let saved = LockedRef(0)
         var after = World()
         after.now.set(journalStart.addingTimeInterval(120))
-        after.save = { _ in saved.set(saved.value + 1) }
+        after.save = { _, _ in saved.set(saved.value + 1) }
         after.recovering = RecoveredPhoneWorkout(startedAt: journalStart, activity: .walking, elapsed: 90, isPaused: true)
         after.isSessionUnreadable.set(true)
         await inProcess(over: journal, after) { owner in
@@ -237,7 +237,7 @@ struct ActiveSessionStoreJournalTests {
         let later = journalStart.addingTimeInterval(7_200)
         var after = World()
         after.now.set(later.addingTimeInterval(300))
-        after.save = { saved.set(saved.value + [$0]) }
+        after.save = { outing, _ in saved.set(saved.value + [outing]) }
         after.recovering = RecoveredPhoneWorkout(startedAt: later, activity: .running, elapsed: 290, isPaused: true)
         try await inProcess(over: journal, after) { owner in
             owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: {})
@@ -265,7 +265,7 @@ struct KeptOutingTests {
         let journal = temporaryJournal()
         defer { forget(journal) }
         var before = World()
-        before.save = { _ in throw Refused() }
+        before.save = { _, _ in throw Refused() }
         let killed = await inProcess(over: journal, before) { owner in
             await startWalk(in: owner)
             before.now.set(journalStart.addingTimeInterval(120))
@@ -278,7 +278,7 @@ struct KeptOutingTests {
         let saved = LockedRef<[SessionRecord]>([])
         var after = World()
         after.now.set(journalStart.addingTimeInterval(3_600))
-        after.save = { saved.set(saved.value + [$0]) }
+        after.save = { outing, _ in saved.set(saved.value + [outing]) }
         await inProcess(over: journal, after) { owner in
             owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: {})
             await waitUntil { journal.unsaved().isEmpty }
@@ -291,12 +291,46 @@ struct KeptOutingTests {
         killed.store.reset()
     }
 
+    @Test("Santé is given the outing's route, at the stop and at the launch after a refusal (#1046)")
+    func routeReachesSanté() async {
+        let journal = temporaryJournal()
+        defer { forget(journal) }
+        let given = LockedRef<[[Coordinate]]>([])
+        let (fixes, feed) = AsyncStream.makeStream(of: LocationFix.self)
+        var before = World()
+        before.fixes = fixes
+        before.save = { _, route in
+            given.set(given.value + [route.map(\.coordinate)])
+            throw Refused()
+        }
+        let killed = await inProcess(over: journal, before) { owner in
+            await startWalk(in: owner)
+            // Not written yet when the outing stops: the stop writes them.
+            for coordinate in journalRoute { feed.yield(LocationFix(coordinate)) }
+            await waitUntil { owner.store.route.count == journalRoute.count }
+            before.now.set(journalStart.addingTimeInterval(5))
+            await owner.store.stop()
+            return owner
+        }
+        #expect(given.value == [journalRoute])
+
+        var after = World()
+        after.now.set(journalStart.addingTimeInterval(3_600))
+        after.save = { _, route in given.set(given.value + [route.map(\.coordinate)]) }
+        await inProcess(over: journal, after) { owner in
+            await owner.store.saveKeptOutings()
+        }
+        #expect(given.value == [journalRoute, journalRoute])
+        #expect(await journal.unsavedRoute(startedAt: journalStart).isEmpty)
+        killed.store.reset()
+    }
+
     @Test("An outing abandoned on its end screen is not saved at the next launch")
     func abandonedOutingIsForgotten() async throws {
         let journal = temporaryJournal()
         defer { forget(journal) }
         var world = World()
-        world.save = { _ in throw Refused() }
+        world.save = { _, _ in throw Refused() }
         try await inProcess(over: journal, world) { owner in
             await startWalk(in: owner)
             world.now.set(journalStart.addingTimeInterval(120))
@@ -324,7 +358,7 @@ struct KeptOutingTests {
 
         let saved = LockedRef(0)
         var world = World()
-        world.save = { _ in saved.set(saved.value + 1) }
+        world.save = { _, _ in saved.set(saved.value + 1) }
         world.known = {
             [WorkoutSummary(
                 id: UUID(), startedAt: journalStart, endedAt: end, durationSeconds: 600, distanceKm: 0, activeCalories: 30,
@@ -349,7 +383,7 @@ struct KeptOutingTests {
         let attempts = LockedRef(0)
         var locked = World()
         locked.known = { throw Refused() }
-        locked.save = { _ in attempts.set(attempts.value + 1) }
+        locked.save = { _, _ in attempts.set(attempts.value + 1) }
         await inProcess(over: journal, locked) { owner in
             await owner.store.saveKeptOutings()
             #expect(attempts.value == 0)
@@ -357,7 +391,7 @@ struct KeptOutingTests {
         #expect(journal.unsaved() == [record])
 
         var refusing = World()
-        refusing.save = { _ in
+        refusing.save = { _, _ in
             attempts.set(attempts.value + 1)
             throw Refused()
         }
@@ -384,7 +418,7 @@ struct KeptOutingTests {
         let saved = LockedRef<[SessionRecord]>([])
         var after = World()
         after.now.set(journalStart.addingTimeInterval(7_200))
-        after.save = { saved.set(saved.value + [$0]) }
+        after.save = { outing, _ in saved.set(saved.value + [outing]) }
         try await inProcess(over: journal, after) { owner in
             owner.recoverAtLaunch(minutesGoal: { 20 }, sweep: {})
             await waitUntil { saved.value.count == 1 && journal.unsaved().isEmpty }

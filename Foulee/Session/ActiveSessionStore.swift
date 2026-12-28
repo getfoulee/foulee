@@ -332,17 +332,17 @@ final class ActiveSessionStore {
         let motionAccess = motionActivity.access
         return Task {
             self.degradedStates = DegradedState.permissions(location: await locationAccess(), motion: motionAccess())
-            for await coordinate in updates {
+            for await fix in updates {
                 // A pause is not part of the route: where the phone went
                 // meanwhile is neither drawn nor counted.
                 guard case .active = self.state else { continue }
-                self.route.append(coordinate)
-                self.journal.fix(coordinate)
+                self.route.append(fix.coordinate)
+                self.journal.fix(fix)
                 // Set only when it moves: each write redraws the screen.
                 if case .active(let session) = self.state, self.lastFixElapsed != session.elapsed {
                     self.lastFixElapsed = session.elapsed
                 }
-                self.countAlongRoute(to: coordinate)
+                self.countAlongRoute(to: fix.coordinate)
             }
         }
     }
@@ -379,11 +379,11 @@ extension ActiveSessionStore {
                 return true
             }
         }
-        let opening = sessionOpening
+        let (opening, route) = (sessionOpening, await journal.route(of: recorded))
         sessionOpening = nil
-        if await savedBySession(recorded, after: opening) { return true }
+        if await savedBySession(recorded, route: route, after: opening) { return true }
         return await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
-            try await bounded(Self.saveDeadline) { [healthWorkouts] in try await healthWorkouts.saveWorkout(recorded) }
+            try await bounded(Self.saveDeadline) { [healthWorkouts] in try await healthWorkouts.saveWorkout(recorded, route) }
         }
     }
 

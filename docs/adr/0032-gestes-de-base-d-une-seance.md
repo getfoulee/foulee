@@ -71,9 +71,15 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 - **Une séance iPhone parle aussi** (#1143) : chaque kilomètre, la pause et la reprise, avec les mêmes mots et le même réglage. Le mode d'arrière-plan `audio` laisse entendre les annonces écran verrouillé ; l'app ne joue rien d'autre. Une séance reprise après un relancement de l'app n'annonce pas ses kilomètres, car le début lui manque.
 - **Un seul appareil parle** : celui qui enregistre la séance. Pendant une séance de la montre, l'iPhone n'en montre que le miroir et ne parle pas ; pendant une séance de l'iPhone, la montre n'est qu'une télécommande. La voix passe par les écouteurs Bluetooth connectés à cet appareil quand il y en a. Les deux apps partagent la même voix (`SpokenAnnouncer`, dans FouleeHealth), qui rend le son aux autres apps après chaque annonce (#1182).
 
+### D7 : Enregistrer dans Santé le parcours d'une sortie iPhone (#1046, accord du propriétaire du 28/12/2026)
+
+- Foulée demande une autorisation d'écriture de plus, les parcours de séance (`HKSeriesType.workoutRoute()`), dans la même feuille Santé. Une app déjà installée la demande à la prochaine ouverture de l'accueil.
+- L'iPhone garde des positions entières (`LocationFix`, comme la montre), et non plus les seules coordonnées. À l'arrêt, le fichier du parcours est copié dans `UnsavedRoute/` à côté de la sortie : les trois chemins (session, enregistrement sans session, sortie gardée reprise au lancement) donnent le même parcours à Santé.
+- Un parcours refusé ou trop long à écrire coûte la carte, jamais la sortie. Le délai d'enregistrement de l'iPhone passe de 20 à 40 s : l'écriture du parcours peut en prendre 20 une fois la séance dans Santé, et un abandon à ce moment l'aurait enregistrée deux fois.
+- À vérifier sur un appareil : la demande d'autorisation après une mise à jour, la carte dans le détail et dans l'app Forme.
+
 ## Hors de cette épic
 
-- Enregistrer dans Santé le parcours d'une sortie iPhone (#1046) : il faut une nouvelle autorisation d'écriture, donc l'accord du propriétaire.
 - Import vers Strava : impossible (Strava n'importe pas une séance tierce depuis Santé).
 - Live Activity pour rafraîchir les widgets : refusée.
 

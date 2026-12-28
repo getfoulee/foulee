@@ -25,11 +25,12 @@ nonisolated struct PhoneWorkoutSessionClient: Sendable {
     var start: @Sendable (_ activity: SessionActivity, _ date: Date) async throws -> Void
     var pause: @Sendable () async -> Void
     var resume: @Sendable () async -> Void
-    /// Save the outing with the session's builder, and say whether it did.
+    /// Save the outing and its route with the session's builder, and say
+    /// whether it did. A route Santé refuses costs the map, never the outing.
     ///
     /// `false` without saving when there is no session: the caller then saves
     /// the outing itself.
-    var finish: @Sendable (SessionRecord) async throws -> Bool
+    var finish: @Sendable (_ outing: SessionRecord, _ route: [LocationFix]) async throws -> Bool
     /// End the session and keep nothing: an outing cancelled in its first
     /// seconds (#916).
     var discard: @Sendable () async -> Void = {}
@@ -49,7 +50,7 @@ nonisolated extension PhoneWorkoutSessionClient: DependencyKey {
         start: { _, _ in },
         pause: {},
         resume: {},
-        finish: { _ in false },
+        finish: { _, _ in false },
         recover: { nil }
     )
 }

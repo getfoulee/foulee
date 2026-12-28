@@ -39,7 +39,7 @@ struct SessionOwnerTests {
             $0.continuousClock = TestClock()
             var session = PhoneWorkoutSessionClient.testValue
             session.recover = { recovered }
-            session.finish = { outing in
+            session.finish = { outing, _ in
                 finished.set(finished.value + [outing])
                 return true
             }

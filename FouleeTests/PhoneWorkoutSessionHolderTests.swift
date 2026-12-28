@@ -16,6 +16,8 @@ struct PhoneWorkoutSessionHolderTests {
         var tokens: [NSObject] = []
         /// The sessions whose workout was saved, by the order they opened in.
         var saved: [Int] = []
+        /// How many fixes each saved workout was given.
+        var routes: [Int] = []
         /// Holds the end of the first session's collection until released.
         let (released, release) = AsyncStream<Void>.makeStream()
         /// Tells the first session's collection is ending.
@@ -38,7 +40,10 @@ struct PhoneWorkoutSessionHolderTests {
                             self.end.yield()
                             for await _ in self.released { break }
                         },
-                        finishWorkout: { _ in self.saved.append(index) },
+                        finishWorkout: { route in
+                            self.saved.append(index)
+                            self.routes.append(route.count)
+                        },
                         collectionEndDate: { nil }
                     )
                 }
@@ -61,7 +66,7 @@ struct PhoneWorkoutSessionHolderTests {
         let second = outing(from: 700, to: 1_300)
 
         try await holder.start(.walking, at: first.startedAt)
-        let late = Task { try await holder.finish(first) }
+        let late = Task { try await holder.finish(first, route: []) }
         for await _ in sessions.ending { break }
         // The store gave up on that finish and dropped the session; the next
         // outing opens its own.
@@ -73,8 +78,21 @@ struct PhoneWorkoutSessionHolderTests {
         _ = try await late.value
 
         // The second outing still has its session, and is saved by it.
-        #expect(try await holder.finish(second))
+        #expect(try await holder.finish(second, route: []))
         #expect(sessions.saved.last == 2)
+    }
+
+    @Test("The session's workout is given the outing's route (#1046)")
+    func finishSavesTheRoute() async throws {
+        let sessions = Sessions()
+        let holder = PhoneWorkoutSessionHolder()
+        holder.engine = sessions.engine
+        let outing = outing(from: 0, to: 600)
+        try await holder.start(.walking, at: outing.startedAt)
+        sessions.release.yield()
+        let route = [48.860, 48.861].map { LocationFix(Coordinate(latitude: $0, longitude: 2.33)) }
+        #expect(try await holder.finish(outing, route: route))
+        #expect(sessions.routes == [2])
     }
 
     @Test("A finish given up on, its session dropped, saves no workout when it ends later (#1703)")
@@ -85,7 +103,7 @@ struct PhoneWorkoutSessionHolderTests {
         let first = outing(from: 0, to: 600)
 
         try await holder.start(.walking, at: first.startedAt)
-        let late = Task { try await holder.finish(first) }
+        let late = Task { try await holder.finish(first, route: []) }
         for await _ in sessions.ending { break }
         // The store gave up on that finish, dropped the session and saved
         // the outing itself.
@@ -138,7 +156,7 @@ struct PhoneWorkoutSessionHolderTests {
         #expect(try await recovery.value == nil)
         #expect(dropped.value == 1)
         sessions.release.yield()
-        #expect(try await holder.finish(next))
+        #expect(try await holder.finish(next, route: []))
         #expect(sessions.saved == [1])
     }
 
@@ -156,7 +174,7 @@ struct PhoneWorkoutSessionHolderTests {
         try await holder.start(.running, at: next.startedAt)
         #expect(dropped.value == 1)
         sessions.release.yield()
-        #expect(try await holder.finish(next))
+        #expect(try await holder.finish(next, route: []))
         #expect(sessions.saved == [1])
     }
 }

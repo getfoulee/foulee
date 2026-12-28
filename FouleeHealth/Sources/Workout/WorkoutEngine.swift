@@ -323,7 +323,7 @@ nonisolated public extension WorkoutEngine {
     /// Built in one go once the leg is saved, not fix by fix: a leg's end is
     /// only known after the fact (dated at the detected boundary), and a fix
     /// inserted past it could not be taken back out.
-    @MainActor private static func saveRoute(
+    @MainActor static func saveRoute(
         _ fixes: [CLLocation],
         for workout: HKWorkout,
         in store: HKHealthStore

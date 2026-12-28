@@ -50,7 +50,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
+            $0.healthWorkouts.saveWorkout = { session, _ in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start()
@@ -71,7 +71,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
+            $0.healthWorkouts.saveWorkout = { session, _ in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start(activity: .running)
@@ -129,7 +129,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in throw Boom() }
+            $0.healthWorkouts.saveWorkout = { _, _ in throw Boom() }
         } operation: {
             let store = ActiveSessionStore()
             store.start()
@@ -195,7 +195,7 @@ struct ActiveSessionStoreTests {
                 currentLocation: { nil },
                 routeUpdates: {
                     AsyncStream { continuation in
-                        for fix in fixes { continuation.yield(fix) }
+                        for fix in fixes { continuation.yield(LocationFix(fix)) }
                         continuation.finish()
                     }
                 }
@@ -217,7 +217,7 @@ struct ActiveSessionStoreTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { session in saved.set(session) }
+            $0.healthWorkouts.saveWorkout = { session, _ in saved.set(session) }
         } operation: {
             let store = ActiveSessionStore()
             store.start()

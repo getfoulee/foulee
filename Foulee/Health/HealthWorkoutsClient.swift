@@ -14,8 +14,9 @@ nonisolated struct HealthWorkoutsClient: Sendable {
     /// used to be the literal `.walking` here, which is what stamped every
     /// session Foulée ever wrote as a walk (issue #223). Idempotent at the call
     /// site — duplicate saves on the same session are caller-controlled, not
-    /// deduplicated here.
-    var saveWorkout: @Sendable (_ session: SessionRecord) async throws -> Void
+    /// deduplicated here. `route` is attached to it (#1046); one Santé refuses
+    /// costs the map, never the workout.
+    var saveWorkout: @Sendable (_ session: SessionRecord, _ route: [LocationFix]) async throws -> Void
 
     /// Workouts of a `WorkoutActivityFilter` type (walk, run, hike) started
     /// in the last `daysBack` days (today included), newest first. Covers
@@ -47,13 +48,13 @@ nonisolated extension HealthWorkoutsClient: DependencyKey {
     /// Stub used in `#Preview`. `liveValue` is supplied in
     /// `HealthWorkoutsClient+Live.swift` so this file stays HealthKit-free.
     static let previewValue = HealthWorkoutsClient(
-        saveWorkout: { _ in },
+        saveWorkout: { _, _ in },
         recentWorkouts: { daysBack in previewRecentWorkouts(daysBack: daysBack) },
         workoutDetail: { summary in previewWorkoutDetail(summary: summary) }
     )
 
     static let testValue = HealthWorkoutsClient(
-        saveWorkout: { _ in },
+        saveWorkout: { _, _ in },
         recentWorkouts: { _ in [] },
         workoutDetail: { summary in
             WorkoutDetail(summary: summary, heartRateSamples: [], stepsCount: 0)

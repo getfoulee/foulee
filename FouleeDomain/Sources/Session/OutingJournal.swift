@@ -12,6 +12,8 @@ import Foundation
 /// - `Route/`: its fixes, through `RouteJournal`, as on the watch.
 /// - `Unsaved/`: one file per finished outing, from « Arrêter » until Santé
 ///   has it.
+/// - `UnsavedRoute/`: the route of each of those, which Santé keeps with the
+///   workout (#1046).
 ///
 /// The watch keeps one kind of file with it (#1715), in a folder of its own
 /// container:
@@ -111,7 +113,7 @@ nonisolated public struct OutingJournal: Sendable {
 
     private var underwayFile: URL { directory.appending(path: "underway.json") }
 
-    private var route: RouteJournal<Coordinate> {
+    private var route: RouteJournal<LocationFix> {
         RouteJournal(directory: directory.appending(path: "Route", directoryHint: .isDirectory))
     }
 
@@ -124,11 +126,11 @@ nonisolated public struct OutingJournal: Sendable {
     }
 
     /// Adds `fixes` to the route of the outing `id`.
-    public func keepRoute(_ fixes: [Coordinate], of id: UUID) {
+    public func keepRoute(_ fixes: [LocationFix], of id: UUID) {
         route.append(fixes, to: id)
     }
 
-    public func route(of id: UUID) -> [Coordinate] {
+    public func route(of id: UUID) -> [LocationFix] {
         route.fixes(of: id)
     }
 
@@ -142,13 +144,46 @@ nonisolated public struct OutingJournal: Sendable {
 
     private var unsavedDirectory: URL { directory.appending(path: "Unsaved", directoryHint: .isDirectory) }
 
+    private var unsavedRouteDirectory: URL { directory.appending(path: "UnsavedRoute", directoryHint: .isDirectory) }
+
     /// One file per start, to the millisecond: an outing kept twice is kept once.
     private func unsavedFile(startedAt: Date) -> URL {
-        unsavedDirectory.appending(path: "\(Int((startedAt.timeIntervalSince1970 * 1_000).rounded())).json")
+        unsavedDirectory.appending(path: "\(Self.name(startedAt)).json")
     }
 
-    public func keepUnsaved(_ record: SessionRecord) {
+    private func unsavedRouteFile(startedAt: Date) -> URL {
+        unsavedRouteDirectory.appending(path: "\(Self.name(startedAt)).jsonl")
+    }
+
+    private static func name(_ startedAt: Date) -> Int {
+        Int((startedAt.timeIntervalSince1970 * 1_000).rounded())
+    }
+
+    /// Keeps `record`, with the route written under `outing`: the file is
+    /// copied as it is, so the next outing clearing `Route/` leaves it.
+    public func keepUnsaved(_ record: SessionRecord, routeOf outing: UUID? = nil) {
         write(record, to: unsavedFile(startedAt: record.startedAt))
+        guard let outing else { return }
+        let source = route.file(of: outing)
+        let files = FileManager.default
+        guard files.fileExists(atPath: source.path()) else { return }
+        do {
+            let destination = unsavedRouteFile(startedAt: record.startedAt)
+            try files.createDirectory(at: unsavedRouteDirectory, withIntermediateDirectories: true)
+            try? files.removeItem(at: destination)
+            // A copy keeps the protection class the route was written with.
+            try files.copyItem(at: source, to: destination)
+        } catch {
+            FouleeLog.route.error("tracé non gardé avec la sortie : \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// The route kept with the finished outing begun at `startedAt`; none for
+    /// a sport without one. Read off the main actor: a long ride holds
+    /// thousands of fixes.
+    @concurrent
+    public func unsavedRoute(startedAt: Date) async -> [LocationFix] {
+        RouteJournal<LocationFix>.fixes(in: unsavedRouteFile(startedAt: startedAt))
     }
 
     /// The finished outings still to save, oldest first.
@@ -159,6 +194,7 @@ nonisolated public struct OutingJournal: Sendable {
 
     public func forgetUnsaved(startedAt: Date) {
         try? FileManager.default.removeItem(at: unsavedFile(startedAt: startedAt))
+        try? FileManager.default.removeItem(at: unsavedRouteFile(startedAt: startedAt))
     }
 
     // MARK: - Files

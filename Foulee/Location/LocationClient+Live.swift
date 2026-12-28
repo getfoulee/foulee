@@ -73,7 +73,7 @@ nonisolated extension LocationClient {
             let fixes = RouteRecorder.updates()
             return AsyncStream { continuation in
                 let forwarding = Task {
-                    for await fix in fixes { continuation.yield(Coordinate(fix.coordinate)) }
+                    for await fix in fixes { continuation.yield(LocationFix(fix)) }
                     continuation.finish()
                 }
                 // Cancelling the forwarder ends its iteration, which is what

@@ -31,7 +31,7 @@ nonisolated enum ScreenshotDoubles {
     static let healthWorkouts = HealthWorkoutsClient(
         // Deliberately a no-op: the session capture runs `ActiveSessionStore.stop()`,
         // which is the app's only workout write. Here it persists nothing.
-        saveWorkout: { _ in },
+        saveWorkout: { _, _ in },
         recentWorkouts: { ScreenshotSeed.recentWorkouts(daysBack: $0) },
         workoutDetail: { ScreenshotSeed.workoutDetail($0) }
     )
@@ -61,7 +61,7 @@ nonisolated enum ScreenshotDoubles {
         // the same polyline every run, and re-emitting would add nothing.
         routeUpdates: {
             AsyncStream { continuation in
-                ScreenshotSeed.route.forEach { continuation.yield($0) }
+                ScreenshotSeed.route.forEach { continuation.yield(LocationFix($0)) }
             }
         }
     )
