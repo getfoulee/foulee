@@ -379,8 +379,8 @@ extension ActiveSessionStore {
                 return true
             }
         }
-        let (opening, route) = (sessionOpening, await journal.route(of: recorded))
-        sessionOpening = nil
+        let opening = sessionOpening.take() // before the wait: a new outing has its own
+        let route = await journal.route(of: recorded)
         if await savedBySession(recorded, route: route, after: opening) { return true }
         return await runOrTrap(.save, isOuting: recorded.activity.sport.descriptor.isOuting) {
             try await bounded(Self.saveDeadline) { [healthWorkouts] in try await healthWorkouts.saveWorkout(recorded, route) }
