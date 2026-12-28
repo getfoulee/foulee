@@ -84,7 +84,8 @@ nonisolated struct TodayWidgetPublication {
             // one when it carries them forward below.
             writtenAt: pass.isMetricsKnown ? pass.now : carried?.writtenAt,
             weatherAt: shown.weather.isAvailable ? pass.now : nil,
-            walkWindowEndMinutes: shown.walkWindowEnd?.rawMinutes
+            walkWindowEndMinutes: shown.walkWindowEnd?.rawMinutes,
+            activeDays: payload.activeDays
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.
@@ -113,7 +114,12 @@ nonisolated struct TodayWidgetPublication {
         // A failed metrics leg doesn't suppress it — the payload carries the
         // streak, the goals and the hydration prefs, no counters at all, so
         // withholding it would only starve the Watch of data that is fine.
-        watchPayload = pass.isHistoryKnown ? payload : nil
+        guard pass.isHistoryKnown else { return }
+        var sent = payload
+        // On the published minutes, not the shown ones: a pass Santé refused
+        // would otherwise take back a goal already met (#758).
+        sent.goalMetOn = published.isGoalMet ? pass.day : nil
+        watchPayload = sent
     }
 
     /// How much of the counters the widget process cannot re-measure rides

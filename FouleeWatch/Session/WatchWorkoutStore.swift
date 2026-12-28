@@ -71,10 +71,11 @@ final class WatchWorkoutStore: NSObject {
     /// A start under way, still asking Santé (#1073). Observed: « Démarrer »
     /// says « Démarrage… » and the sport picker stays until it ends (#1322).
     var isStarting = false
-    /// Told once an outing is in Santé: « Statistique » on the watch face
-    /// reads the day again, which the outing just moved.
+    /// Told once an outing is in Santé: « Statistique » and « Série » on the
+    /// watch face read the day again, which the outing just moved.
     @ObservationIgnored var outingSaved: () -> Void = {
         WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.stat)
+        WidgetCenter.shared.reloadTimelines(ofKind: WatchComplicationKind.streak)
     }
     /// Where a start is remembered; a test keeps it off the App Group.
     @ObservationIgnored var recordsStart: (SessionActivity, Date) -> Void = { LastSportRecord.record(of: $0, at: $1) }

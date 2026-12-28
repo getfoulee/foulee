@@ -20,19 +20,23 @@ nonisolated public struct StreakEntry: Sendable {
     /// (`WidgetSnapshot.knownStreak`): the surface then draws no figure and
     /// asks for the app.
     public var isKnown: Bool
+    /// The evening of an active day whose goal is not met (`StreakRisk`).
+    public var isAtRisk: Bool
 
     public init(
         date: Date,
         streak: Int,
         activityMode: ActivityMode = .walking,
         isAtLeast: Bool = false,
-        isKnown: Bool = true
+        isKnown: Bool = true,
+        isAtRisk: Bool = false
     ) {
         self.date = date
         self.streak = streak
         self.activityMode = activityMode
         self.isAtLeast = isAtLeast
         self.isKnown = isKnown
+        self.isAtRisk = isAtRisk
     }
 
     /// « 12 », or « 30+ ».
@@ -41,11 +45,17 @@ nonisolated public struct StreakEntry: Sendable {
     /// « 12 j », or « 30+ j ».
     public var daysText: String { StreakText.days(streak, isAtLeast: isAtLeast) }
 
-    /// « 12 j d'affilée », or « 30+ j d'affilée ».
-    public var inARowText: String { StreakText.inARow(streak, isAtLeast: isAtLeast) }
+    /// « 12 j d'affilée », « 30+ j d'affilée », or « 12 j · à sauver ».
+    public var inARowText: String {
+        isAtRisk ? kitText("\(daysText) · à sauver") : StreakText.inARow(streak, isAtLeast: isAtLeast)
+    }
 
-    /// « 12 jours d'affilée », or « Au moins 30 jours d'affilée ».
-    public var spokenText: String { spokenStreakText(days: streak, isAtLeast: isAtLeast) }
+    /// « 12 jours d'affilée », « Au moins 30 jours d'affilée », and « , à
+    /// sauver ce soir » after either on an evening it is in danger.
+    public var spokenText: String {
+        let spoken = spokenStreakText(days: streak, isAtLeast: isAtLeast)
+        return isAtRisk ? kitText("\(spoken), à sauver ce soir") : spoken
+    }
 
     public static let placeholder = StreakEntry(date: .now, streak: 0)
 }

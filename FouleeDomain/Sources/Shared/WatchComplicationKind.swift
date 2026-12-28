@@ -17,7 +17,10 @@ nonisolated public enum WatchComplicationKind {
     public static func kinds(changedFrom old: WatchSyncPayload?, to new: WatchSyncPayload) -> [String] {
         guard let old else { return [streak, stat, hydration, start] }
         var kinds: [String] = []
-        if old.streak != new.streak || old.streakIsAtLeast != new.streakIsAtLeast { kinds.append(streak) }
+        if old.streak != new.streak || old.streakIsAtLeast != new.streakIsAtLeast
+            || old.activeDays != new.activeDays || old.goalMetOn != new.goalMetOn || old.minutesGoal != new.minutesGoal {
+            kinds.append(streak)
+        }
         if old.stepsGoal != new.stepsGoal || old.minutesGoal != new.minutesGoal { kinds.append(stat) }
         if old.hydrationGoalML != new.hydrationGoalML { kinds.append(hydration) }
         if old.lastSport != new.lastSport || old.favorites != new.favorites { kinds.append(start) }

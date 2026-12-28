@@ -102,6 +102,10 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// When the app wrote `weatherText`; `nil` without a forecast, or from a
     /// build before it. See `currentWeather(at:)`.
     public var weatherAt: Date?
+    /// The days the user moves on, which tell a streak in danger from a rest
+    /// day (#758); `nil` from a build before it, whose streak is never said
+    /// to be in danger.
+    public var activeDays: Set<Weekday>?
 
     /// How long « Ta journée » shows a forecast: « 8° · Pluie » written in the
     /// morning says nothing of the afternoon.
@@ -137,7 +141,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         writtenAt: Date? = nil,
         weatherAt: Date? = nil,
         streakDay: Date? = nil,
-        walkWindowEndMinutes: Int? = nil
+        walkWindowEndMinutes: Int? = nil,
+        activeDays: Set<Weekday>? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -164,7 +169,11 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.weatherAt = weatherAt
         self.streakDay = streakDay
         self.walkWindowEndMinutes = walkWindowEndMinutes
+        self.activeDays = activeDays
     }
+
+    /// Whether the day's minutes reach their goal.
+    public var isGoalMet: Bool { minutes >= minutesGoal }
 
     /// The forecast and its sky while they are younger than `weatherLifetime`
     /// at `date`; `nil` past it, and for a forecast with no date.
@@ -360,6 +369,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         writtenAt = try? container.decodeIfPresent(Date.self, forKey: .writtenAt)
         weatherAt = try? container.decodeIfPresent(Date.self, forKey: .weatherAt)
         streakDay = try? container.decodeIfPresent(Date.self, forKey: .streakDay)
+        activeDays = try? container.decodeIfPresent(Set<Weekday>.self, forKey: .activeDays)
     }
 }
 

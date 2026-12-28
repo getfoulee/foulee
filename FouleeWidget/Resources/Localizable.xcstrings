@@ -149,6 +149,16 @@
         }
       }
     },
+    "Bouge un peu ce soir pour garder ta série." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move a little tonight to keep your streak."
+          }
+        }
+      }
+    },
     "Bouge un peu, chaque jour." : {
       "localizations" : {
         "en" : {
@@ -1095,6 +1105,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your streak is counted again when you open the app."
+          }
+        }
+      }
+    },
+    "À sauver ce soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save it tonight"
           }
         }
       }

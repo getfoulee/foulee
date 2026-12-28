@@ -38,6 +38,12 @@ struct WidgetKindChangesTests {
         #expect(kinds { $0.floorSteps = 4_000 } == WidgetKind.counters)
     }
 
+    @Test("The goal met reloads the streak too, which stops being in danger (#758)")
+    func goalMet() {
+        #expect(kinds { $0.minutes = 20 } == WidgetKind.activity)
+        #expect(kinds { $0.minutesGoal = 14 } == WidgetKind.activity)
+    }
+
     @Test("The water reloads its widget alone")
     func water() {
         #expect(kinds { $0.waterML += 250 } == [WidgetKind.hydration])

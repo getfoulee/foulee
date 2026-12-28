@@ -47,10 +47,13 @@ struct StreakComplicationView: View {
         .accessibilityLabel(entry.spokenText)
     }
 
+    /// Hollow on an evening the streak is in danger: not lit for today yet.
+    private var flame: String { entry.isAtRisk ? FouleeIcon.flameOutline : FouleeIcon.flame }
+
     /// Fixed sizes: three lines fill the disc, which has no room to grow.
     private var circularView: some View {
         VStack(spacing: 0) {
-            Image(systemName: FouleeIcon.flame)
+            Image(systemName: flame)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(FouleeColor.flame)
             Text(verbatim: entry.figure)
@@ -65,7 +68,7 @@ struct StreakComplicationView: View {
     /// The rectangle has room: its sizes follow the text size, on one line.
     private var rectangularView: some View {
         HStack(spacing: 8) {
-            Image(systemName: FouleeIcon.flame)
+            Image(systemName: flame)
                 .scaledSystemFont(size: 22, weight: .bold)
                 .foregroundStyle(FouleeColor.flame)
             VStack(alignment: .leading, spacing: 0) {
@@ -73,7 +76,7 @@ struct StreakComplicationView: View {
                     .scaledNumericFont(size: 18)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text("d'affilée · Foulée")
+                (entry.isAtRisk ? Text("À sauver ce soir") : Text("d'affilée · Foulée"))
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -81,6 +84,6 @@ struct StreakComplicationView: View {
     }
 
     private var inlineView: some View {
-        Label(entry.inARowText, systemImage: FouleeIcon.flame)
+        Label(entry.inARowText, systemImage: flame)
     }
 }

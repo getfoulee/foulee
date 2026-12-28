@@ -283,6 +283,10 @@ nonisolated private func broadcastStreak(of snapshot: WidgetSnapshot, defaults: 
         // Same reason: a payload without it would hide the iPhone's last
         // sport from the watch until the app is opened (#743).
         lastSport: LastSportPreference.read(from: defaults),
-        streakIsAtLeast: snapshot.streakIsAtLeast
+        streakIsAtLeast: snapshot.streakIsAtLeast,
+        activeDays: preferences.activeDays,
+        // The day this pass counted the streak on; `day` is only stamped by
+        // the write.
+        goalMetOn: snapshot.isGoalMet ? snapshot.streakDay : nil
     ))
 }

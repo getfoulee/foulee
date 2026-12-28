@@ -24,6 +24,8 @@ nonisolated public enum FouleeIcon {
     public static let speed = "speedometer"
     public static let descent = "arrow.down.right"
     public static let flame = MetricID.calories.glyph
+    /// A streak in danger, not lit for today yet (#758).
+    public static let flameOutline = "flame"
     public static let bell = "bell.fill"
     /// Turning the reminders back on.
     public static let bellOutline = "bell"
