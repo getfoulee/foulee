@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Foulée : les planches Apple Watch</title>
+    <link rel="stylesheet" href="assets/film.css" />
+    <link rel="stylesheet" href="assets/watch.css" />
+    <link rel="stylesheet" href="assets/watch-app.css" />
+    <script src="assets/i18n.js"></script>
+    <script src="assets/maps/paris.route.js"></script>
+    <script src="assets/maps/newyork.route.js"></script>
+    <style>
+      /* The store's Apple Watch boards, 416 x 496 each, one under the other:
+         tools/watch_boards.js photographs them one by one. */
+      html,
+      body {
+        width: 416px;
+        height: auto;
+        overflow: visible;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="assets/icons.js"></script>
+    <div class="wboard" id="watch-01-today">
+      <div class="wcaption"><span data-en="Your streak">Tes jours d'affilée</span><span><em data-en="on your wrist">au poignet</em></span></div>
+      <div class="wscreen">
+        <div class="w-clock center">9:41</div>
+        <div class="w-round right"><svg class="ic"><use href="#i-list" /></svg></div>
+        <div class="w-content">
+          <div class="w-card w-streak">
+            <div class="row"><svg class="ic"><use href="#i-flame" /></svg><b>34</b><span class="quiet" data-en="d">j</span></div>
+            <div class="under quiet" data-en="in a row">d'affilée</div>
+          </div>
+          <div class="w-grid">
+            <div class="w-card w-tile"><svg class="ic" style="color: #bf5af2"><use href="#i-shoe" /></svg><b data-en="8,240">8 240</b><span class="quiet" data-en="/ 10,000 steps">/ 10 000 pas</span></div>
+            <div class="w-card w-tile"><svg class="ic" style="color: #30d158"><use href="#i-timer" /></svg><b>42</b><span class="quiet">/ 30 min</span></div>
+            <div class="w-card w-tile"><svg class="ic" style="color: #0a84ff"><use href="#i-nav" /></svg><b data-en="3.8">6,1</b><span class="quiet" data-en="mi">km</span></div>
+            <div class="w-card w-tile"><svg class="ic" style="color: #ff9f0a"><use href="#i-flame" /></svg><b>386</b><span class="quiet">kcal</span></div>
+          </div>
+        </div>
+        <div class="w-pinned"><div class="w-button"><svg class="ic"><use href="#i-walk" /></svg><div><span data-en="Start">Démarrer</span><small data-en="Walk">Marche</small></div></div></div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-02-session">
+      <div class="wcaption"><span data-en="Your outing">Ta sortie</span><span><em data-en="live">en direct</em></span></div>
+      <div class="wscreen">
+        <div class="watch flat" style="--sport: #3cd3fe">
+          <div class="face">
+            <div class="border"></div>
+            <div class="time" data-en="4:31">16:24</div>
+            <div class="board">
+              <div class="head" data-en="Walk">Marche</div>
+              <div class="pair">
+                <div><b data-en="19&#39;19&quot;">12'00"</b><span data-en="pace /mi">allure /km</span></div>
+                <div class="right"><b data-en="0.63">1,02</b><span data-en="mi">km</span></div>
+              </div>
+              <hr />
+              <div class="eyebrow" data-en="SESSION">SÉANCE</div>
+              <div class="line"><span>12:16</span><span><span data-en="112">112</span><em style="color: #bf5af2" data-en="steps/min">pas/min</em></span></div>
+              <div class="line"><span><span>61</span><em style="color: #ff9f0a">kcal</em></span><span><svg><use href="#i-heart" /></svg><span>104</span></span></div>
+              <div class="curve">
+                <svg viewBox="0 0 150 30" preserveAspectRatio="none">
+                  <rect y="0" width="150" height="6" fill="#ff2d55" opacity="0.2" /><rect y="6" width="150" height="6" fill="#ff6b35" opacity="0.2" /><rect y="12" width="150" height="6" fill="#ffd60a" opacity="0.2" /><rect y="18" width="150" height="6" fill="#30d158" opacity="0.6" /><rect y="24" width="150" height="6" fill="#7d7aff" opacity="0.2" />
+                  <path fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0,20.5L10,20L20,19.2L30,19.6L40,18.9L50,19.4L60,18.6L70,19.1L80,18.4L90,18.9L100,18.3L110,18.8L120,18.2L130,18.6L140,18.1L150,18.4" />
+                </svg>
+                <span style="color: #30d158">Z2</span>
+              </div>
+            </div>
+            <div class="w-dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-03-switch">
+      <div class="wcaption"><span data-en="Start running?">Tu cours ?</span><span><em data-en="Your watch follows">Ta montre suit</em></span></div>
+      <div class="wscreen">
+        <div class="watch flat" style="--sport: #ff9f0a">
+          <div class="face">
+            <div class="border"></div>
+            <div class="time" data-en="4:37">16:37</div>
+            <div class="board">
+              <div class="head" data-en="Run · 06:20">Course · 06:20</div>
+              <div class="pair">
+                <div><b data-en="11&#39;48&quot;">7'20"</b><span data-en="pace /mi">allure /km</span></div>
+                <div class="right"><b data-en="0.54">0,87</b><span data-en="mi running">km de course</span></div>
+              </div>
+              <hr />
+              <div class="eyebrow" data-en="SESSION">SÉANCE</div>
+              <div class="line"><span>25:24</span><span><span data-en="1.53">2,46</span><em style="color: #0a84ff" data-en="mi">km</em></span></div>
+              <div class="line"><span><span>128</span><em style="color: #ff9f0a">kcal</em></span><span><svg><use href="#i-heart" /></svg><span>148</span></span></div>
+              <div class="curve">
+                <svg viewBox="0 0 150 30" preserveAspectRatio="none">
+                  <rect y="0" width="150" height="6" fill="#ff2d55" opacity="0.2" /><rect y="6" width="150" height="6" fill="#ff6b35" opacity="0.2" /><rect y="12" width="150" height="6" fill="#ffd60a" opacity="0.6" /><rect y="18" width="150" height="6" fill="#30d158" opacity="0.2" /><rect y="24" width="150" height="6" fill="#7d7aff" opacity="0.2" />
+                  <path fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0,18.6L15,18.4L30,18.5L45,18.2L60,18.3L75,18L88,17.6L98,15.8L108,13.6L118,11.6L128,10.2L138,9.2L150,8.4" />
+                </svg>
+                <span style="color: #ffd60a">Z3</span>
+              </div>
+            </div>
+            <div class="w-dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-04-map">
+      <div class="wcaption"><span data-en="Your route">Ton parcours</span><span><em data-en="on your wrist">au poignet</em></span></div>
+      <div class="wscreen">
+        <div class="w-map" id="w-map"><div class="climb">↑ 12 m · ↓ 9 m</div><div class="credit">© OpenStreetMap</div></div>
+        <div class="w-clock right" data-en="4:37">16:37</div>
+        <div class="w-dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-05-summary">
+      <div class="wcaption"><span data-en="Walk and run,">Marche et course,</span><span><em data-en="each one counted">chacune comptée</em></span></div>
+      <div class="wscreen">
+        <div class="w-content w-finished">
+          <div class="mark"><svg class="ic"><use href="#i-check" /></svg></div>
+          <div class="bravo" data-en="Well done">Bravo</div>
+          <div><span class="health"><svg class="ic"><use href="#i-heart" /></svg><span data-en="In Health">Dans Santé</span></span></div>
+          <div class="small quiet" data-en="34 days in a row">34 j d'affilée</div>
+          <div class="clock">38:00</div>
+          <div class="line quiet" data-en="5,292 steps · 2.58 mi">5 218 pas · 4,18 km</div>
+          <div class="line quiet" data-en="14'44&quot;/mi · 286 kcal">9'06"/km · 286 kcal</div>
+          <hr />
+          <div class="small quiet"><svg class="ic"><use href="#i-walk" /></svg> <span data-en="Walk · 17:45 · 0.9 mi">Marche · 19:04 · 1,6 km</span></div>
+          <div class="small quiet"><svg class="ic"><use href="#i-run" /></svg> <span data-en="Run · 20:14 · 1.7 mi">Course · 18:55 · 2,6 km</span></div>
+        </div>
+        <div class="w-pinned"><div class="w-button">OK</div></div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-06-sports">
+      <div class="wcaption"><span data-en="18 sports,">18 sports,</span><span><em data-en="one tap">un seul geste</em></span></div>
+      <div class="wscreen">
+        <div class="w-round left"><svg class="ic"><use href="#i-x" /></svg></div>
+        <div class="w-clock right">9:41</div>
+        <div class="w-content w-sports">
+          <div class="w-button"><svg class="ic"><use href="#i-walk" /></svg><span data-en="Walk">Marche</span></div>
+          <div class="w-button grey"><svg class="ic"><use href="#i-run" /></svg><span data-en="Run">Course</span></div>
+          <div class="section quiet" data-en="Other sports">Autres sports</div>
+          <div class="w-button grey"><svg class="ic"><use href="#i-hike" /></svg><span data-en="Hike">Randonnée</span></div>
+          <div class="w-button grey"><svg class="ic"><use href="#i-run" /></svg><span data-en="Trail">Trail</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-07-hydration">
+      <div class="wcaption"><span data-en="Drink,">Bois,</span><span><em data-en="in one tap">d'un tap</em></span></div>
+      <div class="wscreen">
+        <div class="w-clock right" data-en="4:37">16:37</div>
+        <div class="w-content w-day">
+          <div class="streak"><svg class="ic"><use href="#i-flame" /></svg><b>34</b><span class="quiet" data-en="days in a row">j d'affilée</span></div>
+          <div class="w-bar">
+            <div class="text"><svg class="ic" style="color: #bf5af2"><use href="#i-shoe" /></svg><span data-en="8,240 / 10,000 steps">8 240 / 10 000 pas</span></div>
+            <div class="w-progress"><i style="width: 82.4%; background: #bf5af2"></i></div>
+          </div>
+          <div class="w-bar">
+            <div class="text"><svg class="ic" style="color: #30d158"><use href="#i-timer" /></svg><span>42 / 30 min</span></div>
+            <div class="w-progress"><i style="width: 100%; background: #30d158"></i></div>
+          </div>
+          <div class="w-card w-water">
+            <div class="text"><svg class="ic"><use href="#i-drop" /></svg><span data-en="51 / 68 fl oz">1,5 / 2,0 L</span></div>
+            <div class="w-progress"><i style="width: 75%; background: #40c8e0"></i></div>
+            <div class="w-button teal"><svg class="ic" style="font-size: 13px"><use href="#i-drop" /></svg><span data-en="Had a glass">J'ai bu</span></div>
+          </div>
+        </div>
+        <div class="w-dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+      </div>
+    </div>
+    <div class="wboard" id="watch-08-face">
+      <div class="wcaption"><span data-en="Always">Toujours</span><span><em data-en="in sight">sous les yeux</em></span></div>
+      <div class="wscreen">
+        <div class="w-face">
+          <div class="corners">
+            <div class="circle streak"><svg class="ic"><use href="#i-flame" /></svg><b>34</b><span data-en="d">j</span></div>
+            <div class="circle gauge">
+              <svg class="ring" viewBox="0 0 50 50"><path d="M11.6 40.9A21 21 0 1 1 38.4 40.900" fill="none" stroke="#3a3a3c" stroke-width="5" stroke-linecap="round" /><path class="ring-steps" d="M11.6 40.9A21 21 0 1 1 38.4 40.900" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="0.824 1" /></svg>
+              <b data-en="8.2k">8,2k</b><svg class="ic"><use href="#i-shoe" /></svg>
+            </div>
+          </div>
+          <div class="hour" data-en="4:58">16:58</div>
+          <div class="date" data-en="THU 14">JEU. 14</div>
+          <div class="wide"><svg class="ic"><use href="#i-flame" /></svg><div><b data-en="34 days">34 j</b><span data-en="in a row · Foulée">d'affilée · Foulée</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      Foulee.apply();
+      // The « Carte » page: the film's map, dark and north up as the watch
+      // shows it, centred on the wearer, a walk then a run in their colours.
+      (function () {
+        var NS = "http://www.w3.org/2000/svg";
+        var city = Foulee.en ? "newyork" : "paris";
+        var route = FouleeRoutes[city];
+        var heading = Foulee.en ? 29 : 122;
+        var angle = (heading * Math.PI) / 180;
+        var scale = 0.2; // points a metre
+        var ran = 0.42; // how far into the run the wearer is
+        var host = document.getElementById("w-map");
+        function turned(point) {
+          return { x: point.x * Math.cos(angle) - point.y * Math.sin(angle), y: point.x * Math.sin(angle) + point.y * Math.cos(angle) };
+        }
+        var probe = document.createElementNS(NS, "path");
+        probe.setAttribute("d", route.legs[1].d);
+        var length = probe.getTotalLength();
+        var here = probe.getPointAtLength(length * ran);
+        var change = probe.getPointAtLength(0);
+        var centre = turned(here);
+        var shift = { x: 104 - centre.x * scale, y: 132 - centre.y * scale };
+        function placed(point) {
+          var t = turned(point);
+          return { x: shift.x + t.x * scale, y: shift.y + t.y * scale };
+        }
+        var transform = "translate(" + shift.x + "px," + shift.y + "px) rotate(" + heading + "deg) scale(" + scale + ")";
+        var world = document.createElement("div");
+        world.className = "world";
+        world.style.width = route.width + "px";
+        world.style.height = route.height + "px";
+        world.style.transform = transform;
+        var picture = document.createElement("img");
+        picture.src = "assets/maps/" + city + ".svg";
+        world.appendChild(picture);
+        host.insertBefore(world, host.firstChild);
+
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "marks");
+        svg.setAttribute("viewBox", "0 0 208 248");
+        host.insertBefore(svg, host.querySelector(".climb"));
+        function draw(parent, tag, attributes) {
+          var element = document.createElementNS(NS, tag);
+          for (var key in attributes) element.setAttribute(key, attributes[key]);
+          parent.appendChild(element);
+          return element;
+        }
+        var group = draw(svg, "g", { transform: "translate(" + shift.x + "," + shift.y + ") rotate(" + heading + ") scale(" + scale + ")" });
+        draw(group, "path", { d: route.legs[0].d, fill: "none", stroke: "#3cd3fe", "stroke-width": 4 / scale, "stroke-linecap": "round", "stroke-linejoin": "round" });
+        draw(group, "path", { d: route.legs[1].d, fill: "none", stroke: "#ff9f0a", "stroke-width": 4 / scale, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": ran + " 1" });
+        var start = placed({ x: route.start[0], y: route.start[1] });
+        draw(svg, "circle", { cx: start.x, cy: start.y, r: 5, fill: "#30d158", stroke: "#fff", "stroke-width": 2 });
+        var at = placed(change);
+        draw(svg, "circle", { cx: at.x, cy: at.y, r: 7.5, fill: "#ff9f0a", stroke: "#fff", "stroke-width": 1 });
+        draw(svg, "use", { href: "#i-run", x: at.x - 4.5, y: at.y - 4.5, width: 9, height: 9, color: "#fff" });
+        var me = placed(here);
+        draw(svg, "circle", { cx: me.x, cy: me.y, r: 13, fill: "rgb(10 132 255 / 0.25)" });
+        draw(svg, "circle", { cx: me.x, cy: me.y, r: 6, fill: "#0a84ff", stroke: "#fff", "stroke-width": 2.5 });
+      })();
+    </script>
+  </body>
+</html>

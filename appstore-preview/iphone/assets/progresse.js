@@ -49,7 +49,7 @@
   tl.fromTo("#p-springboard .widget", { scale: 0.9 }, { scale: 1, duration: 0.6, stagger: 0.1, ease: "back.out(1.8)" }, 0.05);
   tl.from("#p-springboard .ring-steps, #p-springboard .ring-minutes", { attr: { "stroke-dasharray": "0 1" }, duration: 1.1, stagger: 0.05, ease: "power2.out" }, 0.3);
   tl.to("#p-wrist", { x: 197, rotation: 0, duration: 0.85, ease: "power3.out" }, T.watch);
-  tl.from("#p-wrist .ring-steps, #p-wrist .ring-minutes", { attr: { "stroke-dasharray": "0 1" }, duration: 1.0, stagger: 0.05, ease: "power2.out" }, T.watch + 0.45);
+  tl.from("#p-wrist .ring-steps", { attr: { "stroke-dasharray": "0 1" }, duration: 1.0, ease: "power2.out" }, T.watch + 0.45);
 
   // The app opens from its icon, on the home after the outing.
   tap(T.open, ICON);

@@ -1,7 +1,7 @@
-# App previews and boards: iPhone 6.9"
+# App previews and boards: iPhone 6.9" and Apple Watch
 
-The App Store previews for the 6.9" iPhone, and boards to go with them, in
-French and in English, in the
+The App Store previews for the 6.9" iPhone, boards to go with them, and
+boards for the Apple Watch tab, in French and in English, in the
 app's new identity (ADR 0038: Encre, Piste, Lilas, Soleil, Ivoire and
 DM Sans). Motion design at 886 × 1920, the size App Store Connect takes, with
 music and sounds. It is a [HyperFrames](https://hyperframes.heygen.com)
@@ -82,6 +82,39 @@ films, and written elsewhere so that neither set overwrites the other. They
 cover the 6.9" iPhone only; the iPhone Duo, the iPad and the Apple Watch
 tabs keep the captured boards.
 
+## The Apple Watch boards
+
+`node tools/watch_boards.js` writes eight boards a language into
+`renders/boards-watch/<locale>/`, 416 × 496, the size of a 46 mm watch
+(Series 10 to 12) and the one `appstore-screenshots/watch/` already uses.
+App Store Connect takes no preview video for the Apple Watch: its tab holds
+boards only. The films show the watch on the iPhone's tab.
+
+The boards are the blocks of `watch-boards.html`: a caption, and under it
+the watch's screen at 1.4615 pixels a point, where the store's composer puts
+its capture. The screens are redrawn from `FouleeWatch` and
+`FouleeWatchWidget` (`assets/watch-app.css`, and `assets/watch.css` for the
+« Séance » page). The watch keeps its own look: black, the system's rounded
+figures, its purple accent, the minutes in green.
+
+| Board | Caption | Screen |
+|-------|---------|--------|
+| `watch-01-today` | Tes jours d'affilée au poignet | The home: the streak, the day's tiles, « Démarrer » |
+| `watch-02-session` | Ta sortie en direct | The « Séance » page on a walk |
+| `watch-03-switch` | Tu cours ? Ta montre suit | The same page once the watch has told the run |
+| `watch-04-map` | Ton parcours au poignet | The « Carte » page, the walk and the run in their colours |
+| `watch-05-summary` | Marche et course, chacune comptée | The end of the session, scrolled to its line a sport |
+| `watch-06-sports` | 18 sports, un seul geste | The sport list, scrolled to the sports |
+| `watch-07-hydration` | Bois, d'un tap | The « Journée » page and its « J'ai bu » |
+| `watch-08-face` | Toujours sous les yeux | The streak and the steps as complications |
+
+What these boards cannot be sure of is what watchOS itself draws: the top
+bar (the hour, the round buttons), the prominent buttons, the progress bars,
+the page dots, the map and a complication's frame on a face are the
+system's, redrawn here by eye. The face of `watch-08-face` is a plain one,
+none of Apple's. Like the iPhone boards, they are kept apart from
+`appstore-screenshots/`, whose captured set stays the reference.
+
 ## Where the films follow the app, and where they do not
 
 The screens are redrawn from the SwiftUI code, not captured: sizes, colours
@@ -106,8 +139,9 @@ What is the film's own, not the app's:
 - the Home Screen, the watch face and the story of « Progresse » are drawn
   generic: a wallpaper in the app's colours and plain tiles where other apps
   would be, a plain face that is none of Apple's, a story with no network's
-  name, mark or colours. The widgets and the complications on them are
-  Foulée's, with the film's figures;
+  name, mark or colours. The widgets are Foulée's, with the film's figures,
+  and the complications are drawn as `FouleeWatchWidget` builds them (the
+  streak, the steps' gauge);
 - the SF Symbols are replaced by the sprite's icons (`assets/icons.js`) and
   the watch's rounded system face by DM Sans: only Apple's platforms carry
   them.
@@ -127,7 +161,8 @@ What is the film's own, not the app's:
 | `assets/i18n.js` | French is written in the HTML, the English sits in `data-en` |
 | `assets/maps/` | Each city's map (`.svg`) and outing (`.route.js`), built from OpenStreetMap |
 | `styleframes/*.html` | The four stills the look was agreed on |
-| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `boards.js`, `frames.js`, `styleframes.js` |
+| `watch-boards.html`, `assets/watch-app.css` | The Apple Watch boards and the watch app's screens |
+| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `boards.js`, `watch_boards.js`, `frames.js`, `styleframes.js` |
 | `sync-assets.sh` | Copies DM Sans, the sports' illustrations, the mark and the icon from the app into `assets/app/` (not versioned) |
 | `master.sh` | Computes the tracks, renders the films, writes the App Store masters |
 
@@ -199,6 +234,7 @@ npm run check                                  # lint, runtime, layout and timin
 npx hyperframes@0.10.79 snapshot --at 6,42,78  # frames of the 90 s timeline
 node tools/frames.js bouge 6,12,18 en          # a film's own seconds, quicker, in renders/frames/
 node tools/boards.js                           # the store boards, in renders/boards/
+node tools/watch_boards.js                     # the Apple Watch boards, in renders/boards-watch/
 ./master.sh                                    # the six masters, in renders/
 FILMS="bouge" ./master.sh en                   # one of them
 ```

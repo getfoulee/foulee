@@ -686,7 +686,9 @@ The same project draws nine boards a language in the films' look
 1320 × 2868). They are stills of the films, not captures of the app, and are
 kept apart from `appstore-screenshots/`: the set this section composes from
 the simulator stays the reference, and the only one the `screenshots` lane
-uploads.
+uploads. `node tools/watch_boards.js` does the same for the Apple Watch tab:
+eight boards a language at 416 × 496, in `renders/boards-watch/`. That tab
+takes no preview video.
 
 ## 10. Promote to the public App Store
 
