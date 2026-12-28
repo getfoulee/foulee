@@ -94,6 +94,16 @@ struct WidgetSnapshotTests {
         try check(StreakWidgetView(entry: entry), "streak-unknown", family, look: .light)
     }
 
+    /// From 18:00 on an active day whose goal is not met (#758).
+    @Test(
+        "Série, in danger tonight",
+        arguments: [WidgetFamily.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+    )
+    func streakAtRisk(_ family: WidgetFamily) throws {
+        let entry = StreakEntry(date: day, streak: 12, isAtRisk: true)
+        try check(StreakWidgetView(entry: entry), "streak-at-risk", family, look: .light)
+    }
+
     @Test("Hydratation", arguments: Snapshot.Look.all)
     func hydration(_ look: Snapshot.Look) throws {
         let entry = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)

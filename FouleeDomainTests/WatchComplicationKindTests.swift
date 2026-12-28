@@ -29,7 +29,9 @@ struct WatchComplicationKindTests {
         #expect(kinds { $0.streak = 8 } == [WatchComplicationKind.streak])
         #expect(kinds { $0.streakIsAtLeast.toggle() } == [WatchComplicationKind.streak])
         #expect(kinds { $0.stepsGoal = 10_000 } == [WatchComplicationKind.stat])
-        #expect(kinds { $0.minutesGoal = 45 } == [WatchComplicationKind.stat])
+        #expect(kinds { $0.minutesGoal = 45 } == [WatchComplicationKind.streak, WatchComplicationKind.stat])
+        #expect(kinds { $0.activeDays = Weekday.workWeek } == [WatchComplicationKind.streak])
+        #expect(kinds { $0.goalMetOn = Date(timeIntervalSince1970: 1_754_000_000) } == [WatchComplicationKind.streak])
         #expect(kinds { $0.hydrationGoalML = 2_500 } == [WatchComplicationKind.hydration])
         #expect(kinds { $0.lastSport = LastSport(.running, at: Date(timeIntervalSince1970: 1_754_000_000)) }
             == [WatchComplicationKind.start])

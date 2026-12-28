@@ -44,7 +44,8 @@ extension TodayStore {
             activityMode: activityMode,
             favoriteSports: inputs.favoriteSports,
             lastSport: inputs.lastSport,
-            streakIsAtLeast: snapshot.streakLimit.isAtLeast
+            streakIsAtLeast: snapshot.streakLimit.isAtLeast,
+            activeDays: inputs.activeDays
         )
         return TodayWidgetPublication(snapshot, payload: payload, startActivity: startActivity, pass: pass, stored: stored)
     }

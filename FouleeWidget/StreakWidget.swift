@@ -21,24 +21,27 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> StreakEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (StreakEntry) -> Void) {
-        completion(entry())
+        completion(entries()[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
-        completion(Timeline(entries: [entry()], policy: .after(WidgetRefresh.nextMidnight(after: .now))))
+        completion(Timeline(entries: entries(), policy: .after(WidgetRefresh.nextMidnight(after: .now))))
     }
 
-    private func entry() -> StreakEntry {
+    private func entries(now: Date = .now) -> [StreakEntry] {
         // No snapshot yet is a new install: a streak of 0, known.
-        guard let snapshot = SharedStore.read() else { return StreakEntry(date: .now, streak: 0) }
+        guard let snapshot = SharedStore.read()?.zeroedIfStale() else { return [StreakEntry(date: now, streak: 0)] }
         let streak = snapshot.knownStreak()
-        return StreakEntry(
-            date: .now,
+        let entry = StreakEntry(
+            date: now,
             streak: streak ?? 0,
             activityMode: snapshot.activityMode,
             isAtLeast: snapshot.streakIsAtLeast,
             isKnown: streak != nil
         )
+        return entry.entries(inDangerFrom: StreakRisk.start(
+            streak: entry.streak, isGoalMet: snapshot.isGoalMet, activeDays: snapshot.activeDays, now: now
+        ))
     }
 }
 
@@ -109,6 +112,9 @@ struct StreakWidgetView: View {
         entry.isKnown ? Text(entry.spokenText) : Text("Série à vérifier, ouvre Foulée")
     }
 
+    /// Hollow on an evening the streak is in danger: not lit for today yet.
+    private var flame: String { entry.isAtRisk ? FouleeIcon.flameOutline : FouleeIcon.flame }
+
     /// « 12 », or the app's dash for a streak nothing vouches for.
     private var figure: String { entry.isKnown ? entry.figure : unknownFigureText }
 
@@ -116,7 +122,7 @@ struct StreakWidgetView: View {
 
     private var accessoryCircularView: some View {
         VStack(spacing: 0) {
-            Image(systemName: FouleeIcon.flame)
+            Image(systemName: flame)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
@@ -131,7 +137,7 @@ struct StreakWidgetView: View {
 
     private var accessoryRectangularView: some View {
         HStack(spacing: 8) {
-            Image(systemName: FouleeIcon.flame)
+            Image(systemName: flame)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(FouleeColor.flame)
                 .widgetAccentable()
@@ -139,7 +145,7 @@ struct StreakWidgetView: View {
                 Text(entry.isKnown ? entry.daysText : figure)
                     .font(FouleeFont.numeric(size: 18))
                     .lockScreenFigure()
-                (entry.isKnown ? Text("d'affilée · Foulée") : Text("Ouvre Foulée"))
+                Text(caption)
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -147,7 +153,7 @@ struct StreakWidgetView: View {
     }
 
     private var accessoryInlineView: some View {
-        Label(entry.isKnown ? entry.inARowText : String(localized: "Ouvre Foulée"), systemImage: FouleeIcon.flame)
+        Label(entry.isKnown ? entry.inARowText : String(localized: "Ouvre Foulée"), systemImage: flame)
             .lockScreenFigure()
     }
 
@@ -160,7 +166,7 @@ struct StreakWidgetView: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(FouleeColor.ink)
                 Spacer()
-                Image(systemName: FouleeIcon.flame)
+                Image(systemName: flame)
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(FouleeColor.flame)
                     .widgetAccentable()
@@ -183,7 +189,7 @@ struct StreakWidgetView: View {
     private var systemMediumView: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: FouleeIcon.flame)
+                Image(systemName: flame)
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(FouleeColor.flame)
                     .widgetAccentable()
@@ -219,15 +225,23 @@ struct StreakWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    /// Beside the figure on the Lock Screen.
+    private var caption: LocalizedStringResource {
+        guard entry.isKnown else { return "Ouvre Foulée" }
+        return entry.isAtRisk ? "À sauver ce soir" : "d'affilée · Foulée"
+    }
+
     /// Under the big figure, which it does not repeat: a catalog plural must
     /// show its number, hence two strings.
     private var daysInARow: LocalizedStringResource {
         guard entry.isKnown else { return "Ouvre Foulée" }
+        if entry.isAtRisk { return "À sauver ce soir" }
         return entry.streak == 1 ? "jour d'affilée" : "jours d'affilée"
     }
 
     private var streakCopy: LocalizedStringResource {
         guard entry.isKnown else { return "Ta série se recompte à l'ouverture." }
+        if entry.isAtRisk { return "Bouge un peu ce soir pour garder ta série." }
         return switch entry.streak {
         case 0: "C'est l'occasion de démarrer une suite de jours."
         case 1...4: "Continue, le rythme se prend."
@@ -238,4 +252,6 @@ struct StreakWidgetView: View {
 }
 
 /// The kit keeps WidgetKit out (#818): the extension declares the entry.
-nonisolated extension StreakEntry: @retroactive TimelineEntry {}
+nonisolated extension StreakEntry: @retroactive TimelineEntry {
+    public var relevance: TimelineEntryRelevance? { TimelineEntryRelevance(score: relevanceScore) }
+}

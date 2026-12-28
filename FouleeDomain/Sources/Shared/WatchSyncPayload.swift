@@ -47,6 +47,13 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     /// Whether the watch says each kilometre aloud (#1051). Off unless turned
     /// on in Réglages, and off for a payload from an iPhone older than it.
     public var announcesKilometres: Bool
+    /// The days the user moves on, which tell a streak in danger from a rest
+    /// day (#758); `nil` from an iPhone before it, whose streak is never
+    /// said to be in danger.
+    public var activeDays: Set<Weekday>?
+    /// The start of the last day the iPhone saw the minutes goal met, `nil`
+    /// when that is not today: the watch's own Santé may miss some of them.
+    public var goalMetOn: Date?
 
     /// The goals the watch uses until the iPhone has synced its own.
     public static let defaultStepsGoal = DailyGoals.Defaults.steps
@@ -66,7 +73,9 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         recordsDetectionTraces: Bool = false,
         pausesRidesAtStops: Bool = true,
         announcesKilometres: Bool = false,
-        streakIsAtLeast: Bool = false
+        streakIsAtLeast: Bool = false,
+        activeDays: Set<Weekday>? = nil,
+        goalMetOn: Date? = nil
     ) {
         self.streak = streak
         self.streakIsAtLeast = streakIsAtLeast
@@ -82,6 +91,8 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.recordsDetectionTraces = recordsDetectionTraces
         self.pausesRidesAtStops = pausesRidesAtStops
         self.announcesKilometres = announcesKilometres
+        self.activeDays = activeDays
+        self.goalMetOn = goalMetOn
     }
 
     // Tolerant decoding: payloads written before hydration (or before the
@@ -111,6 +122,8 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         recordsDetectionTraces = try container.decodeIfPresent(Bool.self, forKey: .recordsDetectionTraces) ?? false
         pausesRidesAtStops = try container.decodeIfPresent(Bool.self, forKey: .pausesRidesAtStops) ?? true
         announcesKilometres = try container.decodeIfPresent(Bool.self, forKey: .announcesKilometres) ?? false
+        activeDays = try? container.decodeIfPresent(Set<Weekday>.self, forKey: .activeDays)
+        goalMetOn = try? container.decodeIfPresent(Date.self, forKey: .goalMetOn)
     }
 }
 

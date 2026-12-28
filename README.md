@@ -163,7 +163,8 @@ Nothing is read, resent or measured for nothing ([ADR 0031](docs/adr/0031-sobrie
 French): the weather is fetched at most once per half hour and place, the home
 refreshes once per burst of Santé changes and publishes only what changed,
 the widgets reload every 20 minutes in the day (the streak widget and the
-« Série » complication at midnight only), a background Santé wake reloads only
+« Série » complication at midnight, and the complication at 18:00 too while the
+streak is in danger), a background Santé wake reloads only
 the widgets it moved and only when they changed, the weather reuses a position
 less than 15 minutes old, the Connect IQ SDK starts at launch only once a Garmin
 watch was chosen, the watch reloads its

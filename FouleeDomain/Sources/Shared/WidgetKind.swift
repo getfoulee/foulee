@@ -49,6 +49,10 @@ nonisolated public enum WidgetKind {
             // « Ta journée » draws the streak beside its rings.
             kinds += [streak, day]
         }
+        if stored.isGoalMet != snapshot.isGoalMet {
+            // The goal met takes « à sauver » off the streak (#758).
+            kinds.append(streak)
+        }
         if stored.waterML != snapshot.waterML || stored.waterGoalML != snapshot.waterGoalML {
             kinds.append(hydration)
         }

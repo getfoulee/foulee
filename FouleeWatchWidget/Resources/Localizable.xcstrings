@@ -675,6 +675,16 @@
           }
         }
       }
+    },
+    "À sauver ce soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save it tonight"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

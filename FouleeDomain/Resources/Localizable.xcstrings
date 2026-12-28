@@ -223,6 +223,16 @@
         }
       }
     },
+    "%@ · à sauver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · save it"
+          }
+        }
+      }
+    },
     "%@ à %@" : {
       "localizations" : {
         "en" : {
@@ -293,6 +303,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, contre %2$@ en moyenne ces 6 derniers mois."
+          }
+        }
+      }
+    },
+    "%@, à sauver ce soir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, save it tonight"
           }
         }
       }
