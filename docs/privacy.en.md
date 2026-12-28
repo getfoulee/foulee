@@ -24,13 +24,13 @@ Hydration screen also shows each of the day's glasses with the name of the app
 that logged it in Health.
 
 Foulée also **writes** to the Health app, if you want it to: your sessions (as
-workouts, with their route when they are outings recorded on the Apple Watch) and the
+workouts, with their route when they are outings recorded on the Apple Watch or the iPhone) and the
 water you log in the hydration tracker. During a session started on the **Apple
 Watch**, the watch also writes the samples taken during it, depending on the
 sport: heart rate, active calories, steps, distance (on foot, cycling,
 swimming or on the slopes), and, for a ride, the speed, cadence and power of a
 Bluetooth sensor; for a swim, your arm strokes. A session started on the
-iPhone writes only the workout itself, so your steps and distance are not
+iPhone writes only the workout itself and its route, so your steps and distance are not
 counted twice. When you **undo a glass**, Foulée
 deletes from Health the entry it has just written, and only that one: Health
 does not let an app delete data written by another.

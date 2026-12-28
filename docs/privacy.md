@@ -26,13 +26,13 @@ l'a enregistré dans Santé.
 
 Foulée **écrit** aussi dans l'app Santé, si tu le souhaites : tes séances
 (avec leur parcours quand ce sont des sorties enregistrées sur
-l'Apple Watch) et l'eau que tu enregistres dans le suivi d'hydratation.
+l'Apple Watch ou l'iPhone) et l'eau que tu enregistres dans le suivi d'hydratation.
 Pendant une séance lancée sur l'**Apple Watch**, la montre y écrit aussi les
 mesures prises pendant la séance, selon le sport : fréquence cardiaque,
 calories actives, pas, distance (à pied, à vélo, à la nage ou sur les
 pistes), et, pour le vélo, la vitesse, la cadence et la puissance d'un
 capteur Bluetooth ; pour la nage, tes mouvements de bras. Une séance lancée
-sur l'iPhone n'écrit que la séance elle-même, pour ne pas compter deux fois
+sur l'iPhone n'écrit que la séance elle-même et son parcours, pour ne pas compter deux fois
 tes pas et ta distance.
 Quand tu **annules un verre**, Foulée supprime de Santé l'enregistrement
 qu'elle vient d'écrire, et seulement celui-là : Santé ne permet pas à une app
