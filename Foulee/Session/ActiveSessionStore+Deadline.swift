@@ -5,9 +5,11 @@ import Foundation
 /// HealthKit, CoreMotion and ActivityKit answer through continuations that
 /// may never resume, and one that does not must not hold « Arrêter ».
 extension ActiveSessionStore {
-    /// For the session's opening, its end and the save without it. The phone
-    /// writes no route, so less than the watch allows.
-    nonisolated static let saveDeadline: Duration = .seconds(20)
+    /// For the session's opening, its end and the save without it. Well
+    /// above the 20 s a route may take once its workout is in Santé
+    /// (`WorkoutEngine.saveRoute`): a save given up on there would be made
+    /// a second time.
+    nonisolated static let saveDeadline: Duration = .seconds(40)
     /// For what the outing can do without: the steps by activity, the end of
     /// the Live Activity, the outing's best.
     nonisolated static let sideDeadline: Duration = .seconds(5)
@@ -37,11 +39,11 @@ extension ActiveSessionStore {
     /// before the caller saves the outing itself: left open, it would be taken
     /// back at the next launch as an outing under way, and one that answered
     /// late would save the outing a second time.
-    func savedBySession(_ recorded: SessionRecord, after opening: Task<Void, Never>?) async -> Bool {
+    func savedBySession(_ recorded: SessionRecord, route: [LocationFix], after opening: Task<Void, Never>?) async -> Bool {
         let workoutSession = workoutSession
         let saved = await inTime(Self.saveDeadline, "session iPhone non terminée, enregistrement sans elle") {
             await opening?.value
-            return try await workoutSession.finish(recorded)
+            return try await workoutSession.finish(recorded, route)
         }
         if let saved { return saved }
         _ = await inTime(Self.sideDeadline, "abandon de la session iPhone") { await workoutSession.discard() }

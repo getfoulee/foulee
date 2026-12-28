@@ -11,7 +11,7 @@ nonisolated extension HealthWorkoutsClient {
     static let liveValue: HealthWorkoutsClient = {
         let store = LiveHealthStore.store
         return HealthWorkoutsClient(
-            saveWorkout: { session in
+            saveWorkout: { session, route in
                 guard let endedAt = session.endedAt else { return }
                 // Whatever the session says it is (#223), indoors or out as the
                 // engine says (#1013): Santé keeps this stamp forever and
@@ -44,7 +44,8 @@ nonisolated extension HealthWorkoutsClient {
                 try await builder.addMetadata(session.workoutMetadata)
 
                 try await builder.endCollection(at: endedAt)
-                _ = try await builder.finishWorkout()
+                guard let workout = try await builder.finishWorkout() else { return }
+                await WorkoutEngine.saveRoute(route.map(\.location), for: workout, in: store)
             },
             recentWorkouts: { daysBack in
                 try await recentWorkoutSummaries(store: store, daysBack: daysBack)

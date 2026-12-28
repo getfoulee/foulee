@@ -26,13 +26,13 @@ l'a enregistré dans Santé.
 
 Foulée **écrit** aussi dans l'app Santé, si tu le souhaites : tes séances
 (avec leur parcours quand ce sont des sorties enregistrées sur
-l'Apple Watch) et l'eau que tu enregistres dans le suivi d'hydratation.
+l'Apple Watch ou l'iPhone) et l'eau que tu enregistres dans le suivi d'hydratation.
 Pendant une séance lancée sur l'**Apple Watch**, la montre y écrit aussi les
 mesures prises pendant la séance, selon le sport : fréquence cardiaque,
 calories actives, pas, distance (à pied, à vélo, à la nage ou sur les
 pistes), et, pour le vélo, la vitesse, la cadence et la puissance d'un
 capteur Bluetooth ; pour la nage, tes mouvements de bras. Une séance lancée
-sur l'iPhone n'écrit que la séance elle-même, pour ne pas compter deux fois
+sur l'iPhone n'écrit que la séance elle-même et son parcours, pour ne pas compter deux fois
 tes pas et ta distance.
 Quand tu **annules un verre**, Foulée supprime de Santé l'enregistrement
 qu'elle vient d'écrire, et seulement celui-là : Santé ne permet pas à une app
@@ -206,7 +206,8 @@ environ) est transmise à **Apple WeatherKit**, qui
 renvoie les conditions locales (voir la
 [politique de confidentialité d'Apple](https://www.apple.com/legal/privacy/)).
 
-Le parcours d'une sortie faite avec l'**Apple Watch** est enregistré **dans
+Le parcours d'une sortie faite avec l'**Apple Watch** ou avec
+l'**iPhone** est enregistré **dans
 l'app Santé**, avec la séance, comme le fait l'app Forme d'Apple : c'est ce qui
 permet de le revoir sur une carte dans Foulée, dans Forme ou dans toute app à
 laquelle tu donnes accès à Santé. Il reste sur tes appareils, dans Santé, que
@@ -219,8 +220,9 @@ même façon, dans un fichier de l'app sur l'iPhone, ce que la sortie a mesuré
 jusque-là (heure de début, sport, durée, distance, dénivelé, pas, pauses et
 parcours, et ton poids lu au départ pour estimer les calories), pour le retrouver si l'app s'arrête en cours de route. Ce fichier est
 effacé quand la sortie est enregistrée dans Santé, annulée ou abandonnée ; si
-Santé refuse la sortie, elle y attend jusqu'à ce que Santé l'ait. Le parcours
-tracé par l'iPhone n'est pas conservé après la sortie.
+Santé refuse la sortie, elle y attend, avec son parcours, jusqu'à ce que Santé
+l'ait. Si tu refuses à Foulée d'écrire les parcours dans Santé, la sortie y est
+enregistrée sans carte, et son parcours n'est conservé nulle part.
 
 ## Mouvement et forme
 

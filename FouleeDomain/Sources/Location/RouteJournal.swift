@@ -1,9 +1,8 @@
 import Foundation
 
 /// An outing's fixes, written to a file as they come (#1015, #1572), so an
-/// outing picked up after a crash keeps the route covered before it. The
-/// watch keeps whole locations, which Santé wants; the iPhone keeps the
-/// coordinates its map draws.
+/// outing picked up after a crash keeps the route covered before it. Both
+/// devices keep whole locations, which Santé wants (`LocationFix`).
 ///
 /// One file per outing in the app's own container: nothing leaves the
 /// device, no other process reads it. One fix per line, appended. Cleared
@@ -15,7 +14,7 @@ nonisolated public struct RouteJournal<Fix: Codable & Sendable>: Sendable {
         self.directory = directory
     }
 
-    private func file(of outing: UUID) -> URL {
+    func file(of outing: UUID) -> URL {
         directory.appending(path: "\(outing.uuidString).jsonl")
     }
 
@@ -59,7 +58,11 @@ nonisolated public struct RouteJournal<Fix: Codable & Sendable>: Sendable {
     /// The fixes kept for `outing`, oldest first; none without a file. A
     /// line cut short by the crash is skipped.
     public func fixes(of outing: UUID) -> [Fix] {
-        guard let data = try? Data(contentsOf: file(of: outing)) else { return [] }
+        Self.fixes(in: file(of: outing))
+    }
+
+    static func fixes(in file: URL) -> [Fix] {
+        guard let data = try? Data(contentsOf: file) else { return [] }
         let decoder = JSONDecoder()
         return data.split(separator: 0x0A).compactMap { try? decoder.decode(Fix.self, from: Data($0)) }
     }

@@ -38,7 +38,7 @@ struct ActiveSessionStoreWatchTests {
                     currentLocation: { nil },
                     routeUpdates: {
                         AsyncStream { continuation in
-                            for fix in fixes { continuation.yield(fix) }
+                            for fix in fixes { continuation.yield(LocationFix(fix)) }
                             continuation.finish()
                         }
                     }

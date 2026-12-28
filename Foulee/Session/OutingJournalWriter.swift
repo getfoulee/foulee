@@ -18,7 +18,7 @@ final class OutingJournalWriter {
     /// The outing this process is writing; `nil` between outings.
     private var underway: OutingJournal.Underway?
     /// The fixes since the last write.
-    private var fixes: [Coordinate] = []
+    private var fixes: [LocationFix] = []
 
     /// A fresh outing starts: the one a kill left on disk, if any, is kept
     /// as a finished outing first.
@@ -41,7 +41,7 @@ final class OutingJournalWriter {
         journal.forgetUnsaved(startedAt: kept.session.startedAt)
         underway = kept
         fixes = []
-        return (kept.session, journal.route(of: kept.id))
+        return (kept.session, journal.route(of: kept.id).map(\.coordinate))
     }
 
     /// Writes `session` now: at a pause, a resume, and once taken back.
@@ -63,14 +63,22 @@ final class OutingJournalWriter {
     }
 
     /// A fix of the outing under way, written with the next write.
-    func fix(_ coordinate: Coordinate) {
+    func fix(_ fix: LocationFix) {
         guard underway != nil else { return }
-        fixes.append(coordinate)
+        fixes.append(fix)
     }
 
-    /// « Arrêter »: the finished outing waits on disk until Santé has it.
+    /// « Arrêter »: the finished outing waits on disk until Santé has it,
+    /// with its route up to the last fix.
     func ended(_ record: SessionRecord) {
-        journal?.keepUnsaved(record)
+        if let underway { journal?.keepRoute(fixes, of: underway.id) }
+        fixes = []
+        journal?.keepUnsaved(record, routeOf: underway?.id)
+    }
+
+    /// The route Santé is given with `record`.
+    func route(of record: SessionRecord) async -> [LocationFix] {
+        await journal?.unsavedRoute(startedAt: record.startedAt) ?? []
     }
 
     /// Santé has `record`: nothing of it stays on disk.
@@ -110,7 +118,7 @@ final class OutingJournalWriter {
     private func endLeftOuting() {
         guard underway == nil, let journal, let left = journal.underway() else { return }
         let isKept = journal.unsaved().contains { left.continues(startedAt: $0.startedAt) }
-        if !isKept, let ended = left.ended { journal.keepUnsaved(ended) }
+        if !isKept, let ended = left.ended { journal.keepUnsaved(ended, routeOf: left.id) }
         journal.forgetUnderway()
     }
 }

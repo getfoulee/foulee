@@ -23,8 +23,10 @@ nonisolated enum LiveHealthStore {
         HKSeriesType.workoutRoute()
     ])
 
-    /// Workouts and water, written.
-    static let writeTypes: Set<HKSampleType> = [HKWorkoutType.workoutType(), HKQuantityType(.dietaryWater)]
+    /// Workouts with their route (#1046) and water, written.
+    static let writeTypes: Set<HKSampleType> = [
+        HKWorkoutType.workoutType(), HKSeriesType.workoutRoute(), HKQuantityType(.dietaryWater)
+    ]
 }
 
 /// HealthKit quantity type and unit for a `MetricID` — or for water

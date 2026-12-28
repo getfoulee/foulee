@@ -51,7 +51,7 @@ private func inProcess(_ launch: Launch, _ body: (SessionOwner) async throws -> 
         }
         $0.pedometer = pedometer
         $0.healthWorkouts.recentWorkouts = { _ in [] }
-        $0.healthWorkouts.saveWorkout = { record in
+        $0.healthWorkouts.saveWorkout = { record, _ in
             launch.saved.set(launch.saved.value + [record])
             if launch.refusesSaves.value { throw Launch.Refused() }
         }

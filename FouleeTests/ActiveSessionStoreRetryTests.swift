@@ -22,7 +22,7 @@ struct ActiveSessionStoreRetryTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { outing in
+            $0.healthWorkouts.saveWorkout = { outing, _ in
                 attempts.set(attempts.value + [outing])
                 if refuses.value { throw Refused() }
             }
@@ -53,7 +53,7 @@ struct ActiveSessionStoreRetryTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in
+            $0.healthWorkouts.saveWorkout = { _, _ in
                 attempts.set(attempts.value + 1)
                 throw Refused()
             }
@@ -92,7 +92,7 @@ struct ActiveSessionStoreRetryTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = clock
-            $0.healthWorkouts.saveWorkout = { outing in
+            $0.healthWorkouts.saveWorkout = { outing, _ in
                 // The first write answers after its deadline, not never.
                 if written.value.isEmpty { for await _ in late { break } }
                 written.set(written.value + [outing])
@@ -131,7 +131,7 @@ struct ActiveSessionStoreRetryTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in
+            $0.healthWorkouts.saveWorkout = { _, _ in
                 attempts.set(attempts.value + 1)
                 throw Refused()
             }
@@ -158,7 +158,7 @@ struct ActiveSessionStoreRetryTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in attempts.set(attempts.value + 1) }
+            $0.healthWorkouts.saveWorkout = { _, _ in attempts.set(attempts.value + 1) }
             $0.healthWorkouts.recentWorkouts = { _ in [] }
         } operation: {
             let store = ActiveSessionStore()

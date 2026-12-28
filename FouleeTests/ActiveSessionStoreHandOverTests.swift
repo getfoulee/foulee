@@ -20,7 +20,7 @@ struct ActiveSessionStoreHandOverTests {
             start: { _, _ in },
             pause: {},
             resume: {},
-            finish: { outing in
+            finish: { outing, _ in
                 finished.set(finished.value + [outing])
                 return true
             },
@@ -87,7 +87,7 @@ struct ActiveSessionStoreHandOverTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in throw Refused() }
+            $0.healthWorkouts.saveWorkout = { _, _ in throw Refused() }
         } operation: {
             let store = ActiveSessionStore()
             store.start()
@@ -108,7 +108,7 @@ struct ActiveSessionStoreHandOverTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in
+            $0.healthWorkouts.saveWorkout = { _, _ in
                 ask.yield()
                 for await _ in answers { break }
                 throw Refused()
@@ -139,7 +139,7 @@ struct ActiveSessionStoreHandOverTests {
             $0.date = .constant(frozen)
             $0.pedometer = .testValue
             $0.continuousClock = TestClock()
-            $0.healthWorkouts.saveWorkout = { _ in saved.set(saved.value + 1) }
+            $0.healthWorkouts.saveWorkout = { _, _ in saved.set(saved.value + 1) }
             $0.phoneWorkoutSession = session(finishing: finished)
         } operation: {
             let store = ActiveSessionStore()

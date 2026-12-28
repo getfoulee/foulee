@@ -1,4 +1,5 @@
 import CoreLocation
+import FouleeDomain
 import Foundation
 import FouleeHealth
 import Testing

@@ -58,13 +58,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée saves your outings as workouts in Health, along with the water you drink."
+            "value" : "Foulée saves your outings as workouts in Health, with their route, along with the water you drink."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée enregistre tes sorties comme séances dans Santé, ainsi que l'eau que tu bois."
+            "value" : "Foulée enregistre tes sorties comme séances dans Santé, avec leur parcours, ainsi que l'eau que tu bois."
           }
         }
       }

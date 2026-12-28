@@ -22,7 +22,7 @@ struct ActiveSessionStoreSessionTests {
             start: { activity, _ in started.set(started.value + [activity.rawValue]) },
             pause: {},
             resume: {},
-            finish: { outing in
+            finish: { outing, _ in
                 finished.set(outing)
                 return saves
             },
@@ -32,7 +32,7 @@ struct ActiveSessionStoreSessionTests {
 
     private func healthWorkouts(saved: LockedRef<SessionRecord?>) -> HealthWorkoutsClient {
         var client = HealthWorkoutsClient.testValue
-        client.saveWorkout = { saved.set($0) }
+        client.saveWorkout = { outing, _ in saved.set(outing) }
         return client
     }
 
@@ -147,7 +147,7 @@ struct ActiveSessionStoreSessionTests {
                 currentLocation: { nil },
                 routeUpdates: {
                     AsyncStream { continuation in
-                        fixes.forEach { continuation.yield($0) }
+                        fixes.forEach { continuation.yield(LocationFix($0)) }
                         continuation.finish()
                     }
                 },
