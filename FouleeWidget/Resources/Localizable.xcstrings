@@ -349,6 +349,16 @@
         }
       }
     },
+    "En pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
     "Encore %lld min d'activité" : {
       "localizations" : {
         "en" : {
@@ -985,6 +995,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treadmill"
+          }
+        }
+      }
+    },
+    "Tes jours d'affilée t'attendent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak is waiting for you."
           }
         }
       }

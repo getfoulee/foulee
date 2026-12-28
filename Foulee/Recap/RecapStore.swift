@@ -102,8 +102,12 @@ final class RecapStore {
     /// that pages (issue #444), and at least `StreakCalculator.historyWindowDays`
     /// so its record is the home's (issue #445); the home's card only needs the
     /// periods in progress, and reads no further.
-    func load(goalMinutes: Int, activeDays: Set<Weekday>, waterGoalML: Int? = nil, withHistory: Bool = false) async {
-        lastRequest = Request(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: withHistory)
+    func load(
+        goalMinutes: Int, activeDays: Set<Weekday>, pauses: [StreakPause] = [], waterGoalML: Int? = nil, withHistory: Bool = false
+    ) async {
+        lastRequest = Request(
+            goalMinutes: goalMinutes, activeDays: activeDays, pauses: pauses, waterGoalML: waterGoalML, withHistory: withHistory
+        )
         generation += 1
         let read = generation
         isLoading = true
@@ -127,21 +131,16 @@ final class RecapStore {
             }
             let series = await waterSeries
             let historyStart = await readsFrom
-            let streak = withHistory
-                ? await Self.streak(
-                    history: inputs.minutes, goalMinutes: goalMinutes, activeDays: activeDays, today: now, readsFrom: historyStart
-                )
-                : nil
-            guard read == generation else { return }
-            keep(
-                Source(
-                    inputs: inputs,
-                    water: waterGoalML.flatMap { goal in series.map { ($0, goal) } },
-                    goalMinutes: goalMinutes,
-                    activeDays: activeDays
-                ),
-                periods: periods
+            let source = Source(
+                inputs: inputs,
+                water: waterGoalML.flatMap { goal in series.map { ($0, goal) } },
+                goalMinutes: goalMinutes,
+                activeDays: activeDays,
+                pauses: pauses
             )
+            let streak = withHistory ? await Self.streak(source, today: now, readsFrom: historyStart) : nil
+            guard read == generation else { return }
+            keep(source, periods: periods)
             self.streak = streak
             lastError = nil
         } catch {
@@ -181,9 +180,16 @@ final class RecapStore {
     /// walks every day since the history begins.
     @concurrent
     nonisolated private static func streak(
-        history: [DailyMinutes], goalMinutes: Int, activeDays: Set<Weekday>, today: Date, readsFrom: Date?
+        _ source: Source, today: Date, readsFrom: Date?
     ) async -> StreakSummary {
-        StreakSummary.make(history: history, goalMinutes: goalMinutes, activeDays: activeDays, today: today, readsFrom: readsFrom)
+        StreakSummary.make(
+            history: source.inputs.minutes,
+            goalMinutes: source.goalMinutes,
+            activeDays: source.activeDays,
+            paused: source.pausedDays(today: today),
+            today: today,
+            readsFrom: readsFrom
+        )
     }
 
     /// Opens on what `other` already read when this store has read nothing
@@ -227,7 +233,8 @@ final class RecapStore {
                 period: period,
                 from: source.inputs,
                 goalMinutes: source.goalMinutes,
-                activeDays: source.activeDays
+                activeDays: source.activeDays,
+                paused: source.pausedDays(today: date.now)
             ),
             outings: outings,
             headlines: Self.headlines(of: outings.flatMap(\.workouts)),
@@ -311,6 +318,7 @@ final class RecapStore {
         await load(
             goalMinutes: request.goalMinutes,
             activeDays: request.activeDays,
+            pauses: request.pauses,
             waterGoalML: request.waterGoalML,
             withHistory: request.withHistory
         )
@@ -319,15 +327,22 @@ final class RecapStore {
     private struct Request {
         var goalMinutes: Int
         var activeDays: Set<Weekday>
+        var pauses: [StreakPause]
         var waterGoalML: Int?
         var withHistory: Bool
     }
 
-    private struct Source {
+    nonisolated private struct Source {
         var inputs: Recap.Inputs
         var water: (series: [MetricPoint], goalML: Int)?
         var goalMinutes: Int
         var activeDays: Set<Weekday>
+        var pauses: [StreakPause]
+
+        /// The days paused (#753), as the minutes read leave the pauses.
+        func pausedDays(today: Date) -> Set<Date> {
+            pauses.settled(history: inputs.minutes, goalMinutes: goalMinutes, today: today).days()
+        }
     }
 
     private static func readWater(from healthWater: HealthWaterClient, daysBack: Int, isEnabled: Bool) async -> [MetricPoint]? {
@@ -374,7 +389,9 @@ extension RecapStore {
     /// `HistoryPatch.days` are laid over what is held, and nothing is worked
     /// out again when that changes nothing. A store that holds nothing yet,
     /// or that is owed a whole read, reads everything.
-    func refreshHome(minutes: [DailyMinutes], everything: Bool, goalMinutes: Int, activeDays: Set<Weekday>) async {
+    func refreshHome(
+        minutes: [DailyMinutes], everything: Bool, goalMinutes: Int, activeDays: Set<Weekday>, pauses: [StreakPause] = []
+    ) async {
         generation += 1
         let read = generation
         owesWholeRead = owesWholeRead || everything
@@ -387,6 +404,7 @@ extension RecapStore {
                 let recent = try await readWorkouts(HistoryPatch.days)
                 inputs = held.inputs.patched(minutes: minutes, recentWorkouts: recent, at: now, calendar: .current)
                 let isSame = inputs == held.inputs && held.goalMinutes == goalMinutes && held.activeDays == activeDays
+                    && held.pauses == pauses
                 guard !isSame else { return }
             } else {
                 let daysBack = Self.daysBack(covering: periods, from: now)
@@ -398,7 +416,10 @@ extension RecapStore {
             }
             guard read == generation else { return }
             if isWhole { owesWholeRead = false }
-            keep(Source(inputs: inputs, water: nil, goalMinutes: goalMinutes, activeDays: activeDays), periods: periods)
+            keep(
+                Source(inputs: inputs, water: nil, goalMinutes: goalMinutes, activeDays: activeDays, pauses: pauses),
+                periods: periods
+            )
             lastError = nil
         } catch {
             guard read == generation else { return }
@@ -418,10 +439,12 @@ extension RecapStore {
 
     /// The home's periods measured against new goals or active days, from
     /// what is held: nothing is read.
-    func measureHome(goalMinutes: Int, activeDays: Set<Weekday>) {
-        guard var held = source, held.goalMinutes != goalMinutes || held.activeDays != activeDays else { return }
+    func measureHome(goalMinutes: Int, activeDays: Set<Weekday>, pauses: [StreakPause]) {
+        guard var held = source,
+              held.goalMinutes != goalMinutes || held.activeDays != activeDays || held.pauses != pauses else { return }
         held.goalMinutes = goalMinutes
         held.activeDays = activeDays
+        held.pauses = pauses
         let now = date.now
         keep(held, periods: RecapPeriod.Kind.allCases.map { RecapPeriod.current($0, at: now) })
     }

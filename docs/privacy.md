@@ -72,7 +72,7 @@ La **copie des widgets** est ce que l'app range dans son groupe d'apps, sur
 ton iPhone, pour que ses widgets l'affichent même écran verrouillé : les
 chiffres du jour (pas, minutes, distance, calories actives, eau) et l'heure
 de leur relevé, tes jours
-d'affilée, tes objectifs et tes réglages d'hydratation, ton choix marche /
+d'affilée et les dates de ta pause en cours, tes objectifs et tes réglages d'hydratation, ton choix marche /
 course, ton créneau de sortie, le sport que « Démarrer » lance et la dernière
 météo affichée (température et ciel, avec son heure, sans ta position). Elle ne quitte pas
 ton iPhone ; supprimer Foulée l'efface.
@@ -304,7 +304,8 @@ compte iCloud les reçoivent.
 
 **Ce qui passe par iCloud** :
 
-- tes **réglages** : jours actifs, créneau, objectifs de pas et de
+- tes **réglages** : jours actifs, dates de tes pauses (jamais leur raison,
+  que Foulée ne demande pas), créneau, objectifs de pas et de
   minutes, choix marche / course, sports favoris, thème, notifications
   (rappels, bilan, séance), hydratation (activée ou non, objectif, taille d'un
   verre, rappels et leurs horaires), « Parcours partagé », la pause automatique

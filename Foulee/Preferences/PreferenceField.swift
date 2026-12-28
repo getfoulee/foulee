@@ -113,6 +113,29 @@ nonisolated extension PreferenceStorage where Value == Set<Weekday> {
     }
 }
 
+nonisolated extension PreferenceStorage where Value == [StreakPause] {
+    /// The pauses, one text each. One this build cannot read is skipped, and
+    /// another iPhone sends no more than a year can hold.
+    static var pauses: Self {
+        Self(
+            decode: { $0.stringArray(forKey: $1)?.compactMap(StreakPause.init(text:)) },
+            encode: { $0.map(\.text) },
+            accepted: { ($0 as? [String])?.suffix(400).compactMap(StreakPause.init(text:)).map(\.text) }
+        )
+    }
+}
+
+nonisolated extension PreferenceStorage where Value == CalendarDay? {
+    /// A day, or an empty text for none: iCloud always holds a value.
+    static var day: Self {
+        Self(
+            decode: { $0.string(forKey: $1).map(CalendarDay.init(text:)) },
+            encode: { $0?.text ?? "" },
+            accepted: { ($0 as? String).flatMap { $0.isEmpty ? $0 : CalendarDay(text: $0)?.text } }
+        )
+    }
+}
+
 nonisolated extension PreferenceStorage where Value: RawRepresentable, Value.RawValue == String {
     /// One of a list of choices, as its name. A name this build does not
     /// know is ignored.

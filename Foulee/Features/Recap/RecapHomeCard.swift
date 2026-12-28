@@ -12,6 +12,8 @@ struct RecapHomeCard: View {
     /// The week in progress as the home's pass read it, `nil` before it has.
     let week: Recap?
     let activeDays: Set<Weekday>
+    /// The pauses of the streak (#753).
+    var pauses: [StreakPause] = []
     /// Where the Bilan zooms from (#918).
     var zoom: Namespace.ID?
     var onOpen: () -> Void
@@ -30,7 +32,7 @@ struct RecapHomeCard: View {
     }
 
     private var strip: WeekStrip? {
-        week.map { WeekStrip(recap: $0, activeDays: activeDays, now: date.now) }
+        week.map { WeekStrip(recap: $0, activeDays: activeDays, paused: pauses.days(), now: date.now) }
     }
 
     private var weekPreview: some View {

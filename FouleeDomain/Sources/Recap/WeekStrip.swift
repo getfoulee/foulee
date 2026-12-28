@@ -44,8 +44,9 @@ nonisolated public struct WeekStrip: Equatable, Sendable {
     ///   - recap: the week so far, as the Bilan reads it.
     ///   - activeDays: the days the user moves on, for the days still to
     ///     come; empty means every day, as in `Recap`.
+    ///   - paused: the days of a pause (#753), out of the count to come.
     ///   - now: what « today » is.
-    public init(recap: Recap, activeDays: Set<Weekday>, now: Date, calendar: Calendar = .iso8601Monday) {
+    public init(recap: Recap, activeDays: Set<Weekday>, paused: Set<Date> = [], now: Date, calendar: Calendar = .iso8601Monday) {
         let weekdays = activeDays.isEmpty ? Set(1...7) : activeDays.calendarWeekdays
         let lived = recap.days.map { day in
             let isToday = calendar.isDate(day.date, inSameDayAs: now)
@@ -63,6 +64,6 @@ nonisolated public struct WeekStrip: Equatable, Sendable {
         days = lived + toCome.map { Day(date: $0, state: .upcoming, isToday: false) }
         keptDays = lived.filter { $0.state == .kept }.count
         plannedDays = recap.days.filter(\.isPlanned).count
-            + toCome.filter { weekdays.contains(calendar.component(.weekday, from: $0)) }.count
+            + toCome.filter { weekdays.contains(calendar.component(.weekday, from: $0)) && !paused.contains($0) }.count
     }
 }

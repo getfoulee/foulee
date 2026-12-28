@@ -105,4 +105,11 @@ nonisolated public enum FouleeIcon {
     public static let watchFace = "watch.analog"
     public static let water = WaterGlyph.glass
     public static let waterOutline = WaterGlyph.smallGlass
+
+    /// The streak's glyph: a flame, hollow on an evening it is in danger (not
+    /// lit for today yet), the pause's while one freezes it (#753).
+    public static func streak(_ entry: StreakEntry) -> String {
+        if entry.isPaused { return pause }
+        return entry.isAtRisk ? flameOutline : flame
+    }
 }

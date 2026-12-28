@@ -47,8 +47,7 @@ struct StreakComplicationView: View {
         .accessibilityLabel(entry.spokenText)
     }
 
-    /// Hollow on an evening the streak is in danger: not lit for today yet.
-    private var flame: String { entry.isAtRisk ? FouleeIcon.flameOutline : FouleeIcon.flame }
+    private var flame: String { FouleeIcon.streak(entry) }
 
     /// Fixed sizes: three lines fill the disc, which has no room to grow.
     private var circularView: some View {
@@ -76,11 +75,16 @@ struct StreakComplicationView: View {
                     .scaledNumericFont(size: 18)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                (entry.isAtRisk ? Text("À sauver ce soir") : Text("d'affilée · Foulée"))
+                Text(caption)
                     .font(FouleeFont.caption2)
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var caption: LocalizedStringResource {
+        if entry.isPaused { return "En pause" }
+        return entry.isAtRisk ? "À sauver ce soir" : "d'affilée · Foulée"
     }
 
     private var inlineView: some View {

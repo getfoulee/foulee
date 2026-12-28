@@ -38,6 +38,7 @@ struct RecapScreen: View {
     @State private var pendingOuting: DateInterval?
     /// This opening's own read of Santé is in, beyond what was kept.
     @State private var hasRead = false
+    @Environment(UserPreferences.self) private var preferences
     /// A sheet presented from a sheet doesn't inherit the theme.
     @Environment(\.colorScheme) private var colorScheme
     /// A page slides in from the side it was swiped to, or fades in place
@@ -47,7 +48,9 @@ struct RecapScreen: View {
     @Dependency(\.date) private var date
 
     private func reload() async {
-        await store.load(goalMinutes: goalMinutes, activeDays: activeDays, waterGoalML: waterGoalML, withHistory: true)
+        await store.load(
+            goalMinutes: goalMinutes, activeDays: activeDays, pauses: preferences.streakPauses, waterGoalML: waterGoalML, withHistory: true
+        )
     }
 
     /// The period on screen.
@@ -57,6 +60,10 @@ struct RecapScreen: View {
 
     private var content: RecapPeriodContent? {
         store.content(for: period)
+    }
+
+    private var isGoalMetToday: Bool {
+        store.recaps[.week]?.days.last.map { $0.minutes >= goalMinutes } ?? false
     }
 
     /// The illustration behind the streak (#1416): the sport of the period's
@@ -113,6 +120,7 @@ struct RecapScreen: View {
                         // A read that failed leaves no outline waiting for it.
                         if let streak = store.streak {
                             RecapStreakBanner(streak: streak, sport: bannerSport, isYearShown: $isYearShown)
+                            StreakPauseRow(preferences: preferences, isGoalMet: isGoalMetToday)
                             // The year doesn't page with the period: it stays put.
                             if isYearShown {
                                 RecapYear(streak: streak)
@@ -197,6 +205,8 @@ struct RecapScreen: View {
         }
         .onChange(of: content?.outings, initial: true) { openPendingOuting() }
         .onChange(of: hasRead) { openPendingOuting() }
+        // A pause taken or ended counts at once (#753).
+        .onChange(of: preferences.streakPauses) { Task { await reload() } }
         .presentationBackground { Wallpaper() }
         .sensoryFeedback(.selection, trigger: period)
         .task {

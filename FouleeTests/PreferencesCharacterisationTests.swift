@@ -27,6 +27,8 @@ struct PreferencesCharacterisationTests {
 
         let expected: [String: Stored] = [
             "preferences.activeDays": .integer(0b110_0101),
+            "preferences.streakPauses": .strings(["2026-12-28/2026-12-30"]),
+            "preferences.streakGapAnswered": .string("2026-12-27"),
             "preferences.walkWindowStart": .integer(435),
             "preferences.walkWindowEnd": .integer(500),
             "preferences.timeSlotEnabled": .boolean(true),
@@ -177,6 +179,8 @@ struct PreferencesCharacterisationTests {
     func syncedKeys() {
         let expected: Set<String> = [
             "preferences.activeDays",
+            "preferences.streakPauses",
+            "preferences.streakGapAnswered",
             "preferences.walkWindowStart",
             "preferences.walkWindowEnd",
             "preferences.timeSlotEnabled",
@@ -302,6 +306,8 @@ extension PreferencesCharacterisationTests {
         preferences.favoriteSports = [.walking, .running]
         preferences.recapNotificationsEnabled = false
         preferences.sessionNotificationsEnabled = false
+        preferences.streakPauses = ["2026-12-28/2026-12-30"].compactMap(StreakPause.init(text:))
+        preferences.streakGapAnswered = CalendarDay(text: "2026-12-27")
         preferences.pausesRidesAtStops = false
         preferences.announcesKilometres = true
         preferences.recordsDetectionTraces = true

@@ -11,6 +11,10 @@ import Foundation
 nonisolated struct PreferencesSnapshot: Equatable, Sendable {
     var hasCompletedOnboarding = false
     var activeDays = Weekday.workWeek
+    /// The pauses of the streak (#753), the one under way included.
+    var streakPauses: [StreakPause] = []
+    /// The last day « Tu étais en pause ? » was answered « Non » for.
+    var streakGapAnswered: CalendarDay?
     var walkWindowStart = TimeOfDay.middayWindowStart
     var walkWindowEnd = TimeOfDay.middayWindowEnd
     /// Whether the outing has a time slot at all (#929). Turning it off keeps
@@ -70,6 +74,8 @@ nonisolated extension PreferencesSnapshot {
         // What this iPhone has been through, not what its owner chose.
         .field(\.hasCompletedOnboarding, PreferenceKeys.hasCompletedOnboarding, .flag, synced: false),
         .field(\.activeDays, PreferenceKeys.activeDays, .days),
+        .field(\.streakPauses, PreferenceKeys.streakPauses, .pauses),
+        .field(\.streakGapAnswered, PreferenceKeys.streakGapAnswered, .day),
         .field(\.walkWindowStart, PreferenceKeys.walkWindowStart, .time),
         .field(\.walkWindowEnd, PreferenceKeys.walkWindowEnd, .time),
         .field(\.timeSlotEnabled, PreferenceKeys.timeSlotEnabled, .boolean) { $0 },
@@ -191,6 +197,8 @@ nonisolated extension PreferencesSnapshot {
 /// Every key the settings are stored under.
 nonisolated enum PreferenceKeys {
     static let activeDays = "preferences.activeDays"
+    static let streakPauses = "preferences.streakPauses"
+    static let streakGapAnswered = "preferences.streakGapAnswered"
     static let walkWindowStart = "preferences.walkWindowStart"
     static let walkWindowEnd = "preferences.walkWindowEnd"
     static let timeSlotEnabled = "preferences.timeSlotEnabled"

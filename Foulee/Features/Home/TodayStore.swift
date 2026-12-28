@@ -127,7 +127,7 @@ final class TodayStore {
         let changed = hasChanged(preferences: preferences)
         let windowMoved = new.slotStart != inputs.slotStart
         inputs = new
-        if changed { recap.measureHome(goalMinutes: inputs.minutesGoal, activeDays: inputs.activeDays) }
+        if changed { recap.measureHome(goalMinutes: inputs.minutesGoal, activeDays: inputs.activeDays, pauses: inputs.pauses) }
         // Re-derive from the cached history (see `TodaySnapshotBuilder.rederived`).
         // Not over the last known day (#910): no history is read behind it
         // yet, and its streak would be recomputed from nothing. That day is
@@ -291,7 +291,9 @@ final class TodayStore {
         // The week and the last outing, from the history just read; without
         // one, they stay as they were.
         guard isHistoryKnown else { return }
-        await recap.refreshHome(minutes: history, everything: readsEverything, goalMinutes: minutesGoal, activeDays: activeDays)
+        await recap.refreshHome(
+            minutes: history, everything: readsEverything, goalMinutes: minutesGoal, activeDays: activeDays, pauses: inputs.pauses
+        )
     }
 
     /// Whether this pass reads the whole history: asked to, on a new day, or
@@ -322,6 +324,8 @@ final class TodayStore {
             stepsGoal: inputs.stepsGoal,
             minutesGoal: inputs.minutesGoal,
             activeDays: inputs.activeDays,
+            pauses: inputs.pauses,
+            gapAnswered: inputs.gapAnswered,
             walkWindowStart: walkWindowStart,
             walkWindowEnd: walkWindowEnd,
             historyStart: historyStart,

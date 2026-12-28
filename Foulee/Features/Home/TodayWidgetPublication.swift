@@ -85,7 +85,8 @@ nonisolated struct TodayWidgetPublication {
             writtenAt: pass.isMetricsKnown ? pass.now : carried?.writtenAt,
             weatherAt: shown.weather.isAvailable ? pass.now : nil,
             walkWindowEndMinutes: shown.walkWindowEnd?.rawMinutes,
-            activeDays: payload.activeDays
+            activeDays: payload.activeDays,
+            pause: payload.pause
         )
         if let carried {
             // Field-by-field commits, mirroring the background path's `if let`.

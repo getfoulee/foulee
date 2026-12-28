@@ -8,6 +8,8 @@ nonisolated struct TodaySnapshotBuilder {
     var stepsGoal: Int
     var minutesGoal: Int
     var activeDays: Set<Weekday>
+    var pauses: [StreakPause] = []
+    var gapAnswered: CalendarDay?
     var walkWindowStart: DateComponents?
     var walkWindowEnd: TimeOfDay?
     /// The first day Santé shares, when only part of the history is (#1055).
@@ -74,6 +76,7 @@ nonisolated struct TodaySnapshotBuilder {
         day.walkWindowEnd = walkWindowEnd
         day.hasWalkedToday = shown.minutes >= minutesGoal
         day.isRestDay = isTodayRestDay
+        day.pauses = pauses
         return day
     }
 
@@ -101,6 +104,7 @@ nonisolated struct TodaySnapshotBuilder {
             // From the active days, which need no read of Santé: a rest day
             // says so at the first frame.
             isRestDay: isTodayRestDay,
+            pauses: pauses,
             isLastKnown: true
         )
     }
@@ -112,7 +116,9 @@ nonisolated struct TodaySnapshotBuilder {
         weather: WeatherSnapshot,
         weekMinutes: [Int]
     ) -> TodaySnapshot {
-        TodaySnapshot(
+        let settled = pauses.settled(history: history, goalMinutes: minutesGoal, today: now)
+        let paused = settled.days()
+        return TodaySnapshot(
             date: date,
             steps: counters.steps,
             stepsGoal: stepsGoal,
@@ -120,29 +126,37 @@ nonisolated struct TodaySnapshotBuilder {
             minutesGoal: minutesGoal,
             distanceKm: counters.distanceKm,
             calories: counters.activeCalories,
-            streak: StreakCalculator.current(history: history, goalMinutes: minutesGoal, activeDays: activeDays, today: now),
+            streak: StreakCalculator.current(
+                history: history, goalMinutes: minutesGoal, activeDays: activeDays, paused: paused, today: now
+            ),
             bestStreak: StreakCalculator.best(
                 history: history,
                 goalMinutes: minutesGoal,
-                activeWeekdays: activeDays.calendarWeekdays
+                activeWeekdays: activeDays.calendarWeekdays,
+                paused: paused
             ),
-            streakLimit: streakLimit(history: history),
+            streakLimit: streakLimit(history: history, paused: paused),
             weather: weather,
             weekMinutes: weekMinutes,
             walkWindowStart: walkWindowStart,
             walkWindowEnd: walkWindowEnd,
             hasWalkedToday: counters.activeMinutes >= minutesGoal,
-            isRestDay: isTodayRestDay
+            isRestDay: isTodayRestDay,
+            pauses: settled,
+            gap: StreakGap.recent(
+                history: history, goalMinutes: minutesGoal, activeDays: activeDays, paused: paused, answered: gapAnswered, today: now
+            )
         )
     }
 
     /// What `historyStart` does to the streak drawn from `history` (#1055).
-    private func streakLimit(history: [DailyMinutes]) -> StreakLimit {
+    private func streakLimit(history: [DailyMinutes], paused: Set<Date>) -> StreakLimit {
         guard historyStart != nil else { return .none }
         let reaches = StreakCalculator.reachesHistoryStart(
             history: history,
             goalMinutes: minutesGoal,
             activeDays: activeDays,
+            paused: paused,
             today: now,
             readsFrom: historyStart
         )

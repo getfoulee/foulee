@@ -66,7 +66,7 @@ last three are described below.
 The **widgets' copy** is what the app puts in its app group, on your iPhone,
 so that its widgets can show it even with the screen locked: the day's figures
 (steps, minutes, distance, active calories, water) and the time they were
-read, your streak, your goals
+read, your streak and the dates of the break under way, your goals
 and your hydration settings, your walk / run choice, your outing window, the
 sport "Démarrer" starts and the last weather shown (temperature and sky,
 with its time, without your location). It does not leave your iPhone; deleting Foulée erases
@@ -286,7 +286,8 @@ them.
 
 **What goes through iCloud**:
 
-- your **settings**: active days, time slot, step and minute goals, walk / run
+- your **settings**: active days, the dates of your breaks (never their
+  reason, which Foulée does not ask for), time slot, step and minute goals, walk / run
   choice, favourite sports, theme, notifications (reminders, summary, session),
   hydration (on or off, goal, glass size, reminders and their hours),
   "Shared route", the ride's automatic pause at stops and the kilometre

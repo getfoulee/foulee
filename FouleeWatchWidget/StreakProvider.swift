@@ -37,11 +37,18 @@ nonisolated struct StreakProvider: TimelineProvider {
 
     private static func entries(now: Date) async -> [StreakEntry] {
         guard let sync = WatchSyncStore.read() else { return [StreakEntry(date: now, streak: 0)] }
-        let entry = StreakEntry(date: now, streak: sync.streak, isAtLeast: sync.streakIsAtLeast)
+        let isGoalMet = sync.goalMetOn == Calendar.current.startOfDay(for: now)
+        let entry = StreakEntry(
+            date: now,
+            streak: sync.streak,
+            isAtLeast: sync.streakIsAtLeast,
+            isPaused: !isGoalMet && sync.pause?.covers(now) == true
+        )
         let start = StreakRisk.start(
             streak: sync.streak,
-            isGoalMet: sync.goalMetOn == Calendar.current.startOfDay(for: now),
+            isGoalMet: isGoalMet,
             activeDays: sync.activeDays,
+            pause: sync.pause,
             now: now
         )
         guard start != nil, await !meetsGoal(sync.minutesGoal) else { return [entry] }

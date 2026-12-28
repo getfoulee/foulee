@@ -741,6 +741,7 @@ secrets the workflows need.
   | Any recorded workout | **séance** | « activité » |
   | A workout outdoors (`descriptor.isOuting`) | **sortie** | « sortie » for a gym, pool or yoga session ([ADR 0030](docs/adr/0030-chaque-ecran-parle-du-sport.md), D2) |
   | Days in a row with the goal met | **N jours d'affilée**, badge « N j » | « série » on its own, « j de série » |
+  | Days off the count, asked for ([ADR 0044](docs/adr/0044-faire-une-pause.md)) | **pause** | « joker », « gel » |
   | A strength set | **série** (strength screens only) | — |
   | The week or month summary | **Bilan** | « récap » |
   | One sport's part of a multi-sport outing | **portion** (EN « segment ») | « frise », « parts » |

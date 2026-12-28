@@ -8,6 +8,9 @@ import Foundation
 /// breaks the streak — only a *missed active day* breaks it. The default of
 /// every weekday keeps the "every single day" behaviour (used by the widgets,
 /// which don't know the user's chosen days).
+///
+/// A day of `paused` (`StreakPause`, #753) whose goal was not reached reads as
+/// a rest day; one whose goal was reached counts all the same.
 nonisolated public enum StreakCalculator {
     /// Months of history every streak surface covers — the months the Bilan
     /// pages through (`RecapPeriod.historyMonths`) and totals (`StreakSummary`).
@@ -30,6 +33,7 @@ nonisolated public enum StreakCalculator {
         history: [DailyMinutes],
         goalMinutes: Int,
         activeWeekdays: Set<Int> = everyDay,
+        paused: Set<Date> = [],
         today: Date,
         calendar: Calendar = .current
     ) -> Int {
@@ -37,8 +41,10 @@ nonisolated public enum StreakCalculator {
         let dayMap = history.minutesByDay(calendar: calendar)
         let startOfToday = calendar.startOfDay(for: today)
 
-        func isActive(_ date: Date) -> Bool { active.contains(calendar.component(.weekday, from: date)) }
         func met(_ date: Date) -> Bool { (dayMap[date] ?? 0) >= goalMinutes }
+        func isActive(_ date: Date) -> Bool {
+            active.contains(calendar.component(.weekday, from: date)) && (met(date) || !paused.contains(date))
+        }
 
         var cursor = startOfToday
         // An active "today" that isn't done yet must not break the streak —
@@ -72,6 +78,7 @@ nonisolated public enum StreakCalculator {
         history: [DailyMinutes],
         goalMinutes: Int,
         activeDays: Set<Weekday>,
+        paused: Set<Date> = [],
         today: Date,
         calendar: Calendar = .current
     ) -> Int {
@@ -79,6 +86,7 @@ nonisolated public enum StreakCalculator {
             history: history,
             goalMinutes: goalMinutes,
             activeWeekdays: activeDays.calendarWeekdays,
+            paused: paused,
             today: today,
             calendar: calendar
         )
@@ -96,6 +104,7 @@ nonisolated public enum StreakCalculator {
         history: [DailyMinutes],
         goalMinutes: Int,
         activeWeekdays: Set<Int> = everyDay,
+        paused: Set<Date> = [],
         calendar: Calendar = .current
     ) -> Int {
         let active = activeWeekdays.isEmpty ? everyDay : activeWeekdays
@@ -109,7 +118,7 @@ nonisolated public enum StreakCalculator {
             if (dayMap[day] ?? 0) >= goalMinutes {
                 current += 1
                 best = max(best, current)
-            } else {
+            } else if !paused.contains(day) {
                 current = 0
             }
         }

@@ -37,10 +37,12 @@ nonisolated struct StreakSnapshotProvider: TimelineProvider {
             streak: streak ?? 0,
             activityMode: snapshot.activityMode,
             isAtLeast: snapshot.streakIsAtLeast,
-            isKnown: streak != nil
+            isKnown: streak != nil,
+            isPaused: !snapshot.isGoalMet && snapshot.pause?.covers(now) == true
         )
         return entry.entries(inDangerFrom: StreakRisk.start(
-            streak: entry.streak, isGoalMet: snapshot.isGoalMet, activeDays: snapshot.activeDays, now: now
+            streak: entry.streak, isGoalMet: snapshot.isGoalMet, activeDays: snapshot.activeDays,
+            pause: snapshot.pause, now: now
         ))
     }
 }
@@ -112,8 +114,7 @@ struct StreakWidgetView: View {
         entry.isKnown ? Text(entry.spokenText) : Text("Série à vérifier, ouvre Foulée")
     }
 
-    /// Hollow on an evening the streak is in danger: not lit for today yet.
-    private var flame: String { entry.isAtRisk ? FouleeIcon.flameOutline : FouleeIcon.flame }
+    private var flame: String { FouleeIcon.streak(entry) }
 
     /// « 12 », or the app's dash for a streak nothing vouches for.
     private var figure: String { entry.isKnown ? entry.figure : unknownFigureText }
@@ -228,6 +229,7 @@ struct StreakWidgetView: View {
     /// Beside the figure on the Lock Screen.
     private var caption: LocalizedStringResource {
         guard entry.isKnown else { return "Ouvre Foulée" }
+        if entry.isPaused { return "En pause" }
         return entry.isAtRisk ? "À sauver ce soir" : "d'affilée · Foulée"
     }
 
@@ -235,12 +237,14 @@ struct StreakWidgetView: View {
     /// show its number, hence two strings.
     private var daysInARow: LocalizedStringResource {
         guard entry.isKnown else { return "Ouvre Foulée" }
+        if entry.isPaused { return "En pause" }
         if entry.isAtRisk { return "À sauver ce soir" }
         return entry.streak == 1 ? "jour d'affilée" : "jours d'affilée"
     }
 
     private var streakCopy: LocalizedStringResource {
         guard entry.isKnown else { return "Ta série se recompte à l'ouverture." }
+        if entry.isPaused { return "Tes jours d'affilée t'attendent." }
         if entry.isAtRisk { return "Bouge un peu ce soir pour garder ta série." }
         return switch entry.streak {
         case 0: "C'est l'occasion de démarrer une suite de jours."
