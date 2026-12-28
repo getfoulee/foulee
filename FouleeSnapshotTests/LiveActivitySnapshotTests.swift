@@ -51,6 +51,17 @@ struct LiveActivitySnapshotTests {
         try Snapshot.check(banner(view), named: "lockscreen-walk", size: Self.lockScreen, look: look)
     }
 
+    /// « Masquer les chiffres », iPhone locked (#717).
+    @Test("Lock Screen, a walk whose figures are hidden")
+    func lockScreenLocked() throws {
+        var hiding = attributes
+        hiding.hidesFiguresWhenLocked = true
+        let view = LockScreenView(state: walk, attributes: hiding).padding(14)
+            .redacted(reason: .privacy)
+            .environment(\.hidesFiguresWhenLocked, true)
+        try Snapshot.check(banner(view), named: "lockscreen-walk-locked", size: Self.lockScreen)
+    }
+
     /// The paused walk with « Reprendre » beside it (#1317) in Soleil (#1421),
     /// as the iPhone's own outing and an Apple Watch's draw it.
     @Test("Lock Screen, a walk with its pause button", arguments: [Snapshot.Look.light, .largeText])

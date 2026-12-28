@@ -173,6 +173,55 @@ struct WidgetSnapshotTests {
         try check(view, "day-done", .systemMedium, look: .light)
     }
 
+    // MARK: - « Masquer les chiffres », iPhone locked (#717)
+
+    /// `view` as a locked iPhone draws it, « Masquer les chiffres » on.
+    private func locked(_ view: some View) -> some View {
+        view.redacted(reason: .privacy).environment(\.hidesFiguresWhenLocked, true)
+    }
+
+    @Test("Statistique, locked", arguments: [WidgetFamily.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    func statLocked(_ family: WidgetFamily) throws {
+        try check(locked(StatWidgetView(entry: statEntry)), "stat-locked", family, look: .light)
+    }
+
+    @Test("Aujourd'hui, locked", arguments: [WidgetFamily.systemSmall, .accessoryCircular, .accessoryRectangular])
+    func todayLocked(_ family: WidgetFamily) throws {
+        try check(locked(TodayProgressView(entry: todayEntry)), "today-locked", family, look: .light)
+    }
+
+    @Test(
+        "Série, locked",
+        arguments: [WidgetFamily.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+    )
+    func streakLocked(_ family: WidgetFamily) throws {
+        try check(locked(StreakWidgetView(entry: StreakEntry(date: day, streak: 12))), "streak-locked", family, look: .light)
+    }
+
+    @Test("Hydratation, locked", arguments: [WidgetFamily.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    func hydrationLocked(_ family: WidgetFamily) throws {
+        let entry = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)
+        try check(locked(HydrationWidgetView(entry: entry)), "hydration-locked", family, look: .light)
+    }
+
+    @Test("Ta journée, locked")
+    func dayLocked() throws {
+        let snapshot = WidgetSnapshot(
+            steps: 4_218, stepsGoal: 6_000, minutes: 14, minutesGoal: 20,
+            distanceKm: 3.1, calories: 180, streak: 12,
+            hydrationEnabled: true,
+            startActivity: .walking,
+            writtenAt: measuredAt
+        )
+        try check(locked(DayWidgetView(entry: DayEntry(date: day, snapshot: snapshot))), "day-locked", .systemMedium, look: .light)
+    }
+
+    /// Locked with the switch off: the figures stay, as before the switch.
+    @Test("Statistique, locked, figures shown")
+    func lockedWithoutTheSwitch() throws {
+        try check(StatWidgetView(entry: statEntry).redacted(reason: .privacy), "stat", .systemSmall, look: .light)
+    }
+
     private var statEntry: StatEntry {
         StatEntry(date: day, metric: .steps, value: 8_240, goal: 10_000, measuredAt: measuredAt)
     }
