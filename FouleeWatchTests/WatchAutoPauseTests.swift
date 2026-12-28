@@ -111,6 +111,56 @@ struct WatchAutoPauseTests {
         #expect(store.isPaused, "a stop still pauses, counted from the first fix")
     }
 
+    /// Ten minutes into a ride, or into a triathlon's bike stage (#1773).
+    @Test(
+        "A ride picked up after a relaunch is not paused before its first fix",
+        arguments: [(SessionActivity.cycling, 0), (.triathlon, 3)]
+    )
+    func recoveredRideWaitsForTheGPS(activity: SessionActivity, activitiesBegun: Int) async {
+        let stub = WorkoutHealthKitStub()
+        let clock = stub.clock
+        let start = clock.now
+        clock.advance(by: 600)
+        stub.recoverable = RecoverableSession(
+            activity: activity, startedAt: start, elapsed: 600, activitiesBegun: activitiesBegun
+        )
+        let store = stub.makeStore()
+        store.pausesRidesAtStops = { true }
+        await store.recover()
+
+        for _ in 0..<40 {
+            store.checkAutoPause(at: clock.now)
+            clock.advance(by: 1)
+        }
+        #expect(!store.isPaused)
+        #expect(stub.pauseCalls == 0)
+
+        store.hear(fix(speed: 6, at: clock.now))
+        clock.advance(by: AutoPauseRule.stopDelay)
+        store.checkAutoPause(at: clock.now)
+        #expect(store.isPaused, "a stop still pauses, counted from the first fix")
+    }
+
+    @Test("A ride paused when the app died stays paused, and riding off resumes it")
+    func recoveredPauseHolds() async {
+        let stub = WorkoutHealthKitStub()
+        let clock = stub.clock
+        let start = clock.now
+        clock.advance(by: 600)
+        stub.recoverable = RecoverableSession(activity: .cycling, startedAt: start, elapsed: 300, isPaused: true)
+        let store = stub.makeStore()
+        store.pausesRidesAtStops = { true }
+        await store.recover()
+
+        store.checkAutoPause(at: clock.now)
+        #expect(store.isPaused)
+        for _ in 0..<2 {
+            clock.advance(by: 2)
+            store.hear(fix(speed: 6, at: clock.now))
+        }
+        #expect(!store.isPaused)
+    }
+
     @Test("With the switch off, a ride never pauses itself")
     func switchOff() async {
         let (stub, store) = await ride(autoPause: false)

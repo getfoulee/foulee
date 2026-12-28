@@ -118,6 +118,9 @@ extension WatchWorkoutStore {
                 enter(.swim, at: now)
             }
         }
+        // The rule counted from the leg's start, or the stage's: the first
+        // tick would pause a ride on the move before its GPS is back (#1773).
+        if !recovered.isPaused { autoPause?.restart() }
         strength.restore(
             startedAt: recovered.startedAt, sets: recovered.segments, plan: routinePlan, saved: savedStrength
         )
