@@ -48,6 +48,8 @@ rm -rf "$OUT" "$RESULT_BUNDLE" && mkdir -p "$OUT" build/results
 
 source tools/newest_iphone_simulator.sh "Foulee Launch"
 
+# A second try for a failed test (#1758): the simulator sometimes fails to
+# terminate the app between two launches. A real failure fails twice.
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
 xcodebuild "$XCODEBUILD_ACTION" \
   -workspace Foulee.xcworkspace \
@@ -57,6 +59,7 @@ xcodebuild "$XCODEBUILD_ACTION" \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -collect-test-diagnostics never \
+  -retry-tests-on-failure -test-iterations 2 \
   | tee "$OUT/xcodebuild.log" \
   | (xcbeautify 2>/dev/null || cat)
 

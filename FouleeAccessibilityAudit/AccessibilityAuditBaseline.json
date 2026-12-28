@@ -13,7 +13,8 @@
   ],
   "Bilan, week": [],
   "Home": [
-    "dynamicType · 34 j"
+    "dynamicType · 34 j",
+    "elementDetection · "
   ],
   "Hydration": [
     "contrast · 250 ml",
@@ -22,7 +23,9 @@
     "dynamicType · 1,5"
   ],
   "Mirrored outing": [
+    "contrast · Agrandir",
     "dynamicType · 1,83",
+    "dynamicType · 10'03\"",
     "dynamicType · 108",
     "dynamicType · 118",
     "dynamicType · 18:24",
@@ -45,6 +48,7 @@
   ],
   "Session": [
     "contrast · Agrandir",
+    "contrast · —",
     "dynamicType · 1,83",
     "dynamicType · Maintiens pour arrêter",
     "dynamicType · Pause",

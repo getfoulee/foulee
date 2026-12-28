@@ -38,9 +38,10 @@ struct BrandSignature: View {
                 .scaledDisplayFont(size: 32)
                 .foregroundStyle(FouleeColor.ink)
                 // Shrinks beside the weather and the settings at the
-                // accessibility sizes rather than pushing them off the row.
+                // accessibility sizes rather than pushing them off the row, far
+                // enough to stay whole: at 0.6 the largest size read « Fou… ».
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.4)
         }
         .accessibilityHidden(true)
     }
