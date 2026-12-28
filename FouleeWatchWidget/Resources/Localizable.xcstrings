@@ -136,6 +136,16 @@
         }
       }
     },
+    "En pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
     "Enregistre un verre d'eau dans Santé." : {
       "localizations" : {
         "en" : {

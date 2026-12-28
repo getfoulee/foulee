@@ -147,6 +147,7 @@ nonisolated struct HealthWakePass {
         if let streak {
             (snapshot.streak, snapshot.streakIsAtLeast) = (streak.days, streak.isAtLeast)
             snapshot.streakDay = today
+            snapshot.pause = streak.pause
         }
         // The same figures read again reload nothing, and are still written for
         // their dates.
@@ -285,6 +286,7 @@ nonisolated private func broadcastStreak(of snapshot: WidgetSnapshot, defaults: 
         lastSport: LastSportPreference.read(from: defaults),
         streakIsAtLeast: snapshot.streakIsAtLeast,
         activeDays: preferences.activeDays,
+        pause: snapshot.pause,
         // The day this pass counted the streak on; `day` is only stamped by
         // the write.
         goalMetOn: snapshot.isGoalMet ? snapshot.streakDay : nil

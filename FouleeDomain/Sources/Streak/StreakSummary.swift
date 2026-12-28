@@ -57,6 +57,7 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
         history: [DailyMinutes],
         goalMinutes: Int,
         activeDays: Set<Weekday>,
+        paused: Set<Date> = [],
         today: Date,
         readsFrom: Date? = nil,
         calendar: Calendar = .iso8601Monday
@@ -68,16 +69,19 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
         )
         let activeWeekdays = activeDays.calendarWeekdays
         let days = calendar.days(from: start, to: calendar.startOfDay(1, daysFrom: today))
-            .map { (weekday: calendar.component(.weekday, from: $0), minutes: byDay[$0] ?? 0) }
-        let active = days.filter { activeWeekdays.contains($0.weekday) }
+            .map { (date: $0, weekday: calendar.component(.weekday, from: $0), minutes: byDay[$0] ?? 0) }
+        // A paused day is a rest day: out of the rates.
+        let active = days.filter {
+            activeWeekdays.contains($0.weekday) && ($0.minutes >= goalMinutes || !paused.contains($0.date))
+        }
         let walks = active.filter { $0.minutes >= goalMinutes }.count
 
         return StreakSummary(
             current: StreakCalculator.current(
-                history: history, goalMinutes: goalMinutes, activeDays: activeDays, today: today, calendar: calendar
+                history: history, goalMinutes: goalMinutes, activeDays: activeDays, paused: paused, today: today, calendar: calendar
             ),
             best: StreakCalculator.best(
-                history: history, goalMinutes: goalMinutes, activeWeekdays: activeWeekdays, calendar: calendar
+                history: history, goalMinutes: goalMinutes, activeWeekdays: activeWeekdays, paused: paused, calendar: calendar
             ),
             walks: walks,
             minutes: days.reduce(0) { $0 + $1.minutes },
@@ -95,6 +99,7 @@ nonisolated public struct StreakSummary: Equatable, Sendable {
                 history: history,
                 goalMinutes: goalMinutes,
                 activeDays: activeDays,
+                paused: paused,
                 today: today,
                 readsFrom: readsFrom
             )

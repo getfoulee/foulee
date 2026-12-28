@@ -35,21 +35,64 @@ struct OutingReminderScheduler {
         calendar: Calendar = .current
     ) -> [OutingReminder] {
         guard preferences.notificationsEnabled else { return [] }
+        // The goal reached today ends a pause under way, not one that starts
+        // tomorrow.
+        let pause = preferences.streakPauses.current(at: now, calendar: calendar)
+            .flatMap { goalReachedToday && $0.covers(now, calendar: calendar) ? nil : $0 }
         guard let slot = preferences.timeSlot else {
-            return eveningReminders(
+            let evenings = eveningReminders(
                 days: preferences.activeDays,
                 at: preferences.eveningReminderTime,
                 goalReachedToday: goalReachedToday,
                 now: now,
                 calendar: calendar
             )
+            return silenced(evenings, during: pause, calendar: calendar)
         }
         let time = reminderTime(forWindowStart: slot.lowerBound)
-        return preferences.activeDays
+        let weekly = preferences.activeDays
             .sorted(by: { $0.rawValue < $1.rawValue })
             .map { day in
                 OutingReminder(weekday: day, time: time)
             }
+        return silenced(weekly, during: pause, calendar: calendar)
+    }
+
+    /// The most requests the reminders ask for around a pause: iOS keeps 64
+    /// for the app, and the water may take 48 of them.
+    nonisolated static let silencedBudget = 12
+
+    /// `reminders` without a word during `pause` (#753): a weekday the pause
+    /// covers is asked for on its dates after it, up to `movedWeeks` of them,
+    /// since iOS has no weekly repeat that starts later. The others keep
+    /// their repeat. The next sync, once the pause is over, makes them weekly.
+    nonisolated static func silenced(
+        _ reminders: [OutingReminder],
+        during pause: StreakPause?,
+        calendar: Calendar = .current
+    ) -> [OutingReminder] {
+        guard let pause else { return reminders }
+        let days = [pause].days(calendar: calendar)
+        let weekdays = Set(days.map { calendar.component(.weekday, from: $0) })
+        func isMoved(_ reminder: OutingReminder) -> Bool {
+            reminder.onlyOn == nil && weekdays.contains(reminder.weekday.calendarWeekday)
+        }
+        let moved = reminders.filter(isMoved).count
+        let weeks = min(max((silencedBudget - (reminders.count - moved)) / max(moved, 1), 1), movedWeeks)
+        let after = pause.lastDay.adding(1).start(in: calendar)
+        return reminders.flatMap { reminder -> [OutingReminder] in
+            if let date = reminder.onlyOn.flatMap(calendar.date(from:)) {
+                return days.contains(calendar.startOfDay(for: date)) ? [] : [reminder]
+            }
+            guard isMoved(reminder) else { return [reminder] }
+            return calendar.days(from: after, to: calendar.startOfDay(7 * weeks, daysFrom: after))
+                .filter { calendar.component(.weekday, from: $0) == reminder.weekday.calendarWeekday }
+                .map { day in
+                    var dated = reminder
+                    dated.onlyOn = calendar.dateComponents([.year, .month, .day], from: day)
+                    return dated
+                }
+        }
     }
 
     /// How many weeks a moved evening reminder is dated for. iOS has no

@@ -106,6 +106,9 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// day (#758); `nil` from a build before it, whose streak is never said
     /// to be in danger.
     public var activeDays: Set<Weekday>?
+    /// The pause under way or about to start (#753), `nil` without one or from
+    /// a build before it. The day's goal reached ends it.
+    public var pause: StreakPause?
 
     /// How long « Ta journée » shows a forecast: « 8° · Pluie » written in the
     /// morning says nothing of the afternoon.
@@ -142,7 +145,8 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         weatherAt: Date? = nil,
         streakDay: Date? = nil,
         walkWindowEndMinutes: Int? = nil,
-        activeDays: Set<Weekday>? = nil
+        activeDays: Set<Weekday>? = nil,
+        pause: StreakPause? = nil
     ) {
         self.steps = steps
         self.stepsGoal = stepsGoal
@@ -170,6 +174,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.streakDay = streakDay
         self.walkWindowEndMinutes = walkWindowEndMinutes
         self.activeDays = activeDays
+        self.pause = pause
     }
 
     /// Whether the day's minutes reach their goal.
@@ -370,6 +375,7 @@ nonisolated public struct WidgetSnapshot: Codable, Equatable, Sendable {
         weatherAt = try? container.decodeIfPresent(Date.self, forKey: .weatherAt)
         streakDay = try? container.decodeIfPresent(Date.self, forKey: .streakDay)
         activeDays = try? container.decodeIfPresent(Set<Weekday>.self, forKey: .activeDays)
+        pause = try? container.decodeIfPresent(StreakPause.self, forKey: .pause)
     }
 }
 

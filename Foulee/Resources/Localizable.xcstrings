@@ -560,6 +560,16 @@
         }
       }
     },
+    "%@, en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, paused"
+          }
+        }
+      }
+    },
     "%lld jours tenus sur %lld" : {
       "localizations" : {
         "en" : {
@@ -840,6 +850,16 @@
         }
       }
     },
+    "3 jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 days"
+          }
+        }
+      }
+    },
     "Abandonner" : {
       "localizations" : {
         "en" : {
@@ -1040,6 +1060,56 @@
         }
       }
     },
+    "En pause aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused today"
+          }
+        }
+      }
+    },
+    "En pause dès demain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused from tomorrow"
+          }
+        }
+      }
+    },
+    "En pause jusqu'au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused until %@"
+          }
+        }
+      }
+    },
+    "En pause jusqu'à ton retour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused until you're back"
+          }
+        }
+      }
+    },
+    "En pause, tes jours d'affilée ne montent pas et ne se cassent pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While paused, your streak neither grows nor breaks."
+          }
+        }
+      }
+    },
     "Encore %@" : {
       "localizations" : {
         "en" : {
@@ -1076,6 +1146,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record outings"
+          }
+        }
+      }
+    },
+    "Faire une pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a break"
           }
         }
       }
@@ -1146,6 +1226,16 @@
         }
       }
     },
+    "Jusqu'à ce que je revienne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until I'm back"
+          }
+        }
+      }
+    },
     "L'icône de Foulée sur ton écran d'accueil. Ta montre garde la première." : {
       "localizations" : {
         "en" : {
@@ -1202,6 +1292,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold to stop"
+          }
+        }
+      }
+    },
+    "Malade, en voyage ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sick or away?"
           }
         }
       }
@@ -1276,6 +1376,16 @@
         }
       }
     },
+    "Non" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
     "Objectif de %@ tenu %lld jours sur %lld" : {
       "localizations" : {
         "en" : {
@@ -1342,6 +1452,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Oui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
           }
         }
       }
@@ -1456,6 +1576,16 @@
         }
       }
     },
+    "Si oui, tu retrouves tes %lld jours d'affilée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If so, you get your %lld days in a row back."
+          }
+        }
+      }
+    },
     "Signal GPS faible" : {
       "localizations" : {
         "en" : {
@@ -1546,6 +1676,26 @@
         }
       }
     },
+    "Tes jours d'affilée t'attendent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak is waiting for you."
+          }
+        }
+      }
+    },
+    "Tes jours d'affilée t'attendent. Ton prochain objectif atteint met fin à la pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your streak is waiting for you. The next goal you reach ends the pause."
+          }
+        }
+      }
+    },
     "Tes séances" : {
       "localizations" : {
         "en" : {
@@ -1572,6 +1722,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detection traces"
+          }
+        }
+      }
+    },
+    "Tu étais en pause ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Were you taking a break?"
+          }
+        }
+      }
+    },
+    "Une semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One week"
           }
         }
       }

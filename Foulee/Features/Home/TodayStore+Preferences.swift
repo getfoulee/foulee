@@ -11,6 +11,10 @@ nonisolated struct TodayInputs: Equatable, Sendable {
     /// Its end: the home counts down to it once the slot has begun.
     var slotEnd: TimeOfDay?
     var activeDays: Set<Weekday>
+    /// The pauses of the streak, and the day the home's question about one
+    /// was last answered for (#753).
+    var pauses: [StreakPause]
+    var gapAnswered: CalendarDay?
     /// The hydration settings and the sports feed no figure of the home: the
     /// watch needs them, to show the same card and to start its own sessions
     /// (issues #223, #743).
@@ -27,6 +31,8 @@ nonisolated struct TodayInputs: Equatable, Sendable {
         slotStart = preferences.timeSlot?.lowerBound
         slotEnd = preferences.timeSlot?.upperBound
         activeDays = preferences.activeDays
+        pauses = preferences.streakPauses
+        gapAnswered = preferences.streakGapAnswered
         hydrationEnabled = preferences.hydrationEnabled
         hydrationGoalML = preferences.hydrationGoalML
         hydrationGlassML = preferences.hydrationGlassML
@@ -56,6 +62,12 @@ extension TodayStore {
     var stepsGoal: Int { inputs.stepsGoal }
     var minutesGoal: Int { inputs.minutesGoal }
     var activeDays: Set<Weekday> { inputs.activeDays }
+    /// The pauses as the history read leaves them, `nil` until one was: see
+    /// `settlesPauses(of:in:)`.
+    var settledPauses: [StreakPause]? {
+        guard isHistoryKnown, let snapshot, !snapshot.isLastKnown else { return nil }
+        return snapshot.pauses
+    }
     var lastSport: LastSport? { inputs.lastSport }
 
     /// The time slot's start as the snapshot and the forecast take it: hour

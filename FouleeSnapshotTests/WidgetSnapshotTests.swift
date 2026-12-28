@@ -104,6 +104,12 @@ struct WidgetSnapshotTests {
         try check(StreakWidgetView(entry: entry), "streak-at-risk", family, look: .light)
     }
 
+    @Test("Série, paused", arguments: [WidgetFamily.accessoryRectangular, .systemSmall, .systemMedium])
+    func streakPaused(_ family: WidgetFamily) throws {
+        let entry = StreakEntry(date: day, streak: 12, isPaused: true)
+        try check(StreakWidgetView(entry: entry), "streak-paused", family, look: .light)
+    }
+
     @Test("Hydratation", arguments: Snapshot.Look.all)
     func hydration(_ look: Snapshot.Look) throws {
         let entry = HydrationEntry(date: day, waterML: 900, goalML: 2_000, enabled: true)

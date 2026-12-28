@@ -18,7 +18,8 @@ nonisolated public enum WatchComplicationKind {
         guard let old else { return [streak, stat, hydration, start] }
         var kinds: [String] = []
         if old.streak != new.streak || old.streakIsAtLeast != new.streakIsAtLeast
-            || old.activeDays != new.activeDays || old.goalMetOn != new.goalMetOn || old.minutesGoal != new.minutesGoal {
+            || old.activeDays != new.activeDays || old.pause != new.pause
+            || old.goalMetOn != new.goalMetOn || old.minutesGoal != new.minutesGoal {
             kinds.append(streak)
         }
         if old.stepsGoal != new.stepsGoal || old.minutesGoal != new.minutesGoal { kinds.append(stat) }

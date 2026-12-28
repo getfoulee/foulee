@@ -16,6 +16,8 @@ struct TodayStreakBadge: View {
     var bestStreak: Int
     /// « 30+ » when Santé hides the days before the streak began (#1055).
     var limit = StreakLimit.none
+    /// Frozen by a pause (#753): the pause's glyph instead of the flame.
+    var isPaused = false
     var onTap: () -> Void
 
     /// Hidden at 0 (#1309): a bare « 0 » beside a flame greeted every new
@@ -29,7 +31,7 @@ struct TodayStreakBadge: View {
     private var badge: some View {
         Button(action: onTap) {
             HStack(spacing: 6) {
-                Image(systemName: FouleeIcon.flame)
+                Image(systemName: isPaused ? FouleeIcon.pause : FouleeIcon.flame)
                     .scaledSystemFont(size: 18, weight: .semibold)
                 // « 34 j », the glossary's badge and the widgets' own text: a
                 // bare number did not say it counts days.
@@ -47,7 +49,7 @@ struct TodayStreakBadge: View {
         // the button's own element for a plain one, and VoiceOver — like the
         // App Store capture querying `buttons` — no longer finds a button.
         .accessibilityLabel("Jours d'affilée")
-        .accessibilityValue(spokenValue)
+        .accessibilityValue(isPaused ? Text("\(Text(spokenValue)), en pause") : Text(spokenValue))
         .accessibilityHint("Ouvre le Bilan du mois")
         // Same handle the old streak card carried: the App Store capture
         // (issue #235) waits on it as the home's sentinel, then taps it.

@@ -9,15 +9,17 @@ nonisolated public enum StreakRisk {
     public static let eveningHour = 18
 
     /// From when on `now`'s day the streak is in danger, or `nil` when it is
-    /// not: no streak, the goal met, a rest day, or active days nobody sent.
+    /// not: no streak, the goal met, a rest day, a pause (#753), or active days
+    /// nobody sent.
     public static func start(
         streak: Int,
         isGoalMet: Bool,
         activeDays: Set<Weekday>?,
+        pause: StreakPause? = nil,
         now: Date,
         calendar: Calendar = .current
     ) -> Date? {
-        guard streak > 0, !isGoalMet, let activeDays,
+        guard streak > 0, !isGoalMet, let activeDays, pause?.covers(now, calendar: calendar) != true,
               StreakCalculator.isActive(now, activeDays: activeDays, calendar: calendar) else { return nil }
         return calendar.date(bySettingHour: eveningHour, minute: 0, second: 0, of: now)
     }
@@ -45,7 +47,8 @@ nonisolated public extension StreakEntry {
             activityMode: entry.activityMode,
             isAtLeast: entry.isAtLeast,
             isKnown: entry.isKnown,
-            isAtRisk: isAtRisk
+            isAtRisk: isAtRisk,
+            isPaused: entry.isPaused
         )
     }
 }

@@ -51,6 +51,9 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
     /// day (#758); `nil` from an iPhone before it, whose streak is never
     /// said to be in danger.
     public var activeDays: Set<Weekday>?
+    /// The pause under way or about to start (#753), `nil` without one or from
+    /// a build before it. The day's goal reached ends it.
+    public var pause: StreakPause?
     /// The start of the last day the iPhone saw the minutes goal met, `nil`
     /// when that is not today: the watch's own Santé may miss some of them.
     public var goalMetOn: Date?
@@ -75,6 +78,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         announcesKilometres: Bool = false,
         streakIsAtLeast: Bool = false,
         activeDays: Set<Weekday>? = nil,
+        pause: StreakPause? = nil,
         goalMetOn: Date? = nil
     ) {
         self.streak = streak
@@ -92,6 +96,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         self.pausesRidesAtStops = pausesRidesAtStops
         self.announcesKilometres = announcesKilometres
         self.activeDays = activeDays
+        self.pause = pause
         self.goalMetOn = goalMetOn
     }
 
@@ -123,6 +128,7 @@ nonisolated public struct WatchSyncPayload: Codable, Equatable, Sendable {
         pausesRidesAtStops = try container.decodeIfPresent(Bool.self, forKey: .pausesRidesAtStops) ?? true
         announcesKilometres = try container.decodeIfPresent(Bool.self, forKey: .announcesKilometres) ?? false
         activeDays = try? container.decodeIfPresent(Set<Weekday>.self, forKey: .activeDays)
+        pause = try? container.decodeIfPresent(StreakPause.self, forKey: .pause)
         goalMetOn = try? container.decodeIfPresent(Date.self, forKey: .goalMetOn)
     }
 }

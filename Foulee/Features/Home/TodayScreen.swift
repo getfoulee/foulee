@@ -107,6 +107,7 @@ struct TodayScreen: View {
                     onUndo: { await hydration.undo($0) }
                 )
             }
+            .settlesPauses(of: store, in: preferences)
             .reminderBell(bell, isFrontmost: router.isHomeFrontmost)
             .onChange(of: sessionStartRouter.pending) { _, _ in queueShortcut() }
             .onChange(of: router.dueStart) { _, _ in startDue() }
@@ -171,22 +172,7 @@ struct TodayScreen: View {
                         onOpenSettings: { router.open(.settings) }
                     )
                     .padding(.top, 8)
-                    // One card at most. A failed fetch outranks the Garmin hint —
-                    // a day can perfectly well hold data *and* a failed fetch, and
-                    // only the banner explains why the numbers may be wrong.
-                    //
-                    // No « Pas encore de données » card any more: it showed every
-                    // morning before the first step, said nothing the zeros below
-                    // did not, and its « Ouvrir Santé » led nowhere useful —
-                    // HealthKit never tells an app its read access was refused, so
-                    // the card could not tell that case from an ordinary empty day.
-                    if store.lastError != nil {
-                        DegradedBanner(state: .healthUnreadable)
-                    } else if store.showsGarminSyncHint {
-                        // An unsynced Garmin Connect is a gap with a real fix, so
-                        // this hint stays.
-                        GarminSyncHintCard()
-                    }
+                    HomeNotice(store: store, preferences: preferences)
                     heroCard(snapshot: snapshot)
                     Rectangle()
                         .fill(FouleeColor.hairline)
@@ -194,7 +180,7 @@ struct TodayScreen: View {
                         .accessibilityHidden(true)
                     // The week, then the outing most often opened again
                     // (#913, #1208), right under the start (#1415).
-                    RecapHomeCard(week: store.week, activeDays: store.activeDays, zoom: cards) {
+                    RecapHomeCard(week: store.week, activeDays: store.activeDays, pauses: snapshot.pauses, zoom: cards) {
                         router.open(.recap(RecapRequest(kind: .week)))
                     }
                     if let last = store.lastOuting {

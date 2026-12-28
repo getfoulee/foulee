@@ -18,7 +18,7 @@ nonisolated func recomputedBackgroundStreak(
     measure: BackgroundStreakMeasure,
     now: Date,
     defaults: UserDefaults
-) async -> (days: Int, isAtLeast: Bool)? {
+) async -> BackgroundStreak? {
     let preferences = PreferencesSnapshot(defaults: defaults)
     let trigger = BackgroundStreakRefresh.Trigger(
         storedDay: measure.storedDay,
@@ -40,20 +40,32 @@ nonisolated func recomputedBackgroundStreak(
     guard let history = await reads.streakHistory() else { return nil }
     BackgroundStreakRefresh.markRecomputed(at: now, defaults: defaults)
     BackgroundStreakRefresh.clearGoalCrossing(defaults: defaults)
+    // Worked out, not stored: the settings are the app's to write.
+    let pauses = preferences.streakPauses.settled(history: history, goalMinutes: preferences.minutesGoal, today: now)
+    let paused = pauses.days()
     let days = StreakCalculator.current(
         history: history,
         goalMinutes: preferences.minutesGoal,
         activeDays: preferences.activeDays,
+        paused: paused,
         today: now
     )
     let isAtLeast = StreakCalculator.reachesHistoryStart(
         history: history,
         goalMinutes: preferences.minutesGoal,
         activeDays: preferences.activeDays,
+        paused: paused,
         today: now,
         readsFrom: await reads.historyStart()
     )
-    return (days, isAtLeast)
+    return BackgroundStreak(days: days, isAtLeast: isAtLeast, pause: pauses.current(at: now))
+}
+
+/// The streak a wake counted, and the pause that freezes it (#753).
+nonisolated struct BackgroundStreak: Sendable {
+    var days: Int
+    var isAtLeast: Bool
+    var pause: StreakPause?
 }
 
 /// What a pass knows of today when it asks whether the streak moved.

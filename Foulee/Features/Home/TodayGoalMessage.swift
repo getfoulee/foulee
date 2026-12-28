@@ -9,12 +9,16 @@ nonisolated enum TodayGoalMessage: Equatable {
     case minutesLeft(Int)
     /// « Jour de repos », and whether the day moved anyway (#1083).
     case restDay(moved: Bool)
+    /// « En pause » (#753).
+    case paused
     /// The goal reached, as `completion` says it, with today's minutes.
     case reached(DayCompletion, minutes: Int)
 
     init(_ snapshot: TodaySnapshot, completion: DayCompletion) {
         if snapshot.hasWalkedToday {
             self = .reached(completion, minutes: snapshot.minutes)
+        } else if snapshot.isPaused {
+            self = .paused
         } else if snapshot.isRestDay {
             self = .restDay(moved: snapshot.movedOnRestDay)
         } else {

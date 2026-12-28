@@ -27,6 +27,10 @@ nonisolated struct TodaySnapshot: Equatable {
     /// True when today isn't one of the user's active days — no walk planned,
     /// so the hero shows a rest state instead of the window countdown.
     var isRestDay: Bool = false
+    /// The pauses of the streak as the history leaves them (#753).
+    var pauses: [StreakPause] = []
+    /// The streak just broke: the home asks whether it was a pause.
+    var gap: StreakGap?
     /// Drawn from what the widgets were last given, before Santé has answered
     /// this launch (#910): the figures of the last pass, the week still to read.
     var isLastKnown = false
@@ -50,6 +54,12 @@ nonisolated struct WeatherSnapshot: Equatable {
 }
 
 nonisolated extension TodaySnapshot {
+    /// The pause under way or about to start.
+    var pause: StreakPause? { pauses.current(at: date) }
+
+    /// Today is a paused day, its goal not reached.
+    var isPaused: Bool { !hasWalkedToday && pause?.covers(date) == true }
+
     /// The window in minutes after midnight, for « Ta journée » (#1216).
     var walkWindowMinutes: Int? {
         walkWindowStart.flatMap { start in start.hour.map { $0 * 60 + (start.minute ?? 0) } }

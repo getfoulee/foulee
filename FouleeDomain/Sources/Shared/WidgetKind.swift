@@ -49,8 +49,9 @@ nonisolated public enum WidgetKind {
             // « Ta journée » draws the streak beside its rings.
             kinds += [streak, day]
         }
-        if stored.isGoalMet != snapshot.isGoalMet {
-            // The goal met takes « à sauver » off the streak (#758).
+        if stored.isGoalMet != snapshot.isGoalMet || stored.pause != snapshot.pause {
+            // The goal met takes « à sauver » off the streak (#758), and ends
+            // a pause (#753).
             kinds.append(streak)
         }
         if stored.waterML != snapshot.waterML || stored.waterGoalML != snapshot.waterGoalML {
@@ -76,7 +77,7 @@ nonisolated private extension WidgetSnapshot {
         (steps, stepsGoal, minutes, minutesGoal) = (other.steps, other.stepsGoal, other.minutes, other.minutesGoal)
         (distanceKm, calories) = (other.distanceKm, other.calories)
         (floorSteps, floorMinutes, floorDistanceKm) = (other.floorSteps, other.floorMinutes, other.floorDistanceKm)
-        (streak, streakIsAtLeast, streakDay) = (other.streak, other.streakIsAtLeast, other.streakDay)
+        (streak, streakIsAtLeast, streakDay, pause) = (other.streak, other.streakIsAtLeast, other.streakDay, other.pause)
         (waterML, waterGoalML) = (other.waterML, other.waterGoalML)
     }
 }

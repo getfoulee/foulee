@@ -172,14 +172,19 @@ nonisolated public struct Recap: Equatable, Sendable {
         from inputs: Inputs,
         goalMinutes: Int,
         activeDays: Set<Weekday>,
+        paused: Set<Date> = [],
         calendar: Calendar = .iso8601Monday
     ) -> Recap {
         let minutes = inputs.minutes
         let byDay = Dictionary(minutes.map { (calendar.startOfDay(for: $0.date), $0.minutes) }) { first, _ in first }
         // No active day chosen means every day, as for the streak.
         let weekdays = activeDays.isEmpty ? Set(1...7) : activeDays.calendarWeekdays
-        let days = period.days(calendar: calendar).map {
-            Day(date: $0, minutes: byDay[$0] ?? 0, isPlanned: weekdays.contains(calendar.component(.weekday, from: $0)))
+        let days = period.days(calendar: calendar).map { date in
+            let minutes = byDay[date] ?? 0
+            // A paused day (#753) is a rest day unless its goal was reached.
+            let isPlanned = weekdays.contains(calendar.component(.weekday, from: date))
+                && (minutes >= goalMinutes || !paused.contains(date))
+            return Day(date: date, minutes: minutes, isPlanned: isPlanned)
         }
         let planned = days.filter(\.isPlanned)
         // Grouped before deduplicated, the résumé's order (`OutingGrouping`).

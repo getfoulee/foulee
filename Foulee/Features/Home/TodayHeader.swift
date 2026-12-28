@@ -58,6 +58,7 @@ struct TodayHeader: View {
                     streak: snapshot.streak,
                     bestStreak: snapshot.bestStreak,
                     limit: snapshot.streakLimit,
+                    isPaused: snapshot.isPaused,
                     onTap: onOpenRecap
                 )
             }

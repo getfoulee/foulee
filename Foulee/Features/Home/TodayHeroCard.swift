@@ -302,6 +302,7 @@ extension TodayHeroCard {
         switch goalMessage {
         case .minutesLeft(let left): "Encore \(durationText(minutes: left))"
         case .restDay: "Jour de repos"
+        case .paused: "En pause"
         case .reached(let completion, _): Self.completionLabel(completion)
         }
     }
@@ -311,6 +312,7 @@ extension TodayHeroCard {
         case .minutesLeft: "pour atteindre ton objectif"
         case .restDay(let moved):
             moved ? "Pas de séance prévue, et tu bouges quand même : bravo." : "Pas de séance prévue aujourd'hui — profite de ta pause."
+        case .paused: "Tes jours d'affilée t'attendent."
         case .reached(_, let minutes): "Bravo, \(durationText(minutes: minutes)) d'activité"
         }
     }
@@ -324,7 +326,7 @@ extension TodayHeroCard {
         switch goalMessage {
         case .minutesLeft(let left):
             parts.append(String(localized: "Encore \(spokenDurationText(minutes: left)) d'activité"))
-        case .restDay:
+        case .restDay, .paused:
             parts += [String(localized: title), String(localized: subtitle)]
         case .reached(_, let minutes):
             parts += [String(localized: title), String(localized: "Bravo, \(spokenDurationText(minutes: minutes)) d'activité")]
