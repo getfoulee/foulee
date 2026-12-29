@@ -32,7 +32,8 @@ nonisolated struct HealthWorkoutsClient: Sendable {
     var workoutDetail: @Sendable (_ summary: WorkoutSummary) async throws -> WorkoutDetail
 
     /// Deletes the workouts `ids` from Santé (#1048): only ones Foulée wrote
-    /// can be, HealthKit refuses the others.
+    /// can be, HealthKit refuses the others. The measures Foulée wrote during
+    /// them go too, when the wearer lets it (#1145, `WorkoutRemoval`).
     var deleteWorkouts: @Sendable (_ ids: [UUID]) async throws -> Void
         = { _ in }
 

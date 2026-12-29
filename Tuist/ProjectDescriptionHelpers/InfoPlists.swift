@@ -93,8 +93,10 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
             + "et estimer tes calories. Foulée ne les envoie nulle part : seuls les liens entre tes séances fusionnées "
             + "passent par ton iCloud."
     ),
-    "NSHealthUpdateUsageDescription":
-        "Foulée enregistre tes sorties comme séances dans Santé, avec leur parcours, ainsi que l'eau que tu bois.",
+    "NSHealthUpdateUsageDescription": .string(
+        "Foulée enregistre tes sorties comme séances dans Santé, avec leur parcours, ainsi que l'eau que tu bois. "
+            + "Quand tu supprimes une séance, elle retire aussi les mesures qu'elle y a écrites."
+    ),
     // Le podomètre, et depuis #247 la reconnaissance d'activité : à la fin
     // d'une sortie, l'app relit l'historique de mouvement de la séance pour
     // compter ce qui a été marché et couru. Même registre que les

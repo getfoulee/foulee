@@ -30,7 +30,7 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 
 - « Supprimer la séance » apparaît dans le détail d'une séance dont la source est Foulée, sur l'iPhone ou sur l'Apple Watch (identifiant de bundle `com.eno33.foulee…`). Une séance d'une autre app ou d'une montre Garmin ne se supprime pas depuis Foulée : Santé le refuserait.
 - Une confirmation précède la suppression (« Supprimer », « Garder »). Une séance fusionnée (ADR 0011) supprime ses deux moitiés.
-- Seule la séance (`HKWorkout`) est supprimée. Les mesures prises pendant (pas, distance, énergie, fréquence cardiaque) restent dans Santé.
+- Seule la séance (`HKWorkout`) est supprimée. Les mesures prises pendant (pas, distance, énergie, fréquence cardiaque) restent dans Santé : changé par D8.
 - Les détails gardés sur l'iPhone (séries, tracé) partent avec elle. Si Santé refuse, le détail le dit (« Santé n'a pas supprimé la séance. ») et la séance reste.
 
 ### D3 — Mettre en pause une séance Apple Watch depuis l'iPhone (#1049)
@@ -78,6 +78,12 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 - Un parcours refusé ou trop long à écrire coûte la carte, jamais la sortie. Le délai d'enregistrement de l'iPhone passe de 20 à 40 s : l'écriture du parcours peut en prendre 20 une fois la séance dans Santé, et un abandon à ce moment l'aurait enregistrée deux fois.
 - À vérifier sur un appareil : la demande d'autorisation après une mise à jour, la carte dans le détail et dans l'app Forme.
 
+### D8 : Retirer aussi les mesures que Foulée a écrites (#1145, accord du propriétaire du 29/12/2026)
+
+- « Supprimer la séance » lit les pas, la distance, l'énergie et la fréquence cardiaque que Santé rattache à la séance, et ne garde que ceux dont la source est Foulée. S'il y en a, iOS demande l'autorisation d'écrire ces types, à ce moment et nulle part ailleurs.
+- Un refus, ou une mesure que Santé garde, n'empêche jamais la séance de partir.
+- **Limite** : Foulée n'écrit aucune mesure elle-même. Sur la montre, c'est le collecteur d'Apple (`HKLiveWorkoutBuilder`) qui les range, et la documentation ne dit pas sous quelle source. Si Santé les attribue à l'Apple Watch, une app n'a pas le droit de les supprimer : rien n'est alors demandé, et elles restent. À vérifier sur un appareil.
+
 ## Hors de cette épic
 
 - Import vers Strava : impossible (Strava n'importe pas une séance tierce depuis Santé).
@@ -85,7 +91,7 @@ Principe de l'épic : rien sans backend, tout reste sur l'appareil et dans Sant�
 
 ## Conséquences
 
-- Supprimer une séance laisse ses mesures dans Santé. Les retirer aussi demanderait d'écrire les types de mesures depuis l'iPhone, donc de nouvelles autorisations (#1145).
+- Une mesure que Santé attribue à la montre elle-même reste après la suppression (D8).
 - Ces gestes restent à vérifier sur appareil :
   - l'annonce dans les écouteurs ;
   - l'appui sur la complication ;

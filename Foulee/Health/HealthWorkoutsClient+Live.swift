@@ -53,7 +53,7 @@ nonisolated extension HealthWorkoutsClient {
             workoutDetail: { summary in
                 try await fetchWorkoutDetail(for: summary, store: store)
             },
-            deleteWorkouts: { try await deleteWorkoutObjects(store: store, ids: $0) },
+            deleteWorkouts: { try await WorkoutRemoval.live(store: store)($0) },
             workoutChanges: { try await healthKitWorkoutChanges(store: store, anchor: $0) }
         )
     }()
@@ -255,19 +255,4 @@ nonisolated private func healthKitWorkoutChanges(store: HKHealthStore, anchor: D
         deleted: result.deletedObjects.map(\.uuid),
         anchor: try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
     )
-}
-
-/// Delete the workouts `ids` (#1048). The samples a watch builder tied to
-/// them stay: the iPhone may not write those types.
-nonisolated private func deleteWorkoutObjects(store: HKHealthStore, ids: [UUID]) async throws {
-    let predicate = HKQuery.predicateForObjects(with: Set(ids))
-    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-        store.deleteObjects(of: HKObjectType.workoutType(), predicate: predicate) { _, _, error in
-            if let error {
-                continuation.resume(throwing: error)
-            } else {
-                continuation.resume()
-            }
-        }
-    }
 }
