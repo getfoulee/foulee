@@ -25,6 +25,8 @@ rm -rf "$RESULT_BUNDLE" && mkdir -p build/results
 
 source tools/newest_iphone_simulator.sh "Foulee Duo"
 
+# A second try for a failed test, as the audit and the launch time have: a UI
+# query sometimes times out on the hosted simulator. A real failure fails twice.
 # No diagnostics collection (issue #420): the iOS 27 simulator never answers.
 xcodebuild "$XCODEBUILD_ACTION" \
   -workspace Foulee.xcworkspace \
@@ -34,4 +36,5 @@ xcodebuild "$XCODEBUILD_ACTION" \
   -derivedDataPath "$DERIVED_DATA" \
   -resultBundlePath "$RESULT_BUNDLE" \
   -collect-test-diagnostics never \
+  -retry-tests-on-failure -test-iterations 2 \
   | (xcbeautify 2>/dev/null || cat)

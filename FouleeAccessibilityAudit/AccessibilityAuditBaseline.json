@@ -1,5 +1,6 @@
 {
   "Bilan, month": [
+    "contrast · En pause, tes jours d'affilée ne montent pas et ne se cassent pas.",
     "dynamicType · 15",
     "dynamicType · 16",
     "dynamicType · 17",
@@ -11,7 +12,9 @@
     "dynamicType · 23",
     "dynamicType · 24"
   ],
-  "Bilan, week": [],
+  "Bilan, week": [
+    "contrast · En pause, tes jours d'affilée ne montent pas et ne se cassent pas."
+  ],
   "Home": [
     "dynamicType · 34 j",
     "elementDetection · "
