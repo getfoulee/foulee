@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Foulée : les visuels de la fiche et de la recherche</title>
+    <link rel="stylesheet" href="assets/film.css" />
+    <link rel="stylesheet" href="assets/app.css" />
+    <script src="assets/i18n.js"></script>
+    <style>
+      /* The App Store's two creative assets (iOS 27): the search results'
+         (3:2, 3840 x 2560) and the product page's header (21:9, 3840 x 1646),
+         drawn at half their size and photographed at twice the density by
+         tools/creative.js. The store crops both: what must be read stays
+         inside Apple's art safe area, the centred box `.safe`; the ground,
+         the sun and the two tracks may be cut. The header says one thing,
+         the mark and its line; the search results' asset shows the app
+         itself, the home's goal card, beside the same line. */
+      html,
+      body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #000;
+      }
+      .art {
+        position: relative;
+        width: 1920px;
+        overflow: hidden;
+        background:
+          radial-gradient(1300px 900px at 100% 0%, rgb(197 175 255 / 0.26), transparent 62%),
+          radial-gradient(1100px 900px at 0% 100%, rgb(255 96 54 / 0.26), transparent 60%),
+          linear-gradient(180deg, #2c1c3c 0%, #241731 50%, #1c1127 100%);
+        font-family: "DM Sans", sans-serif;
+      }
+      .art > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .art > svg path {
+        fill: none;
+        stroke-linecap: round;
+      }
+      .safe {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translate(-50%, -50%);
+      }
+      .safe img {
+        display: block;
+        flex: none;
+      }
+      .safe .words {
+        color: #fbf7f0;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .safe .words small {
+        display: block;
+        margin-bottom: 0.45em;
+        font-size: 0.34em;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ffe67b;
+      }
+      .safe .words em {
+        display: block;
+        font-style: normal;
+        color: #ff6036;
+      }
+      /* Search results: 1920 x 1280 here, the safe area 1084 x 515. */
+      #search {
+        height: 1280px;
+      }
+      #search .safe {
+        width: 1084px;
+        height: 515px;
+        gap: 70px;
+        padding-bottom: 64px;
+        font-size: 72px;
+      }
+      #search .words small {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        font-size: 0.42em;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #fbf7f0;
+      }
+      #search .words small img {
+        height: 1.15em;
+      }
+      /* The home's goal card (GoalTracks), at its own sizes, turned a little. */
+      #search .card {
+        flex: none;
+        width: 400px;
+        height: 246.5px;
+        transform: scale(1.2) rotate(3deg);
+        border-radius: 28px;
+        box-shadow:
+          0 0 0 2px rgb(197 175 255 / 0.4),
+          0 34px 60px -18px rgb(0 0 0 / 0.75);
+      }
+      #search .card .app {
+        position: relative;
+        inset: auto;
+        width: 400px;
+        height: 246.5px;
+        overflow: visible;
+        background: none;
+      }
+      /* The header: 1920 x 823 here, the safe area 823 x 330.5. */
+      #header {
+        height: 823px;
+      }
+      #header .safe {
+        width: 823px;
+        height: 330px;
+        gap: 44px;
+        padding-bottom: 36px;
+        font-size: 62px;
+      }
+      #header .safe img {
+        height: 212px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="art" id="search">
+      <svg viewBox="0 0 1920 1280" aria-hidden="true">
+        <circle cx="1640" cy="232" r="150" fill="#ffe67b" />
+        <path stroke="#c5afff" stroke-width="58" d="M-140 1520 L138 1004 Q222 848 400 848 L2060 848" />
+        <path stroke="#ff6036" stroke-width="58" d="M-60 1640 L262 1100 Q340 968 500 968 L2060 968" />
+      </svg>
+      <div class="safe">
+        <div class="words"><small><img src="assets/app/FouleeMarkOnInk.svg" alt="" />Foulée</small><span data-en="Move a little,">Bouge un peu,</span><em data-en="every day.">chaque jour.</em></div>
+        <div class="card">
+          <div class="app">
+            <div class="goal-card">
+              <div class="message">
+                <h2 data-en="Outing finished">Sortie terminée</h2>
+                <p data-en="Well done, 42 min of activity">Bravo, 42 min d'activité</p>
+              </div>
+              <svg class="tracks" viewBox="0 0 400 152">
+                <path stroke="#48374e" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
+                <path stroke="#ff6036" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
+                <circle cx="369.5" cy="32.63" r="4.2" fill="#241731" />
+                <path stroke="#48374e" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
+                <path stroke="#c5afff" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L306.8 91.77" />
+                <circle cx="306.8" cy="91.77" r="4.2" fill="#ffe67b" />
+              </svg>
+              <div class="figure minutes">42 / 30 min</div>
+              <div class="figure steps" data-en="8,240 / 10,000 steps">8 240 / 10 000 pas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="art" id="header">
+      <svg viewBox="0 0 1920 823" aria-hidden="true">
+        <circle cx="1650" cy="148" r="96" fill="#ffe67b" />
+        <path stroke="#c5afff" stroke-width="40" d="M-100 1010 L108 664 Q160 578 270 578 L2020 578" />
+        <path stroke="#ff6036" stroke-width="40" d="M-40 1090 L190 740 Q244 660 350 660 L2020 660" />
+      </svg>
+      <div class="safe">
+        <img src="assets/app/FouleeMarkOnInk.svg" alt="" />
+        <div class="words"><small>Foulée</small><span data-en="Move a little,">Bouge un peu,</span><em data-en="every day.">chaque jour.</em></div>
+      </div>
+    </div>
+    <script>
+      Foulee.apply();
+    </script>
+  </body>
+</html>
