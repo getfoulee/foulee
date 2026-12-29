@@ -1,5 +1,54 @@
 [
   {
+    "version": "1.78",
+    "items": [
+      {
+        "icon": "pause.circle",
+        "title": {
+          "fr": "Faire une pause",
+          "en": "Take a break"
+        },
+        "text": {
+          "fr": "Une grippe, un voyage ? Depuis le Bilan, gèle tes jours d'affilée.",
+          "en": "The flu, a trip? Freeze your streak from the Recap."
+        }
+      },
+      {
+        "icon": "heart",
+        "title": {
+          "fr": "Ton cœur en direct, sans montre",
+          "en": "Your heart rate live, without a watch"
+        },
+        "text": {
+          "fr": "Jumelle une ceinture ou un brassard cardio à ton iPhone.",
+          "en": "Pair a heart-rate strap or armband with your iPhone."
+        }
+      },
+      {
+        "icon": "shoe",
+        "title": {
+          "fr": "Ton capteur de foulée",
+          "en": "Your foot pod"
+        },
+        "text": {
+          "fr": "Allure, cadence et puissance pendant ta sortie. Choisis-le dans Réglages, Ta montre, Capteurs.",
+          "en": "Pace, cadence and power during your outing. Choose it in Settings, Your watch, Sensors."
+        }
+      },
+      {
+        "icon": "map",
+        "title": {
+          "fr": "Ton parcours dans Santé",
+          "en": "Your route in Health"
+        },
+        "text": {
+          "fr": "Le tracé d'une sortie enregistrée par ton iPhone rejoint ta séance.",
+          "en": "The route of an outing recorded by your iPhone joins your workout."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.76",
     "items": [
       {
