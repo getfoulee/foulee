@@ -35,11 +35,12 @@ nonisolated enum GarminConnectIQConfiguration {
     /// in the background when the watch has data — see TN3115.
     static let stateRestorationIdentifier = "com.eno33.foulee.connectiq"
 
-    /// The `id` of the Foulée Monkey C app in `FouleeConnectIQ/manifest.xml`.
+    /// The `id` of the Foulée Monkey C app in
+    /// getfoulee/garmin's `manifest.xml`.
     static let productionApplicationUUID = UUID(uuidString: "859c7300-a911-49fd-b6ce-7e4453bfe59d")
 
     /// The id a beta build of the watch app is packaged with: a beta is a
-    /// separate store entry (`FouleeConnectIQ/store/README.md` § 5). Listened
+    /// separate store entry (getfoulee/garmin, `store/README.md` § 5). Listened
     /// to as well, or a TestFlight build would never hear the beta watch app.
     static let betaApplicationUUID = UUID(uuidString: "a0d0785c-31b8-4e24-b4a3-0d6bfd950502")
 
@@ -49,8 +50,8 @@ nonisolated enum GarminConnectIQConfiguration {
     static let betaStoreUUID = UUID(uuidString: "83d23904-ef5c-472b-8194-bb607e05c6df")
 
     /// Every watch app the phone listens to, with its store entry. The literals
-    /// are pinned by `FouleeConnectIQ/build.sh validate` in CI, and by a test
-    /// that none of them fails to parse.
+    /// are pinned by a test, to the ids of getfoulee/garmin's
+    /// `contract/app-ids.json`.
     static let watchApps: [GarminWatchApp] = [
         (productionApplicationUUID, productionStoreUUID),
         (betaApplicationUUID, betaStoreUUID),

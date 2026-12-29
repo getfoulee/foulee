@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import FouleeDomain
 
-/// The keys below are the contract with `FouleeConnectIQ/source/PhoneSync.mc`:
+/// The keys below are the contract with `source/PhoneSync.mc` in getfoulee/garmin:
 /// renaming one on either side silently blanks a field on the watch.
 @Suite("Garmin phone sync message")
 struct GarminPhoneSyncTests {

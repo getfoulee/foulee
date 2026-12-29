@@ -3,7 +3,7 @@ import Testing
 @testable import FouleeDomain
 
 /// The keys below are the contract with
-/// `FouleeConnectIQ/source/SessionMessage.mc`.
+/// `source/SessionMessage.mc` in getfoulee/garmin.
 @Suite("Garmin session summary")
 struct GarminSessionSummaryTests {
     /// The phone's clock: shortly after the message's dates.

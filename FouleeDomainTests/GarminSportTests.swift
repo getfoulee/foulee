@@ -2,7 +2,7 @@ import Testing
 @testable import FouleeDomain
 
 /// The pairs below are the contract with
-/// `FouleeConnectIQ/source/SportCatalog.mc`, pinned there by
+/// `source/SportCatalog.mc` in getfoulee/garmin, pinned there by
 /// `sessionMessageNamesEachSportWithGarminsNumbers`.
 @Suite("Garmin sports")
 struct GarminSportTests {

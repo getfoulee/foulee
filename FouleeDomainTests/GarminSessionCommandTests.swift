@@ -3,7 +3,7 @@ import Testing
 @testable import FouleeDomain
 
 /// The keys below are the contract with
-/// `FouleeConnectIQ/source/SessionCommand.mc`.
+/// `source/SessionCommand.mc` in getfoulee/garmin.
 @Suite("Garmin session command")
 struct GarminSessionCommandTests {
     @Test("Stop is the command message the watch recognises")

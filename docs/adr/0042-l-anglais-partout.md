@@ -68,7 +68,7 @@ Elle porte les statistiques, la série et le Bilan. Le premier jour de la semain
 
 ### D8 : Garmin suit les réglages de la montre (#1674)
 
-L'app Connect IQ lit `System.getDeviceSettings()` : la distance, l'allure et le dénivelé suivent chacun leur réglage sur la montre, l'alerte de portion tombe au mile, un bassin libre se choisit au yard. Connect IQ n'a pas de réglage de volume : l'eau reste en millilitres. Rien de ce qui est échangé avec l'iPhone ne change (`docs/garmin-messages.md`). La fiche du store dit que l'app iPhone est en anglais et en français.
+L'app Connect IQ lit `System.getDeviceSettings()` : la distance, l'allure et le dénivelé suivent chacun leur réglage sur la montre, l'alerte de portion tombe au mile, un bassin libre se choisit au yard. Connect IQ n'a pas de réglage de volume : l'eau reste en millilitres. Rien de ce qui est échangé avec l'iPhone ne change ([format des messages](https://github.com/getfoulee/garmin/blob/main/contract/messages.md)). La fiche du store dit que l'app iPhone est en anglais et en français.
 
 ### D9 : Les catalogues sont vérifiés par Lint (#1668)
 

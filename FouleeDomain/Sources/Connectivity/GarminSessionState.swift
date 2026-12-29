@@ -7,7 +7,7 @@ import Foundation
 /// screen and its rules (newest wins, the end closes it) serve both watches.
 ///
 /// The wire format is a Connect IQ message dictionary, shared verbatim with
-/// `FouleeConnectIQ/source/SessionMessage.mc`:
+/// `source/SessionMessage.mc` in getfoulee/garmin:
 ///
 ///     { "t": "session", "v", "sport", "subSport", "sent", "elapsed",
 ///       "distanceM", "steps", "hr", "paused", "ended" }

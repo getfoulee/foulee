@@ -18,10 +18,9 @@ permissions:
   contents: read
 
 jobs:
-  # What the change touches, so a Garmin-only change does not wait on the
-  # macOS job and an app-only one does not download the Connect IQ SDK, and,
-  # inside the macOS job, which simulator suites run. The workflow itself, and
-  # the actions it shares, count as every side.
+  # What the change touches, so a listing-only change does not wait on the
+  # macOS job, and, inside the macOS job, which simulator suites run. The
+  # workflow itself, and the actions it shares, count as every side.
   changes:
     name: Changes
     runs-on: ubuntu-24.04
@@ -32,7 +31,6 @@ jobs:
     outputs:
       apple: ${{ steps.filter.outputs.apple }}
       duo: ${{ steps.filter.outputs.duo }}
-      garmin: ${{ steps.filter.outputs.garmin }}
       iphone: ${{ steps.filter.outputs.iphone }}
       store: ${{ steps.filter.outputs.store }}
       watch: ${{ steps.filter.outputs.watch }}
@@ -124,12 +122,6 @@ jobs:
               - FouleeSmoke/**
               - tools/newest_iphone_simulator.sh
               - tools/smoke_test.sh
-            garmin:
-              - *workflow
-              - .github/actions/prepare-connectiq/**
-              - FouleeConnectIQ/**
-              # The validator checks the app ids the iPhone listens to.
-              - Foulee/Connectivity/GarminConnectIQClient.swift
             store:
               - *workflow
               - fastlane/metadata/**
@@ -197,78 +189,6 @@ jobs:
 
       - name: Check the listing
         run: tools/check_store_metadata.py
-
-  connectiq:
-    # Static checks on the Garmin watch app (FouleeConnectIQ/) that need no
-    # SDK, limited to what the compiler cannot see: production app id, API
-    # floor, manifest and devices.json in step, the iPhone listening to the
-    # right app ids, no key material committed. Resources and launcher icons
-    # are the `connectiq-build` job's, below.
-    name: Connect IQ
-    needs: changes
-    if: needs.changes.outputs.garmin == 'true'
-    # Pinned to a version, like the macOS jobs around it: a floating label
-    # moves the runner image under us without a commit. This job only needs
-    # python3, so bumping it is a one-line, deliberate change.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Validate the Connect IQ project (no SDK required)
-        run: FouleeConnectIQ/build.sh validate
-
-  connectiq-build:
-    # Compiles the Garmin app for every device of the manifest, in -w -l 3,
-    # failing on any warning (build.sh), and
-    # compiles its unit-test build (issue #466). The SDK and the device
-    # profiles come from ./.github/actions/prepare-connectiq.
-    name: Connect IQ build
-    needs: changes
-    if: needs.changes.outputs.garmin == 'true'
-    runs-on: ubuntu-24.04
-    # Garmin's servers are outside our control: a stalled SDK or profile
-    # download must fail the job, not hold a runner for GitHub's six hours.
-    # A cold cache takes a few minutes, a warm one under one.
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/prepare-connectiq
-        with:
-          sdk-token: ${{ secrets.CIQ_SDK_TOKEN_BASE64 }}
-          agreement-hash: ${{ vars.CIQ_AGREEMENT_HASH }}
-
-      # Signing a build needs a key, not *the* key: a throwaway one proves the
-      # code compiles. The store key only ever signs a release package.
-      - name: Generate a throwaway developer key
-        run: |
-          set -euo pipefail
-          openssl genrsa -out "$RUNNER_TEMP/ci_key.pem" 4096 2>/dev/null
-          openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt \
-            -in "$RUNNER_TEMP/ci_key.pem" -out "$RUNNER_TEMP/ci_key.der"
-
-      - name: Compile every device of the manifest
-        env:
-          CIQ_DEVELOPER_KEY: ${{ runner.temp }}/ci_key.der
-        run: FouleeConnectIQ/build.sh build
-
-      - name: Compile the unit-test build
-        env:
-          CIQ_DEVELOPER_KEY: ${{ runner.temp }}/ci_key.der
-        run: FouleeConnectIQ/build.sh test
-
-      - name: Upload the compiler logs
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: connectiq-logs
-          path: FouleeConnectIQ/bin/logs
-          if-no-files-found: ignore
 
   # Everything that needs a Mac, in one job (#1388): GitHub Free runs about
   # five macOS jobs at a time for the whole organisation, and a pull request
@@ -665,7 +585,7 @@ jobs:
     # Every job but `changes` may skip: it runs only when the change touches
     # its side (and iPhone Duo only on a push to main).
     name: Build & Test
-    needs: [changes, lint, store, connectiq, connectiq-build, apple, duo]
+    needs: [changes, lint, store, apple, duo]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -673,5 +593,5 @@ jobs:
       - name: Every platform passed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: lint, store, connectiq, connectiq-build, apple, duo
+          allowed-skips: lint, store, apple, duo
           jobs: ${{ toJSON(needs) }}

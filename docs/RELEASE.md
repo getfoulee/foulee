@@ -52,7 +52,7 @@ Each step links to its section below. The decisions behind it are in
 6. **Phased release.** Once Apple approves, the version goes out by itself
    over 7 days. Pause it, or release to everyone, in App Store Connect.
 
-The Garmin app follows its own path, on `garmin-v*` tags (§ 11).
+The Garmin app has its own repository (§ 11).
 
 Everything from § 1 to § 7 is **one-time setup**. Once it's done, a release is
 the journey above.
@@ -715,22 +715,21 @@ the job.
 
 ### 10.0 bis The `release` environment, tags and secrets
 
-The jobs that sign (TestFlight in `release.yml`, the Connect IQ package in
-`garmin-release.yml`) run in the `release` environment:
+The job that signs (TestFlight in `release.yml`) runs in the `release`
+environment:
 
 - **Deployment branches and tags**: *Selected branches and tags*, with the tag
-  rules `v*` and `garmin-v*` and no branch rule. A run of those workflows
-  started from a branch is refused before the job starts.
+  rule `v*` and no branch rule. A run of that workflow started from a branch
+  is refused before the job starts.
 - A **ruleset on the tags** `v*` and `garmin-v*` (Settings → Rules → Rulesets)
   restricts their creation, update and deletion to the repository's
   administrators.
 
 Still to do by hand, once (#1606): move the signing secrets (`ASC_KEY_P8_BASE64`,
-`ASC_KEY_ID`, `ASC_ISSUER_ID`, `DIST_CERT_*`, `DEV_CERT_*`, `DEVELOPMENT_TEAM`,
-`CIQ_DEVELOPER_KEY_BASE64`) from the repository to this environment, and the
-App Store Connect key the listing, screenshots and submission use to
+`ASC_KEY_ID`, `ASC_ISSUER_ID`, `DIST_CERT_*`, `DEV_CERT_*`, `DEVELOPMENT_TEAM`)
+from the repository to this environment, and the App Store Connect key the listing, screenshots and submission use to
 `app-store`, then delete the repository-level copies. Until then the
-environment gates the signing jobs, but a workflow added on a branch could
+environment gates the signing job, but a workflow added on a branch could
 still read the repository's secrets.
 
 ### 10.1 The listing lives in the repository
@@ -775,36 +774,18 @@ through the release and step 9.3.
 
 ## 11. The Garmin watch app (separate store, separate cadence)
 
-The Connect IQ app in [`FouleeConnectIQ/`](../FouleeConnectIQ/README.md) goes to
-the **Connect IQ Store**, not App Store Connect, and is versioned independently
-of the `v*` tags. Its own workflow,
-[`garmin-release.yml`](../.github/workflows/garmin-release.yml), runs on
-`garmin-v*` tags:
+The Connect IQ app lives in [getfoulee/garmin](https://github.com/getfoulee/garmin), with its own tags, CI,
+releases and secrets. It goes to the **Connect IQ Store**, not App Store
+Connect. How to publish it, the beta channel and the ERA crash-report loop:
+[its `store/README.md`](https://github.com/getfoulee/garmin/blob/main/store/README.md).
 
-```sh
-git tag garmin-v1.0.0-beta1 && git push origin garmin-v1.0.0-beta1   # beta store entry
-git tag garmin-v1.0.0       && git push origin garmin-v1.0.0         # production
-```
+This repository keeps the iPhone's side of the link: the messages it reads and
+writes, checked against the cases copied under
+`FouleeDomainTests/References/Garmin/`, and the app ids it listens to. A message
+or an id changes in getfoulee/garmin first (its `contract/` folder).
 
-It validates the project, builds the signed `.iq` for every device of the
-manifest and attaches it to a GitHub release (a pre-release for a beta),
-titled « Garmin X.Y.Z » so the website can leave it out, and never marked
-« Latest », which stays on the app's release. Garmin
-offers no upload API, so uploading that `.iq` on
-<https://apps.garmin.com/developer/upload> stays a browser step; the job summary
-lists it. Listing copy, images, the beta channel and the ERA crash-report loop:
-[`FouleeConnectIQ/store/README.md`](../FouleeConnectIQ/store/README.md).
-
-Every PR compiles the Monkey C too (`Connect IQ build`). Secrets and variable:
-
-| Name | Kind | Value |
-|---|---|---|
-| `CIQ_SDK_TOKEN_BASE64` | secret | base64 of `~/.Garmin/ConnectIQ/token.json`, from an SSO login (never a password) |
-| `CIQ_AGREEMENT_HASH` | variable | hash of the accepted Connect IQ developer agreement |
-| `CIQ_DEVELOPER_KEY_BASE64` | secret | base64 of `$HOME/.garmin/foulee_developer_key.der`, release only |
-
-Setup of the first two: [`FouleeConnectIQ/README.md`](../FouleeConnectIQ/README.md),
-« Intégration continue ».
+The `garmin-v*` tags and releases here are the versions published before the
+move (up to 0.4.0).
 
 ## Troubleshooting
 

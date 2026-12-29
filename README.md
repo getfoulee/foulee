@@ -255,7 +255,7 @@ home back after a minute without news (fifteen when paused), or at once with
 - When Santé refuses an iPhone outing, the end screen keeps it: « Réessayer » becomes the main button, the celebration, the goal card and « Voir le détail » are hidden until Santé has it, and « OK » asks « Abandonner cette sortie ? » (« séance » indoors) first. While the outing is being saved the title says « Enregistrement… » and « OK » waits, as on the watch ([ADR 0029](docs/adr/0029-seances-fiables.md) D9).
 - A glass Santé refused says so on the home card (« Verre non enregistré dans Santé. ») with « Ouvrir Santé », and the reason goes to the `background` log category for a diagnostics report.
 - « Départ et arrivée masqués » hides a radius, not only a length of route: a loop passing the door again no longer shows the home. « Tracé seul » offers no map in the share sheet. A photo that cannot be read says « Photo illisible. Choisis-en une autre. » ([ADR 0032](docs/adr/0032-gestes-de-base-d-une-seance.md) D5).
-- A Garmin summary whose route holds more than 128 points keeps its outing but drops its route ([docs/garmin-messages.md](docs/garmin-messages.md)). The privacy policy now matches the code: what the watch writes into Santé, the copies kept on the devices, iCloud settings and the hidden detection traces.
+- A Garmin summary whose route holds more than 128 points keeps its outing but drops its route ([messages](https://github.com/getfoulee/garmin/blob/main/contract/messages.md)). The privacy policy now matches the code: what the watch writes into Santé, the copies kept on the devices, iCloud settings and the hidden detection traces.
 - The home keeps its landmarks: the reminders' bell sits beside the main button in every case, an Apple Watch's start and « Séance en cours sur … » included; « Départ dans 45 min » counts down every minute; the last outing's card says when it was (« Ce matin · 25,4 km · 1 h 08 », « Hier soir », the weekday, then the date) ([ADR 0035](docs/adr/0035-audit-ux-iphone.md) D2).
 - The words follow the glossary: « Ouvrir Santé » everywhere, « Bilan » with its capital, « Commence tes jours d'affilée 🔥 », « Position » for the permission; VoiceOver agrees its plurals (« 1 minute avant ton objectif », « 1,5 litre sur 2,0 litres ») ([ADR 0036](docs/adr/0036-un-mot-par-idee.md)).
 - Less work for the same screens: a background Santé wake reloads only the widgets it moved, and only when the snapshot changed; the weather reuses a position under 15 minutes old; the streak widget and complication wake at midnight only; the home rests during an iPhone outing and in the background; the session screen redraws the clock each second and the rest every five seconds; the mirror's snapshot is built only when someone may hear it; the watch's route journal is written five fixes at a time off the main actor; the Connect IQ SDK starts at launch only with a known Garmin watch ([ADR 0031](docs/adr/0031-sobriete.md) D8).
@@ -316,11 +316,10 @@ hangs the iPhone kept, only if you choose to attach it: see
 - **Garmin Connect IQ app** — [on the Connect IQ Store](https://apps.garmin.com/apps/8c11aa2c-7fc7-4e3d-8441-b2771626cbc7):
   the streak and the day's counters on the wrist, sessions started from the
   watch (walk, run, hike, trail, strength, HIIT, yoga, rower, elliptical,
-  treadmill; messages in [docs/garmin-messages.md](docs/garmin-messages.md)), and direct watch↔iPhone sync (freshness + Garmin-native intensity
+  treadmill; [messages](https://github.com/getfoulee/garmin/blob/main/contract/messages.md)), and direct watch↔iPhone sync (freshness + Garmin-native intensity
   minutes, ingested without double counting —
   [#189](https://github.com/getfoulee/foulee/issues/189)). The Monkey C side
-  lives in [`FouleeConnectIQ/`](FouleeConnectIQ/README.md), outside the
-  Tuist build.
+  lives in its own repository, [getfoulee/garmin](https://github.com/getfoulee/garmin).
 
 ## Stack
 
@@ -408,7 +407,6 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ├── FouleeAccessibilityAudit/ # Accessibility audit (UI tests) + its baseline
 ├── FouleeLaunchTime/      # Launch time (UI test) + its budget
 ├── FouleeSmoke/           # Walk through the app on the iPhone Duo (UI tests)
-├── FouleeConnectIQ/       # Garmin Connect IQ app (Monkey C) — not part of the Tuist build
 ├── .github/actions/       # Shared CI steps (project setup, failure reports)
 └── .github/workflows/     # CI (lint + build)
 ```
@@ -416,7 +414,7 @@ For the first WeatherKit build to succeed you also need the App ID `com.eno33.fo
 ## CI
 
 A first job, **Changes** (`dorny/paths-filter`), sorts the change into the
-app side and the Garmin side, and each job below runs only when its side is
+app side and the store listing, and each job below runs only when its side is
 touched (a change to a workflow or a shared action counts as every side).
 GitHub Free runs about five macOS jobs at a time for the whole organisation,
 and a pull request's macOS job often never got a runner. So a pull request
@@ -449,8 +447,7 @@ pass (#1566, #1567).
   minutes (five at most), and the failure report stops after ten; the failures, crash reports and result bundles
   (snapshot pictures included) go to the log and the `test-results-apple`
   artifact.
-- **Connect IQ** and **Connect IQ build**, on Linux, for the Garmin side;
-  **Store listing** for the App Store metadata.
+- **Store listing**, on Linux, for the App Store metadata.
 
 Debug builds treat Swift warnings as errors (`SWIFT_TREAT_WARNINGS_AS_ERRORS`),
 in CI and in `tools/check_build.sh`, so the count stays at zero; Release builds
@@ -623,7 +620,8 @@ the script every time. The screens show the symbol through `BrandMark` and
 signature at the top of the home, the symbol on the welcome screen's card.
 
 The Garmin launcher and store icons are rendered from the iPhone icon:
-re-run `FouleeConnectIQ/tools/render_icons.py` after the script.
+copy the new icon to [getfoulee/garmin](https://github.com/getfoulee/garmin) as
+`store/assets/app-icon-1024.png` and run its `tools/render_icons.py`.
 
 ## App Store screenshots
 

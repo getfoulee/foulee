@@ -24,19 +24,19 @@ struct GarminConnectIQConfigurationTests {
         #expect(GarminConnectIQConfiguration.isDeviceSelectionResponse(shouted))
     }
 
-    // A literal that fails to parse would drop out of `watchApps` silently,
-    // and the phone would stop hearing that watch app.
-    @Test("The production and beta watch apps both parse, each with its own store entry")
+    // A literal that fails to parse, or changes, would leave the phone deaf to
+    // that watch app without any error. Same ids as `contract/app-ids.json` in
+    // getfoulee/garmin.
+    @Test("The production and beta watch apps keep their published ids, each with its own store entry")
     func watchApps() throws {
         let production = try GarminWatchApp(
-            id: #require(GarminConnectIQConfiguration.productionApplicationUUID),
-            storeID: #require(GarminConnectIQConfiguration.productionStoreUUID)
+            id: #require(UUID(uuidString: "859c7300-a911-49fd-b6ce-7e4453bfe59d")),
+            storeID: #require(UUID(uuidString: "8c11aa2c-7fc7-4e3d-8441-b2771626cbc7"))
         )
         let beta = try GarminWatchApp(
-            id: #require(GarminConnectIQConfiguration.betaApplicationUUID),
-            storeID: #require(GarminConnectIQConfiguration.betaStoreUUID)
+            id: #require(UUID(uuidString: "a0d0785c-31b8-4e24-b4a3-0d6bfd950502")),
+            storeID: #require(UUID(uuidString: "83d23904-ef5c-472b-8194-bb607e05c6df"))
         )
-        #expect(Set([production.id, production.storeID, beta.id, beta.storeID]).count == 4)
         #expect(GarminConnectIQConfiguration.watchApps == [production, beta])
     }
 }

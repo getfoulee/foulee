@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "cases": [
+    {"name": "walking", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 11, "subSport": 0, "expected": "walking"},
+    {"name": "running", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 1, "subSport": 0, "expected": "running"},
+    {"name": "hiking", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 17, "subSport": 0, "expected": "hiking"},
+    {"name": "trailRunning", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 1, "subSport": 3, "expected": "trailRunning"},
+    {"name": "strength", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 10, "subSport": 20, "expected": "strength"},
+    {"name": "hiit", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 62, "subSport": 0, "expected": "hiit"},
+    {"name": "yoga", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 10, "subSport": 43, "expected": "yoga"},
+    {"name": "rowing", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 15, "subSport": 14, "expected": "rowing"},
+    {"name": "elliptical", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 4, "subSport": 15, "expected": "elliptical"},
+    {"name": "indoorRunning", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 1, "subSport": 1, "expected": "indoorRunning"},
+    {"name": "poolSwimming", "source": "ios:GarminSportTests.garminRoundTrip", "writtenByWatch": true, "sport": 5, "subSport": 17, "expected": "poolSwimming"},
+    {"name": "a run on a track is a run", "source": "ios:GarminSportTests.garminNumbers", "sport": 1, "subSport": 4, "expected": "running"},
+    {"name": "cardio training is not a sport of the app", "source": "ios:GarminSportTests.garminNumbers", "sport": 10, "subSport": 26, "expected": null},
+    {"name": "a ride is not a sport of the app", "source": "ios:GarminSportTests.garminNumbers", "sport": 2, "subSport": 0, "expected": null}
+  ]
+}

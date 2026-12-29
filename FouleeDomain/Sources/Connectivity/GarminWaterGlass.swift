@@ -8,7 +8,7 @@ import os
 /// counted twice.
 ///
 /// The wire format is a Connect IQ message dictionary, shared verbatim with
-/// `FouleeConnectIQ/source/WaterMessage.mc`:
+/// `source/WaterMessage.mc` in getfoulee/garmin:
 ///
 ///     { "t": "water", "v", "id", "at", "ml" }
 ///
