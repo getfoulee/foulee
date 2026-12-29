@@ -3,7 +3,7 @@ import Testing
 @testable import FouleeDomain
 
 /// The keys below are the contract with
-/// `FouleeConnectIQ/source/WaterMessage.mc`.
+/// `source/WaterMessage.mc` in getfoulee/garmin.
 @Suite("Garmin water glass")
 struct GarminWaterGlassTests {
     /// The phone's clock: shortly after the message's dates.

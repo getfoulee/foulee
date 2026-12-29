@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "type": "command",
+  "direction": "phone-to-watch",
+  "cases": [
+    {"name": "stop the session", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "writtenByPhone": true, "message": {"t": "command", "v": 1, "action": "stop"}, "expected": "stop"},
+    {"name": "an unknown action is refused", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "message": {"t": "command", "v": 1, "action": "pause"}, "expected": null},
+    {"name": "no action is refused", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "message": {"t": "command", "v": 1}, "expected": null},
+    {"name": "a newer version is refused", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "message": {"t": "command", "v": 2, "action": "stop"}, "expected": null},
+    {"name": "another type is refused", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "message": {"t": "sync", "v": 1, "action": "stop"}, "expected": null},
+    {"name": "a message that is not a dictionary is refused", "source": "garmin:sessionCommandRecognisesOnlyTheStop", "message": "stop", "expected": null}
+  ]
+}

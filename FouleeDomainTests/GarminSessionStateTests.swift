@@ -3,7 +3,7 @@ import Testing
 @testable import FouleeDomain
 
 /// The keys below are the contract with
-/// `FouleeConnectIQ/source/SessionMessage.mc`.
+/// `source/SessionMessage.mc` in getfoulee/garmin.
 @Suite("Garmin session state")
 struct GarminSessionStateTests {
     private static let sent = Date(timeIntervalSince1970: 1_760_962_200)

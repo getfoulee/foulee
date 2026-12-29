@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "type": "sync",
+  "direction": "phone-to-watch",
+  "cases": [
+    {"name": "the whole state", "source": "garmin:phoneSyncDecodesTheWholeState", "writtenByPhone": true, "message": {"t": "sync", "v": 1, "streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "water": true, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "hydration off", "source": "garmin:phoneSyncDecodesTheWholeState", "writtenByPhone": true, "message": {"t": "sync", "v": 1, "streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": false, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "water": false, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "a missing figure is zero", "source": "garmin:phoneSyncFieldsFallBackInsteadOfFailing", "message": {"t": "sync", "v": 1, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 0, "minutesGoal": 30, "stepsGoal": 8000, "water": true, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "a figure in letters is zero", "source": "garmin:phoneSyncFieldsFallBackInsteadOfFailing", "message": {"t": "sync", "v": 1, "streak": 12, "minutesGoal": 30, "stepsGoal": "8000", "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 12, "minutesGoal": 30, "stepsGoal": 0, "water": true, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "a negative figure is zero", "source": "garmin:countsAreCoercedToNonNegativeNumbers", "message": {"t": "sync", "v": 1, "streak": -3, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 0, "minutesGoal": 30, "stepsGoal": 8000, "water": true, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "a number is not a flag", "source": "garmin:phoneSyncFieldsFallBackInsteadOfFailing", "message": {"t": "sync", "v": 1, "streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": 1, "waterGoalML": 2000, "glassML": 250}, "expected": {"streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "water": false, "waterGoalML": 2000, "glassML": 250}},
+    {"name": "a newer version is refused", "source": "garmin:phoneSyncRefusesWhatItDoesNotUnderstand", "message": {"t": "sync", "v": 2, "streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": null},
+    {"name": "another type is refused", "source": "garmin:phoneSyncRefusesWhatItDoesNotUnderstand", "message": {"t": "session", "v": 1, "streak": 12, "minutesGoal": 30, "stepsGoal": 8000, "mode": "both", "water": true, "waterGoalML": 2000, "glassML": 250}, "expected": null},
+    {"name": "a message that is not a dictionary is refused", "source": "garmin:phoneSyncRefusesWhatItDoesNotUnderstand", "message": "sync", "expected": null}
+  ]
+}

@@ -35,7 +35,7 @@ Le propriétaire a fourni le 24/12/2026 un symbole, « Élan II », et ses décl
 
 ### D4 : Garmin suit l'icône
 
-- `FouleeConnectIQ/tools/render_icons.py` part toujours de l'icône de l'iPhone : icônes de lancement des 73 montres, icônes du store, image d'en-tête.
+- [`tools/render_icons.py`](https://github.com/getfoulee/garmin/blob/main/tools/render_icons.py), dans `getfoulee/garmin`, part toujours de l'icône de l'iPhone : icônes de lancement des 73 montres, icônes du store, image d'en-tête.
 - L'icône des écrans à 64 couleurs n'est plus un motif blanc sur une couleur : chaque aplat prend la couleur la plus proche de la palette, sans tramage. Encre n'y a pas de voisin (le plus proche est un bleu marine) : le fond est noir.
 
 ### D5 : L'icône se choisit dans les Réglages (#1663)
@@ -49,7 +49,7 @@ Le propriétaire a fourni le 24/12/2026 un symbole, « Élan II », et ses décl
 
 ## Conséquences
 
-- Changer le symbole ou une de ses couleurs : modifier `tools/generate_app_icon.swift`, le relancer, relancer `FouleeConnectIQ/tools/render_icons.py`, versionner le tout.
+- Changer le symbole ou une de ses couleurs : modifier `tools/generate_app_icon.swift`, le relancer, versionner, puis recopier l'icône dans `getfoulee/garmin` et y relancer `tools/render_icons.py`.
 - L'image d'en-tête du store Garmin garde les couleurs de la carte du site : elle changera avec lui.
 - Restent à l'ancienne icône, hors de ce dépôt ou hors périmètre : le site (`getfoulee/web`), la fiche et les captures de l'App Store, l'aperçu vidéo (`appstore-preview/`).
 - Rien n'a été vérifié sur un appareil : l'icône sur l'écran d'accueil de l'iPhone et dans la grille de la montre, la signature aux tailles de texte d'accessibilité, le changement d'icône et le retour à Encre.

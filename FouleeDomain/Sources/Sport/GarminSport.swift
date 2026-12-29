@@ -5,7 +5,7 @@ import Foundation
 /// messages (#748). The numbers are the FIT profile's, fixed by Garmin.
 ///
 /// `SportDescriptor.garmin` is the one table between the two vocabularies;
-/// `FouleeConnectIQ/source/SportCatalog.mc` records with the same pairs.
+/// `source/SportCatalog.mc` in getfoulee/garmin records with the same pairs.
 nonisolated public struct GarminSport: Equatable, Hashable, Sendable {
     /// `Activity.Sport`.
     public let sport: Int

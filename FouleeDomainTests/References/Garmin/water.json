@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "type": "water",
+  "direction": "watch-to-phone",
+  "now": 1760970000,
+  "cases": [
+    {"name": "a glass", "source": "ios:GarminWaterGlassTests.fullMessage", "writtenByWatch": true, "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": 250}, "expected": {"id": "1760961600-42", "at": 1760961600, "ml": 250}},
+    {"name": "the largest glass is kept", "source": "ios:GarminWaterGlassTests.implausibleVolume", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": 2000}, "expected": {"id": "1760961600-42", "at": 1760961600, "ml": 2000}},
+    {"name": "a larger one is refused", "source": "ios:GarminWaterGlassTests.implausibleVolume", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": 2001}, "expected": null},
+    {"name": "no volume is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": 0}, "expected": null},
+    {"name": "a volume in letters is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": "250"}, "expected": null},
+    {"name": "an empty id is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 1, "id": "", "at": 1760961600, "ml": 250}, "expected": null},
+    {"name": "an id that is not text is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 1, "id": 42, "at": 1760961600, "ml": 250}, "expected": null},
+    {"name": "an id of 64 characters is kept", "source": "ios:GarminWaterGlassTests.overlongID", "message": {"t": "water", "v": 1, "id": "7777777777777777777777777777777777777777777777777777777777777777", "at": 1760961600, "ml": 250}, "expected": {"id": "7777777777777777777777777777777777777777777777777777777777777777", "at": 1760961600, "ml": 250}},
+    {"name": "a longer id is refused", "source": "ios:GarminWaterGlassTests.overlongID", "message": {"t": "water", "v": 1, "id": "77777777777777777777777777777777777777777777777777777777777777777", "at": 1760961600, "ml": 250}, "expected": null},
+    {"name": "no date is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 0, "ml": 250}, "expected": null},
+    {"name": "a date within the clock skew is kept", "source": "ios:GarminWaterGlassTests.dateOutOfBounds", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760970300, "ml": 250}, "expected": {"id": "1760961600-42", "at": 1760970300, "ml": 250}},
+    {"name": "a date ahead of the phone is refused", "source": "ios:GarminWaterGlassTests.dateOutOfBounds", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760970301, "ml": 250}, "expected": null},
+    {"name": "a week old is kept", "source": "ios:GarminWaterGlassTests.dateOutOfBounds", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760365200, "ml": 250}, "expected": {"id": "1760961600-42", "at": 1760365200, "ml": 250}},
+    {"name": "older than a week is refused", "source": "ios:GarminWaterGlassTests.dateOutOfBounds", "message": {"t": "water", "v": 1, "id": "1760961600-42", "at": 1760365199, "ml": 250}, "expected": null},
+    {"name": "a newer version is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "water", "v": 2, "id": "1760961600-42", "at": 1760961600, "ml": 250}, "expected": null},
+    {"name": "another type is refused", "source": "ios:GarminWaterGlassTests.refused", "message": {"t": "summary", "v": 1, "id": "1760961600-42", "at": 1760961600, "ml": 250}, "expected": null},
+    {"name": "a message that is not a dictionary is refused", "source": "ios:GarminWaterGlassTests.refused", "message": "water", "expected": null}
+  ]
+}

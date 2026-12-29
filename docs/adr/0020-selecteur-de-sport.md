@@ -48,7 +48,7 @@ Avec deux sports, un réglage suffisait : « Marche », « Course » ou « Les d
 
 - START ouvre toujours « Activité » : le dernier sport en tête, puis chaque sport que la montre sait enregistrer. Le mode « Les deux » ne décide plus rien au poignet (#748).
 - La séance est enregistrée sous le `Activity.Sport` / `Activity.SubSport` de Connect IQ, pour que Garmin Connect la range au bon sport, et le sport de Foulée est écrit dans un champ développeur FIT, `foulee_sport` (permission `FitContributor`, approuvée par le propriétaire).
-- Une seule table, `SportDescriptor.garmin` dans FouleeDomain, relie les numéros de Connect IQ aux sports de Foulée. Les messages `session` et `summary` passent en version 2 ; l'iPhone lit les deux versions ([`docs/garmin-messages.md`](../garmin-messages.md)).
+- Une seule table, `SportDescriptor.garmin` dans FouleeDomain, relie les numéros de Connect IQ aux sports de Foulée. Les messages `session` et `summary` passent en version 2 ; l'iPhone lit les deux versions ([format des messages](https://github.com/getfoulee/garmin/blob/main/contract/messages.md)).
 
 ## Conséquences
 
