@@ -26,6 +26,11 @@ nonisolated enum WorkoutDeduplication {
     /// auto-pause cut the tail). The two further tie-breaks exist so the order
     /// is *total*: two renders of the same data can never disagree.
     ///
+    /// **Foulée's own first** when it covers nearly as much as the longest
+    /// (#1221): the outing recorded here keeps its detail, its route and
+    /// « Supprimer ». Started late or stopped early, it leaves its place: two
+    /// minutes of Foulée never stand for an hour's run.
+    ///
     /// **A merged row covers the group's whole span**, not the winner's alone:
     /// `startedAt`, `endedAt` and `durationSeconds` become the union
     /// `min(start) ..< max(end)` — literally the range `unionedSpans` counted
@@ -125,6 +130,9 @@ nonisolated enum WorkoutDeduplication {
             < (rhs.startedAt, -rhs.durationSeconds, rhs.id.uuidString)
     }
 
+    /// The part of the longest record Foulée's own must cover to stand for it.
+    private static let ownShare = 0.8
+
     /// The one row a merged group shows, stretched over `span`, or nothing for
     /// an empty group.
     ///
@@ -137,7 +145,12 @@ nonisolated enum WorkoutDeduplication {
         of group: [WorkoutSummary],
         covering span: Range<Date>?
     ) -> [WorkoutSummary] {
-        guard var row = group.min(by: isPreferred) else { return [] }
+        guard let longest = group.min(by: isPreferred) else { return [] }
+        var row = longest
+        if longest.legs.isEmpty {
+            let own = group.filter { $0.origin == .foulee && $0.durationSeconds >= ownShare * longest.durationSeconds }
+            row = own.min(by: isPreferred) ?? longest
+        }
         guard group.count > 1, let span else { return [row] }
         row.startedAt = span.lowerBound
         row.endedAt = span.upperBound

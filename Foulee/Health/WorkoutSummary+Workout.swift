@@ -54,6 +54,7 @@ nonisolated extension WorkoutSummary {
             descentMeters: descent,
             runs: metadata?[FouleeWorkoutMetadata.runs] as? Int,
             sourceName: workout.sourceRevision.source.name,
+            deviceName: workout.device?.displayName,
             // Already on the workout, and read at last (issue #245): the type
             // was available here all along, it simply went nowhere.
             activity: RecordedActivity(workout.workoutActivityType, metadata: metadata),
