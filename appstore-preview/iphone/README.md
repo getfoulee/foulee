@@ -83,6 +83,16 @@ films and boards are therefore the iPhone's, in the iPad's frames, as the
 captured iPad boards of `appstore-screenshots/` are the iPhone's captures
 on the iPad's canvas (docs/RELEASE.md, section 9).
 
+## The Reddit cut
+
+`./reddit.sh` writes `renders/foulee-reddit-en.mp4`: 42 s in English at
+1080 × 1350 (4:5, which fills a phone's feed), for a post on r/iosapps. It
+is not an App Store preview: it opens on the maker's own story, plays
+pieces of the three films and ends on the site's address. The edit is the
+`cuts` table of `assets/reddit.timing.js`; `assets/reddit.js` moves the
+films' playheads along it, and the track is its own (`tools/music.py
+reddit en`). Its first frame is readable, since it is the post's picture.
+
 ## The boards
 
 `node tools/boards.js` writes nine store boards a language, as PNG without
@@ -220,6 +230,7 @@ What is the film's own, not the app's:
 | `assets/maps/` | Each city's map (`.svg`) and outing (`.route.js`), built from OpenStreetMap |
 | `styleframes/*.html` | The four stills the look was agreed on |
 | `watch-boards.html`, `assets/watch-app.css` | The Apple Watch boards and the watch app's screens |
+| `reddit.sh`, `assets/reddit.*` | The cut made for Reddit |
 | `creative.html` | The search results' asset and the product page's header |
 | `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `devices.js`, `boards.js`, `watch_boards.js`, `creative.js`, `frames.js`, `styleframes.js` |
 | `sync-assets.sh` | Copies DM Sans, the sports' illustrations, the mark and the icon from the app into `assets/app/` (not versioned) |

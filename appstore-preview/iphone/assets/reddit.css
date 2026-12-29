@@ -1,0 +1,107 @@
+/* The Reddit cut's own cards (assets/reddit.js): the story told in the first
+   person, and the last card. The frame is 1080 x 1350, so about 1536 pixels
+   of the stage's width show, 325 on each side of its 886. */
+#film-reddit .line-card {
+  position: absolute;
+  left: -260px;
+  right: -260px;
+  top: 560px;
+  text-align: center;
+  color: var(--ivoire);
+  font-size: 150px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -5px;
+}
+#film-reddit .line-card span,
+#film-reddit .line-card em {
+  display: block;
+}
+#film-reddit em {
+  font-style: normal;
+  color: var(--piste);
+}
+#film-reddit em.lilas {
+  color: var(--lilas);
+}
+#film-reddit #r-later {
+  top: 470px;
+}
+#film-reddit .figures {
+  position: absolute;
+  left: -270px;
+  right: -270px;
+  top: 760px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+#film-reddit .figures > div {
+  padding: 56px 10px 50px;
+  border-radius: 48px;
+  background: rgb(197 175 255 / 0.1);
+  box-shadow: inset 0 0 0 2px rgb(197 175 255 / 0.28);
+  text-align: center;
+  color: var(--ivoire);
+}
+#film-reddit .figures b {
+  display: block;
+  font-size: 128px;
+  line-height: 1.1;
+  letter-spacing: -5px;
+  color: var(--soleil);
+  white-space: nowrap;
+}
+#film-reddit .figures span {
+  font-size: 46px;
+  font-weight: 700;
+}
+#film-reddit #r-app .icon {
+  top: 420px;
+}
+#film-reddit #r-app .line-card {
+  top: 800px;
+  font-size: 118px;
+  letter-spacing: -4px;
+}
+#film-reddit #r-end .icon {
+  top: 250px;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  border-radius: 59px;
+}
+#film-reddit #r-end .name {
+  top: 545px;
+}
+#film-reddit #r-end .facts {
+  position: absolute;
+  left: -300px;
+  right: -300px;
+  top: 740px;
+  font-size: 62px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+#film-reddit #r-end .url {
+  position: absolute;
+  left: 50%;
+  top: 885px;
+  padding: 26px 64px 30px;
+  border-radius: 70px;
+  background: var(--piste);
+  color: var(--encre, #241731);
+  font-size: 74px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+#film-reddit #r-end .note {
+  position: absolute;
+  left: -300px;
+  right: -300px;
+  top: 1095px;
+  font-size: 50px;
+  line-height: 1.35;
+  color: #d8cfe2;
+}

@@ -747,7 +747,64 @@ def commence(locale):
     return mixdown(buses, kicks, sounds, seconds)
 
 
-FILMS = {"commence": commence, "bouge": bouge, "progresse": progresse}
+def reddit(locale):
+    """The Reddit cut: twenty-one bars. A quiet start under the story, the
+    walking groove from the first picture of the app, a held breath while the
+    watch tells the run, the full groove from the goal, a hit for the last card."""
+    cue = cues("reddit")
+    seconds = cue["duration"]
+    walk = {"pad": (1900, 3700), "pluck": 0.8, "drums": "walk", "bass": "quarters", "hook_level": 0.7}
+    run = {"pad": (2300, 4600), "pluck": 0.8, "drums": "run", "bass": "eighths"}
+    outro = {"pad": (2000, 3800), "pluck": 0.7, "drums": "outro", "bass": "eighths", "hook_level": 0.8}
+    bars = [
+        {"chord": D_OPEN, "pad": (500, 1900), "pluck": 0.3, "pluck_rise": 0.1, "bright": 0.3, "bass": "long"},
+        {"chord": A, "pad": (800, 2400), "pluck": 0.38, "pluck_rise": 0.1, "bright": 0.35, "drums": "pulse", "bass": "long"},
+        {"chord": BM, "pad": (1000, 2800), "pluck": 0.42, "pluck_rise": 0.2, "bright": 0.45, "drums": "pulse", "bass": "long", "build": "rise"},
+        {"chord": G, "pad": (1700, 3200), "pluck": 0.6, "bright": 0.6, "drums": "pulse", "bass": "long", "hook": 0, "hook_level": 0.6, "hit": True},
+        {"chord": D, "pad": (1700, 3200), "pluck": 0.6, "bright": 0.6, "drums": "pulse", "bass": "long", "hook": 1, "hook_level": 0.6},
+        {"chord": A, "pad": (1500, 4200), "pluck": 0.5, "pluck_rise": 0.3, "bright": 0.55, "drums": "pulse", "bass": "long", "build": "rise"},
+        {"chord": G, "hook": 0, "hit": True, **walk},
+        {"chord": D, "hook": 1, **walk},
+        {"chord": A, "hook": 2, **walk},
+        {"chord": BM, "hook": 3, "build": "fill", **walk},
+        {"chord": G, "hook": 0, **walk},
+        {"chord": D, "hook": 1, **walk},
+        {"chord": BM, "pad": (1500, 2400), "pluck": 0.34, "bright": 0.4, "drums": "pulse", "bass": "long"},
+        {"chord": A, "pad": (1200, 4200), "pluck": 0.3, "pluck_rise": 0.5, "bright": 0.5, "bass": "long", "build": "roll"},
+        {"chord": G, "hook": 0, "hit": True, **run},
+        {"chord": D, "hook": 1, **run},
+        {"chord": A, "hook": 2, **run},
+        {"chord": BM, "hook": 3, "build": "fill", **run},
+        {"chord": G, "hook": 0, "hit": True, **outro},
+        {"chord": A, "hook": 2, "build": "fill", **outro},
+        {"chord": D_OPEN, "pad": (2800, 900), "hold": 2.0, "bass": "long", "hit": True},
+    ]
+    buses, kicks = score(bars, seconds)
+
+    sounds = Bus(seconds)
+    sounds.add(whoosh(0.6, True, 51), cue["run"] - 0.3, 0.16)
+    for at, note in zip(cue["figures"], (81, 86, 90)):
+        sounds.add(chime((note,), ring=0.9), at, 0.34)
+    sounds.add(whoosh(0.7, True, 52), cue["app"] - 0.3, 0.2)
+    for index, (at, *_) in enumerate(cue["cuts"]):
+        sounds.add(whoosh(0.5, True, 53 + index), at - 0.3, 0.16)
+    # The app's own sounds, where the pieces of the films put them.
+    for at, name, start, stop in cue["cuts"]:
+        own = cues(name)
+        def add(sound, moment, gain):
+            if start <= moment < stop:
+                sounds.add(sound, at + moment - start, gain)
+        if name == "bouge":
+            add(wrist_tap(), own["wrist"], 0.55)
+            add(wrist_tap(), own["change"], 0.7)
+            add(chime((86, 93)), own["change"] + 0.06, 0.42)
+            add(chime((74, 78, 81, 86, 90), gap=0.05, ring=1.8), own["goal"], 0.46)
+            add(shimmer(), own["goal"], 0.5)
+    sounds.add(chime((86,), ring=0.8), cue["end"] + 1.0, 0.26)
+    return mixdown(buses, kicks, sounds, seconds)
+
+
+FILMS = {"commence": commence, "bouge": bouge, "progresse": progresse, "reddit": reddit}
 
 
 def main():
