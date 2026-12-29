@@ -231,6 +231,9 @@ struct LockScreenView: View {
         Text(attributes.rowTexts(state).joined(separator: " · "))
             .font(FouleeFont.footnote)
             .foregroundStyle(FouleeColor.secondaryText)
+            // A heart rate makes the row longer: it shrinks rather than cuts.
+            .lineLimit(state.heartRate == nil ? nil : 1)
+            .minimumScaleFactor(state.heartRate == nil ? 1 : 0.75)
             .accessibilityLabel(Text(attributes.rowSpokenTexts(state).joined(separator: ", ")))
             .lockScreenFigure()
         // Its own line: beside the steps and the distance it would

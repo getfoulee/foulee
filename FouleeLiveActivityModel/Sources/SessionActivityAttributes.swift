@@ -133,6 +133,12 @@ nonisolated extension SessionActivityAttributes {
         return showsPace || showsSpeed || leadsWithClimb ? [.distance] : Array(metrics.prefix(2))
     }
 
+    /// A sensor's heart rate takes the steps' place beside the distance: the
+    /// three would not fit next to « Pause ».
+    private func rowMetrics(beside heartRate: Int?) -> [MetricID] {
+        heartRate == nil || !rowMetrics.contains(.distance) ? rowMetrics : [.distance]
+    }
+
     /// A run tells its pace, not its steps (#1214); a trail its climb (#1230).
     public var showsPace: Bool {
         !showsSpeed && !leadsWithClimb && activity?.sport.descriptor.gait == .run
@@ -143,19 +149,22 @@ nonisolated extension SessionActivityAttributes {
         activity?.sport.descriptor.liveLead == .climb
     }
 
-    /// The Lock Screen row as drawn: its figures, a run's pace, and a ride's
-    /// average speed once it has one (#750).
+    /// The Lock Screen row as drawn: its figures, a run's pace, a ride's
+    /// average speed once it has one (#750), and the heart rate a sensor
+    /// states (#1222).
     public func rowTexts(_ state: SessionActivityState) -> [String] {
-        rowMetrics.map(state.text(for:))
+        rowMetrics(beside: state.heartRate).map(state.text(for:))
             + (showsPace ? [state.paceText ?? "—"] : [])
             + (showsSpeed ? [state.averageSpeedText].compactMap(\.self) : [])
+            + [state.heartRate.map { "\($0) bpm" }].compactMap(\.self)
     }
 
     /// The same row for VoiceOver.
     public func rowSpokenTexts(_ state: SessionActivityState) -> [String] {
-        rowMetrics.map(state.spokenText(for:))
+        rowMetrics(beside: state.heartRate).map(state.spokenText(for:))
             + (showsPace ? [state.spokenPaceText] : [])
             + (showsSpeed ? [state.spokenAverageSpeedText].compactMap(\.self) : [])
+            + [state.heartRate.map { spokenHeartRateText($0, zone: nil) }].compactMap(\.self)
     }
 
     /// When the minutes goal is reached if the outing goes on (#1214): the
@@ -211,6 +220,9 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
     /// shows it (#1211, #1214); `nil` before, or from a source without one.
     /// Optional, so a state written before it decodes.
     public var recentPaceSecondsPerKm: Double?
+    /// From a sensor paired with the iPhone (#1222); `nil` without one.
+    /// Optional, so a state written before it decodes.
+    public var heartRate: Int?
 
     public init(
         timerBasis: Date,
@@ -221,7 +233,8 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
         activeCalories: Int? = nil,
         climbMeters: Double? = nil,
         descentMeters: Double? = nil,
-        recentPaceSecondsPerKm: Double? = nil
+        recentPaceSecondsPerKm: Double? = nil,
+        heartRate: Int? = nil
     ) {
         self.timerBasis = timerBasis
         self.pausedAt = pausedAt
@@ -232,6 +245,7 @@ nonisolated public struct SessionActivityState: Codable, Hashable, Sendable {
         self.climbMeters = climbMeters
         self.descentMeters = descentMeters
         self.recentPaceSecondsPerKm = recentPaceSecondsPerKm
+        self.heartRate = heartRate
     }
 
     public var isPaused: Bool { pausedAt != nil }

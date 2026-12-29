@@ -72,6 +72,19 @@ struct LiveActivitySnapshotTests {
         try Snapshot.check(banner(view), named: "lockscreen-pause-button", size: Self.lockScreen, look: look)
     }
 
+    /// A strap paired with the iPhone (#1222), beside « Reprendre », where
+    /// the row has the least room: a run, which also tells its pace.
+    @Test("Lock Screen, a run with a heart-rate sensor", arguments: [Snapshot.Look.light, .largeText])
+    func lockScreenHeartRate(_ look: Snapshot.Look) throws {
+        var pausable = SessionActivityAttributes(goalMinutes: 30, activity: .running)
+        pausable.offersPause = true
+        var run = walk
+        run.recentPaceSecondsPerKm = 332
+        run.heartRate = 142
+        let view = LockScreenView(state: run, attributes: pausable).padding(14)
+        try Snapshot.check(banner(view), named: "lockscreen-heart-rate", size: Self.lockScreen, look: look)
+    }
+
     /// Ten minutes without a word from the app: the row drawn back, no
     /// button, « Ouvre Foulée » in its place. Drawn on the paused state like
     /// every picture here, for its frozen clock, though a paused outing

@@ -21,6 +21,9 @@ en piscine, tes longueurs et tes mouvements de bras. Ces données servent unique
 afficher tes statistiques et tes séances dans l'app, et à compter tes jours d'affilée. Ton
 poids sert seulement à estimer les calories d'une séance lancée sur l'iPhone ; sans
 lui, l'estimation suppose 70 kg.
+Pendant une sortie lancée sur l'iPhone, si tu as jumelé une ceinture, un brassard ou
+des écouteurs qui mesurent ta fréquence cardiaque, iOS l'enregistre dans Santé et Foulée
+la lit pour l'afficher en direct.
 L'écran Hydratation affiche aussi chaque verre du jour avec le nom de l'app qui
 l'a enregistré dans Santé.
 

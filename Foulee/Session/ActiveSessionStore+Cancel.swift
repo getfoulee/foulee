@@ -27,3 +27,16 @@ extension ActiveSessionStore {
         await workoutSession.discard()
     }
 }
+
+/// How often the outing's clock redraws its screen.
+extension ActiveSessionStore {
+    /// How often the tick redraws the screen (#1479): the goal's minutes,
+    /// « GPS faible » and the end of « Annuler » need no finer.
+    static let redrawStep: TimeInterval = 5
+
+    /// Whether the elapsed time moved enough, from `shown` to `elapsed`, to
+    /// redraw: a new step, or the end of the window to cancel.
+    static func redraws(from shown: TimeInterval, to elapsed: TimeInterval) -> Bool {
+        Int(shown / redrawStep) != Int(elapsed / redrawStep) || (shown < cancelWindow) != (elapsed < cancelWindow)
+    }
+}
