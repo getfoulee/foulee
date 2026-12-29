@@ -8,6 +8,8 @@ nonisolated public struct WatchWorkoutMetrics: Equatable, Sendable {
     public var distanceMeters: Double
     public var activeCalories: Int
     public var heartRate: Int?
+    /// A strap or an armband measures it, not the wrist (#1220).
+    public var heartRateIsExternal = false
     /// The live heart-rate zone (#1057), `nil` before watchOS 27 or a zone.
     public var heartRateZone: Int?
     /// The heart rate of the last three minutes, for the curve (#1178).

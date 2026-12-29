@@ -11,6 +11,7 @@ extension WatchWorkoutStore {
         let bpm = lastHeartRate?.bpm(at: now)
         metrics.heartRate = bpm
         metrics.heartRateZone = bpm == nil ? nil : zone?.number
+        metrics.heartRateIsExternal = bpm != nil && heartRateSource.isSensor
         metrics.heartRateZoneBands = zone?.bands ?? []
         if let bpm { heartRateTrace.record(bpm, at: now) }
         metrics.heartRateTrace = heartRateTrace.readings
@@ -22,5 +23,15 @@ extension WatchWorkoutStore {
         guard let last = lastHeartRate, last.bpm(at: now) == nil else { return }
         metrics.heartRate = nil
         metrics.heartRateZone = nil
+        metrics.heartRateIsExternal = false
+    }
+
+    /// Learns who measures (#1220) once there is a reading. Shown from the
+    /// next batch, which comes within seconds. Never holds the batch.
+    func askHeartRateSource(at now: Date) {
+        guard lastHeartRate != nil, heartRateSource.takeDue(at: now) else { return }
+        Task { [isExternal = heartRateSource.isExternal, start = leg.startedAt] in
+            heartRateSource.answer(await isExternal(start))
+        }
     }
 }
