@@ -24,6 +24,7 @@ nonisolated struct LiveFigures: Equatable {
     ///   - lastFixElapsed: the outing's elapsed time at its latest GPS fix.
     ///   - heartRate: from a sensor paired with the iPhone (#1222); without
     ///     one the figure is left out, not dashed.
+    ///   - stride: from a foot pod (#1223): the cadence and the power.
     ///   - units: what the distance, the pace, the speed and the climb are
     ///     written in: the region's.
     init(
@@ -31,6 +32,7 @@ nonisolated struct LiveFigures: Equatable {
         recentPace: TimeInterval?,
         lastFixElapsed: TimeInterval?,
         heartRate: Int? = nil,
+        stride: RunningSensorReading = RunningSensorReading(),
         units: UnitSystem = .current
     ) {
         let descriptor = session.activity.sport.descriptor
@@ -44,7 +46,8 @@ nonisolated struct LiveFigures: Equatable {
                 descentMeters: session.elevationLossMeters,
                 pace: recentPace,
                 gap: LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed),
-                heartRate: heartRate.map { HeartRate(beatsPerMinute: $0) }
+                heartRate: heartRate.map { HeartRate(beatsPerMinute: $0) },
+                stride: stride
             ),
             descriptor: descriptor,
             units: units
@@ -100,6 +103,7 @@ nonisolated struct LiveFigures: Equatable {
         var paceIsAverage = false
         var gap: LivePaceGap
         var heartRate: HeartRate?
+        var stride = RunningSensorReading()
     }
 
     private struct HeartRate {
@@ -219,6 +223,7 @@ nonisolated struct LiveFigures: Equatable {
                 spoken: spokenHeartRateText(heartRate.beatsPerMinute, zone: heartRate.zone)
             ))
         }
+        figures += strideFigures(reading.stride)
         if descriptor.showsElevation, let up = reading.climbMeters.map(wholeMeters), let down = reading.descentMeters.map(wholeMeters) {
             let unit = units.climb.symbol
             figures.append(Figure(
@@ -236,12 +241,26 @@ nonisolated struct LiveFigures: Equatable {
         }
         return figures.filter { !shown.contains($0.kind) }
     }
+
+    /// What only a foot pod measures, while it does.
+    private static func strideFigures(_ stride: RunningSensorReading) -> [Figure] {
+        var figures: [Figure] = []
+        if let steps = stride.stepsPerSecond,
+           let cadence = cadencePerMinute(stepsPerSecond: steps),
+           let spoken = spokenCadenceText(stepsPerSecond: steps) {
+            figures.append(Figure(kind: .cadence, value: "\(cadence)", caption: String(localized: "pas/min"), spoken: spoken))
+        }
+        if let watts = stride.watts {
+            figures.append(Figure(kind: .power, value: "\(watts)", caption: "W", spoken: String(localized: "\(watts) watts")))
+        }
+        return figures
+    }
 }
 
 /// One figure of the live screen: its value, its caption and what VoiceOver says.
 nonisolated struct LiveFigure: Equatable {
     enum Kind: Equatable {
-        case pace, speed, climb, descent, distance, calories, steps, heartRate
+        case pace, speed, climb, descent, distance, calories, steps, heartRate, cadence, power
     }
 
     let kind: Kind

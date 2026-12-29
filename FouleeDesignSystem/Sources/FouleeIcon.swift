@@ -37,6 +37,8 @@ nonisolated public enum FouleeIcon {
     public static let sparkle = "sparkles"
     public static let target = "target"
     public static let watch = "applewatch"
+    /// A heart-rate strap or a foot pod.
+    public static let sensor = "sensor.fill"
     public static let merge = "arrow.triangle.merge"
     public static let separate = "arrow.triangle.branch"
     /// « Autre sport » (#743).

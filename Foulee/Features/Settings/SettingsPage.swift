@@ -11,6 +11,8 @@ enum SettingsPage: Hashable {
     case hydration
     /// Ta montre (#1315): the Apple Watch's settings and the Garmin guide.
     case watch
+    /// The sensors of an outing without a watch (#1222, #1223), from Ta montre.
+    case sensors
     /// The routines for the wrist (#883), from Ta montre.
     case routines
     /// The gyms and their empty weights (#983), from Ta montre.
@@ -26,6 +28,7 @@ enum SettingsPage: Hashable {
         case .goals: "Objectifs"
         case .hydration: "Hydratation"
         case .watch: "Ta montre"
+        case .sensors: "Capteurs"
         case .routines: "Routines"
         case .gyms: "Salles"
         case .notifications: "Notifications"
@@ -40,6 +43,7 @@ enum SettingsPage: Hashable {
         case .goals: FouleeIcon.target
         case .hydration: FouleeIcon.water
         case .watch: FouleeIcon.watch
+        case .sensors: FouleeIcon.sensor
         case .routines: SessionActivity.strength.icon
         case .gyms: FouleeIcon.gym
         case .notifications: FouleeIcon.bell
@@ -53,7 +57,7 @@ enum SettingsPage: Hashable {
         switch self {
         case .goals: FouleeColor.success
         case .hydration: FouleeColor.water
-        case .watch: FouleeColor.accentEnd
+        case .watch, .sensors: FouleeColor.accentEnd
         case .routines, .gyms: ActivityPalette.training
         case .notifications: FouleeColor.danger
         case .access: FouleeColor.warning
@@ -119,6 +123,7 @@ struct SettingsPageView: View {
         case .routines, .gyms: EmptyView()
         case .notifications: SettingsNotificationsPage(preferences: preferences, store: access)
         case .watch: SettingsWatchPage(preferences: preferences, watch: watch, routines: routines, gyms: gyms)
+        case .sensors: SettingsSensorsPage()
         case .access: SettingsAccessPage(store: access)
         case .display: SettingsDisplayPage(preferences: preferences)
         case .about: SettingsAboutPage(preferences: preferences, onReset: onClose)

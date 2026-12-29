@@ -173,6 +173,14 @@ your device.
 **It is of no use without the iPhone app.** Installed on its own, it only shows
 your day's counters on the watch.
 
+## Foot pod
+
+If you choose a foot pod in Settings › Your watch › Sensors, your iPhone connects to it
+**over Bluetooth**, directly, during your walks and runs. Foulée reads your speed, cadence
+and power from it to show them; they are neither saved nor sent. Foulée keeps only the
+sensor's name and its identifier on this iPhone, until you tap "Forget". Without a chosen
+sensor, it looks for none.
+
 ## Location
 
 With your permission ("while using the app"), Foulée uses your location for two

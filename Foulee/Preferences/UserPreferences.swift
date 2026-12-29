@@ -166,6 +166,7 @@ extension UserPreferences {
         }
         outingMerges.write([])
         hidesFiguresWhenLocked = false
+        RunningSensorStore.write(nil, to: defaults)
         // Before the reload: a new install's defaults, hydration on included.
         defaults.removeObject(forKey: PreferenceKeys.hasCompletedOnboarding)
         reload()

@@ -12,8 +12,8 @@ public let bundleIdBase = "com.eno33.foulee"
 // app code, and a mismatch silently breaks the authorization round-trip.
 public let garminReturnURLScheme = "foulee-ciq"
 
-private let garminBluetoothUsage =
-    "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
+private let bluetoothUsage =
+    "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée, et à ton capteur de foulée pendant tes sorties."
 
 // DM Sans, the redesign's face (#1409), in its two weights: embedded in the
 // iPhone app and in each of its extensions, which run in processes of their
@@ -71,6 +71,7 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // HealthKit background deliveries. `bluetooth-central` is the "Uses
     // Bluetooth LE accessories" mode — paired with the SDK's state-restoration
     // identifier it lets iOS relaunch the app when the Garmin watch has data.
+    // It also keeps a foot pod heard with the screen locked (#1223).
     // `audio` lets a session's announcements be heard with the screen locked
     // (#1143); the app plays nothing else.
     "BGTaskSchedulerPermittedIdentifiers": ["com.eno33.foulee.refresh"],
@@ -78,8 +79,8 @@ public let fouleeAppInfoPlist: [String: Plist.Value] = [
     // Required by App Store review for any CoreBluetooth use. The SDK guide
     // still names the legacy peripheral key; iOS 13+ reads the "Always" one,
     // so declare both.
-    "NSBluetoothAlwaysUsageDescription": .string(garminBluetoothUsage),
-    "NSBluetoothPeripheralUsageDescription": .string(garminBluetoothUsage),
+    "NSBluetoothAlwaysUsageDescription": .string(bluetoothUsage),
+    "NSBluetoothPeripheralUsageDescription": .string(bluetoothUsage),
     "UIAppFonts": embeddedFonts,
     "UILaunchScreen": [:],
     "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],

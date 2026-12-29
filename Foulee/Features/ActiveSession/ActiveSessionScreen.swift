@@ -185,7 +185,8 @@ struct ActiveSessionScreen: View {
             session: session,
             recentPace: store.recentPace,
             lastFixElapsed: store.lastFixElapsed,
-            heartRate: store.heartRate
+            heartRate: store.heartRate,
+            stride: store.stride
         )
         return VStack(spacing: 20) {
             LiveMainFigures(figures: figures.main, scale: layout.scale)

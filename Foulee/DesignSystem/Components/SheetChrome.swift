@@ -59,6 +59,7 @@ struct GlassSection<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(FouleeFont.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(FouleeColor.secondaryText)
             }
         }

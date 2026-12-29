@@ -157,7 +157,7 @@ nonisolated func spokenCadenceText(steps: Int, over elapsed: TimeInterval, local
 }
 
 /// `spokenCadenceText(steps:over:)` from a cadence already measured.
-nonisolated func spokenCadenceText(stepsPerSecond: Double, locale: Locale = .app) -> String? {
+nonisolated public func spokenCadenceText(stepsPerSecond: Double, locale: Locale = .app) -> String? {
     guard let cadence = roundedCadence(stepsPerSecond: stepsPerSecond) else { return nil }
     return kitText("\(cadence) pas par minute", locale: locale)
 }
@@ -170,7 +170,7 @@ nonisolated func cadencePerMinute(steps: Int, over elapsed: TimeInterval) -> Int
 
 /// A cadence already measured — the pedometer's live one — rounded to five
 /// like the average (#1328).
-nonisolated func cadencePerMinute(stepsPerSecond: Double) -> Int? {
+nonisolated public func cadencePerMinute(stepsPerSecond: Double) -> Int? {
     roundedCadence(stepsPerSecond: stepsPerSecond)
 }
 
