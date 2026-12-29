@@ -25,6 +25,9 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
     /// "Foulée", "Forme", "Apple Watch", etc. — read from
     /// `HKWorkout.sourceRevision.source.name`.
     public var sourceName: String
+    /// The watch or the sensor that recorded it, when Santé knows (#1221):
+    /// « COROS PACE 3 », beside the app that wrote it.
+    public var deviceName: String?
     /// What the session was recorded as (issue #245).
     ///
     /// Defaulted to `.other` and **not** to `.walking`, though a walk is by far
@@ -59,6 +62,7 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         descentMeters: Double = 0,
         runs: Int? = nil,
         sourceName: String,
+        deviceName: String? = nil,
         activity: RecordedActivity = .other,
         outing: OutingLeg? = nil,
         legs: [WorkoutSummary] = [],
@@ -75,6 +79,7 @@ nonisolated public struct WorkoutSummary: Equatable, Hashable, Sendable, Identif
         self.descentMeters = descentMeters
         self.runs = runs
         self.sourceName = sourceName
+        self.deviceName = deviceName
         self.activity = activity
         self.outing = outing
         self.legs = legs
@@ -178,6 +183,16 @@ nonisolated public extension WorkoutSummary {
     /// « 115 mètres de descente », for VoiceOver.
     var descentSpokenText: String? {
         descentMeters >= 1 ? spokenElevationText(meters: descentMeters, .down) : nil
+    }
+
+    /// « COROS · COROS PACE 3 », under the figures (#1221): the app, then the
+    /// device it recorded with, unless one already names the other, as
+    /// « Apple Watch de Léa » does its watch. Foulée's own say Foulée alone.
+    var recordedByText: String {
+        guard origin == .otherSource, let deviceName, !deviceName.isEmpty else { return sourceName }
+        if sourceName.localizedCaseInsensitiveContains(deviceName) { return sourceName }
+        if sourceName.isEmpty || deviceName.localizedCaseInsensitiveContains(sourceName) { return deviceName }
+        return "\(sourceName) · \(deviceName)"
     }
 
     /// « 08:00 → 08:41 » — the row, the detail and the bubbles all say it so.

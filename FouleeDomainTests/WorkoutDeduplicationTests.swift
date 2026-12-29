@@ -27,7 +27,8 @@ struct WorkoutDeduplicationTests {
         lasting minutes: Double,
         source: String,
         id: UUID = UUID(),
-        distanceKm: Double = 0
+        distanceKm: Double = 0,
+        origin: WorkoutSummary.Origin = .otherSource
     ) -> WorkoutSummary {
         let start = Self.anchor.addingTimeInterval(Double(startMinutes) * 60)
         return WorkoutSummary(
@@ -37,7 +38,8 @@ struct WorkoutDeduplicationTests {
             durationSeconds: minutes * 60,
             distanceKm: distanceKm,
             activeCalories: 0,
-            sourceName: source
+            sourceName: source,
+            origin: origin
         )
     }
 
@@ -55,6 +57,20 @@ struct WorkoutDeduplicationTests {
         // `45 * 60` on its own types as `Int` inside the macro expansion and
         // compares false against the `TimeInterval` — spell the type out.
         #expect(rows.first?.durationSeconds == TimeInterval(45 * 60))
+    }
+
+    @Test("Foulée's own stands for an outing another watch recorded too, unless it saw little of it", arguments: [
+        (43.0, 8.1), (37, 8.1), (35, 8.4), (2, 8.4)
+    ])
+    func ownOutingIsKept(minutes: Double, kilometres: Double) throws {
+        let rows = WorkoutDeduplication.collapsingOverlaps([
+            session(from: 480, lasting: 45, source: "COROS", distanceKm: 8.4),
+            session(from: 481, lasting: minutes, source: "Foulée", distanceKm: 8.1, origin: .foulee)
+        ])
+        let row = try #require(rows.first)
+        #expect(rows.count == 1)
+        #expect(row.distanceKm == kilometres)
+        #expect(row.durationSeconds == 45 * 60)
     }
 
     @Test("Two distinct sessions the same day stay two rows")

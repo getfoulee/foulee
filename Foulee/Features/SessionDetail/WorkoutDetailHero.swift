@@ -5,7 +5,7 @@ import SwiftUI
 /// The top of `WorkoutDetailSheet` (#245, #1213, #1420): the session's banner
 /// — its sport, its duration and when, as at the end of the session — then
 /// its headline figures and its average heart rate in the Bilan's row, and
-/// the app that recorded it. The figures first, the full grid staying at the
+/// the app and the device that recorded it. The figures first, the full grid staying at the
 /// bottom.
 struct WorkoutDetailHero: View {
     let detail: WorkoutDetail
@@ -30,8 +30,8 @@ struct WorkoutDetailHero: View {
                 }
                 .padding(.horizontal, 4)
             }
-            if !detail.summary.sourceName.isEmpty {
-                Text(detail.summary.sourceName)
+            if !detail.summary.recordedByText.isEmpty {
+                Text(detail.summary.recordedByText)
                     .font(FouleeFont.footnote)
                     .foregroundStyle(FouleeColor.secondaryText)
                     .padding(.horizontal, 4)
