@@ -46,6 +46,12 @@ it asks for the pool's length first, turns the water lock on, and counts
 lengths, strokes and SWOLF; open water draws the route and a pace per 100 m.
 See [ADR 0021](docs/adr/0021-velo-et-natation.md) (French).
 
+**Any brand of sensor or watch** works through Health, and a figure says where it
+comes from. On an outing recorded by the iPhone alone, a heart-rate strap paired
+in iOS shows its heart rate, and a foot pod chosen in Réglages › Ta montre ›
+Capteurs gives its pace, cadence and power over Bluetooth. See
+[ADR 0045](docs/adr/0045-n-importe-quel-materiel.md) (French).
+
 A **triathlon** on the Watch is one Health workout, `swimBikeRun`: an
 open-water swim, a timed transition, a ride, a second transition and a run,
 moved through with « Suivant », each discipline measured as itself. **Downhill
