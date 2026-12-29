@@ -8,4 +8,7 @@ nonisolated public extension HKDevice {
         let parts = [manufacturer, model].compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
+
+    /// Whether an Apple Watch took the measure, whatever its owner named it.
+    var isAppleWatch: Bool { model == "Watch" }
 }

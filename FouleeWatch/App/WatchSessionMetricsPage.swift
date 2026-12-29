@@ -113,8 +113,8 @@ struct WatchSessionMetricsPage: View {
             metric(
                 value: metrics.heartRate.map { "\($0)" } ?? "—",
                 label: HeartRateZones.liveUnitText(zone: metrics.heartRateZone),
-                spoken: spokenHeartRateText(metrics.heartRate, zone: metrics.heartRateZone),
-                icon: FouleeIcon.heart,
+                spoken: metrics.spokenHeartRate,
+                icon: metrics.heartRateIsExternal ? FouleeIcon.sensor : FouleeIcon.heart,
                 tint: MetricPalette.heartRate
             )
         }

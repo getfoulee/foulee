@@ -106,6 +106,8 @@ final class WatchWorkoutStore: NSObject {
     /// sensor's last reading, shown until it is too old to be the wearer's.
     @ObservationIgnored var heartRateTrace = HeartRateTrace()
     @ObservationIgnored var lastHeartRate: HeartRateReading?
+    /// The wrist, or a paired sensor (#1220).
+    @ObservationIgnored var heartRateSource = WatchHeartRateSource()
     /// Pauses a ride at a stop (#843); nil for any other sport, or with the
     /// switch off on the iPhone.
     @ObservationIgnored var autoPause: AutoPauseRule?
@@ -324,6 +326,7 @@ final class WatchWorkoutStore: NSObject {
         splitRecorder = SplitRecorder()
         heartRateTrace = HeartRateTrace()
         lastHeartRate = nil
+        heartRateSource.forget()
         // Beside the start (#912): a locked or distant iPhone must not hold it.
         mirrorOffer = Task { [startMirroring = handle.startMirroring] in await offerMirror(startMirroring) }
         finishedLegs = finished
@@ -379,6 +382,7 @@ extension WatchWorkoutStore {
         state = .active(metrics)
         recordMovement(distanceMeters: metrics.distanceMeters, at: now)
         checkAutoPause(at: now)
+        askHeartRateSource(at: now)
         Task {
             await self.splitIfDue(at: now)
             await self.mirrorIfDue(at: now)

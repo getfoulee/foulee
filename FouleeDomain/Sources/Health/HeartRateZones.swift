@@ -83,6 +83,15 @@ public extension HeartRateZones {
     }
 }
 
+nonisolated public extension WatchWorkoutMetrics {
+    /// The live heart rate for VoiceOver, with who measures it when it is not
+    /// the wrist (#1220): the word for the little sensor beside the figure.
+    var spokenHeartRate: String {
+        let rate = spokenHeartRateText(heartRate, zone: heartRateZone)
+        return heartRateIsExternal ? kitText("\(rate), mesurés par un capteur") : rate
+    }
+}
+
 /// « 142 battements par minute, zone 2 » for VoiceOver; the zone left out
 /// before HealthKit states one.
 nonisolated public func spokenHeartRateText(_ beatsPerMinute: Int?, zone: Int?, locale: Locale = .app) -> String {

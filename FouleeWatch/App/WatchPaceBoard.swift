@@ -214,10 +214,24 @@ struct WatchPaceBoard: View {
                 .scaledSystemFont(size: captionSize + 2)
             Text(metrics.heartRate.map { "\($0)" } ?? "—")
                 .scaledNumericFont(size: sessionFigureSize, weight: .semibold)
+            if metrics.heartRateIsExternal { WatchSensorMark(size: captionSize - 2) }
         }
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenHeartRateText(metrics.heartRate, zone: metrics.heartRateZone))
+        .accessibilityLabel(metrics.spokenHeartRate)
+    }
+}
+
+/// Beside a heart rate a strap or an armband measures (#1220); VoiceOver says
+/// it with the figure.
+struct WatchSensorMark: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: FouleeIcon.sensor)
+            .scaledSystemFont(size: size)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
     }
 }
 

@@ -327,6 +327,16 @@
         }
       }
     },
+    "%@, mesurés par un capteur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, measured by a sensor"
+          }
+        }
+      }
+    },
     "%@, à sauver ce soir" : {
       "localizations" : {
         "en" : {
