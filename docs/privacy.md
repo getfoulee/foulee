@@ -39,8 +39,11 @@ qu'elle vient d'écrire, et seulement celui-là : Santé ne permet pas à une ap
 de supprimer les données écrites par une autre.
 De même, « Supprimer la séance » dans le détail d'une séance n'existe que
 pour une séance que Foulée a écrite, sur l'iPhone ou l'Apple Watch : la
-séance elle-même part de Santé et des écrans de Foulée ; les mesures prises
-pendant (pas, distance, fréquence cardiaque) restent dans Santé. Une séance annulée sur la montre avant d'être enregistrée n'est
+séance elle-même part de Santé et des écrans de Foulée, avec les mesures que
+Foulée a écrites pendant (pas, distance, calories, fréquence cardiaque). iOS te
+demande alors l'autorisation pour ces mesures ; si tu refuses, seule la séance
+part. Les mesures que Santé attribue à ta montre elle-même restent dans Santé :
+Foulée n'a pas le droit de les retirer. Une séance annulée sur la montre avant d'être enregistrée n'est
 jamais écrite dans Santé.
 
 Quand tu **partages une séance** ou ton Bilan, Foulée dessine l'image sur

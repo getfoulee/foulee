@@ -58,13 +58,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée saves your outings as workouts in Health, with their route, along with the water you drink."
+            "value" : "Foulée saves your outings as workouts in Health, with their route, along with the water you drink. When you delete a session, it also removes the measurements it wrote there."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée enregistre tes sorties comme séances dans Santé, avec leur parcours, ainsi que l'eau que tu bois."
+            "value" : "Foulée enregistre tes sorties comme séances dans Santé, avec leur parcours, ainsi que l'eau que tu bois. Quand tu supprimes une séance, elle retire aussi les mesures qu'elle y a écrites."
           }
         }
       }

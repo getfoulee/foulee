@@ -36,8 +36,10 @@ deletes from Health the entry it has just written, and only that one: Health
 does not let an app delete data written by another.
 Likewise, "Supprimer la séance" in a session's detail exists only for a
 session Foulée wrote, on the iPhone or the Apple Watch: the workout itself
-leaves Health and Foulée's screens; the samples taken during it (steps,
-distance, heart rate) stay in Health. A session
+leaves Health and Foulée's screens, with the samples Foulée wrote during it
+(steps, distance, calories, heart rate). iOS then asks you for permission over
+those samples; if you refuse, only the workout goes. The samples Health credits
+to your watch itself stay in Health: Foulée may not remove them. A session
 cancelled on the watch before it is saved is never written to Health.
 
 When you **share a session** or your Bilan, Foulée draws the picture on
