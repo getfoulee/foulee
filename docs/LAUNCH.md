@@ -80,7 +80,7 @@ https://apps.apple.com/app/id6774594192?pt=119685869&ct=<campaign>&mt=8
 | Site | Apple Watch page | `site-watch` |
 | Site | Garmin page | `site-garmin` |
 | Press | One per article | `press-<outlet>`, e.g. `press-frandroid` |
-| Reddit | One per post | `reddit-<subreddit>`, e.g. `reddit-applewatch` |
+| Reddit | One per post | `reddit-<subreddit>`, e.g. `reddit-applewatch`; used so far: `reddit-iosapps`, `reddit-appmarketing` |
 | LinkedIn | Profile and posts | `linkedin` |
 | Bluesky | Profile and posts | `bluesky` |
 | Mastodon | Profile and posts | `mastodon` |

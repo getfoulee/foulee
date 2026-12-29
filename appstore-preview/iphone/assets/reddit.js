@@ -35,7 +35,7 @@
     '<div class="endcard" id="r-end"><img class="icon" src="assets/app/app-icon.png" alt="" />' +
     '<div class="name">Foulée</div>' +
     '<div class="facts">Free. No account. No ads. Open source.</div>' +
-    '<div class="url">getfoulee.app</div>' +
+    '<div class="url">getfoulee.app/en</div>' +
     '<div class="note">One person, in my spare time.<br />All feedback welcome, good or bad.</div></div>';
   document.getElementById("stage").appendChild(section);
   // The home comes here without the App Store film's « 33 days later ».
