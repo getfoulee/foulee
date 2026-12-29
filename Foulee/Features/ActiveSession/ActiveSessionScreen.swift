@@ -181,7 +181,12 @@ struct ActiveSessionScreen: View {
 
     /// The two figures, the goal, the others, then the route or the watch's hint.
     private func figureStack(session: SessionRecord) -> some View {
-        let figures = LiveFigures(session: session, recentPace: store.recentPace, lastFixElapsed: store.lastFixElapsed)
+        let figures = LiveFigures(
+            session: session,
+            recentPace: store.recentPace,
+            lastFixElapsed: store.lastFixElapsed,
+            heartRate: store.heartRate
+        )
         return VStack(spacing: 20) {
             LiveMainFigures(figures: figures.main, scale: layout.scale)
             LiveGoalStatus(goal: dayGoal(session))

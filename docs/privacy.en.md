@@ -19,7 +19,9 @@ the speed, cadence and power a Bluetooth sensor sends, if you have one; during
 a pool session, your lengths and your arm strokes. This data is used
 only to show your statistics and your sessions in the app, and to work out your
 streak. Your weight is used only to estimate the calories of a session started
-on the iPhone; without it, the estimate assumes 70 kg. The
+on the iPhone; without it, the estimate assumes 70 kg. During an
+outing started on the iPhone, if you paired a strap, an armband or earphones that
+measure your heart rate, iOS saves it to Health and Foulée reads it to show it live. The
 Hydration screen also shows each of the day's glasses with the name of the app
 that logged it in Health.
 

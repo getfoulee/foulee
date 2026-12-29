@@ -106,7 +106,8 @@ extension ActiveSessionStore {
             activeCalories: session.estimatedCalories,
             climbMeters: session.elevationGainMeters,
             descentMeters: session.elevationLossMeters,
-            recentPaceSecondsPerKm: recentPace
+            recentPaceSecondsPerKm: recentPace,
+            heartRate: heartRate
         )
     }
 

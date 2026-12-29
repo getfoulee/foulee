@@ -22,9 +22,17 @@ nonisolated struct LiveFigures: Equatable {
     /// - Parameters:
     ///   - recentPace: over the last few hundred metres; `nil` before.
     ///   - lastFixElapsed: the outing's elapsed time at its latest GPS fix.
+    ///   - heartRate: from a sensor paired with the iPhone (#1222); without
+    ///     one the figure is left out, not dashed.
     ///   - units: what the distance, the pace, the speed and the climb are
     ///     written in: the region's.
-    init(session: SessionRecord, recentPace: TimeInterval?, lastFixElapsed: TimeInterval?, units: UnitSystem = .current) {
+    init(
+        session: SessionRecord,
+        recentPace: TimeInterval?,
+        lastFixElapsed: TimeInterval?,
+        heartRate: Int? = nil,
+        units: UnitSystem = .current
+    ) {
         let descriptor = session.activity.sport.descriptor
         self.init(
             Reading(
@@ -35,7 +43,8 @@ nonisolated struct LiveFigures: Equatable {
                 climbMeters: session.elevationGainMeters,
                 descentMeters: session.elevationLossMeters,
                 pace: recentPace,
-                gap: LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed)
+                gap: LivePaceGap(elapsed: session.elapsed, sport: descriptor, lastFixElapsed: lastFixElapsed),
+                heartRate: heartRate.map { HeartRate(beatsPerMinute: $0) }
             ),
             descriptor: descriptor,
             units: units
@@ -181,7 +190,7 @@ nonisolated struct LiveFigures: Equatable {
         return Figure(kind: .calories, value: "\(kcal)", caption: caption, spoken: MetricID.calories.spokenText(Double(kcal)))
     }
 
-    /// Steps on foot, the calories, the heart rate a watch states, and the
+    /// Steps on foot, the calories, the heart rate a watch or a sensor states, and the
     /// climb and descent where the sport has them.
     private static func secondary(
         reading: Reading,

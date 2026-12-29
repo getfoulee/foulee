@@ -88,6 +88,11 @@ final class ActiveSessionStore {
     /// the first: what tells « GPS faible » from a pace not known yet.
     private(set) var lastFixElapsed: TimeInterval?
 
+    /// The last reading of a heart-rate sensor paired with the iPhone (#1222).
+    var lastHeartRate: HeartRateReading?
+    @ObservationIgnored var sensorTask: Task<Void, Never>?
+    @ObservationIgnored @Dependency(\.liveHeartRate) var liveHeartRate
+
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
     @Dependency(\.watchLive) var watchLive
@@ -138,6 +143,7 @@ final class ActiveSessionStore {
         (pacing, lastFixElapsed) = (OutingPace(), nil)
         beginSegment()
         routeTask = makeRouteTask(for: activity)
+        listenToSensors(since: session.startedAt)
         state = .active(session)
         journal.began(session)
         tickerTask = makeTickerTask()
@@ -204,6 +210,7 @@ final class ActiveSessionStore {
         state = .stopping(session)
         cancelObservers()
         routeTask?.cancel()
+        stopListeningToSensors()
         let recorded = await settledInTime(session)
         state = .finished(recorded)
         journal.ended(recorded)
@@ -234,6 +241,7 @@ final class ActiveSessionStore {
         journal.putAway()
         cancelObservers()
         routeTask?.cancel()
+        stopListeningToSensors()
         degradedStates = []
         // Normally already ended by stop(), but no path may leak the handle:
         // an unended activity outlives the store on the Lock Screen.
@@ -428,6 +436,7 @@ extension ActiveSessionStore {
         session.steps = stepsSoFar
         pacing.forgetKilometres()
         routeTask = makeRouteTask(for: recovered.activity)
+        listenToSensors(since: recovered.startedAt)
         if recovered.isPaused {
             state = .paused(session)
             if routeTask != nil { await location.setRoutePaused(true) }
@@ -484,17 +493,5 @@ extension ActiveSessionStore {
         state = .active(session)
         noteKilometres(of: session)
         liveActivity?.noteChange()
-    }
-}
-
-extension ActiveSessionStore {
-    /// How often the tick redraws the screen (#1479): the goal's minutes,
-    /// « GPS faible » and the end of « Annuler » need no finer.
-    static let redrawStep: TimeInterval = 5
-
-    /// Whether the elapsed time moved enough, from `shown` to `elapsed`, to
-    /// redraw: a new step, or the end of the window to cancel.
-    static func redraws(from shown: TimeInterval, to elapsed: TimeInterval) -> Bool {
-        Int(shown / redrawStep) != Int(elapsed / redrawStep) || (shown < cancelWindow) != (elapsed < cancelWindow)
     }
 }

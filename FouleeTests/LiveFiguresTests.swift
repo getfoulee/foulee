@@ -46,6 +46,17 @@ struct LiveFiguresTests {
         #expect(!pace.isPlaceholder)
     }
 
+    @Test("A paired sensor adds the heart rate, and without one there is no dash for it")
+    func heartRateNeedsASensor() throws {
+        #expect(!figures(.running).secondary.contains { $0.kind == .heartRate })
+        let session = SessionRecord(startedAt: Self.start, elapsed: 600, activity: .strength)
+        let measured = LiveFigures(session: session, recentPace: nil, lastFixElapsed: nil, heartRate: 142)
+        let figure = try #require(measured.secondary.first { $0.kind == .heartRate })
+        #expect(figure.value == "142")
+        #expect(figure.caption == "bpm")
+        #expect(figure.spoken == "142 battements par minute")
+    }
+
     @Test("In kilometres, each figure names its unit in its caption")
     func metricCaptions() throws {
         let run = figures(.running)
