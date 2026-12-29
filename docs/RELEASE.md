@@ -665,9 +665,9 @@ size with the Duo inside it rather than recorded from the simulator.
 They are uploaded by hand in App Store Connect, in the iPhone Duo tab of the
 French and the English (U.S.) listings; deliver does not upload previews.
 
-### 9.5 App preview (iPhone 6.9"), in the new identity
+### 9.5 App previews, boards and store artwork, in the new identity
 
-The 6.9" previews are redone in the identity of ADR 0038, with music,
+The previews are redone in the identity of ADR 0038, with music,
 as a second HyperFrames project:
 [`appstore-preview/iphone/`](../appstore-preview/iphone/README.md). They are
 three films of thirty seconds (App Store Connect takes three previews a
@@ -689,6 +689,20 @@ the simulator stays the reference, and the only one the `screenshots` lane
 uploads. `node tools/watch_boards.js` does the same for the Apple Watch tab:
 eight boards a language at 416 × 496, in `renders/boards-watch/`. That tab
 takes no preview video.
+
+The same three films play on the iPhone Duo and in the iPad's frame:
+`DEVICES="duo ipad" ./master.sh` writes
+`renders/foulee-duo-<film>-<locale>.mp4` (886 × 1920, the app laid out on
+the Duo's inner screen as ADR 0015 says) and
+`renders/foulee-ipad-<film>-<locale>.mp4` (1200 × 1600, the iPhone app, as
+on the iPad itself), and `node tools/boards.js duo` and `ipad` their boards
+(2007 × 2853 and 2064 × 2752). The drawn Duo boards do not stand for the
+captures App Review asks for (section 9, iPhone Duo).
+
+`node tools/creative.js` writes the two artworks the App Store shows from
+iOS 27, a language: the search results' asset (3840 × 2560) and the product
+page's header (3840 × 1646), in `renders/creative/`. They are uploaded by
+hand under Product Page Information, « Header and Search Results ».
 
 ## 10. Promote to the public App Store
 

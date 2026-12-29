@@ -1,7 +1,7 @@
 <!doctype html>
 <html
   lang="fr"
-  data-composition-variables='[{"id":"locale","type":"enum","label":"Langue","default":"fr","options":[{"value":"fr","label":"Français"},{"value":"en","label":"English"}]}]'
+  data-composition-variables='[{"id":"locale","type":"enum","label":"Langue","default":"fr","options":[{"value":"fr","label":"Français"},{"value":"en","label":"English"}]},{"id":"device","type":"enum","label":"Appareil","default":"iphone","options":[{"value":"iphone","label":"iPhone"},{"value":"duo","label":"iPhone Duo"},{"value":"ipad","label":"iPad"}]}]'
 >
   <head>
     <meta charset="UTF-8" />
@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="assets/bouge.css" />
     <link rel="stylesheet" href="assets/story.css" />
     <link rel="stylesheet" href="assets/progresse.css" />
+    <link rel="stylesheet" href="assets/duo.css" />
     <script src="assets/i18n.js"></script>
     <script src="assets/maps/paris.route.js"></script>
     <script src="assets/maps/newyork.route.js"></script>
@@ -33,13 +34,16 @@
     <div id="root" class="frame" data-composition-id="foulee" data-start="0" data-duration="90" data-width="886" data-height="1920" data-fps="30">
       <div class="ground" data-layout-ignore></div>
 
+      <!-- The stage: 886 x 1920 whatever the frame (assets/setup.js). -->
+      <div id="stage">
+
       <!-- ==================== « Commence », 0 to 30 s ==================== -->
       <section class="film" id="film-commence">
         <!-- The title: the icon, the name, what Foulée is for. -->
         <div class="endcard" id="c-title">
           <svg class="tracks" viewBox="0 0 886 1920" aria-hidden="true">
-            <path id="c-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L980 1424" />
-            <path id="c-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L980 1540" />
+            <path id="c-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L2400 1424" />
+            <path id="c-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L2400 1540" />
           </svg>
           <img class="icon" id="c-title-icon" src="assets/app/app-icon.png" alt="" />
           <div class="name" id="c-title-name">Foulée</div>
@@ -101,14 +105,7 @@
                         <h2 data-en="26 min to go">Encore 26 min</h2>
                         <p data-en="to reach your goal">pour atteindre ton objectif</p>
                       </div>
-                      <svg class="tracks" viewBox="0 0 400 152">
-                        <path stroke="#48374e" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
-                        <path stroke="#ff6036" pathLength="1" stroke-dasharray="0.133 1" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
-                        <circle cx="27.6" cy="102.4" r="4.2" fill="#ffe67b" />
-                        <path stroke="#48374e" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
-                        <path stroke="#c5afff" pathLength="1" stroke-dasharray="0.312 1" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
-                        <circle cx="124.5" cy="91.77" r="4.2" fill="#ffe67b" />
-                      </svg>
+                      <svg class="tracks" data-minutes="0.133" data-steps="0.312"></svg>
                       <div class="figure minutes">4 / 30 min</div>
                       <div class="figure steps" data-en="3,120 / 10,000 steps">3 120 / 10 000 pas</div>
                     </div>
@@ -357,14 +354,7 @@
                       <h2 data-en="26 min to go">Encore 26 min</h2>
                       <p data-en="to reach your goal">pour atteindre ton objectif</p>
                     </div>
-                    <svg class="tracks" viewBox="0 0 400 152">
-                      <path stroke="#48374e" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
-                      <path stroke="#ff6036" pathLength="1" stroke-dasharray="0.133 1" d="M10 151.27L32.21 89.58Q52.71 32.63 113.07 32.63L369.5 32.63" />
-                      <circle cx="27.6" cy="102.4" r="4.2" fill="#ffe67b" />
-                      <path stroke="#48374e" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
-                      <path stroke="#c5afff" pathLength="1" stroke-dasharray="0.312 1" d="M48 151.27L59.14 120.33Q69.42 91.77 99.69 91.77L369.5 91.77" />
-                      <circle cx="124.5" cy="91.77" r="4.2" fill="#ffe67b" />
-                    </svg>
+                    <svg class="tracks" data-minutes="0.133" data-steps="0.312"></svg>
                     <div class="figure minutes">4 / 30 min</div>
                     <div class="figure steps" data-en="3,120 / 10,000 steps">3 120 / 10 000 pas</div>
                   </div>
@@ -652,14 +642,7 @@
                         <h2 data-en="Outing finished">Sortie terminée</h2>
                         <p data-en="Well done, 42 min of activity">Bravo, 42 min d'activité</p>
                       </div>
-                      <svg class="tracks" viewBox="0 0 400 152">
-                        <path stroke="#48374e" d="M10 151.270L32.210 89.580Q52.710 32.630 113.070 32.630L369.500 32.630" />
-                        <path stroke="#ff6036" d="M10 151.270L32.210 89.580Q52.710 32.630 113.070 32.630L369.500 32.630" />
-                        <circle cx="369.500" cy="32.630" r="4.200" fill="#241731" />
-                        <path stroke="#48374e" d="M48 151.270L59.140 120.330Q69.420 91.770 99.690 91.770L369.500 91.770" />
-                        <path stroke="#c5afff" d="M48 151.270L59.140 120.330Q69.420 91.770 99.690 91.770L306.800 91.770" />
-                        <circle cx="306.800" cy="91.770" r="4.200" fill="#ffe67b" />
-                      </svg>
+                      <svg class="tracks" data-minutes="1" data-steps="0.824"></svg>
                       <div class="figure minutes">42 / 30 min</div>
                       <div class="figure steps" data-en="8,240 / 10,000 steps">8 240 / 10 000 pas</div>
                     </div>
@@ -969,8 +952,8 @@
         <!-- The last card: the icon, the name, where Foulée runs, what it promises. -->
         <div class="endcard" id="p-end">
           <svg class="tracks" viewBox="0 0 886 1920" aria-hidden="true">
-            <path id="p-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L980 1424" />
-            <path id="p-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L980 1540" />
+            <path id="p-track-lilas" stroke="#c5afff" pathLength="1" d="M-80 1980 L60 1590 Q120 1424 296 1424 L2400 1424" />
+            <path id="p-track-piste" stroke="#ff6036" pathLength="1" d="M-80 2180 L92 1700 Q150 1540 320 1540 L2400 1540" />
           </svg>
           <img class="icon" id="p-end-icon" src="assets/app/app-icon.png" alt="" />
           <div class="name" id="p-end-name">Foulée</div>
@@ -994,6 +977,7 @@
           </div>
         </div>
       </section>
+      </div>
 
       <!-- The films' tracks, music and sounds (tools/music.py). The page plays
            the French ones; master.sh lays each language's own under its film. -->
@@ -1002,6 +986,7 @@
       <audio id="track-progresse" src="audio/progresse-fr.wav" data-start="60" data-duration="30" data-track-index="32" data-volume="1"></audio>
     </div>
 
+    <script src="assets/setup.js"></script>
     <script src="assets/commence.js"></script>
     <script src="assets/bouge.js"></script>
     <script src="assets/progresse.js"></script>

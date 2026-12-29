@@ -131,6 +131,6 @@
   height: 32px;
 }
 #burst {
-  left: 443px;
+  left: calc(443px + var(--extra, 0px));
   top: 1824px;
 }

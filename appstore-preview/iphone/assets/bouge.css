@@ -4,7 +4,8 @@
    see assets/bouge.timing.js for the cues. */
 #map-scene {
   position: absolute;
-  inset: 0;
+  /* The whole frame, wider than the stage on an iPad or a board. */
+  inset: 0 calc(-1 * var(--extra, 0px));
   overflow: hidden;
   background: #f3eee4;
   /* Its own stacking context: the figures and the credit stay under the phones. */

@@ -1,12 +1,14 @@
-# App previews and boards: iPhone 6.9" and Apple Watch
+# App previews, boards and store artwork: iPhone, iPhone Duo, iPad, Apple Watch
 
-The App Store previews for the 6.9" iPhone, boards to go with them, and
-boards for the Apple Watch tab, in French and in English, in the
-app's new identity (ADR 0038: Encre, Piste, Lilas, Soleil, Ivoire and
-DM Sans). Motion design at 886 × 1920, the size App Store Connect takes, with
-music and sounds. It is a [HyperFrames](https://hyperframes.heygen.com)
-project: HTML and GSAP, rendered frame by frame to MP4. The iPhone Duo film
-next door (`../iphone-duo/`) still shows the earlier look.
+The App Store previews for the 6.9" iPhone, the iPhone Duo and the iPad,
+boards to go with them, boards for the Apple Watch tab, and the two
+artworks of the search results and of the product page's header, in French
+and in English, in the app's new identity (ADR 0038: Encre, Piste, Lilas,
+Soleil, Ivoire and DM Sans). Motion design at the sizes App Store Connect
+takes, with music and sounds. It is a
+[HyperFrames](https://hyperframes.heygen.com) project: HTML and GSAP,
+rendered frame by frame to MP4. The iPhone Duo film next door
+(`../iphone-duo/`) still shows the earlier look.
 
 App Store Connect takes three previews a language: these are three films of
 thirty seconds, one story in three parts.
@@ -54,14 +56,42 @@ music alike.
 | 12 – 22 s | Ta semaine, en story. | The share sheet, « Format story », « Partager »: the picture lands in a story |
 | 22 – 30 s | (the last card) | The icon, the name, iPhone · Apple Watch · Garmin, « Sans compte, sans publicité. » |
 
+## Three devices, the same films
+
+The films are drawn once, on a stage of 886 × 1920, and shown on three
+devices (`assets/setup.js`, `tools/devices.js`):
+
+| Device | Preview | Boards | What changes |
+|--------|---------|--------|--------------|
+| `iphone` | 886 × 1920 | 1320 × 2868 | Nothing: the 6.9" iPhone is the stage |
+| `duo` | 886 × 1920 | 2007 × 2853 | The app is laid out on the Duo's inner screen, 669 × 951 points (`assets/duo.css`) |
+| `ipad` | 1200 × 1600 | 2064 × 2752 | The same stage, scaled to the frame's height and centred; the map and the grounds run to the frame's edges |
+
+On the **iPhone Duo** the app follows ADR 0015: every screen keeps its
+content in the reading column (640 points at most, 20 of gutter), a sheet is
+a card set in from the sides and the top over the dimmed screen, and the
+outing's detail has a wider route card. The Home Screen has six columns.
+Nothing in a film's timeline names a place by hand: where a finger lands,
+how far a sheet scrolls and where the watch comes to rest are read from the
+page (`FouleeStage.spot`, `scrollTo`), so the same timeline plays on both
+screens. App Store Connect takes the 6.9" iPhone's size for a Duo preview,
+so the Duo is drawn inside it, like the film next door.
+
+On an **iPad** Foulée is the iPhone app in compatibility mode
+(`destinations: [.iPhone]`): there is no iPad layout to show. The iPad's
+films and boards are therefore the iPhone's, in the iPad's frames, as the
+captured iPad boards of `appstore-screenshots/` are the iPhone's captures
+on the iPad's canvas (docs/RELEASE.md, section 9).
+
 ## The boards
 
-`node tools/boards.js` writes nine store boards a language into
-`renders/boards/<locale>/`, 1320 × 2868, the size App Store Connect takes
-for a 6.9" iPhone, as PNG without transparency. A board is a still of one of
-the films at a moment where the picture has settled, under a caption of its
-own (the table at the top of the script): the films and the boards show the
-same screens, drawn once. The numbers are the store's order.
+`node tools/boards.js` writes nine store boards a language, as PNG without
+transparency: `renders/boards/<locale>/` at 1320 × 2868 for the 6.9"
+iPhone, `renders/boards-duo/<locale>/` at 2007 × 2853 with `duo`,
+`renders/boards-ipad/<locale>/` at 2064 × 2752 with `ipad`. A board is a
+still of one of the films at a moment where the picture has settled, under a
+caption of its own (the table at the top of the script): the films and the
+boards show the same screens, drawn once. The numbers are the store's order.
 
 | Board | Caption | Taken from |
 |-------|---------|------------|
@@ -78,9 +108,31 @@ same screens, drawn once. The numbers are the store's order.
 These boards are **not** the ones of `appstore-screenshots/`, which
 `tools/compose_appstore_screenshots.swift` composes from real captures of
 the app on a simulator (docs/RELEASE.md, section 9): they are drawn, like the
-films, and written elsewhere so that neither set overwrites the other. They
-cover the 6.9" iPhone only; the iPhone Duo, the iPad and the Apple Watch
-tabs keep the captured boards.
+films, and written elsewhere so that neither set overwrites the other. For
+the iPhone Duo, App Review asks for boards taken on the device or its
+simulator (ADR 0015, D7): the drawn Duo boards do not replace the captured
+ones.
+
+## The search results' asset and the product page's header
+
+From iOS 27 the App Store shows an artwork beside an app in the search
+results and another at the top of its product page. `node tools/creative.js`
+writes both, a language, into `renders/creative/<locale>/`, from
+`creative.html`:
+
+| File | Size | What it shows |
+|------|------|---------------|
+| `search-results.png` | 3840 × 2560 (3:2) | The promise beside the home's goal card: Apple asks this one to show the experience itself |
+| `header.png` | 3840 × 1646 (21:9) | The mark and the promise, one idea |
+
+The store crops both to the device and its orientation. What must be read
+stays inside the art safe area of Apple's specification (2168 × 1030,
+centred, for the search results; 1646 × 661 for the header); the sun and
+the two tracks may be cut. Both are PNG without transparency, and one
+artwork serves the iPhone and the iPad. They are uploaded in App Store
+Connect under Product Page Information, « Header and Search Results », a
+language at a time, and can be checked there in the preview for each device
+and in Dark Mode before they are sent.
 
 ## The Apple Watch boards
 
@@ -144,7 +196,11 @@ What is the film's own, not the app's:
   streak, the steps' gauge);
 - the SF Symbols are replaced by the sprite's icons (`assets/icons.js`) and
   the watch's rounded system face by DM Sans: only Apple's platforms carry
-  them.
+  them;
+- on the iPhone Duo the screens follow ADR 0015's rules (the column, the
+  sheets as cards), not captures of the Duo: the status bar's height, the
+  camera in the glass, the route card's taller map and the Home Screen's six
+  columns are drawn by eye.
 
 ## What is here
 
@@ -155,14 +211,17 @@ What is the film's own, not the app's:
 | `assets/<film>.js`, `.timing.js`, `.css` | A film's timeline, its cues, its own styles |
 | `assets/outing.js`, `outing.css` | The outing on its map: camera, route, markers, live figures |
 | `assets/watch.css`, `story.css` | The Apple Watch; a story as any social app shows one |
-| `assets/film.css` | The films' own look: the Encre ground, the captions, the iPhone |
+| `assets/film.css` | The films' own look: the Encre ground, the captions, the iPhone, the stage |
+| `assets/setup.js` | The frame and the device, set before a film builds its timeline; what a timeline reads from the page |
+| `assets/duo.css` | The iPhone Duo: the device and the app on its inner screen |
 | `assets/app.css` | The app redrawn in CSS at its own sizes, one CSS pixel a point of a 440 × 956 pt screen |
 | `assets/icons.js` | The icons, one SVG sprite |
 | `assets/i18n.js` | French is written in the HTML, the English sits in `data-en` |
 | `assets/maps/` | Each city's map (`.svg`) and outing (`.route.js`), built from OpenStreetMap |
 | `styleframes/*.html` | The four stills the look was agreed on |
 | `watch-boards.html`, `assets/watch-app.css` | The Apple Watch boards and the watch app's screens |
-| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `boards.js`, `watch_boards.js`, `frames.js`, `styleframes.js` |
+| `creative.html` | The search results' asset and the product page's header |
+| `tools/` | `fetch_map.py`, `build_map.py`, `music.py`, `devices.js`, `boards.js`, `watch_boards.js`, `creative.js`, `frames.js`, `styleframes.js` |
 | `sync-assets.sh` | Copies DM Sans, the sports' illustrations, the mark and the icon from the app into `assets/app/` (not versioned) |
 | `master.sh` | Computes the tracks, renders the films, writes the App Store masters |
 
@@ -233,10 +292,14 @@ npx hyperframes@0.10.79 preview --background   # Studio, to watch and edit
 npm run check                                  # lint, runtime, layout and timing checks
 npx hyperframes@0.10.79 snapshot --at 6,42,78  # frames of the 90 s timeline
 node tools/frames.js bouge 6,12,18 en          # a film's own seconds, quicker, in renders/frames/
+node tools/frames.js bouge 6,12,18 fr duo      # the same on the iPhone Duo (or ipad)
 node tools/boards.js                           # the store boards, in renders/boards/
+node tools/boards.js duo                       # the iPhone Duo's, in renders/boards-duo/ (or ipad)
 node tools/watch_boards.js                     # the Apple Watch boards, in renders/boards-watch/
-./master.sh                                    # the six masters, in renders/
+node tools/creative.js                         # the store's two artworks, in renders/creative/
+./master.sh                                    # the 6.9" iPhone's six masters, in renders/
 FILMS="bouge" ./master.sh en                   # one of them
+DEVICES="duo ipad" ./master.sh                 # the iPhone Duo's and the iPad's
 ```
 
 `tools/frames.js` seeks the timeline in a plain browser and needs GSAP in
@@ -246,7 +309,9 @@ FILMS="bouge" ./master.sh en                   # one of them
 the app's size, under the film's reading floor.
 
 The masters are not versioned, like `appstore-screenshots/`:
-`renders/foulee-iphone-<film>-<locale>.mp4`, 886 × 1920, 30 fps, H.264 High
-Profile Level 4.0 at about 11 Mbps, stereo AAC at 256 kbps and 48 kHz, 30 s.
+`renders/foulee-<device>-<film>-<locale>.mp4`, 886 × 1920 (1200 × 1600 for
+the iPad), 30 fps, H.264 High Profile Level 4.0 at about 11 Mbps, stereo AAC
+at 256 kbps and 48 kHz, 30 s. In Studio the device is the `device` variable;
+`check` and `snapshot` look at the 6.9" iPhone.
 The whole timeline rendered in one go (`npx hyperframes@0.10.79 render`) is
 the three films end to end, 90 s.

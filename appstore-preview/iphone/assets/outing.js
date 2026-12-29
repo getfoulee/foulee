@@ -10,6 +10,8 @@
 // timeline reaches it.
 (function () {
   var NS = "http://www.w3.org/2000/svg";
+  // The map fills the frame: the stage, and what a wider frame shows beside
+  // it. create() reads the real size, once assets/setup.js has measured it.
   var FRAME = { width: 886, height: 1920 };
   var COLORS = { walking: "#0097b7", running: "#d96c00" };
   // The app's sizes are points; the frame shows a point as two pixels.
@@ -43,6 +45,8 @@
     var runSeconds = (run.length / 1000) * paces.running;
     var unit = options.miles ? 1609.344 : 1000;
     var marks = options.miles ? route.miles : route.kilometres;
+
+    FRAME = { width: window.FouleeStage.width, height: window.FouleeStage.height };
 
     // The map: its picture, one unit a metre, under the camera's transform.
     var world = options.root.querySelector("#world");

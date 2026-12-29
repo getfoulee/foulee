@@ -7,13 +7,22 @@
   var T = window.FouleeTiming.commence;
   var tl = gsap.timeline({ paused: true });
 
-  // Where a finger lands, in the frame's pixels: the phone's screen starts at
-  // (91.2, 341.2) and shows a point as 1.6 pixels.
-  function at(x, y) {
-    return { left: 91.2 + x * 1.6, top: 341.2 + y * 1.6 };
-  }
+  // Where a finger lands on the stage, read from the page before anything moves.
+  var stage = window.FouleeStage;
+  var BUTTON = stage.spot("#c-begin"); // the setup's main button, the same place on every screen
+  var spots = {
+    run: stage.spot("#c-choice-run"),
+    other: stage.spot("#c-other"),
+    start: stage.spot("#c-start"),
+    thumb: stage.spot("#c-slider-thumb"),
+  };
+  var rail = stage.box("#c-goal .slider");
+  var PAGE = document.querySelector("#c-rig .screen").offsetWidth; // a setup page comes in from the screen's right edge
+  var phoneTop = stage.box("#c-rig .phone").top;
+  var wallEnd = stage.box("#film-commence .wall").top + 622; // under the rows of sports
+  var pickerScroll = stage.scrollToEnd("#c-picker-column", 142);
   function tap(time, point) {
-    tl.set("#c-tap", at(point[0], point[1]), time - 0.14);
+    tl.set("#c-tap", point, time - 0.14);
     tl.fromTo("#c-tap", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.16, ease: "power2.out" }, time - 0.12);
     tl.to("#c-tap", { scale: 1.7, opacity: 0, duration: 0.42, ease: "power1.out" }, time + 0.06);
   }
@@ -35,12 +44,11 @@
   // One screen of the setup gives way to the next.
   function step(time, leaving, arriving) {
     tl.to(leaving, { x: -150, opacity: 0, duration: 0.3, ease: "power2.in" }, time + 0.12);
-    tl.fromTo(arriving, { x: 440, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, time + 0.22);
+    tl.fromTo(arriving, { x: PAGE, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, time + 0.22);
   }
 
-  var BUTTON = [220, 858]; // the setup's main button, the same place on every screen
   gsap.set("#c-rig", { y: 1750 });
-  gsap.set("#c-sports, #c-goal, #c-perm", { x: 440, opacity: 0 });
+  gsap.set("#c-sports, #c-goal, #c-perm", { x: PAGE, opacity: 0 });
   gsap.set("#c-home, #c-dim", { opacity: 0 });
   gsap.set("#c-picker", { y: 900 });
 
@@ -56,7 +64,7 @@
   tap(T.begin, BUTTON);
   press(T.begin, "#c-begin");
   step(T.begin, "#c-welcome", "#c-sports");
-  tap(T.pick, [220, 451]);
+  tap(T.pick, spots.run);
   tl.set("#c-choice-run", { attr: { class: "choice on" } }, T.pick + 0.05);
   tl.fromTo("#c-choice-run", { scale: 0.97 }, { scale: 1, duration: 0.25, ease: "back.out(2.5)" }, T.pick + 0.05);
   tap(T.next, BUTTON);
@@ -82,10 +90,10 @@
     },
   });
   goal.minutes = 20;
-  var SLIDER = { x: 42, y: 512, width: 356 };
-  tl.set("#c-tap", at(SLIDER.x + SLIDER.width * 0.2, SLIDER.y), T.slide[0] - 0.2);
+  // The finger rides the thumb, from 20 to 30 minutes: a fifth of the rail.
+  tl.set("#c-tap", { left: rail.left + rail.width * 0.2, top: rail.top + rail.height / 2 }, T.slide[0] - 0.2);
   tl.fromTo("#c-tap", { scale: 0.4, opacity: 0 }, { scale: 0.8, opacity: 1, duration: 0.16, ease: "power2.out" }, T.slide[0] - 0.18);
-  tl.to("#c-tap", { x: SLIDER.width * 0.2 * 1.6, duration: T.slide[1] - T.slide[0], ease: "power1.inOut" }, T.slide[0]);
+  tl.to("#c-tap", { x: rail.width * 0.2, duration: T.slide[1] - T.slide[0], ease: "power1.inOut" }, T.slide[0]);
   tl.to(goal, { minutes: 30, duration: T.slide[1] - T.slide[0], ease: "power1.inOut" }, T.slide[0]);
   tl.to("#c-tap", { scale: 1.5, opacity: 0, duration: 0.3, ease: "power1.out" }, T.slide[1] + 0.05);
   tl.set("#c-tap", { x: 0 }, T.slide[1] + 0.4);
@@ -117,20 +125,22 @@
   tl.to("#c-rig", { scale: 1, duration: 0.9, ease: "power2.inOut" }, T.sport - 1.3);
 
   // « Autre sport »: the sheet, its list, then the eighteen illustrations.
-  tap(T.sport, [320, 558]);
+  tap(T.sport, spots.other);
   tl.to("#c-other", { opacity: 0.5, duration: 0.1, yoyo: true, repeat: 1 }, T.sport);
   tl.to("#c-dim", { opacity: 0.5, duration: 0.5, ease: "power1.out" }, T.sport + 0.12);
   tl.to("#c-home", { scale: 0.94, y: 12, transformOrigin: "50% 0%", duration: 0.5, ease: "power2.out" }, T.sport + 0.12);
   tl.to("#c-picker", { y: 0, duration: 0.7, ease: "power3.out" }, T.sport + 0.12);
   caption("sports", T.sport + 0.5, T.back + 0.2);
-  tl.to("#c-picker-column", { y: -900, duration: 1.0, ease: "power2.inOut" }, T.sport + 0.8);
-  tl.to("#c-rig", { y: 730, duration: 0.85, ease: "power3.inOut" }, T.wall - 0.35);
+  tl.to("#c-picker-column", { y: pickerScroll, duration: 1.0, ease: "power2.inOut" }, T.sport + 0.8);
+  // The phone goes down until its top edge is under the rows of sports.
+  tl.to("#c-rig", { y: wallEnd - phoneTop, duration: 0.85, ease: "power3.inOut" }, T.wall - 0.35);
   var drift = T.back - T.wall - 0.3;
+  var E = stage.extra; // a wider frame shows the rows further on each side
   [
     // a row is 2 610 pixels wide: where it comes from, where it lands, where it drifts to
-    ["#c-wall-0", 900, 40, -1150],
-    ["#c-wall-1", -2700, -1700, -560],
-    ["#c-wall-2", 900, 170, -980],
+    ["#c-wall-0", 900 + E, 40 - E, -1150 - E],
+    ["#c-wall-1", -2700 - E, -1700 + E, -560 + E],
+    ["#c-wall-2", 900 + E, 170 - E, -980 - E],
   ].forEach(function (row, index) {
     var enter = T.wall - 0.1 + index * 0.1;
     tl.fromTo(row[0], { x: row[1], opacity: 0 }, { x: row[2], opacity: 1, duration: 0.7, ease: "power3.out" }, enter);
@@ -153,7 +163,7 @@
     );
     tl.fromTo("#c-start", { scale: 1 }, { scale: 1.03, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" }, time);
   });
-  tap(T.final, [185, 500]);
+  tap(T.final, spots.start);
   press(T.final, "#c-start");
 
   // Thirty seconds, whatever the last tween.

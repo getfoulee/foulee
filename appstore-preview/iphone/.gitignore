@@ -7,3 +7,5 @@ cache/
 assets/app/
 node_modules/
 .hyperframes/
+# The iPad's copy of the page, written by master.sh for the time of a render.
+ipad.html

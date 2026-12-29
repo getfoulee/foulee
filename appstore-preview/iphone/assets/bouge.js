@@ -121,6 +121,10 @@
     [T.map + 0.6, 2300, "power2.in"],
   ]);
   var WRIST = { x: 443, y: 1038 };
+  var stage = window.FouleeStage;
+  // Where things stand before the timeline moves them.
+  var startSpot = stage.spot("#start");
+  var detailScroll = stage.scrollTo("#detail-column", "#film-bouge .route-card", 38);
 
   // ---------- The watch ----------
 
@@ -245,7 +249,7 @@
       mapScene.style.visibility = "hidden";
     } else {
       mapScene.style.visibility = "inherit"; // the film's own, hidden outside its thirty seconds
-      mapScene.style.clipPath = radius >= 2300 ? "none" : "circle(" + radius.toFixed(1) + "px at " + WRIST.x + "px " + WRIST.y + "px)";
+      mapScene.style.clipPath = radius >= 2300 ? "none" : "circle(" + radius.toFixed(1) + "px at " + (WRIST.x + stage.extra) + "px " + WRIST.y + "px)";
       outing.render({
         seconds: seconds,
         scale: scaleAt(time),
@@ -346,7 +350,8 @@
   // whole outing inside the card.
   (function () {
     var NS = "http://www.w3.org/2000/svg";
-    var card = { width: 372, height: 220, margin: 26 };
+    var host = $("#d-map");
+    var card = { width: host.clientWidth, height: host.clientHeight, margin: 26 };
     var heading = english ? 29 : 122;
     var angle = (heading * Math.PI) / 180;
     function turned(point) {
@@ -372,7 +377,6 @@
       var t = turned(point);
       return { x: shift.x + t.x * scale, y: shift.y + t.y * scale };
     }
-    var host = $("#d-map");
     var mini = document.createElement("div");
     mini.className = "mini";
     mini.style.width = route.width + "px";
@@ -446,7 +450,7 @@
   caption("summary", T.summary + 0.7, null);
 
   // The start: the home, a press on its button, and the watch takes over.
-  gsap.set("#tap", { left: 387, top: 1142 });
+  gsap.set("#tap", startSpot);
   gsap.set("#wrist", { x: 420, y: 2500, rotation: 14, scale: 0.7, transformOrigin: "50% 50%" });
   gsap.set("#rig-detail", { y: 1750 });
   gsap.set("#live", { y: 720 });
@@ -482,7 +486,7 @@
   // The summary rises over the map.
   tl.to("#veil-summary", { opacity: 0.9, duration: 0.8, ease: "power1.inOut" }, T.summary - 0.2);
   tl.to("#rig-detail", { y: 0, duration: 0.95, ease: "expo.out" }, T.summary);
-  tl.to("#detail-column", { y: -316, duration: 1.0, ease: "power2.inOut" }, T.scroll);
+  tl.to("#detail-column", { y: detailScroll, duration: 1.0, ease: "power2.inOut" }, T.scroll);
   tl.from("#d-timeline i", { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.22, ease: "power2.out" }, T.summary + 1.0);
   tl.from("#d-splits .bar > div", { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.1, ease: "power2.out" }, T.scroll + 0.5);
 

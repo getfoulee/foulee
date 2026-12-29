@@ -1,0 +1,130 @@
+/* The iPhone Duo: the films with the app on the Duo's inner screen, 669 x 951
+   points, one CSS pixel a point (assets/setup.js adds `device-duo` to the
+   root). The app follows ADR 0015 there: every screen keeps its content in
+   the reading column (640 points at most, 20 of gutter), a sheet is a card
+   set in from the sides and the top over the dimmed screen, and the outing
+   in progress stays stacked, since the screen is taller than wide. */
+
+/* ---------- The device, unfolded ---------- */
+.device-duo {
+  /* The Duo is shorter than the iPhone: in a film it stands lower, and what
+     stands over it comes down with it, so the frame stays balanced. A board
+     is cut under the device instead. */
+  --drop: 110px;
+}
+.device-duo.board {
+  --drop: 0px;
+}
+.device-duo .phone {
+  --phone-scale: 1.16;
+  top: calc(452px + var(--drop));
+  width: 697px;
+  height: 979px;
+  margin-left: -348.5px;
+  padding: 14px;
+  border-radius: 60px;
+}
+.device-duo .phone::before {
+  border-radius: 55px;
+}
+.device-duo .phone .screen {
+  width: 669px;
+  height: 951px;
+  border-radius: 46px;
+}
+/* A camera in the glass, where the iPhone has its island. */
+.device-duo .phone .island {
+  top: 13px;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2e3550, #05060a 60%);
+}
+.device-duo .phone .glare {
+  border-radius: 46px;
+}
+
+/* ---------- The status bar and the safe area's top: 44 points ---------- */
+.device-duo .status {
+  height: 44px;
+  font-size: 15px;
+}
+.device-duo .status .time {
+  left: 34px;
+  top: 13px;
+}
+.device-duo .status .right {
+  right: 30px;
+  top: 16px;
+}
+.device-duo .page {
+  top: 50px;
+}
+
+/* ---------- A sheet is a card over the dimmed screen ---------- */
+.device-duo .sheet,
+.device-duo .sheet.share {
+  left: 8px;
+  right: 8px;
+  top: 58px;
+}
+
+/* The captions that stand over the device, and the rows of sports, come
+   down with it. The captions over the map keep their place. */
+.device-duo #film-commence .caption,
+.device-duo #film-progresse .caption,
+.device-duo #caption-start,
+.device-duo #caption-summary {
+  top: calc(96px + var(--drop));
+}
+.device-duo .wall {
+  top: calc(430px + var(--drop));
+}
+
+/* ---------- The outing's detail: a wider card, a taller map ---------- */
+.device-duo .route-card .map {
+  height: 300px;
+}
+/* The map's picture is a strip along the route: turned north up in a wide
+   card it leaves the corners to the card's ground, so its edges fade out. */
+.device-duo .route-card .map .mini img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ---------- The Home Screen: six columns ----------
+   The widgets keep their place on the grid: the medium one over four
+   columns, a small one over two, and the icons fill the rest of the row. */
+.device-duo .widget.medium {
+  top: 62px;
+  width: 383px;
+  height: 173px;
+}
+.device-duo .widget.small {
+  width: 173px;
+  height: 173px;
+}
+.device-duo .widget.streak {
+  left: 458px !important;
+  top: 62px !important;
+}
+.device-duo .widget.today {
+  left: 38px !important;
+  top: 259px !important;
+}
+.device-duo .tiles {
+  left: 248px;
+}
+.device-duo .tiles:nth-of-type(5) {
+  top: 263px !important;
+}
+.device-duo .tiles:nth-of-type(6) {
+  top: 359px !important;
+}
+.device-duo .dock {
+  left: 144px;
+  right: 144px;
+}
