@@ -780,6 +780,16 @@
         }
       }
     },
+    "%lld watts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld watts"
+          }
+        }
+      }
+    },
     "%lld/%lld jours tenus" : {
       "localizations" : {
         "en" : {
@@ -896,6 +906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discard your changes?"
+          }
+        }
+      }
+    },
+    "Allume le Bluetooth de ton iPhone pour trouver ton capteur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on your iPhone's Bluetooth to find your sensor."
           }
         }
       }
@@ -1046,6 +1066,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculating…"
+          }
+        }
+      }
+    },
+    "Capteur de foulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foot pod"
+          }
+        }
+      }
+    },
+    "Capteurs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensors"
+          }
+        }
+      }
+    },
+    "Ceinture cardio, capteur de foulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart-rate strap, foot pod"
+          }
+        }
+      }
+    },
+    "Chercher un capteur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look for a sensor"
           }
         }
       }
@@ -4602,12 +4662,32 @@
         }
       }
     },
+    "Jumelle ta ceinture, ton brassard ou tes écouteurs dans Réglages iOS › Bluetooth. Pendant une sortie enregistrée par ton iPhone, Foulée affiche ce qu'ils mesurent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair your strap, armband or earphones in iOS Settings › Bluetooth. During an outing recorded by your iPhone, Foulée shows what they measure."
+          }
+        }
+      }
+    },
     "Le %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@s"
+          }
+        }
+      }
+    },
+    "Le Bluetooth est refusé à Foulée : elle ne peut pas trouver ton capteur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foulée is not allowed to use Bluetooth: it cannot find your sensor."
           }
         }
       }
@@ -5002,6 +5082,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thunderstorm"
+          }
+        }
+      }
+    },
+    "Oublier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget"
           }
         }
       }
@@ -5466,6 +5556,16 @@
         }
       }
     },
+    "pas/min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "steps/min"
+          }
+        }
+      }
+    },
     "Plus tard" : {
       "localizations" : {
         "en" : {
@@ -5596,6 +5696,16 @@
         }
       }
     },
+    "Recherche… Fais quelques pas pour réveiller ton capteur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching… Take a few steps to wake your sensor."
+          }
+        }
+      }
+    },
     "Record : %lld jours" : {
       "localizations" : {
         "en" : {
@@ -5642,6 +5752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min ago"
+          }
+        }
+      }
+    },
+    "Sans montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a watch"
           }
         }
       }
@@ -5752,6 +5872,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens in the browser"
+          }
+        }
+      }
+    },
+    "Son allure remplace celle de ton iPhone, avec ta cadence et ta puissance s'il les mesure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its pace replaces your iPhone's, with your cadence and power if it measures them."
           }
         }
       }
@@ -8422,6 +8552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your time slot also sets the home screen's countdown and weather."
+          }
+        }
+      }
+    },
+    "Utiliser ce capteur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this sensor"
           }
         }
       }

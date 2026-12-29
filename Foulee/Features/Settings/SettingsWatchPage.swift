@@ -6,7 +6,7 @@ import SwiftUI
 /// Ta montre (#1315): what only a watch uses, in one place — the Apple
 /// Watch's ride pause, spoken announcements, routines and gyms, greyed out
 /// until Foulée is on a paired watch, with what is missing said under them,
-/// then the Garmin guide, which needs no Apple Watch. A
+/// then the sensors and the Garmin guide, which need no Apple Watch. A
 /// challenge is scheduled from here too (#1316), not from the Bilan: only the
 /// watch's Exercice app ever runs it.
 struct SettingsWatchPage: View {
@@ -67,6 +67,10 @@ struct SettingsWatchPage: View {
                 : String(localized: "\(gyms.items.count) salles"))
         }
         .disabled(watch != .ready)
+        // For an outing without a watch, so never greyed out.
+        GlassSection("Sans montre") {
+            SettingsPageLink(page: .sensors, summary: String(localized: "Ceinture cardio, capteur de foulée"))
+        }
         // The Garmin guide again, for the (common) case where the watch
         // arrives long after the onboarding. A sheet straight away: a page
         // holding a single link would only add a tap.

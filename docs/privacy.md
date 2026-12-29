@@ -187,6 +187,14 @@ série, et restent sur ton appareil.
 **Elle ne sert à rien sans l'app iPhone.** Installée seule, elle se contente
 d'afficher tes compteurs du jour sur la montre.
 
+## Capteur de foulée
+
+Si tu choisis un capteur de foulée dans Réglages › Ta montre › Capteurs, ton iPhone s'y
+connecte **en Bluetooth**, directement, pendant tes marches et tes courses. Foulée y lit
+ta vitesse, ta cadence et ta puissance pour les afficher ; elles ne sont ni enregistrées
+ni envoyées. Foulée ne garde que le nom du capteur et son identifiant sur cet iPhone,
+jusqu'à ce que tu touches « Oublier ». Sans capteur choisi, elle n'en cherche aucun.
+
 ## Localisation
 
 Avec ton autorisation (« lorsque l'app est active »), Foulée utilise ta

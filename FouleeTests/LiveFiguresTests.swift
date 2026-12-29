@@ -57,6 +57,20 @@ struct LiveFiguresTests {
         #expect(figure.spoken == "142 battements par minute")
     }
 
+    @Test("A foot pod adds the cadence and the power it states")
+    func footPodFigures() {
+        var stride = RunningSensorReading()
+        stride.take(movement: Data([0, 0, 3, 82]), at: Self.start)
+        let session = SessionRecord(startedAt: Self.start, elapsed: 600, activity: .running)
+        func kinds() -> [LiveFigure.Kind] {
+            LiveFigures(session: session, recentPace: 335, lastFixElapsed: nil, stride: stride).secondary.map(\.kind)
+        }
+        #expect(kinds().contains(.cadence))
+        #expect(!kinds().contains(.power))
+        stride.take(power: Data([0, 0, 250, 0]), at: Self.start)
+        #expect(kinds().contains(.power))
+    }
+
     @Test("In kilometres, each figure names its unit in its caption")
     func metricCaptions() throws {
         let run = figures(.running)

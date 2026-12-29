@@ -82,16 +82,19 @@ final class ActiveSessionStore {
     /// The live pace (#1211) and the kilometres announced (#1143); no
     /// kilometres for an outing picked up after a relaunch.
     private var pacing = OutingPace()
-    /// The pace over the last few hundred metres; `nil` before.
-    var recentPace: TimeInterval? { pacing.recent }
+    /// The foot pod's pace, else the last few hundred metres'; `nil` before.
+    var recentPace: TimeInterval? { stridePace ?? pacing.recent }
     /// The outing's elapsed time at its latest GPS fix (#1311), `nil` before
     /// the first: what tells « GPS faible » from a pace not known yet.
     private(set) var lastFixElapsed: TimeInterval?
 
     /// The last reading of a heart-rate sensor paired with the iPhone (#1222).
     var lastHeartRate: HeartRateReading?
-    @ObservationIgnored var sensorTask: Task<Void, Never>?
+    /// The last figures of a foot pod chosen in Réglages (#1223).
+    var lastStride = RunningSensorReading()
+    @ObservationIgnored var sensorTasks: [Task<Void, Never>] = []
     @ObservationIgnored @Dependency(\.liveHeartRate) var liveHeartRate
+    @ObservationIgnored @Dependency(\.runningSensor) var runningSensor
 
     /// The wrist, told of the session in flight (issue #342).
     @ObservationIgnored
@@ -143,7 +146,7 @@ final class ActiveSessionStore {
         (pacing, lastFixElapsed) = (OutingPace(), nil)
         beginSegment()
         routeTask = makeRouteTask(for: activity)
-        listenToSensors(since: session.startedAt)
+        listenToSensors(since: session.startedAt, activity: activity)
         state = .active(session)
         journal.began(session)
         tickerTask = makeTickerTask()
@@ -436,7 +439,7 @@ extension ActiveSessionStore {
         session.steps = stepsSoFar
         pacing.forgetKilometres()
         routeTask = makeRouteTask(for: recovered.activity)
-        listenToSensors(since: recovered.startedAt)
+        listenToSensors(since: recovered.startedAt, activity: recovered.activity)
         if recovered.isPaused {
             state = .paused(session)
             if routeTask != nil { await location.setRoutePaused(true) }

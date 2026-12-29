@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée connects to your Garmin watch over Bluetooth to fetch your day's activity."
+            "value" : "Foulée connects over Bluetooth to your Garmin watch to fetch your day's activity, and to your foot pod during your outings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
+            "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée, et à ton capteur de foulée pendant tes sorties."
           }
         }
       }
@@ -24,13 +24,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée connects to your Garmin watch over Bluetooth to fetch your day's activity."
+            "value" : "Foulée connects over Bluetooth to your Garmin watch to fetch your day's activity, and to your foot pod during your outings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée d'activité."
+            "value" : "Foulée se connecte en Bluetooth à ta montre Garmin pour récupérer ta journée, et à ton capteur de foulée pendant tes sorties."
           }
         }
       }
