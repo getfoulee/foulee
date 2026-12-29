@@ -188,9 +188,14 @@ extension TestClock where Duration == Swift.Duration {
     /// seconds on a busy CI runner (#1660): a test that waits on deadlines
     /// steps by a whole deadline, and only one that watches the ticker steps
     /// by its second.
+    ///
+    /// The work a deadline releases gets a few turns of the main actor before
+    /// the clock moves again: those are cheap, and each step spared is one
+    /// the outing's ticker does not have to run through.
     func advance(by step: Duration = .seconds(1), until done: @autoclosure () -> Bool) async {
         for _ in 0..<3_600 where !done() {
             await advance(by: step)
+            for _ in 0..<200 where !done() { await Task.yield() }
         }
     }
 }
